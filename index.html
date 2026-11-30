@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QHL · Liver cell response</title>
+<style>
+:root{color-scheme:light;--ink:#202032;--muted:#565668;--line:#e3e1ec;--purple:#6341c8;--blue:#176778}
+*{box-sizing:border-box}body{margin:0;background:#faf9fc;color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif}main,header,footer{max-width:1110px;margin:auto;padding:0 24px}
+header{display:flex;align-items:center;gap:12px;padding-top:26px;padding-bottom:20px;color:var(--muted);font-size:.88rem}.mark{width:34px;height:34px;background:#6440c9;border-radius:10px;display:grid;place-items:center;color:white;font-weight:bold}.brand{color:var(--ink);font-weight:650;letter-spacing:-.02em}
+h1{font-size:clamp(2.3rem,5vw,3.7rem);margin:18px 0 3px;font-weight:620;letter-spacing:-.055em;line-height:1.1}h2{margin:0;font-size:1.18rem;letter-spacing:-.025em}p{margin:.35rem 0;color:var(--muted)}a{color:#5634ae;text-underline-offset:3px}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #176778;outline-offset:3px}.summary{margin:9px 0 20px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px;padding:14px 19px;margin-bottom:14px}.control{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.control>b{font-size:.83rem}.buttons{display:flex;background:#f3f1f7;padding:3px;border-radius:10px}button{border:0;color:var(--muted);font:inherit;font-weight:600;font-size:.88rem;background:transparent;cursor:pointer;padding:8px 13px;border-radius:8px}button[aria-pressed=true]{background:#fff;color:#4c2ba1;box-shadow:0px 1px 4px #27203d26}.layout{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);gap:14px}.visual,.readout{padding:21px}.visual{background:linear-gradient(162deg,#fff 10%,#f5f1fe 76%,#f0f5fc)}.visual canvas{width:100%;height:auto;display:block;aspect-ratio:5/3;margin:.6rem auto .25rem}.caption,.fine{font-size:.84rem}.caption{min-height:2.5em}.readout .number{font-size:2.35rem;color:var(--purple);font-variant-numeric:tabular-nums;line-height:1.25;margin-top:13px;font-weight:650;letter-spacing:-.06em}
+.scale{display:flex;justify-content:space-between;margin:12px 0 0 71px;color:var(--muted);font-size:.75rem;border-bottom:1px solid var(--line)}.dotrow{display:grid;grid-template-columns:62px 1fr 52px;align-items:center;gap:8px;padding:.3rem 0;font-size:.86rem}.track{position:relative;height:5px;border-radius:4px;background:#f1edf8}.dot{position:absolute;width:10px;height:10px;border-radius:100%;background:#7953cf;top:-2.5px;transform:translateX(-50%)}.val{text-align:right;font-variant-numeric:tabular-nums}.sources{margin:14px 0;padding:17px 21px}.sources summary{cursor:pointer;font-weight:650}.sources ul{margin:.6rem 0 0;padding-left:1.25rem}.sources li{margin:.2rem 0}footer{padding-top:1px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
+@media(max-width:740px){.layout{grid-template-columns:1fr}main,header,footer{padding-left:14px;padding-right:14px}.visual,.readout{padding:16px}.controls{gap:10px}.caption{min-height:0}.visual canvas{max-height:245px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<header><span class="mark" aria-hidden="true">Q</span><span class="brand">Quaspar Health Lab</span><span> / Virtual Cell</span></header>
+<main>
+<h1>Liver cell response</h1>
+<p class="summary">Explore cholesterol-related RNA in primary human hepatocytes after 24 hours of exposure to activated simvastatin.</p>
+<section class="controls panel" aria-label="Experiment controls">
+<div class="control"><b id="dose-label">Study concentration</b><div class="buttons" role="group" aria-labelledby="dose-label"><button data-dose="500" aria-pressed="true">500 nM</button><button data-dose="2000" aria-pressed="false">2,000 nM</button></div></div>
+<div class="control"><b id="rna-label">RNA readout</b><div class="buttons" role="group" aria-labelledby="rna-label"><button data-gene="HMGCR" aria-pressed="true">HMGCR</button><button data-gene="LDLR" aria-pressed="false">LDLR</button></div></div>
+</section>
+<div class="layout">
+<section class="visual panel"><h2>Inside a hepatocyte</h2><p class="fine">Illustrated cellular anatomy</p>
+<canvas id="cell" width="700" height="420" role="img" aria-label="Illustrated hepatocyte with a nucleus, endoplasmic reticulum and outer membrane."></canvas><p id="location" class="caption"></p></section>
+<section class="readout panel" aria-live="polite" aria-atomic="true"><h2 id="read-title">Measured RNA response</h2><p id="condition" class="fine"></p><div class="number" id="median"></div><p>Median change from each donor’s untreated control</p><div class="scale" style="margin-right:60px"><span>0</span><span>+1</span><span>+2</span></div><div id="pairs"></div><p class="fine">Differences use the study’s variance-stabilized expression units. Each dot is one donor.</p></section>
+</div>
+<details class="sources panel"><summary>Study, sample records and interpretation</summary>
+<p>The investigators measured bulk RNA in cultured primary liver cells. The illustration locates each gene’s usual protein product. Protein activity, drug movement and cell shape were outside this assay. The higher concentration has three matched donors.</p>
+<p><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE191092">Medina lab · GEO GSE191092</a> · <a href="https://www.ncbi.nlm.nih.gov/gene/3156">HMGCR</a> · <a href="https://www.ncbi.nlm.nih.gov/gene/3949">LDLR</a></p><ul id="links"></ul></details>
+</main><footer>Open-source research prototype · QuasparHealthLab</footer>
+<script id="study" type="application/json">{"accession":"GSE191092","assay":"bulk RNA-seq","cell":"Primary human hepatocyte","compound":"Activated simvastatin","conditions_nM":{"2000":{"HMGCR":{"median":1.4742,"pairs":[{"control":"GSM5738966","delta":0.6242,"donor":"1","treated":"GSM5738968"},{"control":"GSM5738969","delta":1.5432,"donor":"2","treated":"GSM5738971"},{"control":"GSM5738972","delta":1.4742,"donor":"3","treated":"GSM5738974"}]},"LDLR":{"median":0.7522,"pairs":[{"control":"GSM5738966","delta":0.0749,"donor":"1","treated":"GSM5738968"},{"control":"GSM5738969","delta":1.4361,"donor":"2","treated":"GSM5738971"},{"control":"GSM5738972","delta":0.7522,"donor":"3","treated":"GSM5738974"}]}},"500":{"HMGCR":{"median":1.0227,"pairs":[{"control":"GSM5738966","delta":0.2308,"donor":"1","treated":"GSM5738967"},{"control":"GSM5738969","delta":1.0969,"donor":"2","treated":"GSM5738970"},{"control":"GSM5738972","delta":0.9485,"donor":"3","treated":"GSM5738973"},{"control":"GSM5738975","delta":1.2259,"donor":"4","treated":"GSM5738976"}]},"LDLR":{"median":0.7022,"pairs":[{"control":"GSM5738966","delta":0.0507,"donor":"1","treated":"GSM5738967"},{"control":"GSM5738969","delta":0.8573,"donor":"2","treated":"GSM5738970"},{"control":"GSM5738972","delta":0.7814,"donor":"3","treated":"GSM5738973"},{"control":"GSM5738975","delta":0.6229,"donor":"4","treated":"GSM5738976"}]}}},"hours":24,"unit":"difference in published variance-stabilized expression"}</script>
+<script>
+"use strict";
+const study = JSON.parse(document.getElementById("study").textContent);
+let dose = "500", gene = "HMGCR";
+const get = id => document.getElementById(id);
+const plus = n => (n >= 0 ? "+" : "") + n.toFixed(2);
+function drawCell(){
+  const c=get("cell").getContext("2d");
+  if (!c) return;
+  c.clearRect(0,0,700,420);
+  c.save(); c.translate(8,0);
+  const shell=new Path2D("M88 195 C79 125 151 66 247 55 C338 36 421 59 493 88 C553 113 598 150 595 211 C599 277 558 321 477 349 C407 380 315 378 229 354 C147 335 93 282 88 195Z");
+  const fill=c.createRadialGradient(264,138,18,355,222,300);
+  fill.addColorStop(0,"#fffcfe");fill.addColorStop(.6,"#e7defb");fill.addColorStop(1,"#c0addb");
+  c.fillStyle=fill;c.fill(shell);c.strokeStyle=gene==="LDLR"?"#197785":"#927aab";c.lineWidth=gene==="LDLR"?7:4;c.stroke(shell);
+  c.save();c.clip(shell);
+  let state=41;function rand(){state=(state*16807)%2147483647;return state/2147483647;}
+  for(let i=0;i<250;i++){const x=rand()*640,y=rand()*400;c.fillStyle=i%3?"#826ba52c":"#faf8ffb8";c.beginPath();c.arc(x,y,1+rand()*2,0,Math.PI*2);c.fill();}
+  for(const [x,y,r] of [[154,195,.45],[396,105,-.3],[464,290,.32],[260,314,-.3],[321,98,.48]]){
+    c.save();c.translate(x,y);c.rotate(r);c.fillStyle="#e2bcae";c.strokeStyle="#ad716b";c.lineWidth=2;c.beginPath();c.ellipse(0,0,23,9,0,0,Math.PI*2);c.fill();c.stroke();c.beginPath();c.moveTo(-17,1);c.bezierCurveTo(-8,-13,-9,10,0,0);c.bezierCurveTo(6,-10,10,9,16,-1);c.stroke();c.restore();
+  }
+  for(let i=0;i<6;i++){c.beginPath();c.moveTo(305+i*8,136-i*4);c.bezierCurveTo(373+i*8,103+i*6,423+i*8,176+i*3,390+i*8,204+i*7);c.bezierCurveTo(367+i*8,230+i*6,359+i*8,238+i*7,371+i*9,260+i*6);c.strokeStyle=gene==="HMGCR"?"#7350a7":"#ae94c7";c.lineWidth=4;c.lineCap="round";c.stroke();}
+  const nucleus=c.createRadialGradient(257,171,5,270,198,82);nucleus.addColorStop(0,"#cab8e6");nucleus.addColorStop(1,"#a68dc7");c.fillStyle=nucleus;c.strokeStyle="#8c70a7";c.lineWidth=3;c.beginPath();c.ellipse(269,201,69,59,-.22,0,Math.PI*2);c.fill();c.stroke();c.fillStyle="#9679b4";c.beginPath();c.ellipse(251,196,14,12,0,0,Math.PI*2);c.fill();c.restore();
+  const isER=gene==="HMGCR", x=isER?409:571,y=isER?173:144, end=isER?98:64;
+  c.strokeStyle=isER?"#614094":"#146a74";c.fillStyle=c.strokeStyle;c.lineWidth=2;c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fill();c.beginPath();c.moveTo(x,y);c.lineTo(x+14,end);c.lineTo(isER?529:598,end);c.stroke();
+  c.font="600 16px Arial";c.fillText(isER?"Endoplasmic reticulum":"Cell membrane",isER?436:501,end-9);c.restore();
+}
+function refresh(){
+  const value=study.conditions_nM[dose][gene];
+  for(const btn of document.querySelectorAll("button"))btn.setAttribute("aria-pressed",String(btn.dataset.dose===dose||btn.dataset.gene===gene));
+  get("read-title").textContent=gene+" RNA response";
+  get("condition").textContent=Number(dose).toLocaleString("en-US")+" nM · 24 hours · "+value.pairs.length+" paired donors";
+  get("median").textContent=plus(value.median);
+  get("location").textContent=gene==="HMGCR"?"HMGCR encodes a cholesterol-synthesis enzyme found in the endoplasmic reticulum.":"LDLR encodes a receptor that takes up LDL at the cell surface.";
+  const pairs=get("pairs"),links=get("links");pairs.replaceChildren();links.replaceChildren();
+  for(const p of value.pairs){
+    const row=document.createElement("div");row.className="dotrow";
+    const label=document.createElement("span");label.textContent="Donor "+p.donor;
+    const track=document.createElement("div");track.className="track";track.setAttribute("aria-hidden","true");
+    const dot=document.createElement("i");dot.className="dot";dot.style.left=(p.delta*50)+"%";track.append(dot);
+    const number=document.createElement("strong");number.className="val";number.textContent=plus(p.delta);row.append(label,track,number);pairs.append(row);
+    const li=document.createElement("li");li.append(label.textContent+" · ");
+    for(const [i,key] of ["control","treated"].entries()){const a=document.createElement("a");a.href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc="+p[key];a.textContent=key+" "+p[key];if(i)li.append(" / ");li.append(a);}links.append(li);
+  }
+  drawCell();
+}
+for(const button of document.querySelectorAll("button"))button.addEventListener("click",()=>{if(button.dataset.dose)dose=button.dataset.dose;if(button.dataset.gene)gene=button.dataset.gene;refresh();});
+refresh();
+</script>
+</html>
