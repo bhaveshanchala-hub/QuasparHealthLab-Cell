@@ -1,5 +1,10 @@
 # QuasparHealthLab Virtual Cell
 
+An experimental [drug–cell interaction prototype](docs/interaction-prototype.md)
+adds local expression-file validation and a runnable synthetic model demonstration.
+It has no biologically validated interaction checkpoint or patient-response inference.
+Run `python src/interaction_model.py --synthetic-demo` to check its numerical behavior.
+
 Explore how two cholesterol-related genes responded when researchers exposed primary human liver cells to activated simvastatin. Open **[index.html](index.html)** in a browser after downloading the repository. The interactive viewer runs offline. It needs no account, model API or GPU.
 
 Select either published concentration and compare RNA differences for HMGCR and LDLR. Each dot pairs a treated sample with the same donor's untreated control. Open the study details to inspect the original sample records. The adjacent illustration shows where the encoded proteins usually function. The experiment measured bulk RNA at 24 hours. Cell movement, protein activity and clinical response would each need their own supporting observations. [GEO GSE191092](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE191092)
