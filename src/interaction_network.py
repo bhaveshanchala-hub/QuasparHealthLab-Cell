@@ -41,6 +41,11 @@ PUBLIC_REJECTION = (
     "Input rejected. Check the documented structure, dose, cell, and file requirements.\n"
 )
 GENE_NAMESPACE = "depmap_24q4_symbol_entrez"
+# Frame files store raw pretreatment expression and Morgan bits. Gene selection
+# is fit later, from the training cells only, and is not baked into the cache.
+FRAME_CACHE_SCHEMA = 1
+INFERENCE_MANIFEST_FILES = ("state.pt", "arrays.npz", "checkpoint.json")
+MORGAN_INCLUDE_CHIRALITY = False
 
 
 class TrainConfig:
@@ -315,7 +320,12 @@ def assert_split_separation(partition, cell_index, compound_index):
 
 
 class InteractionNet(nn.Module):
-    """Fingerprint, expression, and dose encoders with explicit interactions."""
+    """Fingerprint, expression, and dose encoders with explicit interactions.
+
+    ``use_interactions=False`` only removes the explicit product features.
+    The nonlinear head still receives concatenated embeddings, so that switch
+    is not an additive ablation.
+    """
 
     def __init__(self, n_bits, n_genes, drug_dim=32, cell_dim=32, dose_dim=16,
                  inter_dim=32, hidden=64, dropout=0.1, use_interactions=True):
@@ -520,7 +530,7 @@ def score_aligned(predictions, y):
     return {"n_rows": int(y.size), "n_compared": int(finite.sum()), "models": scored}
 
 
-def compound_cell_effects(y, predicted, compound_index, cell_index, codes, mask):
+def compound_cell_effects(y, predicted, compound_index, cell_index, codes, mask, details=False):
     """Macro-average cell-effect error across compounds, not across cell pairs."""
     chosen = np.flatnonzero(mask & (codes >= 0) & (codes < 8))
     if chosen.size == 0:
@@ -560,13 +570,18 @@ def compound_cell_effects(y, predicted, compound_index, cell_index, codes, mask)
         bucket.append((float(effect_error.mean()), float(response_error.mean())))
     if not per_compound:
         return {"n_compounds": 0, "cell_effect_mae": None, "macro_response_mae": None}
-    effect = [np.mean([item[0] for item in items]) for items in per_compound.values()]
-    response = [np.mean([item[1] for item in items]) for items in per_compound.values()]
-    return {
+    compound_ids = sorted(per_compound)
+    effect = [np.mean([item[0] for item in per_compound[item]]) for item in compound_ids]
+    response = [np.mean([item[1] for item in per_compound[item]]) for item in compound_ids]
+    result = {
         "n_compounds": len(per_compound),
         "cell_effect_mae": float(np.mean(effect)),
         "macro_response_mae": float(np.mean(response)),
     }
+    if details:
+        result["compound_ids"] = [int(item) for item in compound_ids]
+        result["cell_effect_per_compound"] = [float(item) for item in effect]
+    return result
 
 
 def drug_dependent_difference(y, predicted, compound_index, cell_index, codes, mask, dose_code=0):
@@ -776,24 +791,41 @@ def slice_report(predictions, y, compound_index, cell_index, codes, mask):
     return {"rows": compared, "cell_effects": effects, "drug_dependence_at_10uM": dependence}
 
 
-def load_frame(config, warehouse=None):
-    """Load eligible HTS002 rows. Expression stays one vector per cell line."""
+def load_frame(config, warehouse=None, artifact_root=None, catalog_dir=None):
+    """Load eligible HTS002 rows. Expression stays one vector per cell line.
+
+    The cache is reused only when the fingerprint settings, warehouse, catalog
+    hash, source record, and frame schema all match. A mismatch rebuilds the
+    frame in ``artifact_root`` instead of pairing old fingerprints with new
+    settings.
+    """
     warehouse = Path(warehouse or response_model.prism_loader.DEFAULT_WAREHOUSE)
-    cache = ARTIFACT_ROOT / "eligible_frame.npz"
-    meta_path = ARTIFACT_ROOT / "eligible_frame.json"
+    root = Path(artifact_root) if artifact_root is not None else ARTIFACT_ROOT
+    cache = root / "eligible_frame.npz"
+    meta_path = root / "eligible_frame.json"
     source = _source_record()
+    identity = cache_identity(config, warehouse, catalog_dir)
     if cache.exists() and meta_path.exists():
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        if meta.get("sources") == source:
-            arrays = np.load(cache, allow_pickle=False)
-            labels = meta["labels"]
+        with np.load(cache, allow_pickle=False) as arrays:
+            width = int(arrays["fingerprints"].shape[1]) if "fingerprints" in arrays.files else -1
+            current = cache_is_current(meta, identity, width)
+            if current:
+                labels = meta["labels"]
+                match = meta["match"]
+                loaded = _frame_from_parts(arrays, labels, match, source)
+        if current:
             print("Loaded cached eligible HTS002 frame", file=sys.stderr)
-            return _frame_from_parts(arrays, labels, meta["match"], source)
+            return loaded
+        print(
+            "Eligible-frame cache does not match fingerprint settings or provenance; rebuilding",
+            file=sys.stderr,
+        )
     print("Building eligible HTS002 frame from the verified warehouse", file=sys.stderr)
     feature_config = response_model.Config(n_bits=config.n_bits, radius=config.radius)
     expression_ids, genes, expression = response_model.load_expression()
     library, _rejected = response_model._secondary_library(warehouse, feature_config)
-    catalog = response_model.load_catalog()
+    catalog = response_model.load_catalog(catalog_dir) if catalog_dir is not None else response_model.load_catalog()
     secondary = response_model.load_secondary(warehouse, expression_ids, library, catalog)
     index = {label: position for position, label in enumerate(expression_ids)}
     missing = [label for label in secondary["cell_labels"] if label not in index]
@@ -801,7 +833,9 @@ def load_frame(config, warehouse=None):
         raise ValueError("Eligible cell lines are missing pretreatment expression")
     rows = np.asarray([index[label] for label in secondary["cell_labels"]], dtype=np.int64)
     cell_matrix = np.asarray(expression[rows], dtype=np.float32)
-    ARTIFACT_ROOT.mkdir(parents=True, exist_ok=True)
+    if int(secondary["fingerprints"].shape[1]) != int(config.n_bits):
+        raise ValueError("Parsed fingerprints do not match the requested length")
+    root.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         cache,
         cell_index=np.asarray(secondary["cell_index"], dtype=np.int32),
@@ -819,6 +853,7 @@ def load_frame(config, warehouse=None):
         "gene_ids": list(genes),
     }
     meta_path.write_text(json.dumps({
+        "identity": identity,
         "sources": source,
         "labels": labels,
         "match": _jsonable(secondary["match"]),
@@ -846,6 +881,56 @@ def _frame_from_parts(arrays, labels, match, source):
         "match": match,
         "sources": source,
     }
+
+
+def featurization_settings(config):
+    """Settings that define the cached fingerprints. A change must miss the cache."""
+    return {
+        "type": "morgan",
+        "radius": int(config.radius),
+        "n_bits": int(config.n_bits),
+        "include_chirality": bool(MORGAN_INCLUDE_CHIRALITY),
+        "generator": "rdkit.Chem.rdFingerprintGenerator.GetMorganGenerator",
+    }
+
+
+def catalog_provenance(catalog_dir=None):
+    catalog_dir = Path(catalog_dir or response_model.CATALOG_DIR)
+    path = catalog_dir / "QHL_Cell_Model_Coverage.csv"
+    return {
+        "checkpoint_id": response_model.CHECKPOINT_ID,
+        "file": path.name,
+        "sha256": sha256_file(path),
+        "size": path.stat().st_size,
+    }
+
+
+def cache_identity(config, warehouse, catalog_dir=None):
+    warehouse = Path(warehouse or response_model.prism_loader.DEFAULT_WAREHOUSE)
+    return {
+        "frame_cache_schema": FRAME_CACHE_SCHEMA,
+        "featurization": featurization_settings(config),
+        "warehouse": str(warehouse.resolve()),
+        "catalog": catalog_provenance(catalog_dir),
+        "sources": _source_record(),
+        "preprocessing": {
+            "expression": "raw pretreatment log2(TPM+1); no gene filter in the frame",
+            "missing_responses": "excluded before the frame; never stored as zero",
+            "fingerprint_dtype": "float32",
+        },
+    }
+
+
+def cache_is_current(meta, identity, fingerprint_width):
+    """Reject a cache whose fingerprints or provenance do not match the request."""
+    if not isinstance(meta, dict) or meta.get("identity") != identity:
+        return False
+    try:
+        width = int(fingerprint_width)
+        requested = int(identity["featurization"]["n_bits"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return width == requested
 
 
 def _source_record():
@@ -1169,7 +1254,10 @@ def peak_rss_mib():
     return None
 
 
-def save_checkpoint(directory, model, schema, config, frame, extra, partition=None):
+def save_checkpoint(directory, model, schema, config, frame, extra, partition=None,
+                    expression_mode="observed"):
+    if expression_mode not in ("observed", "constant_training_mean"):
+        raise ValueError("Unsupported expression mode")
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     state_path = directory / "state.pt"
@@ -1184,9 +1272,12 @@ def save_checkpoint(directory, model, schema, config, frame, extra, partition=No
     ], dtype=bool)
     if not np.any(compound_train):
         compound_train = np.ones(len(frame["scaffolds"]), dtype=bool)
+    if int(np.asarray(frame["fingerprints"]).shape[1]) != int(config.n_bits):
+        raise ValueError("Fingerprint width does not match the checkpoint settings")
     cell_expression = schema.transform(frame["cell_matrix"])
+    array_path = directory / "arrays.npz"
     np.savez_compressed(
-        directory / "arrays.npz",
+        array_path,
         gene_index=schema.gene_index,
         gene_median=schema.median,
         gene_mean=schema.mean,
@@ -1194,6 +1285,7 @@ def save_checkpoint(directory, model, schema, config, frame, extra, partition=No
         cell_expression=cell_expression,
         train_fingerprints=np.asarray(frame["fingerprints"][compound_train], dtype=np.float32),
     )
+    arrays_digest = sha256_file(array_path)
     doses = np.asarray(frame["doses"], dtype=np.float64)
     train_rows = partition["masks"]["train"] if partition is not None else np.ones(doses.shape[0], dtype=bool)
     metadata = {
@@ -1206,6 +1298,7 @@ def save_checkpoint(directory, model, schema, config, frame, extra, partition=No
         "dose_training_max_uM": float(np.max(doses[train_rows])),
         "nominal_doses_uM": list(response_model.NOMINAL_DOSES),
         "architecture": {
+            "family": "interaction_net",
             "n_bits": config.n_bits,
             "n_genes": len(schema.gene_ids),
             "drug_dim": config.drug_dim,
@@ -1216,13 +1309,15 @@ def save_checkpoint(directory, model, schema, config, frame, extra, partition=No
             "dropout": config.dropout,
             "use_interactions": True,
         },
-        "featurization": {"type": "morgan", "radius": config.radius, "n_bits": config.n_bits},
+        "expression_mode": expression_mode,
+        "featurization": featurization_settings(config),
         "gene_ids": list(schema.gene_ids),
         "gene_namespace": GENE_NAMESPACE,
         "cell_labels": list(frame["cell_labels"]),
         "cell_donors": list(frame["donor_groups"]),
         "cell_in_training": [donor in train_donors for donor in frame["donor_groups"]],
         "state_sha256": digest,
+        "arrays_sha256": arrays_digest,
         "sources": frame["sources"],
         "tanimoto_flag": config.tanimoto_flag,
         "patient_response_inference": False,
@@ -1231,7 +1326,57 @@ def save_checkpoint(directory, model, schema, config, frame, extra, partition=No
     }
     (directory / "checkpoint.json").write_text(json.dumps(metadata), encoding="utf-8")
     (directory / "state.pt.sha256").write_text(digest + "\n", encoding="utf-8")
+    write_inference_manifest(directory)
     return directory
+
+
+def write_inference_manifest(directory):
+    """Hash every file required to reproduce an inference call."""
+    directory = Path(directory)
+    files = {
+        name: sha256_file(directory / name)
+        for name in INFERENCE_MANIFEST_FILES
+    }
+    manifest = {"schema_version": 1, "files": files}
+    (directory / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return manifest
+
+
+def verify_inference_manifest(directory):
+    """Reject a checkpoint whose arrays, state, or metadata were swapped."""
+    directory = Path(directory)
+    manifest_path = directory / "manifest.json"
+    if not manifest_path.exists():
+        raise ValueError("checkpoint")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    files = manifest.get("files")
+    if not isinstance(files, dict) or set(files) != set(INFERENCE_MANIFEST_FILES):
+        raise ValueError("checkpoint")
+    for name, digest in files.items():
+        if not isinstance(digest, str) or sha256_file(directory / name) != digest:
+            raise ValueError("checkpoint")
+    metadata = json.loads((directory / "checkpoint.json").read_text(encoding="utf-8"))
+    if metadata.get("state_sha256") != files["state.pt"]:
+        raise ValueError("checkpoint")
+    if metadata.get("arrays_sha256") != files["arrays.npz"]:
+        raise ValueError("checkpoint")
+    return metadata
+
+
+def assert_checkpoint_arrays(metadata, arrays):
+    """Array shapes have to match the gene list and fingerprint settings."""
+    architecture = metadata["architecture"]
+    expression = np.asarray(arrays["cell_expression"])
+    fingerprints = np.asarray(arrays["train_fingerprints"])
+    gene_ids = list(metadata["gene_ids"])
+    if expression.ndim != 2 or expression.shape[0] != len(metadata["cell_labels"]):
+        raise ValueError("checkpoint")
+    if expression.shape[1] != len(gene_ids) or expression.shape[1] != int(architecture["n_genes"]):
+        raise ValueError("checkpoint")
+    if fingerprints.ndim != 2 or fingerprints.shape[1] != int(architecture["n_bits"]):
+        raise ValueError("checkpoint")
+    if len(metadata["cell_in_training"]) != len(metadata["cell_labels"]):
+        raise ValueError("checkpoint")
 
 
 def sha256_file(path):
@@ -1329,34 +1474,52 @@ def _dose_supported(dose, metadata):
 
 def load_predictor(directory):
     directory = Path(directory)
-    metadata = json.loads((directory / "checkpoint.json").read_text(encoding="utf-8"))
-    state_path = directory / "state.pt"
-    digest = sha256_file(state_path)
-    if digest != metadata["state_sha256"]:
+    metadata_path = directory / "checkpoint.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    family = metadata.get("architecture", {}).get("family", "interaction_net")
+    if family != "interaction_net":
         raise ValueError("checkpoint")
+    if (directory / "manifest.json").exists() or "arrays_sha256" in metadata:
+        metadata = verify_inference_manifest(directory)
+    else:
+        digest = sha256_file(directory / "state.pt")
+        if digest != metadata.get("state_sha256"):
+            raise ValueError("checkpoint")
     arrays = np.load(directory / "arrays.npz", allow_pickle=False)
+    assert_checkpoint_arrays(metadata, arrays)
     architecture = metadata["architecture"]
     model = InteractionNet(
         architecture["n_bits"], architecture["n_genes"], architecture["drug_dim"],
         architecture["cell_dim"], architecture["dose_dim"], architecture["inter_dim"],
         architecture["hidden"], architecture["dropout"], architecture["use_interactions"],
     )
-    state = torch.load(state_path, map_location="cpu", weights_only=True)
+    state = torch.load(directory / "state.pt", map_location="cpu", weights_only=True)
     model.load_state_dict(state)
     model.eval()
+    cell_expression = np.asarray(arrays["cell_expression"], dtype=np.float32)
+    if metadata.get("expression_mode") == "constant_training_mean":
+        cell_expression = np.zeros_like(cell_expression)
     return Predictor(
-        model, metadata, np.asarray(arrays["cell_expression"], dtype=np.float32),
+        model, metadata, cell_expression,
         np.asarray(arrays["train_fingerprints"], dtype=np.float32),
     )
+
+
+def sdf_records(text):
+    """Return every SDF record, including records that will fail to parse."""
+    return [chunk for chunk in str(text).split("$$$$") if chunk.strip()]
 
 
 def read_structure(path, n_bits, radius):
     path = Path(path)
     try:
         if path.suffix.lower() == ".sdf":
+            records = sdf_records(path.read_text(encoding="utf-8", errors="replace"))
+            if len(records) != 1:
+                return None
             supplier = Chem.SDMolSupplier(str(path), sanitize=True, removeHs=True)
-            molecules = [molecule for molecule in supplier if molecule is not None]
-            if len(molecules) != 1:
+            molecules = list(supplier)
+            if len(molecules) != 1 or molecules[0] is None:
                 return None
             smiles = Chem.MolToSmiles(molecules[0], isomericSmiles=True)
         else:
