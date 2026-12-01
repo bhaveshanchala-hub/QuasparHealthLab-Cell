@@ -390,6 +390,93 @@ class CheckpointAndInputTests(unittest.TestCase):
             state.write_bytes(state.read_bytes()[:-1])
             self.assertEqual(interaction_network.sha256_file(state), digest)
 
+    def test_manifest_rejects_swapped_expression_arrays(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "ckpt"
+            self._checkpoint(directory, "ACH-000019")
+            self.assertTrue((directory / "manifest.json").exists())
+            arrays_path = directory / "arrays.npz"
+            with np.load(arrays_path, allow_pickle=False) as arrays:
+                payload = {name: arrays[name] for name in arrays.files}
+            payload["cell_expression"] = np.zeros_like(payload["cell_expression"])
+            np.savez_compressed(arrays_path, **payload)
+            with self.assertRaises(ValueError):
+                interaction_network.load_predictor(directory)
+            self._checkpoint(directory, "ACH-000019")
+            metadata = json.loads((directory / "checkpoint.json").read_text(encoding="utf-8"))
+            metadata["architecture"]["family"] = "drug_dose_net"
+            (directory / "checkpoint.json").write_text(json.dumps(metadata), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                interaction_network.load_predictor(directory)
+            self._checkpoint(directory, "ACH-000019")
+            (directory / "manifest.json").unlink()
+            with self.assertRaises(ValueError):
+                interaction_network.load_predictor(directory)
+            metadata = json.loads((directory / "checkpoint.json").read_text(encoding="utf-8"))
+            metadata.pop("arrays_sha256")
+            (directory / "checkpoint.json").write_text(json.dumps(metadata), encoding="utf-8")
+            legacy = interaction_network.load_predictor(directory)
+            self.assertEqual(legacy.metadata["architecture"].get("family", "interaction_net"), "interaction_net")
+
+    def test_checkpoint_refuses_a_fingerprint_width_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "ckpt"
+            config = _toy_config(n_bits=16, gene_keep=2)
+            genes = ["GENE_A (1)", "GENE_B (2)", "GENE_C (3)"]
+            matrix = np.array([[1.0, 2.0, 4.0], [1.5, 2.5, 0.5], [3.0, 0.0, 1.0]])
+            schema = interaction_network.fit_gene_schema(matrix, np.array([0, 1]), genes, 2)
+            frame = {
+                "fingerprints": np.zeros((2, 8), dtype=np.float32),
+                "scaffolds": ["scaffold-a", "scaffold-b"],
+                "cell_matrix": matrix,
+                "doses": np.array([1.0, 1.0, 1.0, 1.0, 1.0, 1.0]),
+                "cell_labels": ["ACH-000019", "ACH-000999", "ACH-HELD-OUT"],
+                "donor_groups": ["donor-train", "donor-train", "donor-held"],
+                "sources": interaction_network._source_record(),
+            }
+            model = interaction_network.build_model(config, len(schema.gene_ids), 3, True)
+            partition = {
+                "train_scaffolds": {"scaffold-a"},
+                "train_donors": {"donor-train"},
+                "masks": {"train": np.ones(6, dtype=bool)},
+            }
+            with self.assertRaises(ValueError):
+                interaction_network.save_checkpoint(
+                    directory, model, schema, config, frame,
+                    {"train_donors": ["donor-train"]}, partition,
+                )
+
+    def test_constant_expression_mode_loads_the_training_mean_vector(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "ckpt"
+            self._checkpoint(directory, "ACH-000019")
+            config = _toy_config(n_bits=16, gene_keep=2)
+            genes = ["GENE_A (1)", "GENE_B (2)", "GENE_C (3)"]
+            matrix = np.array([[1.0, 2.0, 4.0], [1.5, 2.5, 0.5], [3.0, 0.0, 1.0]])
+            schema = interaction_network.fit_gene_schema(matrix, np.array([0, 1]), genes, 2)
+            fingerprint = np.zeros((2, 16), dtype=np.float32)
+            frame = {
+                "fingerprints": fingerprint,
+                "scaffolds": ["scaffold-a", "scaffold-b"],
+                "cell_matrix": matrix,
+                "doses": np.array([0.1, 1.0, 10.0, 0.1, 1.0, 10.0]),
+                "cell_labels": ["ACH-000019", "ACH-000999", "ACH-HELD-OUT"],
+                "donor_groups": ["donor-train", "donor-train", "donor-held"],
+                "sources": interaction_network._source_record(),
+            }
+            model = interaction_network.build_model(config, len(schema.gene_ids), 3, True)
+            partition = {
+                "train_scaffolds": {"scaffold-a"},
+                "train_donors": {"donor-train"},
+                "masks": {"train": np.array([True, True, True, False, False, False])},
+            }
+            interaction_network.save_checkpoint(
+                directory, model, schema, config, frame,
+                {"train_donors": ["donor-train"]}, partition, "constant_training_mean",
+            )
+            predictor = interaction_network.load_predictor(directory)
+            self.assertTrue(np.all(predictor.cell_expression == 0))
+
     def test_invalid_inputs_and_private_text_stay_out_of_errors(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
@@ -410,6 +497,13 @@ class CheckpointAndInputTests(unittest.TestCase):
             writer.write(Chem.MolFromSmiles("CCC"))
             writer.close()
             self.assertIsNone(interaction_network.read_structure(tmp / "two.sdf", 16, 2))
+            mixed = tmp / "mixed.sdf"
+            writer = Chem.SDWriter(str(mixed))
+            writer.write(Chem.MolFromSmiles("CCO"))
+            writer.close()
+            mixed.write_text(mixed.read_text(encoding="utf-8") + "NOT_A_MOLECULE\n\n$$$$\n", encoding="utf-8")
+            self.assertEqual(len(interaction_network.sdf_records(mixed.read_text(encoding="utf-8"))), 2)
+            self.assertIsNone(interaction_network.read_structure(mixed, 16, 2))
             one = tmp / "one.sdf"
             writer = Chem.SDWriter(str(one))
             writer.write(Chem.MolFromSmiles(DISTINCTIVE_SMILES))
@@ -499,6 +593,82 @@ class CheckpointAndInputTests(unittest.TestCase):
             self.assertNotIn(SECRET, accepted.stdout)
             self.assertNotIn("7.777", accepted.stdout)
             self.assertNotIn("1.25", accepted.stdout)
+
+
+class FrameCacheTests(unittest.TestCase):
+    def _write_cache(self, root, config, warehouse, n_bits):
+        identity = interaction_network.cache_identity(config, warehouse)
+        fingerprints = np.zeros((2, n_bits), dtype=np.float32)
+        fingerprints[:, 0] = 1.0
+        np.savez_compressed(
+            root / "eligible_frame.npz",
+            cell_index=np.array([0], dtype=np.int32),
+            compound_index=np.array([0], dtype=np.int32),
+            doses=np.array([10.0]),
+            responses=np.array([0.5]),
+            fingerprints=fingerprints,
+            cell_matrix=np.ones((1, 3), dtype=np.float32),
+        )
+        (root / "eligible_frame.json").write_text(json.dumps({
+            "identity": identity,
+            "sources": identity["sources"],
+            "labels": {
+                "cell_labels": ["ACH-1"],
+                "compound_labels": ["compound"],
+                "donor_groups": ["donor"],
+                "scaffolds": ["scaffold-a", "scaffold-b"],
+                "gene_ids": ["G1 (1)", "G2 (2)", "G3 (3)"],
+            },
+            "match": {"n_expression_genes": 3},
+        }), encoding="utf-8")
+
+    def test_fingerprint_settings_and_provenance_decide_reuse(self):
+        config = interaction_network.TrainConfig(n_bits=16, radius=2)
+        identity = interaction_network.cache_identity(config, Path("/tmp/warehouse-a"))
+        self.assertTrue(interaction_network.cache_is_current({"identity": identity}, identity, 16))
+        wider = interaction_network.TrainConfig(n_bits=32, radius=2)
+        self.assertFalse(interaction_network.cache_is_current(
+            {"identity": identity}, interaction_network.cache_identity(wider, Path("/tmp/warehouse-a")), 16
+        ))
+        other_radius = interaction_network.TrainConfig(n_bits=16, radius=3)
+        self.assertFalse(interaction_network.cache_is_current(
+            {"identity": identity}, interaction_network.cache_identity(other_radius, Path("/tmp/warehouse-a")), 16
+        ))
+        self.assertFalse(interaction_network.cache_is_current(
+            {"identity": identity}, interaction_network.cache_identity(config, Path("/tmp/warehouse-b")), 16
+        ))
+        changed = json.loads(json.dumps(identity))
+        changed["catalog"]["sha256"] = "0" * 64
+        self.assertFalse(interaction_network.cache_is_current({"identity": changed}, identity, 16))
+        changed = json.loads(json.dumps(identity))
+        changed["frame_cache_schema"] = identity["frame_cache_schema"] + 1
+        self.assertFalse(interaction_network.cache_is_current({"identity": changed}, identity, 16))
+        self.assertFalse(interaction_network.cache_is_current({"identity": identity}, identity, 8))
+        self.assertFalse(interaction_network.cache_is_current({"sources": identity["sources"]}, identity, 16))
+
+    def test_stale_cache_is_not_returned_when_settings_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            warehouse = root / "warehouse"
+            config = interaction_network.TrainConfig(n_bits=16, radius=2)
+            self._write_cache(root, config, warehouse, 16)
+            original = response_model.load_expression
+
+            def _explode():
+                raise RuntimeError("rebuild")
+
+            response_model.load_expression = _explode
+            try:
+                loaded = interaction_network.load_frame(config, warehouse, artifact_root=root)
+                self.assertEqual(int(loaded["fingerprints"].shape[1]), 16)
+                self._write_cache(root, config, warehouse, 8)
+                meta = json.loads((root / "eligible_frame.json").read_text(encoding="utf-8"))
+                meta["identity"]["featurization"]["n_bits"] = 16
+                (root / "eligible_frame.json").write_text(json.dumps(meta), encoding="utf-8")
+                with self.assertRaises(RuntimeError):
+                    interaction_network.load_frame(config, warehouse, artifact_root=root)
+            finally:
+                response_model.load_expression = original
 
 
 if __name__ == "__main__":

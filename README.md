@@ -73,6 +73,16 @@ python src/interaction_network.py predict \
 
 The CPU pilot in [docs/interaction-network.md](docs/interaction-network.md) trained two seeds on 1,364,701 HTS002 rows. On unseen scaffolds, and on unseen scaffolds with unseen donors, the per-dose median has lower MAE than the network (0.6941 versus 0.7201, and 0.6901 versus 0.7313). On unseen donors with training scaffolds the network MAE is 0.4672, lower than the dose median, and higher than a training compound-and-dose median at 0.4236. Cell-effect error stays within 0.01 of the dose median. Checkpoints stay local until provenance and benchmark review.
 
+## Expression contribution
+
+`src/expression_contribution.py` asks whether pretreatment expression improves that prediction once drug and dose are available. It keeps the pilot partitions and writes a separate artifact directory, `.data-cache/expression-ablation/`. The comparison is a per-dose median, a compound-and-dose median, a neural model with no cell input, the full network, the same network trained on a constant cell vector, and a factored network with an optional cell-difference loss. The model card is [docs/expression-contribution.md](docs/expression-contribution.md).
+
+```bash
+python src/expression_contribution.py run
+```
+
+On the locked development slices, pretreatment expression does not add reproducible absolute-error value beyond drug and dose. The full ensemble improves on a drug-only network for unseen scaffolds, and that improvement does not clear a constant-cell control when the donor is unseen as well. The per-dose median remains lower than every neural model on unseen chemistry (0.6941 versus 0.7235 on unseen scaffolds, and 0.6901 versus 0.7340 when the donor is unseen too). The result does not justify a larger model. Patient-response inference stays unavailable.
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)
