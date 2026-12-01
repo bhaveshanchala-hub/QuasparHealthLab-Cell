@@ -39,6 +39,20 @@ Gene medians, the variance filter, and the components are fit on development cel
 
 The PRISM primary screen from Figshare 9393293 version 4 is reserved for one blind pass. It uses the same viability readout, DMSO control, and micromolar dose unit, and its matrix is not part of the HTS002 development rows. The command writes the secondary-screen metrics before it downloads or reads the primary-screen response matrix, then applies the frozen parameters once. Cite the expression release as Broad DepMap (2024). DepMap 24Q4 Public, version 1. figshare+. Dataset. https://doi.org/10.25452/figshare.plus.27993248.v1. The catalog and both public datasets are CC BY 4.0. The catalog's published MCF7 minus A549 check is reported as the preview's own diagnostic and is not refit.
 
+## Cell-line contrast
+
+Researchers can list the catalog's paired cell models by name, tissue, and disease, then contrast two of them for a molecule that stays on the local machine. Run `python src/response_model.py` first so the frozen fit exists. The molecule file is read and not copied into the repository. Put an unpublished structure under `unpublished/` or pass any local path. `unpublished/` is gitignored.
+
+```bash
+python src/cell_contrast.py models --name MCF7 --tissue breast --disease carcinoma
+python src/cell_contrast.py contrast --cell-a MCF7 --cell-b A549 --smiles-file unpublished/molecule.smi
+python src/cell_contrast.py evaluate
+```
+
+`models` keeps a row when every supplied filter matches. A name matches a DepMap ID, cell-line name, or CCLE name exactly, and otherwise matches a name or CCLE prefix. Tissue matches OncoTree lineage or PRISM primary tissue. Disease matches the OncoTree disease. `contrast` requires one cell model on each side. It predicts the eight nominal HTS002 doses. The difference is cell A minus cell B on the log2 fold-change scale. The structure model and the per-dose median do not use the cell line, so their predicted difference is zero. The expression model can differ between lines.
+
+`evaluate` reuses the frozen fit. It does not refit. Cell lines stay inside the catalog donor group used for that fit. For each nominal dose, a calibration compound's error is the mean absolute error of its development cell pairs. Each development scaffold contributes the largest of those compound errors, and the 90% half-width is the conformal order statistic of the scaffold errors. A contrast is resolved when the interval excludes zero. Coverage is the fraction of answered intervals that contain the observed difference. The three slices are held-out scaffolds with development cell lines, development scaffolds with held-out donor groups, and the cases where both are held out.
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)
