@@ -1,0 +1,7 @@
+dataset,versioned_doi,source_file,file_id,bytes,publisher_supplied_md5,publisher_computed_md5,download_url,license
+DepMap 24Q4 Public,10.25452/figshare.plus.27993248.v1,Model.csv,51065297,645696,675210d17675f3517b0ce39a3c274f16,675210d17675f3517b0ce39a3c274f16,https://ndownloader.figshare.com/files/51065297,CC BY 4.0
+DepMap 24Q4 Public,10.25452/figshare.plus.27993248.v1,OmicsExpressionProteinCodingGenesTPMLogp1.csv,51065489,506628654,71794802b750ce77c422dad0720a40af,71794802b750ce77c422dad0720a40af,https://ndownloader.figshare.com/files/51065489,CC BY 4.0
+DepMap 24Q4 Public,10.25452/figshare.plus.27993248.v1,README.txt,51065795,43103,54628c15a10b9ff6536db245cfed5231,54628c15a10b9ff6536db245cfed5231,https://ndownloader.figshare.com/files/51065795,CC BY 4.0
+PRISM Repurposing 19Q4 Dataset,10.6084/m9.figshare.9393293.v4,secondary-screen-replicate-collapsed-logfold-change.csv,20237757,91620551,3d53c46ea6476eaadb4615a266f77110,3d53c46ea6476eaadb4615a266f77110,https://ndownloader.figshare.com/files/20237757,CC BY 4.0
+PRISM Repurposing 19Q4 Dataset,10.6084/m9.figshare.9393293.v4,secondary-screen-replicate-collapsed-treatment-info.csv,20237763,3788355,54765b3639f91cede751378d694e3583,54765b3639f91cede751378d694e3583,https://ndownloader.figshare.com/files/20237763,CC BY 4.0
+PRISM Repurposing 19Q4 Dataset,10.6084/m9.figshare.9393293.v4,secondary-screen-cell-line-info.csv,20237769,40979,6737b4aa9fd85404fd2f0cf825b037e4,6737b4aa9fd85404fd2f0cf825b037e4,https://ndownloader.figshare.com/files/20237769,CC BY 4.0
