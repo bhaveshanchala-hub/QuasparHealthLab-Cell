@@ -53,6 +53,26 @@ python src/cell_contrast.py evaluate
 
 `evaluate` reuses the frozen fit. It does not refit. Cell lines stay inside the catalog donor group used for that fit. For each nominal dose, a calibration compound's error is the mean absolute error of its development cell pairs. Each development scaffold contributes the largest of those compound errors, and the 90% half-width is the conformal order statistic of the scaffold errors. A contrast is resolved when the interval excludes zero. Coverage is the fraction of answered intervals that contain the observed difference. The three slices are held-out scaffolds with development cell lines, development scaffolds with held-out donor groups, and the cases where both are held out.
 
+## Drug–cell–dose interaction network
+
+`src/interaction_network.py` trains a neural predictor of HTS002 log2 fold change relative to DMSO. The inputs are a Morgan fingerprint, DepMap 24Q4 pretreatment expression, and log10 concentration in micromolar. Drug, cell, and dose embeddings are concatenated with drug×cell, drug×dose, and cell×dose features. This is a conventional interaction network being evaluated for QHL. The output is not a clinical effect, and the screen does not document exposure duration. The model card and the artifact layout are in [docs/interaction-network.md](docs/interaction-network.md).
+
+Run `python src/prism_loader.py load` and `python src/response_model.py` first when the caches are absent. Checkpoints stay in `.data-cache/interaction/` and are not committed.
+
+```bash
+python src/interaction_network.py check
+python src/interaction_network.py pilot
+python src/interaction_network.py predict \
+  --checkpoint .data-cache/interaction/pilot/seed-1904 \
+  --cell MCF7 \
+  --smiles-file unpublished/molecule.smi \
+  --doses 10,2.5,0.625
+```
+
+`check` is a few thousand real training rows. `pilot` is a labeled CPU pilot, not a full training run. Development validation chooses the loss. The previously inspected frozen holdout is scored afterward and does not choose the settings. `predict` reads a local structure for one catalog cell. `intake` checks an external expression file and does not return a patient prediction.
+
+The CPU pilot in [docs/interaction-network.md](docs/interaction-network.md) trained two seeds on 1,364,701 HTS002 rows. On unseen scaffolds, and on unseen scaffolds with unseen donors, the per-dose median has lower MAE than the network (0.6941 versus 0.7201, and 0.6901 versus 0.7313). On unseen donors with training scaffolds the network MAE is 0.4672, lower than the dose median, and higher than a training compound-and-dose median at 0.4236. Cell-effect error stays within 0.01 of the dose median. Checkpoints stay local until provenance and benchmark review.
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)
