@@ -1,3 +1,4 @@
 .geo-cache/
+.data-cache/
 __pycache__/
 *.pyc
