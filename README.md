@@ -25,6 +25,20 @@ Matrix columns join to treatment `column_name`. Matrix rows join to cell-line `r
 
 The dataset is CC BY 4.0. Cite DepMap, Broad; Corsello, Steven; Kocak, Mustafa; Golub, Todd (2019). PRISM Repurposing 19Q4 Dataset. figshare. Dataset. https://doi.org/10.6084/m9.figshare.9393293.v4. The MIT license does not cover it.
 
+## DepMap expression and response models
+
+Checkpoint `qhl-prism-hts002-0.1.0a1` is the frozen cell-model catalog in [catalog/](catalog/). Eligible lines are the catalog rows with `paired_data_status` of `paired`. Pretreatment expression is DepMap 24Q4 `OmicsExpressionProteinCodingGenesTPMLogp1.csv` ([27993248 version 1](https://doi.org/10.25452/figshare.plus.27993248.v1)), protein-coding log2(TPM+1), matched by DepMap ID. It is not a treated readout and it is not the GSE191092 liver assay. Development responses are the PRISM secondary-screen `HTS002` measurements. The expression matrix and the model metrics stay in `.data-cache/`.
+
+```bash
+python src/response_model.py
+```
+
+The comparison uses three predictors of HTS002 log2 fold change: the median response in a dose bin, an L2-penalized linear model on a Morgan fingerprint and log10 dose, and the same linear model with principal components of pretreatment expression. Scaffolds are Bemis-Murcko scaffolds. Compounds that share a scaffold stay together. Cell lines are split by the catalog field `same_donor_split_group`, so lines from one donor stay on the same side. The reported slices are held-out scaffolds with development cell lines, development scaffolds with held-out donor groups, and the cases where both are held out.
+
+Gene medians, the variance filter, and the components are fit on development cell lines. Feature means and scales, the dose medians, and both linear models are fit on fit rows. A calibration holdout from those development rows sets a 90% absolute-residual interval. The structure model abstains when the maximum Tanimoto similarity to a development compound is below 0.30. The expression model also abstains when a cell line is farther from the development cell lines than the 95th percentile nearest-neighbor distance. The dose median abstains when its training bin has fewer than 30 rows.
+
+The PRISM primary screen from Figshare 9393293 version 4 is reserved for one blind pass. It uses the same viability readout, DMSO control, and micromolar dose unit, and its matrix is not part of the HTS002 development rows. The command writes the secondary-screen metrics before it downloads or reads the primary-screen response matrix, then applies the frozen parameters once. Cite the expression release as Broad DepMap (2024). DepMap 24Q4 Public, version 1. figshare+. Dataset. https://doi.org/10.25452/figshare.plus.27993248.v1. The catalog and both public datasets are CC BY 4.0. The catalog's published MCF7 minus A549 check is reported as the preview's own diagnostic and is not refit.
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)
