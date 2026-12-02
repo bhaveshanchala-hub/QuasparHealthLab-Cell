@@ -98,6 +98,15 @@ Broad's processing script collapses replicate wells with a median keyed on cell,
 
 Version 0.1.0 results are superseded. Its noise floor of MAE 0.31 and the statement that donor differences are largely noise are withdrawn. It used mean aggregation and a two-cell difference, while the labels are medians and the metric uses deviations from a group mean. Its replicate audit read all HTS002 rows, including frozen-holdout measurements, as descriptive QC; no frozen-holdout prediction was scored. Its disulfiram, zardaverine and DCEBIO correlations used frozen-holdout rows. Its rank statistics broke ties by sort order, and its ridge selection reused a per-cell target computed from all training rows.
 
+### Blinded-evaluation bundle
+
+`src/known_drug_bundle.py` saves the seven known-drug models locally as a versioned, hash-checked bundle. Each compound has four models: compound-dose median, drug-specific tissue, biomarker and bounded expression. Each model is stored with its preprocessing, gene identifiers and tested concentrations. `predict` needs no response labels. It withholds a prediction, with a reason, for unknown compounds, concentrations more than 10% from a tested one, and missing genes, and it writes a timestamped record. Before releasing labels, the partner keeps a receipt of that record. `score` checks the receipt and the order of the timestamps, reconciles every request, and reports "insufficient evidence" when fewer than 10 independent donor groups support a drug. A SYNTHETIC rehearsal (`synthetic-cohort`) practices the whole handoff. Reloaded in a fresh process, the bundle reproduces all 3,473 evaluation predictions bit for bit. Partner requirements are in [docs/partner-data-specification.md](docs/partner-data-specification.md). Weights, predictions and partner data stay in `.data-cache/`.
+
+```bash
+python src/known_drug_bundle.py export
+python src/known_drug_bundle.py verify
+```
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)
