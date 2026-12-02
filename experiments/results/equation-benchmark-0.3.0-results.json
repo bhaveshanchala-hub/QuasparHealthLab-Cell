@@ -1,0 +1,1037 @@
+{
+ "experiment_id": "qhl-equation-benchmark-0.3.0",
+ "plan_file": "experiments/equation-benchmark-0.3.0.json",
+ "plan_sha256": "c05ac44e949e2bc50a1c3f4747b7bd7c0f121e0733c73ee0a19c2fd8dc9a5290",
+ "code_commit_at_run": "d1cd594020d80059fa56a4bb6fc2e9f83ebc965e",
+ "code_file_sha256_at_run": "81957682ca8d9355dcbeacc31e859f8b057e948ed04afc9eac2623f5a1e1a8d8",
+ "code_note": "the benchmark code as run is committed unchanged in 8954ceb (same file SHA-256)",
+ "role": "development result: the unseen-donor slice was inspected before",
+ "split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78",
+ "frozen_holdout": "not read for fitting, not scored",
+ "unseen_molecules": "Unseen molecules. Every equation here has one coefficient set per known drug, so none can predict a molecule it was not trained on. The scaffold-held-out slices (val_scaffold, val_both) are not scored here, and no claim about new molecules follows from this benchmark.",
+ "data": {
+  "n_drugs_eligible": 688,
+  "eligibility_exclusions": {},
+  "dose_alignment_excluded_broad_ids": 1,
+  "n_rows": 335998,
+  "n_eval_donor_groups": 66,
+  "n_eval_cells": 67,
+  "n_train_donor_groups_total": 263,
+  "eval_donors_disjoint_from_train_donors": true,
+  "n_genes_available": 19193
+ },
+ "shuffled_control": {
+  "seed": 20261202,
+  "n_cells": 335,
+  "n_lineage_groups": 21,
+  "n_singleton_lineages": 2,
+  "n_cells_with_own_profile": 0,
+  "rule": "Sattolo cyclic permutation within each lineage among development cells; lineages with one development cell are permuted among themselves"
+ },
+ "global_ridge": {
+  "alpha": 100000.0,
+  "inner_cv_row_mae": {
+   "100000.0": 0.42654477675481856,
+   "10000.0": 0.4265924974300165,
+   "1000.0": 0.4269717718705432,
+   "100.0": 0.43005560595101683,
+   "10.0": 0.4428283535174361,
+   "1.0": 0.47939651142207573
+  },
+  "n_features": 256,
+  "inner_folds": 5,
+  "refit_inside_each_inner_fold": [
+   "compound-dose median",
+   "per-cell residual target",
+   "gene selection",
+   "imputation",
+   "scaling"
+  ]
+ },
+ "summary_table": [
+  {
+   "equation": "E0_dose_median",
+   "fit_split": "train (263 training donor groups, training scaffolds)",
+   "eval_split": "val_donor (unseen donor groups, development, previously inspected)",
+   "n_drugs": 688,
+   "n_eval_donor_groups": 66,
+   "n_rows": 335998,
+   "cell_effect_mae": 0.4241046204768085,
+   "row_mae": 0.4262004199819619,
+   "within_dose_spearman": null
+  },
+  {
+   "equation": "E1_tissue",
+   "fit_split": "train (263 training donor groups, training scaffolds)",
+   "eval_split": "val_donor (unseen donor groups, development, previously inspected)",
+   "n_drugs": 688,
+   "n_eval_donor_groups": 66,
+   "n_rows": 335998,
+   "cell_effect_mae": 0.4223164979197715,
+   "row_mae": 0.4245030777601489,
+   "within_dose_spearman": 0.05181816370074757
+  },
+  {
+   "equation": "E2_expression",
+   "fit_split": "train (263 training donor groups, training scaffolds)",
+   "eval_split": "val_donor (unseen donor groups, development, previously inspected)",
+   "n_drugs": 688,
+   "n_eval_donor_groups": 66,
+   "n_rows": 335998,
+   "cell_effect_mae": 0.41873599035743675,
+   "row_mae": 0.42106017468889506,
+   "within_dose_spearman": 0.0807561865267764
+  },
+  {
+   "equation": "E3_full",
+   "fit_split": "train (263 training donor groups, training scaffolds)",
+   "eval_split": "val_donor (unseen donor groups, development, previously inspected)",
+   "n_drugs": 688,
+   "n_eval_donor_groups": 66,
+   "n_rows": 335998,
+   "cell_effect_mae": 0.41861282414245254,
+   "row_mae": 0.42093518255438056,
+   "within_dose_spearman": 0.08327251893229365
+  },
+  {
+   "equation": "E3a_full_without_dose_expression",
+   "fit_split": "train (263 training donor groups, training scaffolds)",
+   "eval_split": "val_donor (unseen donor groups, development, previously inspected)",
+   "n_drugs": 688,
+   "n_eval_donor_groups": 66,
+   "n_rows": 335998,
+   "cell_effect_mae": 0.4209596872056468,
+   "row_mae": 0.4231572015983164,
+   "within_dose_spearman": 0.07877898466193033
+  },
+  {
+   "equation": "E3s_full_shuffled_expression",
+   "fit_split": "train (263 training donor groups, training scaffolds)",
+   "eval_split": "val_donor (unseen donor groups, development, previously inspected)",
+   "n_drugs": 688,
+   "n_eval_donor_groups": 66,
+   "n_rows": 335998,
+   "cell_effect_mae": 0.42276480800939337,
+   "row_mae": 0.4249353255306991,
+   "within_dose_spearman": 0.04133253833073075
+  },
+  {
+   "equation": "G_global_ridge_256",
+   "fit_split": "train (263 training donor groups, training scaffolds)",
+   "eval_split": "val_donor (unseen donor groups, development, previously inspected)",
+   "n_drugs": 688,
+   "n_eval_donor_groups": 66,
+   "n_rows": 335998,
+   "cell_effect_mae": 0.42404181603432345,
+   "row_mae": 0.4261371206518364,
+   "within_dose_spearman": 0.04617751955081142
+  }
+ ],
+ "decisions": {
+  "D1": {
+   "first": "E1_tissue",
+   "second": "E0_dose_median",
+   "estimate_cell_effect_mae": -0.0017881225570370307,
+   "interval_95": [
+    -0.0028929305591470127,
+    -0.000558036353653356
+   ],
+   "estimate_row_mae": -0.001697342221813003,
+   "interval_95_row_mae": [
+    -0.002844391806817362,
+    -0.0005246595434098555
+   ],
+   "n_finite_draws": 1000,
+   "interval_bonferroni": [
+    -0.0033692192455481882,
+    -0.0002704725058399865
+   ],
+   "improves": true
+  },
+  "D2": {
+   "first": "E2_expression",
+   "second": "E1_tissue",
+   "estimate_cell_effect_mae": -0.003580507562334745,
+   "interval_95": [
+    -0.005607377708786147,
+    -0.0013779893247092714
+   ],
+   "estimate_row_mae": -0.0034429030712538333,
+   "interval_95_row_mae": [
+    -0.005478314486720956,
+    -0.0014087228017963598
+   ],
+   "n_finite_draws": 1000,
+   "interval_bonferroni": [
+    -0.00653127172353495,
+    -0.0007932707258002751
+   ],
+   "improves": true
+  },
+  "D3": {
+   "first": "E3_full",
+   "second": "E1_tissue",
+   "estimate_cell_effect_mae": -0.00370367377731895,
+   "interval_95": [
+    -0.005526908302321204,
+    -0.0017589648173431352
+   ],
+   "estimate_row_mae": -0.0035678952057683344,
+   "interval_95_row_mae": [
+    -0.005426195581418593,
+    -0.0017485434504851466
+   ],
+   "n_finite_draws": 1000,
+   "interval_bonferroni": [
+    -0.006277081114039087,
+    -0.0011904852457442865
+   ],
+   "improves": true
+  },
+  "D4": {
+   "first": "E3a_full_without_dose_expression",
+   "second": "E1_tissue",
+   "estimate_cell_effect_mae": -0.00135681071412469,
+   "interval_95": [
+    -0.0021703380629900667,
+    -0.0004994823572249746
+   ],
+   "estimate_row_mae": -0.0013458761618325155,
+   "interval_95_row_mae": [
+    -0.002173565307182748,
+    -0.000535828307157564
+   ],
+   "n_finite_draws": 1000,
+   "interval_bonferroni": [
+    -0.0024910497710762917,
+    -0.00025654360990328345
+   ],
+   "improves": true
+  },
+  "D5": {
+   "first": "G_global_ridge_256",
+   "second": "E1_tissue",
+   "estimate_cell_effect_mae": 0.0017253181145519547,
+   "interval_95": [
+    0.0005120628089252801,
+    0.0028114900225249787
+   ],
+   "estimate_row_mae": 0.0016340428916875038,
+   "interval_95_row_mae": [
+    0.00047093686217248714,
+    0.0027801819474295606
+   ],
+   "n_finite_draws": 1000,
+   "interval_bonferroni": [
+    0.00026850030578935024,
+    0.0033042102515206933
+   ],
+   "improves": false
+  },
+  "D6": {
+   "first": "E3_full",
+   "second": "E3s_full_shuffled_expression",
+   "estimate_cell_effect_mae": -0.004151983866940823,
+   "interval_95": [
+    -0.006060200557734695,
+    -0.002208436530429835
+   ],
+   "estimate_row_mae": -0.004000142976318566,
+   "interval_95_row_mae": [
+    -0.0059136211695324905,
+    -0.002160741674268288
+   ],
+   "n_finite_draws": 1000,
+   "interval_bonferroni": [
+    -0.006564363620256523,
+    -0.0015360576248281664
+   ],
+   "improves": true
+  },
+  "D7": {
+   "first": "E3_full",
+   "second": "E3a_full_without_dose_expression",
+   "estimate_cell_effect_mae": -0.00234686306319426,
+   "interval_95": [
+    -0.0033961121936649215,
+    -0.00118918410422543
+   ],
+   "estimate_row_mae": -0.002222019043935819,
+   "interval_95_row_mae": [
+    -0.0032915171414609535,
+    -0.001103783016949836
+   ],
+   "n_finite_draws": 1000,
+   "interval_bonferroni": [
+    -0.004219300277525176,
+    -0.0008783583737333395
+   ],
+   "improves": true
+  },
+  "D8": {
+   "first": "E3_full",
+   "second": "E2_expression",
+   "estimate_cell_effect_mae": -0.000123166214984205,
+   "interval_95": [
+    -0.0006285793602867004,
+    0.0003545746388187817
+   ],
+   "estimate_row_mae": -0.00012499213451450109,
+   "interval_95_row_mae": [
+    -0.0006227832274611475,
+    0.00036282540214096473
+   ],
+   "n_finite_draws": 1000,
+   "interval_bonferroni": [
+    -0.0007867164153676902,
+    0.000524946982729191
+   ],
+   "improves": false
+  }
+ },
+ "descriptive_comparisons": {
+  "E1_tissue_minus_E0_dose_median": {
+   "first": "E1_tissue",
+   "second": "E0_dose_median",
+   "estimate_cell_effect_mae": -0.0017881225570370307,
+   "interval_95": [
+    -0.0028929305591470127,
+    -0.000558036353653356
+   ],
+   "estimate_row_mae": -0.001697342221813003,
+   "interval_95_row_mae": [
+    -0.002844391806817362,
+    -0.0005246595434098555
+   ],
+   "n_finite_draws": 1000
+  },
+  "E2_expression_minus_E0_dose_median": {
+   "first": "E2_expression",
+   "second": "E0_dose_median",
+   "estimate_cell_effect_mae": -0.005368630119371776,
+   "interval_95": [
+    -0.007148482110388957,
+    -0.003318045227464209
+   ],
+   "estimate_row_mae": -0.005140245293066836,
+   "interval_95_row_mae": [
+    -0.007022517824011807,
+    -0.0033214589195934043
+   ],
+   "n_finite_draws": 1000
+  },
+  "E3_full_minus_E0_dose_median": {
+   "first": "E3_full",
+   "second": "E0_dose_median",
+   "estimate_cell_effect_mae": -0.005491796334355981,
+   "interval_95": [
+    -0.007390179525174278,
+    -0.0035540885804320787
+   ],
+   "estimate_row_mae": -0.005265237427581337,
+   "interval_95_row_mae": [
+    -0.007183959213363141,
+    -0.0033769588444158938
+   ],
+   "n_finite_draws": 1000
+  },
+  "E3a_full_without_dose_expression_minus_E0_dose_median": {
+   "first": "E3a_full_without_dose_expression",
+   "second": "E0_dose_median",
+   "estimate_cell_effect_mae": -0.0031449332711617206,
+   "interval_95": [
+    -0.004304927929769091,
+    -0.0019236328674235453
+   ],
+   "estimate_row_mae": -0.0030432183836455184,
+   "interval_95_row_mae": [
+    -0.0042269538789661085,
+    -0.0018646410874822508
+   ],
+   "n_finite_draws": 1000
+  },
+  "G_global_ridge_256_minus_E0_dose_median": {
+   "first": "G_global_ridge_256",
+   "second": "E0_dose_median",
+   "estimate_cell_effect_mae": -6.2804442485076e-05,
+   "interval_95": [
+    -0.00012912289346821149,
+    1.2058744152738923e-05
+   ],
+   "estimate_row_mae": -6.329933012549915e-05,
+   "interval_95_row_mae": [
+    -0.00013503887495746046,
+    1.1444179130583311e-05
+   ],
+   "n_finite_draws": 1000
+  },
+  "E3s_full_shuffled_expression_minus_E1_tissue": {
+   "first": "E3s_full_shuffled_expression",
+   "second": "E1_tissue",
+   "estimate_cell_effect_mae": 0.0004483100896218728,
+   "interval_95": [
+    6.901027281406153e-05,
+    0.0007789292030889932
+   ],
+   "estimate_row_mae": 0.00043224777055023145,
+   "interval_95_row_mae": [
+    4.763337657184008e-05,
+    0.0008194825311577058
+   ],
+   "n_finite_draws": 1000
+  },
+  "E2_expression_minus_E3s_full_shuffled_expression": {
+   "first": "E2_expression",
+   "second": "E3s_full_shuffled_expression",
+   "estimate_cell_effect_mae": -0.004028817651956618,
+   "interval_95": [
+    -0.006064532795681215,
+    -0.0017985333180156045
+   ],
+   "estimate_row_mae": -0.0038751508418040648,
+   "interval_95_row_mae": [
+    -0.005944826783423186,
+    -0.001808692178580535
+   ],
+   "n_finite_draws": 1000
+  }
+ },
+ "registered_winner": {
+  "winner": "E3a_full_without_dose_expression",
+  "reference": "E1_tissue",
+  "qualifying": [
+   "E2_expression",
+   "E3_full",
+   "E3a_full_without_dose_expression"
+  ],
+  "trail": [
+   "reference: E1_tissue (D1 improves)",
+   "shuffled-expression gate D6: passed",
+   "qualifying: E2_expression, E3_full, E3a_full_without_dose_expression"
+  ]
+ },
+ "amendment_1": {
+  "amendment": {
+   "id": "qhl-equation-benchmark-0.3.0-amendment-1",
+   "written": "after the 0.3.0 results were seen; post hoc",
+   "defect": "The registered rule falls to E3a whenever E3 fails D7 or D8. With D7 improving (removing the dose-dependent expression term hurts) and D8 not improving (removing tissue does not hurt), it picks E3a, the equation that drops the one term the data say matters, although E3 beats E3a (D7).",
+   "rule": "Start from E3 if it qualifies. Remove the tissue block when D8 shows no improvement; remove the dose-dependent expression block when D7 shows no improvement. Kept both: E3. Kept only the dose-dependent expression: E2. Kept only tissue: E3a. Kept neither: the lower point estimate of E2 and E3a. The result must itself qualify; otherwise the registered rule applies."
+  },
+  "registered_winner": {
+   "winner": "E3a_full_without_dose_expression",
+   "reference": "E1_tissue",
+   "qualifying": [
+    "E2_expression",
+    "E3_full",
+    "E3a_full_without_dose_expression"
+   ],
+   "trail": [
+    "reference: E1_tissue (D1 improves)",
+    "shuffled-expression gate D6: passed",
+    "qualifying: E2_expression, E3_full, E3a_full_without_dose_expression"
+   ]
+  },
+  "amended_choice": {
+   "winner": "E2_expression",
+   "reference": "E1_tissue",
+   "qualifying": [
+    "E2_expression",
+    "E3_full",
+    "E3a_full_without_dose_expression"
+   ],
+   "trail": [
+    "E3 qualifies (D3 and D6)",
+    "tissue block: removed (D8 does not improve)",
+    "dose-dependent expression block: kept (D7 improves)"
+   ],
+   "rule": "qhl-equation-benchmark-0.3.0-amendment-1"
+  },
+  "comparisons_post_hoc": {
+   "E2_minus_E3a": {
+    "first": "E2_expression",
+    "second": "E3a_full_without_dose_expression",
+    "estimate_cell_effect_mae": -0.002223696848210055,
+    "interval_95": [
+     -0.0034869498908292576,
+     -0.0008505194512528086
+    ],
+    "interval_99_375": [
+     -0.004076047042471407,
+     -0.0003886468898044551
+    ]
+   },
+   "E2_minus_E3s": {
+    "first": "E2_expression",
+    "second": "E3s_full_shuffled_expression",
+    "estimate_cell_effect_mae": -0.004028817651956618,
+    "interval_95": [
+     -0.006064532795681215,
+     -0.0017985333180156045
+    ],
+    "interval_99_375": [
+     -0.006800183085234561,
+     -0.0010765844305280258
+    ]
+   },
+   "E3_minus_E3a_D7": {
+    "first": "E3_full",
+    "second": "E3a_full_without_dose_expression",
+    "estimate_cell_effect_mae": -0.00234686306319426,
+    "interval_95": [
+     -0.0033961121936649215,
+     -0.00118918410422543
+    ],
+    "interval_99_375": [
+     -0.004219300277525176,
+     -0.0008783583737333395
+    ]
+   },
+   "E3_minus_E2_D8": {
+    "first": "E3_full",
+    "second": "E2_expression",
+    "estimate_cell_effect_mae": -0.000123166214984205,
+    "interval_95": [
+     -0.0006285793602867004,
+     0.0003545746388187817
+    ],
+    "interval_99_375": [
+     -0.0007867164153676902,
+     0.000524946982729191
+    ]
+   }
+  },
+  "run_decisions_reproduced_from_saved_predictions": true,
+  "note": "post-hoc comparisons on the same development slice; descriptive, not confirmation"
+ },
+ "per_drug_summary": {
+  "D1": {
+   "n_drugs": 688,
+   "n_first_lower_error": 503,
+   "median_difference": -0.00021270848276938592,
+   "n_interval_95_below_zero": 76,
+   "n_interval_95_above_zero": 5,
+   "note": "descriptive per-drug 95% intervals, no multiplicity adjustment"
+  },
+  "D2": {
+   "n_drugs": 688,
+   "n_first_lower_error": 455,
+   "median_difference": -0.0008309598129038198,
+   "n_interval_95_below_zero": 76,
+   "n_interval_95_above_zero": 9,
+   "note": "descriptive per-drug 95% intervals, no multiplicity adjustment"
+  },
+  "D3": {
+   "n_drugs": 688,
+   "n_first_lower_error": 479,
+   "median_difference": -0.0010202534435054256,
+   "n_interval_95_below_zero": 92,
+   "n_interval_95_above_zero": 10,
+   "note": "descriptive per-drug 95% intervals, no multiplicity adjustment"
+  },
+  "D4": {
+   "n_drugs": 688,
+   "n_first_lower_error": 449,
+   "median_difference": -0.0005498615221924408,
+   "n_interval_95_below_zero": 57,
+   "n_interval_95_above_zero": 9,
+   "note": "descriptive per-drug 95% intervals, no multiplicity adjustment"
+  },
+  "D5": {
+   "n_drugs": 688,
+   "n_first_lower_error": 247,
+   "median_difference": 0.00018158817069999222,
+   "n_interval_95_below_zero": 10,
+   "n_interval_95_above_zero": 57,
+   "note": "descriptive per-drug 95% intervals, no multiplicity adjustment"
+  },
+  "D6": {
+   "n_drugs": 688,
+   "n_first_lower_error": 491,
+   "median_difference": -0.0012594175214176995,
+   "n_interval_95_below_zero": 89,
+   "n_interval_95_above_zero": 8,
+   "note": "descriptive per-drug 95% intervals, no multiplicity adjustment"
+  },
+  "D7": {
+   "n_drugs": 688,
+   "n_first_lower_error": 488,
+   "median_difference": -0.00035922844198088555,
+   "n_interval_95_below_zero": 92,
+   "n_interval_95_above_zero": 7,
+   "note": "descriptive per-drug 95% intervals, no multiplicity adjustment"
+  },
+  "D8": {
+   "n_drugs": 688,
+   "n_first_lower_error": 417,
+   "median_difference": -6.0288901434918385e-05,
+   "n_interval_95_below_zero": 42,
+   "n_interval_95_above_zero": 13,
+   "note": "descriptive per-drug 95% intervals, no multiplicity adjustment"
+  }
+ },
+ "stability": {
+  "E2_expression": {
+   "median_gene_set_jaccard_across_inner_folds": 0.196680109785353,
+   "median_share_of_top10_weights_sign_stable_in_4_of_5_folds": 0.6,
+   "term_variance_share_mean_over_drugs": {
+    "X": 0.7033804173797071,
+    "Xz": 0.296619582620293
+   },
+   "term_variance_share_fold_sd_median_over_drugs": {
+    "X": 0.030516811909561774,
+    "Xz": 0.0305168119095618
+   },
+   "selected_settings_top": [
+    {
+     "n_genes": 50,
+     "tissue_penalty": 1.0,
+     "alpha": 100000.0,
+     "n_drugs": 331
+    },
+    {
+     "n_genes": 200,
+     "tissue_penalty": 1.0,
+     "alpha": 100000.0,
+     "n_drugs": 264
+    },
+    {
+     "n_genes": 50,
+     "tissue_penalty": 1.0,
+     "alpha": 10000.0,
+     "n_drugs": 46
+    },
+    {
+     "n_genes": 200,
+     "tissue_penalty": 1.0,
+     "alpha": 10000.0,
+     "n_drugs": 46
+    },
+    {
+     "n_genes": 50,
+     "tissue_penalty": 1.0,
+     "alpha": 1000.0,
+     "n_drugs": 1
+    }
+   ]
+  },
+  "E3_full": {
+   "median_gene_set_jaccard_across_inner_folds": 0.19358002797131046,
+   "median_share_of_top10_weights_sign_stable_in_4_of_5_folds": 0.6,
+   "term_variance_share_mean_over_drugs": {
+    "T": 0.09808307871145362,
+    "Tz": 0.09203858704407862,
+    "X": 0.5625231061600146,
+    "Xz": 0.24735522808445334
+   },
+   "term_variance_share_fold_sd_median_over_drugs": {
+    "T": 0.006269809537679508,
+    "Tz": 0.006562656900507134,
+    "X": 0.03996493046167589,
+    "Xz": 0.029411546720345787
+   },
+   "selected_settings_top": [
+    {
+     "n_genes": 50,
+     "tissue_penalty": 1.0,
+     "alpha": 100000.0,
+     "n_drugs": 175
+    },
+    {
+     "n_genes": 50,
+     "tissue_penalty": 0.1,
+     "alpha": 100000.0,
+     "n_drugs": 164
+    },
+    {
+     "n_genes": 200,
+     "tissue_penalty": 1.0,
+     "alpha": 100000.0,
+     "n_drugs": 127
+    },
+    {
+     "n_genes": 200,
+     "tissue_penalty": 0.1,
+     "alpha": 100000.0,
+     "n_drugs": 113
+    },
+    {
+     "n_genes": 50,
+     "tissue_penalty": 1.0,
+     "alpha": 10000.0,
+     "n_drugs": 41
+    },
+    {
+     "n_genes": 200,
+     "tissue_penalty": 1.0,
+     "alpha": 10000.0,
+     "n_drugs": 28
+    }
+   ]
+  },
+  "E3a_full_without_dose_expression": {
+   "median_gene_set_jaccard_across_inner_folds": 0.1752125701545519,
+   "median_share_of_top10_weights_sign_stable_in_4_of_5_folds": 0.6,
+   "term_variance_share_mean_over_drugs": {
+    "T": 0.15378693137373078,
+    "Tz": 0.17482055047219155,
+    "X": 0.6713925181540776
+   },
+   "term_variance_share_fold_sd_median_over_drugs": {
+    "T": 0.028076516613381487,
+    "Tz": 0.03177178775016273,
+    "X": 0.03873872300429297
+   },
+   "selected_settings_top": [
+    {
+     "n_genes": 50,
+     "tissue_penalty": 0.1,
+     "alpha": 100000.0,
+     "n_drugs": 271
+    },
+    {
+     "n_genes": 50,
+     "tissue_penalty": 1.0,
+     "alpha": 100000.0,
+     "n_drugs": 203
+    },
+    {
+     "n_genes": 200,
+     "tissue_penalty": 0.1,
+     "alpha": 100000.0,
+     "n_drugs": 89
+    },
+    {
+     "n_genes": 200,
+     "tissue_penalty": 1.0,
+     "alpha": 100000.0,
+     "n_drugs": 58
+    },
+    {
+     "n_genes": 50,
+     "tissue_penalty": 0.01,
+     "alpha": 100000.0,
+     "n_drugs": 25
+    },
+    {
+     "n_genes": 200,
+     "tissue_penalty": 0.01,
+     "alpha": 100000.0,
+     "n_drugs": 23
+    }
+   ]
+  }
+ },
+ "spearman": {
+  "E0_dose_median": {
+   "mean_spearman": null,
+   "n_groups_defined": 0,
+   "n_groups_total": 5482,
+   "n_groups_undefined": {
+    "fewer_than_3_pairs": 1,
+    "constant_label": 0,
+    "constant_prediction": 5481
+   },
+   "undefined_reason": "no_group_with_a_defined_correlation",
+   "ties": "averaged ranks; values equal to within 1e-12 relative are tied"
+  },
+  "E1_tissue": {
+   "mean_spearman": 0.05181816370074757,
+   "n_groups_defined": 5481,
+   "n_groups_total": 5482,
+   "n_groups_undefined": {
+    "fewer_than_3_pairs": 1,
+    "constant_label": 0,
+    "constant_prediction": 0
+   },
+   "undefined_reason": null,
+   "ties": "averaged ranks; values equal to within 1e-12 relative are tied"
+  },
+  "E2_expression": {
+   "mean_spearman": 0.0807561865267764,
+   "n_groups_defined": 5481,
+   "n_groups_total": 5482,
+   "n_groups_undefined": {
+    "fewer_than_3_pairs": 1,
+    "constant_label": 0,
+    "constant_prediction": 0
+   },
+   "undefined_reason": null,
+   "ties": "averaged ranks; values equal to within 1e-12 relative are tied"
+  },
+  "E3_full": {
+   "mean_spearman": 0.08327251893229365,
+   "n_groups_defined": 5481,
+   "n_groups_total": 5482,
+   "n_groups_undefined": {
+    "fewer_than_3_pairs": 1,
+    "constant_label": 0,
+    "constant_prediction": 0
+   },
+   "undefined_reason": null,
+   "ties": "averaged ranks; values equal to within 1e-12 relative are tied"
+  },
+  "E3a_full_without_dose_expression": {
+   "mean_spearman": 0.07877898466193033,
+   "n_groups_defined": 5481,
+   "n_groups_total": 5482,
+   "n_groups_undefined": {
+    "fewer_than_3_pairs": 1,
+    "constant_label": 0,
+    "constant_prediction": 0
+   },
+   "undefined_reason": null,
+   "ties": "averaged ranks; values equal to within 1e-12 relative are tied"
+  },
+  "E3s_full_shuffled_expression": {
+   "mean_spearman": 0.04133253833073075,
+   "n_groups_defined": 5481,
+   "n_groups_total": 5482,
+   "n_groups_undefined": {
+    "fewer_than_3_pairs": 1,
+    "constant_label": 0,
+    "constant_prediction": 0
+   },
+   "undefined_reason": null,
+   "ties": "averaged ranks; values equal to within 1e-12 relative are tied"
+  },
+  "G_global_ridge_256": {
+   "mean_spearman": 0.04617751955081142,
+   "n_groups_defined": 5481,
+   "n_groups_total": 5482,
+   "n_groups_undefined": {
+    "fewer_than_3_pairs": 1,
+    "constant_label": 0,
+    "constant_prediction": 0
+   },
+   "undefined_reason": null,
+   "ties": "averaged ranks; values equal to within 1e-12 relative are tied"
+  }
+ },
+ "metric_crosscheck_max_abs_difference": 7.216449660063518e-16,
+ "n_boot": 1000,
+ "bonferroni_level_percent": 99.375,
+ "seconds": {
+  "total": 480.798513617,
+  "drug_fits": 411.078241146,
+  "bootstrap": 53.8191859640001
+ },
+ "hardware": {
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+  "cpus": 4,
+  "gpu": false,
+  "torch": "2.15.0+cpu",
+  "compute": "cpu"
+ },
+ "peak_rss_mib": 1160.21484375,
+ "workers": 4,
+ "weights_note": "Weights are predictive associations within PRISM HTS002, not mechanisms.",
+ "frozen_bundle_donor_check": {
+  "bundle": {
+   "version": "qhl-hts002-known-drug-models-0.2.0",
+   "content_sha256": "1429a972c134447bb849806ae7e82530c1e545b00821a6460e712a9f924d02ec"
+  },
+  "split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78",
+  "recorded_split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78",
+  "all_counts_match": true,
+  "n_training_donor_groups_any_compound": 263,
+  "n_val_donor_groups_never_seen": 66,
+  "n_val_donor_groups": 66,
+  "n_frozen_holdout_donor_groups_never_seen": 141,
+  "note": "Training donors re-derived from the locked split (train mask of each bundle compound) and checked against the counts recorded in the bundle. Every unseen-donor (val_donor) and frozen-holdout donor group listed as never seen was outside the training rows of every bundle model.",
+  "per_compound": [
+   {
+    "name": "tepoxalin",
+    "broad_id": "BRD-K89714990-001-01-5",
+    "training_cells_rederived": 260,
+    "training_cells_recorded": 260,
+    "training_donor_groups_rederived": 255,
+    "training_donor_groups_recorded": 255,
+    "training_rows_rederived": 2074,
+    "training_rows_recorded": 2074,
+    "counts_match": true,
+    "evaluation_donor_groups": 65,
+    "evaluation_donor_groups_never_seen": 65,
+    "evaluation_donor_groups_seen": []
+   },
+   {
+    "name": "docetaxel",
+    "broad_id": "BRD-K30577245-341-01-9",
+    "training_cells_rederived": 261,
+    "training_cells_recorded": 261,
+    "training_donor_groups_rederived": 256,
+    "training_donor_groups_recorded": 256,
+    "training_rows_rederived": 2081,
+    "training_rows_recorded": 2081,
+    "counts_match": true,
+    "evaluation_donor_groups": 63,
+    "evaluation_donor_groups_never_seen": 63,
+    "evaluation_donor_groups_seen": []
+   },
+   {
+    "name": "paclitaxel",
+    "broad_id": "BRD-K62008436-001-22-1",
+    "training_cells_rederived": 261,
+    "training_cells_recorded": 261,
+    "training_donor_groups_rederived": 256,
+    "training_donor_groups_recorded": 256,
+    "training_rows_rederived": 2080,
+    "training_rows_recorded": 2080,
+    "counts_match": true,
+    "evaluation_donor_groups": 63,
+    "evaluation_donor_groups_never_seen": 63,
+    "evaluation_donor_groups_seen": []
+   },
+   {
+    "name": "vincristine",
+    "broad_id": "BRD-K12251893-065-04-7",
+    "training_cells_rederived": 267,
+    "training_cells_recorded": 267,
+    "training_donor_groups_rederived": 262,
+    "training_donor_groups_recorded": 262,
+    "training_rows_rederived": 2100,
+    "training_rows_recorded": 2100,
+    "counts_match": true,
+    "evaluation_donor_groups": 65,
+    "evaluation_donor_groups_never_seen": 65,
+    "evaluation_donor_groups_seen": []
+   },
+   {
+    "name": "carfilzomib",
+    "broad_id": "BRD-K15179879-001-03-2",
+    "training_cells_rederived": 258,
+    "training_cells_recorded": 258,
+    "training_donor_groups_rederived": 254,
+    "training_donor_groups_recorded": 254,
+    "training_rows_rederived": 1545,
+    "training_rows_recorded": 1545,
+    "counts_match": true,
+    "evaluation_donor_groups": 64,
+    "evaluation_donor_groups_never_seen": 64,
+    "evaluation_donor_groups_seen": []
+   },
+   {
+    "name": "anagrelide",
+    "broad_id": "BRD-K62200014-003-10-5",
+    "training_cells_rederived": 251,
+    "training_cells_recorded": 251,
+    "training_donor_groups_rederived": 246,
+    "training_donor_groups_recorded": 246,
+    "training_rows_rederived": 2006,
+    "training_rows_recorded": 2006,
+    "counts_match": true,
+    "evaluation_donor_groups": 62,
+    "evaluation_donor_groups_never_seen": 62,
+    "evaluation_donor_groups_seen": []
+   },
+   {
+    "name": "tanaproget",
+    "broad_id": "BRD-K99604664-001-01-1",
+    "training_cells_rederived": 261,
+    "training_cells_recorded": 261,
+    "training_donor_groups_rederived": 256,
+    "training_donor_groups_recorded": 256,
+    "training_rows_rederived": 2088,
+    "training_rows_recorded": 2088,
+    "counts_match": true,
+    "evaluation_donor_groups": 64,
+    "evaluation_donor_groups_never_seen": 64,
+    "evaluation_donor_groups_seen": []
+   }
+  ]
+ },
+ "candidate_checkpoints": {
+  "E2_expression": {
+   "version": "qhl-hts002-equation-candidate-0.3.0-E2_expression",
+   "selection": "amendment 1 (post hoc term-removal rule); recommended",
+   "code_commit": "8954ceb9b03ddabcabd7d5dd50f661f511147a5f",
+   "fit": "train + val_donor rows of the 688 eligible drugs (329 development donor groups); frozen holdout not read",
+   "n_compounds": 688,
+   "n_development_donor_groups": 329,
+   "arrays_sha256": "9c795cc04904201c8c705882db08e3fbde592be77a520cb08ad8f4fd5e6bbebe",
+   "reference_predictions_sha256": "e5f6eb1bc711f2a76c1082efe2496e4840577e0cdd1a8e65524701278004dc77",
+   "data": {
+    "studies": [
+     "prism-hts002-19q4"
+    ],
+    "expression": "depmap-24q4-OmicsExpressionProteinCodingGenesTPMLogp1",
+    "eligible_frame_npz_sha256": "c80b1f05a19d4b7143e4e2b45e7580b492cebc47480a58b80555e8b9eddd9502",
+    "expression_manifest_sha256": "8a64d323c6029ed1417b1f8ab4bc940771afaed529ca24e9e7653d2593e78eb6"
+   },
+   "study_manifests": [
+    {
+     "release": "DepMap_expression@24Q4",
+     "role": "predictor_source",
+     "manifest_sha256": "e2e4b580a2f25fb18bb979b5fef24e1495a6923b28783e59e336ff33a551fdc5"
+    },
+    {
+     "release": "PRISM_Repurposing_secondary@19Q4_HTS002",
+     "role": "development",
+     "manifest_sha256": "214d95d4930e782b14cf99115928226357576e76cb4817f8111e2ff1dd9ae49a"
+    }
+   ],
+   "retrain_seconds": 130.8,
+   "fresh_process_check": {
+    "n_rows": 1698335,
+    "n_bitwise_equal": 1698335,
+    "max_abs_difference": 0.0,
+    "n_nonfinite": 0,
+    "training_modules_imported": [],
+    "seconds": 16.541794069999924,
+    "passed": true
+   },
+   "incumbent": {
+    "version": "qhl-hts002-known-drug-models-0.2.0",
+    "content_sha256": "1429a972c134447bb849806ae7e82530c1e545b00821a6460e712a9f924d02ec",
+    "path": ".data-cache/known-drug-bundle/qhl-hts002-known-drug-models-0.2.0",
+    "role": "frozen seven-drug bundle for the partner study"
+   }
+  },
+  "E3a_full_without_dose_expression": {
+   "version": "qhl-hts002-equation-candidate-0.3.0-E3a_full_without_dose_expression",
+   "selection": "registered winner rule of plan 0.3.0",
+   "code_commit": "8954ceb9b03ddabcabd7d5dd50f661f511147a5f",
+   "fit": "train + val_donor rows of the 688 eligible drugs (329 development donor groups); frozen holdout not read",
+   "n_compounds": 688,
+   "n_development_donor_groups": 329,
+   "arrays_sha256": "34e01570b0036747bb846d94b5cc335aa4663e74f96ac78f35e5079d6cf223c5",
+   "reference_predictions_sha256": "35819dd43806efcc8573463cc49756446ce42170a02ef2a667356363c1202be2",
+   "data": {
+    "studies": [
+     "prism-hts002-19q4"
+    ],
+    "expression": "depmap-24q4-OmicsExpressionProteinCodingGenesTPMLogp1",
+    "eligible_frame_npz_sha256": "c80b1f05a19d4b7143e4e2b45e7580b492cebc47480a58b80555e8b9eddd9502",
+    "expression_manifest_sha256": "8a64d323c6029ed1417b1f8ab4bc940771afaed529ca24e9e7653d2593e78eb6"
+   },
+   "study_manifests": [
+    {
+     "release": "DepMap_expression@24Q4",
+     "role": "predictor_source",
+     "manifest_sha256": "e2e4b580a2f25fb18bb979b5fef24e1495a6923b28783e59e336ff33a551fdc5"
+    },
+    {
+     "release": "PRISM_Repurposing_secondary@19Q4_HTS002",
+     "role": "development",
+     "manifest_sha256": "214d95d4930e782b14cf99115928226357576e76cb4817f8111e2ff1dd9ae49a"
+    }
+   ],
+   "retrain_seconds": 134.5,
+   "fresh_process_check": {
+    "n_rows": 1698335,
+    "n_bitwise_equal": 1614460,
+    "max_abs_difference": 8.881784197001252e-16,
+    "n_nonfinite": 0,
+    "training_modules_imported": [],
+    "seconds": 12.841125508999994,
+    "passed": true
+   },
+   "incumbent": {
+    "version": "qhl-hts002-known-drug-models-0.2.0",
+    "content_sha256": "1429a972c134447bb849806ae7e82530c1e545b00821a6460e712a9f924d02ec",
+    "path": ".data-cache/known-drug-bundle/qhl-hts002-known-drug-models-0.2.0",
+    "role": "frozen seven-drug bundle for the partner study"
+   }
+  }
+ },
+ "kept_local": "per-drug predictions, per-drug weights and fold weights, checkpoint arrays and manifests (.data-cache/)"
+}

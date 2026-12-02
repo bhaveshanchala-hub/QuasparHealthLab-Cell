@@ -538,6 +538,46 @@ def choose_winner(decisions):
             "trail": trail}
 
 
+AMENDMENT_1 = {
+    "id": "qhl-equation-benchmark-0.3.0-amendment-1",
+    "written": "after the 0.3.0 results were seen; post hoc",
+    "defect": "The registered rule falls to E3a whenever E3 fails D7 or D8. With D7 improving (removing the "
+              "dose-dependent expression term hurts) and D8 not improving (removing tissue does not hurt), it picks "
+              "E3a, the equation that drops the one term the data say matters, although E3 beats E3a (D7).",
+    "rule": "Start from E3 if it qualifies. Remove the tissue block when D8 shows no improvement; remove the "
+            "dose-dependent expression block when D7 shows no improvement. Kept both: E3. Kept only the "
+            "dose-dependent expression: E2. Kept only tissue: E3a. Kept neither: the lower point estimate of E2 and "
+            "E3a. The result must itself qualify; otherwise the registered rule applies.",
+}
+
+
+def choose_by_term_removal(decisions):
+    """Amendment 1 (post hoc): keep exactly the terms whose removal significantly worsens error."""
+    imp = {k: bool(v["improves"]) for k, v in decisions.items() if not k.startswith("_")}
+    registered = choose_winner(decisions)
+    gate = imp["D6"]
+    qualifies = {E2: imp["D2"] and gate, E3: imp["D3"] and gate, E3A: imp["D4"] and gate}
+    if not qualifies[E3]:
+        return {**registered, "rule": "registered (E3 does not qualify)"}
+    keep_tissue, keep_dose_expression = imp["D8"], imp["D7"]
+    if keep_tissue and keep_dose_expression:
+        chosen = E3
+    elif keep_dose_expression:
+        chosen = E2
+    elif keep_tissue:
+        chosen = E3A
+    else:
+        chosen = min((E2, E3A), key=lambda e: decisions["_point"][e])
+    if not qualifies.get(chosen, False):
+        return {**registered, "rule": f"registered ({chosen} does not qualify)"}
+    trail = [f"E3 qualifies (D3 and D6)",
+             f"tissue block: {'kept' if keep_tissue else 'removed'} (D8 {'improves' if keep_tissue else 'does not improve'})",
+             f"dose-dependent expression block: {'kept' if keep_dose_expression else 'removed'} "
+             f"(D7 {'improves' if keep_dose_expression else 'does not improve'})"]
+    return {"winner": chosen, "reference": registered["reference"], "qualifying": registered["qualifying"],
+            "trail": trail, "rule": AMENDMENT_1["id"]}
+
+
 # ----------------------------------------------------------------------------
 # Data, eligibility, shuffled control
 # ----------------------------------------------------------------------------
@@ -931,11 +971,32 @@ def _checkpoint_arrays(fit, eq, choice, prefix):
     return arrays, meta
 
 
-def retrain_candidate(winner, warehouse=None, out_root=CHECKPOINT_ROOT, workers=4, limit=None,
-                      incumbent=None):
-    """Refit ``winner`` on every development donor (train + val_donor) of the eligible drugs."""
-    import donor_signal_diagnostic as dsd  # noqa: E402
+def _retrain_job(job):
+    """Refit one drug on its development rows; return only arrays, metadata and fitted values."""
+    index, pos, rows, winner = job
+    data, donor_of_cell = _STATE["data"], _STATE["donor_of_cell"]
+    seed = SEED + int(pos)
+    prefix = f"c{index:04d}"
+    if winner == E0:
+        fit = FamilyFit().fit(data, rows, data["matrix"])
+        choice = {"n_genes": None, "tissue_penalty": None, "alpha": None}
+    else:
+        finals, choices, _folds, _ = select_and_fit(data, rows, donor_of_cell, seed, None, equations=(winner,),
+                                                    keep_fold_weights=False)
+        fit, choice = finals["real"], choices[winner]
+    arrays, meta = _checkpoint_arrays(fit, winner, choice, prefix)
+    genes = [data["gene_ids"][int(c)] for c in fit.cols] if winner in (E2, E3, E3A) else []
+    if winner == E0:
+        pred = fit.base(data, rows)
+    else:
+        pred = fit.predict(data, rows, data["matrix"], winner, choice["n_genes"], choice["tissue_penalty"],
+                           [choice["alpha"]])[:, 0]
+    return arrays, meta, choice, genes, pred
 
+
+def retrain_candidate(winner, warehouse=None, out_root=CHECKPOINT_ROOT, workers=4, limit=None,
+                      incumbent=None, selection=None, study_manifests=None):
+    """Refit ``winner`` on every development donor (train + val_donor) of the eligible drugs."""
     plan, plan_sha = load_plan()
     frame, partition, data, masks, excluded = load_data(warehouse)
     donor_of_cell = list(frame["donor_groups"])
@@ -950,30 +1011,24 @@ def retrain_candidate(winner, warehouse=None, out_root=CHECKPOINT_ROOT, workers=
     arrays, compounds = {}, []
     all_rows, all_pred = [], []
     started = time.perf_counter()
-    for pos, _tr, _ev in jobs:
-        rows = np.flatnonzero(dev_mask & (data["compound_index"] == pos))
-        seed = SEED + int(pos)
-        prefix = f"c{len(compounds):04d}"
-        if winner == E0:
-            fit = FamilyFit().fit(data, rows, data["matrix"])
-            choice = {"n_genes": None, "tissue_penalty": None, "alpha": None}
-        else:
-            finals, choices, _folds, _ = select_and_fit(data, rows, donor_of_cell, seed, None, equations=(winner,),
-                                                        keep_fold_weights=False)
-            fit, choice = finals["real"], choices[winner]
-        a, meta = _checkpoint_arrays(fit, winner, choice, prefix)
+    work = [(i, pos, np.flatnonzero(dev_mask & (data["compound_index"] == pos)), winner)
+            for i, (pos, _tr, _ev) in enumerate(jobs)]
+    state = {"data": data, "donor_of_cell": donor_of_cell}
+    if workers <= 1:
+        _init_worker(state)
+        fitted = [_retrain_job(j) for j in work]
+    else:
+        import multiprocessing as mp
+
+        _STATE.update(state)  # inherited through fork
+        with mp.get_context("fork").Pool(workers) as pool:
+            fitted = pool.map(_retrain_job, work, chunksize=1)
+    for (index, pos, rows, _w), (a, meta, choice, genes, pred) in zip(work, fitted):
         arrays.update(a)
-        genes = [data["gene_ids"][int(c)] for c in fit.cols] if winner in (E2, E3, E3A) else []
-        compounds.append({"broad_id": frame["compound_labels"][pos], "prefix": prefix, "choice": choice,
-                          "screened_gene_ids": genes, "n_rows": int(rows.size),
-                          "n_cells": int(np.unique(data["cell_index"][rows]).size),
-                          "n_donor_groups": len({donor_of_cell[int(c)] for c in np.unique(data["cell_index"][rows])}),
-                          **meta})
-        if winner == E0:
-            pred = fit.base(data, rows)
-        else:
-            pred = fit.predict(data, rows, data["matrix"], winner, choice["n_genes"], choice["tissue_penalty"],
-                               [choice["alpha"]])[:, 0]
+        cells = np.unique(data["cell_index"][rows])
+        compounds.append({"broad_id": frame["compound_labels"][pos], "prefix": f"c{index:04d}", "choice": choice,
+                          "screened_gene_ids": genes, "n_rows": int(rows.size), "n_cells": int(cells.size),
+                          "n_donor_groups": len({donor_of_cell[int(c)] for c in cells}), **meta})
         all_rows.append(rows)
         all_pred.append(pred)
     out.mkdir(parents=True, exist_ok=True)
@@ -1013,6 +1068,12 @@ def retrain_candidate(winner, warehouse=None, out_root=CHECKPOINT_ROOT, workers=
         "arrays_sha256": file_sha256(out / "arrays.npz"),
         "reference_predictions_sha256": file_sha256(out / "reference_predictions.npz"),
         "incumbent": incumbent,
+        "selection": selection,
+        "study_manifests": study_manifests or [],
+        "preprocessing": "per drug, stored in arrays.npz: dose_median (training median per dose code), z_mu/z_sd "
+                         "(log10 concentration), levels/t_mu/t_sd (lineage one-hot), x_med/x_mu/x_sd (screened "
+                         "genes), col_mean (design column means), coef (ridge weights)",
+        "workers": int(workers),
         "seconds": time.perf_counter() - started,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
@@ -1022,9 +1083,45 @@ def retrain_candidate(winner, warehouse=None, out_root=CHECKPOINT_ROOT, workers=
     if incumbent and not any(c.get("status") == "incumbent" for c in registry["checkpoints"]):
         registry["checkpoints"].append({**incumbent, "status": "incumbent"})
     registry["checkpoints"].append({"version": version, "status": "candidate", "path": str(out.relative_to(ROOT)),
-                                    "equation": winner, "manifest_sha256": file_sha256(out / "manifest.json")})
+                                    "equation": winner, "selection": selection,
+                                    "manifest_sha256": file_sha256(out / "manifest.json")})
     registry_path.write_text(json.dumps(registry, indent=1), encoding="utf-8")
     return manifest
+
+
+def amendment_report(out_dir=OUT_DIR, warehouse=None, n_boot=N_BOOT):
+    """Amendment 1 (post hoc): re-derive the decisions from the saved predictions, apply the term-removal rule,
+    and add descriptive comparisons the registered plan did not list. Uses the run's bootstrap draws (same seed)."""
+    out_dir = Path(out_dir)
+    results = json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
+    frame, partition, data, masks, excluded = load_data(warehouse)
+    donor_of_cell = list(frame["donor_groups"])
+    with np.load(out_dir / "eval_predictions.npz", allow_pickle=False) as saved:
+        rows = saved["rows"]
+        preds = [saved[eq] for eq in EQUATIONS]
+    y = data["responses"][rows]
+    comp, code, cell = data["compound_index"][rows], data["codes"][rows], data["cell_index"][rows]
+    scorer = PairedScorer(y, comp, code, cell, [donor_of_cell[int(c)] for c in cell])
+    _per, macro = scorer.cell_effect([scorer.aggregate(p) for p in preds])
+    idx = {eq: i for i, eq in enumerate(EQUATIONS)}
+    extra = {"E2_minus_E3a": (E2, E3A), "E2_minus_E3s": (E2, E3S), "E3_minus_E3a_D7": (E3, E3A),
+             "E3_minus_E2_D8": (E3, E2)}
+    draws, _ = paired_bootstrap(scorer, preds, EQUATIONS, extra, n_boot=n_boot, per_drug=False)
+    adjusted = 100.0 * (1.0 - 0.05 / len(DECISIONS))
+    comparisons = {}
+    for label, (a, b) in extra.items():
+        comparisons[label] = {"first": a, "second": b, "estimate_cell_effect_mae": float(macro[idx[a]] - macro[idx[b]]),
+                              "interval_95": percentile_interval(draws[label]["cell_effect"], 95.0),
+                              "interval_99_375": percentile_interval(draws[label]["cell_effect"], adjusted)}
+    reproduced = all(abs(comparisons[k]["interval_99_375"][i] - results["decisions"][d]["interval_bonferroni"][i]) < 1e-12
+                     for k, d in (("E3_minus_E3a_D7", "D7"), ("E3_minus_E2_D8", "D8")) for i in (0, 1))
+    point = {row["equation"]: row["cell_effect_mae"] for row in results["summary_table"]}
+    amended = choose_by_term_removal({**results["decisions"], "_point": point})
+    report = {"amendment": AMENDMENT_1, "registered_winner": results["winner"], "amended_choice": amended,
+              "comparisons_post_hoc": comparisons, "run_decisions_reproduced_from_saved_predictions": reproduced,
+              "note": "post-hoc comparisons on the same development slice; descriptive, not confirmation"}
+    (out_dir / "amendment-1.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
 
 
 def load_checkpoint(path):
@@ -1150,8 +1247,10 @@ def main(argv=None):
     p = sub.add_parser("bundle-donors")
     p.add_argument("--bundle", default=str(ROOT / ".data-cache" / "known-drug-bundle" /
                                          "qhl-hts002-known-drug-models-0.2.0"))
+    sub.add_parser("amendment", help="post-hoc amendment 1: term-removal rule and extra comparisons")
     p = sub.add_parser("retrain")
     p.add_argument("--equation", choices=EQUATIONS[:5], required=True)
+    p.add_argument("--selection", required=True, help="why this equation (e.g. registered rule, amendment 1)")
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--limit", type=int)
     p = sub.add_parser("verify-checkpoint")
@@ -1174,11 +1273,23 @@ def main(argv=None):
             m = json.loads((bundle / "manifest.json").read_text())
             incumbent = {"version": m["content"]["bundle_version"], "content_sha256": m["content_sha256"],
                          "path": str(bundle.relative_to(ROOT)), "role": "frozen seven-drug bundle for the partner study"}
-        manifest = retrain_candidate(args.equation, workers=args.workers, limit=args.limit, incumbent=incumbent)
+        studies = []
+        registry_file = ROOT / ".data-cache" / "studies" / "registry.json"
+        if registry_file.exists():
+            for key, entry in sorted(json.loads(registry_file.read_text())["releases"].items()):
+                if entry["role"] in ("development", "predictor_source"):
+                    studies.append({"release": key, "role": entry["role"],
+                                    "manifest_sha256": entry["manifests"][-1]["manifest_sha256"]})
+        manifest = retrain_candidate(args.equation, workers=args.workers, limit=args.limit, incumbent=incumbent,
+                                     selection=args.selection, study_manifests=studies)
         result = {k: manifest[k] for k in ("version", "equation", "created_utc", "arrays_sha256", "seconds")}
         result["n_compounds"] = len(manifest["compounds"])
+    elif args.command == "amendment":
+        result = amendment_report()
     else:
         result = verify_checkpoint_fresh(args.checkpoint)
+        out = Path(args.checkpoint) / "fresh_process_check.json"
+        out.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2, default=str))
     return 0
 

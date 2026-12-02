@@ -1,0 +1,194 @@
+{
+  "assay": {
+    "technology": "GDSC2 fitted dose-response curves only"
+  },
+  "counts": {
+    "fitted_curves": 242036
+  },
+  "duplicates_with_other_releases": {
+    "compared_metadata": [
+      "MIN_CONC",
+      "MAX_CONC",
+      "DRUG_NAME",
+      "CELL_LINE_NAME",
+      "COSMIC_ID",
+      "NLME_CURVE_ID",
+      "NLME_RESULT_ID"
+    ],
+    "examples_of_changes": {
+      "MAX_CONC": [
+        {
+          "8.4": "8",
+          "8.5": "6",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1005"
+          ]
+        },
+        {
+          "8.4": "10",
+          "8.5": "2",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1013"
+          ]
+        },
+        {
+          "8.4": "10",
+          "8.5": "2",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1051"
+          ]
+        }
+      ],
+      "NLME_CURVE_ID": [
+        {
+          "8.4": "18997884",
+          "8.5": "15998635",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1003"
+          ]
+        },
+        {
+          "8.4": "18997885",
+          "8.5": "15998636",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1004"
+          ]
+        },
+        {
+          "8.4": "18997886",
+          "8.5": "15998637",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1005"
+          ]
+        }
+      ],
+      "NLME_RESULT_ID": [
+        {
+          "8.4": "401",
+          "8.5": "343",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1003"
+          ]
+        },
+        {
+          "8.4": "401",
+          "8.5": "343",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1004"
+          ]
+        },
+        {
+          "8.4": "401",
+          "8.5": "343",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1005"
+          ]
+        }
+      ]
+    },
+    "identity": [
+      "DATASET",
+      "SANGER_MODEL_ID",
+      "DRUG_ID"
+    ],
+    "n_8.4": 242036,
+    "n_8.5": 242036,
+    "n_only_in_8.4": 3,
+    "n_only_in_8.5": 3,
+    "n_same_experiment_in_both": 242033,
+    "n_same_experiment_metadata_changed_by_field": {
+      "MAX_CONC": 14106,
+      "NLME_CURVE_ID": 242033,
+      "NLME_RESULT_ID": 242033
+    },
+    "n_same_experiment_metadata_identical": 0,
+    "note": "NLME curve and result ids are release-specific numbers; a change there alone is a renumbering, not a new experiment",
+    "rule": "an experiment in both releases is counted once, under 8.5; changed metadata is taken from 8.5 and listed here"
+  },
+  "endpoints": [
+    {
+      "conversion": "none",
+      "kind": "ic50",
+      "name": "LN_IC50 (fitted)",
+      "status": "reserved, not read",
+      "timing": "post_treatment",
+      "unit": "ln(uM)"
+    },
+    {
+      "conversion": "none",
+      "kind": "auc",
+      "name": "AUC (fitted)",
+      "status": "reserved, not read",
+      "timing": "post_treatment",
+      "unit": "fraction"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 21324432,
+      "columns_read": [
+        "DATASET",
+        "NLME_RESULT_ID",
+        "NLME_CURVE_ID",
+        "COSMIC_ID",
+        "CELL_LINE_NAME",
+        "SANGER_MODEL_ID",
+        "TCGA_DESC",
+        "DRUG_ID",
+        "DRUG_NAME",
+        "PUTATIVE_TARGET",
+        "PATHWAY_NAME",
+        "COMPANY_ID",
+        "WEBRELEASE",
+        "MIN_CONC",
+        "MAX_CONC"
+      ],
+      "columns_reserved_unread": [
+        "LN_IC50",
+        "AUC",
+        "RMSE",
+        "Z_SCORE"
+      ],
+      "path": ".data-cache/studies/gdsc/downloads/GDSC_release8.4/GDSC2_fitted_dose_response_24Jul22.xlsx",
+      "sha256": "6757b6d2bda06d810dcb67ebdd40e13a8634e86ea5d568710608773d8a05a186",
+      "source_url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.4/GDSC2_fitted_dose_response_24Jul22.xlsx"
+    },
+    {
+      "bytes": 46414,
+      "path": ".data-cache/studies/gdsc/downloads/GDSC_release8.4/screened_compounds_rel_8.4.csv",
+      "sha256": "d3cbb8b595980b36bf92d54af1da1dd995d2e2ce624c7cc70aacf2a754dce782",
+      "source_url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.4/screened_compounds_rel_8.4.csv"
+    }
+  ],
+  "format": "qhl-study-manifest/1",
+  "identifiers": {
+    "cell": "SANGER_MODEL_ID, mapped to DepMap ACH ids through Cell Model Passports BROAD_ID",
+    "donor": "Cell Model Passports patient_id; QHL donor group through the DepMap id",
+    "drug": "GDSC DRUG_ID (names and synonyms only; no structure in the release)"
+  },
+  "manifest_sha256": "1960c45b8d2486e8dccca78badb4b97593fc1b9313e01a6fbd6f4af9694b0fa8",
+  "manifest_version": 1,
+  "outcomes_read": false,
+  "release": "8.4",
+  "role": "superseded_duplicate",
+  "role_reason": "its fitted curves are carried again by release 8.5 (see duplicates); counted once, under 8.5",
+  "study": "GDSC2"
+}

@@ -1,0 +1,81 @@
+{
+  "format": "qhl-study-registry/1",
+  "releases": {
+    "DepMap_expression@24Q4": {
+      "events": [
+        {
+          "event": "registered",
+          "role": "predictor_source",
+          "utc": "2026-12-02T15:16:23Z"
+        }
+      ],
+      "manifests": [
+        {
+          "manifest_sha256": "e2e4b580a2f25fb18bb979b5fef24e1495a6923b28783e59e336ff33a551fdc5",
+          "manifest_version": 1,
+          "utc": "2026-12-02T15:16:23Z"
+        }
+      ],
+      "release": "24Q4",
+      "role": "predictor_source",
+      "study": "DepMap_expression"
+    },
+    "GDSC2@8.4": {
+      "events": [
+        {
+          "event": "registered",
+          "role": "superseded_duplicate",
+          "utc": "2026-12-02T15:16:31Z"
+        }
+      ],
+      "manifests": [
+        {
+          "manifest_sha256": "1960c45b8d2486e8dccca78badb4b97593fc1b9313e01a6fbd6f4af9694b0fa8",
+          "manifest_version": 1,
+          "utc": "2026-12-02T15:16:31Z"
+        }
+      ],
+      "release": "8.4",
+      "role": "superseded_duplicate",
+      "study": "GDSC2"
+    },
+    "GDSC2@8.5": {
+      "events": [
+        {
+          "event": "registered",
+          "role": "reserved_confirmation",
+          "utc": "2026-12-02T15:16:31Z"
+        }
+      ],
+      "manifests": [
+        {
+          "manifest_sha256": "666dd6ec7869d577d40fcad24ba454a0edb465db0e8bfb7066084bb2676f5fc0",
+          "manifest_version": 1,
+          "utc": "2026-12-02T15:16:31Z"
+        }
+      ],
+      "release": "8.5",
+      "role": "reserved_confirmation",
+      "study": "GDSC2"
+    },
+    "PRISM_Repurposing_secondary@19Q4_HTS002": {
+      "events": [
+        {
+          "event": "registered",
+          "role": "development",
+          "utc": "2026-12-02T15:16:23Z"
+        }
+      ],
+      "manifests": [
+        {
+          "manifest_sha256": "214d95d4930e782b14cf99115928226357576e76cb4817f8111e2ff1dd9ae49a",
+          "manifest_version": 1,
+          "utc": "2026-12-02T15:16:23Z"
+        }
+      ],
+      "release": "19Q4_HTS002",
+      "role": "development",
+      "study": "PRISM_Repurposing_secondary"
+    }
+  }
+}
