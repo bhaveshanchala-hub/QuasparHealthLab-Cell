@@ -18,6 +18,7 @@ import tempfile
 import time
 import unittest
 from collections import defaultdict
+from unittest import mock
 from pathlib import Path
 
 import numpy as np
@@ -353,12 +354,14 @@ def _label_rows(data, requests):
 class HandoffTestCase(BundleTestCase):
     """Predict, acknowledge, release labels, score: the partner rehearsal in miniature."""
 
-    def cohort(self, requests=None, labels=None, overlap=None, overlap_column="overlaps_training_donors"):
+    def cohort(self, requests=None, labels=None, overlap=None, overlap_column="overlaps_training_donors",
+               protocol=kdb.SCORING_PROTOCOL, cohort_label="SYNTHETIC test"):
         requests = requests if requests is not None else self.eval_requests()
         folder = _write_inputs(self.root / "in", self.data, self.donor_of_cell, requests, overlap=overlap,
                                overlap_column=overlap_column)
         record, _rows = kdb.run_predict(self.bundle_path, folder / "requests.csv", folder / "cells.csv",
-                                        folder / "expression.csv", folder / "pred", cohort_label="SYNTHETIC test")
+                                        folder / "expression.csv", folder / "pred", cohort_label=cohort_label,
+                                        protocol=protocol)
         labels = labels if labels is not None else _label_rows(self.data, requests)
         kdb.write_csv(folder / "labels.csv", labels, kdb.LABEL_COLUMNS)
         self.created = kdb.parse_utc(record["created_utc"])
@@ -377,6 +380,7 @@ class HandoffTestCase(BundleTestCase):
     def score(self, folder, released=2, n_boot=50, make_receipt=True, **kwargs):
         if make_receipt:
             self.receipt(folder)
+        kwargs.setdefault("bundle_path", self.bundle_path)
         return kdb.run_score(folder / "pred", folder / "labels.csv", folder / "cells.csv", folder / "receipt.json",
                              self.at(released), n_boot=n_boot, now=self.now, **kwargs)
 
@@ -698,6 +702,133 @@ class ReceiptTest(HandoffTestCase):
         _predict(self.bundle_path, folder, out_name="once")
         with self.assertRaisesRegex(kdb.BundleError, "write-once"):
             _predict(self.bundle_path, folder, out_name="once")
+
+
+class Protocol3Test(HandoffTestCase):
+    """Scoring protocol 3 on SYNTHETIC files: donor clearance, exact counts, the bundle, versions."""
+
+    PROTOCOL_2_SHA256 = "7180077f54812c8386f7dec2ff23ac73eb429c8c76a8fad777ff140a743c58b9"
+
+    def fresh(self):
+        import shutil
+        shutil.rmtree(self.root / "in", ignore_errors=True)
+
+    def test_contradictory_donor_statements_exclude_the_whole_donor(self):
+        # donor45 = cells 90 (no) and 91 (yes); donor46 = cells 92 (no) and 93 (blank)
+        overlap = {90: "no", 91: "yes", 92: "no", 93: ""}
+        folder, _ = self.cohort(overlap=overlap)
+        result = self.score(folder)
+        counts = result["reconciliation"]["status_counts"]
+        self.assertEqual(counts["donor_overlap_contradictory"], 4 * 16)
+        self.assertEqual(counts["donor_overlaps_training"] + counts["donor_overlap_unknown"], 0)
+        self.assertEqual(set(result["reconciliation"]["contradictory_donor_groups"]), {"donor45", "donor46"})
+        self.assertIn("cell90=no", result["reconciliation"]["contradictory_donor_groups"]["donor45"])
+        for drug in result["per_compound"].values():
+            self.assertEqual(drug["n_independent_donor_groups"], 13)
+        report = kdb.check_metadata(kdb.load_bundle(self.bundle_path),
+                                    kdb.read_csv(folder / "requests.csv", kdb.REQUEST_COLUMNS),
+                                    kdb.read_csv(folder / "cells.csv", kdb.CELL_COLUMNS, kdb.CELL_OPTIONAL))
+        self.assertEqual(report["donor_clearance"], {"cleared": 13, "contradictory": 2})
+        self.assertEqual(report["independent_donor_groups_by_drug"]["drug-up"]["n"], 13)
+        # a protocol 2 record keeps its original, per-cell meaning: cells 90 and 92 were scored
+        self.fresh()
+        folder, _ = self.cohort(overlap=overlap, protocol=kdb.SCORING_PROTOCOL_V2)
+        legacy = self.score(folder, bundle_path=None)
+        self.assertEqual(legacy["scoring_protocol"], kdb.SCORING_PROTOCOL_V2)
+        self.assertNotIn("donor_overlap_contradictory", legacy["reconciliation"]["status_counts"])
+        for drug in legacy["per_compound"].values():
+            self.assertEqual(drug["n_independent_donor_groups"], 15)
+
+    def test_same_donor_cells_that_all_say_no_are_cleared(self):
+        folder, _ = self.cohort()
+        result = self.score(folder)
+        self.assertEqual(result["reconciliation"]["donor_clearance"], {"cleared": 15})
+        self.assertEqual(result["reconciliation"]["contradictory_donor_groups"], {})
+
+    def test_per_drug_counts_add_up_to_the_reconciliation(self):
+        requests = [r for r in self.eval_requests() if r["request_id"].startswith("r0")
+                    or int(r["request_id"].split("-")[1]) < 106]
+        folder, _ = self.cohort(requests=requests)
+        result = self.score(folder, n_boot=kdb.PLAN_N_BOOT)
+        drugs = {v["name"]: v for v in result["per_compound"].values()}
+        self.assertEqual(drugs["drug-down"]["status"], "insufficient evidence")
+        self.assertEqual(drugs["drug-down"]["n_rows_in_comparison"], 0)
+        self.assertEqual(drugs["drug-down"]["n_rows_contributing"], 16 * 8)
+        out = kdb.write_score(result, folder / "score")
+        with open(out / "reconciliation.csv", newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertIn("bundle_broad_id", rows[0])
+        self.assertIn("assay_batch", rows[0])
+        marked = defaultdict(int)
+        for row in rows:
+            marked[row["bundle_broad_id"]] += row["in_primary_comparison"] == "yes"
+        for broad, drug in result["per_compound"].items():
+            self.assertEqual(drug["n_rows_in_comparison"], marked[broad])
+        self.assertEqual(sum(marked.values()), result["reconciliation"]["n_rows_in_primary_comparison"])
+        # the check itself stops scoring on a mismatch
+        bad = {b: dict(v) for b, v in result["per_compound"].items()}
+        first = next(iter(bad))
+        bad[first]["n_rows_in_comparison"] += 1
+        with self.assertRaisesRegex(kdb.BundleError, "marked yes"):
+            kdb.check_comparison_counts(bad, rows, result["reconciliation"])
+        # protocol 2 counted contributing rows of a drug that was not compared
+        self.fresh()
+        folder, _ = self.cohort(requests=requests, protocol=kdb.SCORING_PROTOCOL_V2)
+        legacy = self.score(folder, n_boot=kdb.PLAN_N_BOOT, bundle_path=None)
+        legacy_drugs = {v["name"]: v for v in legacy["per_compound"].values()}
+        self.assertEqual(legacy_drugs["drug-down"]["n_rows_in_comparison"], 16 * 8)
+
+    def test_a_partner_study_verdict_needs_the_registered_frozen_bundle(self):
+        folder, record = self.cohort(cohort_label="partner pilot")
+        with self.assertRaisesRegex(kdb.BundleError, "needs the bundle"):
+            self.score(folder, bundle_path=None)
+        result = self.score(folder, make_receipt=False)
+        self.assertEqual(result["verdict_scope"]["scope"], "rehearsal only: no partner-study verdict")
+        self.assertEqual(result["verdict_scope"]["reasons"], ["bundle is not registered as frozen for the partner study"])
+        self.assertEqual(result["answer"]["scope"], "rehearsal only: no partner-study verdict")
+        content = record["bundle"]["content_sha256"]
+        with mock.patch.dict(kdb.FROZEN_PARTNER_BUNDLES, {content: "synthetic test bundle"}):
+            result = self.score(folder, make_receipt=False)
+        self.assertEqual(result["verdict_scope"]["scope"], "partner study")
+        self.assertTrue(result["verdict_scope"]["partner_study_verdict"])
+        self.fresh()
+        folder, record = self.cohort()  # labelled SYNTHETIC
+        with mock.patch.dict(kdb.FROZEN_PARTNER_BUNDLES, {content: "synthetic test bundle"}):
+            result = self.score(folder)
+        self.assertFalse(result["verdict_scope"]["partner_study_verdict"])
+        self.assertIn("cohort labelled 'SYNTHETIC test'", result["verdict_scope"]["reasons"])
+        self.assertIn("1429a972c134447bb849806ae7e82530c1e545b00821a6460e712a9f924d02ec", kdb.FROZEN_PARTNER_BUNDLES)
+
+    def test_protocol_versions_and_receipts_keep_their_meaning(self):
+        self.assertEqual(kdb.protocol_sha256(kdb.SCORING_PROTOCOL_V2), self.PROTOCOL_2_SHA256)
+        self.assertNotEqual(kdb.protocol_sha256(kdb.SCORING_PROTOCOL_V3), self.PROTOCOL_2_SHA256)
+        folder, record = self.cohort(protocol=kdb.SCORING_PROTOCOL_V2)
+        self.assertEqual(record["scoring_protocol"], {"version": kdb.SCORING_PROTOCOL_V2,
+                                                      "sha256": self.PROTOCOL_2_SHA256})
+        # a receipt written before protocol 3 (format 1, no protocol field) is still accepted
+        receipt = self.receipt(folder)
+        legacy_receipt = {k: v for k, v in receipt.items() if k != "scoring_protocol"}
+        legacy_receipt["receipt_format"] = kdb.RECEIPT_FORMAT_V1
+        (folder / "receipt.json").write_text(json.dumps(legacy_receipt), encoding="utf-8")
+        result = self.score(folder, make_receipt=False, bundle_path=None)
+        self.assertEqual(result["scoring_protocol"], kdb.SCORING_PROTOCOL_V2)
+        self.assertIsNone(result["verdict_scope"]["partner_study_verdict"])
+        # a format-2 receipt must name the record's protocol
+        receipt["scoring_protocol"] = {"version": kdb.SCORING_PROTOCOL_V3, "sha256": kdb.protocol_sha256()}
+        (folder / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
+        with self.assertRaisesRegex(kdb.BundleError, "different scoring protocol"):
+            self.score(folder, make_receipt=False, bundle_path=None)
+        # a record whose protocol text this scorer does not hold is refused, even if re-hashed
+        path = folder / "pred" / "prediction_record.json"
+        forged = json.loads(path.read_text(encoding="utf-8"))
+        forged["scoring_protocol"] = {"version": kdb.SCORING_PROTOCOL_V2, "sha256": "0" * 64}
+        body = {k: v for k, v in forged.items() if k != "record_sha256"}
+        forged["record_sha256"] = kdb.sha256_bytes(kdb.canonical_json(body).encode("utf-8"))
+        path.write_text(json.dumps(forged), encoding="utf-8")
+        with self.assertRaisesRegex(kdb.BundleError, "does not hold"):
+            self.score(folder, bundle_path=None)
+        with self.assertRaises(kdb.BundleError):
+            kdb.scoring_protocol("qhl-known-drug-scoring/9")
 
 
 class RehearsalTest(BundleTestCase):

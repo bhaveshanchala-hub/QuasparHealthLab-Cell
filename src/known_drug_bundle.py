@@ -81,8 +81,15 @@ OVERLAP_COLUMNS = ("overlaps_training_donors", "overlaps_training_cell_lines")
 CELL_OPTIONAL = OVERLAP_COLUMNS
 LABEL_COLUMNS = ("request_id", "log2_fold_change")
 
-SCORING_PROTOCOL = "qhl-known-drug-scoring/2"
-RECEIPT_FORMAT = "qhl-known-drug-receipt/1"
+SCORING_PROTOCOL_V2 = "qhl-known-drug-scoring/2"
+SCORING_PROTOCOL_V3 = "qhl-known-drug-scoring/3"
+SCORING_PROTOCOL = SCORING_PROTOCOL_V3  # written into new prediction records
+RECEIPT_FORMAT_V1 = "qhl-known-drug-receipt/1"  # digest only; the protocol is the one fixed in the record
+RECEIPT_FORMAT = "qhl-known-drug-receipt/2"  # also names the scoring protocol the partner acknowledged
+# frozen bundles that may carry a partner-study verdict (content SHA-256 -> version)
+FROZEN_PARTNER_BUNDLES = {
+    "1429a972c134447bb849806ae7e82530c1e545b00821a6460e712a9f924d02ec": "qhl-hts002-known-drug-models-0.2.0",
+}
 PLAN_N_BOOT = 1000
 MIN_INDEPENDENT_DONOR_GROUPS = 10
 MIN_INDEPENDENT_DONORS_PER_COMPOUND = MIN_INDEPENDENT_DONOR_GROUPS
@@ -387,10 +394,10 @@ def evaluation_plan():
     }
 
 
-def scoring_protocol():
-    """Rules the scorer adds to the plan frozen in the bundle. Models and predictions do not change."""
+def scoring_protocol_v2():
+    """Protocol 2, kept byte for byte so records and receipts made under it keep their meaning."""
     return {
-        "version": SCORING_PROTOCOL,
+        "version": SCORING_PROTOCOL_V2,
         "question": QUESTION,
         "relation_to_bundle_plan": "adds the requirements below to the plan frozen in the bundle; the metric, "
                                    "comparisons, resampling and decision rule are unchanged",
@@ -413,6 +420,47 @@ def scoring_protocol():
         "handoff": "the partner's receipt must hold this record's SHA-256, and record creation <= acknowledgement "
                    "< label release <= scoring time",
     }
+
+
+def scoring_protocol_v3():
+    """Protocol 3: protocol 2 plus donor-level clearance, exact counts and the frozen-bundle requirement."""
+    rules = scoring_protocol_v2()
+    rules.update({
+        "version": SCORING_PROTOCOL_V3,
+        "relation_to_bundle_plan": "adds the requirements below to the plan frozen in the bundle; the metric, "
+                                   "comparisons, resampling and decision rule are unchanged; protocol 2 records are "
+                                   "still scored under protocol 2",
+        "eligible_row": "all four models predicted it, its label is finite, its donor group is cleared, and its "
+                        "exposure time is a positive number of hours or unknown",
+        "independent_analysis": "clearance is per donor group: a donor group is cleared only when every cell model "
+                                "of that donor in the cells file states overlaps_training_donors = no. A donor with "
+                                "any yes overlaps; a donor with any blank, unknown or invalid statement is not "
+                                "cleared; cells of one donor that disagree are reported as contradictory and every "
+                                "cell of that donor is excluded",
+        "counts": "per drug, n_rows_in_comparison equals the reconciliation rows marked in_primary_comparison = yes "
+                  "for that drug (zero for a drug with insufficient evidence); rows that would contribute but whose "
+                  "drug has too few donor groups are counted separately as n_rows_contributing; scoring stops if "
+                  "the counts disagree",
+        "bundle": "scoring needs the bundle named in the record, verified against its own SHA-256s. A partner-study "
+                  "verdict needs, in addition, a bundle registered as frozen for the partner study and a cohort that "
+                  "is not labelled synthetic; anything else is scored as a rehearsal with no partner-study verdict",
+        "receipt": "receipt format 2 names the scoring protocol and its SHA-256; it must equal the record's",
+    })
+    return rules
+
+
+SCORING_PROTOCOLS = {SCORING_PROTOCOL_V2: scoring_protocol_v2, SCORING_PROTOCOL_V3: scoring_protocol_v3}
+
+
+def scoring_protocol(version=SCORING_PROTOCOL):
+    """The rules of one scoring protocol version."""
+    if version not in SCORING_PROTOCOLS:
+        raise BundleError(f"Unknown scoring protocol {version!r}")
+    return SCORING_PROTOCOLS[version]()
+
+
+def protocol_sha256(version=SCORING_PROTOCOL):
+    return sha256_bytes(canonical_json(scoring_protocol(version)).encode("utf-8"))
 
 
 def write_bundle(out_dir, manifest, arrays):
@@ -771,7 +819,7 @@ PREDICTION_COLUMNS = (REQUEST_COLUMNS + REQUEST_OPTIONAL + (
 
 
 def run_predict(bundle_path, requests_path, cells_path, expression_path, out_dir, gene_key="entrez",
-                cohort_label=None):
+                cohort_label=None, protocol=SCORING_PROTOCOL):
     started = time.perf_counter()
     bundle = load_bundle(bundle_path)
     requests = read_csv(requests_path, REQUEST_COLUMNS, REQUEST_OPTIONAL, "requests file")
@@ -791,8 +839,7 @@ def run_predict(bundle_path, requests_path, cells_path, expression_path, out_dir
         "created_utc": utc_now(),
         "cohort_label": cohort_label,
         "bundle": {"version": bundle.version, "content_sha256": bundle.content_sha256},
-        "scoring_protocol": {"version": SCORING_PROTOCOL,
-                             "sha256": sha256_bytes(canonical_json(scoring_protocol()).encode("utf-8"))},
+        "scoring_protocol": {"version": protocol, "sha256": protocol_sha256(protocol)},
         "code": {"file": "src/known_drug_bundle.py", "sha256": sha256_file(__file__), "git_commit": git_commit()},
         "inputs": {
             "requests": {"file": Path(requests_path).name, "sha256": sha256_file(requests_path), "n_rows": len(requests)},
@@ -867,8 +914,9 @@ def check_metadata(bundle, requests, cells, gene_headers=None, gene_key="entrez"
         per_request.append(item)
     missing_cells = sorted({r["cell_model_id"] for r in requests} - set(cell_meta))
     donor_sizes = Counter(r.get("donor_group_id", "") for r in cells)
+    clearance = donor_clearance(cells)
     independent = {r["cell_model_id"]: r.get("donor_group_id") for r in cells
-                   if donor_overlap_status(r)[0] == "no" and r.get("donor_group_id")}
+                   if r.get("donor_group_id") and clearance.get(r["donor_group_id"], ("",))[0] == "cleared"}
     by_drug = defaultdict(set)
     for request, item in zip(requests, per_request):
         if item["status"] == "supported" and request["cell_model_id"] in independent:
@@ -883,6 +931,10 @@ def check_metadata(bundle, requests, cells, gene_headers=None, gene_key="entrez"
     unknown_overlap = sum(1 for r in cells if donor_overlap_status(r)[0] == "unknown")
     if unknown_overlap:
         notes.append(f"{unknown_overlap} cell model(s) lack an explicit yes/no donor overlap and will not be scored")
+    contradictory = {d: detail for d, (status, detail) in clearance.items() if status == "contradictory"}
+    if contradictory:
+        notes.append(f"{len(contradictory)} donor group(s) have cell models that disagree about donor overlap; "
+                     "every cell of those donors will be excluded until the statements agree")
     short = [name for name, v in projected.items() if not v["enough"]]
     if short:
         notes.append(f"fewer than {MIN_INDEPENDENT_DONOR_GROUPS} independent donor groups (before labels and "
@@ -901,6 +953,9 @@ def check_metadata(bundle, requests, cells, gene_headers=None, gene_key="entrez"
                                    and r["oncotree_lineage"] not in exact
                                    and r["oncotree_lineage"].casefold() not in folded}),
         "donor_overlap": dict(Counter(donor_overlap_status(r)[0] for r in cells)),
+        "donor_clearance": dict(Counter(status for status, _ in clearance.values())),
+        "contradictory_donor_groups": contradictory,
+        "scoring_protocol": SCORING_PROTOCOL,
         "exposure_times": dict(Counter(normalize_exposure(r["exposure_time_h"])[0] or "invalid" for r in requests)),
         "independent_donor_groups_by_drug": projected,
         "gene_key": gene_key,
@@ -1102,11 +1157,51 @@ RECONCILIATION_ORDER = ("prediction_withheld", "label_missing", "label_not_finit
 RECONCILIATION_COLUMNS = ("request_id", "cell_model_id", "donor_group_id", "bundle_compound", "dose_index",
                           "exposure_time_h", "exposure_normalized", "donor_overlap", "status", "all_reasons",
                           "withheld_models", "in_primary_comparison", "comparison_note")
+RECONCILIATION_ORDER_V3 = ("prediction_withheld", "label_missing", "label_not_finite", "donor_overlap_contradictory",
+                           "donor_overlaps_training", "donor_overlap_unknown", "no_donor_group", "exposure_invalid")
+RECONCILIATION_COLUMNS_V3 = ("request_id", "cell_model_id", "donor_group_id", "bundle_compound", "bundle_broad_id",
+                             "dose_index", "exposure_time_h", "exposure_normalized", "assay_batch", "donor_overlap",
+                             "status", "all_reasons", "withheld_models", "in_primary_comparison", "comparison_note")
 
 
-def reconcile(pred_rows, label_of, cells):
+def reconciliation_layout(protocol):
+    if protocol == SCORING_PROTOCOL_V2:
+        return RECONCILIATION_ORDER, RECONCILIATION_COLUMNS
+    return RECONCILIATION_ORDER_V3, RECONCILIATION_COLUMNS_V3
+
+
+def donor_clearance(cells):
+    """Protocol 3: donor group -> (status, detail).
+
+    A donor group is ``cleared`` only when every cell model of that donor in the
+    cells file states no overlap. Any ``yes`` with no disagreement is
+    ``overlaps``; all blank or unknown is ``unknown``; cells of one donor that
+    disagree make the donor ``contradictory``. Only cleared donors are scored.
+    """
+    by_donor = defaultdict(list)
+    for row in cells:
+        donor = str(row.get("donor_group_id") or "").strip()
+        if donor:
+            by_donor[donor].append((row["cell_model_id"], donor_overlap_status(row)[0]))
+    out = {}
+    for donor, items in sorted(by_donor.items()):
+        statuses = {status for _, status in items}
+        if statuses == {"no"}:
+            out[donor] = ("cleared", None)
+        elif len(statuses) > 1:
+            out[donor] = ("contradictory", "; ".join(f"{cell}={status}" for cell, status in sorted(items)))
+        elif statuses == {"yes"}:
+            out[donor] = ("overlaps", None)
+        else:
+            out[donor] = ("unknown", None)
+    return out
+
+
+def reconcile(pred_rows, label_of, cells, protocol=SCORING_PROTOCOL):
     """One record per predicted request: eligible, or the reasons it is not."""
+    order, _columns = reconciliation_layout(protocol)
     meta = {r["cell_model_id"]: r for r in cells}
+    clearance = donor_clearance(cells) if protocol != SCORING_PROTOCOL_V2 else {}
     records = []
     for r in pred_rows:
         cell = meta.get(r["cell_model_id"], {})
@@ -1118,17 +1213,23 @@ def reconcile(pred_rows, label_of, cells):
             reasons.append("label_missing")
         elif not math.isfinite(label_of[r["request_id"]]):
             reasons.append("label_not_finite")
-        overlap, detail = donor_overlap_status(cell)
-        if overlap == "yes":
-            reasons.append("donor_overlaps_training")
-        elif overlap == "unknown":
-            reasons.append("donor_overlap_unknown")
-        if not str(cell.get("donor_group_id") or "").strip():
+        donor = str(cell.get("donor_group_id") or "").strip()
+        if donor in clearance:
+            overlap, detail = clearance[donor]
+            reasons.extend({"contradictory": ["donor_overlap_contradictory"], "overlaps": ["donor_overlaps_training"],
+                            "unknown": ["donor_overlap_unknown"], "cleared": []}[overlap])
+        else:
+            overlap, detail = donor_overlap_status(cell)
+            if overlap == "yes":
+                reasons.append("donor_overlaps_training")
+            elif overlap == "unknown":
+                reasons.append("donor_overlap_unknown")
+        if not donor:
             reasons.append("no_donor_group")
         exposure, problem = normalize_exposure(r.get("exposure_time_h"))
         if problem:
             reasons.append("exposure_invalid")
-        reasons.sort(key=RECONCILIATION_ORDER.index)
+        reasons.sort(key=order.index)
         records.append({
             "request_id": r["request_id"], "cell_model_id": r["cell_model_id"],
             "donor_group_id": cell.get("donor_group_id", ""), "bundle_compound": r.get("bundle_compound") or "",
@@ -1142,7 +1243,7 @@ def reconcile(pred_rows, label_of, cells):
     return records
 
 
-def score_rows(pred_rows, labels, cells, n_boot=PLAN_N_BOOT, seed=1904):
+def score_rows(pred_rows, labels, cells, n_boot=PLAN_N_BOOT, seed=1904, protocol=SCORING_PROTOCOL):
     """Independent-analysis metrics on identical rows, with a reconciliation of every request.
 
     ``labels`` is a list of ``{"request_id", "log2_fold_change"}`` rows. A row is
@@ -1155,8 +1256,12 @@ def score_rows(pred_rows, labels, cells, n_boot=PLAN_N_BOOT, seed=1904):
     cell in a group of two or more cells. Too little information gives
     "insufficient evidence", never a negative answer.
     """
+    if protocol not in SCORING_PROTOCOLS:
+        raise BundleError(f"Unknown scoring protocol {protocol!r}")
+    v3 = protocol != SCORING_PROTOCOL_V2
+    order, _columns = reconciliation_layout(protocol)
     label_of = match_labels(pred_rows, labels)
-    records = reconcile(pred_rows, label_of, cells)
+    records = reconcile(pred_rows, label_of, cells, protocol)
     status_counts = Counter(rec["status"] for rec in records)
     reason_counts = Counter(reason for rec in records for reason in rec["all_reasons"].split(";") if reason)
     withheld_by_model = {k: dict(Counter(r[f"status_{k}"] for r in pred_rows if r[f"status_{k}"] != "ok"))
@@ -1167,13 +1272,19 @@ def score_rows(pred_rows, labels, cells, n_boot=PLAN_N_BOOT, seed=1904):
         "n_requests": len(records),
         "n_label_rows": len(labels),
         "n_labels_matched": sum(1 for rec in records if rec["request_id"] in label_of),
-        "status_counts": {s: int(status_counts.get(s, 0)) for s in ("eligible",) + RECONCILIATION_ORDER},
-        "reason_counts_any": {s: int(reason_counts.get(s, 0)) for s in RECONCILIATION_ORDER},
+        "status_counts": {s: int(status_counts.get(s, 0)) for s in ("eligible",) + order},
+        "reason_counts_any": {s: int(reason_counts.get(s, 0)) for s in order},
         "withheld_predictions_by_model": withheld_by_model,
         "accounted": sum(status_counts.values()) == len(records),
     }
+    if v3:
+        clearance = donor_clearance(cells)
+        reconciliation["donor_clearance"] = dict(Counter(status for status, _ in clearance.values()))
+        reconciliation["contradictory_donor_groups"] = {d: detail for d, (status, detail) in clearance.items()
+                                                        if status == "contradictory"}
+        reconciliation["n_rows_in_primary_comparison"] = 0
     result = {
-        "scoring_protocol": SCORING_PROTOCOL, "plan": evaluation_plan(), "protocol": scoring_protocol(),
+        "scoring_protocol": protocol, "plan": evaluation_plan(), "protocol": scoring_protocol(protocol),
         "reconciliation": reconciliation, "n_boot": int(n_boot), "seed": int(seed),
         "_reconciliation_rows": records,
     }
@@ -1206,8 +1317,10 @@ def score_rows(pred_rows, labels, cells, n_boot=PLAN_N_BOOT, seed=1904):
         evaluable = len(donors_contributing) >= MIN_INDEPENDENT_DONORS_PER_COMPOUND
         if evaluable:
             in_comparison |= sel & contributes
+        n_contributing = int((sel & contributes).sum())
         entry = {
-            "name": names[broad], "n_eligible_rows": int(sel.sum()), "n_rows_in_comparison": int((sel & contributes).sum()),
+            "name": names[broad], "n_eligible_rows": int(sel.sum()),
+            "n_rows_in_comparison": (n_contributing if evaluable else 0) if v3 else n_contributing,
             "n_cells": int(np.unique(cell[sel]).size),
             "n_independent_donor_groups": len(donors_all),
             "n_independent_donor_groups_contributing": len(donors_contributing),
@@ -1218,6 +1331,8 @@ def score_rows(pred_rows, labels, cells, n_boot=PLAN_N_BOOT, seed=1904):
                 "within_group_spearman": within_group_spearman(y[sel], preds[k][sel], compound[sel], group[sel]),
             } for k in MODEL_KINDS},
         }
+        if v3:
+            entry["n_rows_contributing"] = n_contributing
         if not evaluable:
             entry["reason"] = (f"{len(donors_contributing)} independent donor groups contribute; "
                                f"the protocol needs {MIN_INDEPENDENT_DONORS_PER_COMPOUND}")
@@ -1231,6 +1346,8 @@ def score_rows(pred_rows, labels, cells, n_boot=PLAN_N_BOOT, seed=1904):
     result.update(per_compound=per_compound,
                   compounds_in_comparison=[per_compound[b]["name"] for b in comparison_compounds])
     reconciliation["n_rows_in_primary_comparison"] = int(in_comparison.sum())
+    if v3:
+        check_comparison_counts(per_compound, records, reconciliation)
 
     problems = []
     if not comparison_compounds:
@@ -1311,6 +1428,19 @@ def score_rows(pred_rows, labels, cells, n_boot=PLAN_N_BOOT, seed=1904):
     return result
 
 
+def check_comparison_counts(per_compound, records, reconciliation):
+    """Protocol 3: per-drug comparison counts add up exactly to the reconciliation rows marked yes."""
+    marked = Counter(rec["bundle_broad_id"] for rec in records if rec["in_primary_comparison"] == "yes")
+    for broad, entry in per_compound.items():
+        if entry["n_rows_in_comparison"] != marked.get(broad, 0):
+            raise BundleError(f"{entry['name']}: {entry['n_rows_in_comparison']} rows counted in the comparison, "
+                              f"{marked.get(broad, 0)} marked yes in the reconciliation")
+    unexplained = set(marked) - set(per_compound)
+    if unexplained or sum(marked.values()) != reconciliation["n_rows_in_primary_comparison"]:
+        raise BundleError("Rows marked in the comparison do not add up to the per-drug counts")
+    return True
+
+
 def _insufficient_differences(problems):
     return {f"{m}_minus_{b}": {"verdict": "insufficient evidence", "insufficient_because": list(problems)}
             for m, b in COMPARISONS}
@@ -1367,6 +1497,7 @@ def make_receipt(record_path, acknowledged_utc=None, labels_path=None, now=None)
         raise BundleError("The acknowledgement time is in the future")
     receipt = {
         "receipt_format": RECEIPT_FORMAT,
+        "scoring_protocol": record.get("scoring_protocol"),
         "prediction_record_sha256": digest,
         "prediction_created_utc": record["created_utc"],
         "predictions_sha256": record["outputs"]["predictions"]["sha256"],
@@ -1384,18 +1515,25 @@ def run_score(prediction_dir, labels_path, cells_path, receipt_path, labels_rele
     record, digest = load_record(prediction_dir)
     checks = [("prediction record matches its own SHA-256", True)]
     receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
-    if receipt.get("receipt_format") != RECEIPT_FORMAT:
+    if receipt.get("receipt_format") not in (RECEIPT_FORMAT_V1, RECEIPT_FORMAT):
         raise BundleError(f"Unsupported receipt format: {receipt.get('receipt_format')}")
     if receipt.get("prediction_record_sha256") != digest:
         raise BundleError("The partner's receipt does not match this prediction record: the record or the "
                           "receipt changed after acknowledgement")
     checks.append(("partner receipt digest equals the frozen record's SHA-256", True))
     frozen = record.get("scoring_protocol") or {}
-    current = sha256_bytes(canonical_json(scoring_protocol()).encode("utf-8"))
-    if frozen.get("version") != SCORING_PROTOCOL or frozen.get("sha256") != current:
-        raise BundleError(f"The record fixed scoring protocol {frozen.get('version')!r}; this scorer runs "
-                          f"{SCORING_PROTOCOL!r}. Score with the code named in the record.")
-    checks.append(("scoring protocol fixed in the record is the one applied", True))
+    protocol = frozen.get("version")
+    if protocol not in SCORING_PROTOCOLS or frozen.get("sha256") != protocol_sha256(protocol):
+        raise BundleError(f"The record fixed scoring protocol {protocol!r} with a text this scorer does not hold; "
+                          f"it knows {sorted(SCORING_PROTOCOLS)}. Score with the code named in the record.")
+    checks.append((f"scoring protocol fixed in the record ({protocol}) is the one applied", True))
+    if receipt["receipt_format"] == RECEIPT_FORMAT:
+        if receipt.get("scoring_protocol") != frozen:
+            raise BundleError("The receipt names a different scoring protocol than the record")
+        checks.append(("receipt names the record's scoring protocol", True))
+    if protocol != SCORING_PROTOCOL_V2 and bundle_path is None:
+        raise BundleError(f"Scoring protocol {protocol} needs the bundle named in the record (--bundle), verified "
+                          "against its SHA-256s; no score is produced without it")
     if receipt.get("predictions_sha256") not in (None, record["outputs"]["predictions"]["sha256"]):
         raise BundleError("The receipt names different predictions than the record")
     predictions_path = prediction_dir / record["outputs"]["predictions"]["file"]
@@ -1405,11 +1543,13 @@ def run_score(prediction_dir, labels_path, cells_path, receipt_path, labels_rele
     if sha256_file(cells_path) != record["inputs"]["cells"]["sha256"]:
         raise BundleError("The cells file differs from the one used for the predictions")
     checks.append(("cells file equals the one used for the predictions", True))
+    bundle_verified = False
     if bundle_path is not None:
         bundle = load_bundle(bundle_path)
         if bundle.content_sha256 != record["bundle"]["content_sha256"]:
             raise BundleError("The record was made with a different bundle")
-        checks.append(("record names this bundle", True))
+        checks.append(("bundle verified against its SHA-256s, and the record names it", True))
+        bundle_verified = True
     now = now or dt.datetime.now(dt.timezone.utc)
     created = parse_utc(record["created_utc"])
     acknowledged = parse_utc(receipt["acknowledged_utc"])
@@ -1433,8 +1573,10 @@ def run_score(prediction_dir, labels_path, cells_path, receipt_path, labels_rele
         raise BundleError("predictions.csv row count differs from the record")
     labels = read_csv(labels_path, LABEL_COLUMNS, (), "labels file")
     cells = read_csv(cells_path, CELL_COLUMNS, CELL_OPTIONAL, "cells file")
-    result = score_rows(pred_rows, labels, cells, n_boot=n_boot, seed=seed)
+    result = score_rows(pred_rows, labels, cells, n_boot=n_boot, seed=seed, protocol=protocol)
     result["cohort_label"] = record.get("cohort_label")
+    result["verdict_scope"] = verdict_scope(protocol, bundle_verified, record)
+    result["answer"]["scope"] = result["verdict_scope"]["scope"]
     result["handoff"] = {
         "verified_by_software": [name for name, ok in checks if ok],
         "labels_committed_in_receipt": bool(receipt.get("labels_sha256")),
@@ -1449,13 +1591,34 @@ def run_score(prediction_dir, labels_path, cells_path, receipt_path, labels_rele
     return result
 
 
+def verdict_scope(protocol, bundle_verified, record):
+    """Whether this score may carry a partner-study verdict."""
+    if protocol == SCORING_PROTOCOL_V2:
+        return {"scope": "protocol 2 record, scored under its original rules", "partner_study_verdict": None,
+                "reasons": ["protocol 2 did not require a registered frozen bundle"]}
+    reasons = []
+    content = (record.get("bundle") or {}).get("content_sha256")
+    if not bundle_verified:
+        reasons.append("bundle not verified")
+    if content not in FROZEN_PARTNER_BUNDLES:
+        reasons.append("bundle is not registered as frozen for the partner study")
+    label = str(record.get("cohort_label") or "")
+    if "synthetic" in label.casefold():
+        reasons.append(f"cohort labelled {label!r}")
+    allowed = not reasons
+    return {"scope": "partner study" if allowed else "rehearsal only: no partner-study verdict",
+            "partner_study_verdict": allowed, "reasons": reasons,
+            "frozen_bundle": FROZEN_PARTNER_BUNDLES.get(content)}
+
+
 def write_score(result, out_dir):
     out_dir = Path(out_dir)
     if (out_dir / "score.json").exists():
         raise BundleError(f"{out_dir / 'score.json'} exists; choose a new directory")
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = result.pop("_reconciliation_rows")
-    write_csv(out_dir / "reconciliation.csv", rows, RECONCILIATION_COLUMNS)
+    _order, columns = reconciliation_layout(result.get("scoring_protocol", SCORING_PROTOCOL))
+    write_csv(out_dir / "reconciliation.csv", rows, columns)
     (out_dir / "score.json").write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
     return out_dir
 
@@ -1785,10 +1948,13 @@ def score_summary(result):
     """What the command prints: the answer, the reconciliation and the donors per drug."""
     return {
         "cohort_label": result.get("cohort_label"),
+        "scoring_protocol": result.get("scoring_protocol"),
+        "verdict_scope": result.get("verdict_scope"),
         "answer": result["answer"],
         "reconciliation": result["reconciliation"],
         "compounds_in_comparison": result.get("compounds_in_comparison"),
         "drugs": {v["name"]: {k: v.get(k) for k in ("status", "n_eligible_rows", "n_rows_in_comparison",
+                                                    "n_rows_contributing",
                                                     "n_independent_donor_groups",
                                                     "n_independent_donor_groups_contributing", "reason")}
                   for v in result.get("per_compound", {}).values()},
@@ -1836,7 +2002,7 @@ def main(argv=None):
     p.add_argument("--cells", required=True)
     p.add_argument("--receipt", required=True, help="the partner's receipt for this prediction record")
     p.add_argument("--labels-released-utc", required=True)
-    p.add_argument("--bundle", help="also check that the record names this bundle")
+    p.add_argument("--bundle", help="the bundle named in the record, verified; required for protocol 3 records")
     p.add_argument("--n-boot", type=int, default=PLAN_N_BOOT)
     p.add_argument("--out", required=True, help="new directory for score.json and reconciliation.csv")
     p = sub.add_parser("synthetic-cohort", help="SYNTHETIC partner files for a rehearsal")

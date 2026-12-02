@@ -100,11 +100,20 @@ Version 0.1.0 results are superseded. Its noise floor of MAE 0.31 and the statem
 
 ### Blinded-evaluation bundle
 
-`src/known_drug_bundle.py` saves the seven known-drug models locally as a versioned, hash-checked bundle. Each compound has four models: compound-dose median, drug-specific tissue, biomarker and bounded expression. Each model is stored with its preprocessing, gene identifiers and tested concentrations. `predict` needs no response labels. It withholds a prediction, with a reason, for unknown compounds, concentrations more than 10% from a tested one, and missing genes, and it writes a timestamped record. Before releasing labels, the partner keeps a receipt of that record. `score` checks the receipt and the order of the timestamps, reconciles every request, and reports "insufficient evidence" when fewer than 10 independent donor groups support a drug. A SYNTHETIC rehearsal (`synthetic-cohort`) practices the whole handoff. Reloaded in a fresh process, the bundle reproduces all 3,473 evaluation predictions bit for bit. Partner requirements are in [docs/partner-data-specification.md](docs/partner-data-specification.md). Weights, predictions and partner data stay in `.data-cache/`.
+`src/known_drug_bundle.py` saves the seven known-drug models locally as a versioned, hash-checked bundle. Each compound has four models: compound-dose median, drug-specific tissue, biomarker and bounded expression. Each model is stored with its preprocessing, gene identifiers and tested concentrations. `predict` needs no response labels. It withholds a prediction, with a reason, for unknown compounds, concentrations more than 10% from a tested one, and missing genes, and it writes a timestamped record. Before releasing labels, the partner keeps a receipt of that record. `score` checks the receipt and the order of the timestamps, reconciles every request, and reports "insufficient evidence" when fewer than 10 independent donor groups support a drug. A SYNTHETIC rehearsal (`synthetic-cohort`) practices the whole handoff. Reloaded in a fresh process, the bundle reproduces all 3,473 evaluation predictions bit for bit. Scoring protocol 3 clears donors as a whole (every model of a donor must state no overlap), makes per-drug counts equal the reconciliation, and gives a partner-study verdict only with the registered frozen bundle; records made under protocol 2 keep their rules. Partner requirements are in [docs/partner-data-specification.md](docs/partner-data-specification.md). Weights, predictions and partner data stay in `.data-cache/`.
 
 ```bash
 python src/known_drug_bundle.py export
 python src/known_drug_bundle.py verify
+```
+
+## Equation benchmark 0.3.0
+
+`src/equation_benchmark.py` asks whether measuring the cell beats drug, dose and tissue for 688 known drugs. The plan was fixed before any fit. Seven equations are scored on the same 335,998 unseen-donor rows: dose median, drug-specific tissue, drug-specific expression with dose-dependent weights, a new full equation, its nested versions, a shuffled-expression control, and the global ridge. Expression lowers the cell-effect error from 0.4223 (tissue) to 0.4187, a 0.85% reduction, and the shuffled control does not. The registered rule picks E3a. A post-hoc amendment picks E2, because the registered rule dropped the one term the data support. This is a development result, not confirmation. [`src/study_import.py`](src/study_import.py) writes versioned study manifests and a coverage table against GDSC2, whose outcomes stay unread. The model card is [docs/equation-benchmark.md](docs/equation-benchmark.md).
+
+```bash
+OPENBLAS_NUM_THREADS=1 python src/equation_benchmark.py run --n-boot 1000 --workers 4
+python src/study_import.py coverage
 ```
 
 ## Attribution and reuse

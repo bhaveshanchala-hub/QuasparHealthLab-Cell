@@ -1,0 +1,80 @@
+{
+ "plan_format": "qhl-experiment-plan-amendment/1",
+ "amends": "experiments/equation-benchmark-0.3.0.json",
+ "amends_plan_sha256": "c05ac44e949e2bc50a1c3f4747b7bd7c0f121e0733c73ee0a19c2fd8dc9a5290",
+ "id": "qhl-equation-benchmark-0.3.0-amendment-1",
+ "written": "after the 0.3.0 results were seen; post hoc",
+ "defect": "The registered rule falls to E3a whenever E3 fails D7 or D8. With D7 improving (removing the dose-dependent expression term hurts) and D8 not improving (removing tissue does not hurt), it picks E3a, the equation that drops the one term the data say matters, although E3 beats E3a (D7).",
+ "rule": "Start from E3 if it qualifies. Remove the tissue block when D8 shows no improvement; remove the dose-dependent expression block when D7 shows no improvement. Kept both: E3. Kept only the dose-dependent expression: E2. Kept only tissue: E3a. Kept neither: the lower point estimate of E2 and E3a. The result must itself qualify; otherwise the registered rule applies.",
+ "status": "written after the registered results were seen; the registered verdict (E3a) stands as the plan result. The amended choice (E2) is a post-hoc development result and needs confirmation on untouched data.",
+ "result": {
+  "winner": "E2_expression",
+  "reference": "E1_tissue",
+  "qualifying": [
+   "E2_expression",
+   "E3_full",
+   "E3a_full_without_dose_expression"
+  ],
+  "trail": [
+   "E3 qualifies (D3 and D6)",
+   "tissue block: removed (D8 does not improve)",
+   "dose-dependent expression block: kept (D7 improves)"
+  ],
+  "rule": "qhl-equation-benchmark-0.3.0-amendment-1"
+ },
+ "post_hoc_comparisons": {
+  "E2_minus_E3a": {
+   "first": "E2_expression",
+   "second": "E3a_full_without_dose_expression",
+   "estimate_cell_effect_mae": -0.002223696848210055,
+   "interval_95": [
+    -0.0034869498908292576,
+    -0.0008505194512528086
+   ],
+   "interval_99_375": [
+    -0.004076047042471407,
+    -0.0003886468898044551
+   ]
+  },
+  "E2_minus_E3s": {
+   "first": "E2_expression",
+   "second": "E3s_full_shuffled_expression",
+   "estimate_cell_effect_mae": -0.004028817651956618,
+   "interval_95": [
+    -0.006064532795681215,
+    -0.0017985333180156045
+   ],
+   "interval_99_375": [
+    -0.006800183085234561,
+    -0.0010765844305280258
+   ]
+  },
+  "E3_minus_E3a_D7": {
+   "first": "E3_full",
+   "second": "E3a_full_without_dose_expression",
+   "estimate_cell_effect_mae": -0.00234686306319426,
+   "interval_95": [
+    -0.0033961121936649215,
+    -0.00118918410422543
+   ],
+   "interval_99_375": [
+    -0.004219300277525176,
+    -0.0008783583737333395
+   ]
+  },
+  "E3_minus_E2_D8": {
+   "first": "E3_full",
+   "second": "E2_expression",
+   "estimate_cell_effect_mae": -0.000123166214984205,
+   "interval_95": [
+    -0.0006285793602867004,
+    0.0003545746388187817
+   ],
+   "interval_99_375": [
+    -0.0007867164153676902,
+    0.000524946982729191
+   ]
+  }
+ },
+ "run_decisions_reproduced_from_saved_predictions": true
+}

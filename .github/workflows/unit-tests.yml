@@ -28,3 +28,5 @@ jobs:
           python tests/test_cell_contrast.py
           python tests/test_donor_signal_diagnostic.py
           python tests/test_known_drug_bundle.py
+          python tests/test_equation_benchmark.py
+          python tests/test_study_import.py

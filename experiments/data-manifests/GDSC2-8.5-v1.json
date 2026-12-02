@@ -1,0 +1,314 @@
+{
+  "assay": {
+    "ASSAY_values": [
+      "Glo"
+    ],
+    "DURATION_values": [
+      "4"
+    ],
+    "control": "negative-control wells (tags NC-0, NC-1) and blank wells (tag B) on every plate",
+    "dose_unit": "uM (CONC column)",
+    "exposure": {
+      "exposure_h": null,
+      "original": [
+        "4"
+      ],
+      "status": "DURATION is recorded but its unit is not stated in the file; not converted"
+    },
+    "plates": {
+      "control_wells_per_plate": {
+        "B": {
+          "max": 28,
+          "median": 28,
+          "min": 28
+        },
+        "NC": {
+          "max": 8,
+          "median": 6,
+          "min": 6
+        },
+        "NC-0": {
+          "max": 8,
+          "median": 6,
+          "min": 6
+        },
+        "NC-1": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "PC": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "treated": {
+          "max": 1080,
+          "median": 612,
+          "min": 396
+        }
+      },
+      "n": 16354
+    },
+    "replicate_links": "BARCODE (plate), POSITION (well), SCAN_ID",
+    "technology": "GDSC2 cell viability screen, luminescence readout"
+  },
+  "counts": {
+    "drug_names_with_several_drug_ids": 73,
+    "drug_names_with_several_drug_ids_examples": [
+      "5fluorouracil",
+      "acetalax",
+      "afatinib",
+      "agi6780",
+      "aktinhibitorviii",
+      "alisertib",
+      "avagacestat",
+      "azd4547",
+      "azd5582",
+      "azd6482"
+    ],
+    "fitted_8.5_curves": 242036,
+    "fitted_8.5_max_conc_vs_raw_8.5_wells": {
+      "matches_raw": 242036
+    },
+    "fitted_8.5_model_drug_pairs": 242036,
+    "fitted_pairs_without_raw_wells": 0,
+    "raw_8.5_model_drug_pairs": 245613,
+    "raw_lines": 15069449,
+    "raw_malformed_lines": 0,
+    "raw_model_drug_pairs": 245613,
+    "raw_models": 969,
+    "raw_pairs_without_fitted_curve": 3577,
+    "screened_compound_files_identical": true,
+    "screened_compounds": 621
+  },
+  "duplicates_with_other_releases": {
+    "compared_metadata": [
+      "MIN_CONC",
+      "MAX_CONC",
+      "DRUG_NAME",
+      "CELL_LINE_NAME",
+      "COSMIC_ID",
+      "NLME_CURVE_ID",
+      "NLME_RESULT_ID"
+    ],
+    "examples_of_changes": {
+      "MAX_CONC": [
+        {
+          "8.4": "8",
+          "8.5": "6",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1005"
+          ]
+        },
+        {
+          "8.4": "10",
+          "8.5": "2",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1013"
+          ]
+        },
+        {
+          "8.4": "10",
+          "8.5": "2",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1051"
+          ]
+        }
+      ],
+      "NLME_CURVE_ID": [
+        {
+          "8.4": "18997884",
+          "8.5": "15998635",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1003"
+          ]
+        },
+        {
+          "8.4": "18997885",
+          "8.5": "15998636",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1004"
+          ]
+        },
+        {
+          "8.4": "18997886",
+          "8.5": "15998637",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1005"
+          ]
+        }
+      ],
+      "NLME_RESULT_ID": [
+        {
+          "8.4": "401",
+          "8.5": "343",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1003"
+          ]
+        },
+        {
+          "8.4": "401",
+          "8.5": "343",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1004"
+          ]
+        },
+        {
+          "8.4": "401",
+          "8.5": "343",
+          "identity": [
+            "GDSC2",
+            "SIDM00003",
+            "1005"
+          ]
+        }
+      ]
+    },
+    "identity": [
+      "DATASET",
+      "SANGER_MODEL_ID",
+      "DRUG_ID"
+    ],
+    "n_8.4": 242036,
+    "n_8.5": 242036,
+    "n_only_in_8.4": 3,
+    "n_only_in_8.5": 3,
+    "n_same_experiment_in_both": 242033,
+    "n_same_experiment_metadata_changed_by_field": {
+      "MAX_CONC": 14106,
+      "NLME_CURVE_ID": 242033,
+      "NLME_RESULT_ID": 242033
+    },
+    "n_same_experiment_metadata_identical": 0,
+    "note": "NLME curve and result ids are release-specific numbers; a change there alone is a renumbering, not a new experiment",
+    "rule": "an experiment in both releases is counted once, under 8.5; changed metadata is taken from 8.5 and listed here"
+  },
+  "endpoints": [
+    {
+      "conversion": "not executed while GDSC2 outcomes are reserved. When opened: per plate, v = (I - mean(I of wells tagged B)) / (mean(I of negative-control wells) - mean(I of B)), label = log2(max(v, 2**-10)), median over replicate wells of the same model, drug and concentration. Which negative-control tag (NC-0 or NC-1) is the vehicle must be confirmed from the release documentation before the study is opened.",
+      "kind": "viability",
+      "name": "raw luminescence INTENSITY",
+      "status": "reserved, not read",
+      "timing": "post_treatment",
+      "unit": "arbitrary luminescence units"
+    },
+    {
+      "conversion": "not a viability label; kept as its own endpoint",
+      "kind": "ic50",
+      "name": "LN_IC50 (fitted)",
+      "status": "reserved, not read",
+      "timing": "post_treatment",
+      "unit": "ln(uM)"
+    },
+    {
+      "conversion": "not a viability label; kept as its own endpoint",
+      "kind": "auc",
+      "name": "AUC (fitted)",
+      "status": "reserved, not read",
+      "timing": "post_treatment",
+      "unit": "fraction"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 122676850,
+      "columns_read": [
+        "RESEARCH_PROJECT",
+        "BARCODE",
+        "SCAN_ID",
+        "DATE_CREATED",
+        "SCAN_DATE",
+        "CELL_ID",
+        "MASTER_CELL_ID",
+        "COSMIC_ID",
+        "CELL_LINE_NAME",
+        "SANGER_MODEL_ID",
+        "SEEDING_DENSITY",
+        "DRUGSET_ID",
+        "ASSAY",
+        "DURATION",
+        "POSITION",
+        "TAG",
+        "DRUG_ID",
+        "CONC"
+      ],
+      "columns_reserved_unread": [
+        "INTENSITY"
+      ],
+      "path": ".data-cache/studies/gdsc/downloads/GDSC_release8.5/GDSC2_public_raw_data_27Oct23.csv.zip",
+      "sha256": "7bc484eb0e859d58bfca30f72121cd353b26d35b28d18549464d496f3fc1bfc6",
+      "source_url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_public_raw_data_27Oct23.csv.zip"
+    },
+    {
+      "bytes": 21330376,
+      "columns_read": [
+        "DATASET",
+        "NLME_RESULT_ID",
+        "NLME_CURVE_ID",
+        "COSMIC_ID",
+        "CELL_LINE_NAME",
+        "SANGER_MODEL_ID",
+        "TCGA_DESC",
+        "DRUG_ID",
+        "DRUG_NAME",
+        "PUTATIVE_TARGET",
+        "PATHWAY_NAME",
+        "COMPANY_ID",
+        "WEBRELEASE",
+        "MIN_CONC",
+        "MAX_CONC"
+      ],
+      "columns_reserved_unread": [
+        "LN_IC50",
+        "AUC",
+        "RMSE",
+        "Z_SCORE"
+      ],
+      "path": ".data-cache/studies/gdsc/downloads/GDSC_release8.5/GDSC2_fitted_dose_response_27Oct23.xlsx",
+      "sha256": "f950a7027be265f8a7a74220a27fd18cbd368485349bd8c2048e88bb1cd07560",
+      "source_url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_fitted_dose_response_27Oct23.xlsx"
+    },
+    {
+      "bytes": 46414,
+      "path": ".data-cache/studies/gdsc/downloads/GDSC_release8.5/screened_compounds_rel_8.5.csv",
+      "sha256": "d3cbb8b595980b36bf92d54af1da1dd995d2e2ce624c7cc70aacf2a754dce782",
+      "source_url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/screened_compounds_rel_8.5.csv"
+    },
+    {
+      "bytes": 145029,
+      "path": ".data-cache/studies/gdsc/downloads/cmp/model_list_latest.csv.gz",
+      "sha256": "333affaa690c9f7e517467a6f78b00ffb418cb8449e2eb1cc5d93d85f7b0862e",
+      "source_url": "https://cog.sanger.ac.uk/cmp/download/model_list_latest.csv.gz"
+    }
+  ],
+  "format": "qhl-study-manifest/1",
+  "identifiers": {
+    "cell": "SANGER_MODEL_ID, mapped to DepMap ACH ids through Cell Model Passports BROAD_ID",
+    "donor": "Cell Model Passports patient_id; QHL donor group through the DepMap id",
+    "drug": "GDSC DRUG_ID (names and synonyms only; no structure in the release)"
+  },
+  "manifest_sha256": "666dd6ec7869d577d40fcad24ba454a0edb465db0e8bfb7066084bb2676f5fc0",
+  "manifest_version": 1,
+  "outcomes_read": false,
+  "release": "8.5",
+  "role": "reserved_confirmation",
+  "role_reason": "metadata inspected, outcomes unopened; usable to confirm a checkpoint frozen before opening, on donors that the checkpoint never saw. Public data: unopened by QHL, not blinded to the field.",
+  "study": "GDSC2"
+}
