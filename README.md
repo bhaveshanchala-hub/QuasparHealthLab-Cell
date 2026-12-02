@@ -116,6 +116,15 @@ OPENBLAS_NUM_THREADS=1 python src/equation_benchmark.py run --n-boot 1000 --work
 python src/study_import.py coverage
 ```
 
+## External test 1: GDSC2 8.5 (prepared, not scored)
+
+`src/external_test.py` prepares the first test of the expression equation on data that took no part in choosing it. Four checkpoints fitted on the same 329 PRISM donor groups (E2 expression, E1 tissue, E0 dose median, E3a) predict GDSC2 8.5 wells for 59 compounds verified by structure, at 214 drug-dose groups PRISM tested, in 466 cell models whose donors were never in a fit: 49,836 rows. It is a cross-assay transfer test (PRISM five-day pooled barcodes against GDSC2 four-day CellTiter-Glo). The analysis plan, the cohort, the predictions and their hashes are committed before any outcome is read; the scorer opens the outcomes once and records it. The seven-drug partner bundle is not involved. Details and the scoring command: [docs/external-test-1.md](docs/external-test-1.md).
+
+```bash
+python src/external_test.py verify
+python tests/test_external_test.py
+```
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)

@@ -1,0 +1,97 @@
+{
+  "format": "qhl-external-test-plan/1",
+  "experiment_id": "qhl-external-test-1-gdsc2-8.5",
+  "status": "Written and committed before any GDSC2 response value was read. Up to this commit QHL has read GDSC2 metadata only: the last field of every raw line (INTENSITY) is cut off before the line is parsed, and LN_IC50, AUC, RMSE and Z_SCORE were never loaded.",
+  "question": "For a known drug at a concentration PRISM tested, does a cell line's pretreatment expression predict its response in an independent assay better than drug, dose and tissue alone?",
+  "design": {
+    "type": "cross-assay transfer test",
+    "trained_on": "PRISM Repurposing 19Q4 secondary screen HTS002: pooled barcoded cell lines, lysed after the published five-day incubation (120 h; no duration per row in the release), Luminex barcode abundance, replicate-collapsed log2 fold change against DMSO, ComBat-corrected by the publisher.",
+    "tested_on": "GDSC2 release 8.5 raw data: one cell line per 1536-well plate, 4 days (96 h) from treatment to read-out, CellTiter-Glo luminescence (ASSAY Glo), normalized here within each plate.",
+    "what_transfers": "The difference between cell lines at one drug and one concentration (the cell effect). Assay scale, exposure and read-out differ, so absolute values are not compared.",
+    "no_adaptation": "The four checkpoints are applied as frozen. Nothing is refit, rescaled, recalibrated or selected on GDSC2. The dose code comes from the verified compound, the GDSC2 concentration (micromolar) and the frozen 1.10-fold tolerance; the prediction is for the concentration PRISM tested.",
+    "separate_from_partner_study": "This benchmark does not use, change or score the frozen seven-drug partner bundle (content SHA-256 1429a972c134447bb849806ae7e82530c1e545b00821a6460e712a9f924d02ec) and gives no partner-study verdict. Scoring protocols 2 and 3 of that bundle are untouched."
+  },
+  "models": {
+    "E2_expression": {"role": "primary candidate", "selection": "chosen post hoc on PRISM development data (amendment 1 of equation benchmark 0.3.0, written after those results were seen); this test is its first evaluation on data that did not take part in that choice"},
+    "E1_tissue": {"role": "primary comparator", "selection": "prespecified here"},
+    "E0_dose_median": {"role": "reference", "selection": "prespecified here"},
+    "E3a_full_without_dose_expression": {"role": "prespecified secondary candidate", "selection": "winner by the registered rule of plan 0.3.0"},
+    "fit": "all four fitted on the same 329 PRISM development donor groups (train and val_donor of locked split 5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78), 688 drugs, 1,698,335 rows; identity of donors, cells, rows and tested doses across the four is checked before prediction"
+  },
+  "cohort": {
+    "source": "metadata only; experiments/gdsc2-external-test-1/cohort.csv.gz, one row per GDSC drug id, concentration, cell model, donor and assay condition",
+    "compound": "verified when the GDSC drug's own name (or, if the name has no PubChem record, its synonyms unanimously) resolves in PubChem to one parent structure, no synonym resolves to another skeleton, a PRISM compound's own SMILES gives the identical full standard InChIKey of the parent (largest fragment, uncharged), and DepMap's compound cross-reference does not contradict it. Anything else is unknown and excluded. Evidence: compound-identity.csv.",
+    "dose": "a GDSC2 concentration within 1.10-fold of one concentration PRISM tested for that compound; off-grid and ambiguous concentrations are excluded; no interpolation",
+    "wells": "library single-agent rows (TAG L#-D#-S), alone at their position or with DMSO back-fill rows only",
+    "cell_model": "Cell Model Passports gives one DepMap id and the DepMap 24Q4 model table points back to the same Sanger model; COSMIC ids and RRIDs agree wherever both sides give one; DepMap 24Q4 pretreatment expression exists; anything else is unknown and excluded",
+    "donor": "excluded when the cell, its catalog donor group, its DepMap patient id or its Sanger patient id belongs to any of the 329 refit donor groups; donor groups for resampling are connected components over DepMap patient id, Sanger patient id and catalog donor group",
+    "group_minimum": {"cell_models": 10, "donor_groups": 10}
+  },
+  "labels": {
+    "outcome_column": "INTENSITY of GDSC2_public_raw_data_27Oct23.csv.zip (SHA-256 7bc484eb0e859d58, full value in the receipt); the fitted-curve file is not used",
+    "plate_rule": "A plate holds one cell line. It is used when its SANGER_MODEL_ID, ASSAY, DURATION and SCAN_ID are each single-valued.",
+    "negative_control": "wells tagged NC-1 (treated with DMSO), each alone at its position",
+    "blank": "wells tagged B (media, no cells), each alone at its position",
+    "normalization": "v = (I - mean(B)) / (mean(NC-1) - mean(B)), with plate means over control wells that have a finite INTENSITY",
+    "missing_controls": "a plate is excluded when fewer than 10 usable NC-1 wells or fewer than 10 usable B wells remain, or when mean(NC-1) <= mean(B)",
+    "min_control_wells": 10,
+    "duplicate_well_tags": "a position with more than one row other than DMSO back-fill rows is not used, as a drug well or as a control well; this includes two library-drug rows at one position and repeated rows",
+    "other_tags": "reference-compound (R#-D#-S), positive-control (PC...), untreated (NC-0), unused (UN-USED) and undocumented (T#-S) rows are not used",
+    "well_value": "the INTENSITY of the well's library-drug row; when a DMSO back-fill row at the same position carries a different finite INTENSITY the well is conflicting and not used",
+    "missing_intensity": "a well without a finite INTENSITY is dropped",
+    "nonpositive_values": "kept and floored, not excluded: label = log2(max(v, 2**-10)); the number floored is reported",
+    "floor_log2": -10,
+    "upper_values": "values above 1 are kept as measured",
+    "replicate_wells": "median of the well labels of one experiment within a plate, then the median of those plate values across plates",
+    "experiment": "one cell model, GDSC drug id, concentration, ASSAY and DURATION",
+    "scale": "log2 of viability relative to the plate's DMSO controls"
+  },
+  "scoring": {
+    "rows": "cohort rows that have a label and a prediction from each of the four models; the same rows for all four",
+    "group": "GDSC drug id, concentration, DURATION (4 days = 96 h) and ASSAY: cells are compared across plates within a group",
+    "group_minimum": "a group is scored when at least 10 cell models from at least 10 donor groups have a label",
+    "primary_metric": "compound-macro cell-effect MAE: within each group, the absolute difference between a cell's observed deviation from the group mean and its predicted deviation from the predicted group mean; averaged over cells, then over the groups of a PRISM compound, then over compounds (each compound one vote)",
+    "primary_comparison": ["E2_expression", "E1_tissue"],
+    "uncertainty": {"method": "paired cluster bootstrap over donor groups (all rows of a donor group are drawn together, the same draw for every model)", "draws": 1000, "seed": 1904, "interval": "95% percentile interval"},
+    "multiplicity": "one primary comparison, so no adjustment; every other comparison is descriptive"
+  },
+  "decision": {
+    "improvement": "E2 improves on E1 when the 95% interval of MAE(E2) - MAE(E1) lies entirely below zero",
+    "worse": "E2 is worse than E1 when that interval lies entirely above zero",
+    "not_demonstrated": "otherwise: improvement not demonstrated",
+    "insufficient_evidence": "whatever the interval, the verdict is insufficient evidence when fewer than 30 compounds, fewer than 200 donor groups or fewer than 80% of the cohort rows are scored",
+    "minimum_compounds": 30,
+    "minimum_donor_groups": 200,
+    "minimum_fraction_of_cohort_rows": 0.8,
+    "reading": "An improvement supports transfer of the expression signal to another assay. It is a statement about cell-line assay response and about these drugs, concentrations and donors only.",
+    "reading_of_worse": "Absolute error charges a model for every predicted cell effect that is not there. E2 predicts larger cell effects than E1 on this cohort (mean absolute predicted effect 0.135 against 0.037 log2 units, computed without outcomes), so with no transferable signal the expected verdict is 'E2 is worse than E1', not a tie. The rehearsal on invented outcomes shows this. 'Worse' therefore means the expression term did not transfer at its PRISM size; it does not by itself mean the signal points the wrong way. The within-group rank correlation, which ignores size, is reported for that reason."
+  },
+  "secondary_descriptive": {
+    "comparisons": [["E2_expression", "E0_dose_median"], ["E1_tissue", "E0_dose_median"], ["E3a_full_without_dose_expression", "E1_tissue"], ["E3a_full_without_dose_expression", "E0_dose_median"], ["E2_expression", "E3a_full_without_dose_expression"]],
+    "rank_metric": "within-group Spearman correlation between predicted and observed values (average ranks for ties; undefined for a constant prediction), averaged over groups, then compounds; reported for E1, E2 and E3a with the E2 - E1 difference and the same bootstrap",
+    "subsets": ["rows whose lineage the drug's tissue model saw in training", "donor groups in the PRISM frozen holdout and donor groups outside the PRISM split, separately", "the highest dose code of each compound and the remaining dose codes, separately"],
+    "sensitivity": [{"floor_log2": -5}],
+    "per_compound": "per-compound differences with unadjusted 95% intervals"
+  },
+  "exclusions_in_order": [
+    "GDSC drug id without verified identity (unknown)",
+    "concentration not within 1.10-fold of exactly one concentration PRISM tested",
+    "cell model with unknown identity, a refit donor, or without DepMap 24Q4 expression",
+    "group below the cohort minimum (metadata)",
+    "plate with inconsistent plate-level metadata or missing controls",
+    "position with duplicate or conflicting tags; well without a finite INTENSITY",
+    "experiment left without a usable well",
+    "group below the scoring minimum after the exclusions above"
+  ],
+  "access": {
+    "one_time": "The scoring run is the first and only step that reads INTENSITY. Before reading it, the run checks the committed receipt against the cohort, predictions, plan and raw-file hashes, requires GDSC2 8.5 to be registered as reserved_confirmation, and records the confirmation event in experiments/data-manifests/study-registry.json, after which the release is confirmation_opened and a second run is refused.",
+    "after_scoring": "GDSC2 8.5 becomes development data for any later model choice. Row-level labels stay out of Git; summary statistics, counts and exclusions are committed.",
+    "public_data": "GDSC2 is public: these outcomes are unopened by QHL, not blinded to the field."
+  },
+  "limits": [
+    "PRISM and GDSC2 differ in exposure (120 h published protocol against 96 h), read-out and normalization; a null result can reflect the assay change as well as the absence of signal.",
+    "Cell lines of one group were screened on different plates and dates; plate normalization removes plate scale but not every batch effect.",
+    "E2 was selected post hoc on PRISM; E3a is reported beside it for that reason.",
+    "Each drug has its own coefficients: nothing here concerns unseen molecules or patients."
+  ]
+}

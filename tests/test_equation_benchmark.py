@@ -210,34 +210,168 @@ class ControlAndRuleTest(unittest.TestCase):
         self.assertEqual(eb.choose_winner(table(D5=True))["winner"], eb.G)
 
 
+def _write_checkpoint(path, data, equation=eb.E3, drug=1, train_cells=np.arange(0, 70)):
+    """A one-drug checkpoint on synthetic data, with the reference rows the dose table is read from."""
+    tr = _rows(data, drug, train_cells)
+    fit = eb.FamilyFit(gene_counts=(3, 6)).fit(data, tr, data["matrix"])
+    choice = {"n_genes": 3, "tissue_penalty": 0.1, "alpha": 10.0}
+    arrays, meta = eb._checkpoint_arrays(fit, equation, choice, "c0000")
+    path = Path(path)
+    np.savez(path / "arrays.npz", **arrays)
+    np.savez(path / "reference_predictions.npz", cells=np.array([f"cell{c}" for c in range(90)]),
+             broads=np.array(["drug-1"]), cell=data["cell_index"][tr].astype(np.int32),
+             broad=np.zeros(tr.size, dtype=np.int32), conc=data["doses"][tr], code=data["codes"][tr].astype(np.int8),
+             prediction=np.zeros(tr.size))
+    genes = [data["gene_ids"][int(c)] for c in fit.cols] if equation != eb.E1 else []
+    manifest = {"checkpoint_format": eb.CHECKPOINT_FORMAT, "equation": equation,
+                "features": {"gene_ids": data["gene_ids"]},
+                "compounds": [{"broad_id": "drug-1", "prefix": "c0000", "screened_gene_ids": genes, **meta}],
+                "arrays_sha256": eb.file_sha256(path / "arrays.npz"),
+                "reference_predictions_sha256": eb.file_sha256(path / "reference_predictions.npz")}
+    (path / "manifest.json").write_text(json.dumps(manifest))
+    return fit
+
+
+def _frame(data, order=None):
+    order = np.arange(len(data["gene_ids"])) if order is None else np.asarray(order)
+    headers = [data["gene_ids"][int(g)] for g in order]
+    return eb.ExpressionFrame(headers, {f"cell{c}": data["matrix"][c][order] for c in range(90)})
+
+
+def _predictions(records):
+    return np.array([np.nan if r["prediction"] is None else r["prediction"] for r in records])
+
+
 class CheckpointTest(unittest.TestCase):
-    def test_saved_checkpoint_reproduces_in_a_fresh_process(self):
-        data, donor = _data()
-        tr = _rows(data, 1, np.arange(0, 70))
-        ev = _rows(data, 1, np.arange(70, 90))
-        fit = eb.FamilyFit(gene_counts=(3, 6)).fit(data, tr, data["matrix"])
-        choice = {"n_genes": 3, "tissue_penalty": 0.1, "alpha": 10.0}
-        arrays, meta = eb._checkpoint_arrays(fit, eb.E3, choice, "c0000")
+    def setUp(self):
+        self.data, _ = _data()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name)
+        self.fit = _write_checkpoint(self.path, self.data)
+        self.ev = _rows(self.data, 1, np.arange(70, 90))
+        self.lineage = {f"cell{c}": str(self.data["cell_tissue"][c]) for c in range(90)}
+        self.requests = [{"cell_id": f"cell{c}", "compound_id": "drug-1", "concentration": float(d), "unit": "uM"}
+                         for c, d in zip(self.data["cell_index"][self.ev], self.data["doses"][self.ev])]
+
+    def test_saved_checkpoint_reproduces_the_fit(self):
+        expected = self.fit.predict(self.data, self.ev, self.data["matrix"], eb.E3, 3, 0.1, [10.0])[:, 0]
+        records = eb.predict_requests(self.path, self.requests, _frame(self.data), self.lineage, strict=True)
+        np.testing.assert_allclose(_predictions(records), expected, rtol=0, atol=1e-12)
+        np.testing.assert_array_equal([r["dose_code"] for r in records], self.data["codes"][self.ev])
+        with open(self.path / "arrays.npz", "ab") as handle:
+            handle.write(b"x")
+        with self.assertRaisesRegex(ValueError, "differ"):
+            eb.load_checkpoint(self.path)
+
+    def test_equivalent_units_give_identical_predictions(self):
+        base = _predictions(eb.predict_requests(self.path, self.requests, _frame(self.data), self.lineage))
+        for unit, factor in (("nM", 1e3), ("mM", 1e-3), ("M", 1e-6), ("pM", 1e6), ("µM", 1.0)):
+            converted = [{**r, "concentration": r["concentration"] * factor, "unit": unit} for r in self.requests]
+            records = eb.predict_requests(self.path, converted, _frame(self.data), self.lineage, strict=True)
+            np.testing.assert_array_equal(_predictions(records), base)
+        # a concentration inside the frozen 1.10-fold tolerance is predicted at the tested concentration
+        nudged = [{**r, "concentration": r["concentration"] * 1.08} for r in self.requests]
+        records = eb.predict_requests(self.path, nudged, _frame(self.data), self.lineage, strict=True)
+        np.testing.assert_array_equal(_predictions(records), base)
+        np.testing.assert_array_equal([r["tested_concentration_uM"] for r in records],
+                                      self.data["doses"][self.ev])
+
+    def test_reordered_gene_columns_give_identical_predictions(self):
+        base = _predictions(eb.predict_requests(self.path, self.requests, _frame(self.data), self.lineage))
+        rng = np.random.default_rng(7)
+        for _ in range(3):
+            order = rng.permutation(len(self.data["gene_ids"]))
+            records = eb.predict_requests(self.path, self.requests, _frame(self.data, order), self.lineage,
+                                          strict=True)
+            np.testing.assert_array_equal(_predictions(records), base)
+        # extra columns, and bare Entrez ids as headers, change nothing
+        headers = [h.split("(")[1].rstrip(")") for h in self.data["gene_ids"]] + ["EXTRA (999999)", "no id"]
+        rows = {f"cell{c}": np.r_[self.data["matrix"][c], 5.0, 6.0] for c in range(90)}
+        records = eb.predict_requests(self.path, self.requests, eb.ExpressionFrame(headers, rows), self.lineage,
+                                      strict=True)
+        np.testing.assert_array_equal(_predictions(records), base)
+
+    def test_inconsistent_doses_are_refused(self):
+        frame = _frame(self.data)
+        first = self.requests[0]
+        code = int(self.data["codes"][self.ev][0])
+
+        def problem(**changes):
+            record = eb.predict_requests(self.path, [{**first, **changes}], frame, self.lineage)[0]
+            self.assertIsNone(record["prediction"])
+            self.assertIsNone(record["dose_code"])
+            return record["problem"]
+
+        self.assertIsNone(eb.predict_requests(self.path, [{**first, "dose_code": code}], frame,
+                                              self.lineage)[0]["problem"])
+        self.assertRegex(problem(dose_code=(code + 1) % 8), "^conflicting_dose_code:")
+        self.assertRegex(problem(concentration=first["concentration"] * 1.5), "^off_grid:")
+        self.assertRegex(problem(concentration=first["concentration"] * 2.0), "^off_grid:")
+        # the same number in another unit is another dose: off the grid, or in conflict with the stated code
+        self.assertRegex(problem(unit="mM"), "^off_grid:")
+        self.assertRegex(problem(unit="nM", dose_code=code), "^(conflicting_dose_code|off_grid):")
+        self.assertEqual(problem(unit="ug/mL"), "unit_not_accepted:ug/mL")
+        self.assertEqual(problem(unit=""), "unit_not_accepted:blank")
+        self.assertEqual(problem(concentration="ten"), "concentration_not_a_number")
+        self.assertEqual(problem(concentration=0.0), "concentration_not_positive")
+        self.assertEqual(problem(concentration=float("nan")), "concentration_not_positive")
+        self.assertEqual(problem(compound_id="drug-2"), "unknown_compound")
+        self.assertEqual(problem(dose_code="high"), "dose_code_not_an_integer:high")
+        with self.assertRaisesRegex(eb.InferenceRefused, "conflicting_dose_code"):
+            eb.predict_requests(self.path, [{**first, "dose_code": (code + 1) % 8}], frame, self.lineage, strict=True)
+
+    def test_ambiguous_doses_and_gene_columns_are_refused(self):
+        tested = {0: 10.0, 1: 9.5, 2: 0.625}
+        self.assertRegex(eb.resolve_dose(tested, 9.8, "uM")[2], "^ambiguous_dose:")
+        self.assertEqual(eb.resolve_dose(tested, 0.625, "uM"), (2, 0.625, None))
+        self.assertEqual(eb.resolve_dose(tested, 625, "nM")[:2], (2, 0.625))
+        self.assertEqual(eb.resolve_dose({}, 1.0, "uM")[2], "compound_has_no_tested_dose")
+        with self.assertRaisesRegex(eb.InferenceRefused, "two expression columns"):
+            eb.ExpressionFrame(["A (5)", "A (5)"], {})
+        with self.assertRaisesRegex(eb.InferenceRefused, "two expression columns"):
+            eb.ExpressionFrame(["5", "5"], {})
+        # a gene the drug's model needs is absent: refused, never filled in by position
+        needed = eb.gene_identifier(self.data["gene_ids"][int(self.fit.cols[0])])
+        keep = [i for i, g in enumerate(self.data["gene_ids"]) if eb.gene_identifier(g) != needed]
+        record = eb.predict_requests(self.path, self.requests[:1], _frame(self.data, keep), self.lineage)[0]
+        self.assertEqual((record["prediction"], record["problem"]), (None, "missing_genes"))
+        record = eb.predict_requests(self.path, [{**self.requests[0], "cell_id": "cell-x"}], _frame(self.data),
+                                     {**self.lineage, "cell-x": "Lung"})[0]
+        self.assertEqual(record["problem"], "missing_expression")
+        record = eb.predict_requests(self.path, self.requests[:1], _frame(self.data), {})[0]
+        self.assertEqual(record["problem"], "missing_lineage")
+
+    def test_entrez_ids_shared_by_two_genes_need_their_symbol(self):
+        # DepMap 24Q4 carries 17 Entrez ids on two columns each; such a gene is matched on symbol and id together
+        shared = eb.shared_entrez_ids(["RLN2 (6013)", "RLN1 (6013)", "TP53 (7157)"])
+        self.assertEqual(shared, {"6013"})
+        frame = eb.ExpressionFrame(["TP53 (7157)", "RLN1 (6013)", "RLN2 (6013)"], {})
+        self.assertEqual(frame.positions(["RLN2 (6013)", "RLN1 (6013)", "TP53 (7157)"], shared), [2, 1, 0])
+        # a renamed symbol still matches when its Entrez id is unique on both sides
+        self.assertEqual(eb.ExpressionFrame(["P53 (7157)"], {}).positions(["TP53 (7157)"], shared), [0])
+        self.assertEqual(eb.ExpressionFrame(["7157"], {}).positions(["TP53 (7157)"], shared), [0])
+        # a shared Entrez id without the right symbol is not guessed, even when only one column carries it
+        self.assertIsNone(eb.ExpressionFrame(["6013", "7157"], {}).positions(["RLN1 (6013)"], shared))
+        self.assertIsNone(eb.ExpressionFrame(["RLN3 (6013)"], {}).positions(["RLN1 (6013)"], shared))
+        # two input columns with one Entrez id: only an exact symbol match is accepted
+        frame = eb.ExpressionFrame(["A (5)", "B (5)"], {})
+        self.assertEqual(frame.positions(["B (5)"]), [1])
+        self.assertIsNone(frame.positions(["C (5)"]))
+        self.assertIsNone(frame.positions(["no id"]))
+
+    def test_dose_table_needs_the_recorded_reference_rows(self):
+        table = eb.checkpoint_dose_table(self.path)
+        self.assertEqual(sorted(table["drug-1"]), list(range(8)))
+        np.testing.assert_allclose([table["drug-1"][k] for k in range(8)], DOSES)
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp)
-            np.savez(path / "arrays.npz", **arrays)
-            manifest = {"checkpoint_format": eb.CHECKPOINT_FORMAT, "equation": eb.E3,
-                        "features": {"gene_ids": data["gene_ids"]},
-                        "compounds": [{"broad_id": "drug-1", "prefix": "c0000",
-                                       "screened_gene_ids": [data["gene_ids"][int(c)] for c in fit.cols], **meta}],
-                        "arrays_sha256": eb.file_sha256(path / "arrays.npz")}
-            (path / "manifest.json").write_text(json.dumps(manifest))
-            expected = fit.predict(data, ev, data["matrix"], eb.E3, 3, 0.1, [10.0])[:, 0]
-            cells = [f"cell{c}" for c in data["cell_index"][ev]]
-            expression = {f"cell{c}": data["matrix"][c] for c in range(90)}
-            lineage = {f"cell{c}": str(data["cell_tissue"][c]) for c in range(90)}
-            got = eb.predict_checkpoint(path, cells, ["drug-1"] * ev.size, data["doses"][ev], data["codes"][ev],
-                                        expression, lineage)
-            np.testing.assert_allclose(got, expected, rtol=0, atol=1e-12)
-            with open(path / "arrays.npz", "ab") as handle:
+            other = Path(tmp)
+            data, _ = _data(seed=3)
+            _write_checkpoint(other, data)
+            with open(other / "reference_predictions.npz", "ab") as handle:
                 handle.write(b"x")
-            with self.assertRaisesRegex(ValueError, "differ"):
-                eb.load_checkpoint(path)
+            with self.assertRaisesRegex(ValueError, "reference predictions differ"):
+                eb.predict_requests(other, self.requests[:1], _frame(data), self.lineage)
 
 
 if __name__ == "__main__":

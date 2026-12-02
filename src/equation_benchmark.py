@@ -34,6 +34,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import time
@@ -1136,71 +1137,256 @@ def load_checkpoint(path):
     return manifest, arrays
 
 
-def predict_checkpoint(path, cell_ids, broad_ids, concentrations_uM, dose_codes, expression, lineage_of):
-    """NumPy-only prediction from a saved checkpoint.
+INFERENCE_VERSION = "qhl-equation-inference/2"
+DOSE_MATCH_FACTOR = 1.10  # the frozen dose tolerance: the value the seven-drug partner bundle uses
+UNITS_TO_MICROMOLAR = {"M": 1e6, "mM": 1e3, "uM": 1.0, "µM": 1.0, "μM": 1.0, "nM": 1e-3, "pM": 1e-6}
+_GENE_HEADER = re.compile(r"^\s*(.*?)\s*\((\d+)\)\s*$")
+_DOSE_TABLES = {}
 
-    ``expression`` maps a cell id to its full gene vector in the checkpoint's
-    gene order (log2(TPM+1), rounded to float32 as in training); ``lineage_of``
-    maps a cell id to its OncoTree lineage. Unknown drugs and off-grid doses
-    give NaN.
+
+class InferenceRefused(ValueError):
+    """An external request that the checkpoint must not answer."""
+
+
+def gene_identifier(header):
+    """``(symbol, entrez)`` of a gene column: ``SYMBOL (ENTREZ)`` or a bare Entrez id; ``None`` parts are unknown."""
+    text = str(header).strip()
+    found = _GENE_HEADER.match(text)
+    if found:
+        return (found.group(1) or None), found.group(2)
+    return (None, text) if text.isdigit() else (text or None, None)
+
+
+def shared_entrez_ids(gene_headers):
+    """Entrez ids carried by more than one column (DepMap 24Q4 has 17 such ids, on 34 columns)."""
+    counts = Counter(gene_identifier(h)[1] for h in gene_headers)
+    return {k for k, n in counts.items() if k is not None and n > 1}
+
+
+class ExpressionFrame:
+    """Pretreatment expression with gene columns addressed by identifier, never by position.
+
+    ``gene_headers`` name the columns of every row in ``rows`` (cell id ->
+    vector, log2(TPM+1)). A model gene is found by its exact symbol and Entrez
+    id, or, when the model's Entrez id belongs to one model gene only, by the
+    one input column carrying that Entrez id (so a renamed symbol still
+    matches). An Entrez id shared by two genes can only be matched with its
+    symbol; anything ambiguous is treated as missing. Columns without an
+    Entrez id are ignored, and a repeated (symbol, Entrez id) pair is refused.
+    """
+
+    def __init__(self, gene_headers, rows):
+        self.rows = rows
+        self.by_pair, self.by_entrez = {}, defaultdict(list)
+        self.ignored_columns = 0
+        for position, header in enumerate(gene_headers):
+            symbol, entrez = gene_identifier(header)
+            if entrez is None:
+                self.ignored_columns += 1
+                continue
+            if (symbol, entrez) in self.by_pair:
+                raise InferenceRefused(f"Gene {symbol or ''} ({entrez}) names two expression columns")
+            self.by_pair[(symbol, entrez)] = position
+            self.by_entrez[entrez].append(position)
+        self.n_columns = len(gene_headers)
+
+    def __contains__(self, cell_id):
+        return cell_id in self.rows
+
+    def positions(self, model_headers, shared=()):
+        """Column of each model gene, or ``None`` when one cannot be identified without doubt."""
+        out = []
+        for header in model_headers:
+            symbol, entrez = gene_identifier(header)
+            if entrez is None:
+                return None
+            position = self.by_pair.get((symbol, entrez))
+            if position is None and entrez not in shared and len(self.by_entrez.get(entrez, ())) == 1:
+                position = self.by_entrez[entrez][0]
+            if position is None:
+                return None
+            out.append(position)
+        return out
+
+    def take(self, cell_id, positions):
+        row = np.asarray(self.rows[cell_id], dtype=np.float64)
+        if row.shape != (self.n_columns,):
+            raise InferenceRefused(f"Expression row of {cell_id} has {row.size} values for {self.n_columns} columns")
+        return row[positions]
+
+
+def checkpoint_dose_table(path, manifest=None):
+    """Tested concentration (uM) per compound and dose code, from the checkpoint's hash-checked training rows."""
+    path = Path(path)
+    if manifest is None:
+        manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
+    digest = manifest.get("reference_predictions_sha256")
+    if digest in _DOSE_TABLES:
+        return _DOSE_TABLES[digest]
+    reference = path / "reference_predictions.npz"
+    if digest is None or file_sha256(reference) != digest:
+        raise ValueError("Checkpoint reference predictions differ from the recorded SHA-256")
+    with np.load(reference, allow_pickle=False) as ref:
+        broads = ref["broads"].tolist()
+        key = ref["broad"].astype(np.int64) * 16 + ref["code"].astype(np.int64)
+        conc = np.asarray(ref["conc"], dtype=np.float64)
+    order = np.argsort(key, kind="stable")
+    key, conc = key[order], conc[order]
+    starts = np.flatnonzero(np.r_[True, key[1:] != key[:-1]])
+    low, high = np.minimum.reduceat(conc, starts), np.maximum.reduceat(conc, starts)
+    if np.any(low != high):
+        raise ValueError("A dose code has several tested concentrations")
+    table = {b: {} for b in broads}
+    for k, c in zip(key[starts].tolist(), low.tolist()):
+        table[broads[k // 16]][k % 16] = c
+    _DOSE_TABLES[digest] = table
+    return table
+
+
+def resolve_dose(tested, concentration, unit, claimed_code=None, factor=DOSE_MATCH_FACTOR):
+    """``(dose_code, tested_uM, problem)`` for one request.
+
+    ``tested`` maps a compound's dose codes to the concentrations it was
+    trained at. The code is derived here from the concentration and its unit;
+    a caller's ``claimed_code`` can only confirm it. No interpolation: a
+    concentration further than ``factor`` from every tested one is off-grid.
+    """
+    try:
+        number = float(concentration)
+    except (TypeError, ValueError):
+        return None, None, "concentration_not_a_number"
+    if not math.isfinite(number) or number <= 0:
+        return None, None, "concentration_not_positive"
+    unit = str(unit).strip() if unit is not None else ""
+    if unit not in UNITS_TO_MICROMOLAR:
+        return None, None, f"unit_not_accepted:{unit or 'blank'}"
+    micromolar = number * UNITS_TO_MICROMOLAR[unit]
+    if not tested:
+        return None, None, "compound_has_no_tested_dose"
+    limit = math.log10(factor) + 1e-12
+    ranked = sorted((abs(math.log10(micromolar) - math.log10(c)), code, c) for code, c in tested.items())
+    hits = [item for item in ranked if item[0] <= limit]
+    if not hits:
+        distance, _code, value = ranked[0]
+        return None, None, f"off_grid:nearest_tested_{value!r}_uM_is_{10.0 ** distance:.3g}_fold_away"
+    if len(hits) > 1:
+        return None, None, "ambiguous_dose:" + "_or_".join(repr(v) for _d, _c, v in hits) + "_uM"
+    _distance, code, value = hits[0]
+    if claimed_code is not None and str(claimed_code).strip() != "":
+        try:
+            claimed = int(str(claimed_code).strip())
+        except ValueError:
+            return None, None, f"dose_code_not_an_integer:{claimed_code}"
+        if claimed != code:
+            return None, None, f"conflicting_dose_code:claimed_{claimed}_derived_{code}"
+    return code, value, None
+
+
+def predict_requests(path, requests, expression, lineage_of, strict=False):
+    """NumPy-only prediction of external requests from a saved checkpoint.
+
+    Each request is a mapping with ``cell_id``, ``compound_id`` (the verified
+    Broad id), ``concentration``, ``unit`` and optionally ``dose_code``. The
+    dose code comes from the compound, concentration, unit and the frozen
+    tolerance; the prediction is for the tested concentration of that code.
+    ``expression`` is an ``ExpressionFrame`` and ``lineage_of`` maps a cell id
+    to its OncoTree lineage. Returns one record per request: ``prediction``
+    (``None`` when refused), ``dose_code``, ``tested_concentration_uM``,
+    ``lineage_seen`` and ``problem``. ``strict`` raises on the first refusal.
     """
     manifest, arrays = load_checkpoint(path)
+    doses = checkpoint_dose_table(path, manifest)
     eq = manifest["equation"]
-    gene_index = {g: i for i, g in enumerate(manifest["features"]["gene_ids"])}
-    cell_ids = list(cell_ids)
-    broad_ids = list(broad_ids)
-    conc = np.asarray(concentrations_uM, dtype=np.float64)
-    codes = np.asarray(dose_codes, dtype=np.int64)
-    out = np.full(len(cell_ids), np.nan)
-    by_broad = defaultdict(list)
-    for i, b in enumerate(broad_ids):
-        by_broad[b].append(i)
-    for comp in manifest["compounds"]:
-        rows = np.asarray(by_broad.get(comp["broad_id"], []), dtype=np.int64)
-        if rows.size == 0:
+    compounds = {c["broad_id"]: c for c in manifest["compounds"]}
+    shared = shared_entrez_ids(manifest["features"]["gene_ids"])
+    out = [{"prediction": None, "dose_code": None, "tested_concentration_uM": None, "lineage_seen": None,
+            "problem": None} for _ in requests]
+    by_compound = defaultdict(list)
+    for i, request in enumerate(requests):
+        compound = request.get("compound_id")
+        if compound not in compounds:
+            out[i]["problem"] = "unknown_compound"
             continue
+        code, value, problem = resolve_dose(doses[compound], request.get("concentration"), request.get("unit"),
+                                            request.get("dose_code"))
+        if problem is None and not np.isfinite(arrays[f"{compounds[compound]['prefix']}/dose_median"][code]):
+            problem = "dose_code_without_training_rows"
+        blocks = compounds[compound].get("blocks", {})
+        cell = request.get("cell_id")
+        if problem is None and ("T" in blocks or "Tz" in blocks) and not lineage_of.get(cell):
+            problem = "missing_lineage"
+        if problem is None and ("X" in blocks or "Xz" in blocks) and cell not in expression:
+            problem = "missing_expression"
+        if problem is not None:
+            out[i]["problem"] = problem
+            continue
+        out[i].update(dose_code=code, tested_concentration_uM=value)
+        by_compound[compound].append(i)
+    for compound, rows in by_compound.items():
+        comp = compounds[compound]
         p = comp["prefix"]
-        on = (codes[rows] >= 0) & (codes[rows] < 8)
-        rows = rows[on]
-        base = arrays[f"{p}/dose_median"][codes[rows]]
-        if eq == E0:
-            out[rows] = base
+        blocks = comp.get("blocks", {})
+        x_all = None
+        if "X" in blocks or "Xz" in blocks:
+            positions = expression.positions(comp["screened_gene_ids"], shared)
+            if positions is None:
+                for i in rows:
+                    out[i].update(problem="missing_genes", dose_code=None, tested_concentration_uM=None)
+                rows = []
+            if rows:
+                raw = np.vstack([expression.take(requests[i]["cell_id"], positions) for i in rows])
+                raw = np.where(np.isfinite(raw), raw, arrays[f"{p}/x_med"])
+                x_all = (raw - arrays[f"{p}/x_mu"]) / arrays[f"{p}/x_sd"]
+        if not rows:
             continue
-        z = ((np.log10(conc[rows]) - comp["z_mu"]) / comp["z_sd"])[:, None]
+        codes = np.array([out[i]["dose_code"] for i in rows], dtype=np.int64)
+        base = arrays[f"{p}/dose_median"][codes]
+        if eq == E0:
+            for i, value in zip(rows, base):
+                out[i]["prediction"] = float(value)
+            continue
+        conc = np.array([out[i]["tested_concentration_uM"] for i in rows], dtype=np.float64)
+        z = ((np.log10(conc) - comp["z_mu"]) / comp["z_sd"])[:, None]
         levels = comp["levels"]
-        lineage = [lineage_of[cell_ids[i]] for i in rows]
-        onehot = np.array([[1.0 if lg == lv else 0.0 for lv in levels] for lg in lineage]).reshape(rows.size,
+        lineage = [lineage_of.get(requests[i]["cell_id"]) for i in rows]
+        onehot = np.array([[1.0 if lg == lv else 0.0 for lv in levels] for lg in lineage]).reshape(len(rows),
                                                                                                     len(levels))
         t = (onehot - arrays[f"{p}/t_mu"]) / arrays[f"{p}/t_sd"]
         unseen = np.array([lg not in levels for lg in lineage], dtype=bool)
-        x = None
-        if comp["screened_gene_ids"]:
-            cols = np.array([gene_index[g] for g in comp["screened_gene_ids"]], dtype=np.int64)
-            raw = np.vstack([np.asarray(expression[cell_ids[i]], dtype=np.float64)[cols] for i in rows])
-            raw = np.where(np.isfinite(raw), raw, arrays[f"{p}/x_med"])
-            x = (raw - arrays[f"{p}/x_mu"]) / arrays[f"{p}/x_sd"]
         coef, col_mean = arrays[f"{p}/coef"], arrays[f"{p}/col_mean"]
-        total = np.zeros(rows.size)
-        for block, info in comp["blocks"].items():
+        total = np.zeros(len(rows))
+        for block, info in blocks.items():
             idx = np.asarray(info["coef_index"], dtype=np.int64)
             if block == "T":
                 values = t
             elif block == "Tz":
                 values = t * z
             elif block == "X":
-                values = x[:, info["gene_positions"]]
+                values = x_all[:, info["gene_positions"]]
             else:
-                values = x[:, info["gene_positions"]] * z
+                values = x_all[:, info["gene_positions"]] * z
             part = (values - col_mean[idx]) @ coef[idx]
             if block in ("T", "Tz"):
                 part[unseen] = 0.0
             total += part
-        out[rows] = base + total
+        for i, value, seen in zip(rows, base + total, ~unseen):
+            out[i]["prediction"] = float(value)
+            out[i]["lineage_seen"] = bool(seen)
+    if strict:
+        refused = Counter(r["problem"].split(":")[0] for r in out if r["problem"])
+        if refused:
+            raise InferenceRefused(f"Requests refused: {dict(refused)}")
     return out
 
 
 def verify_checkpoint_fresh(path):
-    """Reload a candidate in a process that imports only NumPy and this file's prediction path."""
+    """Reload a candidate in a process that imports only NumPy and this file's prediction path.
+
+    The training rows go through ``predict_requests`` as external requests
+    would: the dose code is derived from the concentration and confirmed
+    against the recorded one, and expression is aligned by Entrez id from the
+    source matrix's own headers.
+    """
     path = Path(path)
     code = f"""
 import json, sys, numpy as np
@@ -1211,18 +1397,22 @@ ref = np.load({str(path / 'reference_predictions.npz')!r}, allow_pickle=False)
 expr_ids = json.load(open({str(ROOT / '.data-cache' / 'depmap-24q4' / 'expression_ids.json')!r}))
 matrix = np.load({str(ROOT / '.data-cache' / 'depmap-24q4' / 'expression.npy')!r}, mmap_mode='r')
 genes = json.load(open({str(ROOT / '.data-cache' / 'depmap-24q4' / 'expression_genes.json')!r}))
-if list(genes) != manifest['features']['gene_ids']:
-    raise SystemExit('gene order differs')
 row_of = {{c: i for i, c in enumerate(expr_ids)}}
 cells = ref['cells'].tolist()
-expression = {{c: np.asarray(matrix[row_of[c]], dtype=np.float32).astype(np.float64) for c in cells}}
+frame = eb.ExpressionFrame(genes, {{c: np.asarray(matrix[row_of[c]], dtype=np.float32).astype(np.float64)
+                                   for c in cells}})
 lineage = {{c: v['lineage'] for c, v in manifest['cells'].items()}}
-cell_ids = ref['cells'][ref['cell']].tolist()
-broad_ids = ref['broads'][ref['broad']].tolist()
-pred = eb.predict_checkpoint({str(path)!r}, cell_ids, broad_ids, ref['conc'], ref['code'], expression, lineage)
+broads = ref['broads'].tolist()
+requests = [{{'cell_id': cells[c], 'compound_id': broads[b], 'concentration': float(x), 'unit': 'uM',
+             'dose_code': int(k)}} for c, b, x, k in zip(ref['cell'].tolist(), ref['broad'].tolist(),
+                                                        ref['conc'].tolist(), ref['code'].tolist())]
+records = eb.predict_requests({str(path)!r}, requests, frame, lineage)
+pred = np.array([np.nan if r['prediction'] is None else r['prediction'] for r in records])
 diff = np.abs(pred - ref['prediction'])
 mods = sorted(m for m in sys.modules if m in ('donor_signal_diagnostic', 'interaction_network', 'response_model'))
-print(json.dumps({{'n_rows': int(pred.size), 'n_bitwise_equal': int((pred == ref['prediction']).sum()),
+print(json.dumps({{'inference': eb.INFERENCE_VERSION, 'n_rows': int(pred.size),
+                  'n_refused': sum(1 for r in records if r['problem']),
+                  'n_bitwise_equal': int((pred == ref['prediction']).sum()),
                   'max_abs_difference': float(np.nanmax(diff)) if diff.size else None,
                   'n_nonfinite': int((~np.isfinite(pred)).sum()), 'training_modules_imported': mods}}))
 """
@@ -1230,7 +1420,8 @@ print(json.dumps({{'n_rows': int(pred.size), 'n_bitwise_equal': int((pred == ref
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     report = json.loads(done.stdout.strip().splitlines()[-1])
     report["seconds"] = time.perf_counter() - started
-    report["passed"] = (report["n_nonfinite"] == 0 and report["max_abs_difference"] is not None
+    report["passed"] = (report["n_nonfinite"] == 0 and report["n_refused"] == 0
+                        and report["max_abs_difference"] is not None
                         and report["max_abs_difference"] <= 1e-12 and not report["training_modules_imported"])
     return report
 

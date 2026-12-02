@@ -111,10 +111,20 @@ hashes, the split, the study manifests, the equation, the features and the
 preprocessing. Each checkpoint is written once; a registry lists the incumbent
 bundle and the candidates.
 
-| Checkpoint | Selection | Retrain | Fresh-process check |
-| --- | --- | --- | --- |
-| `…0.3.0-E2_expression` | amendment 1 (recommended) | 2 min 19 s | 1,698,335 rows, all bit-identical; no training module imported |
-| `…0.3.0-E3a_full_without_dose_expression` | registered rule | 2 min 22 s | 1,698,335 rows, max difference 8.9×10⁻¹⁶ |
+| Checkpoint | Selection | Fresh-process check (1,698,335 rows, tolerance 10⁻¹², no training module imported) |
+| --- | --- | --- |
+| `…0.3.0-E2_expression` | amendment 1 (recommended) | max difference 4.0×10⁻¹⁵ |
+| `…0.3.0-E3a_full_without_dose_expression` | registered rule | max difference 2.2×10⁻¹⁵ |
+| `…0.3.0-E1_tissue` | comparator for external test 1 | max difference 8.9×10⁻¹⁶ |
+| `…0.3.0-E0_dose_median` | reference for external test 1 | all bit-identical |
+
+E0 and E1 were added for [external test 1](external-test-1.md), fitted on the
+same 329 donor groups with the same fitting code. The check now runs through
+the request-based inference path (`qhl-equation-inference/2`): the dose code
+is derived from the compound, concentration, unit and the 1.10-fold tolerance,
+and expression is aligned by gene identifier. Under the earlier positional
+path E2 was bit-identical; the differences above are floating-point order,
+far inside the tolerance.
 
 ## Study import and coverage
 
@@ -136,9 +146,15 @@ predictors. Manifests are in [experiments/data-manifests/](../experiments/data-m
 GDSC2 8.4 and 8.5 carry the same 242,033 (model, drug) experiments (3 differ).
 Curve ids were renumbered, and 8.5 changed the maximum concentration of 14,106
 curves; 8.5 matches its own raw wells for all 242,036 curves. These experiments
-count once, under 8.5. Exposure: HTS002 records none per row (its plate names
-carry no duration token), and the GDSC2 `DURATION` field (value 4) has no
-stated unit, so exposure cannot be matched.
+count once, under 8.5.
+
+**Correction (manifest version 2).** Exposure: HTS002 records none per row
+(its plate names carry no duration token), but the published protocol is a
+five-day incubation (120 h). GDSC2 `DURATION` is in days by the release's
+raw-data dictionary, so 4 means 96 h. An earlier version of this page said the
+GDSC2 unit was unstated. The assays therefore differ in exposure by a day, and
+a test across them is a cross-assay transfer test. The manifest also reported
+no NC-1 control wells per plate; every plate has 110 to 194.
 
 | Coverage (PRISM HTS002 × GDSC2 8.5) | Count |
 | --- | --- |
@@ -153,6 +169,10 @@ stated unit, so exposure cannot be matched.
 Of the seven bundle drugs, only docetaxel and paclitaxel have GDSC2 matches
 (two GDSC drug ids each, one shared dose).
 
+These counts are estimates from names and the nominal dose grid. The cohort
+verified by structure, tested concentration and donor identity is smaller: 59
+compounds and 466 donor groups. See [external-test-1.md](external-test-1.md).
+
 ## Commands
 
 ```bash
@@ -166,6 +186,7 @@ python src/study_import.py gdsc2
 python src/study_import.py coverage
 python tests/test_equation_benchmark.py
 python tests/test_study_import.py
+python tests/test_external_test.py
 ```
 
 ## Limits
