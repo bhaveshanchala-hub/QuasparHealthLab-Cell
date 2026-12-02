@@ -1,0 +1,84 @@
+{
+  "plan_format": "qhl-experiment-plan/1",
+  "experiment_id": "qhl-equation-benchmark-0.3.0",
+  "status": "fixed before any benchmark fit",
+  "question": "For a known drug at a matched concentration and comparable assay conditions, does the pretreatment state of a cell line predict its response more accurately than the drug, dose and tissue alone?",
+  "not_this_question": "Unseen molecules. Every equation here has one coefficient set per known drug, so none can predict a molecule it was not trained on. The scaffold-held-out slices (val_scaffold, val_both) are not scored here, and no claim about new molecules follows from this benchmark.",
+  "data": {
+    "response": "PRISM Repurposing 19Q4 secondary screen HTS002, replicate-collapsed log2 fold change relative to DMSO (Figshare 10.6084/m9.figshare.9393293.v4)",
+    "pretreatment_state": "DepMap 24Q4 OmicsExpressionProteinCodingGenesTPMLogp1, log2(TPM+1), 19,193 protein-coding genes, measured on untreated cells",
+    "tissue": "OncoTree lineage from the repository catalog",
+    "dose": "nominal dose code (10/4**k uM, k = 0..7) and log10 of the published concentration; compounds failing the dose-alignment audit are excluded",
+    "exposure_time": "not recorded in the release files; all rows share one assay protocol, treated as one condition",
+    "assay_batch": "not modeled; the published values are ComBat-corrected"
+  },
+  "allowed_inputs": [
+    "which known drug (selects that drug's coefficients)",
+    "nominal dose code and log10 tested concentration",
+    "OncoTree lineage of the cell line",
+    "pretreatment expression of the cell line"
+  ],
+  "forbidden_inputs": [
+    "any measurement taken after treatment",
+    "labels of evaluation rows, including through gene screening, standardization or tuning",
+    "frozen-holdout rows (exploratory_* masks), which are neither read for fitting nor scored"
+  ],
+  "partitions": {
+    "split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78",
+    "fit": "train mask: training scaffolds x 263 training donor groups",
+    "evaluate": "val_donor mask: training scaffolds x 66 unseen donor groups",
+    "tuning": "5 donor-grouped inner folds inside the fit rows of each drug (seed 1904 + compound position), exactly as in the 0.2.0 known-drug test; preprocessing, gene screening and penalty selection are refit inside every inner fold",
+    "status_of_evaluation_rows": "development: the unseen-donor slice was inspected by earlier experiments (the seven-drug known-drug test and the global ridge). Results are exploratory development results, not confirmation."
+  },
+  "eligible_drugs": "development drugs on training scaffolds that pass the dose-alignment audit, with at least 30 training cells, 10 training donor groups and 10 evaluation cells",
+  "eligible_rows": "evaluation rows of eligible drugs at on-grid doses with a finite response for which every equation returns a finite prediction; every equation is scored on the same rows",
+  "equations": {
+    "E0_dose_median": {"formula": "y = m[drug, dose]", "terms": [], "existing": "compound_dose_median"},
+    "E1_tissue": {"formula": "y = m[drug, dose] + T(lineage) a + T(lineage) z b", "terms": ["tissue"], "existing": "drug_tissue"},
+    "E2_expression": {"formula": "y = m[drug, dose] + X w + (X z) v", "terms": ["expression", "dose_expression"], "existing": "bounded_expression", "genes": "top k genes by |Pearson r| with the training cells' mean residual, screened inside each fit, k in {50, 200}"},
+    "E3_full": {"formula": "y = m[drug, dose] + T a + T z b + X w + (X z) v", "terms": ["tissue", "expression", "dose_expression"], "existing": null, "note": "new candidate; the tissue block has its own penalty, alpha * lambda_t with lambda_t in {1, 0.1, 0.01}"},
+    "E3a_full_without_dose_expression": {"formula": "y = m[drug, dose] + T a + T z b + X w", "terms": ["tissue", "expression"], "existing": null},
+    "E3s_full_shuffled_expression": {"formula": "E3 with each cell's expression replaced by that of another cell of the same lineage (seeded cyclic permutation, no cell keeps its own profile; singleton lineages are permuted among themselves)", "terms": ["tissue", "shuffled_expression", "shuffled_dose_expression"], "existing": null, "role": "negative control"},
+    "G_global_ridge_256": {"formula": "y = m[drug, dose] + c(cell), one cell offset from 256 variance-selected genes shared by all drugs", "existing": "global_cell_offset_ridge_256"},
+    "B_biomarker": {"formula": "y = m[drug, dose] + X_b w + (X_b z) v with the published biomarker genes", "existing": "biomarker", "scope": "panel drugs only; reported in the panel subset, not in the decision"}
+  },
+  "dose_term": "z = (log10 concentration - mean) / sd over the drug's training rows (centered log concentration)",
+  "regularization": "ridge on standardized, row-centered design columns; alpha in {1e5, 1e4, 1e3, 1e2, 1e1, 1e0}; ties go to stronger shrinkage, fewer genes and the larger tissue penalty; selection metric is pooled inner-fold row MAE",
+  "primary_metric": "compound-macro cell-effect MAE: error in each cell's deviation from the mean of its (drug, dose) group, groups with one cell dropped, averaged over cells, then groups, then drugs, so each drug gets one vote",
+  "secondary_metrics": ["compound-macro absolute response error (row MAE)", "within-dose Spearman correlation (mean over groups where it is defined)"],
+  "uncertainty": {
+    "method": "paired cluster bootstrap over the evaluation donor groups, resampled jointly for every drug and equation; a drawn copy of a cell is its own cell and group means are recomputed",
+    "n_boot": 1000,
+    "seed": 1904,
+    "intervals": "percentile; decision intervals Bonferroni-adjusted for the 8 decision comparisons (99.375%)"
+  },
+  "decision_comparisons": {
+    "D1": ["E1_tissue", "E0_dose_median"],
+    "D2": ["E2_expression", "E1_tissue"],
+    "D3": ["E3_full", "E1_tissue"],
+    "D4": ["E3a_full_without_dose_expression", "E1_tissue"],
+    "D5": ["G_global_ridge_256", "E1_tissue"],
+    "D6": ["E3_full", "E3s_full_shuffled_expression"],
+    "D7": ["E3_full", "E3a_full_without_dose_expression"],
+    "D8": ["E3_full", "E2_expression"]
+  },
+  "improvement_rule": "first minus second in the primary metric; an improvement is declared only when the upper end of the Bonferroni-adjusted interval is below zero",
+  "winner_rule": [
+    "Reference: E1 if D1 shows an improvement, otherwise E0.",
+    "A cell-measurement equation qualifies when its comparison with E1 (D2, D3, D4, D5) shows an improvement. A drug-specific expression equation (E2, E3, E3a) also requires D6: the full equation must beat its shuffled-expression control.",
+    "Among qualifying drug-specific equations: E3 is chosen only if D7 and D8 both show improvements; otherwise E3a if it qualifies; otherwise E2 if it qualifies. If both E2 and E3a qualify and neither D7 nor D8 shows an improvement, the lower point estimate wins.",
+    "G is chosen only if it qualifies and no drug-specific equation does.",
+    "If nothing qualifies, QHL uses the reference. A simple baseline winning is a valid result."
+  ],
+  "reporting": [
+    "per-drug errors for every equation and per-drug paired 95% intervals (descriptive, no per-drug decision)",
+    "fold stability of the important weights: selected-gene overlap across inner folds, sign agreement of the largest final weights, and each term's share of the predicted deviation per fold",
+    "weights are predictive associations, not mechanisms",
+    "the frozen seven-drug bundle: re-derive its training donors from the locked split, confirm its recorded counts, and list the evaluation donors it has never seen"
+  ],
+  "external_studies": {
+    "GDSC2": "metadata only in this version: drugs, cell models, donors, doses, assay fields and checksums. Outcome columns (raw intensities, LN_IC50, AUC, RMSE, Z_SCORE) are reserved and not read. Any later use to choose an equation turns GDSC2 into development data.",
+    "confirmation": "independent confirmation needs an untouched study or a partner that releases labels after predictions are frozen"
+  },
+  "compute_budget": "CPU only; at most about 2 hours for the benchmark on 4 CPUs"
+}
