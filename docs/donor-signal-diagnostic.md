@@ -331,6 +331,90 @@ Two guardrails are unchanged: a global expression permutation raising error is
 an evaluation diagnostic, not proof of mechanism, and the factored neural heads
 are not uniquely identified biological drug and cell effects.
 
+## Stage 5 — bundle for a blinded evaluation
+
+[`src/known_drug_bundle.py`](../src/known_drug_bundle.py) saves the seven
+known-drug compounds' fitted models for a blinded test on partner data. The
+partner-facing requirements are in
+[`partner-data-specification.md`](partner-data-specification.md).
+
+**Contents.** For each compound the bundle holds four models: the
+compound-dose median, the drug-specific tissue baseline, the compact biomarker
+model and the bounded-expression model. Each model is saved with its training
+medians for imputation, means and standard deviations, dose standardization,
+design-column means and coefficients. The bundle also records gene
+identifiers (symbol and Entrez ID), the 21 training lineages, and the eight
+tested concentrations with their training medians. It keeps the inner-fold
+selection records, the compound identity (Broad ID, SMILES, InChIKey of the
+recorded and largest-fragment structures) and a fixed evaluation plan. These
+are exactly the objects that Stage 3a fitted on the training partition and
+scored; `known_drug_test(keep_fitted=True)` hands them over. The fitted models
+are not refit on further data. Arrays are stored without pickles, and every
+array and the manifest are checked against SHA-256 digests at load. A bundle
+version holds one content. Version `qhl-hts002-known-drug-models-0.2.0` has
+content SHA-256 `1429a972c134447bb849806ae7e82530c1e545b00821a6460e712a9f924d02ec`
+(168 arrays, 400 KB). It lives in `.data-cache/known-drug-bundle/` and is not
+committed.
+
+**Prediction without labels.** `predict` reads `requests.csv`, `cells.csv` and
+`expression.csv` and refuses any column outside the specification, so a
+response column cannot be passed. It writes `predictions.csv` (write-once) and
+`prediction_record.json`. The record holds the UTC time and the SHA-256 of the
+bundle, code, every input and the predictions. A model is withheld, with a
+reason, when:
+
+| Situation | Status |
+| --- | --- |
+| Compound ID is not a bundle compound, or its InChIKey matches only on the first block | `unknown_compound` (all models) |
+| Concentration is more than 10% from every tested concentration of that compound; no interpolation or extrapolation | `unsupported_dose` (all models) |
+| Unit is not M, mM, µM, nM or pM, or the value is not a positive number | `invalid_concentration` |
+| A required gene column is absent, or its value is not finite; nothing is imputed | `missing_genes` (that expression model) |
+| Cell is absent from the expression file, or from the cells file | `missing_expression`, `unknown_cell_model` |
+| Lineage is blank | `missing_lineage` (tissue model). A lineage absent from training returns the median, as in Stage 3a |
+
+Genes are matched by Entrez ID unless `--gene-key symbol` is given. Mean
+|standardized expression| above 3 for the bounded model raises
+`expression_scale_check`, a sign of a normalization mismatch. `check` reports
+the same compatibility from metadata and gene identifiers alone. `score`
+refuses labels released before the record, predictions or cell files whose
+hashes differ, and cell models flagged as training lines. It then compares
+both expression models with both baselines on identical rows, using the plan
+stored in the bundle.
+
+**Reload check.** `export` refit through `known_drug_test` reproduces the
+existing evaluation (`known_drug_metrics.json`). All 116 per-compound metrics,
+pooled metrics and resampling interval endpoints match, with maximum absolute
+difference 0. `verify` then ran as a separate process that did not import the
+training code. It reloaded the bundle and predicted from label-free
+partner-format files: 3,473 unseen-donor development rows, 67 cells with
+anonymized IDs, and compounds identified by InChIKey.
+
+| Model | Rows | Bitwise equal to the evaluation predictions | Max abs difference |
+| --- | ---: | ---: | ---: |
+| compound-dose median | 3,473 | 3,473 | 0 |
+| drug-specific tissue | 3,473 | 3,473 | 0 |
+| compact biomarker | 3,473 | 3,473 | 0 |
+| bounded expression | 3,473 | 3,473 | 0 |
+
+Recomputing the per-compound cell-effect MAE, row MAE and within-dose Spearman,
+plus the pooled metrics, from the reloaded predictions with the bundle's own
+scorer reproduced 92 reported values. The maximum difference was 2.2 × 10⁻¹⁶,
+from summation order. Pooled cell-effect MAE: 0.6915 (median), 0.6808
+(tissue), 0.6824 (biomarker) and 0.6695 (bounded expression). These are
+development rows with known labels, so this is a reproduction check, not a
+blinded result.
+
+Runtime on 4 CPUs: `export` 39 s (including the 1,000-draw known-drug test),
+`verify` 0.65 s, and `score` 1.6 s for 1,000 donor resamples.
+
+Bundle-specific limitations: the models were fit on one pooled-barcode assay,
+so a partner's readout and level differ. The primary metric uses within-group
+deviations for that reason, and row error is secondary. Exposure time is not
+modeled. Expression from another RNA-seq pipeline is standardized with PRISM
+training means, so systematic shifts can bias the expression models. The 10%
+dose tolerance and the scale warning threshold are design choices fixed in the
+bundle, not estimates.
+
 ## Superseded 0.1.0 results
 
 These 0.1.0 statements are superseded by 0.2.0 and withdrawn:
@@ -360,6 +444,13 @@ python src/donor_signal_diagnostic.py run
 python src/donor_signal_diagnostic.py known-drug
 python src/donor_signal_diagnostic.py claim-v2 --report .data-cache/expression-ablation/metrics.json
 python tests/test_donor_signal_diagnostic.py
+python src/known_drug_bundle.py export    # bundle + partner-format verification inputs
+python src/known_drug_bundle.py verify    # fresh process: reload and reproduce
+python src/known_drug_bundle.py describe
+python src/known_drug_bundle.py check   --requests requests.csv --cells cells.csv --genes genes.txt
+python src/known_drug_bundle.py predict --requests requests.csv --cells cells.csv --expression expression.csv --out DIR
+python src/known_drug_bundle.py score   --predictions DIR --labels labels.csv --cells cells.csv --labels-released-utc 2027-01-01T00:00:00Z
+python tests/test_known_drug_bundle.py
 ```
 
 The expression line builds only the DepMap cache. `python src/response_model.py`
