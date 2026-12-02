@@ -83,6 +83,21 @@ python src/expression_contribution.py run
 
 On the locked development slices, pretreatment expression does not add reproducible absolute-error value beyond drug and dose. The full ensemble improves on a drug-only network for unseen scaffolds, and that improvement does not clear a constant-cell control when the donor is unseen as well. The per-dose median remains lower than every neural model on unseen chemistry (0.6941 versus 0.7235 on unseen scaffolds, and 0.6901 versus 0.7340 when the donor is unseen too). The result does not justify a larger model. Patient-response inference stays unavailable.
 
+## Donor-signal diagnostic
+
+`src/donor_signal_diagnostic.py` (version 0.2.0) asks a narrower question with a bounded CPU, linear experiment: for a known compound at a matched dose, can pretreatment expression predict differences between independent donor cell lines? New analysis reads development data only and evaluates on the existing unseen-donor development slice. It does not enlarge or retrain the interaction network, it reuses the locked pilot partition, and it does not score or read the frozen holdout. The model card is [docs/donor-signal-diagnostic.md](docs/donor-signal-diagnostic.md).
+
+```bash
+python src/donor_signal_diagnostic.py audit       # dose alignment + median replicate reconstruction
+python src/donor_signal_diagnostic.py panel       # published PRISM drug-biomarker panel
+python src/donor_signal_diagnostic.py known-drug  # drug-specific models per panel compound
+python src/donor_signal_diagnostic.py run         # retained global cell-offset ridge
+```
+
+Broad's processing script collapses replicate wells with a median keyed on cell, screen, compound plate, compound and concentration. That median reproduces every published development label to within 10⁻¹⁰. Within-entry replicate SD has a median of 0.35 log2 units. No noise floor is claimed for the scored cell-effect metric; it is marked unknown. Seven panel compounds have development data, and all seven associations have the published sign. Separate dose-conditioned models per compound keep opposite gene effects apart: the ABCB1 coefficient is negative for tepoxalin and positive for taxanes, vincristine and carfilzomib. These drug-specific models lower pooled cell-effect error from 0.6915 (compound-dose median) to 0.6695 (bounded expression). A drug-specific tissue baseline reaches 0.6808, and neither expression model reproducibly beats it (intervals include zero). The retained global ridge does not beat the compound-dose median. All results are exploratory because the slice has already been inspected, and patient-response inference stays unavailable.
+
+Version 0.1.0 results are superseded. Its noise floor of MAE 0.31 and the statement that donor differences are largely noise are withdrawn. It used mean aggregation and a two-cell difference, while the labels are medians and the metric uses deviations from a group mean. Its replicate audit read all HTS002 rows, including frozen-holdout measurements, as descriptive QC; no frozen-holdout prediction was scored. Its disulfiram, zardaverine and DCEBIO correlations used frozen-holdout rows. Its rank statistics broke ties by sort order, and its ridge selection reused a per-cell target computed from all training rows.
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)
