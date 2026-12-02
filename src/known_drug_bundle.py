@@ -21,7 +21,9 @@ Commands:
     describe  print compounds, supported doses and gene counts (no coefficients)
     check     metadata-only compatibility report: no expression values, no labels
     predict   label-free predictions with a timestamped record
-    score     compare recorded predictions with labels released after the record
+    receipt   partner side: keep the record's digest and acknowledgement time before releasing labels
+    score     verify the receipt and handoff, reconcile every request, and compare with the baselines
+    synthetic-cohort  SYNTHETIC partner files for rehearsing the handoff
 
 Weights, predictions and partner data stay under ``.data-cache/`` (gitignored).
 """
@@ -73,8 +75,29 @@ REQUEST_COLUMNS = ("request_id", "cell_model_id", "compound_name", "compound_id"
                    "concentration", "concentration_unit", "exposure_time_h")
 REQUEST_OPTIONAL = ("assay_batch",)
 CELL_COLUMNS = ("cell_model_id", "donor_group_id", "oncotree_lineage")
-CELL_OPTIONAL = ("overlaps_training_cell_lines",)
+# Donor overlap with the training cell lines. The second name is accepted for files written before
+# scoring protocol 2. Only an explicit "no" admits a cell model to the independent analysis.
+OVERLAP_COLUMNS = ("overlaps_training_donors", "overlaps_training_cell_lines")
+CELL_OPTIONAL = OVERLAP_COLUMNS
 LABEL_COLUMNS = ("request_id", "log2_fold_change")
+
+SCORING_PROTOCOL = "qhl-known-drug-scoring/2"
+RECEIPT_FORMAT = "qhl-known-drug-receipt/1"
+PLAN_N_BOOT = 1000
+MIN_INDEPENDENT_DONOR_GROUPS = 10
+MIN_INDEPENDENT_DONORS_PER_COMPOUND = MIN_INDEPENDENT_DONOR_GROUPS
+EXPOSURE_UNKNOWN_TOKENS = frozenset({"", "unknown", "na", "n/a", "nan", "none", "unk", "not recorded"})
+QUESTION = ("For the supported drugs, does pretreatment expression predict which cell models are more sensitive "
+            "better than both the drug-dose and the drug-specific tissue baselines?")
+PARTNER_RESPONSIBILITIES = (
+    "Keep the receipt in the partner's own system before releasing any label, and send its digest somewhere "
+    "with an independent timestamp (for example an email to both labs or a timestamping service).",
+    "Report true acknowledgement and label-release times; the software only checks that the stated times are in order.",
+    "Share no response, and no derived summary of responses, before acknowledging the record.",
+    "Commit to the labels file in the receipt (optional, recommended) so a later edit of the labels is detectable.",
+    "State donor overlap with the training cell lines and the anonymization of cell models correctly.",
+    "Measure, normalize and identify compounds as the data specification requires.",
+)
 
 INCHIKEY = re.compile(r"^[A-Z]{14}-[A-Z]{10}-[A-Z]$")
 BROAD_FULL = re.compile(r"^BRD-[A-Z]\d{8}-\d{3}-\d{2}-\d$")
@@ -361,6 +384,34 @@ def evaluation_plan():
                       "compound-macro row MAE (assay calibration differs between screens)"],
         "blinding": "predictions are recorded and hashed before labels are released; scoring refuses labels "
                     "released before the record's timestamp or predictions whose hash differs",
+    }
+
+
+def scoring_protocol():
+    """Rules the scorer adds to the plan frozen in the bundle. Models and predictions do not change."""
+    return {
+        "version": SCORING_PROTOCOL,
+        "question": QUESTION,
+        "relation_to_bundle_plan": "adds the requirements below to the plan frozen in the bundle; the metric, "
+                                   "comparisons, resampling and decision rule are unchanged",
+        "label_matching": "one label per predicted request; duplicate, unexpected or blank request IDs stop scoring",
+        "eligible_row": "all four models predicted it, its label is finite, its cell model states no donor overlap "
+                        "with the training cell lines, it has a donor group, and its exposure time is a positive "
+                        "number of hours or unknown",
+        "exposure_time": "numbers are compared as hours (24 and 24.0 are one exposure); blank, unknown or NA stays "
+                         "'unknown' and forms its own group; anything else excludes the row",
+        "independent_analysis": "only cell models with overlaps_training_donors = no; yes, blank or any other value "
+                                "excludes the cell model and is reported",
+        "groups": "(drug, tested concentration, exposure time, assay batch); a group needs two or more cell models",
+        "minimum_information": f"a drug enters the comparison only with at least {MIN_INDEPENDENT_DONOR_GROUPS} "
+                               "independent donor groups that have a cell model in a group of two or more; "
+                               f"verdicts need {PLAN_N_BOOT} resampling draws",
+        "verdicts": {"expression better": "Bonferroni-adjusted interval of the difference lies below zero",
+                     "not demonstrated": "enough information, interval does not lie below zero",
+                     "insufficient evidence": "too little information to evaluate; never read as a negative result"},
+        "answer": "'expression helps' only if one expression model is better than both baselines",
+        "handoff": "the partner's receipt must hold this record's SHA-256, and record creation <= acknowledgement "
+                   "< label release <= scoring time",
     }
 
 
@@ -719,7 +770,8 @@ PREDICTION_COLUMNS = (REQUEST_COLUMNS + REQUEST_OPTIONAL + (
 ) + tuple(f"{p}_{k}" for k in MODEL_KINDS for p in ("pred", "status", "detail")))
 
 
-def run_predict(bundle_path, requests_path, cells_path, expression_path, out_dir, gene_key="entrez"):
+def run_predict(bundle_path, requests_path, cells_path, expression_path, out_dir, gene_key="entrez",
+                cohort_label=None):
     started = time.perf_counter()
     bundle = load_bundle(bundle_path)
     requests = read_csv(requests_path, REQUEST_COLUMNS, REQUEST_OPTIONAL, "requests file")
@@ -737,7 +789,10 @@ def run_predict(bundle_path, requests_path, cells_path, expression_path, out_dir
     record = {
         "record_format": RECORD_FORMAT,
         "created_utc": utc_now(),
+        "cohort_label": cohort_label,
         "bundle": {"version": bundle.version, "content_sha256": bundle.content_sha256},
+        "scoring_protocol": {"version": SCORING_PROTOCOL,
+                             "sha256": sha256_bytes(canonical_json(scoring_protocol()).encode("utf-8"))},
         "code": {"file": "src/known_drug_bundle.py", "sha256": sha256_file(__file__), "git_commit": git_commit()},
         "inputs": {
             "requests": {"file": Path(requests_path).name, "sha256": sha256_file(requests_path), "n_rows": len(requests)},
@@ -812,6 +867,29 @@ def check_metadata(bundle, requests, cells, gene_headers=None, gene_key="entrez"
         per_request.append(item)
     missing_cells = sorted({r["cell_model_id"] for r in requests} - set(cell_meta))
     donor_sizes = Counter(r.get("donor_group_id", "") for r in cells)
+    independent = {r["cell_model_id"]: r.get("donor_group_id") for r in cells
+                   if donor_overlap_status(r)[0] == "no" and r.get("donor_group_id")}
+    by_drug = defaultdict(set)
+    for request, item in zip(requests, per_request):
+        if item["status"] == "supported" and request["cell_model_id"] in independent:
+            by_drug[item["bundle_compound"]].add(independent[request["cell_model_id"]])
+    projected = {c["name"]: {"n": len(by_drug.get(c["name"], ())),
+                             "enough": len(by_drug.get(c["name"], ())) >= MIN_INDEPENDENT_DONOR_GROUPS}
+                 for c in bundle.compounds}
+    notes = []
+    if not any(c in r for r in cells for c in OVERLAP_COLUMNS):
+        notes.append("cells file has no overlaps_training_donors column: every cell model would be excluded "
+                     "from the independent analysis")
+    unknown_overlap = sum(1 for r in cells if donor_overlap_status(r)[0] == "unknown")
+    if unknown_overlap:
+        notes.append(f"{unknown_overlap} cell model(s) lack an explicit yes/no donor overlap and will not be scored")
+    short = [name for name, v in projected.items() if not v["enough"]]
+    if short:
+        notes.append(f"fewer than {MIN_INDEPENDENT_DONOR_GROUPS} independent donor groups (before labels and "
+                     f"grouping) for: {', '.join(short)}; these drugs would give 'insufficient evidence'")
+    bad_exposure = sum(1 for r in requests if normalize_exposure(r["exposure_time_h"])[1])
+    if bad_exposure:
+        notes.append(f"{bad_exposure} request(s) have an exposure time that is neither hours nor unknown")
     report = {
         "bundle": {"version": bundle.version, "content_sha256": bundle.content_sha256},
         "n_requests": len(requests),
@@ -822,10 +900,12 @@ def check_metadata(bundle, requests, cells, gene_headers=None, gene_key="entrez"
         "unseen_lineages": sorted({r["oncotree_lineage"] for r in cells if r.get("oncotree_lineage")
                                    and r["oncotree_lineage"] not in exact
                                    and r["oncotree_lineage"].casefold() not in folded}),
-        "cells_overlapping_training": sum(1 for r in cells if r.get("overlaps_training_cell_lines", "").lower()
-                                          in ("yes", "true", "1")),
+        "donor_overlap": dict(Counter(donor_overlap_status(r)[0] for r in cells)),
+        "exposure_times": dict(Counter(normalize_exposure(r["exposure_time_h"])[0] or "invalid" for r in requests)),
+        "independent_donor_groups_by_drug": projected,
         "gene_key": gene_key,
         "requests": per_request,
+        "notes": notes,
     }
     if available is not None:
         required = bundle.required_genes()
@@ -948,123 +1028,521 @@ def _codes(values):
     return np.array([lookup[v] for v in values], dtype=np.int64), labels
 
 
-def score_rows(pred_rows, labels, cells, n_boot=1000, seed=1904):
-    """Metrics on identical rows for the four models, with donor-group resampling."""
-    donor_of = {r["cell_model_id"]: r["donor_group_id"] for r in cells}
-    overlapping = {r["cell_model_id"] for r in cells
-                   if str(r.get("overlaps_training_cell_lines", "")).strip().lower() in ("yes", "true", "1")}
-    label_of = {}
-    for r in labels:
+def normalize_exposure(value):
+    """(canonical text, problem). ``24`` and ``24.0`` are one exposure; unknown stays unknown."""
+    text = str(value if value is not None else "").strip()
+    if text.casefold() in EXPOSURE_UNKNOWN_TOKENS:
+        return "unknown", None
+    try:
+        hours = float(text)
+    except ValueError:
+        return None, "exposure_not_a_number"
+    if not math.isfinite(hours) or hours <= 0:
+        return None, "exposure_not_positive"
+    return format(hours, ".12g"), None
+
+
+def donor_overlap_status(row):
+    """("no" | "yes" | "unknown", detail) from the cells-file overlap column(s).
+
+    Only an explicit "no" makes a cell model part of the independent analysis.
+    """
+    given = {c: str(row.get(c) or "").strip().casefold() for c in OVERLAP_COLUMNS if c in row}
+    parsed = {}
+    for column, text in given.items():
+        if text in ("no", "false", "0"):
+            parsed[column] = "no"
+        elif text in ("yes", "true", "1"):
+            parsed[column] = "yes"
+        elif text in ("", "unknown", "na", "n/a"):
+            parsed[column] = "unknown"
+        else:
+            parsed[column] = "invalid"
+    if not parsed:
+        return "unknown", "overlap_column_absent"
+    stated = {v for v in parsed.values() if v != "unknown"}
+    if "invalid" in stated:
+        return "unknown", "overlap_value_not_yes_no_unknown"
+    if len(stated) > 1:
+        return "unknown", "overlap_columns_disagree"
+    if not stated:
+        return "unknown", "overlap_not_stated"
+    return stated.pop(), None
+
+
+def match_labels(pred_rows, labels):
+    """Labels by request ID. Duplicate, unexpected or blank request IDs are refused."""
+    predicted = [r["request_id"] for r in pred_rows]
+    repeated = sorted(i for i, n in Counter(predicted).items() if n > 1)
+    if repeated:
+        raise BundleError(f"predictions repeat request_id(s): {', '.join(repeated[:10])}")
+    ids = [str(r.get("request_id") or "").strip() for r in labels]
+    if any(not i for i in ids):
+        raise BundleError("labels file has a blank request_id")
+    repeated = sorted(i for i, n in Counter(ids).items() if n > 1)
+    if repeated:
+        raise BundleError(f"labels file repeats request_id(s): {', '.join(repeated[:10])} "
+                          f"({len(repeated)} in all); each request needs exactly one label")
+    unexpected = sorted(set(ids) - set(predicted))
+    if unexpected:
+        raise BundleError(f"labels file has request_id(s) that were never predicted: "
+                          f"{', '.join(unexpected[:10])} ({len(unexpected)} in all)")
+    out = {}
+    for request_id, row in zip(ids, labels):
         try:
-            label_of[r["request_id"]] = float(r["log2_fold_change"])
-        except ValueError:
-            label_of[r["request_id"]] = float("nan")
-    excluded = Counter()
-    rows = []
+            value = float(row["log2_fold_change"])
+        except (TypeError, ValueError):
+            value = float("nan")
+        out[request_id] = value
+    return out
+
+
+RECONCILIATION_ORDER = ("prediction_withheld", "label_missing", "label_not_finite", "donor_overlaps_training",
+                        "donor_overlap_unknown", "no_donor_group", "exposure_invalid")
+RECONCILIATION_COLUMNS = ("request_id", "cell_model_id", "donor_group_id", "bundle_compound", "dose_index",
+                          "exposure_time_h", "exposure_normalized", "donor_overlap", "status", "all_reasons",
+                          "withheld_models", "in_primary_comparison", "comparison_note")
+
+
+def reconcile(pred_rows, label_of, cells):
+    """One record per predicted request: eligible, or the reasons it is not."""
+    meta = {r["cell_model_id"]: r for r in cells}
+    records = []
     for r in pred_rows:
-        if any(r[f"status_{k}"] != "ok" for k in MODEL_KINDS):
-            excluded["a_model_withheld"] += 1
-            continue
-        y = label_of.get(r["request_id"], float("nan"))
-        if not math.isfinite(y):
-            excluded["label_missing_or_not_finite"] += 1
-            continue
-        if not donor_of.get(r["cell_model_id"]):
-            excluded["no_donor_group"] += 1
-            continue
-        if r["cell_model_id"] in overlapping:
-            excluded["overlaps_training_cell_lines"] += 1
-            continue
-        rows.append((r, y))
-    if not rows:
-        return {"n_rows": 0, "excluded": dict(excluded)}
-    y = np.array([v for _r, v in rows])
-    preds = {k: np.array([float(r[f"pred_{k}"]) for r, _v in rows]) for k in MODEL_KINDS}
-    compound, compound_labels = _codes([r["bundle_broad_id"] for r, _v in rows])
-    group, _ = _codes([(int(r["dose_index"]), str(r["exposure_time_h"]).strip(), str(r.get("assay_batch") or ""))
-                       for r, _v in rows])
-    cell, _ = _codes([r["cell_model_id"] for r, _v in rows])
-    donor = [donor_of[r["cell_model_id"]] for r, _v in rows]
+        cell = meta.get(r["cell_model_id"], {})
+        reasons = []
+        withheld = [f"{k}:{r[f'status_{k}']}" for k in MODEL_KINDS if r[f"status_{k}"] != "ok"]
+        if withheld:
+            reasons.append("prediction_withheld")
+        if r["request_id"] not in label_of:
+            reasons.append("label_missing")
+        elif not math.isfinite(label_of[r["request_id"]]):
+            reasons.append("label_not_finite")
+        overlap, detail = donor_overlap_status(cell)
+        if overlap == "yes":
+            reasons.append("donor_overlaps_training")
+        elif overlap == "unknown":
+            reasons.append("donor_overlap_unknown")
+        if not str(cell.get("donor_group_id") or "").strip():
+            reasons.append("no_donor_group")
+        exposure, problem = normalize_exposure(r.get("exposure_time_h"))
+        if problem:
+            reasons.append("exposure_invalid")
+        reasons.sort(key=RECONCILIATION_ORDER.index)
+        records.append({
+            "request_id": r["request_id"], "cell_model_id": r["cell_model_id"],
+            "donor_group_id": cell.get("donor_group_id", ""), "bundle_compound": r.get("bundle_compound") or "",
+            "bundle_broad_id": r.get("bundle_broad_id") or "", "dose_index": r.get("dose_index") or "",
+            "assay_batch": r.get("assay_batch") or "",
+            "exposure_time_h": r.get("exposure_time_h", ""), "exposure_normalized": exposure or "",
+            "donor_overlap": overlap if detail is None else f"{overlap} ({detail})",
+            "status": reasons[0] if reasons else "eligible", "all_reasons": ";".join(reasons),
+            "withheld_models": ";".join(withheld), "in_primary_comparison": "no", "comparison_note": "",
+        })
+    return records
+
+
+def score_rows(pred_rows, labels, cells, n_boot=PLAN_N_BOOT, seed=1904):
+    """Independent-analysis metrics on identical rows, with a reconciliation of every request.
+
+    ``labels`` is a list of ``{"request_id", "log2_fold_change"}`` rows. A row is
+    eligible when all four models predicted it, it has one finite label, its
+    cell model states no donor overlap with the training lines, it has a donor
+    group, and its exposure time is a positive number or unknown. Groups are
+    (compound, tested concentration, normalized exposure, assay batch). A drug
+    enters the pooled comparison only with at least
+    ``MIN_INDEPENDENT_DONORS_PER_COMPOUND`` independent donor groups that have a
+    cell in a group of two or more cells. Too little information gives
+    "insufficient evidence", never a negative answer.
+    """
+    label_of = match_labels(pred_rows, labels)
+    records = reconcile(pred_rows, label_of, cells)
+    status_counts = Counter(rec["status"] for rec in records)
+    reason_counts = Counter(reason for rec in records for reason in rec["all_reasons"].split(";") if reason)
+    withheld_by_model = {k: dict(Counter(r[f"status_{k}"] for r in pred_rows if r[f"status_{k}"] != "ok"))
+                         for k in MODEL_KINDS}
+    by_id = {r["request_id"]: r for r in pred_rows}
+    eligible = [rec for rec in records if rec["status"] == "eligible"]
+    reconciliation = {
+        "n_requests": len(records),
+        "n_label_rows": len(labels),
+        "n_labels_matched": sum(1 for rec in records if rec["request_id"] in label_of),
+        "status_counts": {s: int(status_counts.get(s, 0)) for s in ("eligible",) + RECONCILIATION_ORDER},
+        "reason_counts_any": {s: int(reason_counts.get(s, 0)) for s in RECONCILIATION_ORDER},
+        "withheld_predictions_by_model": withheld_by_model,
+        "accounted": sum(status_counts.values()) == len(records),
+    }
+    result = {
+        "scoring_protocol": SCORING_PROTOCOL, "plan": evaluation_plan(), "protocol": scoring_protocol(),
+        "reconciliation": reconciliation, "n_boot": int(n_boot), "seed": int(seed),
+        "_reconciliation_rows": records,
+    }
+    if not eligible:
+        result.update(per_compound={}, compounds_in_comparison=[], point={},
+                      differences_cell_effect_mae=_insufficient_differences(["no eligible rows"]),
+                      answer=_answer(None, ["no eligible rows"]))
+        return result
+
+    y = np.array([label_of[rec["request_id"]] for rec in eligible])
+    preds = {k: np.array([float(by_id[rec["request_id"]][f"pred_{k}"]) for rec in eligible]) for k in MODEL_KINDS}
+    compound, compound_labels = _codes([rec["bundle_broad_id"] for rec in eligible])
+    group, _ = _codes([(int(rec["dose_index"]), rec["exposure_normalized"], rec["assay_batch"]) for rec in eligible])
+    cell, _ = _codes([rec["cell_model_id"] for rec in eligible])
+    donor = np.array([rec["donor_group_id"] for rec in eligible], dtype=object)
+    names = {rec["bundle_broad_id"]: rec["bundle_compound"] for rec in eligible}
+
+    # a row contributes when its (compound, group) has two or more distinct cells
+    cells_in_group = defaultdict(set)
+    for c, g, k in zip(compound, group, cell):
+        cells_in_group[(int(c), int(g))].add(int(k))
+    contributes = np.array([len(cells_in_group[(int(c), int(g))]) >= 2 for c, g in zip(compound, group)])
 
     per_compound = {}
+    in_comparison = np.zeros(y.size, dtype=bool)
     for c, broad in enumerate(compound_labels):
         sel = compound == c
-        per_compound[broad] = {
-            "n_rows": int(sel.sum()), "n_cells": int(np.unique(cell[sel]).size),
+        donors_all = set(donor[sel])
+        donors_contributing = set(donor[sel & contributes])
+        evaluable = len(donors_contributing) >= MIN_INDEPENDENT_DONORS_PER_COMPOUND
+        if evaluable:
+            in_comparison |= sel & contributes
+        entry = {
+            "name": names[broad], "n_eligible_rows": int(sel.sum()), "n_rows_in_comparison": int((sel & contributes).sum()),
+            "n_cells": int(np.unique(cell[sel]).size),
+            "n_independent_donor_groups": len(donors_all),
+            "n_independent_donor_groups_contributing": len(donors_contributing),
+            "status": "evaluated" if evaluable else "insufficient evidence",
             "metrics": {k: {
                 "cell_effect_mae": cell_effect_mae(y[sel], preds[k][sel], compound[sel], group[sel], cell[sel])[0],
                 "row_mae": float(np.mean(np.abs(y[sel] - preds[k][sel]))),
                 "within_group_spearman": within_group_spearman(y[sel], preds[k][sel], compound[sel], group[sel]),
             } for k in MODEL_KINDS},
         }
-    point = {k: {"cell_effect_mae_compound_macro": cell_effect_mae(y, preds[k], compound, group, cell)[0],
-                 "row_mae_compound_macro": compound_macro_mae(y, preds[k], compound)[0]} for k in MODEL_KINDS}
+        if not evaluable:
+            entry["reason"] = (f"{len(donors_contributing)} independent donor groups contribute; "
+                               f"the protocol needs {MIN_INDEPENDENT_DONORS_PER_COMPOUND}")
+        per_compound[broad] = entry
+    for rec, flag, contributing, c in zip(eligible, in_comparison, contributes, compound):
+        rec["in_primary_comparison"] = "yes" if flag else "no"
+        if not flag:
+            rec["comparison_note"] = ("only cell in its compound, concentration and exposure group" if not contributing
+                                      else "drug has too few independent donor groups")
+    comparison_compounds = [b for b in compound_labels if per_compound[b]["status"] == "evaluated"]
+    result.update(per_compound=per_compound,
+                  compounds_in_comparison=[per_compound[b]["name"] for b in comparison_compounds])
+    reconciliation["n_rows_in_primary_comparison"] = int(in_comparison.sum())
 
+    problems = []
+    if not comparison_compounds:
+        problems.append(f"no drug has {MIN_INDEPENDENT_DONORS_PER_COMPOUND} contributing independent donor groups")
+    if int(n_boot) < PLAN_N_BOOT:
+        problems.append(f"{int(n_boot)} resampling draws; the plan needs {PLAN_N_BOOT}")
+    if not comparison_compounds:
+        result.update(point={}, differences_cell_effect_mae=_insufficient_differences(problems),
+                      answer=_answer(None, problems))
+        return result
+
+    idx_all = np.flatnonzero(in_comparison)
+    y_c, comp_c, group_c, cell_c, donor_c = y[idx_all], compound[idx_all], group[idx_all], cell[idx_all], donor[idx_all]
+    preds_c = {k: v[idx_all] for k, v in preds.items()}
+    point = {k: {"cell_effect_mae_compound_macro": cell_effect_mae(y_c, preds_c[k], comp_c, group_c, cell_c)[0],
+                 "row_mae_compound_macro": compound_macro_mae(y_c, preds_c[k], comp_c)[0]} for k in MODEL_KINDS}
     by_donor = defaultdict(list)
-    for i, d in enumerate(donor):
+    for i, d in enumerate(donor_c):
         by_donor[d].append(i)
-    donor_labels = sorted(by_donor)
-    donor_rows = [np.asarray(by_donor[d], dtype=np.int64) for d in donor_labels]
+    donor_rows = [np.asarray(by_donor[d], dtype=np.int64) for d in sorted(by_donor)]
+    reconciliation["n_independent_donor_groups_in_comparison"] = len(donor_rows)
+    reconciliation["n_cells_in_comparison"] = int(np.unique(cell_c).size)
     rng = np.random.default_rng(seed)
     pairs = COMPARISONS + (("drug_tissue", "compound_dose_median"),)
     draws = {f"{m}_minus_{b}": [] for m, b in pairs}
-    n_cells = int(cell.max()) + 1
+    per_draws = {(int(c), m, b): [] for c in np.unique(comp_c) for m, b in pairs}
+    n_cells = int(cell_c.max()) + 1
     for _ in range(int(n_boot)):
         picked = rng.integers(0, len(donor_rows), size=len(donor_rows))
         idx = np.concatenate([donor_rows[p] for p in picked])
         copy = np.concatenate([np.full(donor_rows[p].size, j, dtype=np.int64) for j, p in enumerate(picked)])
-        key = copy * n_cells + cell[idx]
-        value = {k: cell_effect_mae(y[idx], preds[k][idx], compound[idx], group[idx], key)[0] for k in MODEL_KINDS}
+        key = copy * n_cells + cell_c[idx]
+        value = {k: cell_effect_mae(y_c[idx], preds_c[k][idx], comp_c[idx], group_c[idx], key)[0] for k in MODEL_KINDS}
         for m, b in pairs:
             draws[f"{m}_minus_{b}"].append(value[m] - value[b])
+        for c in np.unique(comp_c[idx]):
+            sel = comp_c[idx] == c
+            v = {k: cell_effect_mae(y_c[idx][sel], preds_c[k][idx][sel], comp_c[idx][sel], group_c[idx][sel],
+                                    key[sel])[0] for k in MODEL_KINDS}
+            for m, b in pairs:
+                per_draws[(int(c), m, b)].append(v[m] - v[b])
     adjusted = 100.0 * 0.05 / len(COMPARISONS)
     differences = {}
     for m, b in pairs:
-        arr = np.asarray(draws[f"{m}_minus_{b}"])
-        arr = arr[np.isfinite(arr)]
-        estimate = point[m]["cell_effect_mae_compound_macro"] - point[b]["cell_effect_mae_compound_macro"]
-        entry = {"estimate": estimate, "n_finite_draws": int(arr.size)}
-        if arr.size:
-            entry["interval_95"] = [float(np.percentile(arr, 2.5)), float(np.percentile(arr, 97.5))]
-            entry["interval_bonferroni"] = [float(np.percentile(arr, adjusted / 2)),
-                                            float(np.percentile(arr, 100 - adjusted / 2))]
-            if (m, b) in COMPARISONS:
-                entry["expression_beats_baseline"] = bool(entry["interval_bonferroni"][1] < 0)
+        arr = np.asarray(draws[f"{m}_minus_{b}"], dtype=np.float64)
+        finite = arr[np.isfinite(arr)]
+        entry = {"estimate": point[m]["cell_effect_mae_compound_macro"] - point[b]["cell_effect_mae_compound_macro"],
+                 "n_finite_draws": int(finite.size)}
+        local = list(problems)
+        if finite.size < int(n_boot):
+            local.append(f"{int(n_boot) - finite.size} resampling draws were undefined")
+        if finite.size:
+            entry["interval_95"] = [float(np.percentile(finite, 2.5)), float(np.percentile(finite, 97.5))]
+            entry["interval_bonferroni"] = [float(np.percentile(finite, adjusted / 2)),
+                                            float(np.percentile(finite, 100 - adjusted / 2))]
+        if (m, b) in COMPARISONS:
+            if local or not finite.size:
+                entry["verdict"] = "insufficient evidence"
+                entry["insufficient_because"] = local or ["no finite resampling draw"]
+            else:
+                entry["verdict"] = ("expression better" if entry["interval_bonferroni"][1] < 0 else "not demonstrated")
+        else:
+            entry["role"] = "context: tissue baseline against the drug-dose baseline (no decision)"
         differences[f"{m}_minus_{b}"] = entry
-    return {
-        "n_rows": int(y.size), "n_cells": int(np.unique(cell).size), "n_donor_groups": len(donor_labels),
-        "n_compounds": len(compound_labels), "excluded": dict(excluded), "point": point,
-        "differences_cell_effect_mae": differences, "per_compound": per_compound,
-        "n_boot": int(n_boot), "seed": int(seed), "plan": evaluation_plan(),
-    }
+    for c in np.unique(comp_c):
+        broad = compound_labels[int(c)]
+        per_compound[broad]["differences_cell_effect_mae"] = {}
+        for m, b in pairs:
+            arr = np.asarray(per_draws[(int(c), m, b)], dtype=np.float64)
+            arr = arr[np.isfinite(arr)]
+            estimate = (per_compound[broad]["metrics"][m]["cell_effect_mae"]
+                        - per_compound[broad]["metrics"][b]["cell_effect_mae"])
+            item = {"estimate": estimate, "n_finite_draws": int(arr.size), "role": "descriptive; no per-drug decision"}
+            if arr.size:
+                item["interval_95"] = [float(np.percentile(arr, 2.5)), float(np.percentile(arr, 97.5))]
+            per_compound[broad]["differences_cell_effect_mae"][f"{m}_minus_{b}"] = item
+    result.update(point=point, differences_cell_effect_mae=differences, answer=_answer(differences, problems))
+    return result
 
 
-def run_score(prediction_dir, labels_path, cells_path, labels_released_utc, n_boot=1000, seed=1904):
-    prediction_dir = Path(prediction_dir)
-    record = json.loads((prediction_dir / "prediction_record.json").read_text(encoding="utf-8"))
+def _insufficient_differences(problems):
+    return {f"{m}_minus_{b}": {"verdict": "insufficient evidence", "insufficient_because": list(problems)}
+            for m, b in COMPARISONS}
+
+
+def _answer(differences, problems):
+    """The one question: does expression beat both baselines for these drugs?"""
+    if differences is None or all(differences[f"{m}_minus_{b}"]["verdict"] == "insufficient evidence"
+                                  for m, b in COMPARISONS):
+        return {"question": QUESTION, "answer": "insufficient evidence", "because": list(problems) or
+                ["no comparison had enough information"]}
+    models = {}
+    for m in EXPRESSION_KINDS:
+        verdicts = {b: differences[f"{m}_minus_{b}"]["verdict"] for b in BASELINE_KINDS}
+        models[m] = {"beats_both_baselines": all(v == "expression better" for v in verdicts.values()),
+                     "verdicts": verdicts}
+    helps = [m for m, v in models.items() if v["beats_both_baselines"]]
+    if helps:
+        answer = "expression helps"
+    elif any(differences[f"{m}_minus_{b}"]["verdict"] == "insufficient evidence" for m, b in COMPARISONS):
+        answer = "insufficient evidence"
+    else:
+        answer = "not demonstrated"
+    return {"question": QUESTION, "answer": answer, "models_beating_both_baselines": helps, "by_model": models}
+
+
+def read_record(path):
+    """A prediction record and its recomputed SHA-256; an altered record is refused."""
+    record = json.loads(Path(path).read_text(encoding="utf-8"))
     body = {k: v for k, v in record.items() if k != "record_sha256"}
-    if sha256_bytes(canonical_json(body).encode("utf-8")) != record.get("record_sha256"):
-        raise BundleError("The prediction record does not match its own SHA-256")
+    digest = sha256_bytes(canonical_json(body).encode("utf-8"))
+    if digest != record.get("record_sha256"):
+        raise BundleError("The prediction record has been altered: its content does not match its own SHA-256")
+    return record, digest
+
+
+def load_record(prediction_dir):
+    return read_record(Path(prediction_dir) / "prediction_record.json")
+
+
+def make_receipt(record_path, acknowledged_utc=None, labels_path=None, now=None):
+    """The partner's own copy of the record digest and the time it was acknowledged.
+
+    The partner runs this on the record it received, before releasing any
+    label, and keeps the output in its own system (and, ideally, sends the
+    digest somewhere with an independent timestamp).
+    """
+    record, digest = read_record(record_path)
+    now = now or dt.datetime.now(dt.timezone.utc)
+    acknowledged = parse_utc(acknowledged_utc) if acknowledged_utc else now.replace(microsecond=0)
+    if acknowledged < parse_utc(record["created_utc"]):
+        raise BundleError("An acknowledgement cannot precede the prediction record it acknowledges")
+    if acknowledged > now:
+        raise BundleError("The acknowledgement time is in the future")
+    receipt = {
+        "receipt_format": RECEIPT_FORMAT,
+        "prediction_record_sha256": digest,
+        "prediction_created_utc": record["created_utc"],
+        "predictions_sha256": record["outputs"]["predictions"]["sha256"],
+        "acknowledged_utc": acknowledged.isoformat(),
+        "labels_sha256": sha256_file(labels_path) if labels_path else None,
+        "kept_by": "partner",
+    }
+    return receipt
+
+
+def run_score(prediction_dir, labels_path, cells_path, receipt_path, labels_released_utc, n_boot=PLAN_N_BOOT,
+              seed=1904, bundle_path=None, now=None):
+    """Verify the handoff, then score. Every check that fails stops scoring."""
+    prediction_dir = Path(prediction_dir)
+    record, digest = load_record(prediction_dir)
+    checks = [("prediction record matches its own SHA-256", True)]
+    receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
+    if receipt.get("receipt_format") != RECEIPT_FORMAT:
+        raise BundleError(f"Unsupported receipt format: {receipt.get('receipt_format')}")
+    if receipt.get("prediction_record_sha256") != digest:
+        raise BundleError("The partner's receipt does not match this prediction record: the record or the "
+                          "receipt changed after acknowledgement")
+    checks.append(("partner receipt digest equals the frozen record's SHA-256", True))
+    frozen = record.get("scoring_protocol") or {}
+    current = sha256_bytes(canonical_json(scoring_protocol()).encode("utf-8"))
+    if frozen.get("version") != SCORING_PROTOCOL or frozen.get("sha256") != current:
+        raise BundleError(f"The record fixed scoring protocol {frozen.get('version')!r}; this scorer runs "
+                          f"{SCORING_PROTOCOL!r}. Score with the code named in the record.")
+    checks.append(("scoring protocol fixed in the record is the one applied", True))
+    if receipt.get("predictions_sha256") not in (None, record["outputs"]["predictions"]["sha256"]):
+        raise BundleError("The receipt names different predictions than the record")
     predictions_path = prediction_dir / record["outputs"]["predictions"]["file"]
     if sha256_file(predictions_path) != record["outputs"]["predictions"]["sha256"]:
         raise BundleError("predictions.csv differs from the file recorded before labels were released")
+    checks.append(("predictions.csv equals the recorded predictions", True))
     if sha256_file(cells_path) != record["inputs"]["cells"]["sha256"]:
         raise BundleError("The cells file differs from the one used for the predictions")
-    released = parse_utc(labels_released_utc)
+    checks.append(("cells file equals the one used for the predictions", True))
+    if bundle_path is not None:
+        bundle = load_bundle(bundle_path)
+        if bundle.content_sha256 != record["bundle"]["content_sha256"]:
+            raise BundleError("The record was made with a different bundle")
+        checks.append(("record names this bundle", True))
+    now = now or dt.datetime.now(dt.timezone.utc)
     created = parse_utc(record["created_utc"])
-    if not created < released:
-        raise BundleError(f"Labels released at {released.isoformat()} do not follow the prediction record "
-                          f"({created.isoformat()}); the comparison would not be blinded")
+    acknowledged = parse_utc(receipt["acknowledged_utc"])
+    released = parse_utc(labels_released_utc)
+    if acknowledged < created:
+        raise BundleError("The receipt's acknowledgement precedes the prediction record")
+    if not acknowledged < released:
+        raise BundleError(f"Labels released at {released.isoformat()} do not follow the partner's acknowledgement "
+                          f"({acknowledged.isoformat()}); the comparison would not be blinded")
+    if released > now:
+        raise BundleError("The label release time is in the future")
+    checks.append(("record created <= acknowledged < labels released <= now", True))
+    labels_sha256 = sha256_file(labels_path)
+    if receipt.get("labels_sha256"):
+        if receipt["labels_sha256"] != labels_sha256:
+            raise BundleError("The labels file differs from the one the partner committed to in the receipt")
+        checks.append(("labels file equals the one committed in the receipt", True))
     with open(predictions_path, newline="", encoding="utf-8") as handle:
         pred_rows = list(csv.DictReader(handle))
+    if len(pred_rows) != record["outputs"]["predictions"]["n_rows"]:
+        raise BundleError("predictions.csv row count differs from the record")
     labels = read_csv(labels_path, LABEL_COLUMNS, (), "labels file")
     cells = read_csv(cells_path, CELL_COLUMNS, CELL_OPTIONAL, "cells file")
     result = score_rows(pred_rows, labels, cells, n_boot=n_boot, seed=seed)
-    result["prediction_record_sha256"] = record["record_sha256"]
-    result["prediction_created_utc"] = record["created_utc"]
-    result["labels_released_utc"] = released.isoformat()
-    result["labels_sha256"] = sha256_file(labels_path)
+    result["cohort_label"] = record.get("cohort_label")
+    result["handoff"] = {
+        "verified_by_software": [name for name, ok in checks if ok],
+        "labels_committed_in_receipt": bool(receipt.get("labels_sha256")),
+        "depends_on_partner": PARTNER_RESPONSIBILITIES,
+        "prediction_record_sha256": digest,
+        "prediction_created_utc": created.isoformat(),
+        "acknowledged_utc": acknowledged.isoformat(),
+        "labels_released_utc": released.isoformat(),
+        "scored_utc": now.replace(microsecond=0).isoformat(),
+        "labels_sha256": labels_sha256,
+    }
     return result
+
+
+def write_score(result, out_dir):
+    out_dir = Path(out_dir)
+    if (out_dir / "score.json").exists():
+        raise BundleError(f"{out_dir / 'score.json'} exists; choose a new directory")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows = result.pop("_reconciliation_rows")
+    write_csv(out_dir / "reconciliation.csv", rows, RECONCILIATION_COLUMNS)
+    (out_dir / "score.json").write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
+    return out_dir
+
+
+def synthetic_partner_cohort(bundle, out_dir, n_donors=30, seed=20261202):
+    """SYNTHETIC partner files for rehearsing the handoff. Not data; not evidence.
+
+    Expression is drawn per gene from the bundle's training means and standard
+    deviations; labels are the drug-dose training median plus synthetic donor,
+    cell and noise terms that do not depend on expression or lineage. The
+    cohort includes the cases a real handoff must reconcile: equivalent
+    exposure spellings, unknown exposure, donor overlap yes and unknown, an
+    unknown compound, an unsupported dose, missing and non-numeric labels.
+    """
+    out_dir = Path(out_dir)
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise BundleError(f"{out_dir} is not empty")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(seed)
+    stats = {}
+    for compound in bundle.compounds:
+        for kind in EXPRESSION_KINDS:
+            model = compound["models"][kind]
+            mu, sd = bundle.array(model["arrays"]["mu"]), bundle.array(model["arrays"]["sd"])
+            for gene, a, b in zip(model["genes"], mu, sd):
+                stats.setdefault(gene["gene_id"], (float(a), float(b)))
+    genes = sorted(stats)
+    lineages = list(bundle.compounds[0]["models"]["drug_tissue"]["lineages"])
+    token = lambda prefix: f"{prefix}-{rng.integers(0, 16 ** 8):08x}"  # noqa: E731
+    cells = []
+    for d in range(int(n_donors)):
+        donor_id = token("syn-donor")
+        n_models = 2 if d % 5 == 0 else 1
+        overlap = "yes" if d == 1 else ("" if d == 2 else "no")
+        for _ in range(n_models):
+            lineage = "Ampulla of Vater" if d == 3 else lineages[int(rng.integers(0, len(lineages)))]
+            exposure = "unknown" if d == 4 else ("72" if len(cells) % 2 else "72.0")
+            cells.append({"cell_model_id": token("syn-cm"), "donor_group_id": donor_id, "oncotree_lineage": lineage,
+                          "overlaps_training_donors": overlap, "_exposure": exposure})
+    donor_effect = {c["donor_group_id"]: float(rng.normal(0, 0.15)) for c in cells}
+    requests, labels = [], []
+    for compound in bundle.compounds:
+        dose_median = bundle.array(compound["models"]["compound_dose_median"]["arrays"]["dose_median"])
+        for cell in cells:
+            cell_effect = float(rng.normal(0, 0.3))
+            for dose in compound["supported_doses"]:
+                rid = f"syn-{len(requests) + 1:05d}"
+                k = dose["dose_index"]
+                strength = (8 - k) / 8.0
+                requests.append({"request_id": rid, "cell_model_id": cell["cell_model_id"],
+                                 "compound_name": compound["name"], "compound_id": compound["inchikey"],
+                                 "concentration": dose["tested_concentration_uM"], "concentration_unit": "uM",
+                                 "exposure_time_h": cell["_exposure"]})
+                value = (float(dose_median[k]) + strength * (donor_effect[cell["donor_group_id"]] + cell_effect)
+                         + float(rng.normal(0, 0.2)))
+                labels.append({"request_id": rid, "log2_fold_change": value})
+    first = cells[0]["cell_model_id"]
+    requests.append({"request_id": "syn-unknown-drug", "cell_model_id": first, "compound_name": "not-a-bundle-drug",
+                     "compound_id": "QQQQQQQQQQQQQQ-QQQQQQQQQQ-N", "concentration": 1.0, "concentration_unit": "uM",
+                     "exposure_time_h": "72"})
+    requests.append({"request_id": "syn-unsupported-dose", "cell_model_id": first,
+                     "compound_name": bundle.compounds[0]["name"], "compound_id": bundle.compounds[0]["inchikey"],
+                     "concentration": 5.0, "concentration_unit": "uM", "exposure_time_h": "72"})
+    labels.append({"request_id": "syn-unknown-drug", "log2_fold_change": -0.1})
+    labels.append({"request_id": "syn-unsupported-dose", "log2_fold_change": -0.4})
+    dropped = {labels[i]["request_id"] for i in rng.choice(len(labels) - 2, size=3, replace=False)}
+    labels = [row for row in labels if row["request_id"] not in dropped]
+    labels[5]["log2_fold_change"] = "NA"
+    write_csv(out_dir / "requests.csv", requests, REQUEST_COLUMNS)
+    write_csv(out_dir / "cells.csv", cells, CELL_COLUMNS + ("overlaps_training_donors",))
+    write_csv(out_dir / "labels.csv", labels, LABEL_COLUMNS)
+    (out_dir / "genes.txt").write_text("\n".join(genes) + "\n", encoding="utf-8")
+    with open(out_dir / "expression.csv", "w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(["cell_model_id"] + genes)
+        for cell in cells:
+            values = [max(0.0, rng.normal(*stats[g])) for g in genes]
+            writer.writerow([cell["cell_model_id"]] + [repr(float(v)) for v in values])
+    summary = {
+        "SYNTHETIC": True,
+        "statement": "SYNTHETIC rehearsal files. Not measurements; any score from them is not evidence.",
+        "n_donors": int(n_donors), "n_cells": len(cells), "n_requests": len(requests), "n_labels": len(labels),
+        "labels_dropped": sorted(dropped), "label_set_to_NA": labels[5]["request_id"],
+        "seed": int(seed),
+    }
+    (out_dir / "SYNTHETIC.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return summary
 
 
 # ----------------------------------------------------------------------------
@@ -1303,6 +1781,24 @@ def describe(bundle):
     return out
 
 
+def score_summary(result):
+    """What the command prints: the answer, the reconciliation and the donors per drug."""
+    return {
+        "cohort_label": result.get("cohort_label"),
+        "answer": result["answer"],
+        "reconciliation": result["reconciliation"],
+        "compounds_in_comparison": result.get("compounds_in_comparison"),
+        "drugs": {v["name"]: {k: v.get(k) for k in ("status", "n_eligible_rows", "n_rows_in_comparison",
+                                                    "n_independent_donor_groups",
+                                                    "n_independent_donor_groups_contributing", "reason")}
+                  for v in result.get("per_compound", {}).values()},
+        "comparisons": {k: {f: v[f] for f in ("estimate", "interval_bonferroni", "verdict", "role",
+                                               "insufficient_because") if f in v}
+                        for k, v in result["differences_cell_effect_mae"].items()},
+        "handoff": result.get("handoff"),
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1327,14 +1823,27 @@ def main(argv=None):
     p.add_argument("--cells", required=True)
     p.add_argument("--expression")
     p.add_argument("--gene-key", choices=("entrez", "symbol"), default="entrez")
+    p.add_argument("--cohort-label", help="recorded with the predictions, e.g. SYNTHETIC")
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("receipt", help="partner side: acknowledge a prediction record before releasing labels")
+    p.add_argument("--record", required=True, help="prediction_record.json as received")
+    p.add_argument("--labels", help="commit to this labels file (its SHA-256 only)")
+    p.add_argument("--acknowledged-utc", help="defaults to now")
     p.add_argument("--out", required=True)
     p = sub.add_parser("score")
     p.add_argument("--predictions", required=True, help="directory written by predict")
     p.add_argument("--labels", required=True)
     p.add_argument("--cells", required=True)
+    p.add_argument("--receipt", required=True, help="the partner's receipt for this prediction record")
     p.add_argument("--labels-released-utc", required=True)
-    p.add_argument("--n-boot", type=int, default=1000)
-    p.add_argument("--out")
+    p.add_argument("--bundle", help="also check that the record names this bundle")
+    p.add_argument("--n-boot", type=int, default=PLAN_N_BOOT)
+    p.add_argument("--out", required=True, help="new directory for score.json and reconciliation.csv")
+    p = sub.add_parser("synthetic-cohort", help="SYNTHETIC partner files for a rehearsal")
+    p.add_argument("--bundle", default=str(DEFAULT_BUNDLE))
+    p.add_argument("--out", required=True)
+    p.add_argument("--n-donors", type=int, default=30)
+    p.add_argument("--seed", type=int, default=20261202)
     args = parser.parse_args(argv)
     try:
         if args.command == "export":
@@ -1353,15 +1862,26 @@ def main(argv=None):
                          if line.strip()]
             result = check_metadata(bundle, requests, cells, genes, args.gene_key)
             if args.out:
+                Path(args.out).parent.mkdir(parents=True, exist_ok=True)
                 Path(args.out).write_text(json.dumps(result, indent=2), encoding="utf-8")
         elif args.command == "predict":
             record, _rows = run_predict(args.bundle, args.requests, args.cells, args.expression, args.out,
-                                        args.gene_key)
+                                        args.gene_key, args.cohort_label)
             result = record
+        elif args.command == "receipt":
+            out = Path(args.out)
+            if out.exists():
+                raise BundleError(f"{out} exists; a receipt is written once")
+            result = make_receipt(args.record, args.acknowledged_utc, args.labels)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(result, indent=2), encoding="utf-8")
+        elif args.command == "synthetic-cohort":
+            result = synthetic_partner_cohort(load_bundle(args.bundle), args.out, args.n_donors, args.seed)
         else:
-            result = run_score(args.predictions, args.labels, args.cells, args.labels_released_utc, args.n_boot)
-            if args.out:
-                Path(args.out).write_text(json.dumps(result, indent=2), encoding="utf-8")
+            full = run_score(args.predictions, args.labels, args.cells, args.receipt, args.labels_released_utc,
+                             args.n_boot, bundle_path=args.bundle)
+            write_score(full, args.out)
+            result = score_summary(full)
     except BundleError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

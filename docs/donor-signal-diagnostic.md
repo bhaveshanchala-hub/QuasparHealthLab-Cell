@@ -375,11 +375,43 @@ reason, when:
 Genes are matched by Entrez ID unless `--gene-key symbol` is given. Mean
 |standardized expression| above 3 for the bounded model raises
 `expression_scale_check`, a sign of a normalization mismatch. `check` reports
-the same compatibility from metadata and gene identifiers alone. `score`
-refuses labels released before the record, predictions or cell files whose
-hashes differ, and cell models flagged as training lines. It then compares
-both expression models with both baselines on identical rows, using the plan
-stored in the bundle.
+the same compatibility from metadata and gene identifiers alone. It also
+counts the independent donor groups per drug and flags unstated donor overlap
+and invalid exposure times.
+
+**Scoring protocol 2 and the partner receipt.** The models, the bundle (same
+content SHA-256) and the evaluation predictions are unchanged. Scoring protocol
+`qhl-known-drug-scoring/2` adds rules on top of the plan stored in the bundle,
+and each prediction record fixes the protocol's version and SHA-256.
+
+- **Label matching:** one label per predicted request. Duplicate, unexpected or
+  blank request IDs stop scoring. `reconciliation.csv` gives every request one
+  status: eligible, or the first of `prediction_withheld`, `label_missing`,
+  `label_not_finite`, `donor_overlaps_training`, `donor_overlap_unknown`,
+  `no_donor_group` or `exposure_invalid`. `score.json` counts them and
+  checks that they add up to the number of requests.
+- **Exposure time:** numbers are compared as hours, so `24` and `24.0` are one
+  group. Blank, `unknown` or `NA` stays `unknown` and forms its own group. Any
+  other text excludes the row.
+- **Independent analysis:** only cell models whose `overlaps_training_donors`
+  is `no`. Blank, `unknown`, a missing column, or disagreeing columns exclude
+  the model. The older `overlaps_training_cell_lines` column is still read.
+- **Minimum information:** a drug enters the pooled comparison only with at
+  least 10 independent donor groups that have a cell model in a group (drug,
+  concentration, exposure, batch) of two or more. Each drug's eligible and
+  contributing donor groups are reported. With no such drug, or fewer than
+  1,000 resampling draws, a verdict is "insufficient evidence", never a
+  negative result. The answer is "expression helps" only if one expression
+  model beats both baselines.
+- **Receipt:** before releasing labels, the partner runs `receipt` on the record
+  it received and keeps the output: the record's SHA-256, the acknowledgement
+  time and, optionally, the labels file's SHA-256. `score` refuses to run
+  unless the record matches its own hash and the receipt's digest, the
+  predictions, cells file, bundle and protocol match the record, the labels
+  match the receipt (if committed), and record time ≤ acknowledgement < label
+  release ≤ scoring time. The software cannot verify that the times are true,
+  that the receipt was kept independently, or that no response was shared
+  earlier. Those depend on the partner and are listed in every `score.json`.
 
 **Reload check.** `export` refit through `known_drug_test` reproduces the
 existing evaluation (`known_drug_metrics.json`). All 116 per-compound metrics,
@@ -404,8 +436,31 @@ from summation order. Pooled cell-effect MAE: 0.6915 (median), 0.6808
 development rows with known labels, so this is a reproduction check, not a
 blinded result.
 
+After the scorer change, `verify` was run again. The reload check still
+passes: 3,473 rows per model are bitwise equal, and the 92 metrics differ by
+at most 2.2 × 10⁻¹⁶.
+
+**SYNTHETIC rehearsal.** `synthetic-cohort` writes partner files that are not
+measurements. Expression is drawn from the training means and standard
+deviations, and labels do not depend on expression or lineage. The default
+cohort has 30 donor groups, 36 cell models and 2,018 requests. It includes an
+overlapping donor, an unstated one, an unseen lineage, unknown exposure, `72`
+next to `72.0`, an unknown compound, an unsupported dose, 3 missing labels and
+1 `NA` label. A full rehearsal (`check`, `predict`, `receipt`, `score`) accounted for all
+2,018 requests. 1,900 were eligible. The 118 exclusions were 2 withheld
+predictions, 3 missing and 1 non-finite label, 56 overlapping-donor rows and
+56 unstated-overlap rows. 1,844 rows from 33 cell models and 27 independent
+donor groups entered the comparison; each drug had 28 eligible and 27
+contributing donor groups. The SYNTHETIC answer was "not demonstrated", as
+expected for labels without expression signal. A 6-donor SYNTHETIC cohort gave
+"insufficient evidence" (3 contributing donor groups per drug). On copies of
+the files, an edited record, a re-hashed edited record, labels released before
+acknowledgement and a duplicated label were each refused. None of these
+results is evidence about the models.
+
 Runtime on 4 CPUs: `export` 39 s (including the 1,000-draw known-drug test),
-`verify` 0.65 s, and `score` 1.6 s for 1,000 donor resamples.
+`verify` 0.65 s, and `score` 4.6 s for the 2,018-request SYNTHETIC cohort
+(1,000 donor resamples).
 
 Bundle-specific limitations: the models were fit on one pooled-barcode assay,
 so a partner's readout and level differ. The primary metric uses within-group
@@ -449,7 +504,9 @@ python src/known_drug_bundle.py verify    # fresh process: reload and reproduce
 python src/known_drug_bundle.py describe
 python src/known_drug_bundle.py check   --requests requests.csv --cells cells.csv --genes genes.txt
 python src/known_drug_bundle.py predict --requests requests.csv --cells cells.csv --expression expression.csv --out DIR
-python src/known_drug_bundle.py score   --predictions DIR --labels labels.csv --cells cells.csv --labels-released-utc 2027-01-01T00:00:00Z
+python src/known_drug_bundle.py receipt --record DIR/prediction_record.json --labels labels.csv --out receipt.json   # partner, before release
+python src/known_drug_bundle.py score   --predictions DIR --labels labels.csv --cells cells.csv --receipt receipt.json --labels-released-utc 2027-01-01T00:00:00Z --out SCORE_DIR
+python src/known_drug_bundle.py synthetic-cohort --out REHEARSAL_DIR   # SYNTHETIC files for a rehearsal
 python tests/test_known_drug_bundle.py
 ```
 
