@@ -27,3 +27,4 @@ jobs:
           python tests/test_response_model.py
           python tests/test_cell_contrast.py
           python tests/test_donor_signal_diagnostic.py
+          python tests/test_known_drug_bundle.py
