@@ -83,6 +83,18 @@ python src/expression_contribution.py run
 
 On the locked development slices, pretreatment expression does not add reproducible absolute-error value beyond drug and dose. The full ensemble improves on a drug-only network for unseen scaffolds, and that improvement does not clear a constant-cell control when the donor is unseen as well. The per-dose median remains lower than every neural model on unseen chemistry (0.6941 versus 0.7235 on unseen scaffolds, and 0.6901 versus 0.7340 when the donor is unseen too). The result does not justify a larger model. Patient-response inference stays unavailable.
 
+## Donor-signal diagnostic
+
+`src/donor_signal_diagnostic.py` asks a narrower question with a bounded CPU, linear experiment: for a known compound at a matched dose, can pretreatment expression predict differences between independent donor cell lines on the existing unseen-donor development slice? It does not enlarge or retrain the interaction network, it reuses the locked pilot partition, and it does not reopen the frozen holdout. The model card is [docs/donor-signal-diagnostic.md](docs/donor-signal-diagnostic.md).
+
+```bash
+python src/donor_signal_diagnostic.py audit   # measurement alignment + replicate agreement
+python src/donor_signal_diagnostic.py panel   # published PRISM drug-biomarker panel
+python src/donor_signal_diagnostic.py run      # compare linear donor models
+```
+
+Three findings. Official replicate-level PRISM triplicates put a measurement-noise floor of about MAE 0.31 on a collapsed donor difference, most of the roughly 0.42 cell-effect error, so donor differences at matched compound and dose are largely noise. Every published drug-biomarker association that has data reproduces its direction locally (tepoxalin/ABCB1, disulfiram/MT1E-MT2A, PDE3A inducers), yet three of four biomarker genes fall below the 256-gene variance cut. No linear expression model reproducibly beats a compound-and-dose median on the unseen-donor slice. The results are exploratory because this slice has already been inspected, and patient-response inference stays unavailable.
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)
