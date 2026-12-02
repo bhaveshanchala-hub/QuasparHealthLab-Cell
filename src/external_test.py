@@ -1400,7 +1400,7 @@ def prediction_summary(cohort, predictions):
 
     group = defaultdict(list)
     for i, row in enumerate(cohort):
-        group[(row["gdsc_drug_id"], row["gdsc_conc_uM"])].append(i)
+        group[group_key(row)].append(i)
     out = {"rows": len(predictions), "inference": None, "models": {}}
     import equation_benchmark as eb
 
@@ -1530,14 +1530,29 @@ def verify_receipt(receipt_path=RECEIPT_PATH, plan_path=PLAN_PATH, cohort_path=C
 # Scoring (the only code that reads INTENSITY)
 # ---------------------------------------------------------------------------
 
+_NUMBER = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$")
+
+
 def _intensity(text):
-    if text is None or text.strip() in MISSING:
+    """A finite reading, or ``None``. Only plain decimal or exponent notation counts as a number."""
+    if text is None:
         return None
-    try:
-        value = float(text)
-    except ValueError:
+    text = text.strip()
+    if text in MISSING or not _NUMBER.match(text):
         return None
+    value = float(text)
     return value if math.isfinite(value) else None
+
+
+def _reading_problem(text):
+    """Why a reading is not used: it is missing, or it is text that is not a finite number."""
+    missing = text is None or text.strip() in MISSING
+    return "without_intensity" if missing else "with_unreadable_intensity"
+
+
+def group_key(row):
+    """The scoring group of a cohort row: drug id, concentration, exposure and assay."""
+    return (row["gdsc_drug_id"], row["gdsc_conc_uM"], row["duration_days"], row["assay"])
 
 
 def _median(values):
@@ -1577,7 +1592,7 @@ def build_labels(raw_path, cohort_rows, plan, floors=None):
             if kind in ("negative_control", "blank"):
                 value = _intensity(row[3])
                 if value is None:
-                    tally["control_wells_without_intensity"] += 1
+                    tally["control_wells_" + _reading_problem(row[3])] += 1
                 else:
                     (negative if kind == "negative_control" else blank).append(value)
             elif kind == "drug" and row[1] in drug_ids:
@@ -1587,7 +1602,7 @@ def build_labels(raw_path, cohort_rows, plan, floors=None):
                     continue
                 value = _intensity(row[3])
                 if value is None:
-                    tally["drug_wells_without_intensity"] += 1
+                    tally["drug_wells_" + _reading_problem(row[3])] += 1
                     continue
                 others = {_intensity(r[3]) for r in rows if r is not row}
                 if any(o is not None and o != value for o in others):
@@ -1606,7 +1621,10 @@ def build_labels(raw_path, cohort_rows, plan, floors=None):
             tally["plates_excluded:negative_control_not_above_blank"] += 1
             tally["drug_wells_on_excluded_plates"] += len(drug_wells)
             continue
-        ratios.append(negative_mean / blank_mean if blank_mean > 0 else float("inf"))
+        if blank_mean > 0:
+            ratios.append(negative_mean / blank_mean)
+        else:
+            tally["plates_with_nonpositive_blank_mean"] += 1
         span = negative_mean - blank_mean
         on_plate = defaultdict(list)
         for row_id, value in drug_wells:
@@ -1632,8 +1650,8 @@ def build_labels(raw_path, cohort_rows, plan, floors=None):
         "wells_floored_at_primary_floor": sum(v < primary_floor for v in all_values),
         "wells_above_one": sum(v > 1 for v in all_values),
         "plates_per_row": dict(sorted(Counter(len(p) for p in plate_values.values()).items())),
-        "negative_control_to_blank_ratio": ({"min": ratios[0], "median": ratios[len(ratios) // 2], "max": ratios[-1]}
-                                            if ratios else None),
+        "negative_control_to_blank_ratio": ({"min": ratios[0], "median": ratios[len(ratios) // 2], "max": ratios[-1],
+                                             "plates": len(ratios)} if ratios else None),
     }
     return labels, report
 
@@ -1670,15 +1688,15 @@ class Scored:
         rows = [r for r in rows if r["row_id"] in labels and r["row_id"] in by_id]
         groups = defaultdict(list)
         for r in rows:
-            groups[(r["gdsc_drug_id"], r["gdsc_conc_uM"])].append(r)
+            groups[group_key(r)].append(r)
         kept = {k for k, members in groups.items()
                 if len({m["sanger_model_id"] for m in members}) >= minimum_cells
                 and len({m["donor_group"] for m in members}) >= minimum_donors}
         self.groups_below_minimum = len(groups) - len(kept)
-        self.rows = [r for r in rows if (r["gdsc_drug_id"], r["gdsc_conc_uM"]) in kept]
+        self.rows = [r for r in rows if group_key(r) in kept]
         self.n = len(self.rows)
         self.compounds = sorted({r["prism_broad_id"] for r in self.rows})
-        self.group_keys = sorted(kept, key=lambda k: (int(k[0]), -float(k[1])))
+        self.group_keys = sorted(kept, key=lambda k: (int(k[0]), -float(k[1]), k[2], k[3]))
         self.donors = sorted({r["donor_group"] for r in self.rows})
         if not self.n:
             return
@@ -1689,7 +1707,7 @@ class Scored:
         self.n_cells = len(cells)
         self.y = np.array([labels[r["row_id"]] for r in self.rows])
         self.compound = np.array([compound_of[r["prism_broad_id"]] for r in self.rows])
-        self.group = np.array([group_of[(r["gdsc_drug_id"], r["gdsc_conc_uM"])] for r in self.rows])
+        self.group = np.array([group_of[group_key(r)] for r in self.rows])
         self.cell = np.array([cell_of[r["sanger_model_id"]] for r in self.rows])
         self.donor_labels = [r["donor_group"] for r in self.rows]
         self.preds = [np.array([float(by_id[r["row_id"]][eq]) for r in self.rows]) for eq in EQUATIONS]
@@ -1699,8 +1717,16 @@ class Scored:
         return Scored([r for r in self.rows if keep(r)], predictions, labels, minimum_cells, minimum_donors)
 
 
+RANK_PAIR = ("E2_expression", "E1_tissue")
+
+
 def _rank_metric(scored, counts=None):
-    """Compound-macro within-group Spearman per model, for donor multiplicities ``counts`` (``None`` = all one)."""
+    """Compound-macro within-group Spearman, for donor multiplicities ``counts`` (``None`` = all one).
+
+    A model's value averages the groups where its correlation is defined (a
+    constant prediction has none). The E2 - E1 difference uses only the groups
+    where both are defined, so the two are compared on the same groups.
+    """
     import numpy as np
 
     donor_of = {d: i for i, d in enumerate(scored.donors)}
@@ -1708,7 +1734,9 @@ def _rank_metric(scored, counts=None):
     order = np.argsort(scored.group, kind="stable")
     starts = np.flatnonzero(np.r_[True, np.diff(scored.group[order]) != 0])
     ends = np.r_[starts[1:], order.size]
+    first, second = (EQUATIONS.index(name) for name in RANK_PAIR)
     per_compound = [defaultdict(list) for _ in EQUATIONS]
+    paired = defaultdict(list)
     for start, end in zip(starts, ends):
         members = order[start:end]
         if counts is not None:
@@ -1717,14 +1745,19 @@ def _rank_metric(scored, counts=None):
             continue
         y = scored.y[members]
         compound = int(scored.compound[members[0]])
-        for k, pred in enumerate(scored.preds):
-            value = _spearman(y, pred[members])
+        values = [_spearman(y, pred[members]) for pred in scored.preds]
+        for k, value in enumerate(values):
             if value is not None:
                 per_compound[k][compound].append(value)
-    out = []
-    for values in per_compound:
-        out.append(float(np.mean([np.mean(v) for v in values.values()])) if values else None)
-    return out
+        if values[first] is not None and values[second] is not None:
+            paired[compound].append(values[first] - values[second])
+
+    def macro(by_compound):
+        return float(np.mean([np.mean(v) for v in by_compound.values()])) if by_compound else None
+
+    return {"per_model": [macro(v) for v in per_compound],
+            "groups": [sum(len(v) for v in by.values()) for by in per_compound],
+            "paired_difference": macro(paired), "paired_groups": sum(len(v) for v in paired.values())}
 
 
 def _compare(scored, comparisons, n_boot, seed, per_compound=False, rank=False):
@@ -1767,17 +1800,18 @@ def _compare(scored, comparisons, n_boot, seed, per_compound=False, rank=False):
         point = _rank_metric(scored)
         rng = np.random.default_rng(seed)
         n_donors = len(scored.donors)
-        e1, e2 = index["E1_tissue"], index["E2_expression"]
         differences = []
         for _ in range(int(n_boot)):
             counts = np.bincount(rng.integers(0, n_donors, size=n_donors), minlength=n_donors)
-            values = _rank_metric(scored, counts)
-            if values[e1] is not None and values[e2] is not None:
-                differences.append(values[e2] - values[e1])
+            value = _rank_metric(scored, counts)["paired_difference"]
+            if value is not None:
+                differences.append(value)
         out["within_group_spearman"] = {
-            **{eq: point[index[eq]] for eq in EQUATIONS},
-            "E2_expression_minus_E1_tissue": {
-                "difference": (point[e2] - point[e1]) if point[e1] is not None and point[e2] is not None else None,
+            **{eq: point["per_model"][index[eq]] for eq in EQUATIONS},
+            "groups_with_a_defined_value": {eq: point["groups"][index[eq]] for eq in EQUATIONS},
+            "_minus_".join(RANK_PAIR): {
+                "difference": point["paired_difference"], "groups": point["paired_groups"],
+                "basis": "groups where both correlations are defined",
                 "interval_95": eb.percentile_interval(differences, 95.0)}}
     return out
 
@@ -1821,15 +1855,12 @@ def score_cohort(cohort_rows, predictions, labels_by_floor, plan, n_boot=None, s
     result = {"verdict": verdict, "verdict_reasons": reasons, "primary": primary,
               "groups_below_scoring_minimum": main.groups_below_minimum, "subsets": {}, "sensitivity": {}}
     if main.n:
-        top_code = {}
-        for r in main.rows:
-            top_code[r["prism_broad_id"]] = min(top_code.get(r["prism_broad_id"], 99), int(r["dose_code"]))
         subsets = {
             "lineage_seen_by_tissue_model": lambda r: r["lineage_seen_by_tissue_model"] == "yes",
             "donors_in_prism_frozen_holdout": lambda r: r["prism_role_of_donor"] == "frozen_holdout",
             "donors_outside_prism_split": lambda r: r["prism_role_of_donor"] == "not_in_prism_split",
-            "highest_dose_code_of_each_compound": lambda r: int(r["dose_code"]) == top_code[r["prism_broad_id"]],
-            "remaining_dose_codes": lambda r: int(r["dose_code"]) != top_code[r["prism_broad_id"]],
+            "dose_code_0": lambda r: int(r["dose_code"]) == 0,
+            "other_dose_codes": lambda r: int(r["dose_code"]) != 0,
         }
         for name, keep in subsets.items():
             part = main.subset(keep, predictions, labels_by_floor[primary_floor], cells, donors)
@@ -1842,53 +1873,117 @@ def score_cohort(cohort_rows, predictions, labels_by_floor, plan, n_boot=None, s
     return result
 
 
+def label_report_path(labels_path):
+    return Path(str(labels_path) + ".report.json")
+
+
+def save_labels(labels, report, labels_path):
+    """Keep the labels locally (never in Git), so a run that stops later need not read the outcomes again."""
+    floors = sorted(labels)
+    row_ids = sorted(labels[floors[0]])
+    fields = ["row_id"] + [f"log2_viability_floor_{f}" for f in floors]
+    write_table([{"row_id": k, **{f"log2_viability_floor_{f}": repr(labels[f][k]) for f in floors}} for k in row_ids],
+                fields, labels_path)
+    label_report_path(labels_path).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def load_labels(labels_path):
+    rows = read_table(labels_path)
+    floors = [int(name.rsplit("_", 1)[1]) for name in (rows[0] if rows else {}) if name != "row_id"]
+    labels = {f: {r["row_id"]: float(r[f"log2_viability_floor_{f}"]) for r in rows} for f in floors}
+    return labels, json.loads(label_report_path(labels_path).read_text(encoding="utf-8"))
+
+
+def _refuse(why):
+    raise SystemExit("Scoring refused; nothing was read: " + why)
+
+
+def _json_safe(value):
+    """The same structure with non-finite numbers as ``None``, so the result is strict JSON."""
+    if isinstance(value, dict):
+        return {str(k): _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return value
+
+
 def run_score(confirm, receipt_path=RECEIPT_PATH, plan_path=PLAN_PATH, cohort_path=COHORT_CSV,
               predictions_path=PREDICTIONS_CSV, raw_path=RAW_ZIP, registry_path=REGISTRY_COMMITTED,
               result_path=RESULT_PATH, labels_path=None, code_deviation=None, code_root=ROOT, n_boot=None,
-              synthetic=False, log=print):
-    """The one-time scoring run. Opens the GDSC2 8.5 outcomes and records that it did."""
+              synthetic=False, resume=False, log=print):
+    """The one-time scoring run. Opens the GDSC2 8.5 outcomes and records that it did.
+
+    Every check and every label-free step that can fail runs before the
+    opening is recorded; the labels are saved as soon as they exist. With
+    ``resume`` a run that stopped after that point is finished from the saved
+    labels, for the same receipt, without reading the raw file again.
+    """
     import study_import as si
 
     if confirm != OPEN_PHRASE:
         raise SystemExit(f'Scoring opens the reserved outcomes once. Pass --confirm "{OPEN_PHRASE}" to proceed.')
+    if raw_path is None and not resume:
+        _refuse("no raw file was given")
     plan, plan_sha = load_plan(plan_path)
-    receipt, problems, code_changes = verify_receipt(receipt_path, plan_path, cohort_path, predictions_path, raw_path,
-                                                     code_root)
+    receipt, problems, code_changes = verify_receipt(receipt_path, plan_path, cohort_path, predictions_path,
+                                                     None if resume else raw_path, code_root)
     if problems:
-        raise SystemExit("Scoring refused; nothing was read: " + "; ".join(problems))
+        _refuse("; ".join(problems))
     if code_changes and not code_deviation:
-        raise SystemExit("Scoring refused; nothing was read: code differs from the receipt (" +
-                         ", ".join(code_changes) + "). Pass --code-deviation with the reason to proceed.")
+        _refuse("code differs from the receipt (" + ", ".join(code_changes) +
+                "). Pass --code-deviation with the reason to proceed.")
+    if Path(result_path).exists():
+        _refuse(f"a result already exists at {result_path}")
     registry = si.load_registry(registry_path)
-    if not si.confirmation_allowed(registry, "GDSC2", "8.5"):
-        role = registry["releases"].get("GDSC2@8.5", {}).get("role")
-        raise SystemExit(f"Scoring refused; nothing was read: GDSC2 8.5 is {role}, not reserved_confirmation. "
-                         "The one-time run has already happened or the release was used for development.")
-    opened = now_utc()
-    si.record_use(registry, "GDSC2", "8.5", "confirmation", checkpoint_sha256=receipt["receipt_sha256"], when=opened)
-    si.save_registry(registry, registry_path)
+    entry = registry["releases"].get("GDSC2@8.5", {})
+    local = None
     if Path(registry_path) == REGISTRY_COMMITTED and Path(si.REGISTRY_PATH).exists():
-        local = si.load_registry(si.REGISTRY_PATH)          # the importer's working copy follows the committed one
-        if si.confirmation_allowed(local, "GDSC2", "8.5"):
+        local = si.load_registry(si.REGISTRY_PATH)          # the importer's working copy must agree
+    cohort, predictions = read_table(cohort_path), read_table(predictions_path)
+    floors = [e["floor_log2"] for e in plan["secondary_descriptive"]["sensitivity"]]
+    Path(result_path).parent.mkdir(parents=True, exist_ok=True)
+    if labels_path:
+        Path(labels_path).parent.mkdir(parents=True, exist_ok=True)
+    if resume:
+        events = [e for e in entry.get("events", []) if e["event"] == "confirmation"]
+        if entry.get("role") != "confirmation_opened" or len(events) != 1 or \
+                events[0].get("checkpoint_sha256") != receipt["receipt_sha256"]:
+            _refuse("there is no opened run for this receipt to finish")
+        if not labels_path or not Path(labels_path).exists() or not label_report_path(labels_path).exists():
+            _refuse("the labels of the opened run were not saved; the outcomes are not read a second time")
+        opened = events[0]["utc"]
+        labels, label_report = load_labels(labels_path)
+        log("Finishing the opened run from its saved labels; the raw file is not read")
+    else:
+        if not si.confirmation_allowed(registry, "GDSC2", "8.5"):
+            _refuse(f"GDSC2 8.5 is {entry.get('role')}, not reserved_confirmation. The one-time run has already "
+                    "happened or the release was used for development.")
+        if local is not None and not si.confirmation_allowed(local, "GDSC2", "8.5"):
+            role = local["releases"].get("GDSC2@8.5", {}).get("role")
+            _refuse(f"the importer's local registry says GDSC2 8.5 is {role}, not reserved_confirmation")
+        opened = now_utc()
+        si.record_use(registry, "GDSC2", "8.5", "confirmation", checkpoint_sha256=receipt["receipt_sha256"],
+                      when=opened)
+        si.save_registry(registry, registry_path)
+        if local is not None:
             si.record_use(local, "GDSC2", "8.5", "confirmation", checkpoint_sha256=receipt["receipt_sha256"],
                           when=opened)
             si.save_registry(local, si.REGISTRY_PATH)
-    log("GDSC2 8.5 recorded as confirmation_opened; reading INTENSITY")
-    cohort, predictions = read_table(cohort_path), read_table(predictions_path)
-    floors = [e["floor_log2"] for e in plan["secondary_descriptive"]["sensitivity"]]
-    labels, label_report = build_labels(raw_path, cohort, plan, floors)
+        log("GDSC2 8.5 recorded as confirmation_opened; reading INTENSITY")
+        labels, label_report = build_labels(raw_path, cohort, plan, floors)
+        if labels_path:
+            save_labels(labels, label_report, labels_path)
     result = score_cohort(cohort, predictions, labels, plan, n_boot=n_boot)
     result = {"format": RESULT_FORMAT, "experiment_id": EXPERIMENT_ID, "synthetic": bool(synthetic),
               "outcomes_opened_utc": opened, "scored_utc": now_utc(), "receipt_sha256": receipt["receipt_sha256"],
               "plan_sha256": plan_sha, "code_changed_since_receipt": code_changes, "code_deviation": code_deviation,
-              "git_head_at_scoring": git_head(),
+              "git_head_at_scoring": git_head(), "finished_from_saved_labels": bool(resume),
               "labels": label_report, **result}
-    Path(result_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(result_path).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    if labels_path:
-        primary = labels[plan["labels"]["floor_log2"]]
-        write_table([{"row_id": k, "log2_viability": repr(v)} for k, v in sorted(primary.items())],
-                    ["row_id", "log2_viability"], labels_path)
+    result = _json_safe(result)
+    Path(result_path).write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n",
+                                 encoding="utf-8")
     return result
 
 
@@ -1966,7 +2061,7 @@ def synthetic_truth(cohort_rows, predictions, scenario, seed=0, spread=1.0, sign
     by_id = {r["row_id"]: r for r in predictions}
     groups = defaultdict(list)
     for row in cohort_rows:
-        groups[(row["gdsc_drug_id"], row["gdsc_conc_uM"])].append(row)
+        groups[group_key(row)].append(row)
     truth = {}
     for members in groups.values():
         level = -3.0 * rng.random()
@@ -2030,6 +2125,8 @@ def main(argv=None):
     p.add_argument("--raw", type=Path, default=RAW_ZIP,
                    help="GDSC2_public_raw_data_27Oct23.csv.zip (checked against the receipt's SHA-256)")
     p.add_argument("--code-deviation", help="why the code differs from the receipt, if it does")
+    p.add_argument("--resume", action="store_true",
+                   help="finish a run that stopped after its labels were saved; reads no raw file")
     args = parser.parse_args(argv)
     if args.command == "identity":
         rows, sources = run_identity(fetch=not args.cached)
@@ -2060,7 +2157,7 @@ def main(argv=None):
                                                    for k, v in report["scenarios"].items()}}
     else:
         outcome = run_score(args.confirm, raw_path=args.raw, code_deviation=args.code_deviation,
-                            labels_path=LOCAL_DIR / "labels.csv.gz")
+                            labels_path=LOCAL_DIR / "labels.csv.gz", resume=args.resume)
         result = {k: outcome[k] for k in ("verdict", "verdict_reasons", "outcomes_opened_utc")}
         result["primary"] = outcome["primary"]["comparisons"] if outcome["primary"] else None
     print(json.dumps(result, indent=2, sort_keys=True, default=str))

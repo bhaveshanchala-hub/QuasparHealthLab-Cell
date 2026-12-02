@@ -156,7 +156,12 @@ predictions use (E0 exactly; E1, E2, E3a within 4×10⁻¹⁵).
 ## Analysis plan
 
 [analysis-plan.json](../experiments/gdsc2-external-test-1/analysis-plan.json)
-is committed before any outcome is read.
+is committed before any outcome is read. It was first committed in cd47a87 and
+revised once, after an independent review of the scoring code and before the
+receipt. The review found no error in the labels, the primary metric, the
+interval or the verdict; the revision is listed in the plan's `history`. The
+primary metric, comparison, uncertainty method and decision criteria did not
+change.
 
 - **Labels.** Per plate, v = (I − mean(B)) / (mean(NC-1) − mean(B)), where
   NC-1 wells are DMSO-treated cells and B wells are media without cells. A
@@ -176,7 +181,9 @@ is committed before any outcome is read.
   *Insufficient evidence* when fewer than 30 compounds, 200 donor groups or
   80% of the cohort rows are scored.
 - **Descriptive.** E0 and E3a comparisons, within-group Spearman, lineage and
-  donor-role subsets, top dose against the rest, floor 2⁻⁵, per compound.
+  donor-role subsets, dose code 0 against the other codes, floor 2⁻⁵, per
+  compound. E1 predicts one value for every cell in 53 of the 214 groups, so
+  the Spearman difference uses only the groups where both models have one.
 
 Absolute error charges a model for every predicted cell effect that is not
 there, and E2 predicts larger effects than E1 here (mean absolute predicted
@@ -212,12 +219,16 @@ python src/external_test.py score --confirm "open GDSC2 8.5 outcomes once" --raw
 
 Before reading `INTENSITY`, `score` checks the receipt against the plan,
 cohort, predictions, raw file and code, requires GDSC2 8.5 to be registered as
-`reserved_confirmation`, and records the opening in
+`reserved_confirmation`, refuses if a result already exists, and records the
+opening in
 [study-registry.json](../experiments/data-manifests/study-registry.json).
 After that the release is `confirmation_opened` and a second run is refused,
-even if the first one was interrupted. Commit the registry and `result.json`
-straight after the run. From then on GDSC2 8.5 is development data for any
-later model choice. Row-level labels stay in `.data-cache/`.
+even if the first one was interrupted. The labels are saved in `.data-cache/`
+as soon as they are built; if the run stops after that, `score --resume` with
+the same phrase finishes it from them without reading the raw file again.
+Commit the registry and `result.json` straight after the run. From then on
+GDSC2 8.5 is development data for any later model choice. Row-level labels
+stay out of Git.
 
 ## Files
 

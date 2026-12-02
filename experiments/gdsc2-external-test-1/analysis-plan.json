@@ -2,6 +2,10 @@
   "format": "qhl-external-test-plan/1",
   "experiment_id": "qhl-external-test-1-gdsc2-8.5",
   "status": "Written and committed before any GDSC2 response value was read. Up to this commit QHL has read GDSC2 metadata only: the last field of every raw line (INTENSITY) is cut off before the line is parsed, and LN_IC50, AUC, RMSE and Z_SCORE were never loaded.",
+  "history": [
+    "First committed in cd47a87.",
+    "Revised once, after an independent review of the scoring code and before the prediction receipt and any outcome access. The review found no error in the labels, the primary metric, the interval or the verdict. Changes: the rank-correlation difference is computed on the groups where both models have one (label-free check: E1 predicts one value for every cell in 53 of the 214 cohort groups, E2 in none); the dose subsets are dose code 0 against the other codes instead of each compound's highest dose; the rule for groups inside a bootstrap draw is stated; unreadable readings are counted apart from missing ones; the one-time guard also refuses an existing result or a disagreeing local registry, and an interrupted run can be finished from its saved labels. The primary metric, comparison, uncertainty method and decision criteria are unchanged."
+  ],
   "question": "For a known drug at a concentration PRISM tested, does a cell line's pretreatment expression predict its response in an independent assay better than drug, dose and tissue alone?",
   "design": {
     "type": "cross-assay transfer test",
@@ -38,7 +42,7 @@
     "duplicate_well_tags": "a position with more than one row other than DMSO back-fill rows is not used, as a drug well or as a control well; this includes two library-drug rows at one position and repeated rows",
     "other_tags": "reference-compound (R#-D#-S), positive-control (PC...), untreated (NC-0), unused (UN-USED) and undocumented (T#-S) rows are not used",
     "well_value": "the INTENSITY of the well's library-drug row; when a DMSO back-fill row at the same position carries a different finite INTENSITY the well is conflicting and not used",
-    "missing_intensity": "a well without a finite INTENSITY is dropped",
+    "missing_intensity": "a well without a finite INTENSITY is dropped; a reading that is present but not a plain decimal or exponent number is dropped too and counted separately",
     "nonpositive_values": "kept and floored, not excluded: label = log2(max(v, 2**-10)); the number floored is reported",
     "floor_log2": -10,
     "upper_values": "values above 1 are kept as measured",
@@ -52,7 +56,7 @@
     "group_minimum": "a group is scored when at least 10 cell models from at least 10 donor groups have a label",
     "primary_metric": "compound-macro cell-effect MAE: within each group, the absolute difference between a cell's observed deviation from the group mean and its predicted deviation from the predicted group mean; averaged over cells, then over the groups of a PRISM compound, then over compounds (each compound one vote)",
     "primary_comparison": ["E2_expression", "E1_tissue"],
-    "uncertainty": {"method": "paired cluster bootstrap over donor groups (all rows of a donor group are drawn together, the same draw for every model)", "draws": 1000, "seed": 1904, "interval": "95% percentile interval"},
+    "uncertainty": {"method": "paired cluster bootstrap over donor groups (all rows of a donor group are drawn together, the same draw for every model)", "draws": 1000, "seed": 1904, "interval": "95% percentile interval", "groups_within_a_draw": "the group minimum is applied once, to the scored rows; inside a draw a group counts when its drawn cells weigh at least two"},
     "multiplicity": "one primary comparison, so no adjustment; every other comparison is descriptive"
   },
   "decision": {
@@ -68,8 +72,8 @@
   },
   "secondary_descriptive": {
     "comparisons": [["E2_expression", "E0_dose_median"], ["E1_tissue", "E0_dose_median"], ["E3a_full_without_dose_expression", "E1_tissue"], ["E3a_full_without_dose_expression", "E0_dose_median"], ["E2_expression", "E3a_full_without_dose_expression"]],
-    "rank_metric": "within-group Spearman correlation between predicted and observed values (average ranks for ties; undefined for a constant prediction), averaged over groups, then compounds; reported for E1, E2 and E3a with the E2 - E1 difference and the same bootstrap",
-    "subsets": ["rows whose lineage the drug's tissue model saw in training", "donor groups in the PRISM frozen holdout and donor groups outside the PRISM split, separately", "the highest dose code of each compound and the remaining dose codes, separately"],
+    "rank_metric": "within-group Spearman correlation between predicted and observed values (average ranks for ties; undefined for a constant prediction or a constant outcome). Each model's value averages the groups where it is defined, then compounds, and is reported with that number of groups. The E2 - E1 difference averages, over the groups where both are defined and then over compounds, the difference within each group, with the same donor bootstrap.",
+    "subsets": ["rows whose lineage the drug's tissue model saw in training", "donor groups in the PRISM frozen holdout and donor groups outside the PRISM split, separately", "dose code 0 (PRISM's highest dose, nominally 10 uM) and all other dose codes, separately"],
     "sensitivity": [{"floor_log2": -5}],
     "per_compound": "per-compound differences with unadjusted 95% intervals"
   },
@@ -84,7 +88,7 @@
     "group below the scoring minimum after the exclusions above"
   ],
   "access": {
-    "one_time": "The scoring run is the first and only step that reads INTENSITY. Before reading it, the run checks the committed receipt against the cohort, predictions, plan and raw-file hashes, requires GDSC2 8.5 to be registered as reserved_confirmation, and records the confirmation event in experiments/data-manifests/study-registry.json, after which the release is confirmation_opened and a second run is refused.",
+    "one_time": "The scoring run is the first and only step that reads INTENSITY. Before reading it, the run checks the committed receipt against the cohort, predictions, plan, raw-file and code hashes, requires GDSC2 8.5 to be registered as reserved_confirmation, refuses when a result already exists, and records the confirmation event in experiments/data-manifests/study-registry.json, after which the release is confirmation_opened and a second run is refused. The labels are saved locally as soon as they are built; a run that stops after that can be finished from them for the same receipt, without a second read.",
     "after_scoring": "GDSC2 8.5 becomes development data for any later model choice. Row-level labels stay out of Git; summary statistics, counts and exclusions are committed.",
     "public_data": "GDSC2 is public: these outcomes are unopened by QHL, not blinded to the field."
   },

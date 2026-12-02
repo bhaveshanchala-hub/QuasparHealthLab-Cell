@@ -497,8 +497,29 @@ class LabelTest(unittest.TestCase):
         self.assertEqual(tally["plates_excluded:too_few_control_wells"], 3)       # P1, P2 and P6
         self.assertEqual(tally["plates_excluded:negative_control_not_above_blank"], 1)
         self.assertEqual(tally["plates_excluded:inconsistent_plate_metadata"], 1)
-        self.assertEqual(tally["control_wells_without_intensity"], 5)
+        self.assertEqual(tally["control_wells_without_intensity"], 4)             # NA, nan and empty
+        self.assertEqual(tally["control_wells_with_unreadable_intensity"], 1)     # inf
         self.assertEqual(report["rows_without_a_usable_well"], 5)
+
+    def test_only_plain_numbers_are_readings(self):
+        for text, value in (("550", 550.0), (" 5.5e2 ", 550.0), ("-3", -3.0), ("0", 0.0), (".5", 0.5), ("7.", 7.0)):
+            self.assertEqual(xt._intensity(text), value, text)
+        for text in (None, "", "NA", "nan", "inf", "-inf", '"550"', "0x10", "1_000", "1,5", "abc", "1e999"):
+            self.assertIsNone(xt._intensity(text), text)
+        self.assertEqual([xt._reading_problem(t) for t in (None, "", "NA", '"550"', "inf")],
+                         ["without_intensity"] * 3 + ["with_unreadable_intensity"] * 2)
+        rows = [cohort_row(1, 10, "M1")]
+        lines = plate("P1", "M1", [("1", "10", '"550"'), ("1", "10", "1_000"), ("1", "10", 550.0)])
+        labels, report = self.labels(lines, rows)
+        self.assertAlmostEqual(labels[-10][rows[0]["row_id"]], -1.0, places=12)
+        self.assertEqual(report["tally"]["drug_wells_with_unreadable_intensity"], 2)
+        self.assertEqual(report["negative_control_to_blank_ratio"],
+                         {"min": 10.0, "median": 10.0, "max": 10.0, "plates": 1})
+        lines = plate("P2", "M1", [("1", "10", 550.0)], blank=(0.0,) * 10)       # a blank mean of zero
+        report = self.labels(lines, rows)[1]
+        self.assertIsNone(report["negative_control_to_blank_ratio"])
+        self.assertEqual(report["tally"]["plates_with_nonpositive_blank_mean"], 1)
+        json.dumps(report, allow_nan=False)
 
     def test_duplicate_and_conflicting_wells_are_not_used(self):
         rows = [cohort_row(1, 10, "M1")]
@@ -565,6 +586,33 @@ class ScoringTest(unittest.TestCase):
         self.assertAlmostEqual(table["BRD-A"], -1 / 3, places=12)
         self.assertAlmostEqual(table["BRD-B"], -0.5, places=12)
 
+    def test_rank_difference_uses_the_groups_where_both_models_have_one(self):
+        rows = [cohort_row(1, 10, f"M{i}") for i in range(4)] + [cohort_row(1, 2.5, f"M{i}", code=1) for i in range(4)]
+        y = [1.0, 2.0, 3.0, 4.0, 1.0, 2.0, 3.0, 4.0]
+        e1 = [1.0, 2.0, 3.0, 4.0, 5.0, 5.0, 5.0, 5.0]           # no cell effect in the second group
+        e2 = [1.0, 2.0, 3.0, 4.0, 4.0, 3.0, 2.0, 1.0]           # right in the first group, reversed in the second
+        labels = {r["row_id"]: v for r, v in zip(rows, y)}
+        predictions = [{"row_id": r["row_id"], "E0_dose_median": "0.0", "E1_tissue": repr(a), "E2_expression": repr(b),
+                        "E3a_full_without_dose_expression": repr(b)} for r, a, b in zip(rows, e1, e2)]
+        scored = xt.Scored(rows, predictions, labels, 2, 2)
+        rank = xt._rank_metric(scored)
+        self.assertEqual(rank["per_model"], [None, 1.0, 0.0, 0.0])
+        self.assertEqual(rank["groups"], [0, 1, 2, 2])
+        self.assertEqual((rank["paired_difference"], rank["paired_groups"]), (0.0, 1))   # not 0.0 - 1.0
+        out = xt._compare(scored, [("E2_expression", "E1_tissue")], n_boot=20, seed=1, rank=True)
+        pair = out["within_group_spearman"]["E2_expression_minus_E1_tissue"]
+        self.assertEqual((pair["difference"], pair["groups"]), (0.0, 1))
+        self.assertEqual(out["within_group_spearman"]["groups_with_a_defined_value"]["E1_tissue"], 1)
+
+    def test_groups_separate_exposure_and_assay(self):
+        rows = [cohort_row(1, 10, f"M{i}") for i in range(4)]
+        for row in rows[2:]:
+            row["duration_days"] = "3"
+        labels = {r["row_id"]: float(i) for i, r in enumerate(rows)}
+        predictions = [{"row_id": r["row_id"], **{eq: "0.0" for eq in xt.EQUATIONS}} for r in rows]
+        self.assertEqual(len(xt.Scored(rows, predictions, labels, 2, 2).group_keys), 2)
+        self.assertEqual(xt.Scored(rows, predictions, labels, 3, 3).n, 0)
+
     def test_rank_correlation_handles_ties_and_constant_predictions(self):
         self.assertEqual(xt._average_ranks(np.array([5.0, 5.0, 9.0])).tolist(), [1.5, 1.5, 3.0])
         self.assertAlmostEqual(xt._spearman(np.array([1.0, 2.0, 3.0]), np.array([10.0, 20.0, 30.0])), 1.0)
@@ -582,9 +630,16 @@ class ScoringTest(unittest.TestCase):
         self.assertLess(interval[1], 0)
         self.assertLess(primary["cell_effect_mae"]["E2_expression"],
                         primary["cell_effect_mae"]["E3a_full_without_dose_expression"])
-        self.assertIsNone(primary["within_group_spearman"]["E0_dose_median"])       # constant within a group
-        self.assertGreater(primary["within_group_spearman"]["E2_expression"], 0.5)
-        self.assertGreater(primary["within_group_spearman"]["E2_expression_minus_E1_tissue"]["interval_95"][0], 0)
+        rank = primary["within_group_spearman"]
+        self.assertIsNone(rank["E0_dose_median"])                                    # constant within a group
+        self.assertEqual(rank["groups_with_a_defined_value"],
+                         {"E0_dose_median": 0, "E1_tissue": 40, "E2_expression": 40,
+                          "E3a_full_without_dose_expression": 40})
+        self.assertGreater(rank["E2_expression"], 0.5)
+        self.assertEqual(rank["E2_expression_minus_E1_tissue"]["groups"], 40)
+        self.assertAlmostEqual(rank["E2_expression_minus_E1_tissue"]["difference"],
+                               rank["E2_expression"] - rank["E1_tissue"], places=12)
+        self.assertGreater(rank["E2_expression_minus_E1_tissue"]["interval_95"][0], 0)
         self.assertEqual(set(primary["comparisons"]),
                          {"E2_expression_minus_E1_tissue", "E2_expression_minus_E0_dose_median",
                           "E1_tissue_minus_E0_dose_median", "E3a_full_without_dose_expression_minus_E1_tissue",
@@ -592,7 +647,8 @@ class ScoringTest(unittest.TestCase):
                           "E2_expression_minus_E3a_full_without_dose_expression"})
         self.assertEqual(result["subsets"]["donors_in_prism_frozen_holdout"]["donor_groups"], 55)
         self.assertEqual(result["subsets"]["donors_outside_prism_split"]["donor_groups"], 165)
-        self.assertIsNone(result["subsets"]["remaining_dose_codes"])                 # one dose per compound here
+        self.assertEqual(result["subsets"]["dose_code_0"]["rows"], 8800)
+        self.assertIsNone(result["subsets"]["other_dose_codes"])                     # one dose per compound here
         self.assertEqual(result["sensitivity"]["floor_log2_-5"]["rows"], 8800)
         self.assertEqual(primary["per_compound"]["point_below_zero"], 40)
 
@@ -714,6 +770,12 @@ class OneTimeScoringTest(unittest.TestCase):
         self.assertIn(xt.OPEN_PHRASE, self.refused(confirm=""))
         self.refused(confirm="yes")
 
+    def test_a_missing_raw_file_is_refused_before_the_opening(self):
+        self.paths["raw_path"] = None
+        self.assertIn("no raw file was given", self.refused())
+        self.paths["raw_path"] = Path(self.tmp.name) / "absent.csv"
+        self.assertIn("GDSC2 raw data file is missing", self.refused())
+
     def test_changed_files_are_refused_before_any_read(self):
         original = self.paths["predictions_path"].read_bytes()
         rows = xt.read_table(self.paths["predictions_path"])
@@ -768,18 +830,72 @@ class OneTimeScoringTest(unittest.TestCase):
         self.assertEqual(saved["primary"]["rows"], 36)
         self.assertLess(saved["primary"]["comparisons"]["E2_expression_minus_E1_tissue"]["difference"], 0)
         self.assertEqual(len(xt.read_table(Path(self.tmp.name) / "labels.csv.gz")), 36)
-        with mock.patch.object(xt, "iter_plates", side_effect=AssertionError("outcomes were read")):
-            with self.assertRaises(SystemExit) as caught:
-                self.score()
-        self.assertIn("already happened", str(caught.exception))
+        json.loads(self.paths["result_path"].read_text(encoding="utf-8"),
+                   parse_constant=lambda text: self.fail(f"{text} in the result"))
+
+        def again():
+            with mock.patch.object(xt, "iter_plates", side_effect=AssertionError("outcomes were read")):
+                with self.assertRaises(SystemExit) as caught:
+                    self.score()
+            return str(caught.exception)
+        self.assertIn("a result already exists", again())
+        kept = self.paths["result_path"].read_bytes()
+        self.paths["result_path"].unlink()
+        self.assertIn("already happened", again())                               # the registry alone refuses
+        self.paths["result_path"].write_bytes(kept)
+        registry = si.load_registry(self.paths["registry_path"])                # the registry file put back
+        registry["releases"]["GDSC2@8.5"].update(role="reserved_confirmation")
+        si.save_registry(registry, self.paths["registry_path"])
+        self.assertIn("a result already exists", again())                        # the result alone refuses
+        self.assertEqual(self.paths["result_path"].read_bytes(), kept)
 
     def test_an_interrupted_run_still_counts_as_the_opening(self):
+        labels_path = Path(self.tmp.name) / "local" / "labels.csv.gz"
         with mock.patch.object(xt, "build_labels", side_effect=RuntimeError("stopped")):
             with self.assertRaises(RuntimeError):
-                self.score()
+                self.score(labels_path=labels_path)
         self.assertEqual(self.role(), "confirmation_opened")                      # recorded before the first read
         with self.assertRaises(SystemExit):
-            self.score()
+            self.score(labels_path=labels_path)
+        with self.assertRaises(SystemExit) as caught:                             # no labels were saved: no second read
+            self.score(labels_path=labels_path, resume=True)
+        self.assertIn("not read a second time", str(caught.exception))
+
+    def test_a_run_that_stops_after_its_labels_is_finished_without_a_second_read(self):
+        labels_path = Path(self.tmp.name) / "local" / "labels.csv.gz"
+        with self.assertRaises(SystemExit) as caught:                             # nothing to finish yet
+            self.score(labels_path=labels_path, resume=True)
+        self.assertIn("no opened run for this receipt", str(caught.exception))
+        self.assertEqual(self.role(), "reserved_confirmation")
+        with mock.patch.object(xt, "score_cohort", side_effect=MemoryError("stopped")):
+            with self.assertRaises(MemoryError):
+                self.score(labels_path=labels_path)
+        self.assertEqual(self.role(), "confirmation_opened")
+        self.assertFalse(self.paths["result_path"].exists())
+        saved, report = xt.load_labels(labels_path)
+        self.assertEqual((sorted(saved), len(saved[-10]), report["rows_with_a_label"]), ([-10, -5], 36, 36))
+        self.paths["raw_path"].unlink()                                           # the raw file is not needed again
+        with mock.patch.object(xt, "iter_plates", side_effect=AssertionError("outcomes were read")):
+            result = self.score(labels_path=labels_path, resume=True)
+        self.assertTrue(result["finished_from_saved_labels"])
+        self.assertEqual(result["primary"]["rows"], 36)
+        event = si.load_registry(self.paths["registry_path"])["releases"]["GDSC2@8.5"]["events"][-1]
+        self.assertEqual(result["outcomes_opened_utc"], event["utc"])
+        plan = xt.load_plan(self.paths["plan_path"])[0]
+        direct = xt.score_cohort(xt.read_table(self.paths["cohort_path"]),
+                                 xt.read_table(self.paths["predictions_path"]), saved, plan, n_boot=10)
+        self.assertEqual(result["primary"]["comparisons"], direct["primary"]["comparisons"])
+
+    def test_saved_labels_finish_only_the_run_of_their_own_receipt(self):
+        labels_path = Path(self.tmp.name) / "local" / "labels.csv.gz"
+        with mock.patch.object(xt, "score_cohort", side_effect=MemoryError("stopped")):
+            with self.assertRaises(MemoryError):
+                self.score(labels_path=labels_path)
+        self.write_receipt(experiment_id="ANOTHER SYNTHETIC RECEIPT")
+        with self.assertRaises(SystemExit) as caught:
+            self.score(labels_path=labels_path, resume=True)
+        self.assertIn("no opened run for this receipt", str(caught.exception))
+        self.assertFalse(self.paths["result_path"].exists())
 
 
 class FrozenFilesTest(unittest.TestCase):
