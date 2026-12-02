@@ -85,15 +85,18 @@ On the locked development slices, pretreatment expression does not add reproduci
 
 ## Donor-signal diagnostic
 
-`src/donor_signal_diagnostic.py` asks a narrower question with a bounded CPU, linear experiment: for a known compound at a matched dose, can pretreatment expression predict differences between independent donor cell lines on the existing unseen-donor development slice? It does not enlarge or retrain the interaction network, it reuses the locked pilot partition, and it does not reopen the frozen holdout. The model card is [docs/donor-signal-diagnostic.md](docs/donor-signal-diagnostic.md).
+`src/donor_signal_diagnostic.py` (version 0.2.0) asks a narrower question with a bounded CPU, linear experiment: for a known compound at a matched dose, can pretreatment expression predict differences between independent donor cell lines? New analysis reads development data only and evaluates on the existing unseen-donor development slice. It does not enlarge or retrain the interaction network, it reuses the locked pilot partition, and it does not score or read the frozen holdout. The model card is [docs/donor-signal-diagnostic.md](docs/donor-signal-diagnostic.md).
 
 ```bash
-python src/donor_signal_diagnostic.py audit   # measurement alignment + replicate agreement
-python src/donor_signal_diagnostic.py panel   # published PRISM drug-biomarker panel
-python src/donor_signal_diagnostic.py run      # compare linear donor models
+python src/donor_signal_diagnostic.py audit       # dose alignment + median replicate reconstruction
+python src/donor_signal_diagnostic.py panel       # published PRISM drug-biomarker panel
+python src/donor_signal_diagnostic.py known-drug  # drug-specific models per panel compound
+python src/donor_signal_diagnostic.py run         # retained global cell-offset ridge
 ```
 
-Three findings. Official replicate-level PRISM triplicates put a measurement-noise floor of about MAE 0.31 on a collapsed donor difference, most of the roughly 0.42 cell-effect error, so donor differences at matched compound and dose are largely noise. Every published drug-biomarker association that has data reproduces its direction locally (tepoxalin/ABCB1, disulfiram/MT1E-MT2A, PDE3A inducers), yet three of four biomarker genes fall below the 256-gene variance cut. No linear expression model reproducibly beats a compound-and-dose median on the unseen-donor slice. The results are exploratory because this slice has already been inspected, and patient-response inference stays unavailable.
+Broad's processing script collapses replicate wells with a median keyed on cell, screen, compound plate, compound and concentration. That median reproduces every published development label to within 10⁻¹⁰. Within-entry replicate SD has a median of 0.35 log2 units. No noise floor is claimed for the scored cell-effect metric; it is marked unknown. Seven panel compounds have development data, and all seven associations have the published sign. Separate dose-conditioned models per compound keep opposite gene effects apart: the ABCB1 coefficient is negative for tepoxalin and positive for taxanes, vincristine and carfilzomib. These drug-specific models lower pooled cell-effect error from 0.6915 (compound-dose median) to 0.6695 (bounded expression). A drug-specific tissue baseline reaches 0.6808, and neither expression model reproducibly beats it (intervals include zero). The retained global ridge does not beat the compound-dose median. All results are exploratory because the slice has already been inspected, and patient-response inference stays unavailable.
+
+Version 0.1.0 results are superseded. Its noise floor of MAE 0.31 and the statement that donor differences are largely noise are withdrawn. It used mean aggregation and a two-cell difference, while the labels are medians and the metric uses deviations from a group mean. Its replicate audit read all HTS002 rows, including frozen-holdout measurements, as descriptive QC; no frozen-holdout prediction was scored. Its disulfiram, zardaverine and DCEBIO correlations used frozen-holdout rows. Its rank statistics broke ties by sort order, and its ridge selection reused a per-cell target computed from all training rows.
 
 ## Attribution and reuse
 
