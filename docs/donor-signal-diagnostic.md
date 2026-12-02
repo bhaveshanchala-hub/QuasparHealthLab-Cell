@@ -413,6 +413,31 @@ and each prediction record fixes the protocol's version and SHA-256.
   that the receipt was kept independently, or that no response was shared
   earlier. Those depend on the partner and are listed in every `score.json`.
 
+**Scoring protocol 3.** New prediction records fix `qhl-known-drug-scoring/3`
+(SHA-256 `534e7b9e…a572`). The bundle and its models are unchanged. Records
+made under protocol 2 are still scored under protocol 2 (its text and SHA-256
+`7180077f…8b9` are unchanged), and receipts written before protocol 3 are
+still accepted. Protocol 3 adds:
+
+- **Donor-level clearance:** a donor group is scored only if every cell model
+  of that donor in the cells file states `no`. Cells of one donor that
+  disagree exclude the whole donor; they are reported as
+  `donor_overlap_contradictory`, with each cell's statement.
+- **Exact counts:** each drug's `n_rows_in_comparison` equals its
+  `reconciliation.csv` lines marked `in_primary_comparison = yes`, and is zero
+  for a drug with insufficient evidence. Rows that would have contributed are
+  counted separately (`n_rows_contributing`). Scoring stops if the counts
+  disagree. `reconciliation.csv` now carries the Broad ID and assay batch.
+- **Frozen bundle:** `score` needs `--bundle`, which must pass its own
+  SHA-256 checks and be the bundle named in the record. A partner-study verdict
+  also needs the bundle registered as frozen for the study
+  (`1429a972…4d02ec`) and a cohort not labelled synthetic. Anything else is
+  labelled "rehearsal only: no partner-study verdict".
+- **Receipt format 2:** the receipt names the scoring protocol and its
+  SHA-256, which must equal the record's.
+
+Five SYNTHETIC regression tests cover these cases (`Protocol3Test`).
+
 **Reload check.** `export` refit through `known_drug_test` reproduces the
 existing evaluation (`known_drug_metrics.json`). All 116 per-compound metrics,
 pooled metrics and resampling interval endpoints match, with maximum absolute
