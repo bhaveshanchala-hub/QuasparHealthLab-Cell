@@ -1,0 +1,340 @@
+{
+  "checkpoints": {
+    "E0_dose_median": {
+      "arrays_sha256": "0cc29fee44918edc0175491baa2a8a9ea0e6ff5073e5cd9a8b2d3ae00fd187d8",
+      "code_commit": "004662604afad1ad5d940e6bd1175076c8b0518a",
+      "created_utc": "2026-12-02T22:34:39+00:00",
+      "development_donor_groups_sha256": "c48bb3b219e25f2d878af23c30f0e82bac5a7fb2db3df07ba5df943a3819669e",
+      "eligible_frame_npz_sha256": "c80b1f05a19d4b7143e4e2b45e7580b492cebc47480a58b80555e8b9eddd9502",
+      "equation": "E0_dose_median",
+      "fit_masks": [
+        "train",
+        "val_donor"
+      ],
+      "fresh_process_check": {
+        "inference": "qhl-equation-inference/2",
+        "max_abs_difference": 0.0,
+        "n_bitwise_equal": 1698335,
+        "n_nonfinite": 0,
+        "n_refused": 0,
+        "n_rows": 1698335,
+        "passed": true,
+        "seconds": 7.64237164799988,
+        "training_modules_imported": []
+      },
+      "manifest_sha256": "4d05e168c5033efc6340db6d9e12297807274b466fb112cc7febfdbec1739e46",
+      "n_compounds": 688,
+      "n_development_cells": 335,
+      "n_development_donor_groups": 329,
+      "n_development_rows": 1698335,
+      "plan_sha256": "c05ac44e949e2bc50a1c3f4747b7bd7c0f121e0733c73ee0a19c2fd8dc9a5290",
+      "reference_predictions_sha256": "e30b56600e17a05082ec32265344639a8c96c222742496f2b0e7e3f149490700",
+      "role": "reference",
+      "selection": "reference for the GDSC2 8.5 external test (prespecified)",
+      "split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78",
+      "version": "qhl-hts002-equation-candidate-0.3.0-E0_dose_median"
+    },
+    "E1_tissue": {
+      "arrays_sha256": "092485a44b9e4980c959a55edad1ce0998f1dfdefeeb6a8f172028d00d78b7cd",
+      "code_commit": "004662604afad1ad5d940e6bd1175076c8b0518a",
+      "created_utc": "2026-12-02T22:36:44+00:00",
+      "development_donor_groups_sha256": "c48bb3b219e25f2d878af23c30f0e82bac5a7fb2db3df07ba5df943a3819669e",
+      "eligible_frame_npz_sha256": "c80b1f05a19d4b7143e4e2b45e7580b492cebc47480a58b80555e8b9eddd9502",
+      "equation": "E1_tissue",
+      "fit_masks": [
+        "train",
+        "val_donor"
+      ],
+      "fresh_process_check": {
+        "inference": "qhl-equation-inference/2",
+        "max_abs_difference": 8.881784197001252e-16,
+        "n_bitwise_equal": 1600377,
+        "n_nonfinite": 0,
+        "n_refused": 0,
+        "n_rows": 1698335,
+        "passed": true,
+        "seconds": 12.317589644000009,
+        "training_modules_imported": []
+      },
+      "manifest_sha256": "e40bdb7cbf7fce5f94fb1c50b8d4d8d7c4fcbffdfa72cf8c6aa8432ea93b2943",
+      "n_compounds": 688,
+      "n_development_cells": 335,
+      "n_development_donor_groups": 329,
+      "n_development_rows": 1698335,
+      "plan_sha256": "c05ac44e949e2bc50a1c3f4747b7bd7c0f121e0733c73ee0a19c2fd8dc9a5290",
+      "reference_predictions_sha256": "166d3ea05133e8d2a71ab144ea7211d156210f5cab6aadc7dcc6c783cf1b6c7f",
+      "role": "primary comparator",
+      "selection": "primary comparator for the GDSC2 8.5 external test (prespecified)",
+      "split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78",
+      "version": "qhl-hts002-equation-candidate-0.3.0-E1_tissue"
+    },
+    "E2_expression": {
+      "arrays_sha256": "9c795cc04904201c8c705882db08e3fbde592be77a520cb08ad8f4fd5e6bbebe",
+      "code_commit": "8954ceb9b03ddabcabd7d5dd50f661f511147a5f",
+      "created_utc": "2026-12-02T15:17:50+00:00",
+      "development_donor_groups_sha256": "c48bb3b219e25f2d878af23c30f0e82bac5a7fb2db3df07ba5df943a3819669e",
+      "eligible_frame_npz_sha256": "c80b1f05a19d4b7143e4e2b45e7580b492cebc47480a58b80555e8b9eddd9502",
+      "equation": "E2_expression",
+      "fit_masks": [
+        "train",
+        "val_donor"
+      ],
+      "fresh_process_check": {
+        "inference": "qhl-equation-inference/2",
+        "max_abs_difference": 3.9968028886505635e-15,
+        "n_bitwise_equal": 1301645,
+        "n_nonfinite": 0,
+        "n_refused": 0,
+        "n_rows": 1698335,
+        "passed": true,
+        "seconds": 30.340076569000075,
+        "training_modules_imported": []
+      },
+      "manifest_sha256": "cbdfbba2f0c83c1f1b037f03bfdfd3a4c290f5aa72ef2d91170e792a9e9f2cea",
+      "n_compounds": 688,
+      "n_development_cells": 335,
+      "n_development_donor_groups": 329,
+      "n_development_rows": 1698335,
+      "plan_sha256": "c05ac44e949e2bc50a1c3f4747b7bd7c0f121e0733c73ee0a19c2fd8dc9a5290",
+      "reference_predictions_sha256": "e5f6eb1bc711f2a76c1082efe2496e4840577e0cdd1a8e65524701278004dc77",
+      "role": "primary candidate (selected post hoc on PRISM, amendment 1)",
+      "selection": "amendment 1 (post hoc term-removal rule); recommended",
+      "split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78",
+      "version": "qhl-hts002-equation-candidate-0.3.0-E2_expression"
+    },
+    "E3a_full_without_dose_expression": {
+      "arrays_sha256": "34e01570b0036747bb846d94b5cc335aa4663e74f96ac78f35e5079d6cf223c5",
+      "code_commit": "8954ceb9b03ddabcabd7d5dd50f661f511147a5f",
+      "created_utc": "2026-12-02T15:20:12+00:00",
+      "development_donor_groups_sha256": "c48bb3b219e25f2d878af23c30f0e82bac5a7fb2db3df07ba5df943a3819669e",
+      "eligible_frame_npz_sha256": "c80b1f05a19d4b7143e4e2b45e7580b492cebc47480a58b80555e8b9eddd9502",
+      "equation": "E3a_full_without_dose_expression",
+      "fit_masks": [
+        "train",
+        "val_donor"
+      ],
+      "fresh_process_check": {
+        "inference": "qhl-equation-inference/2",
+        "max_abs_difference": 2.220446049250313e-15,
+        "n_bitwise_equal": 1413239,
+        "n_nonfinite": 0,
+        "n_refused": 0,
+        "n_rows": 1698335,
+        "passed": true,
+        "seconds": 28.18756517099996,
+        "training_modules_imported": []
+      },
+      "manifest_sha256": "232496717987e8808e54c3f66ec1c3b4f59bf592caa7deb46c804587c277d4db",
+      "n_compounds": 688,
+      "n_development_cells": 335,
+      "n_development_donor_groups": 329,
+      "n_development_rows": 1698335,
+      "plan_sha256": "c05ac44e949e2bc50a1c3f4747b7bd7c0f121e0733c73ee0a19c2fd8dc9a5290",
+      "reference_predictions_sha256": "35819dd43806efcc8573463cc49756446ce42170a02ef2a667356363c1202be2",
+      "role": "prespecified secondary candidate (registered rule of plan 0.3.0)",
+      "selection": "registered winner rule of plan 0.3.0",
+      "split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78",
+      "version": "qhl-hts002-equation-candidate-0.3.0-E3a_full_without_dose_expression"
+    }
+  },
+  "code": {
+    "src/equation_benchmark.py": "31c54cc1e1a0475118ca08e34c45e7b5f719df8bb020c1d7d2d160bce177de42",
+    "src/external_test.py": "acc1b450de54e95f695ba5c7dd38455ea3a370cb23cff05b7acf1b51b13e8a49",
+    "src/study_import.py": "d579eaf59139c727160509ccf733e4f8a1d6e24f9e242491c11bdc16b75f29f6"
+  },
+  "cohort": {
+    "cell_models": 466,
+    "drug_dose_groups": 214,
+    "gdsc_drug_ids": 63,
+    "path": "experiments/gdsc2-external-test-1/cohort.csv.gz",
+    "prism_compounds": 59,
+    "rows": 49836,
+    "sha256": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa",
+    "unique_donor_groups": 466
+  },
+  "created_utc": "2026-12-02T23:37:54+00:00",
+  "evidence": {
+    "cell-model-identity.csv": "66e3defcf729dc5bce710b938622a4342b6c5cfe8fda222a38f6c21eec51d415",
+    "cohort-counts.json": "90c02011806487514dced6fcf23cd57ffd6730cded33bf63d06aeb21a849eb96",
+    "cohort-donors-per-drug-and-dose.csv": "347ce2e22557f81acfcc0bf29de4be0b282e3f468ae74dde422616c8edb811af",
+    "compound-identity-sources.json": "9648395f6e22bf073866048aefa4c9bd88fedcc510157ffaae5069b548029d4e",
+    "compound-identity.csv": "f48459f79727b86e095ba0d52b069c4a7ee4680a177ae250d4bcb42fc9956ee3"
+  },
+  "experiment_id": "qhl-external-test-1-gdsc2-8.5",
+  "format": "qhl-external-test-receipt/1",
+  "git_head_when_written": "fef3ea9a61a357d7b0cde324d9f837f0c9c4cf55",
+  "outcome_access": {
+    "columns_never_read": {
+      "fitted": [
+        "LN_IC50",
+        "AUC",
+        "RMSE",
+        "Z_SCORE"
+      ],
+      "raw": [
+        "INTENSITY"
+      ]
+    },
+    "gdsc2_8.5_registry_role": "reserved_confirmation",
+    "statement": "No GDSC2 response value was read to build the cohort, the plan, the predictions or this receipt: INTENSITY is cut off every raw line before parsing and the fitted-curve columns were never loaded."
+  },
+  "plan": {
+    "path": "experiments/gdsc2-external-test-1/analysis-plan.json",
+    "sha256": "4fbc3ddea05e14e771c7d52fb603619473246cee8dda94286c5e0fdb2e73bcad"
+  },
+  "predictions": {
+    "columns": [
+      "row_id",
+      "prism_broad_id",
+      "gdsc_drug_id",
+      "gdsc_conc_uM",
+      "dose_code",
+      "sanger_model_id",
+      "depmap_id",
+      "donor_group",
+      "E0_dose_median",
+      "E1_tissue",
+      "E2_expression",
+      "E3a_full_without_dose_expression"
+    ],
+    "inference": "qhl-equation-inference/2",
+    "models": {
+      "E0_dose_median": {
+        "mean_absolute_predicted_cell_effect": 2.0974654641312994e-16,
+        "mean_prediction": -0.9912631671536762,
+        "sd_predicted_cell_effect": 4.2251843125602823e-16
+      },
+      "E1_tissue": {
+        "mean_absolute_predicted_cell_effect": 0.037115286685203086,
+        "mean_prediction": -0.9841156390415693,
+        "sd_predicted_cell_effect": 0.08805796961094448
+      },
+      "E2_expression": {
+        "mean_absolute_predicted_cell_effect": 0.13511518861154656,
+        "mean_prediction": -0.9992565278700074,
+        "sd_predicted_cell_effect": 0.2366916125954961
+      },
+      "E3a_full_without_dose_expression": {
+        "mean_absolute_predicted_cell_effect": 0.0906813318800586,
+        "mean_prediction": -0.9904562621835079,
+        "sd_predicted_cell_effect": 0.1620416854745052
+      }
+    },
+    "path": "experiments/gdsc2-external-test-1/predictions.csv.gz",
+    "recomputed_from_the_checkpoints": {
+      "environment": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "machine": "x86_64",
+        "numpy": "1.26.4",
+        "python": "3.12.3"
+      },
+      "max_abs_difference": 0.0,
+      "note": "The table was written with one BLAS thread. Other thread counts change last bits only (largest difference seen 1.3e-15), so scoring uses the frozen table and does not recompute it.",
+      "tolerance": 1e-12,
+      "values": 199344,
+      "values_not_bit_identical": 0
+    },
+    "rows": 49836,
+    "sha256": "4bcb039bbb52adf9fc9bb2763d78f9351d8d8ba7d33cdae6c521b5519136039c"
+  },
+  "receipt_sha256": "001e56d54e6cccb38e3fb4b2b82bb5fc2e662a452909934b17eb22ebc5ef48e4",
+  "same_development_fit": {
+    "compounds_cells_rows": true,
+    "development_cells_and_lineages": true,
+    "development_donor_groups": true,
+    "expression_manifest": true,
+    "fit_masks": true,
+    "gene_columns": true,
+    "split": true,
+    "tested_doses": true,
+    "training_frame": true
+  },
+  "scoring_command": "python src/external_test.py score --confirm \"open GDSC2 8.5 outcomes once\"",
+  "sources": {
+    "cell_model_passports_model_list": {
+      "bytes": 145029,
+      "file": "model_list_latest.csv.gz",
+      "sha256": "333affaa690c9f7e517467a6f78b00ffb418cb8449e2eb1cc5d93d85f7b0862e"
+    },
+    "depmap_24q4_expression_cell_ids": {
+      "bytes": 23422,
+      "file": "expression_ids.json",
+      "sha256": "8154c00d372a60238c553d8825dcae9aa7a11a1fc35f9ac5f06ec8177f78acd6"
+    },
+    "depmap_24q4_expression_gene_headers": {
+      "bytes": 333593,
+      "file": "expression_genes.json",
+      "sha256": "cea471df1bec9db994e7e4021806ab71ca23c6a5356e881901fd00f88528fc1d"
+    },
+    "depmap_24q4_expression_matrix_cache": {
+      "bytes": 128439684,
+      "file": "expression.npy",
+      "published_csv_md5": "71794802b750ce77c422dad0720a40af",
+      "sha256": "92451ef0206ebd7e54a9b79c589d28dc4728cbe12667fc38d77239bbe418fde9"
+    },
+    "depmap_24q4_model_table": {
+      "bytes": 645696,
+      "file": "Model.csv",
+      "sha256": "b7a0c1385e6cef30132b56aff61f1261d11e3f490490b355c430d32ee0dbdcfa"
+    },
+    "depmap_24q4_portal_compounds": {
+      "bytes": 692052,
+      "file": "PortalCompounds.csv",
+      "sha256": "8078ad69c27378a8101e90358dc216bfa03156c20f3087b66a260b90a8fad992"
+    },
+    "gdsc2_raw": {
+      "bytes": 122676850,
+      "file": "GDSC2_public_raw_data_27Oct23.csv.zip",
+      "release": "GDSC2 8.5 (27Oct23)",
+      "sha256": "7bc484eb0e859d58bfca30f72121cd353b26d35b28d18549464d496f3fc1bfc6",
+      "source_url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_public_raw_data_27Oct23.csv.zip"
+    },
+    "gdsc_raw_data_dictionary": {
+      "bytes": 198066,
+      "file": "GDSC_Raw_Data_Description.pdf",
+      "sha256": "9ac8696eca9d51b737bd98337b86abac5c541c432fcd1a9ce84b8f56ae29b68e"
+    },
+    "gdsc_screened_compounds": {
+      "bytes": 46414,
+      "file": "screened_compounds_rel_8.5.csv",
+      "sha256": "d3cbb8b595980b36bf92d54af1da1dd995d2e2ce624c7cc70aacf2a754dce782"
+    },
+    "prism_19q4_treatment_info": {
+      "bytes": 3788355,
+      "file": "secondary-screen-replicate-collapsed-treatment-info.csv",
+      "sha256": "9d0d1fb4faa87a63cd84965ec5e2b55a9df5680520a41b029abb679cfd4384f7"
+    },
+    "pubchem_name_lookups_cache": {
+      "bytes": 171944,
+      "file": "name-lookups.json",
+      "sha256": "816e6a48a125a41d86b520b972930e244b89a932081ba1a63b7a727b25dc8b9c"
+    },
+    "qhl_cell_catalog": {
+      "bytes": 198634,
+      "file": "QHL_Cell_Model_Coverage.csv",
+      "sha256": "eb56c06e4f11bafbdafe2203b0a4e1b3ca89cd8e973b937a62132a6e8b69b46c"
+    }
+  },
+  "study_manifests": {
+    "DepMap_expression@24Q4": {
+      "manifest_sha256": "e2e4b580a2f25fb18bb979b5fef24e1495a6923b28783e59e336ff33a551fdc5",
+      "manifest_version": 1,
+      "utc": "2026-12-02T15:16:23Z"
+    },
+    "GDSC2@8.4": {
+      "manifest_sha256": "1960c45b8d2486e8dccca78badb4b97593fc1b9313e01a6fbd6f4af9694b0fa8",
+      "manifest_version": 1,
+      "utc": "2026-12-02T15:16:31Z"
+    },
+    "GDSC2@8.5": {
+      "manifest_sha256": "793d310ba4bd77d947a87b03bfe4d20bd97ba6aa34e2765dcf145807e8e75e4a",
+      "manifest_version": 2,
+      "utc": "2026-12-02T23:17:55Z"
+    },
+    "PRISM_Repurposing_secondary@19Q4_HTS002": {
+      "manifest_sha256": "96a616c3289dc81acd82769f2bce50755ccd35ded92aa32095b95c4dcbb5b463",
+      "manifest_version": 2,
+      "utc": "2026-12-02T23:01:10Z"
+    }
+  }
+}

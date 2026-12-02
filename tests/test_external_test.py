@@ -953,5 +953,68 @@ class FrozenFilesTest(unittest.TestCase):
                              (len(cells), len(donors)))
 
 
+class ReceiptTest(unittest.TestCase):
+    """The committed receipt freezes the committed plan, cohort, predictions and code."""
+
+    def setUp(self):
+        self.receipt, self.problems, self.code_changes = xt.verify_receipt(raw_path=None)
+        self.registry = si.load_registry(xt.REGISTRY_COMMITTED)
+
+    def test_receipt_matches_the_committed_plan_cohort_and_predictions(self):
+        self.assertEqual(self.problems, [])
+        self.assertEqual(self.receipt["experiment_id"], xt.EXPERIMENT_ID)
+        self.assertIn(xt.OPEN_PHRASE, self.receipt["scoring_command"])
+        counts = json.loads(xt.COUNTS_JSON.read_text(encoding="utf-8"))
+        for name, digest in self.receipt["evidence"].items():
+            self.assertEqual(xt.sha256_file(xt.EXP_DIR / name), digest, name)
+        self.assertEqual(self.receipt["cohort"]["rows"], counts["cohort"]["rows"])
+        self.assertEqual(self.receipt["cohort"]["unique_donor_groups"], counts["cohort"]["unique_donor_groups"])
+
+    def test_code_is_unchanged_while_the_outcomes_are_unopened(self):
+        if self.registry["releases"]["GDSC2@8.5"]["role"] != "reserved_confirmation":
+            self.skipTest("GDSC2 8.5 has been opened; the result records the code it was scored with")
+        self.assertEqual(self.code_changes, [], "these files differ from the prediction receipt: write a new receipt "
+                         "before the outcomes are opened, or score with --code-deviation and the reason")
+
+    def test_predictions_cover_the_cohort_once_for_all_four_models(self):
+        cohort, predictions = xt.read_table(xt.COHORT_CSV), xt.read_table(xt.PREDICTIONS_CSV)
+        self.assertEqual([r["row_id"] for r in cohort], [r["row_id"] for r in predictions])
+        self.assertEqual(self.receipt["predictions"]["rows"], len(predictions))
+        groups = {}
+        for row in predictions:
+            values = [float(row[eq]) for eq in xt.EQUATIONS]
+            self.assertTrue(all(math.isfinite(v) for v in values), row["row_id"])
+            groups.setdefault((row["gdsc_drug_id"], row["gdsc_conc_uM"]), set()).add(row["E0_dose_median"])
+        self.assertTrue(all(len(v) == 1 for v in groups.values()))       # the reference predicts no cell effect
+        check = self.receipt["predictions"]["recomputed_from_the_checkpoints"]
+        self.assertEqual(check["values"], 4 * len(predictions))
+        self.assertLessEqual(check["max_abs_difference"], check["tolerance"])
+
+    def test_four_checkpoints_share_one_development_fit(self):
+        checkpoints = self.receipt["checkpoints"]
+        self.assertEqual(set(checkpoints), set(xt.EQUATIONS))
+        self.assertTrue(all(self.receipt["same_development_fit"].values()))
+        for key in ("development_donor_groups_sha256", "split_manifest_sha256", "eligible_frame_npz_sha256",
+                    "n_development_donor_groups", "n_compounds", "n_development_rows"):
+            self.assertEqual(len({json.dumps(c[key]) for c in checkpoints.values()}), 1, key)
+        self.assertEqual(checkpoints["E2_expression"]["n_development_donor_groups"], 329)
+        self.assertTrue(all(c["fresh_process_check"]["passed"] for c in checkpoints.values()))
+        self.assertIn("post hoc", checkpoints["E2_expression"]["selection"])
+        self.assertEqual(len({c["arrays_sha256"] for c in checkpoints.values()}), 4)
+
+    def test_receipt_was_written_with_the_outcomes_unopened(self):
+        self.assertEqual(self.receipt["outcome_access"]["gdsc2_8.5_registry_role"], "reserved_confirmation")
+        self.assertEqual(self.receipt["outcome_access"]["columns_never_read"],
+                         {"raw": ["INTENSITY"], "fitted": ["LN_IC50", "AUC", "RMSE", "Z_SCORE"]})
+        for key, listed in self.receipt["study_manifests"].items():
+            self.assertIn(listed, self.registry["releases"][key]["manifests"], key)
+        events = self.registry["releases"]["GDSC2@8.5"]["events"]
+        opened = [e for e in events if e["event"] == "confirmation"]
+        self.assertLessEqual(len(opened), 1)
+        for event in opened:                                # once opened, only for this receipt, and after it
+            self.assertEqual(event["checkpoint_sha256"], self.receipt["receipt_sha256"])
+            self.assertGreater(event["utc"], self.receipt["created_utc"])
+
+
 if __name__ == "__main__":
     unittest.main()
