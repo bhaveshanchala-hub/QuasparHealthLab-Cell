@@ -1,0 +1,816 @@
+{
+  "code_changed_since_receipt": [],
+  "code_deviation": null,
+  "experiment_id": "qhl-external-test-1-gdsc2-8.5",
+  "finished_from_saved_labels": false,
+  "format": "qhl-external-test-result/1",
+  "git_head_at_scoring": "982dbb343f6995c83fbcd4cf3a4918c640abc80a",
+  "groups_below_scoring_minimum": 0,
+  "labels": {
+    "cohort_rows": 49836,
+    "negative_control_to_blank_ratio": {
+      "max": 277.01680969369716,
+      "median": 55.842967549592935,
+      "min": 11.421608204324254,
+      "plates": 5391
+    },
+    "plates_per_row": {
+      "1": 39867,
+      "10": 63,
+      "104": 4,
+      "11": 28,
+      "12": 13,
+      "128": 1,
+      "13": 43,
+      "132": 1,
+      "14": 35,
+      "15": 2,
+      "16": 4,
+      "162": 2,
+      "17": 2,
+      "18": 14,
+      "186": 1,
+      "19": 1,
+      "2": 6502,
+      "20": 29,
+      "21": 10,
+      "22": 14,
+      "23": 8,
+      "24": 27,
+      "25": 9,
+      "26": 10,
+      "27": 13,
+      "28": 22,
+      "29": 4,
+      "3": 1297,
+      "31": 16,
+      "33": 11,
+      "34": 16,
+      "35": 4,
+      "36": 4,
+      "37": 2,
+      "38": 6,
+      "39": 5,
+      "4": 408,
+      "40": 3,
+      "41": 4,
+      "44": 5,
+      "46": 2,
+      "47": 1,
+      "48": 3,
+      "49": 1,
+      "5": 140,
+      "51": 3,
+      "53": 3,
+      "54": 1,
+      "55": 1,
+      "59": 2,
+      "6": 779,
+      "60": 5,
+      "63": 1,
+      "69": 1,
+      "7": 184,
+      "72": 2,
+      "74": 1,
+      "8": 135,
+      "9": 61
+    },
+    "rows_with_a_label": 49836,
+    "rows_without_a_usable_well": 0,
+    "tally": {
+      "drug_wells_used": 105371,
+      "plates": 16354,
+      "plates_with_cohort_wells": 5391
+    },
+    "wells_above_one": 24698,
+    "wells_floored_at_primary_floor": 98,
+    "wells_nonpositive": 87
+  },
+  "outcomes_opened_utc": "2026-12-03T04:25:08+00:00",
+  "plan_sha256": "4fbc3ddea05e14e771c7d52fb603619473246cee8dda94286c5e0fdb2e73bcad",
+  "primary": {
+    "cell_effect_mae": {
+      "E0_dose_median": 0.3767738177374547,
+      "E1_tissue": 0.3772003194846952,
+      "E2_expression": 0.3805584093220831,
+      "E3a_full_without_dose_expression": 0.380886597720643
+    },
+    "cell_models": 466,
+    "comparisons": {
+      "E1_tissue_minus_E0_dose_median": {
+        "difference": 0.00042650174724045975,
+        "first": "E1_tissue",
+        "interval_95": [
+          -0.0005095648457458634,
+          0.0015730247315268173
+        ],
+        "second": "E0_dose_median"
+      },
+      "E2_expression_minus_E0_dose_median": {
+        "difference": 0.003784591584628405,
+        "first": "E2_expression",
+        "interval_95": [
+          -0.0016817979512103523,
+          0.011137496810374563
+        ],
+        "second": "E0_dose_median"
+      },
+      "E2_expression_minus_E1_tissue": {
+        "difference": 0.0033580898373879453,
+        "first": "E2_expression",
+        "interval_95": [
+          -0.0018479003833303336,
+          0.010655649063660039
+        ],
+        "second": "E1_tissue"
+      },
+      "E2_expression_minus_E3a_full_without_dose_expression": {
+        "difference": -0.0003281883985598588,
+        "first": "E2_expression",
+        "interval_95": [
+          -0.0033324835595287413,
+          0.006029700459335601
+        ],
+        "second": "E3a_full_without_dose_expression"
+      },
+      "E3a_full_without_dose_expression_minus_E0_dose_median": {
+        "difference": 0.004112779983188264,
+        "first": "E3a_full_without_dose_expression",
+        "interval_95": [
+          0.0011099026148921997,
+          0.007264742375493581
+        ],
+        "second": "E0_dose_median"
+      },
+      "E3a_full_without_dose_expression_minus_E1_tissue": {
+        "difference": 0.003686278235947804,
+        "first": "E3a_full_without_dose_expression",
+        "interval_95": [
+          0.0006603024954588839,
+          0.006545005993155671
+        ],
+        "second": "E1_tissue"
+      }
+    },
+    "compounds": 59,
+    "donor_groups": 466,
+    "groups": 214,
+    "per_compound": {
+      "comparison": "E2_expression_minus_E1_tissue",
+      "interval_above_zero": 12,
+      "interval_below_zero": 10,
+      "point_below_zero": 31,
+      "rows": [
+        {
+          "difference": -0.002207551528334184,
+          "interval_95": [
+            -0.005042061977806268,
+            0.0006580949334204749
+          ],
+          "prism_broad_id": "BRD-A17883755-001-06-1"
+        },
+        {
+          "difference": 0.0010657483371879495,
+          "interval_95": [
+            -0.00026214753523889635,
+            0.0026774719729069445
+          ],
+          "prism_broad_id": "BRD-A85667082-001-12-7"
+        },
+        {
+          "difference": 0.021369573253735258,
+          "interval_95": [
+            0.012165224118024127,
+            0.030677425653540594
+          ],
+          "prism_broad_id": "BRD-K02113016-001-15-4"
+        },
+        {
+          "difference": -0.008685217189356442,
+          "interval_95": [
+            -0.026242178904780887,
+            0.007694774737150669
+          ],
+          "prism_broad_id": "BRD-K03449891-001-08-6"
+        },
+        {
+          "difference": -0.013196636138583018,
+          "interval_95": [
+            -0.025214079302271073,
+            -0.0007747018438648987
+          ],
+          "prism_broad_id": "BRD-K04548931-003-16-5"
+        },
+        {
+          "difference": -0.006577473254924138,
+          "interval_95": [
+            -0.012438301026741993,
+            -0.0007995509596761487
+          ],
+          "prism_broad_id": "BRD-K08109215-001-06-4"
+        },
+        {
+          "difference": -0.0002654955616905874,
+          "interval_95": [
+            -0.017877476105401007,
+            0.0263788655250635
+          ],
+          "prism_broad_id": "BRD-K08547377-394-03-5"
+        },
+        {
+          "difference": 0.018238826296054722,
+          "interval_95": [
+            -0.005728110105968667,
+            0.05564595124621085
+          ],
+          "prism_broad_id": "BRD-K09951645-001-06-8"
+        },
+        {
+          "difference": -0.0011884126964141761,
+          "interval_95": [
+            -0.0028883710434807236,
+            0.0005890485842199636
+          ],
+          "prism_broad_id": "BRD-K12184916-001-15-4"
+        },
+        {
+          "difference": -0.01276220168012765,
+          "interval_95": [
+            -0.02275284587436434,
+            -0.003313920846109029
+          ],
+          "prism_broad_id": "BRD-K12343256-001-08-9"
+        },
+        {
+          "difference": 0.1074769991682879,
+          "interval_95": [
+            -0.012181235130622177,
+            0.22461727005641063
+          ],
+          "prism_broad_id": "BRD-K15108141-001-06-6"
+        },
+        {
+          "difference": -0.0041245417059511125,
+          "interval_95": [
+            -0.007651117573065168,
+            0.00018138098542118367
+          ],
+          "prism_broad_id": "BRD-K16189898-003-03-3"
+        },
+        {
+          "difference": -0.005531303135144605,
+          "interval_95": [
+            -0.029857605303855506,
+            0.015334637352062298
+          ],
+          "prism_broad_id": "BRD-K19687926-379-07-4"
+        },
+        {
+          "difference": 0.06255279677340653,
+          "interval_95": [
+            0.04773217935730199,
+            0.07831922013881744
+          ],
+          "prism_broad_id": "BRD-K21680192-300-14-4"
+        },
+        {
+          "difference": 0.003932039274734095,
+          "interval_95": [
+            -0.0034510899001179676,
+            0.009615083833090534
+          ],
+          "prism_broad_id": "BRD-K23984367-075-15-2"
+        },
+        {
+          "difference": 0.0012312816019861006,
+          "interval_95": [
+            -0.005661093377870986,
+            0.007520972071738589
+          ],
+          "prism_broad_id": "BRD-K25412176-001-01-9"
+        },
+        {
+          "difference": -0.003008469961822302,
+          "interval_95": [
+            -0.005166087055109474,
+            -0.0009487309839292802
+          ],
+          "prism_broad_id": "BRD-K26756394-001-02-2"
+        },
+        {
+          "difference": 0.05353364546675651,
+          "interval_95": [
+            0.036150844523981096,
+            0.07001346620167248
+          ],
+          "prism_broad_id": "BRD-K28360340-001-08-3"
+        },
+        {
+          "difference": 0.07120113261271999,
+          "interval_95": [
+            -0.021843055679821706,
+            0.43316867356719085
+          ],
+          "prism_broad_id": "BRD-K28392481-001-05-1"
+        },
+        {
+          "difference": -0.0029695368488289464,
+          "interval_95": [
+            -0.014581413429402626,
+            0.008371053506504645
+          ],
+          "prism_broad_id": "BRD-K28965160-001-01-1"
+        },
+        {
+          "difference": 0.004053821119481021,
+          "interval_95": [
+            -0.0055741306124669765,
+            0.013597628754858303
+          ],
+          "prism_broad_id": "BRD-K29905972-001-06-3"
+        },
+        {
+          "difference": -0.04418438823467907,
+          "interval_95": [
+            -0.06135669096405119,
+            -0.023958419585727413
+          ],
+          "prism_broad_id": "BRD-K30577245-341-01-9"
+        },
+        {
+          "difference": 0.010748383598254613,
+          "interval_95": [
+            0.0053492638920600724,
+            0.015980118553470504
+          ],
+          "prism_broad_id": "BRD-K35520305-001-17-7"
+        },
+        {
+          "difference": 0.09504164709713664,
+          "interval_95": [
+            -0.01511459983114909,
+            0.21161585869545466
+          ],
+          "prism_broad_id": "BRD-K37890730-001-15-1"
+        },
+        {
+          "difference": -0.013310141444251133,
+          "interval_95": [
+            -0.04059455362532585,
+            0.010220470423696964
+          ],
+          "prism_broad_id": "BRD-K38332599-001-01-3"
+        },
+        {
+          "difference": 0.00199116407138597,
+          "interval_95": [
+            -0.00021692547394993594,
+            0.004280279897778888
+          ],
+          "prism_broad_id": "BRD-K41312087-001-02-7"
+        },
+        {
+          "difference": -0.01173693911337731,
+          "interval_95": [
+            -0.015155952612337388,
+            -0.008261516398995902
+          ],
+          "prism_broad_id": "BRD-K42191735-001-05-3"
+        },
+        {
+          "difference": -0.0004374045927861836,
+          "interval_95": [
+            -0.024732689037238888,
+            0.02547762805692439
+          ],
+          "prism_broad_id": "BRD-K43471985-001-03-0"
+        },
+        {
+          "difference": 0.010501151168885614,
+          "interval_95": [
+            -0.0027597073458608496,
+            0.023408068438363332
+          ],
+          "prism_broad_id": "BRD-K44665581-001-01-8"
+        },
+        {
+          "difference": -0.009681603619689172,
+          "interval_95": [
+            -0.02632443535157061,
+            0.008597959664188509
+          ],
+          "prism_broad_id": "BRD-K49328571-001-15-0"
+        },
+        {
+          "difference": -0.00259476211594889,
+          "interval_95": [
+            -0.008459385319325078,
+            0.0028579295669090223
+          ],
+          "prism_broad_id": "BRD-K52911425-001-09-8"
+        },
+        {
+          "difference": -0.002318212479874515,
+          "interval_95": [
+            -0.004862067838781095,
+            7.313643457381437e-05
+          ],
+          "prism_broad_id": "BRD-K53734668-003-02-0"
+        },
+        {
+          "difference": -0.007088573016722777,
+          "interval_95": [
+            -0.03876441506869003,
+            0.029273629470231505
+          ],
+          "prism_broad_id": "BRD-K54606188-001-13-1"
+        },
+        {
+          "difference": -0.01356678526504651,
+          "interval_95": [
+            -0.018878398551996356,
+            -0.00849020433250399
+          ],
+          "prism_broad_id": "BRD-K56301217-001-07-4"
+        },
+        {
+          "difference": 0.007805594107956004,
+          "interval_95": [
+            -0.003409477191670143,
+            0.0181793497441962
+          ],
+          "prism_broad_id": "BRD-K61397605-001-03-4"
+        },
+        {
+          "difference": -0.08346959659158304,
+          "interval_95": [
+            -0.10847460942994468,
+            -0.05678190790665861
+          ],
+          "prism_broad_id": "BRD-K62008436-001-22-1"
+        },
+        {
+          "difference": 0.00012719613058637114,
+          "interval_95": [
+            -0.0015690315209680404,
+            0.0016277127173102968
+          ],
+          "prism_broad_id": "BRD-K62391742-001-03-0"
+        },
+        {
+          "difference": -0.053247779463258316,
+          "interval_95": [
+            -0.13769066878722439,
+            0.024599071224508717
+          ],
+          "prism_broad_id": "BRD-K64890080-001-13-8"
+        },
+        {
+          "difference": 0.01560370320286103,
+          "interval_95": [
+            0.004430506526772185,
+            0.02743639723536507
+          ],
+          "prism_broad_id": "BRD-K65924316-001-03-1"
+        },
+        {
+          "difference": -0.012564435021145626,
+          "interval_95": [
+            -0.037344636250695236,
+            0.011250737363139607
+          ],
+          "prism_broad_id": "BRD-K66175015-001-09-0"
+        },
+        {
+          "difference": -0.03177860510774244,
+          "interval_95": [
+            -0.045549067332896875,
+            -0.016630836793818275
+          ],
+          "prism_broad_id": "BRD-K67844266-003-01-9"
+        },
+        {
+          "difference": 0.04109488756152485,
+          "interval_95": [
+            0.014999403350003535,
+            0.06868375601989939
+          ],
+          "prism_broad_id": "BRD-K69932463-001-10-6"
+        },
+        {
+          "difference": 0.022247070676044645,
+          "interval_95": [
+            0.004051807479111051,
+            0.04108477256166254
+          ],
+          "prism_broad_id": "BRD-K70401845-003-09-6"
+        },
+        {
+          "difference": 0.0005066154216963881,
+          "interval_95": [
+            -0.009983880399872755,
+            0.010897499414107552
+          ],
+          "prism_broad_id": "BRD-K72414522-001-06-7"
+        },
+        {
+          "difference": 0.024879771220843297,
+          "interval_95": [
+            0.0193408964272778,
+            0.03060332243418864
+          ],
+          "prism_broad_id": "BRD-K75009076-001-02-1"
+        },
+        {
+          "difference": -0.0033142126231863744,
+          "interval_95": [
+            -0.021657911555807964,
+            0.014567434274218975
+          ],
+          "prism_broad_id": "BRD-K75295174-001-05-0"
+        },
+        {
+          "difference": -0.01881074536619909,
+          "interval_95": [
+            -0.03743977824404458,
+            0.0003111965220757402
+          ],
+          "prism_broad_id": "BRD-K77908580-001-09-6"
+        },
+        {
+          "difference": -0.0027608863376417103,
+          "interval_95": [
+            -0.006156117958612999,
+            0.0008403616616623123
+          ],
+          "prism_broad_id": "BRD-K78431006-001-10-2"
+        },
+        {
+          "difference": 0.032207408025880985,
+          "interval_95": [
+            0.0210987208996568,
+            0.04348242260291464
+          ],
+          "prism_broad_id": "BRD-K81473043-001-14-6"
+        },
+        {
+          "difference": 0.009013605727301421,
+          "interval_95": [
+            0.0008743313942497903,
+            0.019284819220141886
+          ],
+          "prism_broad_id": "BRD-K81528515-001-13-8"
+        },
+        {
+          "difference": -0.0011982963128356339,
+          "interval_95": [
+            -0.004469151496970486,
+            0.0022576495347301113
+          ],
+          "prism_broad_id": "BRD-K82746043-001-15-1"
+        },
+        {
+          "difference": 0.012188436549178172,
+          "interval_95": [
+            -0.018843751185028047,
+            0.044296031216540695
+          ],
+          "prism_broad_id": "BRD-K85751432-001-03-3"
+        },
+        {
+          "difference": -0.0010112946174710702,
+          "interval_95": [
+            -0.014621936759544818,
+            0.012055821023363318
+          ],
+          "prism_broad_id": "BRD-K86930074-001-05-0"
+        },
+        {
+          "difference": -0.1290331722102016,
+          "interval_95": [
+            -0.1773682295353749,
+            -0.07699012214316783
+          ],
+          "prism_broad_id": "BRD-K89561498-001-01-7"
+        },
+        {
+          "difference": 0.0010914044970039005,
+          "interval_95": [
+            -0.0010285319476920796,
+            0.003194898036225812
+          ],
+          "prism_broad_id": "BRD-K93754473-048-20-2"
+        },
+        {
+          "difference": -0.009457218563343028,
+          "interval_95": [
+            -0.030268350114160316,
+            0.011657125454091333
+          ],
+          "prism_broad_id": "BRD-K95142244-001-01-5"
+        },
+        {
+          "difference": 0.038449558391825844,
+          "interval_95": [
+            0.009697240905611136,
+            0.0631570553298378
+          ],
+          "prism_broad_id": "BRD-K98572433-001-02-9"
+        },
+        {
+          "difference": 0.03910523601438681,
+          "interval_95": [
+            0.021240601740189262,
+            0.056621312757783246
+          ],
+          "prism_broad_id": "BRD-K99113996-001-02-0"
+        },
+        {
+          "difference": 0.0029504948369458717,
+          "interval_95": [
+            -0.008475542500212289,
+            0.014909646225098773
+          ],
+          "prism_broad_id": "BRD-K99964838-001-11-9"
+        }
+      ]
+    },
+    "rows": 49836,
+    "within_group_spearman": {
+      "E0_dose_median": null,
+      "E1_tissue": 0.044836975881531,
+      "E2_expression": 0.14705194726724777,
+      "E2_expression_minus_E1_tissue": {
+        "basis": "groups where both correlations are defined",
+        "difference": 0.1096729362679536,
+        "groups": 161,
+        "interval_95": [
+          0.08892382662562397,
+          0.12855841267749302
+        ]
+      },
+      "E3a_full_without_dose_expression": 0.1336408216080604,
+      "groups_with_a_defined_value": {
+        "E0_dose_median": 0,
+        "E1_tissue": 161,
+        "E2_expression": 214,
+        "E3a_full_without_dose_expression": 214
+      }
+    }
+  },
+  "receipt_sha256": "001e56d54e6cccb38e3fb4b2b82bb5fc2e662a452909934b17eb22ebc5ef48e4",
+  "scored_utc": "2026-12-03T04:27:25+00:00",
+  "sensitivity": {
+    "floor_log2_-5": {
+      "cell_effect_mae": {
+        "E0_dose_median": 0.3694788308524944,
+        "E1_tissue": 0.36994177368082837,
+        "E2_expression": 0.37346359055763617,
+        "E3a_full_without_dose_expression": 0.37367119093638324
+      },
+      "cell_models": 466,
+      "comparisons": {
+        "E2_expression_minus_E1_tissue": {
+          "difference": 0.003521816876807804,
+          "first": "E2_expression",
+          "interval_95": [
+            -0.0017085910397568404,
+            0.010698218752663457
+          ],
+          "second": "E1_tissue"
+        }
+      },
+      "compounds": 59,
+      "donor_groups": 466,
+      "groups": 214,
+      "rows": 49836
+    }
+  },
+  "subsets": {
+    "donors_in_prism_frozen_holdout": {
+      "cell_effect_mae": {
+        "E0_dose_median": 0.26776730402492493,
+        "E1_tissue": 0.26835453349242633,
+        "E2_expression": 0.27995812627008476,
+        "E3a_full_without_dose_expression": 0.2766355390497197
+      },
+      "cell_models": 99,
+      "comparisons": {
+        "E2_expression_minus_E1_tissue": {
+          "difference": 0.011603592777658434,
+          "first": "E2_expression",
+          "interval_95": [
+            0.00415584900684496,
+            0.01817434551607579
+          ],
+          "second": "E1_tissue"
+        }
+      },
+      "compounds": 59,
+      "donor_groups": 99,
+      "groups": 161,
+      "rows": 10694
+    },
+    "donors_outside_prism_split": {
+      "cell_effect_mae": {
+        "E0_dose_median": 0.4057394079626333,
+        "E1_tissue": 0.4070560063302631,
+        "E2_expression": 0.4089608812130338,
+        "E3a_full_without_dose_expression": 0.41062188244033393
+      },
+      "cell_models": 367,
+      "comparisons": {
+        "E2_expression_minus_E1_tissue": {
+          "difference": 0.0019048748827706907,
+          "first": "E2_expression",
+          "interval_95": [
+            -0.00400928442489903,
+            0.011181874401329062
+          ],
+          "second": "E1_tissue"
+        }
+      },
+      "compounds": 59,
+      "donor_groups": 367,
+      "groups": 202,
+      "rows": 38769
+    },
+    "dose_code_0": {
+      "cell_effect_mae": {
+        "E0_dose_median": 0.7582742816709606,
+        "E1_tissue": 0.7611317728129565,
+        "E2_expression": 0.7440115844295472,
+        "E3a_full_without_dose_expression": 0.7483376565684534
+      },
+      "cell_models": 466,
+      "comparisons": {
+        "E2_expression_minus_E1_tissue": {
+          "difference": -0.01712018838340934,
+          "first": "E2_expression",
+          "interval_95": [
+            -0.02431384959083538,
+            -0.008155148854518852
+          ],
+          "second": "E1_tissue"
+        }
+      },
+      "compounds": 43,
+      "donor_groups": 466,
+      "groups": 44,
+      "rows": 16078
+    },
+    "lineage_seen_by_tissue_model": {
+      "cell_effect_mae": {
+        "E0_dose_median": 0.2977830985744774,
+        "E1_tissue": 0.29925974542743106,
+        "E2_expression": 0.3095647020169414,
+        "E3a_full_without_dose_expression": 0.3073378164239453
+      },
+      "cell_models": 332,
+      "comparisons": {
+        "E2_expression_minus_E1_tissue": {
+          "difference": 0.010304956589510361,
+          "first": "E2_expression",
+          "interval_95": [
+            0.0047804529569937335,
+            0.018703414271607512
+          ],
+          "second": "E1_tissue"
+        }
+      },
+      "compounds": 59,
+      "donor_groups": 332,
+      "groups": 214,
+      "rows": 36389
+    },
+    "other_dose_codes": {
+      "cell_effect_mae": {
+        "E0_dose_median": 0.2395774499556651,
+        "E1_tissue": 0.2399213503470532,
+        "E2_expression": 0.2478295734341806,
+        "E3a_full_without_dose_expression": 0.24853744289231086
+      },
+      "cell_models": 466,
+      "comparisons": {
+        "E2_expression_minus_E1_tissue": {
+          "difference": 0.007908223087127408,
+          "first": "E2_expression",
+          "interval_95": [
+            0.0025222916424342923,
+            0.01590921520864429
+          ],
+          "second": "E1_tissue"
+        }
+      },
+      "compounds": 58,
+      "donor_groups": 466,
+      "groups": 170,
+      "rows": 33758
+    }
+  },
+  "synthetic": false,
+  "verdict": "improvement not demonstrated",
+  "verdict_reasons": [
+    "95% interval -0.00185 to +0.01066 includes zero"
+  ]
+}

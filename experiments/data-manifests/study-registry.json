@@ -45,6 +45,13 @@
           "event": "registered",
           "role": "reserved_confirmation",
           "utc": "2026-12-02T15:16:31Z"
+        },
+        {
+          "checkpoint_sha256": "001e56d54e6cccb38e3fb4b2b82bb5fc2e662a452909934b17eb22ebc5ef48e4",
+          "event": "confirmation",
+          "from": "reserved_confirmation",
+          "to": "confirmation_opened",
+          "utc": "2026-12-03T04:25:08+00:00"
         }
       ],
       "manifests": [
@@ -60,7 +67,7 @@
         }
       ],
       "release": "8.5",
-      "role": "reserved_confirmation",
+      "role": "confirmation_opened",
       "study": "GDSC2"
     },
     "PRISM_Repurposing_secondary@19Q4_HTS002": {
