@@ -1,0 +1,970 @@
+sanger_model_id,depmap_id,status,depmap_patient_id,sanger_patient_id,catalog_donor_group,oncotree_lineage,identifiers_agreeing
+SIDM00003,ACH-002159,refit_donor:depmap_patient+sanger_patient,PT-3NwoWt,SIDP00698,,Skin,3
+SIDM00023,ACH-002311,no_pretreatment_expression_in_depmap_24q4,PT-zdE6Fc,SIDP00715,,Esophagus/Stomach,3
+SIDM00040,ACH-002202,no_pretreatment_expression_in_depmap_24q4,PT-xnqeDr,SIDP00667,,Esophagus/Stomach,3
+SIDM00041,ACH-002306,no_pretreatment_expression_in_depmap_24q4,PT-3unH6V,SIDP00666,,Esophagus/Stomach,3
+SIDM00042,ACH-002186,no_pretreatment_expression_in_depmap_24q4,PT-b9KnyE,SIDP00665,,Pancreas,3
+SIDM00043,ACH-002297,no_pretreatment_expression_in_depmap_24q4,PT-kYHcXz,SIDP00664,,Head and Neck,3
+SIDM00044,ACH-002295,no_pretreatment_expression_in_depmap_24q4,PT-BYyQBX,SIDP00663,,Head and Neck,3
+SIDM00045,ACH-002141,no_pretreatment_expression_in_depmap_24q4,PT-AjNeCf,SIDP00662,,Esophagus/Stomach,3
+SIDM00046,ACH-000109,eligible,PT-Zwpb82,SIDP00661,,Lung,3
+SIDM00047,ACH-002102,no_pretreatment_expression_in_depmap_24q4,PT-fbtwet,SIDP00660,,Lung,3
+SIDM00048,ACH-002101,no_pretreatment_expression_in_depmap_24q4,PT-L9zIfE,SIDP00659,,Lung,3
+SIDM00049,ACH-002233,no_pretreatment_expression_in_depmap_24q4,PT-E7CRZu,SIDP00658,,Bowel,3
+SIDM00050,ACH-002093,no_pretreatment_expression_in_depmap_24q4,PT-6A4Uap,SIDP00657,,Bone,3
+SIDM00051,ACH-002092,no_pretreatment_expression_in_depmap_24q4,PT-LvJLfb,SIDP00656,,Bone,3
+SIDM00052,ACH-002243,no_pretreatment_expression_in_depmap_24q4,PT-mb1xAp,SIDP00655,,Esophagus/Stomach,3
+SIDM00053,ACH-002164,no_pretreatment_expression_in_depmap_24q4,PT-PReW1L,SIDP00654,,Pancreas,3
+SIDM00056,ACH-002148,no_pretreatment_expression_in_depmap_24q4,PT-vdhvO3,SIDP00669,,Thyroid,3
+SIDM00064,ACH-001089,no_pretreatment_expression_in_depmap_24q4,PT-saZI6H,SIDP00679,,Liver,3
+SIDM00077,ACH-001331,no_pretreatment_expression_in_depmap_24q4,PT-oQXmqM,SIDP00716,,Head and Neck,3
+SIDM00078,ACH-000228,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-HX0QLG,SIDP00717,ACH-000228,Head and Neck,3
+SIDM00079,ACH-000811,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-RV3Y6W,SIDP00765,ACH-000811,Ovary/Fallopian Tube,3
+SIDM00080,ACH-000730,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-2vBUWf,SIDP00764,ACH-000730,Skin,3
+SIDM00081,ACH-000615,eligible,PT-xtiBPE,SIDP00763,,Skin,3
+SIDM00082,ACH-001190,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-IHNbDy,SIDP00762,ACH-001190,Skin,3
+SIDM00083,ACH-000273,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-qWYBLI,SIDP00761,ACH-000273,CNS/Brain,3
+SIDM00084,ACH-000376,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-O9gP17,SIDP00760,ACH-000376,CNS/Brain,3
+SIDM00085,ACH-000655,eligible,PT-ZQKvHU,SIDP00759,,CNS/Brain,3
+SIDM00086,ACH-002195,no_pretreatment_expression_in_depmap_24q4,PT-snAf3A,SIDP00758,,Kidney,3
+SIDM00087,ACH-000817,eligible,PT-pWj35D,SIDP00757,,Lymphoid,3
+SIDM00088,ACH-000090,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-j0lUB5,SIDP00756,ACH-000090,Prostate,3
+SIDM00090,ACH-000696,eligible,PT-AlUnJX,SIDP00755,ACH-000696,Ovary/Fallopian Tube,3
+SIDM00091,ACH-001151,eligible,PT-u4FBpq,SIDP00754,,Ovary/Fallopian Tube,3
+SIDM00092,ACH-000617,eligible,PT-hZYskw,SIDP00753,,Ovary/Fallopian Tube,3
+SIDM00094,ACH-002199,no_pretreatment_expression_in_depmap_24q4,PT-I7IjgB,SIDP00766,,Kidney,3
+SIDM00095,ACH-000504,eligible,PT-YFHa1n,SIDP00767,ACH-000504,CNS/Brain,3
+SIDM00096,ACH-000338,eligible,PT-khOMVk,SIDP00768,,Lymphoid,3
+SIDM00097,ACH-000147,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-9WkxWW,SIDP00769,ACH-000147,Breast,3
+SIDM00098,ACH-002129,no_pretreatment_expression_in_depmap_24q4,PT-f40mh1,SIDP00782,,Pleura,3
+SIDM00099,ACH-002128,no_pretreatment_expression_in_depmap_24q4,PT-4uXSQu,SIDP00781,,Pleura,3
+SIDM00100,ACH-002127,no_pretreatment_expression_in_depmap_24q4,PT-N8El5S,SIDP00780,,Pleura,3
+SIDM00101,ACH-002126,no_pretreatment_expression_in_depmap_24q4,PT-B8hYEZ,SIDP00779,,Pleura,3
+SIDM00102,ACH-002125,no_pretreatment_expression_in_depmap_24q4,PT-p43gwj,SIDP00778,,Pleura,3
+SIDM00103,ACH-002124,no_pretreatment_expression_in_depmap_24q4,PT-bQkyHj,SIDP00777,,Pleura,3
+SIDM00104,,unknown:no_depmap_id_in_cell_model_passports,,,,,
+SIDM00105,ACH-000001,refit_donor:depmap_patient+sanger_patient,PT-gj46wT,SIDP00752,,Ovary/Fallopian Tube,3
+SIDM00107,ACH-000425,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Zu8A8i,SIDP00774,ACH-000425,Skin,3
+SIDM00108,ACH-000579,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-KoNkGk,SIDP00773,ACH-000579,Skin,3
+SIDM00111,ACH-000232,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-88IC1n,SIDP00772,ACH-000232,CNS/Brain,3
+SIDM00112,ACH-000428,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-8RqCEL,SIDP00771,ACH-000428,Kidney,3
+SIDM00113,ACH-001208,no_pretreatment_expression_in_depmap_24q4,PT-KoSg1m,SIDP00770,,Kidney,3
+SIDM00114,ACH-002335,unknown:depmap_id_not_in_depmap_24q4_model_table,,,,,
+SIDM00115,ACH-002298,no_pretreatment_expression_in_depmap_24q4,PT-mnzvO8,SIDP00652,,Head and Neck,3
+SIDM00116,ACH-000343,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-6ukZx4,SIDP00751,ACH-000343,Lung,3
+SIDM00117,ACH-000837,unknown:rrid_conflict,,,,,
+SIDM00118,ACH-001081,no_pretreatment_expression_in_depmap_24q4,PT-JITDXL,SIDP00732,,Bowel,3
+SIDM00119,ACH-000706,eligible,PT-srkn4o,SIDP00731,,Lung,3
+SIDM00120,ACH-000979,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-05dldv,SIDP00730,ACH-000979,Prostate,3
+SIDM00121,ACH-001738,no_pretreatment_expression_in_depmap_24q4,PT-1wfNxx,SIDP00729,,Lymphoid,3
+SIDM00122,ACH-000288,unknown:rrid_conflict,,,,,
+SIDM00123,ACH-000046,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-zV8Sol,SIDP00727,ACH-000046,Kidney,3
+SIDM00124,ACH-000555,eligible,PT-n8dkSy,SIDP00726,,Kidney,3
+SIDM00125,ACH-000649,eligible,PT-4QH2lI,SIDP00725,ACH-000649,Kidney,3
+SIDM00126,ACH-002147,no_pretreatment_expression_in_depmap_24q4,PT-FGLpfl,SIDP00724,,Skin,3
+SIDM00127,ACH-002250,no_pretreatment_expression_in_depmap_24q4,PT-jWO6Gr,SIDP00723,,Head and Neck,3
+SIDM00128,ACH-002249,no_pretreatment_expression_in_depmap_24q4,PT-eHeXj9,SIDP00722,,Head and Neck,3
+SIDM00129,ACH-002121,no_pretreatment_expression_in_depmap_24q4,PT-qSfHSE,SIDP00721,,Skin,3
+SIDM00130,ACH-000138,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-1nbcaA,SIDP00720,ACH-000138,Pancreas,3
+SIDM00132,ACH-000535,eligible,PT-xfjEoE,SIDP00718,ACH-000535,Pancreas,3
+SIDM00133,ACH-000861,eligible,PT-ExToNn,SIDP00733,,Lung,3
+SIDM00134,ACH-000825,eligible,PT-fbGZ8j,SIDP00734,,Lung,3
+SIDM00135,ACH-000148,eligible,PT-sW6DWH,SIDP00735,,Breast,3
+SIDM00136,ACH-000552,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-sF39aT,SIDP00736,ACH-000552,Bowel,3
+SIDM00137,ACH-000337,eligible,PT-0fXDWz,SIDP00748,,Lung,3
+SIDM00138,ACH-000900,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-rWMXJp,SIDP00747,ACH-000900,Lung,3
+SIDM00139,ACH-000367,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-hfcpvz,SIDP00746,ACH-000367,Pleura,3
+SIDM00140,ACH-000968,eligible,PT-z7yLU0,SIDP00745,ACH-000968,Skin,3
+SIDM00142,ACH-000864,eligible,PT-8fO9EH,SIDP00744,,Uterus,3
+SIDM00143,ACH-000803,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-dQkCfQ,SIDP00743,ACH-000803,Lung,3
+SIDM00144,ACH-000463,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-gfHIRD,SIDP00750,ACH-000463,Lung,3
+SIDM00145,ACH-001127,no_pretreatment_expression_in_depmap_24q4,PT-1559gB,SIDP00742,,Lymphoid,3
+SIDM00146,ACH-000768,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-pYG6Rc,SIDP00741,ACH-000768,Breast,3
+SIDM00148,ACH-000019,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-viJKnw,SIDP00740,ACH-000019,Breast,3
+SIDM00149,ACH-000750,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-jI6Xhs,SIDP00739,ACH-000750,Skin,3
+SIDM00150,ACH-000969,eligible,PT-ue72rD,SIDP00738,,Bowel,3
+SIDM00151,ACH-000966,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-bGFaJu,SIDP00737,ACH-000966,Ovary/Fallopian Tube,3
+SIDM00154,ACH-002130,no_pretreatment_expression_in_depmap_24q4,PT-opHstS,SIDP00783,,Pleura,3
+SIDM00156,ACH-002285,no_pretreatment_expression_in_depmap_24q4,PT-ssOn9A,SIDP00649,,Peripheral Nervous System,3
+SIDM00157,ACH-002261,no_pretreatment_expression_in_depmap_24q4,PT-Buhbke,SIDP00557,,Peripheral Nervous System,3
+SIDM00172,ACH-002212,no_pretreatment_expression_in_depmap_24q4,PT-ezsoUP,SIDP00558,,Head and Neck,3
+SIDM00174,ACH-002213,no_pretreatment_expression_in_depmap_24q4,PT-2UHafq,SIDP00559,,Head and Neck,3
+SIDM00175,ACH-002096,no_pretreatment_expression_in_depmap_24q4,PT-eNOXVI,SIDP00561,,Skin,3
+SIDM00176,ACH-002094,no_pretreatment_expression_in_depmap_24q4,PT-7BhS74,SIDP00576,,Bone,3
+SIDM00179,ACH-002165,no_pretreatment_expression_in_depmap_24q4,PT-nROhtu,SIDP00573,,Skin,3
+SIDM00180,ACH-002155,no_pretreatment_expression_in_depmap_24q4,PT-RdOp4M,SIDP00572,,Kidney,3
+SIDM00181,ACH-002266,no_pretreatment_expression_in_depmap_24q4,PT-Ymhhgy,SIDP00571,,Bladder/Urinary Tract,3
+SIDM00182,ACH-002265,no_pretreatment_expression_in_depmap_24q4,PT-4F46jD,SIDP00570,,Head and Neck,3
+SIDM00183,ACH-002154,no_pretreatment_expression_in_depmap_24q4,PT-JQF9VX,SIDP00569,,Lung,3
+SIDM00184,ACH-002153,no_pretreatment_expression_in_depmap_24q4,PT-rIlRDz,SIDP00568,,Skin,3
+SIDM00185,ACH-002152,no_pretreatment_expression_in_depmap_24q4,PT-g7qDcx,SIDP00567,,Skin,3
+SIDM00186,ACH-002151,no_pretreatment_expression_in_depmap_24q4,PT-hcnphT,SIDP00566,,Kidney,3
+SIDM00187,ACH-002150,no_pretreatment_expression_in_depmap_24q4,PT-fygqZz,SIDP00565,,Kidney,3
+SIDM00188,ACH-002139,no_pretreatment_expression_in_depmap_24q4,PT-ISixNE,SIDP00564,,Kidney,3
+SIDM00190,ACH-002097,no_pretreatment_expression_in_depmap_24q4,PT-4V4zXY,SIDP00562,,Skin,3
+SIDM00191,ACH-002090,no_pretreatment_expression_in_depmap_24q4,PT-ySk3os,SIDP00560,,Kidney,3
+SIDM00193,ACH-000991,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-pBOr7s,SIDP00540,ACH-000991,Bowel,3
+SIDM00194,ACH-000532,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-663aNr,SIDP00539,ACH-000532,Bowel,3
+SIDM00195,ACH-002117,no_pretreatment_expression_in_depmap_24q4,PT-vHz5HE,SIDP00521,,Bone,3
+SIDM00196,ACH-002116,no_pretreatment_expression_in_depmap_24q4,PT-WT7T9s,SIDP00520,,Bone,3
+SIDM00197,ACH-002115,no_pretreatment_expression_in_depmap_24q4,PT-vwk5jp,SIDP00519,,Bone,3
+SIDM00198,ACH-002114,no_pretreatment_expression_in_depmap_24q4,PT-QzFJZa,SIDP00518,,Bone,3
+SIDM00199,ACH-002099,no_pretreatment_expression_in_depmap_24q4,PT-QryVtu,SIDP01070,,Bone,3
+SIDM00200,ACH-002112,no_pretreatment_expression_in_depmap_24q4,PT-f4Zzeo,SIDP00516,,Bone,3
+SIDM00201,ACH-002119,no_pretreatment_expression_in_depmap_24q4,PT-G4z5vv,SIDP00515,,Bone,3
+SIDM00202,ACH-002118,no_pretreatment_expression_in_depmap_24q4,PT-tIaT2F,SIDP00514,,Bone,3
+SIDM00203,ACH-002111,no_pretreatment_expression_in_depmap_24q4,PT-ffWqWi,SIDP00513,,Bone,3
+SIDM00205,ACH-002110,no_pretreatment_expression_in_depmap_24q4,PT-Og2kQl,SIDP00512,,Bone,3
+SIDM00206,ACH-002231,no_pretreatment_expression_in_depmap_24q4,PT-1mC1qE,SIDP00511,,CNS/Brain,3
+SIDM00207,ACH-002230,no_pretreatment_expression_in_depmap_24q4,PT-WBoaow,SIDP00510,,CNS/Brain,3
+SIDM00208,ACH-002229,no_pretreatment_expression_in_depmap_24q4,PT-lcJ20a,SIDP00509,,CNS/Brain,3
+SIDM00209,ACH-002228,no_pretreatment_expression_in_depmap_24q4,PT-j6PGXD,SIDP00508,,CNS/Brain,3
+SIDM00210,ACH-000657,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-ug3gCf,SIDP00522,ACH-000657,Ovary/Fallopian Tube,3
+SIDM00211,ACH-002209,no_pretreatment_expression_in_depmap_24q4,PT-XE2gZt,SIDP00523,,Lymphoid,3
+SIDM00212,ACH-000464,eligible,PT-3nLBts,SIDP00524,,CNS/Brain,3
+SIDM00213,ACH-000903,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-ZSsyUS,SIDP00525,ACH-000897,Thyroid,3
+SIDM00214,ACH-000955,eligible,PT-lgLAoF,SIDP00538,ACH-000955,Bowel,3
+SIDM00215,ACH-000708,eligible,PT-dNJJRP,SIDP00537,,Bowel,3
+SIDM00216,ACH-000989,eligible,PT-iFoJMI,SIDP00536,,Bowel,3
+SIDM00217,ACH-000999,eligible,PT-hR5WVg,SIDP00535,,Bowel,3
+SIDM00218,ACH-001384,eligible,PT-F6euB4,SIDP00534,,Thyroid,3
+SIDM00220,ACH-000962,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-3doOpy,SIDP00533,ACH-000962,Ovary/Fallopian Tube,3
+SIDM00222,ACH-000319,eligible,PT-5z2CJx,SIDP00532,ACH-000319,Pleura,3
+SIDM00223,ACH-002144,no_pretreatment_expression_in_depmap_24q4,PT-WD7J2O,SIDP00530,,Lung,3
+SIDM00224,ACH-000569,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-uTRkEi,SIDP00529,ACH-000569,Pleura,3
+SIDM00225,ACH-002143,no_pretreatment_expression_in_depmap_24q4,PT-tN5qtW,SIDP00528,,Skin,3
+SIDM00227,ACH-001344,eligible,PT-smWXLD,SIDP00526,,Peripheral Nervous System,3
+SIDM00230,ACH-002145,no_pretreatment_expression_in_depmap_24q4,PT-lSORt3,SIDP00531,,Lung,3
+SIDM00231,ACH-002167,no_pretreatment_expression_in_depmap_24q4,PT-UU2AWA,SIDP00578,,Kidney,3
+SIDM00232,ACH-002168,no_pretreatment_expression_in_depmap_24q4,PT-udyljV,SIDP00579,,Kidney,3
+SIDM00233,ACH-002058,no_pretreatment_expression_in_depmap_24q4,PT-J5FdFW,SIDP00580,,Lymphoid,3
+SIDM00234,ACH-002201,no_pretreatment_expression_in_depmap_24q4,PT-UUJMxu,SIDP00629,,Cervix,3
+SIDM00235,ACH-000189,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-yDBvIq,SIDP00628,ACH-000189,Kidney,3
+SIDM00237,ACH-000030,eligible,PT-nDRyc6,SIDP00627,ACH-000030,Lung,3
+SIDM00238,ACH-000947,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-MsM9mi,SIDP00626,ACH-000947,Ovary/Fallopian Tube,3
+SIDM00239,ACH-000159,eligible,PT-T2g8EU,SIDP00625,ACH-000159,Kidney,3
+SIDM00240,ACH-002180,no_pretreatment_expression_in_depmap_24q4,PT-QqQeRO,SIDP00624,,Cervix,3
+SIDM00241,ACH-002179,no_pretreatment_expression_in_depmap_24q4,PT-yqZ59K,SIDP00623,,Breast,3
+SIDM00242,ACH-002067,eligible,PT-EcVEYs,SIDP00622,,Bone,3
+SIDM00243,ACH-002288,no_pretreatment_expression_in_depmap_24q4,PT-0YOkjz,SIDP00621,,Testis,3
+SIDM00244,ACH-002083,no_pretreatment_expression_in_depmap_24q4,PT-NBxXXr,SIDP00620,,Peripheral Nervous System,3
+SIDM00245,ACH-001958,no_pretreatment_expression_in_depmap_24q4,PT-osNzyX,SIDP00619,,Lung,3
+SIDM00247,ACH-000356,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-cE9wYI,SIDP00617,ACH-000356,Esophagus/Stomach,3
+SIDM00249,ACH-000353,eligible,PT-h9Imcs,SIDP00630,,Esophagus/Stomach,3
+SIDM00250,ACH-000917,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-2HckVI,SIDP00631,ACH-000917,Esophagus/Stomach,3
+SIDM00251,ACH-000949,eligible,PT-cGBc5A,SIDP00632,,Esophagus/Stomach,3
+SIDM00252,ACH-001861,eligible,PT-5pDw3E,SIDP00633,,Biliary Tract,3
+SIDM00253,ACH-002284,no_pretreatment_expression_in_depmap_24q4,PT-f93T4X,SIDP00648,,Peripheral Nervous System,3
+SIDM00254,ACH-002283,eligible,PT-x400Sq,SIDP00647,,Peripheral Nervous System,3
+SIDM00255,ACH-002282,no_pretreatment_expression_in_depmap_24q4,PT-KDwcNS,SIDP00646,,Peripheral Nervous System,3
+SIDM00256,ACH-002281,no_pretreatment_expression_in_depmap_24q4,PT-9FlAFU,SIDP00645,,Peripheral Nervous System,3
+SIDM00257,ACH-002280,no_pretreatment_expression_in_depmap_24q4,PT-pJmC9b,SIDP00644,,Peripheral Nervous System,3
+SIDM00258,ACH-002279,no_pretreatment_expression_in_depmap_24q4,PT-hZiuYw,SIDP00643,,Peripheral Nervous System,3
+SIDM00259,ACH-002278,no_pretreatment_expression_in_depmap_24q4,PT-1wIoRq,SIDP00642,,Peripheral Nervous System,3
+SIDM00260,ACH-002161,no_pretreatment_expression_in_depmap_24q4,PT-T2KFTw,SIDP00616,,Esophagus/Stomach,3
+SIDM00261,ACH-002109,no_pretreatment_expression_in_depmap_24q4,PT-XwatVo,SIDP00641,,Bone,3
+SIDM00262,ACH-002107,no_pretreatment_expression_in_depmap_24q4,PT-TqRNEw,SIDP00639,,Bone,3
+SIDM00263,ACH-002106,no_pretreatment_expression_in_depmap_24q4,PT-r9iOGQ,SIDP00638,,Bone,3
+SIDM00264,ACH-002105,no_pretreatment_expression_in_depmap_24q4,PT-xlEt4m,SIDP00637,,Bone,3
+SIDM00266,ACH-002103,no_pretreatment_expression_in_depmap_24q4,PT-xla95J,SIDP00635,,Bone,3
+SIDM00267,ACH-002312,no_pretreatment_expression_in_depmap_24q4,PT-wDUj8m,SIDP00634,,Biliary Tract,3
+SIDM00269,ACH-002108,no_pretreatment_expression_in_depmap_24q4,PT-UaCQ5a,SIDP00640,,Bone,3
+SIDM00270,ACH-002294,no_pretreatment_expression_in_depmap_24q4,PT-jQ2G57,SIDP00650,,Head and Neck,3
+SIDM00271,ACH-000351,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-jfdGU1,SIDP00615,ACH-000351,Esophagus/Stomach,3
+SIDM00272,ACH-000910,eligible,PT-TFQ2Kc,SIDP00613,,Breast,3
+SIDM00273,ACH-000756,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-cJo3y3,SIDP00594,ACH-000756,CNS/Brain,3
+SIDM00274,ACH-000047,no_pretreatment_expression_in_depmap_24q4,PT-UVwT4j,SIDP00593,,Esophagus/Stomach,3
+SIDM00276,ACH-002237,no_pretreatment_expression_in_depmap_24q4,PT-hoMjwu,SIDP00592,,Biliary Tract,3
+SIDM00277,ACH-000198,eligible,PT-FYT6ze,SIDP00591,,Myeloid,3
+SIDM00278,ACH-000305,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-iltdpC,SIDP00590,ACH-000305,Esophagus/Stomach,3
+SIDM00279,ACH-000225,eligible,PT-0QAhIt,SIDP00589,,Esophagus/Stomach,3
+SIDM00280,ACH-000560,eligible,PT-mjQUio,SIDP00588,,Esophagus/Stomach,3
+SIDM00281,ACH-002100,no_pretreatment_expression_in_depmap_24q4,PT-wu5yKY,SIDP00587,,Skin,3
+SIDM00282,ACH-000998,eligible,PT-A55gCd,SIDP00586,,Bowel,3
+SIDM00283,ACH-002221,no_pretreatment_expression_in_depmap_24q4,PT-DAcxSo,SIDP00585,,Lymphoid,3
+SIDM00284,ACH-000805,eligible,PT-SscYEx,SIDP00584,ACH-000805,Skin,3
+SIDM00285,ACH-001338,eligible,PT-cvCz0R,SIDP00583,,Peripheral Nervous System,3
+SIDM00286,ACH-000136,eligible,PT-3ZPjBh,SIDP00582,,Peripheral Nervous System,3
+SIDM00287,ACH-002211,no_pretreatment_expression_in_depmap_24q4,PT-AlKXkO,SIDP00581,,Lymphoid,3
+SIDM00289,ACH-002241,no_pretreatment_expression_in_depmap_24q4,PT-iIMRAX,SIDP00596,,Lymphoid,3
+SIDM00290,ACH-000847,eligible,PT-dAMXIu,SIDP00597,ACH-000847,Esophagus/Stomach,3
+SIDM00291,ACH-002040,eligible,PT-YbtlK5,SIDP00598,,Vulva/Vagina,3
+SIDM00292,ACH-002077,eligible,PT-qVbV4Q,SIDP00612,,Lung,3
+SIDM00293,ACH-002052,eligible,PT-0531Uw,SIDP00611,,Lung,3
+SIDM00294,ACH-001549,eligible,PT-QtHHhA,SIDP00610,,Lung,3
+SIDM00296,ACH-002051,eligible,PT-K31XId,SIDP00609,,Lung,3
+SIDM00297,ACH-002157,no_pretreatment_expression_in_depmap_24q4,PT-pFzWyx,SIDP00608,,Lung,3
+SIDM00299,ACH-002271,no_pretreatment_expression_in_depmap_24q4,PT-6WauwF,SIDP00614,,Soft Tissue,3
+SIDM00300,ACH-002156,no_pretreatment_expression_in_depmap_24q4,PT-ZglKg6,SIDP00607,,Lung,3
+SIDM00301,ACH-000265,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-o1wR3t,SIDP00605,ACH-000265,Pancreas,3
+SIDM00302,ACH-002149,no_pretreatment_expression_in_depmap_24q4,PT-yB2Czj,SIDP00604,,Ovary/Fallopian Tube,3
+SIDM00303,ACH-000584,eligible,PT-g4qhEH,SIDP00603,,Ovary/Fallopian Tube,3
+SIDM00304,ACH-002146,no_pretreatment_expression_in_depmap_24q4,PT-Y025ut,SIDP00602,,Ovary/Fallopian Tube,3
+SIDM00305,ACH-000132,eligible,PT-F6NvL5,SIDP00601,ACH-000132,Ovary/Fallopian Tube,3
+SIDM00306,ACH-000672,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-C7amr4,SIDP00600,ACH-000672,Lung,3
+SIDM00308,ACH-000074,eligible,PT-FJahu6,SIDP00606,,Myeloid,3
+SIDM00309,ACH-002131,no_pretreatment_expression_in_depmap_24q4,PT-WguAEO,SIDP00784,,Pleura,3
+SIDM00310,ACH-002132,no_pretreatment_expression_in_depmap_24q4,PT-Rw7MY6,SIDP00785,,Pleura,3
+SIDM00311,ACH-002133,no_pretreatment_expression_in_depmap_24q4,PT-sgR3ZT,SIDP00786,,Pleura,3
+SIDM00312,ACH-000183,eligible,PT-T1yBnE,SIDP00980,,Lymphoid,3
+SIDM00313,ACH-000702,eligible,PT-ImJeys,SIDP00979,,Lymphoid,3
+SIDM00315,ACH-000570,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-mxsdQX,SIDP00977,ACH-000570,CNS/Brain,3
+SIDM00316,ACH-000469,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-hzuTX4,SIDP00976,ACH-000469,CNS/Brain,3
+SIDM00317,ACH-000171,eligible,PT-pJpjja,SIDP00975,ACH-000171,Kidney,3
+SIDM00318,ACH-000484,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-BHz6vU,SIDP00974,ACH-000484,Kidney,3
+SIDM00319,ACH-001704,eligible,PT-KL4Kmo,SIDP00973,,Skin,3
+SIDM00320,ACH-001233,no_pretreatment_expression_in_depmap_24q4,PT-whmZjB,SIDP00972,,Lung,3
+SIDM00321,ACH-000430,eligible,PT-z46I0M,SIDP00971,,Ovary/Fallopian Tube,3
+SIDM00322,ACH-000561,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-k9mv4v,SIDP00970,ACH-000561,Esophagus/Stomach,3
+SIDM00323,ACH-002313,no_pretreatment_expression_in_depmap_24q4,PT-lS0UAl,SIDP00969,,Lymphoid,3
+SIDM00324,ACH-001674,eligible,PT-o4jARg,SIDP00968,,Peripheral Nervous System,3
+SIDM00325,ACH-000694,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-bNO06l,SIDP00967,ACH-000694,Esophagus/Stomach,3
+SIDM00326,ACH-000452,eligible,PT-xIsO4O,SIDP00966,ACH-000452,Esophagus/Stomach,3
+SIDM00327,ACH-000754,eligible,PT-Pi0OS5,SIDP00981,,Lymphoid,3
+SIDM00328,ACH-000605,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-4Pwq3T,SIDP00965,ACH-000605,Esophagus/Stomach,3
+SIDM00329,ACH-000806,eligible,PT-COK0Ia,SIDP00982,,Lymphoid,3
+SIDM00330,ACH-001355,no_pretreatment_expression_in_depmap_24q4,PT-SszZYn,SIDP00984,,Peripheral Nervous System,3
+SIDM00331,ACH-000020,eligible,PT-GMWtlF,SIDP00999,,Lymphoid,3
+SIDM00332,ACH-001819,eligible,PT-FVLPZS,SIDP00998,,Breast,3
+SIDM00333,ACH-000988,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-blqauC,SIDP00997,ACH-000988,Uterus,3
+SIDM00334,ACH-000879,eligible,PT-wMzIqz,SIDP00996,ACH-000879,Uterus,3
+SIDM00335,ACH-000192,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Vhzgp5,SIDP00995,ACH-000192,Uterus,3
+SIDM00336,ACH-000881,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-9PTPLm,SIDP00994,ACH-000881,Skin,3
+SIDM00337,ACH-000450,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-tIdwwm,SIDP00993,ACH-000450,Skin,3
+SIDM00338,ACH-000439,eligible,PT-do6aX9,SIDP00992,,Myeloid,3
+SIDM00339,ACH-000787,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-w7dxuB,SIDP00991,ACH-000787,Lung,3
+SIDM00340,ACH-000204,eligible,PT-gN5ZVQ,SIDP00990,,Lymphoid,3
+SIDM00341,ACH-000176,eligible,PT-wKL1PE,SIDP00989,ACH-000176,Lung,3
+SIDM00342,ACH-000104,eligible,PT-JJAsvr,SIDP00988,,Lymphoid,3
+SIDM00343,ACH-002268,no_pretreatment_expression_in_depmap_24q4,PT-JHlklp,SIDP00987,,CNS/Brain,3
+SIDM00344,ACH-000596,eligible,PT-9Zamyo,SIDP00986,,Lung,3
+SIDM00345,ACH-000627,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Rd3J4D,SIDP00985,ACH-000627,Lung,3
+SIDM00346,ACH-000301,eligible,PT-qTtBxS,SIDP00983,,Myeloid,3
+SIDM00347,ACH-000408,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Tt9e9T,SIDP00964,ACH-000408,Esophagus/Stomach,3
+SIDM00348,ACH-000488,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-wdkGZi,SIDP00963,ACH-000488,Esophagus/Stomach,3
+SIDM00349,ACH-000318,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-8hgOdH,SIDP00962,ACH-000318,Esophagus/Stomach,3
+SIDM00350,ACH-001641,eligible,PT-4X1Phg,SIDP00945,,Head and Neck,3
+SIDM00351,ACH-002029,eligible,PT-rJXazG,SIDP00944,,Head and Neck,3
+SIDM00352,ACH-000719,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-bnZfQQ,SIDP00943,ACH-000719,Ovary/Fallopian Tube,3
+SIDM00353,ACH-000505,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-yLm1aj,SIDP00942,ACH-000505,Soft Tissue,3
+SIDM00354,ACH-000442,eligible,PT-uWXLpm,SIDP00941,,Lung,3
+SIDM00355,ACH-000062,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Rt0hf4,SIDP00940,ACH-000062,Lung,3
+SIDM00356,ACH-000482,eligible,PT-G8tjyE,SIDP00939,ACH-000482,Lung,3
+SIDM00358,ACH-000144,eligible,PT-n15ylb,SIDP00937,,Esophagus/Stomach,3
+SIDM00359,ACH-000565,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-XIcCcb,SIDP00936,ACH-000565,Bowel,3
+SIDM00360,ACH-000347,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-J6GNwJ,SIDP00935,ACH-000347,Pancreas,3
+SIDM00361,ACH-002184,no_pretreatment_expression_in_depmap_24q4,PT-tDs036,SIDP00934,,Lung,3
+SIDM00362,ACH-002293,no_pretreatment_expression_in_depmap_24q4,PT-OGgBSC,SIDP00933,,Lymphoid,3
+SIDM00363,ACH-000770,eligible,PT-7N6azV,SIDP00932,,Myeloid,3
+SIDM00364,ACH-002059,eligible,PT-reOMOW,SIDP00931,,Lymphoid,3
+SIDM00365,ACH-002196,no_pretreatment_expression_in_depmap_24q4,PT-yYQZqk,SIDP00946,,Lung,3
+SIDM00367,ACH-002197,no_pretreatment_expression_in_depmap_24q4,PT-YmUNwK,SIDP00947,,Lung,3
+SIDM00368,ACH-000670,eligible,PT-CGv0xl,SIDP00948,ACH-000670,Lung,3
+SIDM00369,ACH-000647,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-bxGrwa,SIDP00961,ACH-000647,Esophagus/Stomach,3
+SIDM00370,ACH-000197,eligible,PT-XChmHC,SIDP00960,,Lymphoid,3
+SIDM00371,ACH-000652,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-ETHfq8,SIDP00959,ACH-000652,Pancreas,3
+SIDM00373,ACH-000974,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-cgXnS7,SIDP00958,ACH-000974,Uterus,3
+SIDM00374,ACH-002062,eligible,PT-2hETfh,SIDP00957,,Lymphoid,3
+SIDM00375,ACH-002305,no_pretreatment_expression_in_depmap_24q4,PT-ErYkxf,SIDP00956,,Head and Neck,3
+SIDM00376,ACH-000156,eligible,PT-yxisxt,SIDP01000,,Lymphoid,3
+SIDM00377,ACH-001655,eligible,PT-yc0xLp,SIDP00955,,Uterus,3
+SIDM00379,ACH-002304,no_pretreatment_expression_in_depmap_24q4,PT-bxaITj,SIDP00954,,CNS/Brain,3
+SIDM00380,ACH-000373,eligible,PT-8qF7hQ,SIDP00953,,Myeloid,3
+SIDM00381,ACH-002020,eligible,PT-3SrUkP,SIDP00952,,Cervix,3
+SIDM00382,ACH-000609,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-w4DAqh,SIDP00951,ACH-000609,CNS/Brain,3
+SIDM00383,ACH-002198,no_pretreatment_expression_in_depmap_24q4,PT-PDLcVN,SIDP00950,,Other,3
+SIDM00384,ACH-001642,eligible,PT-HcsCe7,SIDP00949,,Lymphoid,3
+SIDM00386,ACH-000391,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-APr9xS,SIDP01001,ACH-000391,Bone,3
+SIDM00387,ACH-000078,eligible,PT-Vot01h,SIDP01002,,Peripheral Nervous System,3
+SIDM00388,ACH-002272,no_pretreatment_expression_in_depmap_24q4,PT-dg9oke,SIDP01003,,Lymphoid,3
+SIDM00389,ACH-000271,eligible,PT-i02i7U,SIDP01049,,Lymphoid,3
+SIDM00390,ACH-000664,eligible,PT-jm7IYN,SIDP01048,,Lymphoid,3
+SIDM00391,ACH-000363,eligible,PT-35DpVF,SIDP01047,,Lymphoid,3
+SIDM00392,ACH-000810,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-1TshCj,SIDP01046,ACH-000810,Skin,3
+SIDM00393,ACH-001653,eligible,PT-ZJjbcp,SIDP01045,,Esophagus/Stomach,3
+SIDM00394,ACH-001650,eligible,PT-97kTPc,SIDP01044,,Cervix,3
+SIDM00395,ACH-000099,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-JpfhsL,SIDP01043,ACH-000099,Peripheral Nervous System,3
+SIDM00396,ACH-000112,eligible,PT-SHvyVR,SIDP01042,,Myeloid,3
+SIDM00399,ACH-002315,unknown:depmap_id_not_in_depmap_24q4_model_table,,,,,
+SIDM00401,ACH-000614,eligible,PT-Zy2EsL,SIDP01038,ACH-000614,Skin,3
+SIDM00402,ACH-000473,eligible,PT-ESM25t,SIDP01037,ACH-000473,Bladder/Urinary Tract,3
+SIDM00403,ACH-000636,eligible,PT-yCJrgB,SIDP01036,,Lymphoid,3
+SIDM00404,ACH-002307,no_pretreatment_expression_in_depmap_24q4,PT-mviBmp,SIDP01050,,Lymphoid,3
+SIDM00405,ACH-000365,eligible,PT-I24dRR,SIDP01051,,Lymphoid,3
+SIDM00406,ACH-000660,eligible,PT-PDsx7s,SIDP01052,,Lymphoid,3
+SIDM00407,ACH-000611,eligible,PT-zkZBHL,SIDP01053,,Lymphoid,3
+SIDM00410,ACH-002317,no_pretreatment_expression_in_depmap_24q4,PT-UFGRCW,SIDP01067,,Lymphoid,3
+SIDM00411,ACH-000332,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Lio3jT,SIDP01066,ACH-000332,Pancreas,3
+SIDM00412,ACH-001709,eligible,PT-scpPOF,SIDP01065,,Lymphoid,3
+SIDM00413,ACH-000534,eligible,PT-kwERT7,SIDP01064,,Lymphoid,3
+SIDM00415,ACH-001639,no_pretreatment_expression_in_depmap_24q4,PT-dlYxf2,SIDP01035,,Lymphoid,3
+SIDM00416,ACH-001703,eligible,PT-jXERAO,SIDP01062,,Lymphoid,3
+SIDM00417,ACH-000626,eligible,PT-e6abeY,SIDP01060,,Lymphoid,3
+SIDM00418,ACH-000716,eligible,PT-EhboSJ,SIDP01059,ACH-000716,Thyroid,3
+SIDM00419,ACH-000424,eligible,PT-BIG8te,SIDP01058,,Bone,3
+SIDM00420,ACH-000566,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-OoHSSv,SIDP01057,ACH-000566,Bladder/Urinary Tract,3
+SIDM00421,ACH-000226,eligible,PT-ktST3K,SIDP01056,,Lymphoid,3
+SIDM00422,ACH-001203,no_pretreatment_expression_in_depmap_24q4,PT-rxxQHV,SIDP01055,,Lymphoid,3
+SIDM00423,ACH-000656,eligible,PT-qpbJK2,SIDP01054,,Lymphoid,3
+SIDM00424,ACH-001680,eligible,PT-05hA76,SIDP01061,,Lymphoid,3
+SIDM00425,ACH-000663,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-kymkHN,SIDP00930,ACH-000663,Ovary/Fallopian Tube,3
+SIDM00426,ACH-000100,eligible,PT-BN67ox,SIDP01034,,Soft Tissue,3
+SIDM00427,ACH-002194,unknown:depmap_id_not_in_depmap_24q4_model_table,,,,,
+SIDM00428,ACH-000294,eligible,PT-ogTwsS,SIDP01013,,Myeloid,3
+SIDM00429,ACH-000938,eligible,PT-rgsUoa,SIDP01012,,Lymphoid,3
+SIDM00431,ACH-000918,eligible,PT-vmdivL,SIDP01011,,Lymphoid,3
+SIDM00433,ACH-000795,no_pretreatment_expression_in_depmap_24q4,PT-ZUsqVo,SIDP01010,,Lymphoid,3
+SIDM00434,ACH-000745,eligible,PT-A75zAQ,SIDP01009,,Lymphoid,3
+SIDM00435,ACH-000369,eligible,PT-sUmz7V,SIDP01008,,Myeloid,3
+SIDM00437,ACH-000362,eligible,PT-H3wdRq,SIDP01007,,Myeloid,3
+SIDM00438,ACH-002275,no_pretreatment_expression_in_depmap_24q4,PT-s1crSa,SIDP01006,,Lymphoid,3
+SIDM00441,ACH-002273,no_pretreatment_expression_in_depmap_24q4,PT-I84npj,SIDP01005,,Myeloid,3
+SIDM00442,ACH-000058,eligible,PT-HRqr49,SIDP01004,,Thyroid,3
+SIDM00443,ACH-000287,eligible,PT-dNbHpB,SIDP01014,,Lymphoid,3
+SIDM00444,ACH-001368,eligible,PT-1Sm4U9,SIDP01015,,Esophagus/Stomach,3
+SIDM00445,ACH-002292,no_pretreatment_expression_in_depmap_24q4,PT-j1Cwvw,SIDP01016,,Esophagus/Stomach,3
+SIDM00446,ACH-000113,eligible,PT-OA9fna,SIDP01017,,Myeloid,3
+SIDM00447,ACH-000960,eligible,PT-N5YXV2,SIDP01031,,Lymphoid,3
+SIDM00448,ACH-001638,eligible,PT-l9J76R,SIDP01030,,Lymphoid,3
+SIDM00449,ACH-000922,eligible,PT-0mdkef,SIDP01029,,Lymphoid,3
+SIDM00450,ACH-000218,eligible,PT-ADoL4a,SIDP01028,,Myeloid,3
+SIDM00451,ACH-000937,eligible,PT-UEq5KV,SIDP01027,,Lymphoid,3
+SIDM00453,ACH-000023,eligible,PT-lVglGI,SIDP01026,ACH-000022,Pancreas,3
+SIDM00454,ACH-000689,eligible,PT-W27kK4,SIDP01033,,Soft Tissue,3
+SIDM00455,ACH-000599,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-cDj854,SIDP01025,ACH-000599,Pancreas,3
+SIDM00457,ACH-000024,eligible,PT-codP7n,SIDP01023,,Lymphoid,3
+SIDM00458,ACH-000751,eligible,PT-0HjWKA,SIDP01022,,Myeloid,3
+SIDM00459,ACH-001617,eligible,PT-X6RNMT,SIDP01021,,Lymphoid,3
+SIDM00460,ACH-000124,eligible,PT-xqygCF,SIDP01020,,Lymphoid,3
+SIDM00461,ACH-000065,eligible,PT-EsXLcC,SIDP01019,,Myeloid,3
+SIDM00462,ACH-000336,eligible,PT-0F4qCF,SIDP01018,,Myeloid,3
+SIDM00463,ACH-000372,eligible,PT-n3wTBx,SIDP01024,,Lymphoid,3
+SIDM00465,ACH-002183,no_pretreatment_expression_in_depmap_24q4,PT-P1CUUK,SIDP00929,,Ovary/Fallopian Tube,3
+SIDM00466,ACH-000443,eligible,PT-9fFef6,SIDP00928,,Ovary/Fallopian Tube,3
+SIDM00467,ACH-002299,no_pretreatment_expression_in_depmap_24q4,PT-e5BKI4,SIDP00835,,Myeloid,3
+SIDM00469,ACH-000320,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-tXqEg0,SIDP00834,ACH-000320,Pancreas,3
+SIDM00472,ACH-001630,eligible,PT-FMp5RI,SIDP00833,,Ovary/Fallopian Tube,3
+SIDM00473,ACH-000619,eligible,PT-UF0NQM,SIDP00832,ACH-000619,Head and Neck,3
+SIDM00474,ACH-000688,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-iVAxAa,SIDP00831,ACH-000688,Ovary/Fallopian Tube,3
+SIDM00475,ACH-000091,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-kmyeHR,SIDP00830,ACH-000091,Ovary/Fallopian Tube,3
+SIDM00476,ACH-001373,eligible,PT-ND5kWh,SIDP00829,,Ovary/Fallopian Tube,3
+SIDM00477,ACH-000383,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-MSH6ZN,SIDP00828,ACH-000383,Esophagus/Stomach,3
+SIDM00478,ACH-000544,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-SDTBu5,SIDP00827,ACH-000544,Esophagus/Stomach,3
+SIDM00479,ACH-000679,eligible,PT-Tt2TJf,SIDP00826,ACH-000679,Esophagus/Stomach,3
+SIDM00480,ACH-000704,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-9pirK7,SIDP00825,ACH-000704,Ovary/Fallopian Tube,3
+SIDM00481,ACH-000116,eligible,PT-eqFmWE,SIDP00824,,Ovary/Fallopian Tube,3
+SIDM00482,ACH-002302,no_pretreatment_expression_in_depmap_24q4,PT-CT1NQm,SIDP00836,,Myeloid,3
+SIDM00483,ACH-001654,eligible,PT-2qao55,SIDP00837,,Esophagus/Stomach,3
+SIDM00484,ACH-001321,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-RAH5Wu,SIDP00838,ACH-001321,Thyroid,3
+SIDM00485,ACH-000794,eligible,PT-zkbKhd,SIDP00839,,Head and Neck,3
+SIDM00486,ACH-000563,eligible,PT-YTpbR2,SIDP00855,ACH-000563,Lung,3
+SIDM00487,ACH-000963,eligible,PT-c4ZGOD,SIDP00854,,Bowel,3
+SIDM00488,ACH-002345,no_pretreatment_expression_in_depmap_24q4,PT-ORM06p,SIDP00853,,Bowel,3
+SIDM00489,ACH-002043,eligible,PT-gB4Jfi,SIDP00852,,Head and Neck,3
+SIDM00490,ACH-001016,eligible,PT-Pxi6oo,SIDP00851,ACH-001016,CNS/Brain,3
+SIDM00491,ACH-001443,eligible,PT-xji0Xg,SIDP00850,,Thyroid,3
+SIDM00492,ACH-000269,eligible,PT-Qasynk,SIDP00849,,CNS/Brain,3
+SIDM00493,ACH-001075,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-nKyqod,SIDP00823,ACH-001075,Lung,3
+SIDM00494,ACH-000528,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-id2eBb,SIDP00848,ACH-000528,Lung,3
+SIDM00495,ACH-000697,eligible,PT-T19rUu,SIDP00846,,Lymphoid,3
+SIDM00496,ACH-001350,eligible,PT-KgSHOe,SIDP00845,,Thyroid,3
+SIDM00498,ACH-000970,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-B2n6IN,SIDP00843,ACH-000970,Bowel,3
+SIDM00499,ACH-000956,eligible,PT-FFSOW0,SIDP00842,ACH-000956,Prostate,3
+SIDM00501,ACH-001332,eligible,PT-aRE4u7,SIDP00840,,Head and Neck,3
+SIDM00502,ACH-000157,eligible,PT-jcPkpq,SIDP00847,,Lymphoid,3
+SIDM00503,ACH-000633,eligible,PT-zUYVjw,SIDP00856,,Esophagus/Stomach,3
+SIDM00504,ACH-001126,no_pretreatment_expression_in_depmap_24q4,PT-zDLyUv,SIDP00822,,CNS/Brain,3
+SIDM00505,ACH-000601,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-EzM7Ui,SIDP00820,ACH-000601,Pancreas,3
+SIDM00506,ACH-000508,eligible,PT-YUXlCn,SIDP00800,,Lung,3
+SIDM00507,ACH-001490,no_pretreatment_expression_in_depmap_24q4,PT-gDQhpO,SIDP00799,,Lung,3
+SIDM00508,ACH-001489,eligible,PT-JQqnTw,SIDP00798,,Lung,3
+SIDM00509,ACH-000187,eligible,PT-bfVDxm,SIDP00797,,Lung,3
+SIDM00510,ACH-002095,no_pretreatment_expression_in_depmap_24q4,PT-toN1tP,SIDP00796,,Lung,3
+SIDM00511,ACH-000257,eligible,PT-7LsK3v,SIDP00795,,Lung,3
+SIDM00512,ACH-000662,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-S1tr6I,SIDP00794,ACH-000662,Lung,3
+SIDM00513,ACH-000161,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-G4xjbZ,SIDP00793,ACH-000161,Lung,3
+SIDM00515,ACH-000401,eligible,PT-hf4hbl,SIDP00792,ACH-000401,Skin,3
+SIDM00516,ACH-002166,no_pretreatment_expression_in_depmap_24q4,PT-XDM0rA,SIDP00791,,Skin,3
+SIDM00517,,unknown:no_depmap_id_in_cell_model_passports,,,,,
+SIDM00518,,unknown:no_depmap_id_in_cell_model_passports,,,,,
+SIDM00519,ACH-002135,no_pretreatment_expression_in_depmap_24q4,PT-agzskj,SIDP00788,,Pleura,3
+SIDM00520,ACH-002134,no_pretreatment_expression_in_depmap_24q4,PT-iPnxFl,SIDP00787,,Pleura,3
+SIDM00521,ACH-000743,eligible,PT-WpdjRA,SIDP00801,,Lung,3
+SIDM00522,ACH-000749,eligible,PT-d1NyBL,SIDP00802,ACH-000749,Lung,3
+SIDM00523,ACH-000698,eligible,PT-ERlBcq,SIDP00803,,Lung,3
+SIDM00524,ACH-000703,eligible,PT-BeO6a2,SIDP00804,,Lung,3
+SIDM00525,ACH-000359,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-qWqYVi,SIDP00819,ACH-000359,Bone,3
+SIDM00526,ACH-000072,eligible,PT-yx4h8S,SIDP00818,,Myeloid,3
+SIDM00527,ACH-000935,eligible,PT-snQqpb,SIDP00817,,Bowel,3
+SIDM00528,ACH-000934,eligible,PT-0VWXIm,SIDP00816,,Breast,3
+SIDM00529,ACH-000621,eligible,PT-ER2PWK,SIDP00815,,Breast,3
+SIDM00530,ACH-001544,no_pretreatment_expression_in_depmap_24q4,PT-VFQOly,SIDP00814,,Esophagus/Stomach,3
+SIDM00531,ACH-000213,eligible,PT-Fn6aO6,SIDP00813,,Pancreas,3
+SIDM00532,ACH-001125,no_pretreatment_expression_in_depmap_24q4,PT-wrjyKM,SIDP00821,,CNS/Brain,3
+SIDM00533,ACH-000118,eligible,PT-jYcdmK,SIDP00812,ACH-000118,Pancreas,3
+SIDM00534,ACH-000986,eligible,PT-EoHcfh,SIDP00810,,Bowel,3
+SIDM00535,ACH-001519,eligible,PT-Ra8US3,SIDP00809,,Bone,3
+SIDM00537,ACH-001345,eligible,PT-sGJOXH,SIDP00808,,Bowel,3
+SIDM00538,ACH-001497,eligible,PT-CNzzSN,SIDP00807,,Esophagus/Stomach,3
+SIDM00539,ACH-001496,eligible,PT-YHsN9r,SIDP00806,,Esophagus/Stomach,3
+SIDM00540,ACH-002234,no_pretreatment_expression_in_depmap_24q4,PT-CTZO5B,SIDP00805,,Head and Neck,3
+SIDM00541,ACH-000926,eligible,PT-vAncSZ,SIDP00811,ACH-000926,Bowel,3
+SIDM00542,ACH-002227,no_pretreatment_expression_in_depmap_24q4,PT-HArQvF,SIDP00507,,CNS/Brain,3
+SIDM00543,ACH-002120,no_pretreatment_expression_in_depmap_24q4,PT-dBVaTX,SIDP00857,,Vulva/Vagina,3
+SIDM00544,ACH-001716,eligible,PT-v9NPqN,SIDP00859,,Peripheral Nervous System,3
+SIDM00545,ACH-000987,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-1PBPXD,SIDP00907,ACH-000987,Skin,3
+SIDM00547,ACH-000438,eligible,PT-DJtGj2,SIDP00905,,Lung,3
+SIDM00548,ACH-000769,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-U2PG43,SIDP00904,ACH-000769,Lung,3
+SIDM00549,ACH-002267,no_pretreatment_expression_in_depmap_24q4,PT-BXxYIw,SIDP00903,,Lymphoid,3
+SIDM00550,ACH-002264,no_pretreatment_expression_in_depmap_24q4,PT-4VDquK,SIDP00902,,Esophagus/Stomach,3
+SIDM00551,ACH-002263,no_pretreatment_expression_in_depmap_24q4,PT-9W7vg3,SIDP00901,,Esophagus/Stomach,3
+SIDM00552,ACH-000607,eligible,PT-UnVDKb,SIDP00900,,Soft Tissue,3
+SIDM00553,ACH-002262,no_pretreatment_expression_in_depmap_24q4,PT-sF0RPg,SIDP00899,,Myeloid,3
+SIDM00554,ACH-000524,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-6ZFCGi,SIDP00898,ACH-000524,Ovary/Fallopian Tube,3
+SIDM00555,ACH-000631,eligible,PT-j6IJnV,SIDP00897,,CNS/Brain,3
+SIDM00556,ACH-000227,eligible,PT-N9Xbr1,SIDP00896,,Peripheral Nervous System,3
+SIDM00557,ACH-000345,eligible,PT-LZIxuV,SIDP00895,,Peripheral Nervous System,3
+SIDM00560,ACH-000678,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-YUTQOS,SIDP00908,ACH-000678,Esophagus/Stomach,3
+SIDM00561,ACH-002274,no_pretreatment_expression_in_depmap_24q4,PT-HhcayS,SIDP00909,,Lymphoid,3
+SIDM00562,ACH-002163,no_pretreatment_expression_in_depmap_24q4,PT-IF9xYA,SIDP00910,,Breast,3
+SIDM00564,ACH-000527,eligible,PT-oYazft,SIDP00927,ACH-000527,Ovary/Fallopian Tube,3
+SIDM00565,ACH-001626,eligible,PT-CVPxmk,SIDP00926,,Head and Neck,3
+SIDM00566,ACH-001625,eligible,PT-FeUEcM,SIDP00925,,Head and Neck,3
+SIDM00567,ACH-000776,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-DtdDWT,SIDP00924,ACH-000776,CNS/Brain,3
+SIDM00568,ACH-000247,eligible,PT-JKf5mS,SIDP00923,,Esophagus/Stomach,3
+SIDM00569,ACH-002178,no_pretreatment_expression_in_depmap_24q4,PT-8IZOGw,SIDP00922,,Bone,3
+SIDM00570,ACH-000674,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-1QXwef,SIDP00921,ACH-000674,Esophagus/Stomach,3
+SIDM00571,ACH-000108,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-GEVVKA,SIDP00894,ACH-000108,Pancreas,3
+SIDM00572,ACH-000911,eligible,PT-BTCHFg,SIDP00920,ACH-000911,Esophagus/Stomach,3
+SIDM00573,ACH-001606,no_pretreatment_expression_in_depmap_24q4,PT-jZhsXq,SIDP00918,,CNS/Brain,3
+SIDM00574,ACH-001605,eligible,PT-5s2EZm,SIDP00917,,CNS/Brain,3
+SIDM00575,ACH-000200,eligible,PT-bkGAPG,SIDP00916,,CNS/Brain,3
+SIDM00576,ACH-002290,eligible,PT-mzDUGH,SIDP00915,,Myeloid,3
+SIDM00577,ACH-001603,eligible,PT-HjdUWT,SIDP00914,,Peripheral Nervous System,3
+SIDM00578,ACH-000804,eligible,PT-dk8yt2,SIDP00913,ACH-000804,Peripheral Nervous System,3
+SIDM00579,ACH-002277,no_pretreatment_expression_in_depmap_24q4,PT-4SN8BW,SIDP00912,,Peripheral Nervous System,3
+SIDM00580,ACH-000168,eligible,PT-FTVcJW,SIDP00919,,Myeloid,3
+SIDM00581,ACH-000738,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-8oCN4x,SIDP00858,ACH-000738,CNS/Brain,3
+SIDM00582,ACH-000281,eligible,PT-aIUMLY,SIDP00893,ACH-000281,Pancreas,3
+SIDM00583,ACH-001107,refit_donor:depmap_patient+sanger_patient,PT-cHU83i,SIDP00892,,Pancreas,3
+SIDM00584,ACH-002142,no_pretreatment_expression_in_depmap_24q4,PT-3yhqod,SIDP00872,,Bone,3
+SIDM00585,ACH-000480,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-cw7s0S,SIDP00871,ACH-000480,Liver,3
+SIDM00586,ACH-000475,eligible,PT-fHVhJI,SIDP00870,,Liver,3
+SIDM00587,ACH-000976,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-z66Tka,SIDP00869,ACH-000976,Biliary Tract,3
+SIDM00588,ACH-000546,eligible,PT-F3GXIi,SIDP00868,,Head and Neck,3
+SIDM00589,ACH-000778,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-XJviYz,SIDP00867,ACH-000778,Head and Neck,3
+SIDM00590,ACH-000472,eligible,PT-MxVfNi,SIDP00866,ACH-000472,Head and Neck,3
+SIDM00591,ACH-002045,eligible,PT-a3mx1w,SIDP00865,,Head and Neck,3
+SIDM00592,ACH-002244,no_pretreatment_expression_in_depmap_24q4,PT-vSXKPA,SIDP00864,,Head and Neck,3
+SIDM00594,ACH-000004,eligible,PT-q4K2cp,SIDP00863,,Myeloid,3
+SIDM00596,ACH-001517,refit_donor:depmap_patient+sanger_patient,PT-YZF57N,SIDP00862,,Uterus,3
+SIDM00598,ACH-000843,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-gQzNzd,SIDP00860,ACH-000843,Lung,3
+SIDM00599,ACH-001526,eligible,PT-JCLa8x,SIDP00873,,Bone,3
+SIDM00600,ACH-001528,eligible,PT-1Qm9m0,SIDP00874,,Thyroid,3
+SIDM00602,ACH-000919,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Iu2j9I,SIDP00875,ACH-000919,Esophagus/Stomach,3
+SIDM00603,ACH-002260,unknown:depmap_id_not_in_depmap_24q4_model_table,,,,,
+SIDM00604,ACH-001542,eligible,PT-wu5c1x,SIDP00890,,Head and Neck,3
+SIDM00606,ACH-000858,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-obWM4y,SIDP00888,ACH-000858,Lung,3
+SIDM00607,ACH-000622,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-25ATIE,SIDP00887,ACH-000622,CNS/Brain,3
+SIDM00608,ACH-000714,eligible,PT-KR5FTA,SIDP00886,,Lymphoid,3
+SIDM00609,ACH-000250,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-66upm1,SIDP00885,ACH-000250,Kidney,3
+SIDM00611,ACH-000684,eligible,PT-wbA1oa,SIDP00884,ACH-000684,Kidney,3
+SIDM00612,ACH-002257,no_pretreatment_expression_in_depmap_24q4,PT-jXI5k9,SIDP00882,,CNS/Brain,3
+SIDM00613,ACH-000231,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-nIom71,SIDP00881,ACH-000231,CNS/Brain,3
+SIDM00614,ACH-000848,eligible,PT-WkfAGI,SIDP00880,ACH-000848,Liver,3
+SIDM00615,ACH-000217,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-YfFi4d,SIDP00879,ACH-000217,Liver,3
+SIDM00616,ACH-000476,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-UVxXgl,SIDP00878,ACH-000476,Liver,3
+SIDM00617,ACH-000577,eligible,PT-DNXpFr,SIDP00877,,Liver,3
+SIDM00618,ACH-000620,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-JMO4rY,SIDP00876,ACH-000620,Liver,3
+SIDM00619,,unknown:no_depmap_id_in_cell_model_passports,,,,,
+SIDM00620,ACH-002226,no_pretreatment_expression_in_depmap_24q4,PT-33qOrA,SIDP00506,,CNS/Brain,3
+SIDM00621,ACH-002113,no_pretreatment_expression_in_depmap_24q4,PT-WFDXpM,SIDP00517,,Bone,3
+SIDM00622,ACH-002224,no_pretreatment_expression_in_depmap_24q4,PT-wR1h2Q,SIDP00504,,CNS/Brain,3
+SIDM00623,ACH-002339,no_pretreatment_expression_in_depmap_24q4,PT-7caxyS,SIDP00166,,Lymphoid,3
+SIDM00625,ACH-000449,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-E7giyP,SIDP00164,ACH-000449,Uterus,3
+SIDM00627,ACH-001359,no_pretreatment_expression_in_depmap_24q4,PT-Ag8pMW,SIDP00163,,Cervix,3
+SIDM00628,ACH-000849,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-58loXx,SIDP00162,ACH-000849,Breast,3
+SIDM00629,ACH-000573,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-aOGEYV,SIDP00161,ACH-000573,Breast,3
+SIDM00630,ACH-000876,eligible,PT-FjJcwU,SIDP00160,,Breast,3
+SIDM00631,ACH-001358,no_pretreatment_expression_in_depmap_24q4,PT-iJJxvM,SIDP00159,,Breast,3
+SIDM00632,ACH-002247,no_pretreatment_expression_in_depmap_24q4,PT-7Xxqhs,SIDP00158,,Myeloid,3
+SIDM00633,ACH-000759,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-maODOx,SIDP00157,ACH-000759,Breast,3
+SIDM00637,ACH-000583,eligible,PT-Lrf7XT,SIDP00154,,Lymphoid,3
+SIDM00638,ACH-001360,eligible,PT-wH5ORo,SIDP00167,,Cervix,3
+SIDM00640,ACH-000335,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-MFqmhR,SIDP00168,ACH-000335,Pleura,3
+SIDM00641,ACH-000944,eligible,PT-grWxm0,SIDP00170,,Lymphoid,3
+SIDM00645,ACH-000666,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-ELrBOm,SIDP00180,ACH-000666,Lung,3
+SIDM00646,ACH-000129,eligible,PT-jzLNtr,SIDP00179,,Lung,3
+SIDM00649,ACH-000510,eligible,PT-7qWq2K,SIDP00177,ACH-000510,Lung,3
+SIDM00651,ACH-000980,eligible,PT-DdDGB6,SIDP00175,,Lung,3
+SIDM00652,ACH-000780,eligible,PT-SCGBeX,SIDP00174,,Lung,3
+SIDM00653,ACH-000514,eligible,PT-Jj10yy,SIDP00173,,Lung,3
+SIDM00654,ACH-000866,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-l2795j,SIDP00172,ACH-000866,Lung,3
+SIDM00655,ACH-001578,eligible,PT-OqrZ3f,SIDP00171,,Testis,3
+SIDM00657,ACH-000045,eligible,PT-zb7Sx0,SIDP00169,,Myeloid,3
+SIDM00658,ACH-000852,eligible,PT-9wHWAd,SIDP00183,ACH-000852,Lung,3
+SIDM00659,ACH-001118,no_pretreatment_expression_in_depmap_24q4,PT-DK2CQc,SIDP00153,,CNS/Brain,3
+SIDM00660,ACH-000985,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-KI0Di1,SIDP00151,ACH-000985,Bowel,3
+SIDM00661,ACH-000914,eligible,PT-zrYGap,SIDP00132,,Lymphoid,3
+SIDM00662,ACH-000135,eligible,PT-Shihsq,SIDP00131,,Fibroblast,3
+SIDM00663,ACH-000814,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-2OcAGh,SIDP00130,ACH-000814,Skin,3
+SIDM00664,ACH-000178,eligible,PT-3ZZnoD,SIDP00129,ACH-000178,Pancreas,3
+SIDM00665,ACH-000616,eligible,PT-8WpAkT,SIDP00128,,Esophagus/Stomach,3
+SIDM00666,ACH-000067,eligible,PT-25yL7C,SIDP00127,,CNS/Brain,3
+SIDM00667,ACH-002246,no_pretreatment_expression_in_depmap_24q4,PT-CpAxdc,SIDP00126,,Soft Tissue,3
+SIDM00668,ACH-002245,no_pretreatment_expression_in_depmap_24q4,PT-tBHRaj,SIDP00125,,Lymphoid,3
+SIDM00669,ACH-000094,eligible,PT-bW9aaR,SIDP00124,,Pancreas,3
+SIDM00670,ACH-000270,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-htpobI,SIDP00123,ACH-000270,Pancreas,3
+SIDM00671,ACH-000061,eligible,PT-hDGIfb,SIDP00122,,Lymphoid,3
+SIDM00672,ACH-000625,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-oPfLLk,SIDP00121,ACH-000625,Liver,3
+SIDM00673,ACH-000668,eligible,PT-3DyHhv,SIDP00120,,Breast,3
+SIDM00675,ACH-000276,eligible,PT-S4bLNM,SIDP00119,ACH-000276,Breast,3
+SIDM00676,ACH-000547,eligible,PT-Tid1hK,SIDP00133,,Bladder/Urinary Tract,3
+SIDM00677,ACH-000007,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-NOXwpH,SIDP00152,ACH-000007,Bowel,3
+SIDM00678,ACH-000724,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-B0Dqk6,SIDP00134,ACH-000724,Bladder/Urinary Tract,3
+SIDM00679,ACH-001525,eligible,PT-GR4jOd,SIDP00136,,Cervix,3
+SIDM00680,ACH-000957,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-FXUrcz,SIDP00150,ACH-000957,Bowel,3
+SIDM00681,ACH-000252,eligible,PT-XQHvQF,SIDP00149,ACH-000252,Bowel,3
+SIDM00683,ACH-000977,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-tY34fU,SIDP00147,ACH-000977,Prostate,3
+SIDM00684,ACH-000595,eligible,PT-jhnjmL,SIDP00146,ACH-000595,CNS/Brain,3
+SIDM00685,ACH-000819,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-1DyLm0,SIDP00145,ACH-000819,CNS/Brain,3
+SIDM00686,ACH-000293,eligible,PT-tjaCAG,SIDP00144,,Uterus,3
+SIDM00687,ACH-000793,eligible,PT-xOmD9v,SIDP00143,,Esophagus/Stomach,3
+SIDM00688,ACH-002253,no_pretreatment_expression_in_depmap_24q4,PT-A8EHj7,SIDP00142,,Lymphoid,3
+SIDM00689,ACH-000151,eligible,PT-t7KWtB,SIDP00141,,Lymphoid,3
+SIDM00690,ACH-002251,no_pretreatment_expression_in_depmap_24q4,PT-BKuNli,SIDP00140,,Head and Neck,3
+SIDM00693,ACH-000396,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-jGS2bl,SIDP00138,ACH-000396,Bladder/Urinary Tract,3
+SIDM00694,ACH-000538,eligible,PT-AXbbCE,SIDP00137,,Bowel,3
+SIDM00695,ACH-000322,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-czDcsE,SIDP00135,ACH-000322,Skin,3
+SIDM00697,ACH-000830,eligible,PT-Fd4LwY,SIDP00184,,Lung,3
+SIDM00698,ACH-000506,eligible,PT-VTukYY,SIDP00186,,Lung,3
+SIDM00699,ACH-001138,no_pretreatment_expression_in_depmap_24q4,PT-XCPxrP,SIDP00230,,Lung,3
+SIDM00700,ACH-001363,no_pretreatment_expression_in_depmap_24q4,PT-CEEaIh,SIDP00229,,Lung,3
+SIDM00702,ACH-000311,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-6IoG5q,SIDP00228,ACH-000311,Lung,3
+SIDM00703,ACH-000929,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-29i6JV,SIDP00227,ACH-000929,Lung,3
+SIDM00704,ACH-000639,eligible,PT-PkJ80f,SIDP00226,,Lung,3
+SIDM00706,ACH-000290,eligible,PT-DzY90c,SIDP00225,,Lung,3
+SIDM00708,ACH-000841,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-lYuNel,SIDP00224,ACH-000841,Lung,3
+SIDM00709,ACH-000451,eligible,PT-hZbJSf,SIDP00223,,Lung,3
+SIDM00710,ACH-000394,eligible,PT-PzvfS6,SIDP00222,,Lung,3
+SIDM00711,ACH-000727,no_pretreatment_expression_in_depmap_24q4,PT-6N2wxK,SIDP00221,,Lung,3
+SIDM00713,ACH-000153,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-TexA3V,SIDP00220,ACH-000153,Pleura,3
+SIDM00715,ACH-000521,eligible,PT-hEuGfg,SIDP00219,ACH-000521,Lung,3
+SIDM00716,ACH-000481,eligible,PT-CazMr1,SIDP00231,ACH-000481,Lung,3
+SIDM00718,ACH-000860,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-W8OaFq,SIDP00246,ACH-000860,Lung,3
+SIDM00719,ACH-001364,no_pretreatment_expression_in_depmap_24q4,PT-hcoylX,SIDP00245,,Lung,3
+SIDM00720,ACH-000648,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-pVwyuS,SIDP00244,ACH-000648,Pleura,3
+SIDM00721,ACH-002171,no_pretreatment_expression_in_depmap_24q4,PT-CturGC,SIDP00243,,Lung,3
+SIDM00722,ACH-000092,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-GaubVg,SIDP00242,ACH-000092,Pleura,3
+SIDM00723,ACH-000186,eligible,PT-w40Tnr,SIDP00241,ACH-000186,Lung,3
+SIDM00724,ACH-000121,eligible,PT-5S5Gmg,SIDP00240,,Lung,3
+SIDM00726,ACH-000875,eligible,PT-SrAh0r,SIDP00239,ACH-000875,Lung,3
+SIDM00727,ACH-000951,eligible,PT-Q9lcwL,SIDP00238,,Lung,3
+SIDM00728,ACH-000718,eligible,PT-8wDCNH,SIDP00237,,Lung,3
+SIDM00729,ACH-000447,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-QmAMEj,SIDP00236,ACH-000447,Lung,3
+SIDM00730,ACH-000610,eligible,PT-mtt5MQ,SIDP00235,,Lung,3
+SIDM00731,ACH-000399,eligible,PT-FplxWn,SIDP00234,,Lung,3
+SIDM00732,ACH-002225,no_pretreatment_expression_in_depmap_24q4,PT-rz5abQ,SIDP00505,,CNS/Brain,3
+SIDM00733,ACH-000525,eligible,PT-NNs10U,SIDP00232,,Lung,3
+SIDM00734,ACH-000589,eligible,PT-KKsvGZ,SIDP00185,ACH-000589,Lung,3
+SIDM00735,ACH-000298,eligible,PT-2tJBcj,SIDP00218,,Lung,3
+SIDM00737,ACH-001362,no_pretreatment_expression_in_depmap_24q4,PT-lWWpjR,SIDP00201,,Lung,3
+SIDM00738,ACH-000282,eligible,PT-tUaDvw,SIDP00200,,Lung,3
+SIDM00739,ACH-000675,eligible,PT-HfJpz7,SIDP00199,,Lung,3
+SIDM00740,ACH-000747,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-CmsNht,SIDP00198,ACH-000747,Lung,3
+SIDM00741,ACH-000431,eligible,PT-5l8uJX,SIDP00197,,Lung,3
+SIDM00742,ACH-000021,eligible,PT-9p1WQv,SIDP00196,ACH-000021,Lung,3
+SIDM00743,ACH-000448,eligible,PT-3icxN1,SIDP00195,,Lung,3
+SIDM00744,ACH-000893,eligible,PT-yo5QST,SIDP00194,ACH-000893,Lung,3
+SIDM00745,ACH-000035,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-5LVIPg,SIDP00193,ACH-000035,Lung,3
+SIDM00746,ACH-000766,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-wZGKqJ,SIDP00192,ACH-000766,Lung,3
+SIDM00747,ACH-000744,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-9tlxuS,SIDP00191,ACH-000744,Lung,3
+SIDM00748,ACH-000015,eligible,PT-ffwajI,SIDP00190,ACH-000015,Lung,3
+SIDM00749,ACH-000916,eligible,PT-tMdDt6,SIDP00189,ACH-000916,Lung,3
+SIDM00750,ACH-000869,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-JylhbS,SIDP00188,ACH-000869,Lung,3
+SIDM00751,ACH-000892,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-msHTlh,SIDP00187,ACH-000892,Lung,3
+SIDM00753,ACH-000781,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-CKs1VS,SIDP00217,ACH-000781,Lung,3
+SIDM00754,ACH-000379,eligible,PT-ZMox9l,SIDP00202,,Lung,3
+SIDM00755,ACH-000888,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-JWHrxe,SIDP00204,ACH-000888,Lung,3
+SIDM00756,ACH-000886,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-bwPYLi,SIDP00216,ACH-000886,Lung,3
+SIDM00758,ACH-001137,no_pretreatment_expression_in_depmap_24q4,PT-v8h3uk,SIDP00215,,Lung,3
+SIDM00759,ACH-000587,eligible,PT-HkdFKw,SIDP00214,ACH-000587,Lung,3
+SIDM00760,ACH-000729,eligible,PT-LzHDTV,SIDP00213,,Lung,3
+SIDM00761,ACH-000752,eligible,PT-8aORoW,SIDP00212,,Lung,3
+SIDM00762,ACH-000414,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-0Fp6tq,SIDP00211,ACH-000414,Lung,3
+SIDM00763,ACH-000434,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-3DrWN5,SIDP00210,ACH-000434,Lung,3
+SIDM00766,ACH-000586,eligible,PT-0a2F5a,SIDP00209,,Lung,3
+SIDM00768,ACH-000894,eligible,PT-RPtiPJ,SIDP00207,,Lung,3
+SIDM00769,ACH-000733,eligible,PT-eGglPA,SIDP00206,ACH-000733,Lung,3
+SIDM00770,ACH-000559,eligible,PT-xIjoai,SIDP00205,,Lung,3
+SIDM00771,ACH-000496,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-5umTu0,SIDP00203,ACH-000496,Lung,3
+SIDM00772,ACH-000755,eligible,PT-DxHqyx,SIDP00118,,Breast,3
+SIDM00774,ACH-000691,eligible,PT-vOaofa,SIDP00117,,Breast,3
+SIDM00776,ACH-000501,eligible,PT-kCvNaO,SIDP00039,,Bowel,3
+SIDM00777,ACH-000360,eligible,PT-M0lnCb,SIDP00038,,Bowel,3
+SIDM00778,ACH-000403,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-cabct5,SIDP00037,ACH-000403,Bowel,3
+SIDM00779,ACH-000491,eligible,PT-5GhHA6,SIDP00036,,Bowel,3
+SIDM00781,ACH-001199,refit_donor:depmap_patient+sanger_patient,PT-GfrL06,SIDP00035,,Bowel,3
+SIDM00782,ACH-000381,eligible,PT-3aeu41,SIDP00034,,Bowel,3
+SIDM00783,ACH-000971,eligible,PT-2Roqq2,SIDP00033,ACH-000971,Bowel,3
+SIDM00785,ACH-000386,eligible,PT-7cCzYA,SIDP00031,,Myeloid,3
+SIDM00789,ACH-000997,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-i0VYNQ,SIDP00030,ACH-000997,Bowel,3
+SIDM00791,ACH-000551,eligible,PT-y8u0p3,SIDP00029,,Myeloid,3
+SIDM00792,ACH-002170,eligible,PT-tr3kfu,SIDP00041,,Lung,3
+SIDM00793,ACH-002236,no_pretreatment_expression_in_depmap_24q4,PT-YGnGsk,SIDP00043,,Lymphoid,3
+SIDM00794,ACH-001442,eligible,PT-QwG6Ej,SIDP00055,,Skin,3
+SIDM00795,ACH-000219,eligible,PT-3FxmoJ,SIDP00054,ACH-000219,Skin,3
+SIDM00796,ACH-000740,eligible,PT-T4PL7e,SIDP00053,,Head and Neck,3
+SIDM00797,ACH-000788,eligible,PT-ZSJTWI,SIDP00052,ACH-000788,Skin,3
+SIDM00798,ACH-000201,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-EY60tR,SIDP00051,ACH-000201,Kidney,3
+SIDM00799,ACH-000558,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-LA0Wfj,SIDP00050,ACH-000558,CNS/Brain,3
+SIDM00801,ACH-000008,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-fp8PeY,SIDP00049,ACH-000008,Skin,3
+SIDM00803,ACH-000411,eligible,PT-Kwk2bU,SIDP00047,ACH-000411,Kidney,3
+SIDM00806,ACH-000613,eligible,PT-epgMPc,SIDP00046,ACH-000613,Bone,3
+SIDM00807,ACH-000905,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-nC0LDL,SIDP00045,ACH-000905,Bladder/Urinary Tract,3
+SIDM00808,ACH-002252,no_pretreatment_expression_in_depmap_24q4,PT-kbk41J,SIDP00044,,Lymphoid,3
+SIDM00810,ACH-000757,eligible,PT-kI5CjI,SIDP00056,,Lung,3
+SIDM00812,ACH-000236,eligible,PT-DDlBLT,SIDP00027,,Bowel,3
+SIDM00813,ACH-001182,no_pretreatment_expression_in_depmap_24q4,PT-sJzdOB,SIDP00011,,Lymphoid,3
+SIDM00814,ACH-001401,eligible,PT-7a0mgm,SIDP00010,,Adrenal Gland,3
+SIDM00815,ACH-001418,eligible,PT-JGzDYG,SIDP00009,,Ovary/Fallopian Tube,3
+SIDM00816,ACH-002192,no_pretreatment_expression_in_depmap_24q4,PT-wvM1VG,SIDP00008,,Kidney,3
+SIDM00817,ACH-002191,no_pretreatment_expression_in_depmap_24q4,PT-E4jV53,SIDP00007,,Kidney,3
+SIDM00818,ACH-002190,no_pretreatment_expression_in_depmap_24q4,PT-bBuvEh,SIDP00006,,Kidney,3
+SIDM00819,ACH-002189,no_pretreatment_expression_in_depmap_24q4,PT-UGJTj8,SIDP00005,,Kidney,3
+SIDM00820,ACH-002188,no_pretreatment_expression_in_depmap_24q4,PT-A8lV6H,SIDP00004,,Kidney,3
+SIDM00821,ACH-002187,no_pretreatment_expression_in_depmap_24q4,PT-Nz9FZM,SIDP00003,,Kidney,3
+SIDM00826,ACH-001039,no_pretreatment_expression_in_depmap_24q4,PT-BLAWlD,SIDP00002,,Bowel,3
+SIDM00828,ACH-000054,eligible,PT-cVfhmE,SIDP00012,ACH-000054,Soft Tissue,3
+SIDM00829,ACH-000002,eligible,PT-5qa3uk,SIDP00028,,Myeloid,3
+SIDM00831,ACH-000207,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-5QKbtV,SIDP00014,ACH-000207,Head and Neck,3
+SIDM00832,ACH-000680,eligible,PT-R9aZKI,SIDP00026,ACH-000680,Bowel,3
+SIDM00833,ACH-000421,eligible,PT-M67oxD,SIDP00025,ACH-000421,Bowel,3
+SIDM00834,ACH-000470,eligible,PT-XPa83T,SIDP00024,,Bowel,3
+SIDM00835,ACH-000489,eligible,PT-EtFrRG,SIDP00023,,Bowel,3
+SIDM00837,ACH-000958,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-EB6qeM,SIDP00021,ACH-000958,Bowel,3
+SIDM00839,ACH-000950,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-6USEGU,SIDP00020,ACH-000950,Bowel,3
+SIDM00841,ACH-000651,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-IPboWn,SIDP00019,ACH-000651,Bowel,3
+SIDM00842,,unknown:no_depmap_id_in_cell_model_passports,,,,,
+SIDM00844,ACH-000654,eligible,PT-WEYO1e,SIDP00017,,Lymphoid,3
+SIDM00845,ACH-000786,eligible,PT-ieeLlY,SIDP00016,,Lymphoid,3
+SIDM00846,ACH-001086,eligible,PT-c34xau,SIDP00015,,Cervix,3
+SIDM00847,ACH-000169,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-TG4t9c,SIDP00013,ACH-000169,Soft Tissue,3
+SIDM00848,ACH-000052,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-IAac7b,SIDP00057,ACH-000052,Bone,3
+SIDM00849,ACH-000429,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-hu5eOQ,SIDP00058,ACH-000429,Kidney,3
+SIDM00850,ACH-000880,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-VHRCrj,SIDP00059,ACH-000880,Esophagus/Stomach,3
+SIDM00852,ACH-000389,eligible,PT-9RF4Fl,SIDP00103,ACH-000389,CNS/Brain,3
+SIDM00853,ACH-000835,eligible,PT-0RBdNq,SIDP00102,ACH-000835,Soft Tissue,3
+SIDM00854,ACH-000162,eligible,PT-MGPf78,SIDP00101,,Lymphoid,3
+SIDM00855,ACH-000375,eligible,PT-U7nXm3,SIDP00100,ACH-000375,Kidney,3
+SIDM00856,ACH-000096,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-ABKGjf,SIDP00099,ACH-000096,Kidney,3
+SIDM00857,ACH-000572,eligible,PT-GdtXdl,SIDP00098,ACH-000572,Skin,3
+SIDM00858,ACH-000082,eligible,PT-noCCE4,SIDP00097,ACH-000082,Bone,3
+SIDM00859,ACH-001498,eligible,PT-5d2l7D,SIDP00096,,Lymphoid,3
+SIDM00860,ACH-000846,eligible,PT-tolPHE,SIDP00095,ACH-000846,Head and Neck,3
+SIDM00861,ACH-000906,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-rH0cpo,SIDP00094,ACH-000906,Ovary/Fallopian Tube,3
+SIDM00863,ACH-001064,eligible,PT-Lz3i3Q,SIDP00093,,Lymphoid,3
+SIDM00864,ACH-001341,eligible,PT-tTbVoL,SIDP00092,,Cervix,3
+SIDM00865,ACH-000530,eligible,PT-Dxq8HG,SIDP00091,,Lung,3
+SIDM00866,ACH-000374,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-UPBMOO,SIDP00105,ACH-000374,Breast,3
+SIDM00867,ACH-000863,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-LeOcTX,SIDP00090,ACH-000863,CNS/Brain,3
+SIDM00870,ACH-000725,eligible,PT-gUhFHU,SIDP00116,,Breast,3
+SIDM00872,ACH-000859,eligible,PT-603OA3,SIDP00115,,Breast,3
+SIDM00874,ACH-000223,eligible,PT-Vntr9y,SIDP00114,ACH-000223,Breast,3
+SIDM00875,ACH-000624,eligible,PT-j1ziCB,SIDP00113,ACH-000624,Breast,3
+SIDM00877,ACH-000196,eligible,PT-ZerhVq,SIDP00112,,Breast,3
+SIDM00878,ACH-000930,eligible,PT-AHaEgg,SIDP00111,,Breast,3
+SIDM00879,ACH-000349,eligible,PT-nuy7MI,SIDP00110,,Breast,3
+SIDM00881,ACH-000352,eligible,PT-jBpXJh,SIDP00109,ACH-000352,Breast,3
+SIDM00882,ACH-000277,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-osxHUh,SIDP00108,ACH-000277,Breast,3
+SIDM00884,ACH-000699,eligible,PT-8MisfZ,SIDP00107,,Breast,3
+SIDM00885,ACH-000111,eligible,PT-yKJqsn,SIDP00106,,Breast,3
+SIDM00886,ACH-000334,eligible,PT-mgfMcU,SIDP00089,,Lymphoid,3
+SIDM00887,ACH-000211,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-5fvUg8,SIDP00088,ACH-000211,CNS/Brain,3
+SIDM00888,ACH-000055,eligible,PT-xKYZGz,SIDP00087,,CNS/Brain,3
+SIDM00889,ACH-001333,eligible,PT-9q6tDV,SIDP00072,,Cervix,3
+SIDM00890,ACH-000580,eligible,PT-Dlqu1U,SIDP00071,,Skin,3
+SIDM00892,ACH-000818,eligible,PT-EQndr2,SIDP00069,,Breast,3
+SIDM00893,ACH-000536,eligible,PT-jtQBfm,SIDP00068,,Breast,3
+SIDM00895,ACH-002215,eligible,PT-tSpUfL,SIDP00066,,Lymphoid,3
+SIDM00896,ACH-002214,eligible,PT-83LwGP,SIDP00065,,Lymphoid,3
+SIDM00898,ACH-000248,eligible,PT-8CE6ah,SIDP00064,,Breast,3
+SIDM00899,ACH-000222,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-y5xucl,SIDP00063,ACH-000222,Pancreas,3
+SIDM00900,ACH-002210,no_pretreatment_expression_in_depmap_24q4,PT-n0zwmY,SIDP00062,,Myeloid,3
+SIDM00901,ACH-000940,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-P1Vdpe,SIDP00061,ACH-000940,Uterus,3
+SIDM00903,ACH-000681,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-cqv92I,SIDP00060,ACH-000681,Lung,3
+SIDM00905,ACH-001334,eligible,PT-ERAmPK,SIDP00074,,Cervix,3
+SIDM00907,ACH-000440,eligible,PT-1BkfPG,SIDP00075,,Lymphoid,3
+SIDM00909,ACH-000644,eligible,PT-w6ABKA,SIDP00086,,Skin,3
+SIDM00910,ACH-000120,eligible,PT-6jhjWI,SIDP00085,,Peripheral Nervous System,3
+SIDM00917,ACH-002218,no_pretreatment_expression_in_depmap_24q4,PT-58XiOC,SIDP00082,,Myeloid,3
+SIDM00918,ACH-000103,eligible,PT-gCHPXX,SIDP00081,,Ovary/Fallopian Tube,3
+SIDM00919,ACH-000713,eligible,PT-FQOeFS,SIDP00080,ACH-000713,Ovary/Fallopian Tube,3
+SIDM00920,ACH-000783,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-dK1tBm,SIDP00079,ACH-000783,Breast,3
+SIDM00921,ACH-000264,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-T9nCW5,SIDP00078,ACH-000264,Lung,3
+SIDM00922,ACH-000392,eligible,PT-v3MIz8,SIDP00077,,Lung,3
+SIDM00923,ACH-001336,eligible,PT-QAGzTB,SIDP00076,,Cervix,3
+SIDM00924,ACH-000867,eligible,PT-3nyeTa,SIDP00083,,Lung,3
+SIDM00925,ACH-000638,eligible,PT-xglezn,SIDP00248,,Lung,3
+SIDM00926,ACH-000924,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-4qxYZb,SIDP00233,ACH-000924,Lung,3
+SIDM00927,ACH-000871,eligible,PT-IG35r8,SIDP00250,,Lung,3
+SIDM00928,ACH-000857,eligible,PT-IcfZvW,SIDP00416,,Breast,3
+SIDM00929,ACH-000516,eligible,PT-gEiUjw,SIDP00415,ACH-000516,Bone,3
+SIDM00930,ACH-001715,eligible,PT-fcGStb,SIDP00414,,Bone,3
+SIDM00931,ACH-000174,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-dTkV2T,SIDP00413,ACH-000174,Thyroid,3
+SIDM00932,ACH-000457,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-lO2Jn8,SIDP00412,ACH-000457,Kidney,3
+SIDM00933,ACH-000856,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-PgOEtc,SIDP00411,ACH-000856,Breast,3
+SIDM00934,ACH-000354,eligible,PT-MDCOET,SIDP00417,,Pancreas,3
+SIDM00935,ACH-002091,no_pretreatment_expression_in_depmap_24q4,PT-dvvVBK,SIDP00410,,Vulva/Vagina,3
+SIDM00936,ACH-000142,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Er9zxL,SIDP00408,ACH-000142,Bladder/Urinary Tract,3
+SIDM00937,ACH-000832,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-JCJHPr,SIDP00407,ACH-000832,Head and Neck,3
+SIDM00938,ACH-000902,eligible,PT-vbLgiZ,SIDP00406,,Breast,3
+SIDM00939,ACH-000826,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-nAjtb0,SIDP00405,ACH-000826,Lung,3
+SIDM00940,ACH-000212,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-y6HadC,SIDP00404,ACH-000212,Breast,3
+SIDM00941,ACH-000433,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-0UOmyW,SIDP00403,ACH-000433,Kidney,3
+SIDM00942,ACH-000518,eligible,PT-czsVU5,SIDP00409,,Head and Neck,3
+SIDM00943,ACH-000107,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-vjRLEt,SIDP00418,ACH-000107,Pancreas,3
+SIDM00944,ACH-000249,eligible,PT-hYUBUD,SIDP00419,,Bowel,3
+SIDM00946,ACH-000981,eligible,PT-zhUnhJ,SIDP00435,,Lymphoid,3
+SIDM00947,ACH-000244,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-9fPvh2,SIDP00434,ACH-000244,CNS/Brain,3
+SIDM00948,ACH-002232,no_pretreatment_expression_in_depmap_24q4,PT-HuRCiE,SIDP00433,,Lymphoid,3
+SIDM00949,ACH-000233,eligible,PT-zshCzw,SIDP00432,,Lymphoid,3
+SIDM00950,ACH-000243,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-dLpuzD,SIDP00431,ACH-000243,Pancreas,3
+SIDM00951,ACH-002222,no_pretreatment_expression_in_depmap_24q4,PT-qdQICQ,SIDP00430,,Lymphoid,3
+SIDM00952,ACH-002220,no_pretreatment_expression_in_depmap_24q4,PT-5tuiJU,SIDP00429,,Lymphoid,3
+SIDM00953,ACH-001049,no_pretreatment_expression_in_depmap_24q4,PT-Vc9FSH,SIDP00428,,Lung,3
+SIDM00954,ACH-001820,eligible,PT-UXPdpL,SIDP00427,,Breast,3
+SIDM00955,ACH-000812,eligible,PT-WHZxXI,SIDP00426,ACH-000812,Skin,3
+SIDM00956,ACH-000717,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-es34jp,SIDP00425,ACH-000717,Esophagus/Stomach,3
+SIDM00957,ACH-000350,eligible,PT-j0XD5z,SIDP00424,,Bowel,3
+SIDM00958,ACH-000920,eligible,PT-9UeFHL,SIDP00423,,Myeloid,3
+SIDM00961,ACH-000210,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-L8aHyf,SIDP00402,ACH-000210,Bone,3
+SIDM00962,ACH-000432,eligible,PT-6P3A35,SIDP00401,,Myeloid,3
+SIDM00963,ACH-000927,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Az6j9u,SIDP00400,ACH-000927,Breast,3
+SIDM00964,ACH-001453,eligible,PT-pIyNqk,SIDP00399,,Prostate,3
+SIDM00965,ACH-000800,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-RmrNlb,SIDP00249,ACH-000800,Lung,3
+SIDM00966,ACH-002182,no_pretreatment_expression_in_depmap_24q4,PT-SEFFqc,SIDP00378,,Ovary/Fallopian Tube,3
+SIDM00967,ACH-002181,no_pretreatment_expression_in_depmap_24q4,PT-B4cHwN,SIDP00377,,Ovary/Fallopian Tube,3
+SIDM00968,ACH-002140,refit_donor:depmap_patient+sanger_patient,PT-0hMOxQ,SIDP00376,,Ovary/Fallopian Tube,3
+SIDM00969,,unknown:no_depmap_id_in_cell_model_passports,,,,,
+SIDM00970,ACH-002235,no_pretreatment_expression_in_depmap_24q4,PT-00Jas3,SIDP00374,,Bladder/Urinary Tract,3
+SIDM00971,ACH-000828,eligible,PT-mV0nNw,SIDP00373,,Breast,3
+SIDM00973,ACH-000827,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-L3eOYW,SIDP00372,ACH-000827,Skin,3
+SIDM00974,ACH-002207,no_pretreatment_expression_in_depmap_24q4,PT-W5DHQ6,SIDP00371,,Skin,3
+SIDM00975,ACH-002206,no_pretreatment_expression_in_depmap_24q4,PT-7Zvs5p,SIDP00370,,Skin,3
+SIDM00976,ACH-002205,no_pretreatment_expression_in_depmap_24q4,PT-rEtHCm,SIDP00369,,Skin,3
+SIDM00980,ACH-000948,eligible,PT-VDIRwk,SIDP00380,ACH-000948,Esophagus/Stomach,3
+SIDM00981,ACH-000056,eligible,PT-QeK3sM,SIDP00436,,Lymphoid,3
+SIDM00982,ACH-000323,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-PE7kNG,SIDP00381,ACH-000323,CNS/Brain,3
+SIDM00983,ACH-000896,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-bDT6oy,SIDP00383,ACH-000896,Bladder/Urinary Tract,3
+SIDM00984,ACH-001452,no_pretreatment_expression_in_depmap_24q4,PT-FQ3AFJ,SIDP00398,,Lymphoid,3
+SIDM00985,ACH-000245,eligible,PT-IrNAYx,SIDP00397,,Lymphoid,3
+SIDM00986,ACH-000548,eligible,PT-p0K5QM,SIDP00396,,Head and Neck,3
+SIDM00987,ACH-000191,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Lc6cyf,SIDP00395,ACH-000191,Thyroid,3
+SIDM00988,ACH-000792,eligible,PT-FrUuvH,SIDP00394,ACH-000792,Kidney,3
+SIDM00989,ACH-000802,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-YqLKaW,SIDP00393,ACH-000802,Bladder/Urinary Tract,3
+SIDM00990,ACH-000603,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-BPHtVG,SIDP00392,ACH-000603,Lung,3
+SIDM00992,ACH-000456,eligible,PT-UFvK3A,SIDP00390,ACH-000456,Thyroid,3
+SIDM00993,ACH-000838,eligible,PT-CmSm57,SIDP00389,,Lymphoid,3
+SIDM00994,ACH-000105,eligible,PT-MYSpL6,SIDP00388,,Lymphoid,3
+SIDM00995,ACH-001328,eligible,PT-BB1vF7,SIDP00387,,Skin,3
+SIDM00996,ACH-001307,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-1llqWx,SIDP00386,ACH-001307,Thyroid,3
+SIDM00997,ACH-001306,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Dn9adW,SIDP00385,ACH-001306,Thyroid,3
+SIDM00998,ACH-000137,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-WFlL15,SIDP00384,ACH-000137,CNS/Brain,3
+SIDM00999,ACH-000973,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-P31KFG,SIDP00382,ACH-000973,Bladder/Urinary Tract,3
+SIDM01000,ACH-000304,refit_donor:depmap_patient+sanger_patient,PT-JAyPtz,SIDP00368,,Skin,3
+SIDM01001,ACH-000258,eligible,PT-XTyUEa,SIDP00437,,Breast,3
+SIDM01002,ACH-000117,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-qkpbqp,SIDP00439,ACH-000117,Breast,3
+SIDM01003,ACH-000101,eligible,PT-6Sunyd,SIDP00486,,Lymphoid,3
+SIDM01004,ACH-000983,eligible,PT-AcI1bM,SIDP00485,,Myeloid,3
+SIDM01005,ACH-000263,eligible,PT-uzWVHa,SIDP00484,,Myeloid,3
+SIDM01006,ACH-000193,eligible,PT-gADQdp,SIDP00483,,Lymphoid,3
+SIDM01007,ACH-002256,no_pretreatment_expression_in_depmap_24q4,PT-rfP1an,SIDP00482,,Lymphoid,3
+SIDM01008,ACH-000315,eligible,PT-lrPA2x,SIDP00481,,Lymphoid,3
+SIDM01009,ACH-000259,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-S07K7h,SIDP00487,ACH-000259,Peripheral Nervous System,3
+SIDM01010,ACH-000053,eligible,PT-nECHHn,SIDP00480,,Lymphoid,3
+SIDM01011,ACH-002254,no_pretreatment_expression_in_depmap_24q4,PT-hojCov,SIDP00478,,Lymphoid,3
+SIDM01012,ACH-000346,eligible,PT-Qpiidf,SIDP00477,,Lymphoid,3
+SIDM01013,ACH-000106,eligible,PT-JfG7uC,SIDP00476,,Lymphoid,3
+SIDM01015,ACH-000326,eligible,PT-mEKuqA,SIDP00475,,Myeloid,3
+SIDM01016,ACH-000995,eligible,PT-lj83Ht,SIDP00474,,Lymphoid,3
+SIDM01017,ACH-002255,no_pretreatment_expression_in_depmap_24q4,PT-kgcT41,SIDP00479,,Lymphoid,3
+SIDM01018,ACH-000815,eligible,PT-6Uzxpn,SIDP00488,,Lymphoid,3
+SIDM01019,ACH-002258,no_pretreatment_expression_in_depmap_24q4,PT-z6dvcU,SIDP00489,,Myeloid,3
+SIDM01020,ACH-000380,eligible,PT-n47XwC,SIDP00490,,Lymphoid,3
+SIDM01021,ACH-002223,no_pretreatment_expression_in_depmap_24q4,PT-YGlLSJ,SIDP00503,,CNS/Brain,3
+SIDM01023,ACH-000006,eligible,PT-ej13Dz,SIDP00502,,Myeloid,3
+SIDM01024,ACH-000784,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-YTdWR1,SIDP00501,ACH-000784,Esophagus/Stomach,3
+SIDM01025,ACH-000637,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-bnLm4Y,SIDP00500,ACH-000637,Esophagus/Stomach,3
+SIDM01026,ACH-000824,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-ItKoPJ,SIDP00499,ACH-000824,Esophagus/Stomach,3
+SIDM01027,ACH-000865,eligible,PT-zNE9qB,SIDP00498,,Esophagus/Stomach,3
+SIDM01028,ACH-000809,eligible,PT-zFPWWq,SIDP00497,ACH-000809,Esophagus/Stomach,3
+SIDM01029,ACH-000873,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-8iaWjG,SIDP00496,ACH-000873,Esophagus/Stomach,3
+SIDM01030,ACH-000693,eligible,PT-mOm35A,SIDP00495,ACH-000693,Esophagus/Stomach,3
+SIDM01031,ACH-000855,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-8JwTBr,SIDP00494,ACH-000855,Esophagus/Stomach,3
+SIDM01032,ACH-000823,eligible,PT-O7zBRO,SIDP00493,ACH-000823,Esophagus/Stomach,3
+SIDM01033,ACH-000486,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-W6AZYO,SIDP00492,ACH-000486,Bladder/Urinary Tract,3
+SIDM01034,ACH-001106,eligible,PT-6djQUQ,SIDP00491,,Lymphoid,3
+SIDM01036,ACH-000653,eligible,PT-vA8rQh,SIDP00473,,Lymphoid,3
+SIDM01037,ACH-000711,eligible,PT-K0vetf,SIDP00472,ACH-000711,Breast,3
+SIDM01038,ACH-000357,eligible,PT-97FBgP,SIDP00471,,Lymphoid,3
+SIDM01039,ACH-001529,eligible,PT-RI1Xeu,SIDP00470,,Uterus,3
+SIDM01040,ACH-000574,eligible,PT-WpzPv5,SIDP00451,,Ovary/Fallopian Tube,3
+SIDM01041,ACH-001500,eligible,PT-JtOhdx,SIDP00450,,Esophagus/Stomach,3
+SIDM01042,ACH-001065,no_pretreatment_expression_in_depmap_24q4,PT-gYTQ41,SIDP00449,,Breast,3
+SIDM01043,ACH-000913,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-6MnPg3,SIDP00448,ACH-000913,Uterus,3
+SIDM01044,ACH-000585,eligible,PT-HU0uli,SIDP00447,,Lung,3
+SIDM01045,ACH-000978,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-bmKWJL,SIDP00446,ACH-000978,Uterus,3
+SIDM01047,ACH-000295,eligible,PT-PfwDZx,SIDP00445,,Myeloid,3
+SIDM01048,ACH-000821,eligible,PT-G4TwMh,SIDP00444,,Lymphoid,3
+SIDM01051,ACH-000936,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-AiIzwN,SIDP00441,ACH-000936,Ovary/Fallopian Tube,3
+SIDM01052,ACH-000308,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-cdCVJ4,SIDP00440,ACH-000308,Ovary/Fallopian Tube,3
+SIDM01055,ACH-000098,eligible,PT-HmIANs,SIDP00452,ACH-000098,CNS/Brain,3
+SIDM01056,ACH-000330,eligible,PT-ykXL80,SIDP00438,,Breast,3
+SIDM01057,ACH-000081,eligible,PT-OtgTTm,SIDP00453,,Myeloid,3
+SIDM01058,ACH-000073,eligible,PT-wktVrL,SIDP00455,,Lymphoid,3
+SIDM01059,ACH-000915,eligible,PT-Jc7cdo,SIDP00469,ACH-000915,Skin,3
+SIDM01060,ACH-000882,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-MRf5jM,SIDP00468,ACH-000882,Skin,3
+SIDM01062,ACH-000643,eligible,PT-wBDiHn,SIDP00466,ACH-000643,Breast,3
+SIDM01064,ACH-000267,eligible,PT-YdqP9d,SIDP00464,,Lymphoid,3
+SIDM01066,ACH-000650,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Wg8rkx,SIDP00463,ACH-000650,Skin,3
+SIDM01067,ACH-000012,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-NdspH5,SIDP00462,ACH-000012,Lung,3
+SIDM01068,ACH-000562,eligible,PT-TdkTP0,SIDP00461,ACH-000562,Lung,3
+SIDM01069,ACH-000667,eligible,PT-uY17tx,SIDP00460,ACH-000667,Lung,3
+SIDM01070,ACH-000840,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-1JVU53,SIDP00459,ACH-000840,Lung,3
+SIDM01071,ACH-000515,eligible,PT-BuE22y,SIDP00458,,Lung,3
+SIDM01072,ACH-000878,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-WMdXaj,SIDP00457,ACH-000878,Lung,3
+SIDM01073,ACH-002242,no_pretreatment_expression_in_depmap_24q4,PT-5Qfjav,SIDP00456,,Lymphoid,3
+SIDM01076,ACH-000070,eligible,PT-0yrZJC,SIDP00379,,Lymphoid,3
+SIDM01077,ACH-000115,eligible,PT-O15HlH,SIDP00366,,Prostate,3
+SIDM01078,ACH-000790,eligible,PT-EI5eP1,SIDP00301,,Lung,3
+SIDM01079,ACH-000441,eligible,PT-wx4HmM,SIDP00300,ACH-000441,Skin,3
+SIDM01080,ACH-000181,eligible,PT-UbMDmb,SIDP00299,,Head and Neck,3
+SIDM01081,ACH-000238,eligible,PT-Kf5TA3,SIDP00298,,Head and Neck,3
+SIDM01082,ACH-000188,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Iz4kXj,SIDP00297,ACH-000188,Head and Neck,3
+SIDM01083,ACH-000254,eligible,PT-nowpOK,SIDP00296,,Head and Neck,3
+SIDM01084,ACH-000410,eligible,PT-mOrUlf,SIDP00295,,Bone,3
+SIDM01085,ACH-000242,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-9zV4k1,SIDP00294,ACH-000242,Bladder/Urinary Tract,3
+SIDM01086,ACH-000874,eligible,PT-eEEvwF,SIDP00293,,Lymphoid,3
+SIDM01087,ACH-000348,eligible,PT-xMEDHc,SIDP00292,,Skin,3
+SIDM01088,ACH-000965,eligible,PT-de7J0H,SIDP00291,ACH-000965,Uterus,3
+SIDM01089,ACH-000371,eligible,PT-B4jW32,SIDP00290,,Lymphoid,3
+SIDM01090,ACH-000943,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-9E5O4L,SIDP00289,ACH-000943,Bowel,3
+SIDM01092,ACH-002301,no_pretreatment_expression_in_depmap_24q4,PT-0drjoO,SIDP00288,,Lymphoid,3
+SIDM01093,ACH-000556,eligible,PT-ahSjGm,SIDP00302,,Cervix,3
+SIDM01095,,unknown:several_depmap_ids_in_cell_model_passports,,,,,
+SIDM01096,ACH-000400,eligible,PT-cPXTdY,SIDP00305,,Bowel,3
+SIDM01097,ACH-001193,eligible,PT-zjZ0Ko,SIDP00319,,Bone,3
+SIDM01098,ACH-000149,eligible,PT-ombRgU,SIDP00318,,Peripheral Nervous System,3
+SIDM01099,ACH-000341,eligible,PT-I4N9IW,SIDP00317,,Peripheral Nervous System,3
+SIDM01100,ACH-000366,eligible,PT-lIgcxS,SIDP00316,,Peripheral Nervous System,3
+SIDM01101,ACH-000260,eligible,PT-7WPGtR,SIDP00315,ACH-000260,Peripheral Nervous System,3
+SIDM01102,ACH-002316,no_pretreatment_expression_in_depmap_24q4,PT-I32vbo,SIDP00367,,Myeloid,3
+SIDM01103,ACH-000665,eligible,PT-41lHFE,SIDP00314,ACH-000665,Lung,3
+SIDM01104,ACH-000640,eligible,PT-Zpoh5W,SIDP00313,,Skin,3
+SIDM01105,ACH-000423,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-TEoeSm,SIDP00312,ACH-000423,Skin,3
+SIDM01106,ACH-000822,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-n2hnAf,SIDP00311,ACH-000822,Skin,3
+SIDM01107,ACH-000465,eligible,PT-spChit,SIDP00310,,Skin,3
+SIDM01108,ACH-000309,no_pretreatment_expression_in_depmap_24q4,PT-9oyPuO,SIDP00309,,Lung,3
+SIDM01109,ACH-000145,eligible,PT-LH2axx,SIDP00308,,Soft Tissue,3
+SIDM01110,ACH-000361,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-sPLV6L,SIDP00307,ACH-000361,Liver,3
+SIDM01111,ACH-000087,eligible,PT-VA04Md,SIDP00306,ACH-000087,Bone,3
+SIDM01112,ACH-000748,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-OexHxF,SIDP00304,ACH-000748,Bone,3
+SIDM01113,ACH-000939,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-b2KmUs,SIDP00320,ACH-000939,Uterus,3
+SIDM01114,ACH-001383,no_pretreatment_expression_in_depmap_24q4,PT-w5hVvu,SIDP00286,,Prostate,3
+SIDM01116,ACH-000789,eligible,PT-wTzkNy,SIDP00265,,Lung,3
+SIDM01117,ACH-002176,unknown:depmap_id_not_in_depmap_24q4_model_table,,,,,
+SIDM01118,ACH-002175,no_pretreatment_expression_in_depmap_24q4,PT-drG6wp,SIDP00263,,Lung,3
+SIDM01119,ACH-000775,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-u3m7Of,SIDP00262,ACH-000775,Lung,3
+SIDM01120,ACH-002174,no_pretreatment_expression_in_depmap_24q4,PT-Phesm0,SIDP00261,,Lung,3
+SIDM01121,ACH-000358,eligible,PT-XQlkPK,SIDP00260,,Lung,3
+SIDM01122,ACH-000853,eligible,PT-FGrsoV,SIDP00259,ACH-000853,Lung,3
+SIDM01123,ACH-000177,eligible,PT-Noh10Y,SIDP00258,,Prostate,3
+SIDM01124,ACH-000945,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-0uFhp8,SIDP00257,ACH-000945,Lung,3
+SIDM01125,ACH-000378,eligible,PT-svCGFs,SIDP00256,,Lung,3
+SIDM01126,ACH-001599,no_pretreatment_expression_in_depmap_24q4,PT-H6p5eD,SIDP00255,,Lung,3
+SIDM01127,ACH-000628,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-QC2SAk,SIDP00254,ACH-000628,Lung,3
+SIDM01128,ACH-000767,eligible,PT-1nXRn7,SIDP00253,,Lung,3
+SIDM01129,ACH-000816,eligible,PT-veV7dF,SIDP00252,,Lung,3
+SIDM01130,ACH-000395,eligible,PT-mQfWto,SIDP00251,ACH-000395,Lung,3
+SIDM01131,ACH-000355,eligible,PT-TQn0DO,SIDP00266,,Lung,3
+SIDM01132,ACH-001711,eligible,PT-lzKK9W,SIDP00285,,CNS/Brain,3
+SIDM01133,ACH-002177,no_pretreatment_expression_in_depmap_24q4,PT-vyk3tQ,SIDP00267,,Lung,3
+SIDM01134,ACH-000292,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-x8fAhk,SIDP00269,ACH-000292,Lung,3
+SIDM01135,ACH-000060,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-9JMXWA,SIDP00284,ACH-000060,Pancreas,3
+SIDM01136,ACH-000417,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-9CcA8P,SIDP00283,ACH-000417,Pancreas,3
+SIDM01137,ACH-000235,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-zLTXv3,SIDP00282,ACH-000235,Pancreas,3
+SIDM01138,ACH-000139,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-rXQo6a,SIDP00281,ACH-000139,Pancreas,3
+SIDM01139,ACH-000042,eligible,PT-QOpMVz,SIDP00280,ACH-000042,Pancreas,3
+SIDM01140,ACH-001374,eligible,PT-EoMkUH,SIDP00279,,Ovary/Fallopian Tube,3
+SIDM01141,ACH-000291,eligible,PT-MtLxSF,SIDP00278,,Ovary/Fallopian Tube,3
+SIDM01144,ACH-000303,eligible,PT-7cPLvN,SIDP00275,,Esophagus/Stomach,3
+SIDM01145,ACH-000581,eligible,PT-NDi54R,SIDP00274,,Esophagus/Stomach,3
+SIDM01146,ACH-000932,eligible,PT-3F7Xgi,SIDP00273,,Esophagus/Stomach,3
+SIDM01147,ACH-000427,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-e4bHZ8,SIDP00272,ACH-000427,Esophagus/Stomach,3
+SIDM01148,ACH-000050,eligible,PT-HOg2sh,SIDP00271,,Lymphoid,3
+SIDM01149,ACH-001365,no_pretreatment_expression_in_depmap_24q4,PT-mKeYkk,SIDP00270,,Lung,3
+SIDM01150,ACH-000416,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-YdBNCw,SIDP00268,ACH-000416,Lung,3
+SIDM01154,ACH-000953,eligible,PT-Zkuf8L,SIDP00332,,Lymphoid,3
+SIDM01155,ACH-000437,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-uhtVUf,SIDP00333,ACH-000437,CNS/Brain,3
+SIDM01156,ACH-000890,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-Np75OL,SIDP00334,ACH-000890,Lung,3
+SIDM01157,ACH-001400,eligible,PT-2KkY6l,SIDP00346,,Vulva/Vagina,3
+SIDM01159,ACH-002310,no_pretreatment_expression_in_depmap_24q4,PT-eA92bH,SIDP00344,,Soft Tissue,3
+SIDM01160,ACH-000384,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-9PFG4H,SIDP00343,ACH-000384,Bladder/Urinary Tract,3
+SIDM01161,ACH-001274,eligible,PT-IfpyhV,SIDP00348,,Soft Tissue,3
+SIDM01162,ACH-001398,eligible,PT-Xr379n,SIDP00335,,Kidney,3
+SIDM01163,ACH-000677,eligible,PT-Z9x3iF,SIDP00336,ACH-000677,Lung,3
+SIDM01164,ACH-000883,eligible,PT-u7Vp6O,SIDP00337,,CNS/Brain,3
+SIDM01165,ACH-000155,eligible,PT-qPqCUF,SIDP00338,ACH-000155,Pancreas,3
+SIDM01168,ACH-001399,eligible,PT-V8yAFO,SIDP00340,,Bowel,3
+SIDM01169,ACH-000885,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-6zI98h,SIDP00355,ACH-000885,Ovary/Fallopian Tube,3
+SIDM01170,ACH-000048,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-EehOTC,SIDP00354,ACH-000048,Ovary/Fallopian Tube,3
+SIDM01171,ACH-000571,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-dw7sni,SIDP00350,ACH-000571,CNS/Brain,3
+SIDM01172,ACH-000146,eligible,PT-Sv45MF,SIDP00353,,Myeloid,3
+SIDM01173,ACH-000772,eligible,PT-nDp3Xt,SIDP00352,,Soft Tissue,3
+SIDM01174,ACH-001402,eligible,PT-zjOA3C,SIDP00342,,Cervix,3
+SIDM01175,ACH-002309,no_pretreatment_expression_in_depmap_24q4,PT-CYTcP8,SIDP00341,,Soft Tissue,3
+SIDM01176,ACH-000059,eligible,PT-rikOUx,SIDP00330,,Lymphoid,3
+SIDM01177,ACH-002308,no_pretreatment_expression_in_depmap_24q4,PT-goHLRn,SIDP00331,,Lymphoid,3
+SIDM01178,ACH-002200,no_pretreatment_expression_in_depmap_24q4,PT-c9lrOB,SIDP00347,,Vulva/Vagina,3
+SIDM01179,ACH-001702,eligible,PT-vslXtO,SIDP00365,,Soft Tissue,3
+SIDM01180,ACH-000478,eligible,PT-KvGBYp,SIDP00322,,Liver,3
+SIDM01181,ACH-000221,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-7v9ThA,SIDP00323,ACH-000221,Liver,3
+SIDM01182,ACH-000522,eligible,PT-sPPqcj,SIDP00364,,Bladder/Urinary Tract,3
+SIDM01183,ACH-001417,no_pretreatment_expression_in_depmap_24q4,PT-MWTVtt,SIDP00363,,Lung,3
+SIDM01184,ACH-000018,eligible,PT-Mi0cKz,SIDP00349,ACH-000018,Bladder/Urinary Tract,3
+SIDM01185,ACH-002204,no_pretreatment_expression_in_depmap_24q4,PT-TtJhKT,SIDP00362,,Bone,3
+SIDM01186,ACH-000554,eligible,PT-i8kZN9,SIDP00361,,Breast,3
+SIDM01187,ACH-000568,eligible,PT-4c0rgH,SIDP00360,,Breast,3
+SIDM01188,ACH-000114,eligible,PT-SNQPtX,SIDP00329,,Pancreas,3
+SIDM01189,ACH-000075,eligible,PT-59c3mE,SIDP00359,,CNS/Brain,3
+SIDM01190,ACH-000720,eligible,PT-ACqBkd,SIDP00351,ACH-000720,Bladder/Urinary Tract,3
+SIDM01191,ACH-000364,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-WN1oZd,SIDP00358,ACH-000364,Bone,3
+SIDM01193,ACH-000040,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-5XnRfQ,SIDP00357,ACH-000040,CNS/Brain,3
+SIDM01194,ACH-000420,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-zjdwU2,SIDP00325,ACH-000420,Liver,3
+SIDM01197,ACH-000722,eligible,PT-04KbrE,SIDP00327,,Bowel,3
+SIDM01198,ACH-000567,eligible,PT-PA3Bay,SIDP00328,,Lymphoid,3
+SIDM01199,ACH-000493,refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model,PT-nNGWmq,SIDP00324,ACH-000493,Liver,3
+SIDM01201,ACH-002289,no_pretreatment_expression_in_depmap_24q4,PT-l5O2AK,SIDP00276,,Lymphoid,3
+SIDM01203,ACH-002291,eligible,PT-4gdieL,SIDP00277,,Testis,3
+SIDM01205,ACH-002314,no_pretreatment_expression_in_depmap_24q4,PT-ZwaNYv,SIDP00356,,Myeloid,3
+SIDM01206,ACH-002248,no_pretreatment_expression_in_depmap_24q4,PT-2Urqss,SIDP00527,,Peripheral Nervous System,3
+SIDM01210,ACH-002259,refit_donor:depmap_patient+sanger_patient,PT-hM3DN4,SIDP00889,,CNS/Brain,3
+SIDM01217,ACH-002276,no_pretreatment_expression_in_depmap_24q4,PT-DWKd8J,SIDP00911,,Myeloid,3
+SIDM01218,ACH-001530,eligible,PT-hB4ARO,SIDP00139,,Uterus,3
+SIDM01219,,unknown:no_depmap_id_in_cell_model_passports,,,,,
+SIDM01220,ACH-002269,no_pretreatment_expression_in_depmap_24q4,PT-zboiLS,SIDP00148,,CNS/Brain,3
+SIDM01228,ACH-001024,no_pretreatment_expression_in_depmap_24q4,PT-rXLMnY,SIDP00084,,Skin,3
+SIDM01229,ACH-002217,refit_donor:depmap_patient+sanger_patient,PT-k4Daz3,SIDP00067,,Peripheral Nervous System,3
+SIDM01233,ACH-000009,eligible,PT-puKIyc,SIDP00070,,Bowel,3
+SIDM01237,ACH-001021,no_pretreatment_expression_in_depmap_24q4,PT-qL6HtY,SIDP00073,,Liver,3
+SIDM01240,ACH-001002,no_pretreatment_expression_in_depmap_24q4,PT-5WoxMn,SIDP00048,,Skin,3
+SIDM01242,ACH-002162,no_pretreatment_expression_in_depmap_24q4,PT-Qsi22o,SIDP00618,,Skin,3
+SIDM01245,ACH-002216,no_pretreatment_expression_in_depmap_24q4,PT-qXF8IT,SIDP00391,,Lymphoid,3
+SIDM01246,ACH-002160,no_pretreatment_expression_in_depmap_24q4,PT-wGDMGe,SIDP00156,,Bone,3
+SIDM01247,ACH-002300,no_pretreatment_expression_in_depmap_24q4,PT-k9PrKk,SIDP00287,,Lymphoid,3
+SIDM01248,ACH-001023,refit_donor:depmap_patient+sanger_patient,PT-llVV5F,SIDP00339,,Head and Neck,3
+SIDM01251,ACH-002240,no_pretreatment_expression_in_depmap_24q4,PT-PrSlzw,SIDP00104,,Lymphoid,3
+SIDM01259,ACH-002238,no_pretreatment_expression_in_depmap_24q4,PT-ffpEbF,SIDP00595,,Lymphoid,3
+SIDM01261,ACH-002208,no_pretreatment_expression_in_depmap_24q4,PT-k1TO7o,SIDP00978,,Breast,3
+SIDM01265,ACH-000763,eligible,PT-wvxTew,SIDP00165,,Lymphoid,3

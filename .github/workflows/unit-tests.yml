@@ -30,3 +30,4 @@ jobs:
           python tests/test_known_drug_bundle.py
           python tests/test_equation_benchmark.py
           python tests/test_study_import.py
+          python tests/test_external_test.py

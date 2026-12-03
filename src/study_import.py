@@ -85,11 +85,12 @@ DOSE_TOLERANCE = 0.10
 VIABILITY_CONVERSIONS = {
     "prism_log2fc": "published replicate-collapsed log2(treated / DMSO) per cell line, compound and dose; used as "
                     "published (ComBat-corrected by the publishers)",
-    "gdsc_raw_intensity": "not executed while GDSC2 outcomes are reserved. When opened: per plate, "
-                          "v = (I - mean(I of wells tagged B)) / (mean(I of negative-control wells) - mean(I of B)), "
-                          "label = log2(max(v, 2**-10)), median over replicate wells of the same model, drug and "
-                          "concentration. Which negative-control tag (NC-0 or NC-1) is the vehicle must be confirmed "
-                          "from the release documentation before the study is opened.",
+    "gdsc_raw_intensity": "not executed while GDSC2 outcomes are reserved. When opened, by the one-time scorer of "
+                          "experiments/gdsc2-external-test-1/analysis-plan.json only: per plate, "
+                          "v = (I - mean(I of wells tagged B)) / (mean(I of wells tagged NC-1) - mean(I of B)), "
+                          "label = log2(max(v, 2**-10)), median over replicate wells within a plate and then over "
+                          "plates of the same model, drug and concentration. NC-1 is the negative control treated "
+                          "with DMSO and B is media without cells (release 8.5 raw-data dictionary).",
 }
 
 OBSERVATION_FIELDS = (
@@ -587,6 +588,14 @@ def confirmation_allowed(registry, study, release):
 # ---------------------------------------------------------------------------
 
 PRISM_FIGSHARE = "https://figshare.com/articles/dataset/PRISM_Repurposing_19Q4_Dataset/9393293/4"
+# The published protocol, kept apart from the row-level field (which the release files do not have).
+PRISM_PUBLISHED_EXPOSURE = {
+    "exposure_days": 5, "exposure_h": exposure_hours(5, "days"),
+    "scope": "the screen as published; not a per-row field of the release files",
+    "source": "Corsello et al., Nature Cancer 1, 235-248 (2020), Methods, PRISM screening: 'After a five-day "
+              "incubation, cells were lysed.' Figure 1b: 'Pools are lysed 5 days after perturbation'",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7328899/",
+}
 
 
 def prism_hts002_metadata(cache=PRISM_CACHE, replicate_cache=PRISM_REPLICATE_CACHE):
@@ -634,16 +643,20 @@ def prism_manifests(cache=PRISM_CACHE, replicate_cache=PRISM_REPLICATE_CACHE, de
     hts002_tokens = {k: v for k, v in tokens.items() if k.startswith("HTS002:")}
     prism = {
         "format": STUDY_MANIFEST_FORMAT, "study": "PRISM_Repurposing_secondary", "release": "19Q4_HTS002",
-        "manifest_version": 1, "role": "development",
+        "manifest_version": 2, "role": "development",
         "role_reason": "fit and inspected by every earlier QHL experiment and by the 0.3.0 equation benchmark",
+        "corrections": ["version 2 records the published five-day protocol next to the missing row-level duration; "
+                        "version 1 recorded only that no duration is given per row"],
         "doi": "10.6084/m9.figshare.9393293.v4",
         "assay": {"technology": "PRISM pooled barcoded cell lines, Luminex MFI readout",
                   "screen_id": "HTS002", "control": "DMSO vehicle wells",
                   "replicate_links": "replicate-level treatment table (detection plates, wells) in the replicate "
                                      "release; the collapsed values are medians over replicates",
-                  "exposure": {"exposure_h": None, "status": "not recorded per row in the release files",
-                               "evidence": f"HTS002 detection-plate names carry no duration token "
-                                           f"({hts002_tokens}); MTS010 plate names carry '120H'"},
+                  "exposure": {"row_level": {"exposure_h": None,
+                                             "status": "not recorded per row in the release files",
+                                             "evidence": f"HTS002 detection-plate names carry no duration token "
+                                                         f"({hts002_tokens}); MTS010 plate names carry '120H'"},
+                               "published_protocol": PRISM_PUBLISHED_EXPOSURE},
                   "dose_unit": "uM", "dose_grid_uM": list(PRISM_GRID_UM),
                   "batch": "published values are ComBat-corrected"},
         "endpoints": [{"kind": "viability", "name": "log2 fold change relative to DMSO", "unit": "log2 ratio",
@@ -687,6 +700,19 @@ GDSC_FITTED_KEEP = ("DATASET", "NLME_RESULT_ID", "NLME_CURVE_ID", "COSMIC_ID", "
                     "TCGA_DESC", "DRUG_ID", "DRUG_NAME", "PUTATIVE_TARGET", "PATHWAY_NAME", "COMPANY_ID",
                     "WEBRELEASE", "MIN_CONC", "MAX_CONC")
 GDSC_FITTED_RESERVED = ("LN_IC50", "AUC", "RMSE", "Z_SCORE")
+# Tags that are not drug treatments. NC-1 wells and DMSO back-fill rows carry the DMSO drug id (4000), so
+# controls are recognized by tag, not by an empty DRUG_ID. Positive-control titrations (PC#-D#-S) stay
+# (model, drug) pairs: the release fits curves for them.
+GDSC_CONTROL_TAGS = ("NC-0", "NC-1", "B", "UN-USED", "DMSO")
+GDSC_DICTIONARY = {
+    "name": "GDSC_Raw_Data_Description.pdf",
+    "DURATION": "Duration of the assay in days from cell line drug treatment to end point measurement",
+    "plate": "Each plate is plated with a single cell line",
+    "CONC": "micromolar",
+    "tags": {"NC-0": "negative control, no treatment", "NC-1": "negative control, treated with DMSO",
+             "B": "blank: no drug, no cells, media only", "L#-D#-S": "library drug, single agent (D1 is the highest "
+             "concentration)", "DMSO": "back-fill row at the position of a drug row", "UN-USED": "no cells"},
+}
 
 
 def _metadata_line(line):
@@ -729,8 +755,8 @@ def scan_gdsc_raw(path):
                     models[model] = {"COSMIC_ID": f[ix["COSMIC_ID"]], "CELL_LINE_NAME": f[ix["CELL_LINE_NAME"]]}
                 for key in ("RESEARCH_PROJECT", "ASSAY", "DURATION", "DRUGSET_ID"):
                     fields_seen[key][f[ix[key]]] += 1
-                if _missing(drug):
-                    kind = tag.split("-")[0] if tag else "NA"
+                kind = tag.split("-")[0] if tag else "NA"
+                if tag in GDSC_CONTROL_TAGS or kind in ("NC", "PC") or _missing(drug):
                     plates[barcode][kind if kind in ("NC", "B", "PC", "UN") else tag] += 1
                     if kind == "NC":
                         plates[barcode][tag] += 1
@@ -808,7 +834,7 @@ def gdsc2_import(downloads=GDSC_DOWNLOADS):
     compounds85, compounds84 = rel85 / "screened_compounds_rel_8.5.csv", rel84 / "screened_compounds_rel_8.4.csv"
     cmp_path = downloads / "cmp" / "model_list_latest.csv.gz"
     digests = {p: sha256_file(p) for p in (raw_path, fitted85, fitted84, compounds85, compounds84, cmp_path)}
-    raw = _cached("gdsc2-raw-metadata", digests[raw_path], lambda: scan_gdsc_raw(raw_path))
+    raw = _cached("gdsc2-raw-metadata-v2", digests[raw_path], lambda: scan_gdsc_raw(raw_path))
     fit85 = gdsc2_fitted_ids(fitted85, digests[fitted85])
     fit84 = gdsc2_fitted_ids(fitted84, digests[fitted84])
     drugs85, drugs84 = read_screened_compounds(compounds85), read_screened_compounds(compounds84)
@@ -846,7 +872,7 @@ def gdsc2_import(downloads=GDSC_DOWNLOADS):
             "fitted85": fit85, "fitted84_n": len(fit84["rows"]), "drugs": drugs85, "models": models,
             "duplicates": duplicates, "consistency": consistency,
             "paths": {"raw": raw_path, "fitted85": fitted85, "fitted84": fitted84, "compounds85": compounds85,
-                      "compounds84": compounds84, "cmp": cmp_path}}
+                      "compounds84": compounds84, "cmp": cmp_path, "dictionary": rel85 / GDSC_DICTIONARY["name"]}}
 
 
 def gdsc2_manifests(gdsc):
@@ -856,6 +882,8 @@ def gdsc2_manifests(gdsc):
     raw_fields = gdsc["raw"]["fields"]
     duration = sorted(raw_fields.get("DURATION", {}))
     assay = sorted(raw_fields.get("ASSAY", {}))
+    exposure = [{"original": d, "original_unit": "days", "exposure_h": exposure_hours(d, "days")} for d in duration]
+    dictionary = paths["dictionary"]
     common = {
         "format": STUDY_MANIFEST_FORMAT, "study": "GDSC2", "manifest_version": 1, "outcomes_read": False,
         "identifiers": {"drug": "GDSC DRUG_ID (names and synonyms only; no structure in the release)",
@@ -864,14 +892,26 @@ def gdsc2_manifests(gdsc):
     }
     m85 = dict(common)
     m85.update({
-        "release": "8.5", "role": "reserved_confirmation",
+        "release": "8.5", "role": "reserved_confirmation", "manifest_version": 2,
+        "corrections": [
+            "version 2 reads DURATION in days, as the release's raw-data dictionary defines it (4 days = 96 h); "
+            "version 1 left the unit unstated",
+            "version 2 counts control wells by TAG: every plate has NC-1 (DMSO) wells, which version 1 reported as 0 "
+            "because NC-1 rows carry the DMSO drug id (4000); negative-control, blank, unused and back-fill rows are "
+            "no longer counted as (model, drug) pairs. The positive-control titration (PC#-D#-S, drug id 1862) still "
+            "is, because the release fits a curve for it"],
         "role_reason": "metadata inspected, outcomes unopened; usable to confirm a checkpoint frozen before opening, "
                        "on donors that the checkpoint never saw. Public data: unopened by QHL, not blinded to the field.",
         "assay": {"technology": "GDSC2 cell viability screen, luminescence readout", "ASSAY_values": assay,
                   "DURATION_values": duration,
-                  "exposure": {"exposure_h": None, "original": duration,
-                               "status": "DURATION is recorded but its unit is not stated in the file; not converted"},
-                  "control": "negative-control wells (tags NC-0, NC-1) and blank wells (tag B) on every plate",
+                  "exposure": {"exposure_h": exposure[0]["exposure_h"] if len(exposure) == 1 else None,
+                               "values": exposure,
+                               "unit_source": {"file": dictionary.name, "sha256": sha256_file(dictionary),
+                                               "definition": GDSC_DICTIONARY["DURATION"]},
+                               "status": "from treatment to end-point measurement, per the raw-data dictionary"},
+                  "control": "per plate: NC-1 negative control treated with DMSO, NC-0 untreated negative control, "
+                             "B blank (media, no cells)",
+                  "plate": GDSC_DICTIONARY["plate"], "tags": GDSC_DICTIONARY["tags"],
                   "replicate_links": "BARCODE (plate), POSITION (well), SCAN_ID",
                   "dose_unit": "uM (CONC column)", "plates": gdsc["raw"]["plates"]},
         "endpoints": [
@@ -896,6 +936,7 @@ def gdsc2_manifests(gdsc):
             file_entry(paths["compounds85"], source_url=GDSC_URL.format(release="8.5", name=paths["compounds85"].name),
                        sha256=dig[rel(paths["compounds85"])]),
             file_entry(paths["cmp"], source_url=CMP_URL, sha256=dig[rel(paths["cmp"])]),
+            file_entry(dictionary, source_url=GDSC_URL.format(release="8.5", name=dictionary.name)),
         ],
     })
     m84 = dict(common)
@@ -1026,8 +1067,8 @@ def coverage_table(prism_meta, prism_cells_by_drug, gdsc, catalog_donor, express
             "gdsc_max_conc_uM": max(concs) if concs else None,
             "prism_grid_doses_matched_within_10pct": len(matched_grid),
             "matched_doses_uM": ";".join(f"{d:g}" for d in matched_grid),
-            "prism_exposure": "not recorded", "gdsc_exposure": "DURATION " + "/".join(
-                sorted(gdsc["raw"]["fields"].get("DURATION", {}))) + " (unit not stated)",
+            "prism_exposure": "published protocol 5 days (120 h); not recorded per row",
+            "gdsc_exposure": "DURATION " + "/".join(sorted(gdsc["raw"]["fields"].get("DURATION", {}))) + " days",
             "prism_endpoint": "viability: log2 FC vs DMSO",
             "gdsc_endpoints": "viability: raw luminescence (reserved); ic50, auc (reserved, separate endpoints)",
         })
@@ -1046,7 +1087,8 @@ def coverage_table(prism_meta, prism_cells_by_drug, gdsc, catalog_donor, express
             donor_role.get(e.get("donor_group"), "not_in_prism_split") for e in
             {donor_of(e, m): e for m, e in mapping.items() if e.get("has_expression_24q4")}.values())),
         "patient_donor_conflicts": conflicts,
-        "exposure_match": "not verifiable: PRISM HTS002 does not record exposure per row; GDSC2 DURATION has no unit",
+        "exposure_match": "different: PRISM's published protocol is five days (120 h, not recorded per row) and "
+                          "GDSC2 DURATION is 4 days (96 h); a comparison is a cross-assay transfer",
         "endpoint_match": "both are post-treatment viability, measured differently (pooled barcode abundance vs "
                           "per-well luminescence); fitted IC50 and AUC are different endpoints and are never mixed "
                           "with viability",

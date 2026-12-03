@@ -1,0 +1,32 @@
+{
+  "depmap_crossref": {
+    "file": "PortalCompounds.csv (DepMap Public 24Q4)",
+    "sha256": "8078ad69c27378a8101e90358dc216bfa03156c20f3087b66a260b90a8fad992",
+    "url": "https://ndownloader.figshare.com/files/51065762"
+  },
+  "gdsc_names": {
+    "columns": [
+      "DRUG_NAME",
+      "SYNONYMS"
+    ],
+    "file": "screened_compounds_rel_8.5.csv",
+    "sha256": "d3cbb8b595980b36bf92d54af1da1dd995d2e2ce624c7cc70aacf2a754dce782"
+  },
+  "gdsc_own_structure_annotation": "not available: release 8.5 files carry names, synonyms and targets only, and www.cancerrxgene.org answered HTTP 410 (retired) on 2026-12-02",
+  "prism_structures": {
+    "column": "smiles",
+    "file": "secondary-screen-replicate-collapsed-treatment-info.csv",
+    "sha256": "9d0d1fb4faa87a63cd84965ec5e2b55a9df5680520a41b029abb679cfd4384f7"
+  },
+  "pubchem": {
+    "local_cache_sha256": "816e6a48a125a41d86b520b972930e244b89a932081ba1a63b7a727b25dc8b9c",
+    "names_looked_up": 738,
+    "retrieved_utc": [
+      "2026-12-02T22:45:38+00:00",
+      "2026-12-02T22:52:34+00:00"
+    ],
+    "service": "PUG REST compound/name/<name>/property/InChIKey,IsomericSMILES"
+  },
+  "rdkit_version": "2024.09.6",
+  "standardization": "RDKit largest fragment, uncharged; standard InChIKey of that parent"
+}

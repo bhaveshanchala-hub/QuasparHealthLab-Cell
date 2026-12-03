@@ -25,6 +25,7 @@ sys.path.insert(0, str(SRC))
 import study_import as si  # noqa: E402
 
 SECRET = "SECRET-OUTCOME-7731"
+MANIFESTS = Path(__file__).resolve().parents[1] / "experiments" / "data-manifests"
 
 
 def _obs(**overrides):
@@ -255,6 +256,73 @@ class ReservedReaderTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 si.scan_gdsc_raw(bad)
         self.assertEqual(si._metadata_line("a,b,c," + SECRET), ["a", "b", "c"])
+
+
+class CorrectionTest(unittest.TestCase):
+    """Exposure units and control wells, as the release's own raw-data dictionary defines them."""
+
+    def test_controls_are_recognized_by_tag_not_by_an_empty_drug_id(self):
+        header = ",".join(si.GDSC_RAW_COLUMNS + si.GDSC_RAW_RESERVED)
+
+        def line(position, tag, drug, conc):
+            values = {"RESEARCH_PROJECT": "P", "BARCODE": "B1", "SCAN_ID": "1", "DATE_CREATED": "d",
+                      "SCAN_DATE": "d", "CELL_ID": "1", "MASTER_CELL_ID": "1", "COSMIC_ID": "9", "CELL_LINE_NAME": "X",
+                      "SANGER_MODEL_ID": "M1", "SEEDING_DENSITY": "100", "DRUGSET_ID": "7", "ASSAY": "Glo",
+                      "DURATION": "4", "POSITION": str(position), "TAG": tag, "DRUG_ID": drug, "CONC": conc}
+            return ",".join(values[c] for c in si.GDSC_RAW_COLUMNS) + "," + SECRET
+        rows = [line(1, "NC-1", "4000", "NA"), line(2, "NC-1", "4000", "NA"), line(3, "NC-0", "NA", "NA"),
+                line(4, "B", "NA", "NA"), line(5, "L1-D1-S", "1003", "10"), line(5, "DMSO", "4000", "NA"),
+                line(6, "UN-USED", "NA", "NA"), line(7, "PC1-D1-S", "1862", "10")]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "raw.csv.zip"
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("raw.csv", "\n".join([header] + rows) + "\n")
+            out = si.scan_gdsc_raw(path)
+        # DMSO (drug id 4000) is not a drug; the positive-control titration is one, as in the fitted-curve file
+        self.assertEqual(set(out["pairs"]), {"M1|1003", "M1|1862"})
+        self.assertEqual(out["pairs"]["M1|1003"]["n_wells"], 1)
+        wells = out["plates"]["control_wells_per_plate"]
+        self.assertEqual(wells["NC-1"]["median"], 2)
+        self.assertEqual(wells["NC-0"]["median"], 1)
+        self.assertEqual(wells["B"]["median"], 1)
+        self.assertNotIn(SECRET, json.dumps(out))
+
+    def test_gdsc2_duration_is_in_days(self):
+        self.assertEqual(si.exposure_hours("4", "days"), 96.0)
+        self.assertIn("in days", si.GDSC_DICTIONARY["DURATION"])
+        self.assertIn("single cell line", si.GDSC_DICTIONARY["plate"])
+        self.assertEqual(si.GDSC_DICTIONARY["tags"]["NC-1"], "negative control, treated with DMSO")
+        manifest = json.loads((MANIFESTS / "GDSC2-8.5-v2.json").read_text(encoding="utf-8"))
+        self.assertTrue(si.verify_manifest(manifest))
+        exposure = manifest["assay"]["exposure"]
+        self.assertEqual(exposure["exposure_h"], 96.0)
+        self.assertEqual(exposure["values"], [{"original": "4", "original_unit": "days", "exposure_h": 96.0}])
+        self.assertEqual(len(exposure["unit_source"]["sha256"]), 64)
+        self.assertEqual((manifest["role"], manifest["outcomes_read"]), ("reserved_confirmation", False))
+        self.assertGreaterEqual(manifest["assay"]["plates"]["control_wells_per_plate"]["NC-1"]["min"], 10)
+
+    def test_prism_published_protocol_is_kept_apart_from_the_missing_row_field(self):
+        self.assertEqual((si.PRISM_PUBLISHED_EXPOSURE["exposure_days"], si.PRISM_PUBLISHED_EXPOSURE["exposure_h"]),
+                         (5, 120.0))
+        manifest = json.loads((MANIFESTS / "PRISM_Repurposing_secondary-19Q4_HTS002-v2.json").read_text(
+            encoding="utf-8"))
+        self.assertTrue(si.verify_manifest(manifest))
+        exposure = manifest["assay"]["exposure"]
+        self.assertIsNone(exposure["row_level"]["exposure_h"])
+        self.assertEqual(exposure["published_protocol"]["exposure_h"], 120.0)
+        self.assertIn("not a per-row field", exposure["published_protocol"]["scope"])
+
+    def test_committed_registry_lists_both_manifest_versions_and_keeps_the_reservation(self):
+        registry = si.load_registry(MANIFESTS / "study-registry.json")
+        for key, name in (("GDSC2@8.5", "GDSC2-8.5"), ("PRISM_Repurposing_secondary@19Q4_HTS002",
+                                                        "PRISM_Repurposing_secondary-19Q4_HTS002")):
+            listed = {m["manifest_version"]: m["manifest_sha256"] for m in registry["releases"][key]["manifests"]}
+            self.assertEqual(sorted(listed), [1, 2])
+            for version, digest in listed.items():
+                manifest = json.loads((MANIFESTS / f"{name}-v{version}.json").read_text(encoding="utf-8"))
+                self.assertEqual(manifest["manifest_sha256"], digest)
+        self.assertIn(registry["releases"]["GDSC2@8.5"]["role"], ("reserved_confirmation", "confirmation_opened"))
+        self.assertNotEqual(registry["releases"]["GDSC2@8.5"]["role"], "development")
 
 
 class RegistryTest(unittest.TestCase):

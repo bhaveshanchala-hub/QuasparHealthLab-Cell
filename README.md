@@ -116,6 +116,17 @@ OPENBLAS_NUM_THREADS=1 python src/equation_benchmark.py run --n-boot 1000 --work
 python src/study_import.py coverage
 ```
 
+## External test 1: GDSC2 8.5 (scored once: improvement not demonstrated)
+
+`src/external_test.py` runs the first test of the expression equation on data that took no part in choosing it. Four checkpoints fitted on the same 329 PRISM donor groups (E2 expression, E1 tissue, E0 dose median, E3a) predict GDSC2 8.5 wells for 59 compounds verified by structure, at 214 drug-dose groups PRISM tested, in 466 cell models whose donors were never in a fit: 49,836 rows. It is a cross-assay transfer test (PRISM five-day pooled barcodes against GDSC2 four-day CellTiter-Glo). The analysis plan, the cohort, the predictions and their hashes were committed before any outcome was read; the scorer opened the outcomes once, on 2026-12-03, and recorded it. The seven-drug partner bundle is not involved.
+
+Registered verdict: improvement not demonstrated. Cell-effect MAE is 0.38056 for E2 and 0.37720 for E1, a difference of +0.00336 (95% interval −0.00185 to +0.01066) on all 49,836 rows. As a descriptive secondary result, E2 orders cells within a drug and dose better than E1 (within-group Spearman difference +0.110, 95% interval +0.089 to +0.129, on the 161 groups where both are defined). GDSC2 8.5 is now development data. Details: [docs/external-test-1.md](docs/external-test-1.md).
+
+```bash
+python src/external_test.py verify
+python tests/test_external_test.py
+```
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)

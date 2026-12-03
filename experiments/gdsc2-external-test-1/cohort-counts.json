@@ -1,0 +1,249 @@
+{
+  "cohort": {
+    "cell_models": 466,
+    "donor_groups_by_prism_role": {
+      "frozen_holdout": 99,
+      "not_in_prism_split": 367
+    },
+    "dose_codes": {
+      "0": 44,
+      "1": 20,
+      "2": 29,
+      "3": 23,
+      "4": 20,
+      "5": 77,
+      "6": 1
+    },
+    "doses_per_compound": {
+      "1": 15,
+      "2": 19,
+      "3": 6,
+      "4": 2,
+      "7": 7,
+      "8": 5,
+      "9": 4,
+      "10": 1
+    },
+    "drug_dose_groups": 214,
+    "gdsc_drug_ids": 63,
+    "prism_compounds": 59,
+    "rows": 49836,
+    "rows_with_lineage_seen_by_tissue_model": 36389,
+    "unique_donor_groups": 466,
+    "wells": 105371
+  },
+  "cohort_before_group_minimum": {
+    "cell_models": 466,
+    "donor_groups": 466,
+    "drug_dose_groups": 214,
+    "gdsc_drug_ids": 63,
+    "prism_compounds": 59,
+    "rows": 49836
+  },
+  "compound_identity": {
+    "unknown:drug_id_not_in_screened_compounds_file": 4,
+    "unknown:gdsc_structure_no_pubchem_record": 54,
+    "unknown:gdsc_structure_several_structures": 2,
+    "unknown:gdsc_structure_synonym_conflict": 8,
+    "unknown:no_prism_compound_with_this_structure_or_name": 160,
+    "unknown:stereochemistry_or_isotope_layer_differs": 7,
+    "verified": 64
+  },
+  "created_utc": "2026-12-02T22:58:13+00:00",
+  "dose_matching": {
+    "experiments_off_grid": 368270
+  },
+  "earlier_estimate": {
+    "benchmark_drugs_with_a_name_match_and_a_grid_dose": 68,
+    "never_seen_donor_groups": 471,
+    "source": "experiments/results/study-coverage-0.3.0-summary.json (PR #10)"
+  },
+  "experiment_id": "qhl-external-test-1-gdsc2-8.5",
+  "experiments_dropped_because_the_model_is_not_eligible": {
+    "no_pretreatment_expression_in_depmap_24q4": 23417,
+    "refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model": 26552,
+    "refit_donor:depmap_patient+sanger_patient": 1074,
+    "unknown:depmap_id_not_in_depmap_24q4_model_table": 485,
+    "unknown:no_depmap_id_in_cell_model_passports": 736,
+    "unknown:rrid_conflict": 288,
+    "unknown:several_depmap_ids_in_cell_model_passports": 107
+  },
+  "expression": {
+    "cells_checked": 466,
+    "cells_expected": 466,
+    "columns_identical_to_checkpoint_gene_columns": true,
+    "entrez_ids_on_two_columns": 17,
+    "gene_columns": 19193,
+    "gene_identifier": "symbol and Entrez id from the column header",
+    "max_abs_difference_float32": 0.0,
+    "nonfinite_values": 0,
+    "source_file": "OmicsExpressionProteinCodingGenesTPMLogp1.csv",
+    "source_md5_recorded": "71794802b750ce77c422dad0720a40af"
+  },
+  "files": {
+    "cell-model-identity.csv": "66e3defcf729dc5bce710b938622a4342b6c5cfe8fda222a38f6c21eec51d415",
+    "cohort-donors-per-drug-and-dose.csv": "347ce2e22557f81acfcc0bf29de4be0b282e3f468ae74dde422616c8edb811af",
+    "cohort.csv.gz": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa",
+    "compound-identity.csv": "f48459f79727b86e095ba0d52b069c4a7ee4680a177ae250d4bcb42fc9956ee3"
+  },
+  "gdsc2_drug_ids_in_raw_data": 299,
+  "gdsc2_models_in_raw_data": 969,
+  "group_minimum": {
+    "cell_models": 10,
+    "donor_groups": 10
+  },
+  "model_identity": {
+    "eligible": 467,
+    "no_pretreatment_expression_in_depmap_24q4": 237,
+    "refit_donor:cell+catalog_group+depmap_patient+sanger_patient+sanger_model": 240,
+    "refit_donor:depmap_patient+sanger_patient": 10,
+    "unknown:depmap_id_not_in_depmap_24q4_model_table": 5,
+    "unknown:no_depmap_id_in_cell_model_passports": 7,
+    "unknown:rrid_conflict": 2,
+    "unknown:several_depmap_ids_in_cell_model_passports": 1
+  },
+  "plates": {
+    "blank_wells_per_plate": {
+      "max": 28,
+      "median": 28,
+      "min": 28
+    },
+    "n": 16354,
+    "negative_control_wells_per_plate": {
+      "max": 194,
+      "median": 126,
+      "min": 110
+    }
+  },
+  "raw_scan": {
+    "rows_of_cohort_drugs_in_unused_wells": {
+      "other_tag|R#-D#-S": 84532,
+      "several_drug_rows|L#-D#-S": 2968
+    },
+    "tally": {
+      "plates": 16354,
+      "usable_drug_wells": 958561
+    }
+  },
+  "refit_donors": {
+    "cells_in_those_groups": 335,
+    "checkpoint_lineages_differing_from_depmap_model_table": 0,
+    "depmap_patient_ids": 329,
+    "development_donor_groups_sha256": "c48bb3b219e25f2d878af23c30f0e82bac5a7fb2db3df07ba5df943a3819669e",
+    "groups": 329,
+    "sanger_patient_ids": 328,
+    "split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78"
+  },
+  "same_development_fit": {
+    "compounds_cells_rows": true,
+    "development_cells_and_lineages": true,
+    "development_donor_groups": true,
+    "expression_manifest": true,
+    "fit_masks": true,
+    "gene_columns": true,
+    "split": true,
+    "tested_doses": true,
+    "training_frame": true
+  },
+  "verified_drug_ids_with_a_prism_tested_dose": 63,
+  "verified_drug_ids_with_usable_single_agent_wells": 64,
+  "verified_drug_ids_without_a_prism_tested_dose": [
+    "1007"
+  ],
+  "verified_gdsc_drug_ids": 64,
+  "verified_prism_compounds": 59,
+  "versus_earlier_estimate": {
+    "donors": {
+      "cohort_donor_groups": 466,
+      "cohort_models_not_in_the_earlier_estimate": 0,
+      "earlier_estimate": 471,
+      "earlier_rule": "GDSC2 model with one DepMap id in Cell Model Passports and 24Q4 expression whose catalog donor group is not a refit donor; no patient-level or reciprocal check",
+      "of_those": {
+        "eligible_but_no_cohort_experiment": 1,
+        "in_cohort": 466,
+        "refit_donor:depmap_patient+sanger_patient": 3,
+        "unknown:rrid_conflict": 1
+      }
+    },
+    "drugs": {
+      "cohort_compounds": 59,
+      "cohort_compounds_not_in_the_earlier_estimate": [
+        {
+          "gdsc_drug_ids": "2172",
+          "prism_broad_id": "BRD-K54606188-001-13-1",
+          "prism_names": "JQ1-(+)",
+          "why_absent_before": "found by structure, names differ"
+        }
+      ],
+      "earlier_estimate": 68,
+      "earlier_rule": "benchmark drug with a GDSC name or synonym match and a GDSC2 concentration within 10% of the nominal PRISM grid; structures unverified",
+      "no_longer_included": [
+        {
+          "gdsc_drug_ids": "1512",
+          "prism_broad_id": "BRD-A09722536-002-18-0",
+          "prism_name": "cyclophosphamide",
+          "reason": "identity_unknown:gdsc_structure_synonym_conflict"
+        },
+        {
+          "gdsc_drug_ids": "1024",
+          "prism_broad_id": "BRD-A27376179-001-01-3",
+          "prism_name": "lestaurtinib",
+          "reason": "identity_unknown:stereochemistry_or_isotope_layer_differs"
+        },
+        {
+          "gdsc_drug_ids": "1563",
+          "prism_broad_id": "BRD-K26531771-001-02-2",
+          "prism_name": "EPZ-5676",
+          "reason": "identity_unknown:stereochemistry_or_isotope_layer_differs"
+        },
+        {
+          "gdsc_drug_ids": "194;1559",
+          "prism_broad_id": "BRD-K41859756-001-06-8",
+          "prism_name": "NVP-AUY922",
+          "reason": "identity_unknown:gdsc_structure_synonym_conflict"
+        },
+        {
+          "gdsc_drug_ids": "1016",
+          "prism_broad_id": "BRD-K42898655-001-01-8",
+          "prism_name": "temsirolimus",
+          "reason": "identity_unknown:stereochemistry_or_isotope_layer_differs"
+        },
+        {
+          "gdsc_drug_ids": "1852",
+          "prism_broad_id": "BRD-K47557313-001-02-7",
+          "prism_name": "LY2109761",
+          "reason": "identity_unknown:gdsc_structure_synonym_conflict"
+        },
+        {
+          "gdsc_drug_ids": "1006",
+          "prism_broad_id": "BRD-K71847383-001-12-5",
+          "prism_name": "cytarabine",
+          "reason": "identity_unknown:stereochemistry_or_isotope_layer_differs"
+        },
+        {
+          "gdsc_drug_ids": "1061",
+          "prism_broad_id": "BRD-K78809024-001-05-7",
+          "prism_name": "SB-590885",
+          "reason": "identity_unknown:stereochemistry_or_isotope_layer_differs"
+        },
+        {
+          "gdsc_drug_ids": "185;1510",
+          "prism_broad_id": "BRD-K86118762-001-01-8",
+          "prism_name": "linsitinib",
+          "reason": "identity_unknown:stereochemistry_or_isotope_layer_differs"
+        },
+        {
+          "gdsc_drug_ids": "299;1594",
+          "prism_broad_id": "BRD-K87124298-001-03-4",
+          "prism_name": "OSI-027",
+          "reason": "identity_unknown:stereochemistry_or_isotope_layer_differs"
+        }
+      ],
+      "of_those": {
+        "identity_unknown:gdsc_structure_synonym_conflict": 3,
+        "identity_unknown:stereochemistry_or_isotope_layer_differs": 7,
+        "in_cohort": 58
+      }
+    }
+  }
+}

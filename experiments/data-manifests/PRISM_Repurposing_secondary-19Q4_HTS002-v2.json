@@ -1,0 +1,97 @@
+{
+  "assay": {
+    "batch": "published values are ComBat-corrected",
+    "control": "DMSO vehicle wells",
+    "dose_grid_uM": [
+      10.0,
+      2.5,
+      0.625,
+      0.15625,
+      0.0390625,
+      0.009765625,
+      0.00244140625,
+      0.0006103515625
+    ],
+    "dose_unit": "uM",
+    "exposure": {
+      "published_protocol": {
+        "exposure_days": 5,
+        "exposure_h": 120.0,
+        "scope": "the screen as published; not a per-row field of the release files",
+        "source": "Corsello et al., Nature Cancer 1, 235-248 (2020), Methods, PRISM screening: 'After a five-day incubation, cells were lysed.' Figure 1b: 'Pools are lysed 5 days after perturbation'",
+        "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7328899/"
+      },
+      "row_level": {
+        "evidence": "HTS002 detection-plate names carry no duration token ({'HTS002:None': 40224}); MTS010 plate names carry '120H'",
+        "exposure_h": null,
+        "status": "not recorded per row in the release files"
+      }
+    },
+    "replicate_links": "replicate-level treatment table (detection plates, wells) in the replicate release; the collapsed values are medians over replicates",
+    "screen_id": "HTS002",
+    "technology": "PRISM pooled barcoded cell lines, Luminex MFI readout"
+  },
+  "corrections": [
+    "version 2 records the published five-day protocol next to the missing row-level duration; version 1 recorded only that no duration is given per row"
+  ],
+  "counts": {
+    "cell_lines_in_release": 588,
+    "hts002_compounds": 1396,
+    "hts002_treatment_columns": 11168
+  },
+  "doi": "10.6084/m9.figshare.9393293.v4",
+  "endpoints": [
+    {
+      "conversion": "published replicate-collapsed log2(treated / DMSO) per cell line, compound and dose; used as published (ComBat-corrected by the publishers)",
+      "kind": "viability",
+      "name": "log2 fold change relative to DMSO",
+      "timing": "post_treatment",
+      "unit": "log2 ratio"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 91620551,
+      "path": ".data-cache/prism-19q4/secondary-screen-replicate-collapsed-logfold-change.csv",
+      "sha256": "a358beb9efbc96b3d777cbb0212e4cd724080f17970d241627ccd17855d21939",
+      "source_url": "https://figshare.com/articles/dataset/PRISM_Repurposing_19Q4_Dataset/9393293/4"
+    },
+    {
+      "bytes": 3788355,
+      "path": ".data-cache/prism-19q4/secondary-screen-replicate-collapsed-treatment-info.csv",
+      "sha256": "9d0d1fb4faa87a63cd84965ec5e2b55a9df5680520a41b029abb679cfd4384f7",
+      "source_url": "https://figshare.com/articles/dataset/PRISM_Repurposing_19Q4_Dataset/9393293/4"
+    },
+    {
+      "bytes": 40979,
+      "path": ".data-cache/prism-19q4/secondary-screen-cell-line-info.csv",
+      "sha256": "b93436b5f4bcf5fd14589697be4ca8f99ffd99d639223080380bc514c3718d27",
+      "source_url": "https://figshare.com/articles/dataset/PRISM_Repurposing_19Q4_Dataset/9393293/4"
+    },
+    {
+      "bytes": 7647,
+      "path": ".data-cache/prism-19q4/secondary-screen-readme.txt",
+      "sha256": "ed453e2bbaecff26cf923d8a69290f2c18fd7488d5a7d6903821980e6d49c99d",
+      "source_url": "https://figshare.com/articles/dataset/PRISM_Repurposing_19Q4_Dataset/9393293/4"
+    },
+    {
+      "bytes": 15690740,
+      "path": ".data-cache/prism-19q4-replicate/secondary-screen-replicate-treatment-info.csv",
+      "sha256": "84c0043e3cdbd37a4f9b66fb62900053b5ac695f4edb6bd0a0c9d4b6168918d6",
+      "source_url": "https://figshare.com/articles/dataset/PRISM_Repurposing_19Q4_Dataset/9393293/4"
+    }
+  ],
+  "format": "qhl-study-manifest/1",
+  "identifiers": {
+    "cell": "DepMap ID (ACH-...)",
+    "donor": "same_donor_split_group in catalog/QHL_Cell_Model_Coverage.csv",
+    "drug": "Broad ID (BRD-...)"
+  },
+  "manifest_sha256": "96a616c3289dc81acd82769f2bce50755ccd35ded92aa32095b95c4dcbb5b463",
+  "manifest_version": 2,
+  "outcomes_read": true,
+  "release": "19Q4_HTS002",
+  "role": "development",
+  "role_reason": "fit and inspected by every earlier QHL experiment and by the 0.3.0 equation benchmark",
+  "study": "PRISM_Repurposing_secondary"
+}

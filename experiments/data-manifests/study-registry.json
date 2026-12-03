@@ -45,6 +45,13 @@
           "event": "registered",
           "role": "reserved_confirmation",
           "utc": "2026-12-02T15:16:31Z"
+        },
+        {
+          "checkpoint_sha256": "001e56d54e6cccb38e3fb4b2b82bb5fc2e662a452909934b17eb22ebc5ef48e4",
+          "event": "confirmation",
+          "from": "reserved_confirmation",
+          "to": "confirmation_opened",
+          "utc": "2026-12-03T04:25:08+00:00"
         }
       ],
       "manifests": [
@@ -52,10 +59,15 @@
           "manifest_sha256": "666dd6ec7869d577d40fcad24ba454a0edb465db0e8bfb7066084bb2676f5fc0",
           "manifest_version": 1,
           "utc": "2026-12-02T15:16:31Z"
+        },
+        {
+          "manifest_sha256": "793d310ba4bd77d947a87b03bfe4d20bd97ba6aa34e2765dcf145807e8e75e4a",
+          "manifest_version": 2,
+          "utc": "2026-12-02T23:17:55Z"
         }
       ],
       "release": "8.5",
-      "role": "reserved_confirmation",
+      "role": "confirmation_opened",
       "study": "GDSC2"
     },
     "PRISM_Repurposing_secondary@19Q4_HTS002": {
@@ -71,6 +83,11 @@
           "manifest_sha256": "214d95d4930e782b14cf99115928226357576e76cb4817f8111e2ff1dd9ae49a",
           "manifest_version": 1,
           "utc": "2026-12-02T15:16:23Z"
+        },
+        {
+          "manifest_sha256": "96a616c3289dc81acd82769f2bce50755ccd35ded92aa32095b95c4dcbb5b463",
+          "manifest_version": 2,
+          "utc": "2026-12-02T23:01:10Z"
         }
       ],
       "release": "19Q4_HTS002",
