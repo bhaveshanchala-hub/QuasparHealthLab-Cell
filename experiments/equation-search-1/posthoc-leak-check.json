@@ -1,0 +1,26 @@
+{
+ "format": "qhl-equation-search-posthoc-leak-check/1",
+ "experiment_id": "qhl-equation-search-1",
+ "status": "post hoc, written after the result was read; descriptive; not part of the plan and not used by its verdict",
+ "what": "outer fold 0 refitted with the 10300 outcomes of its held-out donors replaced by random numbers (seed 20261205); training outcomes unchanged",
+ "outer_fold": 0,
+ "held_out_outcomes_replaced": 10300,
+ "selected_in_the_search": "TG.tissue_genes.spread@e2:global",
+ "selected_with_scrambled_held_out_outcomes": "TG.tissue_genes.spread@e2:global",
+ "best_inner_formula_unchanged": true,
+ "comparator_lambda_difference": 0.0,
+ "inner_errors_compared": 550,
+ "largest_difference_in_an_inner_error": 4.989374547403891e-07,
+ "inner_error_note": "the committed attempts are rounded to six decimals, so differences up to 5e-7 are rounding",
+ "largest_difference_in_a_weight_of_the_selected_formula": 0.0,
+ "held_out_error_with_scrambled_outcomes": {
+  "search_procedure": 0.8394045785941819,
+  "E2_scaled_refit": 0.803085722627562,
+  "E0_dose_median": 0.7991298634671566,
+  "E1_tissue": 0.8020597541495745,
+  "E2_expression": 0.8208622781899023
+ },
+ "code_sha256": "ee63b190b33946c4027c3f026f290fdba7522418095e8a605c136f6378a40c8b",
+ "result_sha256": "3ea645c8a4e2a7e4e4502f2ac683264800d4ddf51c3dc8242038c24c709d9802",
+ "passed": true
+}

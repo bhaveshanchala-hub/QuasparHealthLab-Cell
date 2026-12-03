@@ -70,6 +70,12 @@ over to the partner's assay; the second is what the study tests.
 
 - Cell lines only. The models have no evidence for primary cells, tumor
   samples or organoids; such samples can be measured and shown, not scored.
+- Solid-tumour lineages are where the claim applies. PRISM's training lines
+  had no lymphoid or myeloid lines, and in GDSC2 scaled E2 gained nothing over
+  E0 among blood-cancer lines (a split made after the fact:
+  [equation-search.md](equation-search.md)). Blood-cancer lines, if supplied,
+  are best reported separately; that choice must be fixed before outcomes are
+  released.
 - A different assay may need a different multiplier. A result of *not
   confirmed* would not show that E2's ranking is useless.
 - Partner files, predictions and weights stay on the analysis machines and out
