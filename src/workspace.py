@@ -1,0 +1,1463 @@
+#!/usr/bin/env python3
+"""Local experiment workspace: import a drug, samples and a plate, then inspect measured and predicted responses.
+
+    python src/workspace.py serve                 http://127.0.0.1:8765, this machine only
+    python src/workspace.py example --out DIR     write the example files for the loaded checkpoint
+    python src/workspace.py predict --drug F --samples F --expression F --plate F [--outcomes F] --out DIR
+    python src/workspace.py models                which checkpoint is loaded
+
+The page (``src/workspace.html``) and the ``predict`` command go through the
+same ``Session``, so they give the same numbers. Predictions come from the
+saved checkpoints through ``equation_benchmark.predict_requests``; nothing is
+fitted, refitted or tuned by an upload. The frozen E0, E1 and E2 checkpoints
+under ``.data-cache/checkpoints`` are used when present. Without them (a fresh
+clone, CI) a tiny SYNTHETIC demonstration checkpoint is built from a fixed
+seed: random weights, fitted to nothing, labelled as such everywhere.
+
+Uploads and session files stay under ``.data-cache/workspace`` (gitignored).
+The server binds to loopback, refuses any other Host, and never makes an
+outbound request. This is a research prototype: it describes assay response in
+cell models and gives no treatment recommendation.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import math
+import secrets
+import sys
+import threading
+import urllib.parse
+from collections import OrderedDict, defaultdict
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import equation_benchmark as eb  # noqa: E402
+import external_test as xt  # noqa: E402
+import known_drug_bundle as kb  # noqa: E402
+import workspace_intake as wi  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGE = Path(__file__).resolve().parent / "workspace.html"
+WORK_DIR = ROOT / ".data-cache" / "workspace"
+CHECKPOINT_ROOT = ROOT / ".data-cache" / "checkpoints"
+FROZEN_VERSION = "qhl-hts002-equation-candidate-0.3.0-{equation}"
+CANDIDATE_PATH = ROOT / "experiments" / "gdsc2-e2-scale-dev-1" / "candidate.json"
+GDSC_IDENTITY = ROOT / "experiments" / "gdsc2-external-test-1" / "compound-identity.csv"
+EXAMPLE_DIR = ROOT / "examples" / "workspace"
+
+E0, E1, E2, SCALED = "E0_dose_median", "E1_tissue", "E2_expression", "E2_scaled"
+CHECKPOINT_MODELS = (E0, E1, E2)
+MODELS = (E0, E1, E2, SCALED)
+MODEL_LABELS = {E0: "E0 drug and dose", E1: "E1 tissue", E2: "E2 expression", SCALED: "Scaled E2"}
+MODEL_FORMULAS = {
+    E0: "m[drug, dose]: the training median at that dose; the same for every cell",
+    E1: "m[drug, dose] + tissue term",
+    E2: "m[drug, dose] + expression term",
+    SCALED: "m_ref + lambda * (E2 - m_ref), where m_ref is the mean E2 prediction of the reference samples",
+}
+PREDICTED_UNIT = "log2 fold change in viability against vehicle (PRISM five-day pooled assay)"
+MEASURED_UNIT = "log2(viability / vehicle) on the same plate"
+SUPPORTED_DOMAIN = (
+    "Cancer cell lines; compounds that have a fitted QHL model (exact structure or catalog match); "
+    "concentrations within 1.10-fold of one the model was trained at; pretreatment expression as "
+    "log2(TPM+1) with every gene the drug's model needs.")
+SUPPORTED_SAMPLE_TYPE = "cell line"
+MIN_REFERENCE_DONORS = 2
+EVALUATED_MIN_MODELS = 10
+EVALUATED_MIN_DONORS = 10
+TRAINING_EXPOSURE_H = "120"
+# E2 is withheld when its expression term (E2 - E0) is larger than this. The largest term seen for
+# training or held-out DepMap cell lines is about 3 log2 units; an input that gives more than twice
+# that is on a different scale from the data the model was fitted on.
+MAX_EXPRESSION_TERM = 6.0
+DEMO_NOTICE = "SYNTHETIC demonstration model: numbers are not predictions"
+DEMO_SEED = 20261203
+EXAMPLE_SEED = 1904
+MAX_UPLOAD_BYTES = 64 * 1024 * 1024
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
+RECORD_FORMAT = "qhl-workspace-prediction-record/1"
+SEAL_FORMAT = "qhl-workspace-seal/1"
+STATE_FORMAT = "qhl-workspace-state/1"
+
+
+class WorkspaceRefused(ValueError):
+    """A request the workspace must not carry out (for example outcomes before the seal)."""
+
+
+def sha256_file(path):
+    return kb.sha256_file(path)
+
+
+# ---------------------------------------------------------------------------
+# Synthetic demonstration checkpoint (same format as the frozen ones; fitted to nothing)
+# ---------------------------------------------------------------------------
+DEMO_COMPOUNDS = (
+    {"id": "QHL-DEMO-0001", "name": "Demo compound A (synthetic)", "smiles": "CCOC(=O)c1ccc(NC(=O)C2CC2)cc1"},
+    {"id": "QHL-DEMO-0002", "name": "Demo compound B (synthetic)", "smiles": "O=C(Nc1ccccc1)C1CCN(Cc2ccncc2)CC1"},
+)
+DEMO_GENES = tuple(f"DEMOG{i:02d} ({9000000 + i})" for i in range(1, 13))
+DEMO_LEVELS = ("Bowel", "Breast", "Lung", "Skin")
+UNFAMILIAR_SMILES = "CC(C)(C)c1ccc(OCC(=O)N2CCC(n3ccnn3)CC2)c(F)c1"
+
+
+def build_demo_checkpoints(root, seed=DEMO_SEED):
+    """Write three tiny checkpoints with random weights. They are not fitted to any data."""
+    root = Path(root)
+    rng = np.random.default_rng(seed)
+    concentrations = [10.0 / 4 ** k for k in range(8)]
+    z_all = np.log10(concentrations)
+    z_mu, z_sd = float(z_all.mean()), float(z_all.std())
+    per_compound = []
+    for index, compound in enumerate(DEMO_COMPOUNDS):
+        genes = list(DEMO_GENES[index * 4:index * 4 + 8])
+        per_compound.append({
+            "prefix": f"c{index:04d}", "broad_id": compound["id"], "genes": genes,
+            "dose_median": np.round(-2.2 * np.exp(-0.55 * np.arange(8)) + rng.normal(0, 0.03, 8), 6),
+            "t_coef": np.round(rng.normal(0, 0.12, 2 * len(DEMO_LEVELS)), 6),
+            "x_coef": np.round(rng.normal(0, 0.15, 16), 6),
+            "x_mu": np.round(rng.uniform(2.5, 5.5, 8), 6), "x_sd": np.round(rng.uniform(0.8, 1.6, 8), 6),
+        })
+    t_mu = np.full(len(DEMO_LEVELS), 1.0 / len(DEMO_LEVELS))
+    t_sd = np.sqrt(t_mu * (1.0 - t_mu))
+    paths = {}
+    for equation in CHECKPOINT_MODELS:
+        path = root / f"qhl-workspace-SYNTHETIC-demo-1-{equation}"
+        path.mkdir(parents=True, exist_ok=True)
+        arrays, compounds = {}, []
+        for item in per_compound:
+            p = item["prefix"]
+            arrays[f"{p}/dose_median"] = item["dose_median"]
+            entry = {"broad_id": item["broad_id"], "prefix": p, "screened_gene_ids": [], "blocks": {},
+                     "z_mu": z_mu, "z_sd": z_sd, "levels": list(DEMO_LEVELS)}
+            if equation == E1:
+                n = len(DEMO_LEVELS)
+                entry["blocks"] = {"T": {"coef_index": list(range(n))}, "Tz": {"coef_index": list(range(n, 2 * n))}}
+                arrays[f"{p}/coef"], arrays[f"{p}/col_mean"] = item["t_coef"], np.zeros(2 * n)
+            if equation == E2:
+                entry["screened_gene_ids"] = item["genes"]
+                entry["blocks"] = {"X": {"coef_index": list(range(8)), "gene_positions": list(range(8))},
+                                   "Xz": {"coef_index": list(range(8, 16)), "gene_positions": list(range(8))}}
+                arrays[f"{p}/coef"], arrays[f"{p}/col_mean"] = item["x_coef"], np.zeros(16)
+            if equation in (E1, E2):
+                arrays[f"{p}/t_mu"], arrays[f"{p}/t_sd"] = t_mu, t_sd
+                arrays[f"{p}/x_med"], arrays[f"{p}/x_mu"] = item["x_mu"], item["x_mu"]
+                arrays[f"{p}/x_sd"] = item["x_sd"]
+            compounds.append(entry)
+        np.savez(path / "arrays.npz", **arrays)
+        n_compounds = len(per_compound)
+        np.savez(path / "reference_predictions.npz",
+                 cells=np.array(["SYNTHETIC"]), broads=np.array([c["broad_id"] for c in per_compound]),
+                 cell=np.zeros(n_compounds * 8, dtype=np.int32),
+                 broad=np.repeat(np.arange(n_compounds, dtype=np.int32), 8),
+                 conc=np.tile(np.array(concentrations), n_compounds),
+                 code=np.tile(np.arange(8, dtype=np.int8), n_compounds),
+                 prediction=np.concatenate([c["dose_median"] for c in per_compound]))
+        manifest = {
+            "checkpoint_format": eb.CHECKPOINT_FORMAT, "version": path.name,
+            "status": "SYNTHETIC demonstration: random weights from a fixed seed, fitted to no data",
+            "equation": equation,
+            "equation_formula": {E0: "y = m[drug, dose]", E1: "y = m[drug, dose] + T(lineage) a + T(lineage) z b",
+                                 E2: "y = m[drug, dose] + X w + (X z) v"}[equation],
+            "seed": seed, "features": {"gene_ids": list(DEMO_GENES), "dose_unit": "uM", "dose_codes": "10/4**k uM"},
+            "cells": {}, "compounds": compounds,
+            "arrays_sha256": eb.file_sha256(path / "arrays.npz"),
+            "reference_predictions_sha256": eb.file_sha256(path / "reference_predictions.npz"),
+        }
+        (path / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+        paths[equation] = path
+    return paths
+
+
+# ---------------------------------------------------------------------------
+# The loaded models
+# ---------------------------------------------------------------------------
+class ModelSet:
+    """Three saved checkpoints, the frozen scaled-E2 candidate and the identity of their compounds."""
+
+    def __init__(self, kind, paths, identity):
+        self.kind = kind  # "frozen" or "synthetic-demo"
+        self.paths = {eq: Path(paths[eq]) for eq in CHECKPOINT_MODELS}
+        self.manifests, self.compounds, self.doses = {}, {}, {}
+        for eq, path in self.paths.items():
+            manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
+            if manifest.get("checkpoint_format") != eb.CHECKPOINT_FORMAT or manifest.get("equation") != eq:
+                raise ValueError(f"{path} is not a {eq} checkpoint")
+            self.manifests[eq] = manifest
+            self.compounds[eq] = {c["broad_id"]: c for c in manifest["compounds"]}
+            self.doses[eq] = eb.checkpoint_dose_table(path, manifest)
+        self.identity = identity
+        self.levels = sorted({lv for c in self.compounds[E1].values() for lv in c.get("levels", [])})
+        self.shared_entrez = eb.shared_entrez_ids(self.manifests[E2]["features"]["gene_ids"])
+        symbols = defaultdict(list)
+        for header in self.manifests[E2]["features"]["gene_ids"]:
+            symbol, entrez = eb.gene_identifier(header)
+            if symbol and entrez:
+                symbols[symbol].append(header)
+        self.header_of_symbol = {s: hs[0] for s, hs in symbols.items() if len(hs) == 1}
+        self.scaled = self._load_candidate()
+        self._by_key = defaultdict(list)
+        for compound_id, entry in identity.items():
+            if entry.get("inchikey"):
+                self._by_key[entry["inchikey"]].append(compound_id)
+
+    def _load_candidate(self):
+        if not CANDIDATE_PATH.exists():
+            return None
+        candidate = json.loads(CANDIDATE_PATH.read_text(encoding="utf-8"))
+        note = None
+        if self.kind != "frozen":
+            note = ("The multiplier of the frozen candidate is applied to the SYNTHETIC demonstration model "
+                    "only to show how scaled E2 is displayed.")
+        return {"candidate_id": candidate["candidate_id"], "lambda": float(candidate["lambda"]),
+                "candidate_sha256": candidate["candidate_sha256"], "status": candidate["status"],
+                "base_model": candidate["base_model"], "formula": candidate["formula"], "note": note,
+                "source": str(CANDIDATE_PATH.relative_to(ROOT))}
+
+    @property
+    def synthetic(self):
+        return self.kind != "frozen"
+
+    def checkpoint_id(self, model):
+        if model == SCALED:
+            base = self.manifests[E2]["version"]
+            return f"{self.scaled['candidate_id']} on {base}" if self.scaled else base
+        return self.manifests[model]["version"]
+
+    def files(self):
+        """Every checkpoint file with its SHA-256 (to show that a session changed none of them)."""
+        out = {}
+        for eq, path in self.paths.items():
+            for name in ("manifest.json", "arrays.npz", "reference_predictions.npz"):
+                out[f"{path.name}/{name}"] = sha256_file(path / name)
+        return out
+
+    def by_inchikey(self, key):
+        return list(self._by_key.get(key, ())) if key else []
+
+    def resolve_identifier(self, text):
+        """``(compound ids, how)`` for a catalog identifier: Broad ID, exact name, or GDSC drug id."""
+        query = str(text or "").strip()
+        if not query:
+            return [], None
+        if query in self.identity:
+            return [query], "catalog identifier (exact id)"
+        folded = query.casefold()
+        core = [c for c in self.identity if c.casefold().startswith(folded + "-")] if folded.startswith("brd-") else []
+        if core:
+            return sorted(core), "catalog identifier (Broad ID)"
+        named = sorted(c for c, e in self.identity.items() if any(n.casefold() == folded for n in e.get("names", [])))
+        if named:
+            return named, "catalog identifier (exact compound name)"
+        digits = folded.replace("gdsc", "").strip(" :#_-")
+        if digits.isdigit() and (folded.startswith("gdsc") or folded.isdigit()):
+            hits = sorted(c for c, e in self.identity.items() if digits in e.get("gdsc_drug_ids", []))
+            if hits:
+                return hits, "catalog identifier (GDSC drug id, structure-verified)"
+        return [], None
+
+    def support(self, compound_id):
+        """Which models hold this compound and at which tested concentrations."""
+        out = {}
+        for eq in CHECKPOINT_MODELS:
+            if compound_id in self.compounds[eq]:
+                table = self.doses[eq].get(compound_id, {})
+                out[eq] = {"checkpoint": self.checkpoint_id(eq),
+                           "tested_concentrations_uM": [table[k] for k in sorted(table)],
+                           "dose_codes": sorted(table)}
+        if E2 in out and self.scaled:
+            out[SCALED] = {"checkpoint": self.checkpoint_id(SCALED),
+                           "tested_concentrations_uM": out[E2]["tested_concentrations_uM"],
+                           "dose_codes": out[E2]["dose_codes"]}
+        return out
+
+    def required_genes(self, compound_id):
+        entry = self.compounds[E2].get(compound_id)
+        return list(entry["screened_gene_ids"]) if entry else []
+
+    def describe(self):
+        return {
+            "kind": self.kind, "synthetic": self.synthetic,
+            "notice": DEMO_NOTICE if self.synthetic else None,
+            "label": ("SYNTHETIC demonstration checkpoint (random weights, fitted to no data)" if self.synthetic
+                      else "Frozen QHL checkpoints fitted on PRISM HTS002 (329 donor groups)"),
+            "checkpoints": [{"model": eq, "label": MODEL_LABELS[eq], "checkpoint": self.manifests[eq]["version"],
+                             "formula": self.manifests[eq].get("equation_formula"),
+                             "arrays_sha256": self.manifests[eq]["arrays_sha256"],
+                             "n_compounds": len(self.compounds[eq])} for eq in CHECKPOINT_MODELS],
+            "scaled_e2": self.scaled, "n_catalog_compounds": len(self.identity),
+            "lineages": self.levels, "supported_domain": SUPPORTED_DOMAIN,
+            "predicted_unit": PREDICTED_UNIT, "dose_tolerance_fold": eb.DOSE_MATCH_FACTOR,
+            "training_assay": "PRISM Repurposing secondary screen (HTS002), five-day pooled viability",
+        }
+
+
+def frozen_paths(root=CHECKPOINT_ROOT):
+    paths = {eq: Path(root) / FROZEN_VERSION.format(equation=eq) for eq in CHECKPOINT_MODELS}
+    complete = all((p / name).exists() for p in paths.values()
+                   for name in ("manifest.json", "arrays.npz", "reference_predictions.npz"))
+    return paths if complete else None
+
+
+def _gdsc_ids():
+    out = defaultdict(list)
+    if GDSC_IDENTITY.exists():
+        for row in xt.read_table(GDSC_IDENTITY):
+            if row.get("identity") == "verified" and row.get("prism_broad_id"):
+                out[row["prism_broad_id"]].append(str(row["gdsc_drug_id"]))
+    return out
+
+
+def frozen_identity(paths, work_dir=WORK_DIR, treatments=xt.PRISM_TREATMENTS):
+    """Names and parent InChIKeys of the checkpoint's compounds, from PRISM's own SMILES (local file, cached)."""
+    manifest = json.loads((paths[E2] / "manifest.json").read_text(encoding="utf-8"))
+    broads = [c["broad_id"] for c in manifest["compounds"]]
+    cache = Path(work_dir) / f"identity-{manifest['arrays_sha256'][:16]}.json"
+    if cache.exists():
+        return json.loads(cache.read_text(encoding="utf-8"))
+    gdsc = _gdsc_ids()
+    if Path(treatments).exists():
+        structures = xt.prism_structures(broads, treatments)
+    else:
+        structures = {b: {"names": [], "inchikey": None, "smiles": [], "status": "treatment_table_absent"}
+                      for b in broads}
+    identity = {b: {"names": s.get("names", []), "inchikey": s.get("inchikey"), "smiles": s.get("smiles", []),
+                    "structure_status": s.get("status"), "gdsc_drug_ids": gdsc.get(b, [])}
+                for b, s in structures.items()}
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(identity), encoding="utf-8")
+    return identity
+
+
+def demo_identity():
+    out = {}
+    for compound in DEMO_COMPOUNDS:
+        parent = xt.parent_structure(compound["smiles"])
+        out[compound["id"]] = {"names": [compound["name"]], "inchikey": parent["inchikey"],
+                               "smiles": [compound["smiles"]], "structure_status": "resolved", "gdsc_drug_ids": []}
+    return out
+
+
+def load_models(prefer="auto", work_dir=WORK_DIR, checkpoint_root=CHECKPOINT_ROOT):
+    """The frozen checkpoints when present (``auto``/``frozen``), otherwise the synthetic demonstration."""
+    work_dir = Path(work_dir)
+    paths = frozen_paths(checkpoint_root) if prefer in ("auto", "frozen") else None
+    if paths:
+        return ModelSet("frozen", paths, frozen_identity(paths, work_dir))
+    if prefer == "frozen":
+        raise WorkspaceRefused(f"The frozen checkpoints are not under {checkpoint_root}")
+    demo_root = work_dir / "synthetic-demo-checkpoint"
+    paths = {eq: demo_root / f"qhl-workspace-SYNTHETIC-demo-1-{eq}" for eq in CHECKPOINT_MODELS}
+    try:
+        for path in paths.values():
+            eb.load_checkpoint(path)
+    except (OSError, ValueError, KeyError):
+        paths = build_demo_checkpoints(demo_root)
+    return ModelSet("synthetic-demo", paths, demo_identity())
+
+
+# ---------------------------------------------------------------------------
+# One experiment
+# ---------------------------------------------------------------------------
+REASONS = {
+    "unknown_compound": "the checkpoint has no model for this compound",
+    "concentration_not_a_number": "the concentration is not a number",
+    "concentration_not_positive": "the concentration is not above zero",
+    "compound_has_no_tested_dose": "the model has no tested concentration for this compound",
+    "dose_code_without_training_rows": "the model has no training rows at this concentration",
+    "missing_lineage": "the sample has no tissue, which the tissue model needs",
+    "missing_expression": "there is no pretreatment expression row for this sample",
+}
+
+
+def explain(problem):
+    """A sentence for a refusal code of ``predict_requests``."""
+    code, _, detail = str(problem).partition(":")
+    if code == "off_grid":
+        return ("the concentration is not within "
+                f"{eb.DOSE_MATCH_FACTOR:.2f}-fold of one the model was trained at ({detail.replace('_', ' ')}); "
+                "predictions are not interpolated between doses")
+    if code == "ambiguous_dose":
+        return f"the concentration is within tolerance of two tested concentrations ({detail.replace('_', ' ')})"
+    if code == "unit_not_accepted":
+        return f"the unit '{detail}' is not one of {', '.join(sorted(set(eb.UNITS_TO_MICROMOLAR)))}"
+    return REASONS.get(code, code.replace("_", " "))
+
+
+class Session:
+    """The uploads of one experiment and everything derived from them. Never writes to a checkpoint."""
+
+    def __init__(self, models, directory, blinded=True):
+        self.models = models
+        self.directory = Path(directory)
+        (self.directory / "uploads").mkdir(parents=True, exist_ok=True)
+        self.blinded = bool(blinded)
+        self.gene_key = "entrez"
+        self.drugs = OrderedDict()          # label -> record
+        self.samples = None                 # {"file":…, "rows": [...]}
+        self.expression = None              # parse_expression result + "file"
+        self.plate = None                   # {"file":…, "plates": [...]}
+        self.outcomes = None                # {"file":…, "rows": [...]}
+        self.seal = None
+        self.sealed_inputs = None
+        self.acceptance = None
+        self.log = []
+        self._cache = None
+        self._counter = 0
+        self._note(f"Session started. Models: {models.describe()['label']}.")
+
+    # -- bookkeeping ---------------------------------------------------------
+    def _note(self, text):
+        self.log.append({"utc": kb.utc_now(), "event": text})
+
+    def _store(self, data, name):
+        self._counter += 1
+        safe = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in Path(str(name)).name)[:120] or "upload"
+        path = self.directory / "uploads" / f"{self._counter:03d}-{safe}"
+        path.write_bytes(data)
+        return path
+
+    def _file(self, path, name):
+        return {"name": name, "sha256": sha256_file(path), "bytes": Path(path).stat().st_size,
+                "stored": str(path)}
+
+    def _changing_inputs(self):
+        if self.outcomes is not None:
+            raise WorkspaceRefused("Outcomes are loaded, so the inputs of this session are locked. "
+                                   "Start a new session to change them.")
+        self._cache = None
+
+    def inputs_digest(self):
+        parts = {"models": self.models.files() if self.models else {}, "gene_key": self.gene_key,
+                 "drugs": [[d["label"], d["file"]["sha256"] if d.get("file") else d.get("identifier")]
+                           for d in self.drugs.values()],
+                 "samples": self.samples["file"]["sha256"] if self.samples else None,
+                 "expression": self.expression["file"]["sha256"] if self.expression else None,
+                 "plate": self.plate["file"]["sha256"] if self.plate else None}
+        return kb.sha256_bytes(kb.canonical_json(parts).encode("utf-8"))
+
+    # -- drug ----------------------------------------------------------------
+    def _drug_record(self, label, structure, matches, how):
+        if matches and len(matches) == 1:
+            status = "matched"
+        elif matches:
+            status = "ambiguous"
+        elif structure and structure.get("readable"):
+            status = "no_model"
+        else:
+            status = "unreadable"
+        return {"label": label, "structure": structure, "matches": matches, "match_kind": how, "status": status,
+                "catalog": [{"compound_id": m, "names": self.models.identity[m].get("names", []),
+                             "parent_inchikey": self.models.identity[m].get("inchikey"),
+                             "support": self.models.support(m)} for m in matches]}
+
+    def add_drug_file(self, data, name):
+        self._changing_inputs()
+        path = self._store(data, name)
+        parsed = wi.parse_drug_file(path, name)
+        structure = parsed["structure"] or {"readable": False, "svg": None, "parent_inchikey": None}
+        several = parsed["n_compounds"] > 1   # shown for inspection; never matched to a model
+        matches = [] if several else self.models.by_inchikey(structure.get("parent_inchikey"))
+        record = self._drug_record(parsed["label"], structure, matches,
+                                   "exact structure (parent InChIKey equality)" if matches else None)
+        if several:
+            record["status"] = "several_compounds"
+        record.update(kind="file", source=name, format=parsed["format"], text=parsed["text"],
+                      truncated=parsed["truncated"], problem=parsed["problem"], file=self._file(path, name),
+                      aliases=sorted({parsed["label"], Path(name).stem}))
+        self.drugs[record["label"]] = record
+        self._note(f"Drug file {name} read as {parsed['format']}: {record['status'].replace('_', ' ')}.")
+        return record
+
+    def add_drug_identifier(self, text):
+        self._changing_inputs()
+        query = str(text or "").strip()
+        if not query:
+            raise WorkspaceRefused("Type a catalog identifier first")
+        record = self._identifier_record(query)
+        self.drugs[record["label"]] = record
+        self._note(f"Catalog identifier '{query}': {record['status'].replace('_', ' ')}.")
+        return record
+
+    def _identifier_record(self, query):
+        matches, how = self.models.resolve_identifier(query)
+        structure = None
+        if len(matches) == 1 and self.models.identity[matches[0]].get("smiles"):
+            structure = wi.describe_structure(smiles=self.models.identity[matches[0]]["smiles"][0])
+        record = self._drug_record(query, structure, matches, how)
+        if not matches:
+            record["status"] = "not_in_catalog"
+        record.update(kind="identifier", identifier=query, source="typed catalog identifier", format="identifier",
+                      text=query, truncated=False, problem=None, file=None, aliases=[query])
+        return record
+
+    # -- samples and expression ---------------------------------------------
+    def set_samples(self, data, name):
+        self._changing_inputs()
+        path = self._store(data, name)
+        rows = wi.parse_samples(path)
+        self.samples = {"file": self._file(path, name), "rows": rows}
+        self._note(f"Sample metadata {name}: {len(rows)} samples.")
+        if self.expression and self.expression.get("kind") == "expression":
+            self._reparse_expression()
+
+    def _reparse_expression(self):
+        file = self.expression["file"]
+        codes = [r["sample_code"] for r in self.samples["rows"]] if self.samples else ()
+        self.expression = {**wi.parse_expression(file["stored"], file["name"], codes), "file": file}
+
+    def set_expression(self, data, name):
+        self._changing_inputs()
+        path = self._store(data, name)
+        codes = [r["sample_code"] for r in self.samples["rows"]] if self.samples else ()
+        parsed = wi.parse_expression(path, name, codes)
+        self.expression = {**parsed, "file": self._file(path, name)}
+        if parsed["kind"] == "dna":
+            self._note(f"{name} is a DNA variant file ({parsed['format']}): kept, not used for prediction.")
+        else:
+            self._note(f"Expression {name}: {parsed['n_samples']} samples, {parsed['n_genes']} genes, "
+                       f"{parsed['orientation']}.")
+
+    def set_gene_key(self, key):
+        if key not in ("entrez", "symbol"):
+            raise WorkspaceRefused("gene_key must be 'entrez' or 'symbol'")
+        if key != self.gene_key:
+            self._changing_inputs()
+            self.gene_key = key
+            self._note(f"Genes are matched by {'exact symbol' if key == 'symbol' else 'Entrez id'}.")
+
+    # -- plate, seal and outcomes -------------------------------------------
+    def set_plate(self, data, name):
+        self._changing_inputs()
+        path = self._store(data, name)
+        plates = wi.parse_plate_map(path)
+        self.plate = {"file": self._file(path, name), "plates": plates}
+        self._note(f"Plate map {name}: {len(plates)} plate(s), "
+                   f"{sum(len(p['wells']) for p in plates)} wells.")
+
+    def set_mode(self, blinded):
+        if self.outcomes is not None:
+            raise WorkspaceRefused("Outcomes are loaded; the mode of this session can no longer change.")
+        self.blinded = bool(blinded)
+        self._note("Blinded mode on: outcomes are refused until predictions are sealed." if self.blinded
+                   else "Blinded mode off: outcomes can be loaded without a seal.")
+
+    def seal_predictions(self):
+        """Write the prediction record and its receipt. Refused once outcomes are loaded."""
+        if self.outcomes is not None:
+            raise WorkspaceRefused("Outcomes are already loaded: predictions cannot be sealed after the fact.")
+        if self.plate is None:
+            raise WorkspaceRefused("Load a plate map first: there is nothing to seal.")
+        computed = self.compute()
+        rows = prediction_rows(computed)
+        payload = kb.canonical_json(rows).encode("utf-8")
+        (self.directory / "sealed_predictions.json").write_bytes(payload)
+        body = {
+            "record_format": RECORD_FORMAT, "created_utc": kb.utc_now(), "scoring_protocol": None,
+            "models": {"kind": self.models.kind, "checkpoints": {eq: self.models.checkpoint_id(eq) for eq in MODELS},
+                       "files": self.models.files(), "scaled_e2": self.models.scaled},
+            "inputs": {"digest": self.inputs_digest(), "gene_key": self.gene_key,
+                       "drugs": [{"label": d["label"], "sha256": d["file"]["sha256"] if d.get("file") else None,
+                                  "identifier": d.get("identifier")} for d in self.drugs.values()],
+                       "samples": self.samples["file"]["sha256"] if self.samples else None,
+                       "expression": self.expression["file"]["sha256"] if self.expression else None,
+                       "plate": self.plate["file"]["sha256"]},
+            "outputs": {"predictions": {"file": "sealed_predictions.json", "sha256": kb.sha256_bytes(payload),
+                                        "n_rows": len(rows),
+                                        "n_predicted": sum(1 for r in rows if r["status"] == "predicted")}},
+        }
+        record = {**body, "record_sha256": kb.sha256_bytes(kb.canonical_json(body).encode("utf-8"))}
+        record_path = self.directory / "prediction_record.json"
+        record_path.write_text(json.dumps(record, indent=1), encoding="utf-8")
+        receipt = kb.make_receipt(record_path)
+        receipt["kept_by"] = "this workspace session"
+        self.seal = {"seal_format": SEAL_FORMAT, "prediction_record_sha256": record["record_sha256"],
+                     "predictions_sha256": body["outputs"]["predictions"]["sha256"],
+                     "created_utc": record["created_utc"], "acknowledged_utc": receipt["acknowledged_utc"],
+                     "n_rows": len(rows), "n_predicted": body["outputs"]["predictions"]["n_predicted"],
+                     "checkpoints": body["models"]["checkpoints"], "record": str(record_path),
+                     "receipt": receipt}
+        (self.directory / "seal_receipt.json").write_text(json.dumps(self.seal, indent=1), encoding="utf-8")
+        self.sealed_inputs = self.inputs_digest()
+        self._note(f"Predictions sealed: record {record['record_sha256'][:16]}… at {record['created_utc']}.")
+        return self.seal
+
+    def set_outcomes(self, data, name):
+        if self.outcomes is not None:
+            raise WorkspaceRefused("Outcomes are already loaded. Start a new session to load other outcomes.")
+        if self.plate is None:
+            raise WorkspaceRefused("Load the plate map before the outcomes: wells are matched by plate and well.")
+        sealed = self.seal is not None and self.sealed_inputs == self.inputs_digest()
+        if self.blinded and self.seal is None:
+            raise WorkspaceRefused("Blinded mode: seal the predictions before loading outcomes.")
+        if self.blinded and not sealed:
+            raise WorkspaceRefused("The inputs changed after the predictions were sealed. Seal again before "
+                                   "loading outcomes.")
+        if sealed:
+            record, digest = kb.read_record(self.directory / "prediction_record.json")
+            if digest != self.seal["prediction_record_sha256"]:
+                raise WorkspaceRefused("The sealed prediction record on disk is not the one that was sealed.")
+        path = self._store(data, name)
+        rows = wi.parse_outcomes(path)
+        self.outcomes = {"file": self._file(path, name), "rows": rows}
+        self.acceptance = {"outcomes_sha256": self.outcomes["file"]["sha256"], "accepted_utc": kb.utc_now(),
+                           "sealed_before_outcomes": bool(sealed),
+                           "prediction_record_sha256": self.seal["prediction_record_sha256"] if sealed else None}
+        (self.directory / "outcomes_acceptance.json").write_text(json.dumps(self.acceptance, indent=1),
+                                                                 encoding="utf-8")
+        if self._cache is not None:      # measurements are attached; no prediction is computed again
+            self._measure(self._cache["conditions"])
+        self._note(f"Outcomes {name}: {len(rows)} measurements. "
+                   + ("Predictions were sealed first." if sealed else "No seal: this session is not blinded."))
+
+    # -- everything derived ---------------------------------------------------
+    def _plate_compound(self, name):
+        folded = name.casefold()
+        for record in self.drugs.values():
+            if any(a.casefold() == folded for a in record.get("aliases", [record["label"]])):
+                return record
+        matches, _how = self.models.resolve_identifier(name)
+        if matches:
+            record = self._identifier_record(name)
+            record["source"] = "identifier written in the plate map"
+            return record
+        return {"label": name, "status": "not_provided", "matches": [], "match_kind": None, "structure": None,
+                "catalog": [], "kind": "plate", "source": "named in the plate map only"}
+
+    def _frame(self):
+        """``ExpressionFrame`` of the uploaded table; with ``gene_key='symbol'`` exact symbols become headers."""
+        if not self.expression or self.expression.get("kind") != "expression":
+            return eb.ExpressionFrame([], {}), [], 0
+        headers = list(self.expression["gene_headers"])
+        renamed = 0
+        if self.gene_key == "symbol":
+            for i, header in enumerate(headers):
+                if wi.gene_id_format(header) == "symbol" and header in self.models.header_of_symbol:
+                    headers[i] = self.models.header_of_symbol[header]
+                    renamed += 1
+        usable, seen = [], set()
+        for i, header in enumerate(headers):          # a repeated identifier is dropped, never guessed
+            key = eb.gene_identifier(header)
+            if key[1] is not None and key in seen:
+                continue
+            seen.add(key)
+            usable.append(i)
+        matrix = self.expression["matrix"][:, usable]
+        rows = {s: matrix[i] for i, s in enumerate(self.expression["samples"])}
+        headers = [headers[i] for i in usable]
+        return eb.ExpressionFrame(headers, rows), headers, renamed
+
+    def _coverage(self, frame, compound_id):
+        required = self.models.required_genes(compound_id)
+        missing = [g for g in required if frame.positions([g], self.models.shared_entrez) is None]
+        return {"compound_id": compound_id, "checkpoint": self.models.checkpoint_id(E2), "n_required": len(required),
+                "n_found": len(required) - len(missing), "missing": missing}
+
+    def compute(self):
+        """Predictions, withheld reasons, reference sets and normalized measurements for the current inputs."""
+        if self._cache is not None:
+            return self._cache
+        models = self.models
+        samples = {r["sample_code"]: r for r in (self.samples["rows"] if self.samples else [])}
+        frame, _headers, renamed = self._frame()
+        detected = (self.expression or {}).get("normalization_detected") if self.expression and \
+            self.expression.get("kind") == "expression" else None
+        compounds, conditions = OrderedDict(), OrderedDict()
+        wells_of = defaultdict(list)
+        for plate in (self.plate["plates"] if self.plate else []):
+            for well in plate["wells"]:
+                if well["control"] != "" or not well["sample"] or not well["compound"]:
+                    continue
+                name = well["compound"]
+                if name not in compounds:
+                    compounds[name] = self._plate_compound(name)
+                dose = repr(well["concentration_uM"]) if well["concentration_uM"] is not None \
+                    else f"{well['concentration']} {well['unit']}"
+                key = (well["sample"], name, dose, well["exposure_h"] or well["exposure_as_uploaded"])
+                if key not in conditions:
+                    conditions[key] = {
+                        "condition_id": "|".join(str(k) for k in key), "sample": well["sample"], "compound": name,
+                        "concentration": well["concentration"], "unit": well["unit"],
+                        "concentration_uM": well["concentration_uM"], "exposure_h": well["exposure_h"],
+                        "group_id": "|".join(str(k) for k in key[1:])}
+                wells_of[key].append((well["plate"], well["well"]))
+        lineage_lookup = {lv.casefold(): lv for lv in models.levels}
+        lineage_of = {code: lineage_lookup.get(meta["tissue"].casefold(), meta["tissue"])
+                      for code, meta in samples.items() if meta["tissue"]}
+        coverage = {}
+        for record in compounds.values():
+            for compound_id in record["matches"]:
+                if compound_id not in coverage:
+                    coverage[compound_id] = self._coverage(frame, compound_id)
+
+        def normalization_problem(meta):
+            declared = meta.get("normalization_declared")
+            if declared and declared != wi.NORMALIZATION_REQUIRED:
+                return (f"the metadata declares the expression as {declared}; the model needs "
+                        f"{wi.NORMALIZATION_REQUIRED} and nothing is transformed for you")
+            if detected and not detected["compatible"]:
+                return f"the expression values do not look like {wi.NORMALIZATION_REQUIRED}: {detected['summary']}"
+            return None
+
+        requests = {eq: [] for eq in CHECKPOINT_MODELS}
+        owners = {eq: [] for eq in CHECKPOINT_MODELS}
+        for key, condition in conditions.items():
+            record, meta = compounds[condition["compound"]], samples.get(condition["sample"])
+            condition.update(wells=wells_of[key], sample_type=meta["sample_type"] if meta else None,
+                             sample_type_as_uploaded=meta["sample_type_as_uploaded"] if meta else None,
+                             tissue=meta["tissue"] if meta else None, donor_code=meta["donor_code"] if meta else None,
+                             compound_id=record["matches"][0] if len(record["matches"]) == 1 else None,
+                             compound_status=record["status"], dose_code=None, tested_concentration_uM=None,
+                             predicted={}, measured=None)
+            general = None
+            if record["status"] == "ambiguous":
+                general = ("no_single_model", f"the structure matches {len(record['matches'])} catalog entries "
+                           f"({', '.join(record['matches'])}); name one of them in the plate map")
+            elif record["status"] == "several_compounds":
+                general = ("no_single_structure", "the uploaded file holds several compounds, so the well does not "
+                           "map to one structure; upload one compound per file")
+            elif record["status"] != "matched":
+                general = ("no_model", "no QHL model for this structure: each drug has its own coefficients, so "
+                           "nothing here predicts an unseen molecule" if record.get("structure")
+                           else "no QHL model: this compound name has no uploaded structure and is not a catalog "
+                                "identifier of the loaded checkpoint")
+            elif meta is None:
+                general = ("unknown_sample", "the sample is not in the sample metadata file")
+            elif meta["sample_type"] != SUPPORTED_SAMPLE_TYPE:
+                shown = meta["sample_type"] or f"'{meta['sample_type_as_uploaded']}'"
+                general = ("unsupported_sample_type",
+                           f"the models were fitted on cancer cell lines only and have no evidence for {shown} "
+                           "samples; the upload and any measurement are shown, a research prediction is not")
+            for eq in CHECKPOINT_MODELS:
+                reason = general
+                if reason is None and eq == E2:
+                    problem = normalization_problem(meta)
+                    if self.expression and self.expression.get("kind") == "dna":
+                        reason = ("dna_only", "only a DNA variant file was uploaded; the expression model needs "
+                                  "measured pretreatment RNA")
+                    elif problem:
+                        reason = ("normalization", problem)
+                if reason is not None:
+                    condition["predicted"][eq] = self._withheld(eq, *reason)
+                    continue
+                requests[eq].append({"cell_id": condition["sample"], "compound_id": condition["compound_id"],
+                                     "concentration": condition["concentration"], "unit": condition["unit"]})
+                owners[eq].append(key)
+        for eq in CHECKPOINT_MODELS:
+            if not requests[eq]:
+                continue
+            answers = eb.predict_requests(models.paths[eq], requests[eq], frame, lineage_of)
+            for key, answer in zip(owners[eq], answers):
+                condition = conditions[key]
+                if answer["problem"]:
+                    code = answer["problem"].split(":")[0]
+                    text = explain(answer["problem"])
+                    if code == "missing_genes":
+                        cover = coverage[condition["compound_id"]]
+                        shown = ", ".join(cover["missing"][:12]) + (" …" if len(cover["missing"]) > 12 else "")
+                        text = (f"{len(cover['missing'])} of the {cover['n_required']} genes this drug's model "
+                                f"needs are missing from the expression file ({shown}); the model is not run on "
+                                "a partial gene set")
+                    condition["predicted"][eq] = self._withheld(eq, code, text)
+                    continue
+                flags = []
+                if eq == E1 and answer["lineage_seen"] is False:
+                    flags.append(f"tissue '{condition['tissue']}' was not in training: the tissue term is zero, "
+                                 "so this equals E0")
+                if eq == E2:
+                    meta = samples[condition["sample"]]
+                    if not meta.get("normalization_declared"):
+                        flags.append("normalization not declared in the metadata; the values are in the range of "
+                                     "log2(TPM+1)")
+                    if self.gene_key == "symbol" and renamed:
+                        flags.append("genes matched by exact symbol against the checkpoint's gene table")
+                if condition["exposure_h"] not in (TRAINING_EXPOSURE_H, None) and condition["exposure_h"] != "unknown":
+                    flags.append(f"exposure {condition['exposure_h']} h differs from the training assay "
+                                 f"({TRAINING_EXPOSURE_H} h)")
+                condition["dose_code"] = answer["dose_code"]
+                condition["tested_concentration_uM"] = answer["tested_concentration_uM"]
+                condition["predicted"][eq] = {"status": "predicted", "value": float(answer["prediction"]),
+                                              "checkpoint": models.checkpoint_id(eq), "unit": PREDICTED_UNIT,
+                                              "label": "predicted", "flags": flags}
+        for condition in conditions.values():
+            e0, e2 = condition["predicted"].get(E0, {}), condition["predicted"].get(E2, {})
+            if e0.get("status") == e2.get("status") == "predicted" \
+                    and abs(e2["value"] - e0["value"]) > MAX_EXPRESSION_TERM:
+                condition["predicted"][E2] = self._withheld(
+                    E2, "outside_training_range",
+                    f"the expression term of this prediction is {e2['value'] - e0['value']:+.1f} log2 units, "
+                    f"beyond the {MAX_EXPRESSION_TERM:.0f} log2 units that bound what the model produced for "
+                    "cell lines; the expression values are on a different scale from the training data "
+                    "(check the normalization and the gene identifiers)")
+        groups = self._scaled_and_groups(conditions, samples)
+        self._measure(list(conditions.values()))
+        self._cache = {"conditions": list(conditions.values()), "groups": groups,
+                       "compounds": list(compounds.values()), "coverage": list(coverage.values()),
+                       "symbols_renamed": renamed}
+        return self._cache
+
+    def _withheld(self, model, code, text):
+        return {"status": "withheld", "reason_code": code, "reason": text[0].upper() + text[1:] + ".",
+                "checkpoint": self.models.checkpoint_id(model), "supported_domain": SUPPORTED_DOMAIN,
+                "label": "withheld"}
+
+    def _scaled_and_groups(self, conditions, samples):
+        by_group = OrderedDict()
+        for condition in conditions.values():
+            by_group.setdefault(condition["group_id"], []).append(condition)
+        scaled, groups = self.models.scaled, []
+        for group_id, members in by_group.items():
+            reference = [c for c in members if c["predicted"].get(E2, {}).get("status") == "predicted"]
+            donors = sorted({c["donor_code"] for c in reference if c["donor_code"]})
+            mean = float(np.mean([c["predicted"][E2]["value"] for c in reference])) if reference else None
+            usable = scaled is not None and len(donors) >= MIN_REFERENCE_DONORS
+            in_domain = len(reference) >= EVALUATED_MIN_MODELS and len(donors) >= EVALUATED_MIN_DONORS
+            caution = None
+            if usable and not in_domain:
+                caution = (f"The reference has {len(reference)} cell models from {len(donors)} donors. Scaled E2 "
+                           f"was evaluated with at least {EVALUATED_MIN_MODELS} cell models from "
+                           f"{EVALUATED_MIN_DONORS} donors per drug and dose, so this value is outside the "
+                           "evaluated domain.")
+            for condition in members:
+                e2 = condition["predicted"].get(E2, {})
+                if scaled is None:
+                    out = self._withheld(SCALED, "no_candidate", "the frozen scaled-E2 candidate file is absent")
+                elif e2.get("status") != "predicted":
+                    why = (e2.get("reason") or "No E2 prediction.").rstrip(".")
+                    text = ("scaled E2 rescales an E2 prediction, and E2 is withheld for this sample: "
+                            + why[0].lower() + why[1:])
+                    if condition["sample_type"] and condition["sample_type"] != SUPPORTED_SAMPLE_TYPE:
+                        text += (". There is also no compatible reference: scaled E2 is centred on the mean E2 "
+                                 "prediction of comparable samples at the same drug and dose, and cell lines "
+                                 f"are not a reference for a {condition['sample_type']} sample")
+                    out = self._withheld(SCALED, "no_e2", text)
+                elif not usable:
+                    out = self._withheld(
+                        SCALED, "lone_sample",
+                        "scaled E2 centres each prediction on the mean E2 prediction of the samples at the same "
+                        f"drug and dose. The E2 predictions here come from {len(donors)} donor, so this sample "
+                        "would be centred on itself and its cell effect would be zero by construction. That zero "
+                        "is not a predicted response and is not shown. Add comparable samples from other donors")
+                else:
+                    value = mean + scaled["lambda"] * (e2["value"] - mean)
+                    out = {"status": "predicted", "value": float(value),
+                           "checkpoint": self.models.checkpoint_id(SCALED), "unit": PREDICTED_UNIT, "label": "predicted",
+                           "flags": list(e2.get("flags", [])) + ([caution] if caution else []),
+                           "in_evaluated_domain": in_domain}
+                condition["predicted"][SCALED] = out
+            first = members[0]
+            groups.append({
+                "group_id": group_id, "compound": first["compound"], "compound_id": first["compound_id"],
+                "concentration": first["concentration"], "unit": first["unit"],
+                "concentration_uM": first["concentration_uM"], "exposure_h": first["exposure_h"],
+                "members": [c["condition_id"] for c in members],
+                "scaled_reference": {
+                    "samples": [{"sample": c["sample"], "donor_code": c["donor_code"],
+                                 "E2": c["predicted"][E2]["value"]} for c in reference],
+                    "n_cell_models": len(reference), "n_donors": len(donors), "mean_E2": mean,
+                    "lambda": scaled["lambda"] if scaled else None, "usable": bool(usable),
+                    "in_evaluated_domain": bool(usable and in_domain), "caution": caution,
+                    "rule": (f"m_ref is the mean E2 prediction over these samples. At least "
+                             f"{MIN_REFERENCE_DONORS} donors are needed; fewer than {EVALUATED_MIN_MODELS} cell "
+                             f"models from {EVALUATED_MIN_DONORS} donors is outside the evaluated domain.")}})
+        return groups
+
+    def _measure(self, conditions):
+        """Attach measurements. Viability is normalized to the same plate's vehicle wells; nothing else is compared."""
+        if self.outcomes is None or self.plate is None:
+            return
+        by_well = defaultdict(list)
+        for row in self.outcomes["rows"]:
+            by_well[(row["plate"], row["well"])].append(row)
+        wells = {(w["plate"], w["well"]): w for p in self.plate["plates"] for w in p["wells"]}
+
+        def raw_values(keys, unit):
+            return [m["value"] for k in keys for m in by_well.get(k, ())
+                    if m["readout"] == "viability" and m["unit_kind"] == "raw" and m["value"] is not None
+                    and m["unit"].casefold() == unit.casefold()]
+
+        def log2_of(well_key, measurement):
+            value, kind = measurement["value"], measurement["unit_kind"]
+            if value is None:
+                return None, "the value is not a number"
+            if kind == "log2_fold_change":
+                return value, "taken as uploaded"
+            if kind == "fraction_of_vehicle":
+                return (math.log2(value), "log2(value)") if value > 0 else (None, "not above zero")
+            if kind == "percent_of_vehicle":
+                return (math.log2(value / 100.0), "log2(value / 100)") if value > 0 else (None, "not above zero")
+            if kind != "raw":
+                return None, f"unit '{measurement['unit']}' is not one the workspace can put on the log2 scale"
+            well = wells.get(well_key)
+            if well is None:
+                return None, "the well is not in the plate map"
+            vehicle_keys = [k for k, w in wells.items() if w["plate"] == well["plate"]
+                            and w["control"] == "vehicle" and w["sample"] == well["sample"]]
+            blank_keys = [k for k, w in wells.items() if w["plate"] == well["plate"] and w["control"] == "blank"]
+            vehicle = raw_values(vehicle_keys, measurement["unit"])
+            if not vehicle:
+                return None, "no measured vehicle well for this sample on this plate"
+            blank = raw_values(blank_keys, measurement["unit"])
+            background = float(np.median(blank)) if blank else 0.0
+            top, bottom = value - background, float(np.median(vehicle)) - background
+            if top <= 0 or bottom <= 0:
+                return None, "signal at or below the blank wells"
+            return math.log2(top / bottom), (f"log2((value - blank) / (vehicle - blank)); vehicle median of "
+                                             f"{len(vehicle)} well(s), blank median of {len(blank)} well(s)")
+
+        self._well_measurements = {}
+        for key, rows in by_well.items():
+            shown = []
+            for m in rows:
+                entry = {"readout": m["readout"], "readout_as_uploaded": m["readout_as_uploaded"],
+                         "value": m["value"], "value_as_uploaded": m["value_as_uploaded"], "unit": m["unit"],
+                         "label": "measured", "source": self.outcomes["file"]["name"]}
+                if m["readout"] == "viability":
+                    entry["log2_vs_vehicle"], entry["method"] = log2_of(key, m)
+                shown.append(entry)
+            self._well_measurements[key] = shown
+        for condition in conditions:
+            values, methods, units, others = [], set(), set(), defaultdict(list)
+            for well_key in condition["wells"]:
+                for entry in self._well_measurements.get(tuple(well_key), ()):
+                    if entry["readout"] == "viability":
+                        units.add(entry["unit"])
+                        if entry["log2_vs_vehicle"] is not None:
+                            values.append(entry["log2_vs_vehicle"])
+                            methods.add(entry["method"])
+                        else:
+                            methods.add("not on the log2 scale: " + entry["method"])
+                    elif entry["value"] is not None:
+                        others[(entry["readout"], entry["readout_as_uploaded"], entry["unit"])].append(entry["value"])
+            condition["measured"] = {
+                "label": "measured", "source": self.outcomes["file"]["name"],
+                "viability": ({"value": float(np.mean(values)), "n_wells": len(values), "unit": MEASURED_UNIT,
+                               "unit_as_uploaded": sorted(units), "method": sorted(methods),
+                               "summary": "mean of the replicate wells on the log2 scale"} if values else None),
+                "viability_note": None if values else (sorted(methods)[0] if methods else "no viability measurement"),
+                "other_readouts": [{"readout": k[0], "readout_as_uploaded": k[1], "unit": k[2],
+                                    "mean": float(np.mean(v)), "n_wells": len(v),
+                                    "note": "a different measurement from viability: shown, never compared with "
+                                            "a viability prediction"} for k, v in sorted(others.items())]}
+
+    # -- what the page shows --------------------------------------------------
+    def state(self):
+        computed = self.compute()
+        samples = []
+        expression = self.expression if self.expression and self.expression.get("kind") == "expression" else None
+        rows_with_expression = set(expression["samples"]) if expression else set()
+        used = defaultdict(int)
+        for condition in computed["conditions"]:
+            used[condition["sample"]] += 1
+        for row in (self.samples["rows"] if self.samples else []):
+            supported = row["sample_type"] == SUPPORTED_SAMPLE_TYPE
+            samples.append({**row, "has_expression": row["sample_code"] in rows_with_expression,
+                            "conditions_on_plate": used.get(row["sample_code"], 0),
+                            "tissue_seen_in_training": row["tissue"].casefold() in
+                            {lv.casefold() for lv in self.models.levels} if row["tissue"] else False,
+                            "model_evidence": "supported" if supported else "none",
+                            "model_evidence_note": None if supported else
+                            "The models were fitted on cancer cell lines only. Everything uploaded for this "
+                            "sample is shown; research predictions are withheld."})
+        expression_view = None
+        if self.expression:
+            expression_view = {k: v for k, v in self.expression.items() if k not in ("matrix", "gene_headers")}
+            if expression:
+                declared = sorted({r["normalization_declared"] or "not declared"
+                                   for r in (self.samples["rows"] if self.samples else [])})
+                known = {r["sample_code"] for r in (self.samples["rows"] if self.samples else [])}
+                expression_view.update(
+                    gene_header_examples=expression["gene_headers"][:6],
+                    normalization_declared=declared, normalization_required=wi.NORMALIZATION_REQUIRED,
+                    samples_without_metadata=sorted(set(expression["samples"]) - known),
+                    gene_key=self.gene_key, symbols_matched=computed["symbols_renamed"],
+                    symbol_matching_available=expression["gene_id_format"] == "symbol",
+                    identifier_note=self._identifier_note(expression))
+        plates = []
+        measurements = getattr(self, "_well_measurements", {}) if self.outcomes else {}
+        condition_of = {}
+        for condition in computed["conditions"]:
+            for well in condition["wells"]:
+                condition_of[tuple(well)] = condition["condition_id"]
+        for plate in (self.plate["plates"] if self.plate else []):
+            wells = []
+            for well in plate["wells"]:
+                key = (well["plate"], well["well"])
+                wells.append({**well, "condition_id": condition_of.get(key),
+                              "measurements": measurements.get(key, []) if self.outcomes else None})
+            plates.append({**plate, "wells": wells})
+        return {
+            "format": STATE_FORMAT, "models": self.models.describe(), "mode": {
+                "blinded": self.blinded, "sealed": self.seal is not None,
+                "seal_current": self.seal is not None and self.sealed_inputs == self.inputs_digest(),
+                "outcomes_loaded": self.outcomes is not None, "inputs_locked": self.outcomes is not None,
+                "acceptance": self.acceptance},
+            "seal": {k: v for k, v in self.seal.items() if k != "record"} if self.seal else None,
+            "uploads": {"drugs": [d["file"] for d in self.drugs.values() if d.get("file")],
+                        "samples": self.samples["file"] if self.samples else None,
+                        "expression": self.expression["file"] if self.expression else None,
+                        "plate": self.plate["file"] if self.plate else None,
+                        "outcomes": self.outcomes["file"] if self.outcomes else None},
+            "drugs": list(self.drugs.values()), "plate_compounds": computed["compounds"],
+            "samples": samples, "expression": expression_view, "coverage": computed["coverage"],
+            "plates": plates, "conditions": computed["conditions"], "groups": computed["groups"],
+            "model_labels": MODEL_LABELS, "model_formulas": MODEL_FORMULAS,
+            "measured_unit": MEASURED_UNIT, "predicted_unit": PREDICTED_UNIT,
+            "log": self.log, "session_directory": str(self.directory),
+        }
+
+    def _identifier_note(self, expression):
+        kind = expression["gene_id_format"]
+        if kind in ("depmap", "entrez"):
+            return "Genes are matched by Entrez id (and by symbol where an id is shared by two genes)."
+        if kind == "ensembl":
+            return ("Ensembl ids cannot be matched: the checkpoint lists genes by symbol and Entrez id, and no "
+                    "outside identifier table is consulted. Supply Entrez ids or 'SYMBOL (ENTREZ)' headers.")
+        return ("Gene symbols are not matched by default because symbols are renamed over time. You can match "
+                "exact symbols against the checkpoint's own gene table; no outside lookup is made.")
+
+
+def prediction_rows(computed):
+    """One line per condition and model: the table that is sealed, written by the CLI and shown on the page."""
+    rows = []
+    for condition in computed["conditions"]:
+        for model in MODELS:
+            answer = condition["predicted"][model]
+            rows.append({
+                "condition_id": condition["condition_id"], "sample": condition["sample"],
+                "sample_type": condition["sample_type"], "compound": condition["compound"],
+                "compound_id": condition["compound_id"], "concentration": condition["concentration"],
+                "unit": condition["unit"], "exposure_h": condition["exposure_h"],
+                "tested_concentration_uM": condition["tested_concentration_uM"],
+                "dose_code": condition["dose_code"], "model": model, "checkpoint": answer["checkpoint"],
+                "status": answer["status"], "prediction": answer.get("value"),
+                "prediction_unit": PREDICTED_UNIT if answer["status"] == "predicted" else None,
+                "reason_code": answer.get("reason_code"), "reason": answer.get("reason")})
+    return rows
+
+
+def write_predictions_csv(rows, path):
+    columns = ["condition_id", "sample", "sample_type", "compound", "compound_id", "concentration", "unit",
+               "exposure_h", "tested_concentration_uM", "dose_code", "model", "checkpoint", "status", "prediction",
+               "prediction_unit", "reason_code", "reason"]
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(columns)
+        for row in rows:
+            writer.writerow(["" if row[c] is None else (repr(row[c]) if isinstance(row[c], float) else row[c])
+                             for c in columns])
+
+
+# ---------------------------------------------------------------------------
+# Example experiment (synthetic values, coded identifiers)
+# ---------------------------------------------------------------------------
+EXAMPLE_FILES = OrderedDict([
+    ("supported-drug.smi", "Drug: a compound the loaded checkpoint has a model for (SMILES and the lab's code)"),
+    ("unfamiliar-compound.sdf", "Drug: a structure no QHL model knows (single-compound SDF)"),
+    ("samples.csv", "Samples: coded metadata for 12 cell lines and one tumor-derived sample"),
+    ("expression.csv", "Samples: synthetic pretreatment expression, log2(TPM+1), genes in columns"),
+    ("plate-map.csv", "Plate: two 96-well plates, no outcomes"),
+    ("outcomes.csv", "Outcomes: synthetic raw luminescence per well (loaded after the seal)"),
+    ("expression-missing-genes.csv", "Samples: the same expression without three genes the drug's model needs"),
+    ("dna-only.vcf", "Samples: a DNA variant file, to see what the workspace says about it"),
+])
+EXAMPLE_TISSUES = ("Lung", "Skin", "Breast", "Bowel")
+
+
+def _frozen_example_compound(models):
+    preferred = ("BRD-K37890730-001-15-1",)  # camptothecin: verified by structure in external test 1
+    for compound_id in preferred + tuple(sorted(models.identity)):
+        entry = models.identity.get(compound_id)
+        if entry and entry.get("inchikey") and entry.get("smiles") and compound_id in models.compounds[E2] \
+                and len(models.by_inchikey(entry["inchikey"])) == 1:
+            return compound_id
+    raise WorkspaceRefused("No compound of the loaded checkpoint has a readable structure")
+
+
+def write_example(models, out_dir, seed=EXAMPLE_SEED):
+    """Write the example files for ``models``. Values are synthetic; identifiers are coded."""
+    from rdkit import Chem
+    from rdkit.Chem import AllChem
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(seed)
+    compound_id = DEMO_COMPOUNDS[0]["id"] if models.synthetic else _frozen_example_compound(models)
+    smiles = models.identity[compound_id]["smiles"][0]
+    if models.by_inchikey(xt.parent_structure(UNFAMILIAR_SMILES)["inchikey"]):
+        raise WorkspaceRefused("The example's unfamiliar structure is in the loaded catalog")
+    table = models.doses[E2][compound_id]
+    codes = [c for c in (1, 2, 3) if c in table] or sorted(table)[:3]
+    doses = [repr(float(table[c])) for c in codes]
+    required = models.required_genes(compound_id)
+    genome = models.manifests[E2]["features"]["gene_ids"]
+    extra = [g for g in genome if g not in set(required)]
+    picked = [extra[i] for i in sorted(rng.choice(len(extra), size=min(len(extra), 40), replace=False))] \
+        if extra else []
+    genes = sorted(set(required) | set(picked), key=genome.index)
+    levels = [t for t in EXAMPLE_TISSUES if t in models.levels] or models.levels[:4]
+    cell_lines = [{"code": f"CL-{i:02d}", "type": "cell line", "tissue": levels[(i - 1) % len(levels)],
+                   "donor": f"D-{i:02d}"} for i in range(1, 13)]
+    tumor = {"code": "PT-01", "type": "tumor-derived", "tissue": levels[0], "donor": "D-13"}
+    samples = cell_lines + [tumor]
+
+    def lines(rows):
+        buffer = io.StringIO()
+        csv.writer(buffer, lineterminator="\n").writerows(rows)
+        return buffer.getvalue()
+
+    files = {}
+    files["supported-drug.smi"] = ("# One SMILES and the lab's own code for the compound. Synthetic example.\n"
+                                   f"{smiles}\tCMPD-A\n")
+    mol = Chem.AddHs(Chem.MolFromSmiles(UNFAMILIAR_SMILES))
+    mol = Chem.RemoveHs(mol)
+    AllChem.Compute2DCoords(mol)
+    block = Chem.MolToMolBlock(mol).split("\n")
+    block[0], block[1] = "CMPD-X", "  QHL workspace example (synthetic)"
+    files["unfamiliar-compound.sdf"] = "\n".join(block) + "$$$$\n"
+    files["samples.csv"] = lines([["sample_code", "sample_type", "tissue", "donor_code", "expression_normalization"]]
+                                 + [[s["code"], s["type"], s["tissue"], s["donor"], "log2(TPM+1)"] for s in samples])
+    _manifest, arrays = eb.load_checkpoint(models.paths[E2])
+    prefix = models.compounds[E2][compound_id]["prefix"]
+    centre = dict(zip(required, np.asarray(arrays[f"{prefix}/x_mu"], dtype=np.float64)))
+    spread = dict(zip(required, np.asarray(arrays[f"{prefix}/x_sd"], dtype=np.float64)))
+    baseline = np.array([centre[g] if g in centre else rng.uniform(1.0, 7.0) for g in genes])
+    scale = np.array([spread[g] if g in spread else 1.0 for g in genes])
+    expression = np.clip(baseline + scale * rng.normal(0, 1.0, (len(samples), len(genes))), 0, None).round(4)
+    header = ["sample_code"] + genes
+    body = [[s["code"]] + [repr(float(v)) for v in expression[i]] for i, s in enumerate(samples)]
+    files["expression.csv"] = lines([header] + body)
+    dropped = set(required[:3])
+    keep = [i for i, g in enumerate(genes) if g not in dropped]
+    files["expression-missing-genes.csv"] = lines([["sample_code"] + [genes[i] for i in keep]]
+                                                  + [[row[0]] + [row[1 + i] for i in keep] for row in body])
+    plate_rows = [["plate", "well", "sample", "compound", "concentration", "unit", "exposure", "control",
+                   "replicate"]]
+    outcome_rows = [["plate", "well", "value", "readout", "unit"]]
+    dose_effect = [-2.0, -1.2, -0.5]
+    for plate_name, members in (("P1", samples[:7]), ("P2", samples[7:])):
+        for column in (9, 10, 11, 12):
+            well = f"H{column:02d}"
+            plate_rows.append([plate_name, well, "", "", "", "", "120", "blank", ""])
+            outcome_rows.append([plate_name, well, str(int(rng.integers(380, 620))), "viability", "RLU"])
+        for index, sample in enumerate(members):
+            letter = "ABCDEFG"[index]
+            vehicle = float(rng.uniform(38000, 62000))
+            offset = float(rng.normal(0, 0.45))
+            layout = [("vehicle", "", "", "", 1), ("vehicle", "", "", "", 2)]
+            for dose, effect in zip(doses, dose_effect):
+                layout += [("", "CMPD-A", dose, effect, 1), ("", "CMPD-A", dose, effect, 2)]
+            layout += [("", "CMPD-X", "1.0", -0.3, 1), ("", "CMPD-X", "1.0", -0.3, 2)]
+            for column, (control, compound, dose, effect, replicate) in enumerate(layout, start=1):
+                well = f"{letter}{column:02d}"
+                plate_rows.append([plate_name, well, sample["code"], compound or "DMSO", dose,
+                                   "uM" if compound else "", "120", control, str(replicate)])
+                level = vehicle * (2.0 ** (float(rng.normal(0, 0.05)) if not compound
+                                           else effect + offset + float(rng.normal(0, 0.08))))
+                outcome_rows.append([plate_name, well, str(int(round(level + 500))), "viability", "RLU"])
+    files["plate-map.csv"] = lines(plate_rows)
+    files["outcomes.csv"] = lines(outcome_rows)
+    files["dna-only.vcf"] = ("##fileformat=VCFv4.2\n##source=QHL workspace example (synthetic, no real variant)\n"
+                             "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tPT-01\n"
+                             "1\t1000000\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\n"
+                             "2\t2000000\t.\tC\tT\t50\tPASS\t.\tGT\t0/1\n")
+    for name, text in files.items():
+        (out_dir / name).write_text(text, encoding="utf-8", newline="")
+    return {"directory": str(out_dir), "models": models.kind, "supported_compound": compound_id,
+            "files": [{"name": n, "about": EXAMPLE_FILES[n], "sha256": sha256_file(out_dir / n)} for n in files]}
+
+
+def example_dir(models, work_dir=WORK_DIR):
+    """Where the example files for these models live; written on first use."""
+    if models.synthetic and all((EXAMPLE_DIR / name).exists() for name in EXAMPLE_FILES):
+        return EXAMPLE_DIR
+    target = Path(work_dir) / f"example-{models.kind}"
+    if not all((target / name).exists() for name in EXAMPLE_FILES):
+        write_example(models, target)
+    return target
+
+
+def load_example(session, directory, variant="complete"):
+    """Load the example in the order a blinded experiment runs: inputs, seal, then outcomes."""
+    directory = Path(directory)
+    expression = {"complete": "expression.csv", "missing-genes": "expression-missing-genes.csv",
+                  "dna-only": "dna-only.vcf"}.get(variant)
+    if expression is None:
+        raise WorkspaceRefused(f"Unknown example '{variant}'")
+    for name in ("supported-drug.smi", "unfamiliar-compound.sdf"):
+        session.add_drug_file((directory / name).read_bytes(), name)
+    session.set_samples((directory / "samples.csv").read_bytes(), "samples.csv")
+    session.set_expression((directory / expression).read_bytes(), expression)
+    session.set_plate((directory / "plate-map.csv").read_bytes(), "plate-map.csv")
+    if session.blinded:
+        session.seal_predictions()
+    session.set_outcomes((directory / "outcomes.csv").read_bytes(), "outcomes.csv")
+    return session
+
+
+# ---------------------------------------------------------------------------
+# Local server
+# ---------------------------------------------------------------------------
+def new_session_dir(work_dir=WORK_DIR):
+    name = kb.utc_now().replace(":", "").replace("+0000", "Z").replace("+00:00", "Z") + "-" + secrets.token_hex(3)
+    return Path(work_dir) / "sessions" / name
+
+
+class Workspace:
+    """The state behind the server: one model set and the current session."""
+
+    def __init__(self, models, work_dir=WORK_DIR, blinded=True):
+        self.models, self.work_dir, self.default_blinded = models, Path(work_dir), blinded
+        self.lock = threading.Lock()
+        self.session = Session(models, new_session_dir(self.work_dir), blinded)
+
+    def reset(self, blinded=None):
+        self.session = Session(self.models, new_session_dir(self.work_dir),
+                               self.default_blinded if blinded is None else blinded)
+        return self.session
+
+
+def _host_name(value):
+    value = (value or "").strip()
+    if value.startswith("["):
+        return value[1:value.index("]")] if "]" in value else value
+    return value.rsplit(":", 1)[0] if ":" in value else value
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "QHLWorkspace/1"
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *_args):  # uploads are local: keep them out of the terminal
+        return
+
+    # -- plumbing ------------------------------------------------------------
+    def _send(self, status, body, content_type, extra=()):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        for key, value in extra:
+            self.send_header(key, value)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, status, payload):
+        self._send(status, json.dumps(payload, allow_nan=False).encode("utf-8"), "application/json; charset=utf-8")
+
+    def _allowed(self, write):
+        if _host_name(self.headers.get("Host")) not in LOOPBACK_HOSTS:
+            self._json(403, {"error": "This workspace answers only on this machine (loopback Host)."})
+            return False
+        if write:
+            origin = self.headers.get("Origin")
+            if origin and _host_name(urllib.parse.urlsplit(origin).netloc) not in LOOPBACK_HOSTS:
+                self._json(403, {"error": "Requests from another site are refused."})
+                return False
+            if self.headers.get("X-QHL-Workspace") != "1":
+                self._json(403, {"error": "Missing X-QHL-Workspace header."})
+                return False
+        return True
+
+    def _body(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > MAX_UPLOAD_BYTES:
+            raise WorkspaceRefused(f"The upload is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB")
+        return self.rfile.read(length) if length else b""
+
+    # -- routes ----------------------------------------------------------------
+    def do_GET(self):  # noqa: N802
+        if not self._allowed(False):
+            return
+        workspace = self.server.workspace
+        url = urllib.parse.urlsplit(self.path)
+        if url.path in ("/", "/index.html"):
+            nonce = secrets.token_urlsafe(16)
+            page = PAGE.read_text(encoding="utf-8").replace("__NONCE__", nonce)
+            policy = ("default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'unsafe-inline'; "
+                      "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
+                      "frame-ancestors 'none'")
+            self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", [("Content-Security-Policy", policy)])
+        elif url.path == "/api/state":
+            with workspace.lock:
+                self._json(200, workspace.session.state())
+        elif url.path == "/api/examples":
+            with workspace.lock:
+                directory = example_dir(workspace.models, workspace.work_dir)
+            self._json(200, {"files": [{"name": n, "about": a, "href": f"/examples/{n}",
+                                        "bytes": (directory / n).stat().st_size} for n, a in EXAMPLE_FILES.items()],
+                             "synthetic_values": True})
+        elif url.path.startswith("/examples/"):
+            name = urllib.parse.unquote(url.path[len("/examples/"):])
+            if name not in EXAMPLE_FILES:
+                self._json(404, {"error": "No such example file"})
+                return
+            with workspace.lock:
+                data = (example_dir(workspace.models, workspace.work_dir) / name).read_bytes()
+            self._send(200, data, "application/octet-stream",
+                       [("Content-Disposition", f'attachment; filename="{name}"')])
+        else:
+            self._json(404, {"error": "Not found"})
+
+    def do_POST(self):  # noqa: N802
+        if not self._allowed(True):
+            return
+        workspace = self.server.workspace
+        url = urllib.parse.urlsplit(self.path)
+        query = urllib.parse.parse_qs(url.query)
+        try:
+            data = self._body()
+            with workspace.lock:
+                session = workspace.session
+                if url.path == "/api/upload":
+                    kind = (query.get("kind") or [""])[0]
+                    name = (query.get("name") or ["upload"])[0]
+                    action = {"drug": session.add_drug_file, "samples": session.set_samples,
+                              "expression": session.set_expression, "plate": session.set_plate,
+                              "outcomes": session.set_outcomes}.get(kind)
+                    if action is None:
+                        raise WorkspaceRefused(f"Unknown upload kind '{kind}'")
+                    if not data:
+                        raise WorkspaceRefused("The uploaded file is empty")
+                    action(data, name)
+                else:
+                    payload = json.loads(data.decode("utf-8")) if data else {}
+                    if url.path == "/api/drug-id":
+                        session.add_drug_identifier(payload.get("identifier"))
+                    elif url.path == "/api/seal":
+                        session.seal_predictions()
+                    elif url.path == "/api/mode":
+                        session.set_mode(bool(payload.get("blinded")))
+                    elif url.path == "/api/gene-key":
+                        session.set_gene_key(payload.get("gene_key"))
+                    elif url.path == "/api/reset":
+                        workspace.reset(session.blinded)
+                    elif url.path == "/api/example":
+                        fresh = workspace.reset(session.blinded)
+                        load_example(fresh, example_dir(workspace.models, workspace.work_dir),
+                                     payload.get("variant") or "complete")
+                    else:
+                        self._json(404, {"error": "Not found"})
+                        return
+                self._json(200, workspace.session.state())
+        except WorkspaceRefused as error:
+            with workspace.lock:
+                self._json(409, {"error": str(error), "state": workspace.session.state()})
+        except (wi.IntakeError, kb.BundleError, eb.InferenceRefused, ValueError) as error:
+            with workspace.lock:
+                self._json(400, {"error": str(error), "state": workspace.session.state()})
+
+
+def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=True):
+    """A server bound to loopback. Any other host is refused before a socket is opened."""
+    if host not in LOOPBACK_HOSTS:
+        raise WorkspaceRefused(f"The workspace binds to loopback only; '{host}' is refused. Uploads stay on "
+                               "this machine.")
+    server = ThreadingHTTPServer(("127.0.0.1" if host == "localhost" else host, port), Handler)
+    server.daemon_threads = True
+    server.workspace = Workspace(models, work_dir, blinded)
+    return server
+
+
+# ---------------------------------------------------------------------------
+# Command line
+# ---------------------------------------------------------------------------
+def run_predict(models, drugs, samples, expression, plate, outcomes, out_dir, blinded=True, gene_key="entrez"):
+    """The page's computation from the command line. Writes ``state.json`` and ``predictions.csv``."""
+    out_dir = Path(out_dir)
+    session = Session(models, out_dir, blinded)
+    for item in drugs or ():
+        if Path(item).exists():
+            session.add_drug_file(Path(item).read_bytes(), Path(item).name)
+        else:
+            session.add_drug_identifier(item)
+    if samples:
+        session.set_samples(Path(samples).read_bytes(), Path(samples).name)
+    if expression:
+        session.set_expression(Path(expression).read_bytes(), Path(expression).name)
+    session.set_gene_key(gene_key)
+    if plate:
+        session.set_plate(Path(plate).read_bytes(), Path(plate).name)
+    if outcomes:
+        if blinded:
+            session.seal_predictions()
+        session.set_outcomes(Path(outcomes).read_bytes(), Path(outcomes).name)
+    state = session.state()
+    rows = prediction_rows(session.compute())
+    (out_dir / "state.json").write_text(json.dumps(state, indent=1, allow_nan=False), encoding="utf-8")
+    write_predictions_csv(rows, out_dir / "predictions.csv")
+    return session, state, rows
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--models", choices=("auto", "frozen", "synthetic-demo"), default="auto",
+                        help="auto uses the frozen checkpoints when they are on this machine")
+    parser.add_argument("--work-dir", default=str(WORK_DIR), help="where sessions and uploads are kept (local)")
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("serve", help="start the local page")
+    p.add_argument("--host", default="127.0.0.1", help="loopback only; anything else is refused")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--open-mode", action="store_true", help="start with blinded mode off")
+    p = sub.add_parser("example", help="write the example files for the loaded checkpoint")
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("predict", help="the page's computation, from the command line")
+    p.add_argument("--drug", action="append", default=[], help="SMILES/SDF file or catalog identifier; repeatable")
+    p.add_argument("--samples")
+    p.add_argument("--expression")
+    p.add_argument("--plate")
+    p.add_argument("--outcomes")
+    p.add_argument("--gene-key", choices=("entrez", "symbol"), default="entrez")
+    p.add_argument("--open-mode", action="store_true", help="do not seal before reading outcomes")
+    p.add_argument("--out", required=True)
+    sub.add_parser("models", help="describe the loaded checkpoint")
+    args = parser.parse_args(argv)
+    try:
+        models = load_models(args.models, args.work_dir)
+        if args.command == "serve":
+            server = make_server(models, args.host, args.port, args.work_dir, blinded=not args.open_mode)
+            print(f"QHL experiment workspace: http://127.0.0.1:{server.server_address[1]}/  (this machine only)")
+            print(f"Models: {models.describe()['label']}")
+            print(f"Uploads stay in {Path(args.work_dir) / 'sessions'}. Press Ctrl+C to stop.", flush=True)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+            finally:
+                server.server_close()
+            return 0
+        if args.command == "example":
+            result = write_example(models, args.out)
+        elif args.command == "models":
+            result = models.describe()
+        else:
+            _session, state, rows = run_predict(models, args.drug, args.samples, args.expression, args.plate,
+                                                args.outcomes, args.out, blinded=not args.open_mode,
+                                                gene_key=args.gene_key)
+            result = {"out": str(args.out), "models": state["models"]["label"],
+                      "n_conditions": len(state["conditions"]),
+                      "n_predicted": sum(1 for r in rows if r["status"] == "predicted"),
+                      "n_withheld": sum(1 for r in rows if r["status"] == "withheld"),
+                      "withheld_by_reason": dict(sorted(
+                          (code, sum(1 for r in rows if r["reason_code"] == code))
+                          for code in {r["reason_code"] for r in rows if r["reason_code"]})),
+                      "sealed": state["seal"]["prediction_record_sha256"] if state["seal"] else None,
+                      "files": ["state.json", "predictions.csv"]}
+    except (WorkspaceRefused, wi.IntakeError, kb.BundleError, eb.InferenceRefused) as error:
+        print(f"Refused: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

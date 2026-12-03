@@ -1,0 +1,189 @@
+{
+ "format": "qhl-ctrpv2-feasibility/1",
+ "study": "CTRP@v2.0_2015_ctd2_expanded",
+ "registry_role": "reserved_confirmation",
+ "outcomes_read": false,
+ "claim_to_test": "E2 scaled by the frozen multiplier predicts differences between cells with lower error than predicting no difference (scaled E2 against E0).",
+ "frozen": {
+  "candidate": "E2_scaled-gdsc2-dev-1",
+  "lambda": 0.4341666301573871,
+  "candidate_sha256": "fca92c432b6ed74abe94b2cea49b5140032da49542aa803f1df99023bbdc4002"
+ },
+ "protocol_from_the_publications": {
+  "assay": "CellTiter-Glo (ATP luminescence)",
+  "exposure_h": 72,
+  "plate": "1,536-well",
+  "dose_series": "16 concentrations, twofold dilution from the compound's top concentration, in duplicate",
+  "source": "Seashore-Ludlow B et al., Cancer Discov 2015;5(11):1210-23 (PMID 26482930); Rees MG et al., Nat Chem Biol 2016;12(2):109-16 (PMID 26656090)"
+ },
+ "protocol_differences": "CTRPv2 exposes cells for 72 h and reads ATP per well; PRISM, where E2 was fitted, is a five-day pooled barcode assay; GDSC2, where the multiplier was fitted, is a four-day ATP assay. A different assay may need a different multiplier.",
+ "source_availability": {
+  "checked_utc": "2026-12-03",
+  "canonical_host": "ctd2-data.nci.nih.gov",
+  "finding": "Every path under the dataset's public address, the dataset archive and the three documents beside it included, answers 301 Moved Permanently to the front page of studycatalog.cancer.gov. No file is served there any more.",
+  "other_sources_tried": [
+   "Europe PMC supplementary files of Rees 2016 (PMC4718762): a server error, then an archive holding one empty image; of Seashore-Ludlow 2015 (PMC4631646): no archive",
+   "figshare search for the metadata tables: only derived objects that carry outcomes; not used"
+  ],
+  "not_reachable_from_this_environment": [
+   "studycatalog.cancer.gov",
+   "depmap.org",
+   "zenodo.org",
+   "portals.broadinstitute.org"
+  ],
+  "files_read": 0,
+  "outcomes_read": false
+ },
+ "metadata_inspection": null,
+ "status": "not established: the metadata tables could not be obtained, so compounds, doses and donor independence are unverified",
+ "verdict": "not feasible to establish in this session",
+ "development_effect": {
+  "scaled_E2_minus_E0": -0.008733944192294407,
+  "interval_95": [
+   -0.010241824754797135,
+   -0.006724953573877474
+  ],
+  "from": "experiments/gdsc2-e2-scale-dev-1/result.json (held-out folds)"
+ },
+ "likely_precision": {
+  "what": "expected standard error of 'scaled E2 - E0' for a study of a given size, from donors resampled out of the GDSC2 development cohort (same assay, cell lines only). It assumes the new study is as noisy as GDSC2, tests each compound at the GDSC2 doses and has at least 10 cell models per drug-dose group.",
+  "rows": [
+   {
+    "donors": 30,
+    "compounds": 7,
+    "compounds_scored_mean": 6.607638888888889,
+    "standard_error": 0.0060810114378414964,
+    "expected_interval_half_width_95": 0.011918782418169334,
+    "in_sample_difference_mean": -0.008111112321642872,
+    "development_effect_over_standard_error": 1.4362650492554556
+   },
+   {
+    "donors": 60,
+    "compounds": 7,
+    "compounds_scored_mean": 6.929861111111111,
+    "standard_error": 0.005677398456770762,
+    "expected_interval_half_width_95": 0.011127700975270693,
+    "in_sample_difference_mean": -0.009093883572050094,
+    "development_effect_over_standard_error": 1.5383708328377874
+   },
+   {
+    "donors": 90,
+    "compounds": 7,
+    "compounds_scored_mean": 6.99375,
+    "standard_error": 0.00491867448570102,
+    "expected_interval_half_width_95": 0.009640601991973998,
+    "in_sample_difference_mean": -0.008778047027702749,
+    "development_effect_over_standard_error": 1.7756702985092185
+   },
+   {
+    "donors": 150,
+    "compounds": 7,
+    "compounds_scored_mean": 7.0,
+    "standard_error": 0.004358506395644707,
+    "expected_interval_half_width_95": 0.008542672535463626,
+    "in_sample_difference_mean": -0.00817200548513274,
+    "development_effect_over_standard_error": 2.0038846796283036
+   },
+   {
+    "donors": 250,
+    "compounds": 7,
+    "compounds_scored_mean": 7.0,
+    "standard_error": 0.004494740046951195,
+    "expected_interval_half_width_95": 0.008809690492024342,
+    "in_sample_difference_mean": -0.007309107911801875,
+    "development_effect_over_standard_error": 1.9431477907646038
+   },
+   {
+    "donors": 30,
+    "compounds": 20,
+    "compounds_scored_mean": 19.481944444444444,
+    "standard_error": 0.004021925359052461,
+    "expected_interval_half_width_95": 0.007882973703742824,
+    "in_sample_difference_mean": -0.007749520937620589,
+    "development_effect_over_standard_error": 2.171582864569139
+   },
+   {
+    "donors": 60,
+    "compounds": 20,
+    "compounds_scored_mean": 19.93402777777778,
+    "standard_error": 0.003699704690980265,
+    "expected_interval_half_width_95": 0.0072514211943213195,
+    "in_sample_difference_mean": -0.009239934635187746,
+    "development_effect_over_standard_error": 2.3607138736200812
+   },
+   {
+    "donors": 90,
+    "compounds": 20,
+    "compounds_scored_mean": 19.99652777777778,
+    "standard_error": 0.0030700681652124687,
+    "expected_interval_half_width_95": 0.006017333603816438,
+    "in_sample_difference_mean": -0.009200321541779447,
+    "development_effect_over_standard_error": 2.8448697951597306
+   },
+   {
+    "donors": 150,
+    "compounds": 20,
+    "compounds_scored_mean": 20.0,
+    "standard_error": 0.0031033007082317916,
+    "expected_interval_half_width_95": 0.006082469388134311,
+    "in_sample_difference_mean": -0.008429682960166999,
+    "development_effect_over_standard_error": 2.814404730140013
+   },
+   {
+    "donors": 250,
+    "compounds": 20,
+    "compounds_scored_mean": 20.0,
+    "standard_error": 0.0030739087585846562,
+    "expected_interval_half_width_95": 0.006024861166825926,
+    "in_sample_difference_mean": -0.007701197965411179,
+    "development_effect_over_standard_error": 2.841315366925804
+   },
+   {
+    "donors": 30,
+    "compounds": 59,
+    "compounds_scored_mean": 56.93333333333333,
+    "standard_error": 0.0028006072652006155,
+    "expected_interval_half_width_95": 0.005489190239793206,
+    "in_sample_difference_mean": -0.007552381667350051,
+    "development_effect_over_standard_error": 3.1185894219512313
+   },
+   {
+    "donors": 60,
+    "compounds": 59,
+    "compounds_scored_mean": 58.67777777777778,
+    "standard_error": 0.0025325906534576425,
+    "expected_interval_half_width_95": 0.004963877680776979,
+    "in_sample_difference_mean": -0.008801953517957142,
+    "development_effect_over_standard_error": 3.4486205579138143
+   },
+   {
+    "donors": 90,
+    "compounds": 59,
+    "compounds_scored_mean": 58.9875,
+    "standard_error": 0.002159401620977833,
+    "expected_interval_half_width_95": 0.004232427177116553,
+    "in_sample_difference_mean": -0.008932361136660445,
+    "development_effect_over_standard_error": 4.044613149979692
+   },
+   {
+    "donors": 150,
+    "compounds": 59,
+    "compounds_scored_mean": 59.0,
+    "standard_error": 0.0019523573345758562,
+    "expected_interval_half_width_95": 0.003826620375768678,
+    "in_sample_difference_mean": -0.008380815886040399,
+    "development_effect_over_standard_error": 4.473537726735782
+   },
+   {
+    "donors": 250,
+    "compounds": 59,
+    "compounds_scored_mean": 59.0,
+    "standard_error": 0.0018068663301960333,
+    "expected_interval_half_width_95": 0.0035414580071842254,
+    "in_sample_difference_mean": -0.00762553228493756,
+    "development_effect_over_standard_error": 4.833752251804277
+   }
+  ]
+ },
+ "next_step": "python src/ctrp_feasibility.py inspect --compounds v20.meta.per_compound.txt --cell-lines v20.meta.per_cell_line.txt, once those two tables are available locally. Until then the partner route in docs/partner-scaled-e2-test.md is the way to an independent test."
+}

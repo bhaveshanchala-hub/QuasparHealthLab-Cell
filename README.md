@@ -138,6 +138,30 @@ python src/e2_scale_experiment.py check
 python tests/test_e2_scale_experiment.py
 ```
 
+## Equation search 1 (development): 134 interpretable equations against scaled E2
+
+Can an interpretable equation predict the difference between cells better than E2 scaled by one multiplier? The plan, 134 formulas in seven families, folds, seeds, a 5 CPU-hour budget, the 0.004 minimum improvement and the selection rule were committed before any fit. The whole selection procedure was scored on outer donors, with the comparator's multiplier refitted in every training set, and rerun on 100 shuffled and 24 planted datasets.
+
+By the plan's rule a new equation improves on scaled E2: cell-effect MAE 0.35589 against 0.39589 (difference −0.03999, 95% interval −0.04811 to −0.03089, all five folds; 0 of 100 shuffled datasets showed a gain). The equations selected add a per-drug gene signature fitted on GDSC2 itself; reshaping the PRISM-fitted terms (dose-shared, dose-smooth or support-weighted multipliers) gained 0.006 at most. A check made after the result shows most of the gain is the contrast between blood-cancer and solid-tumour lines, which the PRISM models never saw: among solid-tumour lines alone the gain is 0.006. This is a within-study development finding. No new candidate was frozen; scaled E2 stays the candidate for an independent test. Details: [docs/equation-search.md](docs/equation-search.md); all 134 formulas: [equation-results.md](experiments/equation-search-1/equation-results.md).
+
+## Experiment workspace (local, research prototype)
+
+`src/workspace.py` serves a page on your own machine where a scientist imports an experiment and inspects it: a drug (SMILES file, single-compound SDF or catalog identifier, drawn in 2D), coded samples with pretreatment expression, a clickable 96- or 384-well plate map, and an optional file of measured outcomes. It shows what was uploaded, what was measured, and what the saved models predict where they have evidence, each value labelled measured or predicted with its unit and source. Every withheld prediction shows the checkpoint, the supported domain and the reason. It binds to `127.0.0.1` only, loads nothing from the internet, and never fits anything. It gives no treatment recommendation. On a fresh clone it runs on a synthetic demonstration checkpoint and says so. Guide, file formats and limits: [docs/workspace.md](docs/workspace.md). Synthetic example files: [examples/workspace/](examples/workspace).
+
+```bash
+python src/workspace.py serve
+python tests/test_workspace.py
+```
+
+## CTRPv2 feasibility (metadata only: not established)
+
+`src/ctrp_feasibility.py` reserves CTRPv2 in the study registry and checks, from metadata alone, whether it could test the scaled E2 candidate: compounds by structure, doses, donor independence and expression. The dataset's public address no longer serves its files, so the two metadata tables could not be read and nothing is verified; no outcome was opened. The checker runs on the tables once they are available. A precision table from development data says a test needs about 90 donors and at least 20 compounds. Details: [docs/ctrpv2-feasibility.md](docs/ctrpv2-feasibility.md). The data a partner lab could supply instead: [docs/partner-scaled-e2-test.md](docs/partner-scaled-e2-test.md).
+
+```bash
+python src/ctrp_feasibility.py check
+python tests/test_ctrp_feasibility.py
+```
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)

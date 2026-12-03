@@ -1,6 +1,25 @@
 {
   "format": "qhl-study-registry/1",
   "releases": {
+    "CTRP@v2.0_2015_ctd2_expanded": {
+      "events": [
+        {
+          "event": "registered",
+          "role": "reserved_confirmation",
+          "utc": "2026-12-03T13:27:27Z"
+        }
+      ],
+      "manifests": [
+        {
+          "manifest_sha256": "4121e3f9c59cb6449e61757ee9940b77a763495c42d653f8f1f656934445f92e",
+          "manifest_version": 1,
+          "utc": "2026-12-03T13:27:27Z"
+        }
+      ],
+      "release": "v2.0_2015_ctd2_expanded",
+      "role": "reserved_confirmation",
+      "study": "CTRP"
+    },
     "DepMap_expression@24Q4": {
       "events": [
         {
@@ -58,6 +77,12 @@
           "from": "confirmation_opened",
           "to": "development",
           "utc": "2026-12-03T05:01:47+00:00"
+        },
+        {
+          "event": "equation_selection",
+          "from": "development",
+          "to": "development",
+          "utc": "2026-12-03T13:21:17+00:00"
         }
       ],
       "manifests": [

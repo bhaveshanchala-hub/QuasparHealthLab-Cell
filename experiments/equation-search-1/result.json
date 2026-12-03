@@ -1,0 +1,1746 @@
+{
+ "format": "qhl-equation-search-result/1",
+ "experiment_id": "qhl-equation-search-1",
+ "status": "development result on GDSC2 8.5, a study QHL has already inspected; not a confirmation",
+ "run_started_utc": "2026-12-03T13:21:17+00:00",
+ "run_finished_utc": "2026-12-03T14:25:33+00:00",
+ "git_head_at_run": "cbd42c835b2320a2df4e6d677057dde2c503998d",
+ "plan_sha256": "a39031e7aa20cf1996b3f9e7fbcd688057d514e9af508cd9bafc61b500d598ab",
+ "registry": {
+  "formulas": 134,
+  "settings": 550,
+  "by_family": {
+   "S": 53,
+   "P": 15,
+   "B": 12,
+   "T": 18,
+   "G": 18,
+   "C": 12,
+   "TG": 6
+  },
+  "registry_sha256": "92b13437cc50ec036a3073ba8292f0ac828df2617a984351e7de86bb79e4b501"
+ },
+ "code_sha256": "ee63b190b33946c4027c3f026f290fdba7522418095e8a605c136f6378a40c8b",
+ "labels_sha256": "f6f2d087bd5bb31ba7f220d6f315572d1e740e4c6c766e7b407ce1ae1e7c40db",
+ "registry_event": {
+  "gdsc2_8.5_equation_selection_utc": "2026-12-03T13:21:17+00:00"
+ },
+ "comparator_check": {
+  "what": "largest difference in the comparator's multiplier and in the four baselines' held-out error, per fold, from experiments/gdsc2-e2-scale-dev-1/result.json",
+  "largest_difference": 2.4424906541753444e-15
+ },
+ "budget": {
+  "cpu_seconds_declared": 18000,
+  "cpu_seconds_used": 11123.02434790899,
+  "stopped": null,
+  "datasets_completed": 125
+ },
+ "attempts": {
+  "formulas": 134,
+  "settings": 550,
+  "formula_settings_times_outer_folds": 2750,
+  "formulas_with_a_failure": 0,
+  "formulas_fitted_in_all_folds": 134
+ },
+ "folds": [
+  {
+   "fold": 0,
+   "selected": "TG.tissue_genes.spread@e2:global",
+   "best_inner_formula": "TG.tissue_genes.spread@e2:global",
+   "inner_margin_over_comparator": 0.03756148894501604,
+   "comparator_lambda": 0.4403415932943586,
+   "comparator_inner_error": 0.4042708643032695,
+   "cell_effect_mae": {
+    "search_procedure": 0.3356433193565244,
+    "E2_scaled_refit": 0.36511262984471515,
+    "E0_dose_median": 0.37293247380424815,
+    "E1_tissue": 0.37445637408923454,
+    "E2_expression": 0.3778556279499717
+   },
+   "fast_metric_check": 5.551115123125783e-17,
+   "held_out": {
+    "rows": 9868,
+    "groups": 151,
+    "compounds": 59,
+    "donors": 94,
+    "rows_in_fold": 10300
+   },
+   "spearman": {
+    "search_procedure": 0.2264206242179924,
+    "E2_scaled_refit": 0.14566706432843674,
+    "E0_dose_median": null,
+    "E1_tissue": 0.056359607679370635,
+    "E2_expression": 0.14566706432843674
+   },
+   "selected_inner_error": 0.36670937535825343
+  },
+  {
+   "fold": 1,
+   "selected": "G.genes.spread@e2:global",
+   "best_inner_formula": "G.genes.spread@e2:global",
+   "inner_margin_over_comparator": 0.03671381941514157,
+   "comparator_lambda": 0.36696354920489943,
+   "comparator_inner_error": 0.3922668967129012,
+   "cell_effect_mae": {
+    "search_procedure": 0.3667743132717914,
+    "E2_scaled_refit": 0.41788714862588866,
+    "E0_dose_median": 0.4290233087755233,
+    "E1_tissue": 0.42818689877622734,
+    "E2_expression": 0.42226981518186785
+   },
+   "fast_metric_check": 5.551115123125783e-17,
+   "held_out": {
+    "rows": 9253,
+    "groups": 130,
+    "compounds": 59,
+    "donors": 93,
+    "rows_in_fold": 9704
+   },
+   "spearman": {
+    "search_procedure": 0.25570705572276564,
+    "E2_scaled_refit": 0.15763311947357803,
+    "E0_dose_median": null,
+    "E1_tissue": 0.03096829985894709,
+    "E2_expression": 0.15763311947357803
+   },
+   "selected_inner_error": 0.35555307729775965
+  },
+  {
+   "fold": 2,
+   "selected": "G.genes.spread@e2:global",
+   "best_inner_formula": "G.genes.spread@e2:global",
+   "inner_margin_over_comparator": 0.03815198346691007,
+   "comparator_lambda": 0.435249169465882,
+   "comparator_inner_error": 0.39108884066726024,
+   "cell_effect_mae": {
+    "search_procedure": 0.36771108850964324,
+    "E2_scaled_refit": 0.4138513536151653,
+    "E0_dose_median": 0.4197290545873952,
+    "E1_tissue": 0.4239621460325831,
+    "E2_expression": 0.4241905561316374
+   },
+   "fast_metric_check": 0.0,
+   "held_out": {
+    "rows": 9608,
+    "groups": 151,
+    "compounds": 59,
+    "donors": 93,
+    "rows_in_fold": 9985
+   },
+   "spearman": {
+    "search_procedure": 0.22201791969201448,
+    "E2_scaled_refit": 0.13219327791967242,
+    "E0_dose_median": null,
+    "E1_tissue": 0.0041423335077744525,
+    "E2_expression": 0.13219327791967242
+   },
+   "selected_inner_error": 0.3529368572003502
+  },
+  {
+   "fold": 3,
+   "selected": "TG.tissue_genes.spread@e2:global",
+   "best_inner_formula": "TG.tissue_genes.spread@e2:global",
+   "inner_margin_over_comparator": 0.036565635777334016,
+   "comparator_lambda": 0.43950553476845816,
+   "comparator_inner_error": 0.3946376511800772,
+   "cell_effect_mae": {
+    "search_procedure": 0.36837761498548915,
+    "E2_scaled_refit": 0.40199205358506346,
+    "E0_dose_median": 0.4110057917190738,
+    "E1_tissue": 0.4112970681128252,
+    "E2_expression": 0.40968019799171834
+   },
+   "fast_metric_check": 0.0,
+   "held_out": {
+    "rows": 9511,
+    "groups": 151,
+    "compounds": 59,
+    "donors": 93,
+    "rows_in_fold": 9776
+   },
+   "spearman": {
+    "search_procedure": 0.2334049808527656,
+    "E2_scaled_refit": 0.15546063128604581,
+    "E0_dose_median": null,
+    "E1_tissue": 0.046341548212401565,
+    "E2_expression": 0.15546063128604581
+   },
+   "selected_inner_error": 0.3580720154027432
+  },
+  {
+   "fold": 4,
+   "selected": "G.genes.spread@e2:global",
+   "best_inner_formula": "G.genes.spread@e2:global",
+   "inner_margin_over_comparator": 0.03747253073665635,
+   "comparator_lambda": 0.4859389656301139,
+   "comparator_inner_error": 0.40030284259483506,
+   "cell_effect_mae": {
+    "search_procedure": 0.34095746187417464,
+    "E2_scaled_refit": 0.3805891647141364,
+    "E0_dose_median": 0.3904114424602008,
+    "E1_tissue": 0.39041759364715967,
+    "E2_expression": 0.3912830293777506
+   },
+   "fast_metric_check": 5.551115123125783e-17,
+   "held_out": {
+    "rows": 9680,
+    "groups": 151,
+    "compounds": 59,
+    "donors": 93,
+    "rows_in_fold": 10071
+   },
+   "spearman": {
+    "search_procedure": 0.23294550228496072,
+    "E2_scaled_refit": 0.16905635706385005,
+    "E0_dose_median": null,
+    "E1_tissue": 0.06720644436351605,
+    "E2_expression": 0.16905635706385005
+   },
+   "selected_inner_error": 0.3628303118581787
+  }
+ ],
+ "pooled": {
+  "cell_effect_mae": {
+   "search_procedure": 0.3558927595995246,
+   "E2_scaled_refit": 0.3958864700769938,
+   "E0_dose_median": 0.4046204142692882,
+   "E1_tissue": 0.4056640161316059,
+   "E2_expression": 0.4050558453265892
+  },
+  "comparisons": {
+   "search_procedure_minus_E2_scaled_refit": {
+    "difference": -0.039993710477469226,
+    "interval_95": [
+     -0.048106930582925776,
+     -0.030892472697858706
+    ],
+    "folds_below_zero": 5,
+    "folds_above_zero": 0,
+    "per_fold": [
+     -0.029469310488190736,
+     -0.051112835354097275,
+     -0.04614026510552205,
+     -0.0336144385995743,
+     -0.03963170283996176
+    ]
+   },
+   "search_procedure_minus_E0_dose_median": {
+    "difference": -0.048727654669763684,
+    "interval_95": [
+     -0.05708278745690737,
+     -0.038987573237005614
+    ],
+    "folds_below_zero": 5,
+    "folds_above_zero": 0,
+    "per_fold": [
+     -0.03728915444772374,
+     -0.06224899550373192,
+     -0.05201796607775194,
+     -0.042628176733584655,
+     -0.04945398058602618
+    ]
+   },
+   "search_procedure_minus_E1_tissue": {
+    "difference": -0.0497712565320814,
+    "interval_95": [
+     -0.057999092505203936,
+     -0.03986381691156754
+    ],
+    "folds_below_zero": 5,
+    "folds_above_zero": 0,
+    "per_fold": [
+     -0.03881305473271013,
+     -0.06141258550443596,
+     -0.05625105752293985,
+     -0.04291945312733603,
+     -0.04946013177298503
+    ]
+   },
+   "search_procedure_minus_E2_expression": {
+    "difference": -0.04916308572706461,
+    "interval_95": [
+     -0.056382260384287654,
+     -0.04138887205732891
+    ],
+    "folds_below_zero": 5,
+    "folds_above_zero": 0,
+    "per_fold": [
+     -0.04221230859344727,
+     -0.05549550191007646,
+     -0.056479467621994184,
+     -0.04130258300622919,
+     -0.050325567503575974
+    ]
+   },
+   "E2_scaled_refit_minus_E0_dose_median": {
+    "difference": -0.008733944192294462,
+    "interval_95": [
+     -0.010241824754797063,
+     -0.006724953573877341
+    ],
+    "folds_below_zero": 5,
+    "folds_above_zero": 0,
+    "per_fold": [
+     -0.007819843959533002,
+     -0.011136160149634644,
+     -0.005877700972229893,
+     -0.009013738134010352,
+     -0.009822277746064423
+    ]
+   }
+  },
+  "selected": [
+   "TG.tissue_genes.spread@e2:global",
+   "G.genes.spread@e2:global",
+   "G.genes.spread@e2:global",
+   "TG.tissue_genes.spread@e2:global",
+   "G.genes.spread@e2:global"
+  ],
+  "best_inner_formula": [
+   "TG.tissue_genes.spread@e2:global",
+   "G.genes.spread@e2:global",
+   "G.genes.spread@e2:global",
+   "TG.tissue_genes.spread@e2:global",
+   "G.genes.spread@e2:global"
+  ],
+  "comparator_lambda": [
+   0.4403415932943586,
+   0.36696354920489943,
+   0.435249169465882,
+   0.43950553476845816,
+   0.4859389656301139
+  ]
+ },
+ "drugs": {
+  "search_procedure_minus_E2_scaled_refit": {
+   "compounds": 59,
+   "worse": 11,
+   "better": 48,
+   "interval_above_zero": [
+    "Dabrafenib",
+    "Nilotinib"
+   ],
+   "interval_below_zero": [
+    "Olaparib",
+    "Tanespimycin",
+    "GSK2110183B",
+    "AZD2014",
+    "TW 37",
+    "Lapatinib",
+    "OTX015",
+    "Serdemetan",
+    "Refametinib",
+    "Crizotinib",
+    "JQ1",
+    "Navitoclax",
+    "Alisertib",
+    "AZD8055",
+    "VE821",
+    "Buparlisib",
+    "Axitinib",
+    "Talazoparib",
+    "I-BET-762",
+    "PRT062607",
+    "Docetaxel",
+    "Irinotecan",
+    "Cediranib",
+    "Gemcitabine",
+    "SN-38",
+    "Sorafenib",
+    "Romidepsin",
+    "Pevonedistat",
+    "Paclitaxel",
+    "ABT737",
+    "AZD5438",
+    "BI-2536",
+    "Entinostat"
+   ],
+   "per_compound": [
+    {
+     "compound": "Dabrafenib",
+     "difference": 0.04509181090855584,
+     "interval_95": [
+      0.0236048073709392,
+      0.061441592284257475
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Nilotinib",
+     "difference": 0.024702527381305694,
+     "interval_95": [
+      0.00048104932482665044,
+      0.049298166364386324
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Venetoclax",
+     "difference": 0.01448794523026325,
+     "interval_95": [
+      -0.0013545069254045688,
+      0.027290798830201395
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "AZD4547",
+     "difference": 0.014230860126899909,
+     "interval_95": [
+      -0.010879480695285642,
+      0.030587547318469455
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Mitoxantrone",
+     "difference": 0.010705907573744044,
+     "interval_95": [
+      -0.0006456321102857605,
+      0.02124386667691857
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Erlotinib",
+     "difference": 0.004726690601648547,
+     "interval_95": [
+      -0.006330372976962283,
+      0.011757213024128436
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Pictilisib",
+     "difference": 0.004557765363187627,
+     "interval_95": [
+      -0.006979207669557251,
+      0.015579486159726487
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "GW441756",
+     "difference": 0.001520164294780857,
+     "interval_95": [
+      -0.001594991059837833,
+      0.0048787057517302975
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Sapitinib",
+     "difference": 0.0014677160507189312,
+     "interval_95": [
+      -0.005065289861810083,
+      0.008402145733499873
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Dacarbazine",
+     "difference": 0.0007571949314607556,
+     "interval_95": [
+      -0.0034434729568634135,
+      0.005586998519289788
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Fulvestrant",
+     "difference": 9.743476326911083e-05,
+     "interval_95": [
+      -0.0023150978914205297,
+      0.002901792311867271
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Dactolisib",
+     "difference": -0.0012851930467079804,
+     "interval_95": [
+      -0.004454056063076378,
+      0.0014780861663100837
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Tamoxifen",
+     "difference": -0.0018555588836529802,
+     "interval_95": [
+      -0.008536683084146757,
+      0.005979891451455072
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Lenalidomide",
+     "difference": -0.002560135094748656,
+     "interval_95": [
+      -0.005202430987978843,
+      0.00018625918136444338
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "MK-8776",
+     "difference": -0.002801481137625844,
+     "interval_95": [
+      -0.007879544728424314,
+      0.0020090196783313823
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Afatinib",
+     "difference": -0.004881588900599332,
+     "interval_95": [
+      -0.01728648305301159,
+      0.007728474491775851
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Ulixertinib",
+     "difference": -0.005480753947097761,
+     "interval_95": [
+      -0.011603620925463527,
+      0.0015081183385635955
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Foretinib",
+     "difference": -0.006109820235598673,
+     "interval_95": [
+      -0.021269349112370224,
+      0.00717116956523009
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Olaparib",
+     "difference": -0.008214510505336897,
+     "interval_95": [
+      -0.013383029477562489,
+      -0.0023119129763793608
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Bromosporine",
+     "difference": -0.008776337249853022,
+     "interval_95": [
+      -0.018321037372498794,
+      0.000502737972153171
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Tanespimycin",
+     "difference": -0.009603250064955143,
+     "interval_95": [
+      -0.013635473515970989,
+      -0.005225643742757295
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Uprosertib",
+     "difference": -0.009889331512636412,
+     "interval_95": [
+      -0.025884773498177124,
+      0.003926304785464021
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Trametinib",
+     "difference": -0.01469318795214813,
+     "interval_95": [
+      -0.028519639997054952,
+      0.002618151124719796
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Dasatinib",
+     "difference": -0.017552986703174976,
+     "interval_95": [
+      -0.05337495748360381,
+      0.016534453708683755
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "GSK2110183B",
+     "difference": -0.018645220826626042,
+     "interval_95": [
+      -0.03013674316683601,
+      -0.0063800425052730645
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "AZD2014",
+     "difference": -0.018752053563757067,
+     "interval_95": [
+      -0.03521321025565482,
+      -0.0038365757490139182
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "TW 37",
+     "difference": -0.019896662182576325,
+     "interval_95": [
+      -0.029059885948202333,
+      -0.0073612350541803215
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Epirubicin",
+     "difference": -0.021130241850650218,
+     "interval_95": [
+      -0.04490727467084821,
+      0.004225323047151606
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Bosutinib",
+     "difference": -0.021647462830155968,
+     "interval_95": [
+      -0.04973880368680981,
+      0.005792018646487786
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Lapatinib",
+     "difference": -0.025848027884479728,
+     "interval_95": [
+      -0.04342040626714909,
+      -0.007869131673291434
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "OTX015",
+     "difference": -0.026256533460139685,
+     "interval_95": [
+      -0.045283374180444785,
+      -0.00502042856706481
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Serdemetan",
+     "difference": -0.02758558219009149,
+     "interval_95": [
+      -0.04264950310763291,
+      -0.013245184249146414
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Camptothecin",
+     "difference": -0.029779414883319654,
+     "interval_95": [
+      -0.07108003643612829,
+      0.024047641812880858
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Refametinib",
+     "difference": -0.033376615649098204,
+     "interval_95": [
+      -0.05031404213113686,
+      -0.014885635611817776
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Crizotinib",
+     "difference": -0.03591903954051313,
+     "interval_95": [
+      -0.045634416999676,
+      -0.023739524619637124
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "JQ1",
+     "difference": -0.03880146360234603,
+     "interval_95": [
+      -0.060657767978778,
+      -0.013442086120271134
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Navitoclax",
+     "difference": -0.04071525449763226,
+     "interval_95": [
+      -0.06038657448658649,
+      -0.021358874797912597
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Alisertib",
+     "difference": -0.040795004426913396,
+     "interval_95": [
+      -0.05694266215132947,
+      -0.019575317681496538
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "AZD8055",
+     "difference": -0.043180673644895806,
+     "interval_95": [
+      -0.0731967507343381,
+      -0.019606850908043587
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "VE821",
+     "difference": -0.04457892804223532,
+     "interval_95": [
+      -0.061704852090388236,
+      -0.02842821193151783
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Buparlisib",
+     "difference": -0.04800476087608328,
+     "interval_95": [
+      -0.07000988352909931,
+      -0.026346899234038636
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "CHIR-99021",
+     "difference": -0.05222252681067617,
+     "interval_95": [
+      -0.1081103749373186,
+      0.009540348910486291
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Axitinib",
+     "difference": -0.05372523413501259,
+     "interval_95": [
+      -0.07455288268464161,
+      -0.030190842078898508
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Talazoparib",
+     "difference": -0.05759497106696091,
+     "interval_95": [
+      -0.0750726972627163,
+      -0.034713157754266054
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "I-BET-762",
+     "difference": -0.06068086978650735,
+     "interval_95": [
+      -0.08170563753607012,
+      -0.038668059197525535
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "PRT062607",
+     "difference": -0.06256235207971032,
+     "interval_95": [
+      -0.09070563365369128,
+      -0.03592185149509454
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Docetaxel",
+     "difference": -0.06512346876692472,
+     "interval_95": [
+      -0.10852356890046315,
+      -0.02316575798592577
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Irinotecan",
+     "difference": -0.0753677353791458,
+     "interval_95": [
+      -0.09498169169826617,
+      -0.05045807542063092
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Cediranib",
+     "difference": -0.07716904974888536,
+     "interval_95": [
+      -0.09787550068939223,
+      -0.0516069902789041
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Gemcitabine",
+     "difference": -0.08668621297675665,
+     "interval_95": [
+      -0.1222674863282174,
+      -0.04403708923145088
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "SN-38",
+     "difference": -0.09567846822039856,
+     "interval_95": [
+      -0.137643690761503,
+      -0.05138966486324697
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Sorafenib",
+     "difference": -0.11310650777451633,
+     "interval_95": [
+      -0.1408394529042781,
+      -0.08400329191598044
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Romidepsin",
+     "difference": -0.11554345735493261,
+     "interval_95": [
+      -0.15738250695908493,
+      -0.07246465661895286
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Pevonedistat",
+     "difference": -0.13152876102955874,
+     "interval_95": [
+      -0.16146941930929418,
+      -0.09626164842358438
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Paclitaxel",
+     "difference": -0.14423735176029437,
+     "interval_95": [
+      -0.20062961539674665,
+      -0.08448154178187327
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "ABT737",
+     "difference": -0.14468614835304958,
+     "interval_95": [
+      -0.17990604016343956,
+      -0.10736840728381078
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "AZD5438",
+     "difference": -0.15945148310943105,
+     "interval_95": [
+      -0.19064920428950347,
+      -0.12406141893348978
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "BI-2536",
+     "difference": -0.17814153656063575,
+     "interval_95": [
+      -0.27163912207192686,
+      -0.06763093952505414
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Entinostat",
+     "difference": -0.1798517252974746,
+     "interval_95": [
+      -0.20822063852138378,
+      -0.1409144821873987
+     ],
+     "folds": 5
+    }
+   ]
+  },
+  "search_procedure_minus_E0_dose_median": {
+   "compounds": 59,
+   "worse": 10,
+   "better": 49,
+   "interval_above_zero": [
+    "Dabrafenib",
+    "Mitoxantrone",
+    "MK-8776",
+    "Dacarbazine"
+   ],
+   "interval_below_zero": [
+    "Lenalidomide",
+    "Tanespimycin",
+    "Olaparib",
+    "Foretinib",
+    "Ulixertinib",
+    "GSK2110183B",
+    "Uprosertib",
+    "Serdemetan",
+    "Epirubicin",
+    "Lapatinib",
+    "AZD8055",
+    "Trametinib",
+    "Crizotinib",
+    "Dasatinib",
+    "Navitoclax",
+    "VE821",
+    "OTX015",
+    "Alisertib",
+    "Buparlisib",
+    "Axitinib",
+    "PRT062607",
+    "I-BET-762",
+    "Refametinib",
+    "JQ1",
+    "Talazoparib",
+    "Cediranib",
+    "Irinotecan",
+    "Docetaxel",
+    "Gemcitabine",
+    "Sorafenib",
+    "Romidepsin",
+    "Pevonedistat",
+    "ABT737",
+    "AZD5438",
+    "SN-38",
+    "Paclitaxel",
+    "Entinostat",
+    "BI-2536"
+   ],
+   "per_compound": [
+    {
+     "compound": "Dabrafenib",
+     "difference": 0.04288494363038678,
+     "interval_95": [
+      0.02037242531965184,
+      0.06015217199737354
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Nilotinib",
+     "difference": 0.022719487426713748,
+     "interval_95": [
+      -0.0014597387217356321,
+      0.04851272654130977
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Mitoxantrone",
+     "difference": 0.021968084614875323,
+     "interval_95": [
+      0.007687071916184397,
+      0.0334219702841297
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "AZD4547",
+     "difference": 0.017182398799438826,
+     "interval_95": [
+      -0.011358109416589593,
+      0.04539192860200134
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Venetoclax",
+     "difference": 0.01440379099487048,
+     "interval_95": [
+      -0.0015367771009752245,
+      0.02739793372372845
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "MK-8776",
+     "difference": 0.004273556473481504,
+     "interval_95": [
+      0.00016106575155009834,
+      0.008305158813985546
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Pictilisib",
+     "difference": 0.004216471788005704,
+     "interval_95": [
+      -0.007718829701178465,
+      0.015087921562331541
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Dacarbazine",
+     "difference": 0.0038633602964417897,
+     "interval_95": [
+      0.0005313036612849458,
+      0.007924827424429914
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "GW441756",
+     "difference": 0.0024449535466656625,
+     "interval_95": [
+      -0.0007422718009214352,
+      0.005411869369936066
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Fulvestrant",
+     "difference": 8.9591409643619e-05,
+     "interval_95": [
+      -0.0024522153619762287,
+      0.0030939129038358394
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Tamoxifen",
+     "difference": -0.0017235846044922343,
+     "interval_95": [
+      -0.009030798552363009,
+      0.006462905167213859
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Dactolisib",
+     "difference": -0.0017515022747496666,
+     "interval_95": [
+      -0.005193952589540413,
+      0.0012553573769140318
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "TW 37",
+     "difference": -0.0018156095983677734,
+     "interval_95": [
+      -0.008653870280239444,
+      0.006679796415888005
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Erlotinib",
+     "difference": -0.0035322904322034774,
+     "interval_95": [
+      -0.01872558801424275,
+      0.010086190138417621
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Lenalidomide",
+     "difference": -0.004460400845743201,
+     "interval_95": [
+      -0.008172341118007409,
+      -0.000869847544237423
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Tanespimycin",
+     "difference": -0.006002194388461543,
+     "interval_95": [
+      -0.011438776256307105,
+      -0.0010769405625447605
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "AZD2014",
+     "difference": -0.009410112854622977,
+     "interval_95": [
+      -0.024989224928604052,
+      0.005307608079472572
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Olaparib",
+     "difference": -0.010350072773385599,
+     "interval_95": [
+      -0.017227951834205127,
+      -0.0029880370856023297
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Bromosporine",
+     "difference": -0.011202533360129153,
+     "interval_95": [
+      -0.024342759755350902,
+      0.0016160747677070523
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Sapitinib",
+     "difference": -0.01289172574010503,
+     "interval_95": [
+      -0.02395699019482758,
+      0.0006230020517414026
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Afatinib",
+     "difference": -0.017458925583621575,
+     "interval_95": [
+      -0.030934102079044096,
+      0.0001438199777603442
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Foretinib",
+     "difference": -0.017478262284410385,
+     "interval_95": [
+      -0.03513577383643493,
+      -0.001737602106931603
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Ulixertinib",
+     "difference": -0.01974049983167329,
+     "interval_95": [
+      -0.02869077531350968,
+      -0.009394177193405474
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Bosutinib",
+     "difference": -0.020114747505913612,
+     "interval_95": [
+      -0.04757380386008778,
+      0.009506060666223701
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "GSK2110183B",
+     "difference": -0.021415826214480748,
+     "interval_95": [
+      -0.033629457284010796,
+      -0.00871477710298792
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Uprosertib",
+     "difference": -0.023713243779429405,
+     "interval_95": [
+      -0.04053029419205148,
+      -0.0071944957743358805
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Serdemetan",
+     "difference": -0.02743425717225873,
+     "interval_95": [
+      -0.04341789273769397,
+      -0.011582127618096748
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Epirubicin",
+     "difference": -0.028531832051057755,
+     "interval_95": [
+      -0.053303603353728274,
+      -0.001287172852149694
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Lapatinib",
+     "difference": -0.031587489656380176,
+     "interval_95": [
+      -0.050034121116197275,
+      -0.013216903147449843
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Camptothecin",
+     "difference": -0.035458987733881876,
+     "interval_95": [
+      -0.10901537488260768,
+      0.04267037140451719
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "AZD8055",
+     "difference": -0.037109449222866776,
+     "interval_95": [
+      -0.06490868475649642,
+      -0.012737409509496339
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Trametinib",
+     "difference": -0.03782035539850527,
+     "interval_95": [
+      -0.05357646859040713,
+      -0.01765367332452802
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Crizotinib",
+     "difference": -0.03801342652599883,
+     "interval_95": [
+      -0.04814901540339805,
+      -0.02558038896492356
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Dasatinib",
+     "difference": -0.039542201786095355,
+     "interval_95": [
+      -0.07068850836106139,
+      -0.007360824607142223
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Navitoclax",
+     "difference": -0.041040781788518256,
+     "interval_95": [
+      -0.060852184686830645,
+      -0.022132610893382455
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "VE821",
+     "difference": -0.04622814964448624,
+     "interval_95": [
+      -0.06356749063875372,
+      -0.029636466904391562
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "OTX015",
+     "difference": -0.04662489523790937,
+     "interval_95": [
+      -0.07229539423875088,
+      -0.019593448217876987
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Alisertib",
+     "difference": -0.05150683354139433,
+     "interval_95": [
+      -0.06846735684564362,
+      -0.02914519774515612
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Buparlisib",
+     "difference": -0.053489759013918524,
+     "interval_95": [
+      -0.07594870289773327,
+      -0.030984217180895158
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "CHIR-99021",
+     "difference": -0.05527698637017725,
+     "interval_95": [
+      -0.11056553862088098,
+      0.007152930788021379
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Axitinib",
+     "difference": -0.05935452483266342,
+     "interval_95": [
+      -0.0799149194038675,
+      -0.03642169627206348
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "PRT062607",
+     "difference": -0.06410863417647517,
+     "interval_95": [
+      -0.09230253716097786,
+      -0.037691658322577426
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "I-BET-762",
+     "difference": -0.06418863198953903,
+     "interval_95": [
+      -0.08632696561014337,
+      -0.041890253977139524
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Refametinib",
+     "difference": -0.07107143630370832,
+     "interval_95": [
+      -0.09448142160606748,
+      -0.04667666979435219
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "JQ1",
+     "difference": -0.07293713305010154,
+     "interval_95": [
+      -0.10034326328914372,
+      -0.04153391855767066
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Talazoparib",
+     "difference": -0.0781139393474082,
+     "interval_95": [
+      -0.09969627832169892,
+      -0.05093647525059451
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Cediranib",
+     "difference": -0.0810094365870732,
+     "interval_95": [
+      -0.10351204993028998,
+      -0.05504911027030619
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Irinotecan",
+     "difference": -0.08504712205164018,
+     "interval_95": [
+      -0.10656986383305746,
+      -0.057420964200047185
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Docetaxel",
+     "difference": -0.08878275589767301,
+     "interval_95": [
+      -0.13388630044011915,
+      -0.04230033845906677
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Gemcitabine",
+     "difference": -0.10986499198740447,
+     "interval_95": [
+      -0.1486900534174462,
+      -0.060775252360240055
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Sorafenib",
+     "difference": -0.11311660569595361,
+     "interval_95": [
+      -0.14199208033313543,
+      -0.08362674146721932
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Romidepsin",
+     "difference": -0.11579333049313086,
+     "interval_95": [
+      -0.15727537971603403,
+      -0.07396572656323273
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Pevonedistat",
+     "difference": -0.1486888862415034,
+     "interval_95": [
+      -0.17847683446099818,
+      -0.11392566798166599
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "ABT737",
+     "difference": -0.15199099412500966,
+     "interval_95": [
+      -0.18862795609636596,
+      -0.1136808976226472
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "AZD5438",
+     "difference": -0.1606457060841267,
+     "interval_95": [
+      -0.19289910667210552,
+      -0.12332130985091223
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "SN-38",
+     "difference": -0.17035422280483242,
+     "interval_95": [
+      -0.2229203396363152,
+      -0.10669243610092571
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Paclitaxel",
+     "difference": -0.1904122325818905,
+     "interval_95": [
+      -0.2546093337119462,
+      -0.11851239169193709
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "Entinostat",
+     "difference": -0.1948684182822094,
+     "interval_95": [
+      -0.22385036335741934,
+      -0.1570246613485712
+     ],
+     "folds": 5
+    },
+    {
+     "compound": "BI-2536",
+     "difference": -0.23590232474900077,
+     "interval_95": [
+      -0.3460047482994107,
+      -0.11721591995110471
+     ],
+     "folds": 5
+    }
+   ]
+  }
+ },
+ "spearman": {
+  "search_procedure": 0.23409921655409976,
+  "E2_scaled_refit": 0.15200209001431658,
+  "E0_dose_median": null,
+  "E1_tissue": 0.04100364672440196,
+  "E2_expression": 0.15200209001431658
+ },
+ "coverage": {
+  "cohort_rows": 49836,
+  "held_out_rows_scored": 47920,
+  "donors_scored": 466,
+  "fewest_groups_in_a_fold": 130,
+  "fewest_compounds_in_a_fold": 59
+ },
+ "decision": {
+  "verdict": "a new equation improves on scaled E2",
+  "criteria": {
+   "a_new_equation_was_selected_in_at_least_one_fold": true,
+   "pooled_gain_over_scaled_E2_at_least_delta": true,
+   "pooled_interval_below_zero": true,
+   "below_scaled_E2_in_at_least_4_of_5_folds": true,
+   "apparent_gain_in_at_most_5_percent_of_shuffles": true
+  }
+ },
+ "controls_summary": {
+  "shuffles": {
+   "runs": 100,
+   "fraction_with_apparent_gain_over_E0": 0.0,
+   "fraction_with_any_gain_over_E0_and_interval_below_zero": 0.0,
+   "fraction_selecting_a_new_equation_in_any_fold": 0.0,
+   "fraction_passing_rule_against_scaled_E2": 0.0,
+   "fraction_where_best_single_formula_by_held_out_error_gains_delta_over_E0": 0.0,
+   "procedure_minus_E0": {
+    "mean": 4.75730126525754e-05,
+    "min": -7.530455126029124e-05,
+    "max": 0.0002847758542269818
+   },
+   "best_single_formula_by_held_out_error_minus_E0": {
+    "mean": -0.0003764318313433314,
+    "min": -0.0008024499119384853
+   }
+  },
+  "planted": {
+   "activity_multiplier@0.5": {
+    "truth": "(0.15 + 0.25\u00b7|E0|)\u00b7dE2: the truth is S.e2:activity",
+    "magnitude": 0.5,
+    "runs": 4,
+    "fraction_selecting_a_new_equation_in_any_fold": 0.0,
+    "fraction_passing_rule_against_scaled_E2": 0.0,
+    "mean_procedure_minus_E0": -0.0021779593697239864,
+    "mean_procedure_minus_scaled_E2": 0.0,
+    "selected_formulas": {
+     "E2_scaled_refit": 20
+    },
+    "best_inner_formulas": {
+     "S.e2:global": 12,
+     "S.e2:activity": 8
+    },
+    "mean_comparator_lambda": 0.2670333168550215
+   },
+   "activity_multiplier@1.0": {
+    "truth": "(0.15 + 0.25\u00b7|E0|)\u00b7dE2: the truth is S.e2:activity",
+    "magnitude": 1.0,
+    "runs": 4,
+    "fraction_selecting_a_new_equation_in_any_fold": 1.0,
+    "fraction_passing_rule_against_scaled_E2": 0.0,
+    "mean_procedure_minus_E0": -0.013926444443763127,
+    "mean_procedure_minus_scaled_E2": -0.0022818846235182905,
+    "selected_formulas": {
+     "S.e2:activity": 13,
+     "E2_scaled_refit": 7
+    },
+    "best_inner_formulas": {
+     "S.e2:activity": 20
+    },
+    "mean_comparator_lambda": 0.5530414425983899
+   },
+   "incumbent_only@0.5": {
+    "truth": "0.4\u00b7dE2: the truth is the comparator's formula; a new equation should not be selected",
+    "magnitude": 0.5,
+    "runs": 4,
+    "fraction_selecting_a_new_equation_in_any_fold": 0.0,
+    "fraction_passing_rule_against_scaled_E2": 0.0,
+    "mean_procedure_minus_E0": -0.0016110723997173643,
+    "mean_procedure_minus_scaled_E2": 0.0,
+    "selected_formulas": {
+     "E2_scaled_refit": 20
+    },
+    "best_inner_formulas": {
+     "S.e2:global": 16,
+     "C.prolif.spread@e2:global": 1,
+     "C.prolif.flat@e2:global": 2,
+     "C.prolif_pan.activity@e2:global": 1
+    },
+    "mean_comparator_lambda": 0.19185013739578366
+   },
+   "incumbent_only@1.0": {
+    "truth": "0.4\u00b7dE2: the truth is the comparator's formula; a new equation should not be selected",
+    "magnitude": 1.0,
+    "runs": 4,
+    "fraction_selecting_a_new_equation_in_any_fold": 0.0,
+    "fraction_passing_rule_against_scaled_E2": 0.0,
+    "mean_procedure_minus_E0": -0.005617495024603278,
+    "mean_procedure_minus_scaled_E2": 0.0,
+    "selected_formulas": {
+     "E2_scaled_refit": 20
+    },
+    "best_inner_formulas": {
+     "S.e2:global": 20
+    },
+    "mean_comparator_lambda": 0.3864289863195832
+   },
+   "tissue_offsets@0.5": {
+    "truth": "0.4\u00b7dE2 + u[drug, lineage], u ~ Normal(0, 0.3): the truth is T.tissue.flat@e2:global",
+    "magnitude": 0.5,
+    "runs": 4,
+    "fraction_selecting_a_new_equation_in_any_fold": 1.0,
+    "fraction_passing_rule_against_scaled_E2": 1.0,
+    "mean_procedure_minus_E0": -0.016568616974039514,
+    "mean_procedure_minus_scaled_E2": -0.014878332354217899,
+    "selected_formulas": {
+     "T.tissue.flat": 6,
+     "T.tissue.flat@e2:global": 14
+    },
+    "best_inner_formulas": {
+     "T.tissue.flat": 6,
+     "T.tissue.flat@e2:global": 14
+    },
+    "mean_comparator_lambda": 0.22602680939939898
+   },
+   "tissue_offsets@1.0": {
+    "truth": "0.4\u00b7dE2 + u[drug, lineage], u ~ Normal(0, 0.3): the truth is T.tissue.flat@e2:global",
+    "magnitude": 1.0,
+    "runs": 4,
+    "fraction_selecting_a_new_equation_in_any_fold": 1.0,
+    "fraction_passing_rule_against_scaled_E2": 1.0,
+    "mean_procedure_minus_E0": -0.06922888170098573,
+    "mean_procedure_minus_scaled_E2": -0.0643986981012047,
+    "selected_formulas": {
+     "T.tissue.flat@e2:global": 20
+    },
+    "best_inner_formulas": {
+     "T.tissue.flat@e2:global": 20
+    },
+    "mean_comparator_lambda": 0.399332449610461
+   }
+  }
+ },
+ "finalists": [
+  "TG.tissue_genes.spread@e2:global",
+  "G.genes.spread@e2:global",
+  "G.genes.activity@e2:global",
+  "G.genes.activity@e2:per_drug",
+  "G.genes.spread@e2:per_drug",
+  "G.genes.spread@e2:global+e1:global",
+  "TG.tissue_genes.activity@e2:global"
+ ],
+ "biomarker_panel": {
+  "associations": 23,
+  "scored": 12,
+  "context_only": 11,
+  "scored_with_a_source_independent_of_the_training_screen": 12,
+  "measured_in_gdsc2_development_data": {
+   "all_scored": {
+    "agreement": 8,
+    "inconclusive": 4
+   },
+   "independent_of_the_training_screen": {
+    "agreement": 8,
+    "inconclusive": 4
+   }
+  },
+  "model_implied": {
+   "E1_tissue": {
+    "all_scored": {
+     "agreement": 2,
+     "inconclusive": 9,
+     "contradiction": 1
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 2,
+     "inconclusive": 9,
+     "contradiction": 1
+    }
+   },
+   "E2_expression (scaled E2 has the same ranks)": {
+    "all_scored": {
+     "agreement": 8,
+     "inconclusive": 4
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 8,
+     "inconclusive": 4
+    }
+   },
+   "TG.tissue_genes.spread@e2:global": {
+    "all_scored": {
+     "agreement": 9,
+     "inconclusive": 3
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 9,
+     "inconclusive": 3
+    }
+   },
+   "G.genes.spread@e2:global": {
+    "all_scored": {
+     "agreement": 8,
+     "inconclusive": 4
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 8,
+     "inconclusive": 4
+    }
+   },
+   "G.genes.activity@e2:global": {
+    "all_scored": {
+     "agreement": 8,
+     "inconclusive": 3,
+     "contradiction": 1
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 8,
+     "inconclusive": 3,
+     "contradiction": 1
+    }
+   },
+   "G.genes.activity@e2:per_drug": {
+    "all_scored": {
+     "agreement": 9,
+     "inconclusive": 3
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 9,
+     "inconclusive": 3
+    }
+   },
+   "G.genes.spread@e2:per_drug": {
+    "all_scored": {
+     "agreement": 8,
+     "inconclusive": 4
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 8,
+     "inconclusive": 4
+    }
+   },
+   "G.genes.spread@e2:global+e1:global": {
+    "all_scored": {
+     "agreement": 9,
+     "inconclusive": 3
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 9,
+     "inconclusive": 3
+    }
+   },
+   "TG.tissue_genes.activity@e2:global": {
+    "all_scored": {
+     "agreement": 8,
+     "inconclusive": 4
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 8,
+     "inconclusive": 4
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,249 @@
+# Experiment workspace: import an experiment and inspect it locally
+
+A page that runs on your own machine. You give it a drug, your samples and a
+plate map; it shows what you uploaded, what was measured, and what the saved
+QHL models predict where they have evidence. It is a research prototype. It
+describes assay response in laboratory samples and gives no treatment
+recommendation for any patient.
+
+![The Results tab with the synthetic example](images/workspace-example.png)
+
+*Synthetic example on the SYNTHETIC demonstration model. The numbers are not
+predictions.*
+
+## Start it
+
+```bash
+python src/workspace.py serve
+```
+
+Then open `http://127.0.0.1:8765/` and press **Load example experiment**.
+
+It needs Python 3.12 with `numpy`, `rdkit` and `duckdb` (the versions the unit
+tests use). Options: `--port N`, `--open-mode` (start with blinded mode off),
+and before the command `--models auto|frozen|synthetic-demo` and
+`--work-dir DIR`.
+
+## Which models it uses
+
+| | |
+| --- | --- |
+| Frozen checkpoints present | E0, E1 and E2 from `.data-cache/checkpoints/qhl-hts002-equation-candidate-0.3.0-*` (fitted on PRISM HTS002; local, not in Git), and scaled E2 with the multiplier in `experiments/gdsc2-e2-scale-dev-1/candidate.json` (a development candidate, not confirmed). |
+| Fresh clone, CI | A tiny **SYNTHETIC demonstration checkpoint**: random weights from a fixed seed, fitted to no data. The page says so in a banner. It exists to show how the workspace behaves. |
+
+An upload never fits, refits or tunes anything. The workspace only calls
+`equation_benchmark.predict_requests` on the saved checkpoints.
+
+Predicted values are log2 fold change in viability against vehicle, as in the
+PRISM five-day pooled assay. Your assay may differ, so compare differences
+between cells rather than absolute values.
+
+## The four tabs
+
+### 1. Drug
+
+- A **SMILES file** (`.smi`): one line, the SMILES, then optionally your code
+  for the compound. Lines that start with `#` are comments.
+- A **single-compound SDF or MOL file**. The title line is used as the code.
+- A **catalog identifier**: a Broad ID, an exact compound name, or a GDSC drug
+  id that external test 1 verified by structure.
+
+The page draws the 2D structure and shows the parent InChIKey. A compound has
+a model only when its parent InChIKey equals that of a compound in the loaded
+checkpoint. Salt forms match their parent. Nothing is looked up outside your
+machine. For a match, the page lists each model, its checkpoint and the doses
+it was trained at.
+
+An unfamiliar structure still opens, with its drawing and a note that no model
+exists for it. So does a file that cannot be read as a molecule, as text. An
+SDF with several compounds is drawn but not matched.
+
+![The Drug tab](images/workspace-drug.png)
+
+### 2. Samples
+
+**Sample metadata** (CSV or TSV). Use coded identifiers only.
+
+| Column | Meaning |
+| --- | --- |
+| `sample_code` | your code for the sample; must be unique |
+| `sample_type` | `cell line`, `primary human cells`, `tumor-derived` or `organoid` |
+| `tissue` | tissue of origin; the names the tissue model knows are listed at the foot of the page, under *Session log, checkpoint and what stays local* |
+| `donor_code` | your code for the donor |
+| `expression_normalization` | optional; `log2(TPM+1)` is what the models need |
+| `notes` | optional |
+
+Other columns are refused, so names or outcomes cannot travel with the
+metadata.
+
+**Pretreatment expression** (CSV or TSV), genes in columns or in rows. The
+page reports the layout, the gene-ID format, the declared and the detected
+normalization, and for each drug how many of the genes its model needs were
+found.
+
+- Genes are matched by Entrez id: headers like `TP53 (7157)` or `7157`.
+- Gene symbols are matched only when you press the button for it, and then
+  only exact symbols against the checkpoint's own gene table.
+- Ensembl ids are not matched. No outside identifier table is consulted.
+- Values are never transformed. Counts, unlogged TPM and centred values are
+  reported as such and the expression model is withheld.
+
+All four sample types are imported and shown. The models were fitted on cancer
+cell lines, so predictions are withheld for the other three; their metadata,
+expression facts and measurements are still shown.
+
+A **DNA-only file** (VCF, MAF or a mutation table) is kept and listed. The page
+explains that the expression model needs measured pretreatment RNA and that
+nothing is inferred from DNA variants.
+
+### 3. Plate
+
+**Plate map** (CSV or TSV), one line per well:
+
+| Column | Meaning |
+| --- | --- |
+| `plate` | plate name |
+| `well` | `A1` to `H12` (96-well) or to `P24` (384-well) |
+| `sample` | a `sample_code` |
+| `compound` | the code of an uploaded drug, or a catalog identifier |
+| `concentration`, `unit` | for example `2.5`, `uM` (also `nM`, `pM`, `mM`, `M`) |
+| `exposure` | hours, for example `120`; `72 h` and `5 d` are also read |
+| `control` | blank for a treated well; `vehicle`, `blank` or `positive` |
+| `replicate` | replicate label |
+
+A plate with a well beyond row H or column 12 is drawn as 384 wells. Click a
+well to see its sample, compound, dose and any measurement. A plate map with
+other columns is refused: outcomes go in their own file.
+
+![The Plate tab with a clicked well](images/workspace-plate.png)
+
+**Measured outcomes** (optional, separate CSV): `plate, well, value, readout,
+unit`.
+
+- `readout` `viability` (also `CTG`, `ATP`, …) is the only readout compared
+  with a prediction. `RNA change`, `morphology` and others are listed on their
+  own.
+- Raw units (`RLU`, `RFU`, …) are put on the log2 scale as
+  `log2((value − blank) / (vehicle − blank))`, using the same sample's vehicle
+  wells and the blank wells of the same plate. `percent_of_vehicle`,
+  `fraction_of_vehicle` and `log2_fold_change` are also read.
+
+**Blinded mode** is on by default. Outcomes are refused until you press *Seal
+predictions*. The seal is a prediction record with its SHA-256, the time and
+the checkpoints used, written to the session folder. If an input changes, seal
+again. Once outcomes are loaded, the inputs are locked and no new seal can be
+made. With blinded mode off, outcomes load at any time and the session is
+marked as not blinded.
+
+### 4. Results
+
+One table per drug and dose: each sample's measured value and the four model
+outputs, labelled *measured* or *predicted*, each with its unit and source.
+Pick two cells to see the measured difference next to each model's predicted
+difference.
+
+**Scaled E2** is `m_ref + λ·(E2 − m_ref)`. The page lists exactly which
+samples define `m_ref`: those with an E2 prediction at that drug and dose.
+
+- With E2 predictions from fewer than two donors, no scaled value is shown. A
+  sample centred on itself would get a cell effect of zero by construction,
+  and that zero is not a prediction.
+- With fewer than 10 cell models from 10 donors the value is shown with a
+  caution: the multiplier was evaluated only on larger groups.
+- A sample of another type has no compatible reference among cell lines.
+
+## When a prediction is withheld
+
+Every withheld value shows the checkpoint, the supported domain and the
+reason.
+
+| Reason | Applies to |
+| --- | --- |
+| No model for this structure, or the compound name has no structure | all models |
+| The structure matches several catalog entries; the file holds several compounds | all models |
+| The sample is not a cell line, or is missing from the metadata | all models |
+| The dose is not within 1.10-fold of a trained dose; the unit is not accepted | all models |
+| No tissue for the sample | E1 |
+| DNA-only upload; no expression row; expression not log2(TPM+1) | E2, scaled E2 |
+| Genes the drug's model needs are missing (count and names shown) | E2, scaled E2 |
+| The expression term is more than 6 log2 units, beyond anything the model produced for cell lines | E2, scaled E2 |
+| E2 predictions from fewer than two donors at that drug and dose | scaled E2 |
+
+Cautions that do not withhold a value: a tissue the model has not seen (E1
+then equals E0), normalization not declared, symbol matching, and an exposure
+other than 120 hours.
+
+## What stays local
+
+- The server binds to `127.0.0.1` and refuses any other address. It answers
+  only requests whose `Host` is this machine.
+- The page loads nothing from the internet and the server makes no outbound
+  request. Structures are compared with the local catalog only.
+- Uploads, seals and session files are written under
+  `.data-cache/workspace/sessions/`, which Git ignores. Delete that folder to
+  remove them.
+
+## From the command line
+
+The page and this command run the same code and give the same numbers. This
+line runs the committed example on the demonstration model:
+
+```bash
+python src/workspace.py --models synthetic-demo predict --drug examples/workspace/supported-drug.smi --drug examples/workspace/unfamiliar-compound.sdf --samples examples/workspace/samples.csv --expression examples/workspace/expression.csv --plate examples/workspace/plate-map.csv --outcomes examples/workspace/outcomes.csv --out .data-cache/workspace/cli-example
+```
+
+It writes `predictions.csv` (one line per sample, drug, dose and model, with
+the reason where a value is withheld) and `state.json` (what the page shows).
+
+```bash
+python src/workspace.py models
+```
+
+```bash
+python src/workspace.py example --out DIR
+```
+
+## Example files
+
+[`examples/workspace/`](../examples/workspace) holds the synthetic example
+for the demonstration model: 12 coded cell lines, one tumor-derived sample, a
+supported compound, an unfamiliar compound, two 96-well plates and synthetic
+luminescence. With the frozen checkpoints the page builds a matching example
+for a real catalog compound in the local work folder; it is not committed
+because it lists that model's genes.
+
+## Checks
+
+```bash
+python tests/test_workspace.py
+```
+
+Synthetic unit checks; no network and no frozen checkpoint.
+
+```bash
+node tests/workspace_walkthrough.mjs
+```
+
+A Chromium walkthrough (Node with Playwright). It loads the example, checks a
+supported cell-line prediction, the unfamiliar compound, the tumor-derived
+sample with measured plate results, an expression file that lacks required
+genes, a DNA-only file and the blinded order, and compares every prediction
+on screen with the command line. Add `--models frozen` to run it on the frozen
+checkpoints, and `--docs` to refresh the pictures above (synthetic model
+only).
+
+## Limits
+
+- Predictions exist only for cancer cell lines, compounds in the checkpoint
+  and doses it was trained at. There is no model for a new molecule.
+- On external test 1 the expression model did not improve on tissue alone, and
+  scaled E2 is a development finding. See
+  [external-test-1.md](external-test-1.md) and
+  [e2-scale-experiment.md](e2-scale-experiment.md).
+- The detected normalization is a range check. It cannot tell log2(TPM+1)
+  from another log transform.
+- The blinded seal records order within one session on one machine. It is not
+  a substitute for the receipt exchange in the
+  [partner data specification](partner-data-specification.md).
+- One user, one session at a time. The server has no accounts and is not meant
+  to be exposed to a network.

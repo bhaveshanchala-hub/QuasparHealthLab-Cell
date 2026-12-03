@@ -1,0 +1,2156 @@
+{
+ "finalists": [
+  {
+   "formula": "TG.tissue_genes.spread@e2:global",
+   "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7(u[drug, lineage] + sum_g b[drug, g]\u00b7x[g])",
+   "terms": [
+    {
+     "symbol": "cell effect",
+     "definition": "a cell's log2 viability minus the mean log2 viability of the cells compared in the same drug-dose group; an equation predicts this difference, never the group's level",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "dE2",
+     "definition": "E2's expression term, X\u00b7w + (X\u00b7z)\u00b7v; weights of the frozen PRISM-fitted checkpoint, unchanged",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "l",
+     "definition": "a multiplier fitted on GDSC2 training donors; l1 is per log10 uM beside zc, per log2 unit beside |E0| and per unit of s beside s",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "u[drug, lineage]",
+     "definition": "offset of a lineage for a drug, fitted for lineages with at least 3 training cells and zero for the others",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "b[drug, g]",
+     "definition": "weight of gene g for the drug; the genes are the K (at most 30) of the 5000 most variable genes that correlate most with the drug's training residual, chosen inside the training fold",
+     "unit": "log2 units per SD"
+    },
+    {
+     "symbol": "x[g]",
+     "definition": "pretreatment expression of gene g, log2(TPM+1), minus its mean and divided by its SD over the training cells",
+     "unit": "SD of log2(TPM+1)"
+    },
+    {
+     "symbol": "A[drug, dose]",
+     "definition": "amplitude of a new term at a dose: the group's measured spread among the training donors (spread) or |E0| (activity), divided by the drug's mean of the same quantity",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "l\u00b7dE2",
+     "definition": "one multiplier",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "A[drug, dose] (spread)",
+     "definition": "scaled by the dose group's observed spread in the training donors, relative to the drug's mean",
+     "unit": "dimensionless"
+    }
+   ],
+   "weights_file": ".data-cache/equation-search-1/weights/1d7f6b16e94e07f5.json",
+   "weights_sha256": "ca3d338b8cdc5638a3ea2d9549f1115506c51b8a17eb5dd400efd7a81cbba39d",
+   "table_row": {
+    "formula": "TG.tissue_genes.spread@e2:global",
+    "family": "TG",
+    "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7(u[drug, lineage] + sum_g b[drug, g]\u00b7x[g])",
+    "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+    "settings_tried": 8,
+    "same_formula_as_comparator": false,
+    "folds_fitted": 5,
+    "failures": 0,
+    "inner_cv_error": 0.35973387719496985,
+    "held_out_error": 0.3570560592112405,
+    "held_out_minus_scaled_E2": -0.038830410865753284,
+    "held_out_minus_E0": -0.04756435505804768,
+    "folds_below_scaled_E2": 5,
+    "folds_below_E0": 5,
+    "weights": 1768,
+    "spearman": 0.23101031219570736,
+    "times_selected": 2,
+    "times_best_in_inner_folds": 2,
+    "status": "ok"
+   },
+   "worked_example": {
+    "row_id": "GDSC2-8.5|1003|0.0100017563084078|SIDM00046|Glo|4d",
+    "outer_fold_of_the_cell": 0,
+    "cell_model": "SIDM00046",
+    "depmap_id": "ACH-000109",
+    "lineage": "Lung",
+    "compound": "Camptothecin",
+    "prism_broad_id": "BRD-K37890730-001-15-1",
+    "tested_concentration_uM": 0.00976562,
+    "zc_log10_concentration_minus_origin": -1.271964693860264,
+    "E0_log2_fold_change": -1.47623126361,
+    "terms": [
+     {
+      "term": "l[e2]",
+      "value": 0.5955619011244967,
+      "weight": 0.4403415932943586,
+      "product": 0.2622506764465781
+     },
+     {
+      "term": "u[drug, lineage]",
+      "A[drug, dose]": 1.0,
+      "value": 0.047045763418323894,
+      "product": 0.047045763418323894
+     },
+     {
+      "term": "sum_g b[drug, g]\u00b7x[g]",
+      "A[drug, dose]": 1.0,
+      "value": 0.22643614425657316,
+      "product": 0.22643614425657316,
+      "genes": [
+       {
+        "gene": "BACH2 (60468)",
+        "log2_tpm_plus_1": 0.7136958241462708,
+        "training_mean": 1.184282660484314,
+        "training_sd": 1.481532335281372,
+        "x": -0.3176352083683014,
+        "b": -0.037323108427865556
+       },
+       {
+        "gene": "C1RL (51279)",
+        "log2_tpm_plus_1": 4.352617263793945,
+        "training_mean": 3.1268906593322754,
+        "training_sd": 1.3479691743850708,
+        "x": 0.9093134999275208,
+        "b": 0.04339697319513212
+       },
+       {
+        "gene": "GRAPL (400581)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 0.6265300512313843,
+        "training_sd": 1.3169896602630615,
+        "x": -0.29441624879837036,
+        "b": -0.031063156169905678
+       },
+       {
+        "gene": "DTX1 (1840)",
+        "log2_tpm_plus_1": 0.18903382122516632,
+        "training_mean": 1.6084277629852295,
+        "training_sd": 2.319328546524048,
+        "x": -0.6119848489761353,
+        "b": -0.02672180644813073
+       },
+       {
+        "gene": "PLSCR1 (5359)",
+        "log2_tpm_plus_1": 6.012568473815918,
+        "training_mean": 5.150837421417236,
+        "training_sd": 1.5916836261749268,
+        "x": 0.5413959622383118,
+        "b": 0.032828914479303514
+       },
+       {
+        "gene": "YES1 (7525)",
+        "log2_tpm_plus_1": 5.14200496673584,
+        "training_mean": 4.0277533531188965,
+        "training_sd": 1.634709358215332,
+        "x": 0.6816205978393555,
+        "b": 0.029417178684183955
+       },
+       {
+        "gene": "GIPC1 (10755)",
+        "log2_tpm_plus_1": 8.37807846069336,
+        "training_mean": 5.781071662902832,
+        "training_sd": 1.4369604587554932,
+        "x": 1.8072917461395264,
+        "b": 0.031979112154156705
+       },
+       {
+        "gene": "WWC1 (23286)",
+        "log2_tpm_plus_1": 5.385430812835693,
+        "training_mean": 3.6600840091705322,
+        "training_sd": 1.9872246980667114,
+        "x": 0.868219256401062,
+        "b": 0.035649182866708456
+       },
+       {
+        "gene": "SH2D3C (10044)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 1.2976468801498413,
+        "training_sd": 1.7114226818084717,
+        "x": -0.5975378751754761,
+        "b": -0.023377579927754386
+       },
+       {
+        "gene": "BEND5 (79656)",
+        "log2_tpm_plus_1": 0.757023274898529,
+        "training_mean": 1.0554178953170776,
+        "training_sd": 1.4493533372879028,
+        "x": -0.20588120818138123,
+        "b": -0.04410328089762278
+       }
+      ]
+     }
+    ],
+    "sum_of_terms": 0.5357325841214752,
+    "reference": {
+     "what": "mean of the same sum over the held-out cells of this drug-dose group",
+     "cells": 15,
+     "mean": -0.014950534657739944
+    },
+    "predicted_cell_effect_log2": 0.5506831187792152,
+    "predicted_log2_fold_change": -0.9255481448307847,
+    "note": "weights are those fitted without this cell's outer fold; the measured value of a single cell is not shown"
+   }
+  },
+  {
+   "formula": "G.genes.spread@e2:global",
+   "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+   "terms": [
+    {
+     "symbol": "cell effect",
+     "definition": "a cell's log2 viability minus the mean log2 viability of the cells compared in the same drug-dose group; an equation predicts this difference, never the group's level",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "dE2",
+     "definition": "E2's expression term, X\u00b7w + (X\u00b7z)\u00b7v; weights of the frozen PRISM-fitted checkpoint, unchanged",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "l",
+     "definition": "a multiplier fitted on GDSC2 training donors; l1 is per log10 uM beside zc, per log2 unit beside |E0| and per unit of s beside s",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "b[drug, g]",
+     "definition": "weight of gene g for the drug; the genes are the K (at most 30) of the 5000 most variable genes that correlate most with the drug's training residual, chosen inside the training fold",
+     "unit": "log2 units per SD"
+    },
+    {
+     "symbol": "x[g]",
+     "definition": "pretreatment expression of gene g, log2(TPM+1), minus its mean and divided by its SD over the training cells",
+     "unit": "SD of log2(TPM+1)"
+    },
+    {
+     "symbol": "A[drug, dose]",
+     "definition": "amplitude of a new term at a dose: the group's measured spread among the training donors (spread) or |E0| (activity), divided by the drug's mean of the same quantity",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "l\u00b7dE2",
+     "definition": "one multiplier",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "A[drug, dose] (spread)",
+     "definition": "scaled by the dose group's observed spread in the training donors, relative to the drug's mean",
+     "unit": "dimensionless"
+    }
+   ],
+   "weights_file": ".data-cache/equation-search-1/weights/ff213d79e36db7fc.json",
+   "weights_sha256": "bd84d533a95df2ffcc42ccff459a9f7f9cb68441e6c61dd06447f1ef3a356f2f",
+   "table_row": {
+    "formula": "G.genes.spread@e2:global",
+    "family": "G",
+    "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+    "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+    "settings_tried": 12,
+    "same_formula_as_comparator": false,
+    "folds_fitted": 5,
+    "failures": 0,
+    "inner_cv_error": 0.35895966823769704,
+    "held_out_error": 0.35585861655222917,
+    "held_out_minus_scaled_E2": -0.04002785352476462,
+    "held_out_minus_E0": -0.04876179771705902,
+    "folds_below_scaled_E2": 5,
+    "folds_below_E0": 5,
+    "weights": 1771,
+    "spearman": 0.23665245938387908,
+    "times_selected": 3,
+    "times_best_in_inner_folds": 3,
+    "status": "ok"
+   },
+   "worked_example": {
+    "row_id": "GDSC2-8.5|1003|0.0100017563084078|SIDM00046|Glo|4d",
+    "outer_fold_of_the_cell": 0,
+    "cell_model": "SIDM00046",
+    "depmap_id": "ACH-000109",
+    "lineage": "Lung",
+    "compound": "Camptothecin",
+    "prism_broad_id": "BRD-K37890730-001-15-1",
+    "tested_concentration_uM": 0.00976562,
+    "zc_log10_concentration_minus_origin": -1.271964693860264,
+    "E0_log2_fold_change": -1.47623126361,
+    "terms": [
+     {
+      "term": "l[e2]",
+      "value": 0.5955619011244967,
+      "weight": 0.4403415932943586,
+      "product": 0.2622506764465781
+     },
+     {
+      "term": "sum_g b[drug, g]\u00b7x[g]",
+      "A[drug, dose]": 1.0,
+      "value": 0.29445962310239787,
+      "product": 0.29445962310239787,
+      "genes": [
+       {
+        "gene": "BACH2 (60468)",
+        "log2_tpm_plus_1": 0.7136958241462708,
+        "training_mean": 1.184282660484314,
+        "training_sd": 1.481532335281372,
+        "x": -0.3176352083683014,
+        "b": -0.028496724995624823
+       },
+       {
+        "gene": "GRAPL (400581)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 0.6265300512313843,
+        "training_sd": 1.3169896602630615,
+        "x": -0.29441624879837036,
+        "b": -0.018146937111457786
+       },
+       {
+        "gene": "C1RL (51279)",
+        "log2_tpm_plus_1": 4.352617263793945,
+        "training_mean": 3.1268906593322754,
+        "training_sd": 1.3479691743850708,
+        "x": 0.9093134999275208,
+        "b": 0.038069314250872406
+       },
+       {
+        "gene": "DTX1 (1840)",
+        "log2_tpm_plus_1": 0.18903382122516632,
+        "training_mean": 1.6084277629852295,
+        "training_sd": 2.319328546524048,
+        "x": -0.6119848489761353,
+        "b": -0.013097975315498424
+       },
+       {
+        "gene": "YES1 (7525)",
+        "log2_tpm_plus_1": 5.14200496673584,
+        "training_mean": 4.0277533531188965,
+        "training_sd": 1.634709358215332,
+        "x": 0.6816205978393555,
+        "b": 0.019797453076504917
+       },
+       {
+        "gene": "GIPC1 (10755)",
+        "log2_tpm_plus_1": 8.37807846069336,
+        "training_mean": 5.781071662902832,
+        "training_sd": 1.4369604587554932,
+        "x": 1.8072917461395264,
+        "b": 0.02289346825755688
+       },
+       {
+        "gene": "SH2D3C (10044)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 1.2976468801498413,
+        "training_sd": 1.7114226818084717,
+        "x": -0.5975378751754761,
+        "b": -0.011885245890447177
+       },
+       {
+        "gene": "WWC1 (23286)",
+        "log2_tpm_plus_1": 5.385430812835693,
+        "training_mean": 3.6600840091705322,
+        "training_sd": 1.9872246980667114,
+        "x": 0.868219256401062,
+        "b": 0.02324637249502657
+       },
+       {
+        "gene": "NIBAN3 (199786)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 0.8522693514823914,
+        "training_sd": 1.9018187522888184,
+        "x": -0.3035317063331604,
+        "b": -0.011543519297646115
+       },
+       {
+        "gene": "PLSCR1 (5359)",
+        "log2_tpm_plus_1": 6.012568473815918,
+        "training_mean": 5.150837421417236,
+        "training_sd": 1.5916836261749268,
+        "x": 0.5413959622383118,
+        "b": 0.02336318107553941
+       },
+       {
+        "gene": "AFF3 (3899)",
+        "log2_tpm_plus_1": 0.137503519654274,
+        "training_mean": 1.4320708513259888,
+        "training_sd": 1.852701187133789,
+        "x": -0.6987459063529968,
+        "b": -0.015284507561761236
+       },
+       {
+        "gene": "ECHDC2 (55268)",
+        "log2_tpm_plus_1": 4.524188995361328,
+        "training_mean": 3.81207275390625,
+        "training_sd": 2.0720107555389404,
+        "x": 0.343683660030365,
+        "b": 0.016437619084018456
+       },
+       {
+        "gene": "PTPRCAP (5790)",
+        "log2_tpm_plus_1": 0.9335726499557495,
+        "training_mean": 1.9922449588775635,
+        "training_sd": 2.5766220092773438,
+        "x": -0.41087606549263,
+        "b": -0.010795380105974585
+       },
+       {
+        "gene": "KIAA1522 (57648)",
+        "log2_tpm_plus_1": 5.670727252960205,
+        "training_mean": 3.506626605987549,
+        "training_sd": 2.001417636871338,
+        "x": 1.0812839269638062,
+        "b": 0.006865738957929527
+       },
+       {
+        "gene": "PPIC (5480)",
+        "log2_tpm_plus_1": 5.3536763191223145,
+        "training_mean": 3.6436872482299805,
+        "training_sd": 2.2747387886047363,
+        "x": 0.7517298460006714,
+        "b": 0.008403491834212101
+       },
+       {
+        "gene": "TBC1D10C (374403)",
+        "log2_tpm_plus_1": 0.3785116374492645,
+        "training_mean": 1.2632015943527222,
+        "training_sd": 1.7817672491073608,
+        "x": -0.4965238571166992,
+        "b": -0.006609796345519181
+       },
+       {
+        "gene": "LTBR (4055)",
+        "log2_tpm_plus_1": 7.570614814758301,
+        "training_mean": 4.561584949493408,
+        "training_sd": 2.6952083110809326,
+        "x": 1.1164368391036987,
+        "b": 0.011168437874917449
+       },
+       {
+        "gene": "GNPDA1 (10007)",
+        "log2_tpm_plus_1": 4.839959621429443,
+        "training_mean": 5.001423358917236,
+        "training_sd": 1.211533784866333,
+        "x": -0.1332721710205078,
+        "b": 0.021754881998650815
+       },
+       {
+        "gene": "BEND5 (79656)",
+        "log2_tpm_plus_1": 0.757023274898529,
+        "training_mean": 1.0554178953170776,
+        "training_sd": 1.4493533372879028,
+        "x": -0.20588120818138123,
+        "b": -0.03647100164681139
+       },
+       {
+        "gene": "TLCD1 (116238)",
+        "log2_tpm_plus_1": 5.425257682800293,
+        "training_mean": 3.500778913497925,
+        "training_sd": 1.3094074726104736,
+        "x": 1.4697325229644775,
+        "b": 0.01928274148160337
+       },
+       {
+        "gene": "CAPN2 (824)",
+        "log2_tpm_plus_1": 8.749366760253906,
+        "training_mean": 5.867827892303467,
+        "training_sd": 2.2135541439056396,
+        "x": 1.3017702102661133,
+        "b": 0.0038360885639305282
+       },
+       {
+        "gene": "CYB561 (1534)",
+        "log2_tpm_plus_1": 6.456149101257324,
+        "training_mean": 4.335522174835205,
+        "training_sd": 2.0089361667633057,
+        "x": 1.055596947669983,
+        "b": 0.010731456748285581
+       },
+       {
+        "gene": "PVR (5817)",
+        "log2_tpm_plus_1": 6.946847915649414,
+        "training_mean": 4.247349739074707,
+        "training_sd": 2.001934766769409,
+        "x": 1.3484445810317993,
+        "b": 0.007941377318969198
+       },
+       {
+        "gene": "CD19 (930)",
+        "log2_tpm_plus_1": 0.09761079400777817,
+        "training_mean": 0.9472813606262207,
+        "training_sd": 1.9799704551696777,
+        "x": -0.42913296818733215,
+        "b": -0.00681169903540149
+       },
+       {
+        "gene": "PAX5 (5079)",
+        "log2_tpm_plus_1": 1.4489009380340576,
+        "training_mean": 1.186092734336853,
+        "training_sd": 2.108410120010376,
+        "x": 0.12464757263660431,
+        "b": -0.0067001380134701395
+       },
+       {
+        "gene": "DSG2 (1829)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 3.7503087520599365,
+        "training_sd": 2.472463607788086,
+        "x": -1.4202522039413452,
+        "b": 0.013227398283764675
+       },
+       {
+        "gene": "INAVA (55765)",
+        "log2_tpm_plus_1": 4.449561595916748,
+        "training_mean": 2.451911449432373,
+        "training_sd": 2.0314886569976807,
+        "x": 0.9833430051803589,
+        "b": 0.023133773239203036
+       },
+       {
+        "gene": "PLAAT3 (11145)",
+        "log2_tpm_plus_1": 6.558267593383789,
+        "training_mean": 3.6838908195495605,
+        "training_sd": 2.293168783187866,
+        "x": 1.253451943397522,
+        "b": 0.013702641793886841
+       },
+       {
+        "gene": "CARMIL2 (146206)",
+        "log2_tpm_plus_1": 0.6415460109710693,
+        "training_mean": 2.389359951019287,
+        "training_sd": 2.0790321826934814,
+        "x": -0.8406863212585449,
+        "b": -0.007122737269018689
+       },
+       {
+        "gene": "TPD52L1 (7164)",
+        "log2_tpm_plus_1": 3.5655970573425293,
+        "training_mean": 3.6817626953125,
+        "training_sd": 2.673184633255005,
+        "x": -0.04345589876174927,
+        "b": 0.007475567960047451
+       }
+      ]
+     }
+    ],
+    "sum_of_terms": 0.556710299548976,
+    "reference": {
+     "what": "mean of the same sum over the held-out cells of this drug-dose group",
+     "cells": 15,
+     "mean": -0.021258426963749206
+    },
+    "predicted_cell_effect_log2": 0.5779687265127252,
+    "predicted_log2_fold_change": -0.8982625370972747,
+    "note": "weights are those fitted without this cell's outer fold; the measured value of a single cell is not shown"
+   }
+  },
+  {
+   "formula": "G.genes.activity@e2:global",
+   "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+   "terms": [
+    {
+     "symbol": "cell effect",
+     "definition": "a cell's log2 viability minus the mean log2 viability of the cells compared in the same drug-dose group; an equation predicts this difference, never the group's level",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "dE2",
+     "definition": "E2's expression term, X\u00b7w + (X\u00b7z)\u00b7v; weights of the frozen PRISM-fitted checkpoint, unchanged",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "l",
+     "definition": "a multiplier fitted on GDSC2 training donors; l1 is per log10 uM beside zc, per log2 unit beside |E0| and per unit of s beside s",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "b[drug, g]",
+     "definition": "weight of gene g for the drug; the genes are the K (at most 30) of the 5000 most variable genes that correlate most with the drug's training residual, chosen inside the training fold",
+     "unit": "log2 units per SD"
+    },
+    {
+     "symbol": "x[g]",
+     "definition": "pretreatment expression of gene g, log2(TPM+1), minus its mean and divided by its SD over the training cells",
+     "unit": "SD of log2(TPM+1)"
+    },
+    {
+     "symbol": "A[drug, dose]",
+     "definition": "amplitude of a new term at a dose: the group's measured spread among the training donors (spread) or |E0| (activity), divided by the drug's mean of the same quantity",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "l\u00b7dE2",
+     "definition": "one multiplier",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "A[drug, dose] (activity)",
+     "definition": "scaled by PRISM's median effect |E0| at the dose, relative to the drug's mean",
+     "unit": "dimensionless"
+    }
+   ],
+   "weights_file": ".data-cache/equation-search-1/weights/e1197f1666dd96ac.json",
+   "weights_sha256": "586c64d17e6336557ef4920a24071df0da12f10d94722db76bb0a205648d8662",
+   "table_row": {
+    "formula": "G.genes.activity@e2:global",
+    "family": "G",
+    "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+    "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+    "settings_tried": 12,
+    "same_formula_as_comparator": false,
+    "folds_fitted": 5,
+    "failures": 0,
+    "inner_cv_error": 0.3596034809219225,
+    "held_out_error": 0.35631377585879187,
+    "held_out_minus_scaled_E2": -0.03957269421820192,
+    "held_out_minus_E0": -0.048306638410496316,
+    "folds_below_scaled_E2": 5,
+    "folds_below_E0": 5,
+    "weights": 1771,
+    "spearman": 0.23986275852986302,
+    "times_selected": 0,
+    "times_best_in_inner_folds": 0,
+    "status": "ok"
+   },
+   "worked_example": {
+    "row_id": "GDSC2-8.5|1003|0.0100017563084078|SIDM00046|Glo|4d",
+    "outer_fold_of_the_cell": 0,
+    "cell_model": "SIDM00046",
+    "depmap_id": "ACH-000109",
+    "lineage": "Lung",
+    "compound": "Camptothecin",
+    "prism_broad_id": "BRD-K37890730-001-15-1",
+    "tested_concentration_uM": 0.00976562,
+    "zc_log10_concentration_minus_origin": -1.271964693860264,
+    "E0_log2_fold_change": -1.47623126361,
+    "terms": [
+     {
+      "term": "l[e2]",
+      "value": 0.5955619011244967,
+      "weight": 0.4403415932943586,
+      "product": 0.2622506764465781
+     },
+     {
+      "term": "sum_g b[drug, g]\u00b7x[g]",
+      "A[drug, dose]": 1.0,
+      "value": 0.29445962310239787,
+      "product": 0.29445962310239787,
+      "genes": [
+       {
+        "gene": "BACH2 (60468)",
+        "log2_tpm_plus_1": 0.7136958241462708,
+        "training_mean": 1.184282660484314,
+        "training_sd": 1.481532335281372,
+        "x": -0.3176352083683014,
+        "b": -0.028496724995624823
+       },
+       {
+        "gene": "GRAPL (400581)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 0.6265300512313843,
+        "training_sd": 1.3169896602630615,
+        "x": -0.29441624879837036,
+        "b": -0.018146937111457786
+       },
+       {
+        "gene": "C1RL (51279)",
+        "log2_tpm_plus_1": 4.352617263793945,
+        "training_mean": 3.1268906593322754,
+        "training_sd": 1.3479691743850708,
+        "x": 0.9093134999275208,
+        "b": 0.038069314250872406
+       },
+       {
+        "gene": "DTX1 (1840)",
+        "log2_tpm_plus_1": 0.18903382122516632,
+        "training_mean": 1.6084277629852295,
+        "training_sd": 2.319328546524048,
+        "x": -0.6119848489761353,
+        "b": -0.013097975315498424
+       },
+       {
+        "gene": "YES1 (7525)",
+        "log2_tpm_plus_1": 5.14200496673584,
+        "training_mean": 4.0277533531188965,
+        "training_sd": 1.634709358215332,
+        "x": 0.6816205978393555,
+        "b": 0.019797453076504917
+       },
+       {
+        "gene": "GIPC1 (10755)",
+        "log2_tpm_plus_1": 8.37807846069336,
+        "training_mean": 5.781071662902832,
+        "training_sd": 1.4369604587554932,
+        "x": 1.8072917461395264,
+        "b": 0.02289346825755688
+       },
+       {
+        "gene": "SH2D3C (10044)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 1.2976468801498413,
+        "training_sd": 1.7114226818084717,
+        "x": -0.5975378751754761,
+        "b": -0.011885245890447177
+       },
+       {
+        "gene": "WWC1 (23286)",
+        "log2_tpm_plus_1": 5.385430812835693,
+        "training_mean": 3.6600840091705322,
+        "training_sd": 1.9872246980667114,
+        "x": 0.868219256401062,
+        "b": 0.02324637249502657
+       },
+       {
+        "gene": "NIBAN3 (199786)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 0.8522693514823914,
+        "training_sd": 1.9018187522888184,
+        "x": -0.3035317063331604,
+        "b": -0.011543519297646115
+       },
+       {
+        "gene": "PLSCR1 (5359)",
+        "log2_tpm_plus_1": 6.012568473815918,
+        "training_mean": 5.150837421417236,
+        "training_sd": 1.5916836261749268,
+        "x": 0.5413959622383118,
+        "b": 0.02336318107553941
+       },
+       {
+        "gene": "AFF3 (3899)",
+        "log2_tpm_plus_1": 0.137503519654274,
+        "training_mean": 1.4320708513259888,
+        "training_sd": 1.852701187133789,
+        "x": -0.6987459063529968,
+        "b": -0.015284507561761236
+       },
+       {
+        "gene": "ECHDC2 (55268)",
+        "log2_tpm_plus_1": 4.524188995361328,
+        "training_mean": 3.81207275390625,
+        "training_sd": 2.0720107555389404,
+        "x": 0.343683660030365,
+        "b": 0.016437619084018456
+       },
+       {
+        "gene": "PTPRCAP (5790)",
+        "log2_tpm_plus_1": 0.9335726499557495,
+        "training_mean": 1.9922449588775635,
+        "training_sd": 2.5766220092773438,
+        "x": -0.41087606549263,
+        "b": -0.010795380105974585
+       },
+       {
+        "gene": "KIAA1522 (57648)",
+        "log2_tpm_plus_1": 5.670727252960205,
+        "training_mean": 3.506626605987549,
+        "training_sd": 2.001417636871338,
+        "x": 1.0812839269638062,
+        "b": 0.006865738957929527
+       },
+       {
+        "gene": "PPIC (5480)",
+        "log2_tpm_plus_1": 5.3536763191223145,
+        "training_mean": 3.6436872482299805,
+        "training_sd": 2.2747387886047363,
+        "x": 0.7517298460006714,
+        "b": 0.008403491834212101
+       },
+       {
+        "gene": "TBC1D10C (374403)",
+        "log2_tpm_plus_1": 0.3785116374492645,
+        "training_mean": 1.2632015943527222,
+        "training_sd": 1.7817672491073608,
+        "x": -0.4965238571166992,
+        "b": -0.006609796345519181
+       },
+       {
+        "gene": "LTBR (4055)",
+        "log2_tpm_plus_1": 7.570614814758301,
+        "training_mean": 4.561584949493408,
+        "training_sd": 2.6952083110809326,
+        "x": 1.1164368391036987,
+        "b": 0.011168437874917449
+       },
+       {
+        "gene": "GNPDA1 (10007)",
+        "log2_tpm_plus_1": 4.839959621429443,
+        "training_mean": 5.001423358917236,
+        "training_sd": 1.211533784866333,
+        "x": -0.1332721710205078,
+        "b": 0.021754881998650815
+       },
+       {
+        "gene": "BEND5 (79656)",
+        "log2_tpm_plus_1": 0.757023274898529,
+        "training_mean": 1.0554178953170776,
+        "training_sd": 1.4493533372879028,
+        "x": -0.20588120818138123,
+        "b": -0.03647100164681139
+       },
+       {
+        "gene": "TLCD1 (116238)",
+        "log2_tpm_plus_1": 5.425257682800293,
+        "training_mean": 3.500778913497925,
+        "training_sd": 1.3094074726104736,
+        "x": 1.4697325229644775,
+        "b": 0.01928274148160337
+       },
+       {
+        "gene": "CAPN2 (824)",
+        "log2_tpm_plus_1": 8.749366760253906,
+        "training_mean": 5.867827892303467,
+        "training_sd": 2.2135541439056396,
+        "x": 1.3017702102661133,
+        "b": 0.0038360885639305282
+       },
+       {
+        "gene": "CYB561 (1534)",
+        "log2_tpm_plus_1": 6.456149101257324,
+        "training_mean": 4.335522174835205,
+        "training_sd": 2.0089361667633057,
+        "x": 1.055596947669983,
+        "b": 0.010731456748285581
+       },
+       {
+        "gene": "PVR (5817)",
+        "log2_tpm_plus_1": 6.946847915649414,
+        "training_mean": 4.247349739074707,
+        "training_sd": 2.001934766769409,
+        "x": 1.3484445810317993,
+        "b": 0.007941377318969198
+       },
+       {
+        "gene": "CD19 (930)",
+        "log2_tpm_plus_1": 0.09761079400777817,
+        "training_mean": 0.9472813606262207,
+        "training_sd": 1.9799704551696777,
+        "x": -0.42913296818733215,
+        "b": -0.00681169903540149
+       },
+       {
+        "gene": "PAX5 (5079)",
+        "log2_tpm_plus_1": 1.4489009380340576,
+        "training_mean": 1.186092734336853,
+        "training_sd": 2.108410120010376,
+        "x": 0.12464757263660431,
+        "b": -0.0067001380134701395
+       },
+       {
+        "gene": "DSG2 (1829)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 3.7503087520599365,
+        "training_sd": 2.472463607788086,
+        "x": -1.4202522039413452,
+        "b": 0.013227398283764675
+       },
+       {
+        "gene": "INAVA (55765)",
+        "log2_tpm_plus_1": 4.449561595916748,
+        "training_mean": 2.451911449432373,
+        "training_sd": 2.0314886569976807,
+        "x": 0.9833430051803589,
+        "b": 0.023133773239203036
+       },
+       {
+        "gene": "PLAAT3 (11145)",
+        "log2_tpm_plus_1": 6.558267593383789,
+        "training_mean": 3.6838908195495605,
+        "training_sd": 2.293168783187866,
+        "x": 1.253451943397522,
+        "b": 0.013702641793886841
+       },
+       {
+        "gene": "CARMIL2 (146206)",
+        "log2_tpm_plus_1": 0.6415460109710693,
+        "training_mean": 2.389359951019287,
+        "training_sd": 2.0790321826934814,
+        "x": -0.8406863212585449,
+        "b": -0.007122737269018689
+       },
+       {
+        "gene": "TPD52L1 (7164)",
+        "log2_tpm_plus_1": 3.5655970573425293,
+        "training_mean": 3.6817626953125,
+        "training_sd": 2.673184633255005,
+        "x": -0.04345589876174927,
+        "b": 0.007475567960047451
+       }
+      ]
+     }
+    ],
+    "sum_of_terms": 0.556710299548976,
+    "reference": {
+     "what": "mean of the same sum over the held-out cells of this drug-dose group",
+     "cells": 15,
+     "mean": -0.021258426963749206
+    },
+    "predicted_cell_effect_log2": 0.5779687265127252,
+    "predicted_log2_fold_change": -0.8982625370972747,
+    "note": "weights are those fitted without this cell's outer fold; the measured value of a single cell is not shown"
+   }
+  },
+  {
+   "formula": "G.genes.activity@e2:per_drug",
+   "equation": "cell effect = l[drug]\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+   "terms": [
+    {
+     "symbol": "cell effect",
+     "definition": "a cell's log2 viability minus the mean log2 viability of the cells compared in the same drug-dose group; an equation predicts this difference, never the group's level",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "dE2",
+     "definition": "E2's expression term, X\u00b7w + (X\u00b7z)\u00b7v; weights of the frozen PRISM-fitted checkpoint, unchanged",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "l",
+     "definition": "a multiplier fitted on GDSC2 training donors; l1 is per log10 uM beside zc, per log2 unit beside |E0| and per unit of s beside s",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "b[drug, g]",
+     "definition": "weight of gene g for the drug; the genes are the K (at most 30) of the 5000 most variable genes that correlate most with the drug's training residual, chosen inside the training fold",
+     "unit": "log2 units per SD"
+    },
+    {
+     "symbol": "x[g]",
+     "definition": "pretreatment expression of gene g, log2(TPM+1), minus its mean and divided by its SD over the training cells",
+     "unit": "SD of log2(TPM+1)"
+    },
+    {
+     "symbol": "A[drug, dose]",
+     "definition": "amplitude of a new term at a dose: the group's measured spread among the training donors (spread) or |E0| (activity), divided by the drug's mean of the same quantity",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "l[drug]\u00b7dE2",
+     "definition": "one multiplier per drug, shrunk toward the shared multiplier",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "A[drug, dose] (activity)",
+     "definition": "scaled by PRISM's median effect |E0| at the dose, relative to the drug's mean",
+     "unit": "dimensionless"
+    }
+   ],
+   "weights_file": ".data-cache/equation-search-1/weights/8e8d7f51c2d716c4.json",
+   "weights_sha256": "14339a3ae70c095375b33e979b2cfdddebed734b5aec513b54846a4b95dbe885",
+   "table_row": {
+    "formula": "G.genes.activity@e2:per_drug",
+    "family": "G",
+    "equation": "cell effect = l[drug]\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+    "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+    "settings_tried": 12,
+    "same_formula_as_comparator": false,
+    "folds_fitted": 5,
+    "failures": 0,
+    "inner_cv_error": 0.3597556737290362,
+    "held_out_error": 0.356562786163075,
+    "held_out_minus_scaled_E2": -0.03932368391391877,
+    "held_out_minus_E0": -0.04805762810621317,
+    "folds_below_scaled_E2": 5,
+    "folds_below_E0": 5,
+    "weights": 1830,
+    "spearman": 0.24127880651978603,
+    "times_selected": 0,
+    "times_best_in_inner_folds": 0,
+    "status": "ok"
+   },
+   "worked_example": {
+    "row_id": "GDSC2-8.5|1003|0.0100017563084078|SIDM00046|Glo|4d",
+    "outer_fold_of_the_cell": 0,
+    "cell_model": "SIDM00046",
+    "depmap_id": "ACH-000109",
+    "lineage": "Lung",
+    "compound": "Camptothecin",
+    "prism_broad_id": "BRD-K37890730-001-15-1",
+    "tested_concentration_uM": 0.00976562,
+    "zc_log10_concentration_minus_origin": -1.271964693860264,
+    "E0_log2_fold_change": -1.47623126361,
+    "terms": [
+     {
+      "term": "l[e2]",
+      "value": 0.5955619011244967,
+      "weight": 0.7071746920251464,
+      "product": 0.4211663040096266
+     },
+     {
+      "term": "l[e2, drug]",
+      "value": 0.5955619011244967,
+      "weight": -0.22250811949693158,
+      "product": -0.13251735866322925
+     },
+     {
+      "term": "sum_g b[drug, g]\u00b7x[g]",
+      "A[drug, dose]": 1.0,
+      "value": 0.34899837837944636,
+      "product": 0.34899837837944636,
+      "genes": [
+       {
+        "gene": "BACH2 (60468)",
+        "log2_tpm_plus_1": 0.7136958241462708,
+        "training_mean": 1.184282660484314,
+        "training_sd": 1.481532335281372,
+        "x": -0.3176352083683014,
+        "b": -0.027792161034500766
+       },
+       {
+        "gene": "C1RL (51279)",
+        "log2_tpm_plus_1": 4.352617263793945,
+        "training_mean": 3.1268906593322754,
+        "training_sd": 1.3479691743850708,
+        "x": 0.9093134999275208,
+        "b": 0.037389701179045005
+       },
+       {
+        "gene": "GRAPL (400581)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 0.6265300512313843,
+        "training_sd": 1.3169896602630615,
+        "x": -0.29441624879837036,
+        "b": -0.017812482584987972
+       },
+       {
+        "gene": "DTX1 (1840)",
+        "log2_tpm_plus_1": 0.18903382122516632,
+        "training_mean": 1.6084277629852295,
+        "training_sd": 2.319328546524048,
+        "x": -0.6119848489761353,
+        "b": -0.011891839129053379
+       },
+       {
+        "gene": "YES1 (7525)",
+        "log2_tpm_plus_1": 5.14200496673584,
+        "training_mean": 4.0277533531188965,
+        "training_sd": 1.634709358215332,
+        "x": 0.6816205978393555,
+        "b": 0.019176651637769847
+       },
+       {
+        "gene": "GIPC1 (10755)",
+        "log2_tpm_plus_1": 8.37807846069336,
+        "training_mean": 5.781071662902832,
+        "training_sd": 1.4369604587554932,
+        "x": 1.8072917461395264,
+        "b": 0.0211791910933463
+       },
+       {
+        "gene": "WWC1 (23286)",
+        "log2_tpm_plus_1": 5.385430812835693,
+        "training_mean": 3.6600840091705322,
+        "training_sd": 1.9872246980667114,
+        "x": 0.868219256401062,
+        "b": 0.021537986669700325
+       },
+       {
+        "gene": "SH2D3C (10044)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 1.2976468801498413,
+        "training_sd": 1.7114226818084717,
+        "x": -0.5975378751754761,
+        "b": -0.009591728397593091
+       },
+       {
+        "gene": "NIBAN3 (199786)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 0.8522693514823914,
+        "training_sd": 1.9018187522888184,
+        "x": -0.3035317063331604,
+        "b": -0.011120897234538032
+       },
+       {
+        "gene": "PLSCR1 (5359)",
+        "log2_tpm_plus_1": 6.012568473815918,
+        "training_mean": 5.150837421417236,
+        "training_sd": 1.5916836261749268,
+        "x": 0.5413959622383118,
+        "b": 0.021541799101391437
+       },
+       {
+        "gene": "AFF3 (3899)",
+        "log2_tpm_plus_1": 0.137503519654274,
+        "training_mean": 1.4320708513259888,
+        "training_sd": 1.852701187133789,
+        "x": -0.6987459063529968,
+        "b": -0.014427909530161697
+       },
+       {
+        "gene": "ECHDC2 (55268)",
+        "log2_tpm_plus_1": 4.524188995361328,
+        "training_mean": 3.81207275390625,
+        "training_sd": 2.0720107555389404,
+        "x": 0.343683660030365,
+        "b": 0.01600007036387884
+       },
+       {
+        "gene": "BEND5 (79656)",
+        "log2_tpm_plus_1": 0.757023274898529,
+        "training_mean": 1.0554178953170776,
+        "training_sd": 1.4493533372879028,
+        "x": -0.20588120818138123,
+        "b": -0.03560535659778597
+       },
+       {
+        "gene": "KIAA1522 (57648)",
+        "log2_tpm_plus_1": 5.670727252960205,
+        "training_mean": 3.506626605987549,
+        "training_sd": 2.001417636871338,
+        "x": 1.0812839269638062,
+        "b": 0.0046026100623744026
+       },
+       {
+        "gene": "TLCD1 (116238)",
+        "log2_tpm_plus_1": 5.425257682800293,
+        "training_mean": 3.500778913497925,
+        "training_sd": 1.3094074726104736,
+        "x": 1.4697325229644775,
+        "b": 0.017010620363007448
+       },
+       {
+        "gene": "CYB561 (1534)",
+        "log2_tpm_plus_1": 6.456149101257324,
+        "training_mean": 4.335522174835205,
+        "training_sd": 2.0089361667633057,
+        "x": 1.055596947669983,
+        "b": 0.008568785515629717
+       },
+       {
+        "gene": "INAVA (55765)",
+        "log2_tpm_plus_1": 4.449561595916748,
+        "training_mean": 2.451911449432373,
+        "training_sd": 2.0314886569976807,
+        "x": 0.9833430051803589,
+        "b": 0.020936671969323074
+       },
+       {
+        "gene": "PTPRCAP (5790)",
+        "log2_tpm_plus_1": 0.9335726499557495,
+        "training_mean": 1.9922449588775635,
+        "training_sd": 2.5766220092773438,
+        "x": -0.41087606549263,
+        "b": -0.009110694362740503
+       },
+       {
+        "gene": "ANXA3 (306)",
+        "log2_tpm_plus_1": 7.92124605178833,
+        "training_mean": 3.544858932495117,
+        "training_sd": 2.9396560192108154,
+        "x": 1.4887412786483765,
+        "b": 0.01817077747209271
+       },
+       {
+        "gene": "DSG2 (1829)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 3.7503087520599365,
+        "training_sd": 2.472463607788086,
+        "x": -1.4202522039413452,
+        "b": 0.013112650739104122
+       },
+       {
+        "gene": "PPIC (5480)",
+        "log2_tpm_plus_1": 5.3536763191223145,
+        "training_mean": 3.6436872482299805,
+        "training_sd": 2.2747387886047363,
+        "x": 0.7517298460006714,
+        "b": 0.006604009194789254
+       },
+       {
+        "gene": "LTBR (4055)",
+        "log2_tpm_plus_1": 7.570614814758301,
+        "training_mean": 4.561584949493408,
+        "training_sd": 2.6952083110809326,
+        "x": 1.1164368391036987,
+        "b": 0.007703389586280828
+       },
+       {
+        "gene": "TBC1D10C (374403)",
+        "log2_tpm_plus_1": 0.3785116374492645,
+        "training_mean": 1.2632015943527222,
+        "training_sd": 1.7817672491073608,
+        "x": -0.4965238571166992,
+        "b": -0.005534286133207289
+       },
+       {
+        "gene": "GNPDA1 (10007)",
+        "log2_tpm_plus_1": 4.839959621429443,
+        "training_mean": 5.001423358917236,
+        "training_sd": 1.211533784866333,
+        "x": -0.1332721710205078,
+        "b": 0.021582893638479487
+       },
+       {
+        "gene": "PVR (5817)",
+        "log2_tpm_plus_1": 6.946847915649414,
+        "training_mean": 4.247349739074707,
+        "training_sd": 2.001934766769409,
+        "x": 1.3484445810317993,
+        "b": 0.00693485560143134
+       },
+       {
+        "gene": "ELOVL7 (79993)",
+        "log2_tpm_plus_1": 4.4396233558654785,
+        "training_mean": 2.0380520820617676,
+        "training_sd": 1.4464091062545776,
+        "x": 1.6603679656982422,
+        "b": 0.02644496272959068
+       },
+       {
+        "gene": "BCL2 (596)",
+        "log2_tpm_plus_1": 0.08406426757574081,
+        "training_mean": 2.150995969772339,
+        "training_sd": 1.8800932168960571,
+        "x": -1.0993772745132446,
+        "b": -0.019231382654224582
+       },
+       {
+        "gene": "ERMP1 (79956)",
+        "log2_tpm_plus_1": 4.791293144226074,
+        "training_mean": 3.7500689029693604,
+        "training_sd": 1.1749409437179565,
+        "x": 0.8861928582191467,
+        "b": 0.0196073713148303
+       },
+       {
+        "gene": "PAX5 (5079)",
+        "log2_tpm_plus_1": 1.4489009380340576,
+        "training_mean": 1.186092734336853,
+        "training_sd": 2.108410120010376,
+        "x": 0.12464757263660431,
+        "b": -0.0065436628579892886
+       },
+       {
+        "gene": "CAPN2 (824)",
+        "log2_tpm_plus_1": 8.749366760253906,
+        "training_mean": 5.867827892303467,
+        "training_sd": 2.2135541439056396,
+        "x": 1.3017702102661133,
+        "b": 0.0028730612065491056
+       }
+      ]
+     }
+    ],
+    "sum_of_terms": 0.6376473237258438,
+    "reference": {
+     "what": "mean of the same sum over the held-out cells of this drug-dose group",
+     "cells": 15,
+     "mean": -0.029125903160797374
+    },
+    "predicted_cell_effect_log2": 0.6667732268866411,
+    "predicted_log2_fold_change": -0.8094580367233588,
+    "note": "weights are those fitted without this cell's outer fold; the measured value of a single cell is not shown"
+   }
+  },
+  {
+   "formula": "G.genes.spread@e2:per_drug",
+   "equation": "cell effect = l[drug]\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+   "terms": [
+    {
+     "symbol": "cell effect",
+     "definition": "a cell's log2 viability minus the mean log2 viability of the cells compared in the same drug-dose group; an equation predicts this difference, never the group's level",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "dE2",
+     "definition": "E2's expression term, X\u00b7w + (X\u00b7z)\u00b7v; weights of the frozen PRISM-fitted checkpoint, unchanged",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "l",
+     "definition": "a multiplier fitted on GDSC2 training donors; l1 is per log10 uM beside zc, per log2 unit beside |E0| and per unit of s beside s",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "b[drug, g]",
+     "definition": "weight of gene g for the drug; the genes are the K (at most 30) of the 5000 most variable genes that correlate most with the drug's training residual, chosen inside the training fold",
+     "unit": "log2 units per SD"
+    },
+    {
+     "symbol": "x[g]",
+     "definition": "pretreatment expression of gene g, log2(TPM+1), minus its mean and divided by its SD over the training cells",
+     "unit": "SD of log2(TPM+1)"
+    },
+    {
+     "symbol": "A[drug, dose]",
+     "definition": "amplitude of a new term at a dose: the group's measured spread among the training donors (spread) or |E0| (activity), divided by the drug's mean of the same quantity",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "l[drug]\u00b7dE2",
+     "definition": "one multiplier per drug, shrunk toward the shared multiplier",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "A[drug, dose] (spread)",
+     "definition": "scaled by the dose group's observed spread in the training donors, relative to the drug's mean",
+     "unit": "dimensionless"
+    }
+   ],
+   "weights_file": ".data-cache/equation-search-1/weights/88f392be33ad6205.json",
+   "weights_sha256": "4f840e7fd65d9f2aecf6f4671bf8b542429c1d352d6dfe7a4fcedaf816d77c8e",
+   "table_row": {
+    "formula": "G.genes.spread@e2:per_drug",
+    "family": "G",
+    "equation": "cell effect = l[drug]\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+    "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+    "settings_tried": 12,
+    "same_formula_as_comparator": false,
+    "folds_fitted": 5,
+    "failures": 0,
+    "inner_cv_error": 0.3598322342638738,
+    "held_out_error": 0.35731341835920183,
+    "held_out_minus_scaled_E2": -0.03857305171779196,
+    "held_out_minus_E0": -0.04730699591008636,
+    "folds_below_scaled_E2": 5,
+    "folds_below_E0": 5,
+    "weights": 1830,
+    "spearman": 0.23834538057575588,
+    "times_selected": 0,
+    "times_best_in_inner_folds": 0,
+    "status": "ok"
+   },
+   "worked_example": {
+    "row_id": "GDSC2-8.5|1003|0.0100017563084078|SIDM00046|Glo|4d",
+    "outer_fold_of_the_cell": 0,
+    "cell_model": "SIDM00046",
+    "depmap_id": "ACH-000109",
+    "lineage": "Lung",
+    "compound": "Camptothecin",
+    "prism_broad_id": "BRD-K37890730-001-15-1",
+    "tested_concentration_uM": 0.00976562,
+    "zc_log10_concentration_minus_origin": -1.271964693860264,
+    "E0_log2_fold_change": -1.47623126361,
+    "terms": [
+     {
+      "term": "l[e2]",
+      "value": 0.5955619011244967,
+      "weight": 0.7071746920251464,
+      "product": 0.4211663040096266
+     },
+     {
+      "term": "l[e2, drug]",
+      "value": 0.5955619011244967,
+      "weight": -0.22250811949693158,
+      "product": -0.13251735866322925
+     },
+     {
+      "term": "sum_g b[drug, g]\u00b7x[g]",
+      "A[drug, dose]": 1.0,
+      "value": 0.34899837837944636,
+      "product": 0.34899837837944636,
+      "genes": [
+       {
+        "gene": "BACH2 (60468)",
+        "log2_tpm_plus_1": 0.7136958241462708,
+        "training_mean": 1.184282660484314,
+        "training_sd": 1.481532335281372,
+        "x": -0.3176352083683014,
+        "b": -0.027792161034500766
+       },
+       {
+        "gene": "C1RL (51279)",
+        "log2_tpm_plus_1": 4.352617263793945,
+        "training_mean": 3.1268906593322754,
+        "training_sd": 1.3479691743850708,
+        "x": 0.9093134999275208,
+        "b": 0.037389701179045005
+       },
+       {
+        "gene": "GRAPL (400581)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 0.6265300512313843,
+        "training_sd": 1.3169896602630615,
+        "x": -0.29441624879837036,
+        "b": -0.017812482584987972
+       },
+       {
+        "gene": "DTX1 (1840)",
+        "log2_tpm_plus_1": 0.18903382122516632,
+        "training_mean": 1.6084277629852295,
+        "training_sd": 2.319328546524048,
+        "x": -0.6119848489761353,
+        "b": -0.011891839129053379
+       },
+       {
+        "gene": "YES1 (7525)",
+        "log2_tpm_plus_1": 5.14200496673584,
+        "training_mean": 4.0277533531188965,
+        "training_sd": 1.634709358215332,
+        "x": 0.6816205978393555,
+        "b": 0.019176651637769847
+       },
+       {
+        "gene": "GIPC1 (10755)",
+        "log2_tpm_plus_1": 8.37807846069336,
+        "training_mean": 5.781071662902832,
+        "training_sd": 1.4369604587554932,
+        "x": 1.8072917461395264,
+        "b": 0.0211791910933463
+       },
+       {
+        "gene": "WWC1 (23286)",
+        "log2_tpm_plus_1": 5.385430812835693,
+        "training_mean": 3.6600840091705322,
+        "training_sd": 1.9872246980667114,
+        "x": 0.868219256401062,
+        "b": 0.021537986669700325
+       },
+       {
+        "gene": "SH2D3C (10044)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 1.2976468801498413,
+        "training_sd": 1.7114226818084717,
+        "x": -0.5975378751754761,
+        "b": -0.009591728397593091
+       },
+       {
+        "gene": "NIBAN3 (199786)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 0.8522693514823914,
+        "training_sd": 1.9018187522888184,
+        "x": -0.3035317063331604,
+        "b": -0.011120897234538032
+       },
+       {
+        "gene": "PLSCR1 (5359)",
+        "log2_tpm_plus_1": 6.012568473815918,
+        "training_mean": 5.150837421417236,
+        "training_sd": 1.5916836261749268,
+        "x": 0.5413959622383118,
+        "b": 0.021541799101391437
+       },
+       {
+        "gene": "AFF3 (3899)",
+        "log2_tpm_plus_1": 0.137503519654274,
+        "training_mean": 1.4320708513259888,
+        "training_sd": 1.852701187133789,
+        "x": -0.6987459063529968,
+        "b": -0.014427909530161697
+       },
+       {
+        "gene": "ECHDC2 (55268)",
+        "log2_tpm_plus_1": 4.524188995361328,
+        "training_mean": 3.81207275390625,
+        "training_sd": 2.0720107555389404,
+        "x": 0.343683660030365,
+        "b": 0.01600007036387884
+       },
+       {
+        "gene": "BEND5 (79656)",
+        "log2_tpm_plus_1": 0.757023274898529,
+        "training_mean": 1.0554178953170776,
+        "training_sd": 1.4493533372879028,
+        "x": -0.20588120818138123,
+        "b": -0.03560535659778597
+       },
+       {
+        "gene": "KIAA1522 (57648)",
+        "log2_tpm_plus_1": 5.670727252960205,
+        "training_mean": 3.506626605987549,
+        "training_sd": 2.001417636871338,
+        "x": 1.0812839269638062,
+        "b": 0.0046026100623744026
+       },
+       {
+        "gene": "TLCD1 (116238)",
+        "log2_tpm_plus_1": 5.425257682800293,
+        "training_mean": 3.500778913497925,
+        "training_sd": 1.3094074726104736,
+        "x": 1.4697325229644775,
+        "b": 0.017010620363007448
+       },
+       {
+        "gene": "CYB561 (1534)",
+        "log2_tpm_plus_1": 6.456149101257324,
+        "training_mean": 4.335522174835205,
+        "training_sd": 2.0089361667633057,
+        "x": 1.055596947669983,
+        "b": 0.008568785515629717
+       },
+       {
+        "gene": "INAVA (55765)",
+        "log2_tpm_plus_1": 4.449561595916748,
+        "training_mean": 2.451911449432373,
+        "training_sd": 2.0314886569976807,
+        "x": 0.9833430051803589,
+        "b": 0.020936671969323074
+       },
+       {
+        "gene": "PTPRCAP (5790)",
+        "log2_tpm_plus_1": 0.9335726499557495,
+        "training_mean": 1.9922449588775635,
+        "training_sd": 2.5766220092773438,
+        "x": -0.41087606549263,
+        "b": -0.009110694362740503
+       },
+       {
+        "gene": "ANXA3 (306)",
+        "log2_tpm_plus_1": 7.92124605178833,
+        "training_mean": 3.544858932495117,
+        "training_sd": 2.9396560192108154,
+        "x": 1.4887412786483765,
+        "b": 0.01817077747209271
+       },
+       {
+        "gene": "DSG2 (1829)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 3.7503087520599365,
+        "training_sd": 2.472463607788086,
+        "x": -1.4202522039413452,
+        "b": 0.013112650739104122
+       },
+       {
+        "gene": "PPIC (5480)",
+        "log2_tpm_plus_1": 5.3536763191223145,
+        "training_mean": 3.6436872482299805,
+        "training_sd": 2.2747387886047363,
+        "x": 0.7517298460006714,
+        "b": 0.006604009194789254
+       },
+       {
+        "gene": "LTBR (4055)",
+        "log2_tpm_plus_1": 7.570614814758301,
+        "training_mean": 4.561584949493408,
+        "training_sd": 2.6952083110809326,
+        "x": 1.1164368391036987,
+        "b": 0.007703389586280828
+       },
+       {
+        "gene": "TBC1D10C (374403)",
+        "log2_tpm_plus_1": 0.3785116374492645,
+        "training_mean": 1.2632015943527222,
+        "training_sd": 1.7817672491073608,
+        "x": -0.4965238571166992,
+        "b": -0.005534286133207289
+       },
+       {
+        "gene": "GNPDA1 (10007)",
+        "log2_tpm_plus_1": 4.839959621429443,
+        "training_mean": 5.001423358917236,
+        "training_sd": 1.211533784866333,
+        "x": -0.1332721710205078,
+        "b": 0.021582893638479487
+       },
+       {
+        "gene": "PVR (5817)",
+        "log2_tpm_plus_1": 6.946847915649414,
+        "training_mean": 4.247349739074707,
+        "training_sd": 2.001934766769409,
+        "x": 1.3484445810317993,
+        "b": 0.00693485560143134
+       },
+       {
+        "gene": "ELOVL7 (79993)",
+        "log2_tpm_plus_1": 4.4396233558654785,
+        "training_mean": 2.0380520820617676,
+        "training_sd": 1.4464091062545776,
+        "x": 1.6603679656982422,
+        "b": 0.02644496272959068
+       },
+       {
+        "gene": "BCL2 (596)",
+        "log2_tpm_plus_1": 0.08406426757574081,
+        "training_mean": 2.150995969772339,
+        "training_sd": 1.8800932168960571,
+        "x": -1.0993772745132446,
+        "b": -0.019231382654224582
+       },
+       {
+        "gene": "ERMP1 (79956)",
+        "log2_tpm_plus_1": 4.791293144226074,
+        "training_mean": 3.7500689029693604,
+        "training_sd": 1.1749409437179565,
+        "x": 0.8861928582191467,
+        "b": 0.0196073713148303
+       },
+       {
+        "gene": "PAX5 (5079)",
+        "log2_tpm_plus_1": 1.4489009380340576,
+        "training_mean": 1.186092734336853,
+        "training_sd": 2.108410120010376,
+        "x": 0.12464757263660431,
+        "b": -0.0065436628579892886
+       },
+       {
+        "gene": "CAPN2 (824)",
+        "log2_tpm_plus_1": 8.749366760253906,
+        "training_mean": 5.867827892303467,
+        "training_sd": 2.2135541439056396,
+        "x": 1.3017702102661133,
+        "b": 0.0028730612065491056
+       }
+      ]
+     }
+    ],
+    "sum_of_terms": 0.6376473237258438,
+    "reference": {
+     "what": "mean of the same sum over the held-out cells of this drug-dose group",
+     "cells": 15,
+     "mean": -0.029125903160797374
+    },
+    "predicted_cell_effect_log2": 0.6667732268866411,
+    "predicted_log2_fold_change": -0.8094580367233588,
+    "note": "weights are those fitted without this cell's outer fold; the measured value of a single cell is not shown"
+   }
+  },
+  {
+   "formula": "G.genes.spread@e2:global+e1:global",
+   "equation": "cell effect = l\u00b7dE2 + l\u00b7dE1 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+   "terms": [
+    {
+     "symbol": "cell effect",
+     "definition": "a cell's log2 viability minus the mean log2 viability of the cells compared in the same drug-dose group; an equation predicts this difference, never the group's level",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "dE2",
+     "definition": "E2's expression term, X\u00b7w + (X\u00b7z)\u00b7v; weights of the frozen PRISM-fitted checkpoint, unchanged",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "l",
+     "definition": "a multiplier fitted on GDSC2 training donors; l1 is per log10 uM beside zc, per log2 unit beside |E0| and per unit of s beside s",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "dE1",
+     "definition": "E1's tissue term, T\u00b7a + (T\u00b7z)\u00b7b; weights of the frozen PRISM-fitted checkpoint, unchanged",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "b[drug, g]",
+     "definition": "weight of gene g for the drug; the genes are the K (at most 30) of the 5000 most variable genes that correlate most with the drug's training residual, chosen inside the training fold",
+     "unit": "log2 units per SD"
+    },
+    {
+     "symbol": "x[g]",
+     "definition": "pretreatment expression of gene g, log2(TPM+1), minus its mean and divided by its SD over the training cells",
+     "unit": "SD of log2(TPM+1)"
+    },
+    {
+     "symbol": "A[drug, dose]",
+     "definition": "amplitude of a new term at a dose: the group's measured spread among the training donors (spread) or |E0| (activity), divided by the drug's mean of the same quantity",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "l\u00b7dE2",
+     "definition": "one multiplier",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "l\u00b7dE1",
+     "definition": "one multiplier",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "A[drug, dose] (spread)",
+     "definition": "scaled by the dose group's observed spread in the training donors, relative to the drug's mean",
+     "unit": "dimensionless"
+    }
+   ],
+   "weights_file": ".data-cache/equation-search-1/weights/2ba2775e0d2ad16a.json",
+   "weights_sha256": "756724dbd24d36d16b0923564adce0fa69ea0a82cd218918c944181946aacdf7",
+   "table_row": {
+    "formula": "G.genes.spread@e2:global+e1:global",
+    "family": "G",
+    "equation": "cell effect = l\u00b7dE2 + l\u00b7dE1 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+    "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+    "settings_tried": 12,
+    "same_formula_as_comparator": false,
+    "folds_fitted": 5,
+    "failures": 0,
+    "inner_cv_error": 0.35995401735712357,
+    "held_out_error": 0.3566358100067558,
+    "held_out_minus_scaled_E2": -0.039250660070237975,
+    "held_out_minus_E0": -0.04798460426253237,
+    "folds_below_scaled_E2": 5,
+    "folds_below_E0": 5,
+    "weights": 1772,
+    "spearman": 0.2358856964598187,
+    "times_selected": 0,
+    "times_best_in_inner_folds": 0,
+    "status": "ok"
+   },
+   "worked_example": {
+    "row_id": "GDSC2-8.5|1003|0.0100017563084078|SIDM00046|Glo|4d",
+    "outer_fold_of_the_cell": 0,
+    "cell_model": "SIDM00046",
+    "depmap_id": "ACH-000109",
+    "lineage": "Lung",
+    "compound": "Camptothecin",
+    "prism_broad_id": "BRD-K37890730-001-15-1",
+    "tested_concentration_uM": 0.00976562,
+    "zc_log10_concentration_minus_origin": -1.271964693860264,
+    "E0_log2_fold_change": -1.47623126361,
+    "terms": [
+     {
+      "term": "l[e2]",
+      "value": 0.5955619011244967,
+      "weight": 0.5593234979034014,
+      "product": 0.33311176575495316
+     },
+     {
+      "term": "l[e1]",
+      "value": -0.032531155745899126,
+      "weight": 0.06038475972696844,
+      "product": -0.0019643860233567075
+     },
+     {
+      "term": "sum_g b[drug, g]\u00b7x[g]",
+      "A[drug, dose]": 1.0,
+      "value": 0.38623193675099876,
+      "product": 0.38623193675099876,
+      "genes": [
+       {
+        "gene": "BACH2 (60468)",
+        "log2_tpm_plus_1": 0.7136958241462708,
+        "training_mean": 1.184282660484314,
+        "training_sd": 1.481532335281372,
+        "x": -0.3176352083683014,
+        "b": -0.027046838272710868
+       },
+       {
+        "gene": "C1RL (51279)",
+        "log2_tpm_plus_1": 4.352617263793945,
+        "training_mean": 3.1268906593322754,
+        "training_sd": 1.3479691743850708,
+        "x": 0.9093134999275208,
+        "b": 0.03784556456027165
+       },
+       {
+        "gene": "GRAPL (400581)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 0.6265300512313843,
+        "training_sd": 1.3169896602630615,
+        "x": -0.29441624879837036,
+        "b": -0.01739880808313981
+       },
+       {
+        "gene": "WWC1 (23286)",
+        "log2_tpm_plus_1": 5.385430812835693,
+        "training_mean": 3.6600840091705322,
+        "training_sd": 1.9872246980667114,
+        "x": 0.868219256401062,
+        "b": 0.0202315893277532
+       },
+       {
+        "gene": "YES1 (7525)",
+        "log2_tpm_plus_1": 5.14200496673584,
+        "training_mean": 4.0277533531188965,
+        "training_sd": 1.634709358215332,
+        "x": 0.6816205978393555,
+        "b": 0.01869090461294113
+       },
+       {
+        "gene": "DTX1 (1840)",
+        "log2_tpm_plus_1": 0.18903382122516632,
+        "training_mean": 1.6084277629852295,
+        "training_sd": 2.319328546524048,
+        "x": -0.6119848489761353,
+        "b": -0.010569358544724338
+       },
+       {
+        "gene": "GIPC1 (10755)",
+        "log2_tpm_plus_1": 8.37807846069336,
+        "training_mean": 5.781071662902832,
+        "training_sd": 1.4369604587554932,
+        "x": 1.8072917461395264,
+        "b": 0.0196003280673102
+       },
+       {
+        "gene": "AFF3 (3899)",
+        "log2_tpm_plus_1": 0.137503519654274,
+        "training_mean": 1.4320708513259888,
+        "training_sd": 1.852701187133789,
+        "x": -0.6987459063529968,
+        "b": -0.013223426172570909
+       },
+       {
+        "gene": "PLSCR1 (5359)",
+        "log2_tpm_plus_1": 6.012568473815918,
+        "training_mean": 5.150837421417236,
+        "training_sd": 1.5916836261749268,
+        "x": 0.5413959622383118,
+        "b": 0.021887744154546328
+       },
+       {
+        "gene": "BEND5 (79656)",
+        "log2_tpm_plus_1": 0.757023274898529,
+        "training_mean": 1.0554178953170776,
+        "training_sd": 1.4493533372879028,
+        "x": -0.20588120818138123,
+        "b": -0.033770114344012454
+       },
+       {
+        "gene": "ANXA3 (306)",
+        "log2_tpm_plus_1": 7.92124605178833,
+        "training_mean": 3.544858932495117,
+        "training_sd": 2.9396560192108154,
+        "x": 1.4887412786483765,
+        "b": 0.017725703978903128
+       },
+       {
+        "gene": "NIBAN3 (199786)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 0.8522693514823914,
+        "training_sd": 1.9018187522888184,
+        "x": -0.3035317063331604,
+        "b": -0.010850115271423101
+       },
+       {
+        "gene": "ECHDC2 (55268)",
+        "log2_tpm_plus_1": 4.524188995361328,
+        "training_mean": 3.81207275390625,
+        "training_sd": 2.0720107555389404,
+        "x": 0.343683660030365,
+        "b": 0.013467293608252377
+       },
+       {
+        "gene": "GNG7 (2788)",
+        "log2_tpm_plus_1": 0.5945485234260559,
+        "training_mean": 1.260567307472229,
+        "training_sd": 1.5861680507659912,
+        "x": -0.41989168524742126,
+        "b": -0.021729815674922565
+       },
+       {
+        "gene": "KIAA1522 (57648)",
+        "log2_tpm_plus_1": 5.670727252960205,
+        "training_mean": 3.506626605987549,
+        "training_sd": 2.001417636871338,
+        "x": 1.0812839269638062,
+        "b": 0.0020259302184206423
+       },
+       {
+        "gene": "INAVA (55765)",
+        "log2_tpm_plus_1": 4.449561595916748,
+        "training_mean": 2.451911449432373,
+        "training_sd": 2.0314886569976807,
+        "x": 0.9833430051803589,
+        "b": 0.01914554228550459
+       },
+       {
+        "gene": "SH2D3C (10044)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 1.2976468801498413,
+        "training_sd": 1.7114226818084717,
+        "x": -0.5975378751754761,
+        "b": -0.00653359187889549
+       },
+       {
+        "gene": "ELOVL7 (79993)",
+        "log2_tpm_plus_1": 4.4396233558654785,
+        "training_mean": 2.0380520820617676,
+        "training_sd": 1.4464091062545776,
+        "x": 1.6603679656982422,
+        "b": 0.024745833555469686
+       },
+       {
+        "gene": "DSG2 (1829)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 3.7503087520599365,
+        "training_sd": 2.472463607788086,
+        "x": -1.4202522039413452,
+        "b": 0.010827340148218371
+       },
+       {
+        "gene": "CYB561 (1534)",
+        "log2_tpm_plus_1": 6.456149101257324,
+        "training_mean": 4.335522174835205,
+        "training_sd": 2.0089361667633057,
+        "x": 1.055596947669983,
+        "b": 0.005625141194732111
+       },
+       {
+        "gene": "BCL2 (596)",
+        "log2_tpm_plus_1": 0.08406426757574081,
+        "training_mean": 2.150995969772339,
+        "training_sd": 1.8800932168960571,
+        "x": -1.0993772745132446,
+        "b": -0.01789320518301863
+       },
+       {
+        "gene": "ERMP1 (79956)",
+        "log2_tpm_plus_1": 4.791293144226074,
+        "training_mean": 3.7500689029693604,
+        "training_sd": 1.1749409437179565,
+        "x": 0.8861928582191467,
+        "b": 0.01790644052261558
+       },
+       {
+        "gene": "TLCD1 (116238)",
+        "log2_tpm_plus_1": 5.425257682800293,
+        "training_mean": 3.500778913497925,
+        "training_sd": 1.3094074726104736,
+        "x": 1.4697325229644775,
+        "b": 0.013563358949456587
+       },
+       {
+        "gene": "SSBP2 (23635)",
+        "log2_tpm_plus_1": 4.57954216003418,
+        "training_mean": 4.007253170013428,
+        "training_sd": 1.8464843034744263,
+        "x": 0.3099343776702881,
+        "b": -0.009067917382510914
+       },
+       {
+        "gene": "PLPP2 (8612)",
+        "log2_tpm_plus_1": 6.691115379333496,
+        "training_mean": 3.6800386905670166,
+        "training_sd": 2.681417465209961,
+        "x": 1.1229420900344849,
+        "b": 0.01023121273886679
+       },
+       {
+        "gene": "ZBTB7B (51043)",
+        "log2_tpm_plus_1": 5.088311195373535,
+        "training_mean": 3.9383468627929688,
+        "training_sd": 1.1615800857543945,
+        "x": 0.9900000691413879,
+        "b": 0.03474235965353072
+       },
+       {
+        "gene": "PVR (5817)",
+        "log2_tpm_plus_1": 6.946847915649414,
+        "training_mean": 4.247349739074707,
+        "training_sd": 2.001934766769409,
+        "x": 1.3484445810317993,
+        "b": 0.006458747044919171
+       },
+       {
+        "gene": "PPP1R13L (10848)",
+        "log2_tpm_plus_1": 5.967168807983398,
+        "training_mean": 3.6937270164489746,
+        "training_sd": 1.6980509757995605,
+        "x": 1.3388537168502808,
+        "b": 0.01573451061333029
+       },
+       {
+        "gene": "MYO5B (4645)",
+        "log2_tpm_plus_1": 4.732269287109375,
+        "training_mean": 2.647526979446411,
+        "training_sd": 2.0416100025177,
+        "x": 1.021126627922058,
+        "b": 0.010180362580158317
+       },
+       {
+        "gene": "PAX5 (5079)",
+        "log2_tpm_plus_1": 1.4489009380340576,
+        "training_mean": 1.186092734336853,
+        "training_sd": 2.108410120010376,
+        "x": 0.12464757263660431,
+        "b": -0.006879666771462017
+       }
+      ]
+     }
+    ],
+    "sum_of_terms": 0.7173793164825952,
+    "reference": {
+     "what": "mean of the same sum over the held-out cells of this drug-dose group",
+     "cells": 15,
+     "mean": -0.021449985833335083
+    },
+    "predicted_cell_effect_log2": 0.7388293023159304,
+    "predicted_log2_fold_change": -0.7374019612940695,
+    "note": "weights are those fitted without this cell's outer fold; the measured value of a single cell is not shown"
+   }
+  },
+  {
+   "formula": "TG.tissue_genes.activity@e2:global",
+   "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7(u[drug, lineage] + sum_g b[drug, g]\u00b7x[g])",
+   "terms": [
+    {
+     "symbol": "cell effect",
+     "definition": "a cell's log2 viability minus the mean log2 viability of the cells compared in the same drug-dose group; an equation predicts this difference, never the group's level",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "dE2",
+     "definition": "E2's expression term, X\u00b7w + (X\u00b7z)\u00b7v; weights of the frozen PRISM-fitted checkpoint, unchanged",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "l",
+     "definition": "a multiplier fitted on GDSC2 training donors; l1 is per log10 uM beside zc, per log2 unit beside |E0| and per unit of s beside s",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "u[drug, lineage]",
+     "definition": "offset of a lineage for a drug, fitted for lineages with at least 3 training cells and zero for the others",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "b[drug, g]",
+     "definition": "weight of gene g for the drug; the genes are the K (at most 30) of the 5000 most variable genes that correlate most with the drug's training residual, chosen inside the training fold",
+     "unit": "log2 units per SD"
+    },
+    {
+     "symbol": "x[g]",
+     "definition": "pretreatment expression of gene g, log2(TPM+1), minus its mean and divided by its SD over the training cells",
+     "unit": "SD of log2(TPM+1)"
+    },
+    {
+     "symbol": "A[drug, dose]",
+     "definition": "amplitude of a new term at a dose: the group's measured spread among the training donors (spread) or |E0| (activity), divided by the drug's mean of the same quantity",
+     "unit": "dimensionless"
+    },
+    {
+     "symbol": "l\u00b7dE2",
+     "definition": "one multiplier",
+     "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+    },
+    {
+     "symbol": "A[drug, dose] (activity)",
+     "definition": "scaled by PRISM's median effect |E0| at the dose, relative to the drug's mean",
+     "unit": "dimensionless"
+    }
+   ],
+   "weights_file": ".data-cache/equation-search-1/weights/70ef368ed664504a.json",
+   "weights_sha256": "d20d49781e2f810bbb0425f246b5fa3f913783f5ae116d0fc77b13eecdad5750",
+   "table_row": {
+    "formula": "TG.tissue_genes.activity@e2:global",
+    "family": "TG",
+    "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7(u[drug, lineage] + sum_g b[drug, g]\u00b7x[g])",
+    "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+    "settings_tried": 8,
+    "same_formula_as_comparator": false,
+    "folds_fitted": 5,
+    "failures": 0,
+    "inner_cv_error": 0.3601953620113352,
+    "held_out_error": 0.3571546532675704,
+    "held_out_minus_scaled_E2": -0.03873181680942339,
+    "held_out_minus_E0": -0.04746576100171779,
+    "folds_below_scaled_E2": 5,
+    "folds_below_E0": 5,
+    "weights": 1768,
+    "spearman": 0.23468657144471755,
+    "times_selected": 0,
+    "times_best_in_inner_folds": 0,
+    "status": "ok"
+   },
+   "worked_example": {
+    "row_id": "GDSC2-8.5|1003|0.0100017563084078|SIDM00046|Glo|4d",
+    "outer_fold_of_the_cell": 0,
+    "cell_model": "SIDM00046",
+    "depmap_id": "ACH-000109",
+    "lineage": "Lung",
+    "compound": "Camptothecin",
+    "prism_broad_id": "BRD-K37890730-001-15-1",
+    "tested_concentration_uM": 0.00976562,
+    "zc_log10_concentration_minus_origin": -1.271964693860264,
+    "E0_log2_fold_change": -1.47623126361,
+    "terms": [
+     {
+      "term": "l[e2]",
+      "value": 0.5955619011244967,
+      "weight": 0.4403415932943586,
+      "product": 0.2622506764465781
+     },
+     {
+      "term": "u[drug, lineage]",
+      "A[drug, dose]": 1.0,
+      "value": 0.047045763418323894,
+      "product": 0.047045763418323894
+     },
+     {
+      "term": "sum_g b[drug, g]\u00b7x[g]",
+      "A[drug, dose]": 1.0,
+      "value": 0.22643614425657316,
+      "product": 0.22643614425657316,
+      "genes": [
+       {
+        "gene": "BACH2 (60468)",
+        "log2_tpm_plus_1": 0.7136958241462708,
+        "training_mean": 1.184282660484314,
+        "training_sd": 1.481532335281372,
+        "x": -0.3176352083683014,
+        "b": -0.037323108427865556
+       },
+       {
+        "gene": "C1RL (51279)",
+        "log2_tpm_plus_1": 4.352617263793945,
+        "training_mean": 3.1268906593322754,
+        "training_sd": 1.3479691743850708,
+        "x": 0.9093134999275208,
+        "b": 0.04339697319513212
+       },
+       {
+        "gene": "GRAPL (400581)",
+        "log2_tpm_plus_1": 0.23878686130046844,
+        "training_mean": 0.6265300512313843,
+        "training_sd": 1.3169896602630615,
+        "x": -0.29441624879837036,
+        "b": -0.031063156169905678
+       },
+       {
+        "gene": "DTX1 (1840)",
+        "log2_tpm_plus_1": 0.18903382122516632,
+        "training_mean": 1.6084277629852295,
+        "training_sd": 2.319328546524048,
+        "x": -0.6119848489761353,
+        "b": -0.02672180644813073
+       },
+       {
+        "gene": "PLSCR1 (5359)",
+        "log2_tpm_plus_1": 6.012568473815918,
+        "training_mean": 5.150837421417236,
+        "training_sd": 1.5916836261749268,
+        "x": 0.5413959622383118,
+        "b": 0.032828914479303514
+       },
+       {
+        "gene": "YES1 (7525)",
+        "log2_tpm_plus_1": 5.14200496673584,
+        "training_mean": 4.0277533531188965,
+        "training_sd": 1.634709358215332,
+        "x": 0.6816205978393555,
+        "b": 0.029417178684183955
+       },
+       {
+        "gene": "GIPC1 (10755)",
+        "log2_tpm_plus_1": 8.37807846069336,
+        "training_mean": 5.781071662902832,
+        "training_sd": 1.4369604587554932,
+        "x": 1.8072917461395264,
+        "b": 0.031979112154156705
+       },
+       {
+        "gene": "WWC1 (23286)",
+        "log2_tpm_plus_1": 5.385430812835693,
+        "training_mean": 3.6600840091705322,
+        "training_sd": 1.9872246980667114,
+        "x": 0.868219256401062,
+        "b": 0.035649182866708456
+       },
+       {
+        "gene": "SH2D3C (10044)",
+        "log2_tpm_plus_1": 0.275007039308548,
+        "training_mean": 1.2976468801498413,
+        "training_sd": 1.7114226818084717,
+        "x": -0.5975378751754761,
+        "b": -0.023377579927754386
+       },
+       {
+        "gene": "BEND5 (79656)",
+        "log2_tpm_plus_1": 0.757023274898529,
+        "training_mean": 1.0554178953170776,
+        "training_sd": 1.4493533372879028,
+        "x": -0.20588120818138123,
+        "b": -0.04410328089762278
+       }
+      ]
+     }
+    ],
+    "sum_of_terms": 0.5357325841214752,
+    "reference": {
+     "what": "mean of the same sum over the held-out cells of this drug-dose group",
+     "cells": 15,
+     "mean": -0.014950534657739944
+    },
+    "predicted_cell_effect_log2": 0.5506831187792152,
+    "predicted_log2_fold_change": -0.9255481448307847,
+    "note": "weights are those fitted without this cell's outer fold; the measured value of a single cell is not shown"
+   }
+  }
+ ]
+}
