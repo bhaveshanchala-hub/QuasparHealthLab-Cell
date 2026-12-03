@@ -1,0 +1,760 @@
+{
+  "all_donors_fit": {
+    "bootstrap_draws_at_0": 0,
+    "bootstrap_draws_at_1": 0,
+    "compounds": 59,
+    "donor_groups": 466,
+    "groups": 214,
+    "in_sample_cell_effect_mae": {
+      "E0_dose_median": 0.3767738177374547,
+      "E1_tissue": 0.3772003194846952,
+      "E2_expression": 0.3805584093220831,
+      "E2_scaled": 0.36871620394492455
+    },
+    "in_sample_error_profile": [
+      {
+        "cell_effect_mae": 0.3767738177374549,
+        "lambda": 0.0
+      },
+      {
+        "cell_effect_mae": 0.3751114944476307,
+        "lambda": 0.05
+      },
+      {
+        "cell_effect_mae": 0.3736441243635441,
+        "lambda": 0.1
+      },
+      {
+        "cell_effect_mae": 0.3723442651154221,
+        "lambda": 0.15
+      },
+      {
+        "cell_effect_mae": 0.37121703660390726,
+        "lambda": 0.2
+      },
+      {
+        "cell_effect_mae": 0.37027881180264366,
+        "lambda": 0.25
+      },
+      {
+        "cell_effect_mae": 0.3695322357178918,
+        "lambda": 0.3
+      },
+      {
+        "cell_effect_mae": 0.36903552539976475,
+        "lambda": 0.35
+      },
+      {
+        "cell_effect_mae": 0.36877121835632537,
+        "lambda": 0.4
+      },
+      {
+        "cell_effect_mae": 0.3687250148647943,
+        "lambda": 0.45
+      },
+      {
+        "cell_effect_mae": 0.3688975597651797,
+        "lambda": 0.5
+      },
+      {
+        "cell_effect_mae": 0.36929313242269446,
+        "lambda": 0.55
+      },
+      {
+        "cell_effect_mae": 0.3698831965970488,
+        "lambda": 0.6
+      },
+      {
+        "cell_effect_mae": 0.37064061853269337,
+        "lambda": 0.65
+      },
+      {
+        "cell_effect_mae": 0.3715606660204678,
+        "lambda": 0.7
+      },
+      {
+        "cell_effect_mae": 0.3726844421558264,
+        "lambda": 0.75
+      },
+      {
+        "cell_effect_mae": 0.3739675150788051,
+        "lambda": 0.8
+      },
+      {
+        "cell_effect_mae": 0.3753974660694452,
+        "lambda": 0.85
+      },
+      {
+        "cell_effect_mae": 0.37697499817312813,
+        "lambda": 0.9
+      },
+      {
+        "cell_effect_mae": 0.3786924313566303,
+        "lambda": 0.95
+      },
+      {
+        "cell_effect_mae": 0.380558409322083,
+        "lambda": 1.0
+      }
+    ],
+    "lambda": 0.4341666301573871,
+    "lambda_interval_95": [
+      0.34052914439755955,
+      0.5110960432546789
+    ],
+    "rows": 49836
+  },
+  "candidate": {
+    "base_model": "qhl-hts002-equation-candidate-0.3.0-E2_expression (unchanged)",
+    "candidate_id": "E2_scaled-gdsc2-dev-1",
+    "candidate_sha256": "fca92c432b6ed74abe94b2cea49b5140032da49542aa803f1df99023bbdc4002",
+    "cross_validated_lambda": [
+      0.4403415932943603,
+      0.36696354920489943,
+      0.43524916946588443,
+      0.439505534768458,
+      0.4859389656301133
+    ],
+    "experiment_id": "qhl-gdsc2-e2-scale-dev-1",
+    "format": "qhl-e2-scale-candidate/1",
+    "formula": "m + lambda * (E2 - m), m = mean E2 prediction of the drug-dose group",
+    "frozen_utc": "2026-12-03T05:02:04+00:00",
+    "inputs": {
+      "analysis_plan_sha256": "4fbc3ddea05e14e771c7d52fb603619473246cee8dda94286c5e0fdb2e73bcad",
+      "cohort_sha256": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa",
+      "external_result_sha256": "3f8de47bcb457704d00e987d3dee560a78726685954abf91dd976e56709f47e5",
+      "folds_sha256": "dbe0477d79784c06b540d5589ee6d37920e7b3169415e02cde742e372a6f8b79",
+      "labels_sha256": "f6f2d087bd5bb31ba7f220d6f315572d1e740e4c6c766e7b407ce1ae1e7c40db",
+      "predictions_sha256": "4bcb039bbb52adf9fc9bb2763d78f9351d8d8ba7d33cdae6c521b5519136039c",
+      "qc_report_sha256": "a86e7c79f92a92026e7bbb4bc4e204bebf9a4b377520ce5dc6350683e9b985b7",
+      "receipt_sha256": "001e56d54e6cccb38e3fb4b2b82bb5fc2e662a452909934b17eb22ebc5ef48e4"
+    },
+    "lambda": 0.4341666301573871,
+    "lambda_fitted_on": {
+      "compounds": 59,
+      "donor_groups": 466,
+      "groups": 214,
+      "rows": 49836
+    },
+    "plan_sha256": "3208d349ca2fe30fed93591db2738bc1ed335d7f559d9677e823988d983d0dc3",
+    "status": "development candidate chosen on GDSC2 8.5, a study QHL has inspected; not confirmed"
+  },
+  "code_sha256": "91871c1a5f5f9657e2b1af0913f75c00f1745064941b243a3b01e9509213f25e",
+  "cohort": {
+    "compounds": 59,
+    "donor_groups": 466,
+    "groups": 214,
+    "rows": 49836
+  },
+  "cross_validation": {
+    "folds": [
+      {
+        "cell_effect_mae": {
+          "E0_dose_median": 0.37293247380424827,
+          "E1_tissue": 0.3744563740892345,
+          "E2_expression": 0.3778556279499717,
+          "E2_scaled": 0.3651126298447152
+        },
+        "comparisons": {
+          "E1_tissue_minus_E0_dose_median": {
+            "difference": 0.0015239002849862238,
+            "interval_95": [
+              -0.0015930457994669967,
+              0.004899388811868026
+            ]
+          },
+          "E2_expression_minus_E0_dose_median": {
+            "difference": 0.0049231541457234185,
+            "interval_95": [
+              -0.003784328981385626,
+              0.0145753809256284
+            ]
+          },
+          "E2_scaled_minus_E0_dose_median": {
+            "difference": -0.007819843959533057,
+            "interval_95": [
+              -0.012202138566042197,
+              -0.0028406939370842674
+            ]
+          },
+          "E2_scaled_minus_E1_tissue": {
+            "difference": -0.009343744244519281,
+            "interval_95": [
+              -0.01360591543412422,
+              -0.004450468248181703
+            ]
+          },
+          "E2_scaled_minus_E2_expression": {
+            "difference": -0.012742998105256476,
+            "interval_95": [
+              -0.018369744273107447,
+              -0.007264016107884129
+            ]
+          }
+        },
+        "fold": 0,
+        "held_out": {
+          "compounds": 59,
+          "donor_groups": 94,
+          "donor_groups_in_fold": 94,
+          "groups": 151,
+          "rows": 9868,
+          "rows_in_fold": 10300
+        },
+        "lambda": 0.4403415932943603,
+        "ranks": {
+          "abs_spearman_difference_scaled_vs_E2": 0.0,
+          "groups_checked": 151,
+          "groups_with_a_defined_value": {
+            "E0_dose_median": 0,
+            "E1_tissue": 151,
+            "E2_expression": 151,
+            "E2_scaled": 151
+          },
+          "groups_with_rank_vector_identical_to_E2": 151,
+          "within_group_spearman": {
+            "E0_dose_median": null,
+            "E1_tissue": 0.056359607679370635,
+            "E2_expression": 0.14566706432843674,
+            "E2_scaled": 0.14566706432843674
+          }
+        },
+        "training": {
+          "cell_effect_mae_of_scaled_E2": {
+            "at_0": 0.3849046482731997,
+            "at_1": 0.388112013894089,
+            "at_lambda": 0.3763857694722486
+          },
+          "compounds": 59,
+          "donor_groups": 372,
+          "groups": 202,
+          "rows": 39469
+        }
+      },
+      {
+        "cell_effect_mae": {
+          "E0_dose_median": 0.42902330877552325,
+          "E1_tissue": 0.42818689877622734,
+          "E2_expression": 0.42226981518186785,
+          "E2_scaled": 0.41788714862588877
+        },
+        "comparisons": {
+          "E1_tissue_minus_E0_dose_median": {
+            "difference": -0.0008364099992959062,
+            "interval_95": [
+              -0.003953557091852938,
+              0.002480525472115661
+            ]
+          },
+          "E2_expression_minus_E0_dose_median": {
+            "difference": -0.006753493593655402,
+            "interval_95": [
+              -0.015505585482273009,
+              0.002577304525541324
+            ]
+          },
+          "E2_scaled_minus_E0_dose_median": {
+            "difference": -0.011136160149634478,
+            "interval_95": [
+              -0.013941363257775442,
+              -0.007531061126787514
+            ]
+          },
+          "E2_scaled_minus_E1_tissue": {
+            "difference": -0.010299750150338571,
+            "interval_95": [
+              -0.013669304818119609,
+              -0.006644147334898393
+            ]
+          },
+          "E2_scaled_minus_E2_expression": {
+            "difference": -0.004382666555979076,
+            "interval_95": [
+              -0.010993876927514822,
+              0.0024907962877783185
+            ]
+          }
+        },
+        "fold": 1,
+        "held_out": {
+          "compounds": 59,
+          "donor_groups": 93,
+          "donor_groups_in_fold": 93,
+          "groups": 130,
+          "rows": 9253,
+          "rows_in_fold": 9704
+        },
+        "lambda": 0.36696354920489943,
+        "ranks": {
+          "abs_spearman_difference_scaled_vs_E2": 0.0,
+          "groups_checked": 130,
+          "groups_with_a_defined_value": {
+            "E0_dose_median": 0,
+            "E1_tissue": 130,
+            "E2_expression": 130,
+            "E2_scaled": 130
+          },
+          "groups_with_rank_vector_identical_to_E2": 130,
+          "within_group_spearman": {
+            "E0_dose_median": null,
+            "E1_tissue": 0.03096829985894709,
+            "E2_expression": 0.15763311947357803,
+            "E2_scaled": 0.15763311947357803
+          }
+        },
+        "training": {
+          "cell_effect_mae_of_scaled_E2": {
+            "at_0": 0.3658985334799273,
+            "at_1": 0.37422705275047946,
+            "at_lambda": 0.35968009043136207
+          },
+          "compounds": 59,
+          "donor_groups": 373,
+          "groups": 214,
+          "rows": 40132
+        }
+      },
+      {
+        "cell_effect_mae": {
+          "E0_dose_median": 0.4197290545873952,
+          "E1_tissue": 0.42396214603258303,
+          "E2_expression": 0.4241905561316374,
+          "E2_scaled": 0.4138513536151652
+        },
+        "comparisons": {
+          "E1_tissue_minus_E0_dose_median": {
+            "difference": 0.004233091445187853,
+            "interval_95": [
+              0.0019751586507040604,
+              0.0068592898968976735
+            ]
+          },
+          "E2_expression_minus_E0_dose_median": {
+            "difference": 0.004461501544242241,
+            "interval_95": [
+              -0.006412388582987177,
+              0.016668280915266277
+            ]
+          },
+          "E2_scaled_minus_E0_dose_median": {
+            "difference": -0.005877700972230004,
+            "interval_95": [
+              -0.010439249639810542,
+              -0.0015173983513738706
+            ]
+          },
+          "E2_scaled_minus_E1_tissue": {
+            "difference": -0.010110792417417858,
+            "interval_95": [
+              -0.0150974821108189,
+              -0.005394209861982667
+            ]
+          },
+          "E2_scaled_minus_E2_expression": {
+            "difference": -0.010339202516472246,
+            "interval_95": [
+              -0.01803861879903302,
+              -0.003511300569235073
+            ]
+          }
+        },
+        "fold": 2,
+        "held_out": {
+          "compounds": 59,
+          "donor_groups": 93,
+          "donor_groups_in_fold": 93,
+          "groups": 151,
+          "rows": 9608,
+          "rows_in_fold": 9985
+        },
+        "lambda": 0.43524916946588443,
+        "ranks": {
+          "abs_spearman_difference_scaled_vs_E2": 0.0,
+          "groups_checked": 151,
+          "groups_with_a_defined_value": {
+            "E0_dose_median": 0,
+            "E1_tissue": 151,
+            "E2_expression": 151,
+            "E2_scaled": 151
+          },
+          "groups_with_rank_vector_identical_to_E2": 151,
+          "within_group_spearman": {
+            "E0_dose_median": null,
+            "E1_tissue": 0.0041423335077744525,
+            "E2_expression": 0.13219327791967242,
+            "E2_scaled": 0.13219327791967242
+          }
+        },
+        "training": {
+          "cell_effect_mae_of_scaled_E2": {
+            "at_0": 0.3804621616473357,
+            "at_1": 0.3837123316832033,
+            "at_lambda": 0.37181790716728036
+          },
+          "compounds": 59,
+          "donor_groups": 373,
+          "groups": 202,
+          "rows": 39760
+        }
+      },
+      {
+        "cell_effect_mae": {
+          "E0_dose_median": 0.4110057917190738,
+          "E1_tissue": 0.4112970681128252,
+          "E2_expression": 0.40968019799171823,
+          "E2_scaled": 0.4019920535850637
+        },
+        "comparisons": {
+          "E1_tissue_minus_E0_dose_median": {
+            "difference": 0.0002912763937513718,
+            "interval_95": [
+              -0.0034016594463883013,
+              0.003871798083158446
+            ]
+          },
+          "E2_expression_minus_E0_dose_median": {
+            "difference": -0.0013255937273555785,
+            "interval_95": [
+              -0.008896367540760477,
+              0.006865489272431142
+            ]
+          },
+          "E2_scaled_minus_E0_dose_median": {
+            "difference": -0.00901373813401013,
+            "interval_95": [
+              -0.012722764503687034,
+              -0.00517060514563125
+            ]
+          },
+          "E2_scaled_minus_E1_tissue": {
+            "difference": -0.009305014527761502,
+            "interval_95": [
+              -0.01308806373389305,
+              -0.005377714072137714
+            ]
+          },
+          "E2_scaled_minus_E2_expression": {
+            "difference": -0.007688144406654551,
+            "interval_95": [
+              -0.012886505605145997,
+              -0.0032118517741181333
+            ]
+          }
+        },
+        "fold": 3,
+        "held_out": {
+          "compounds": 59,
+          "donor_groups": 93,
+          "donor_groups_in_fold": 93,
+          "groups": 151,
+          "rows": 9511,
+          "rows_in_fold": 9776
+        },
+        "lambda": 0.439505534768458,
+        "ranks": {
+          "abs_spearman_difference_scaled_vs_E2": 0.0,
+          "groups_checked": 151,
+          "groups_with_a_defined_value": {
+            "E0_dose_median": 0,
+            "E1_tissue": 151,
+            "E2_expression": 151,
+            "E2_scaled": 151
+          },
+          "groups_with_rank_vector_identical_to_E2": 151,
+          "within_group_spearman": {
+            "E0_dose_median": null,
+            "E1_tissue": 0.046341548212401565,
+            "E2_expression": 0.15546063128604581,
+            "E2_scaled": 0.15546063128604581
+          }
+        },
+        "training": {
+          "cell_effect_mae_of_scaled_E2": {
+            "at_0": 0.3758628368989033,
+            "at_1": 0.38008739072389996,
+            "at_lambda": 0.36800149463224985
+          },
+          "compounds": 59,
+          "donor_groups": 373,
+          "groups": 214,
+          "rows": 40060
+        }
+      },
+      {
+        "cell_effect_mae": {
+          "E0_dose_median": 0.39041144246020076,
+          "E1_tissue": 0.39041759364715967,
+          "E2_expression": 0.3912830293777507,
+          "E2_scaled": 0.3805891647141364
+        },
+        "comparisons": {
+          "E1_tissue_minus_E0_dose_median": {
+            "difference": 6.151186958902599e-06,
+            "interval_95": [
+              -0.0023233513585984426,
+              0.002780814114642786
+            ]
+          },
+          "E2_expression_minus_E0_dose_median": {
+            "difference": 0.0008715869175499602,
+            "interval_95": [
+              -0.008811466424138294,
+              0.010922476302367872
+            ]
+          },
+          "E2_scaled_minus_E0_dose_median": {
+            "difference": -0.009822277746064367,
+            "interval_95": [
+              -0.01423906512134488,
+              -0.005115282319179724
+            ]
+          },
+          "E2_scaled_minus_E1_tissue": {
+            "difference": -0.00982842893302327,
+            "interval_95": [
+              -0.014171440507312668,
+              -0.004891689504843226
+            ]
+          },
+          "E2_scaled_minus_E2_expression": {
+            "difference": -0.010693864663614328,
+            "interval_95": [
+              -0.01675555578427919,
+              -0.004742813067461294
+            ]
+          }
+        },
+        "fold": 4,
+        "held_out": {
+          "compounds": 59,
+          "donor_groups": 93,
+          "donor_groups_in_fold": 93,
+          "groups": 151,
+          "rows": 9680,
+          "rows_in_fold": 10071
+        },
+        "lambda": 0.4859389656301133,
+        "ranks": {
+          "abs_spearman_difference_scaled_vs_E2": 0.0,
+          "groups_checked": 151,
+          "groups_with_a_defined_value": {
+            "E0_dose_median": 0,
+            "E1_tissue": 151,
+            "E2_expression": 151,
+            "E2_scaled": 151
+          },
+          "groups_with_rank_vector_identical_to_E2": 151,
+          "within_group_spearman": {
+            "E0_dose_median": null,
+            "E1_tissue": 0.06723357802931872,
+            "E2_expression": 0.16905635706385005,
+            "E2_scaled": 0.16905635706385005
+          }
+        },
+        "training": {
+          "cell_effect_mae_of_scaled_E2": {
+            "at_0": 0.3874338078129574,
+            "at_1": 0.3877608877344826,
+            "at_lambda": 0.37820832303146534
+          },
+          "compounds": 59,
+          "donor_groups": 373,
+          "groups": 202,
+          "rows": 39662
+        }
+      }
+    ],
+    "pooled": {
+      "cell_effect_mae": {
+        "E0_dose_median": 0.4046204142692883,
+        "E1_tissue": 0.4056640161316059,
+        "E2_expression": 0.4050558453265891,
+        "E2_scaled": 0.39588647007699385
+      },
+      "comparisons": {
+        "E1_tissue_minus_E0_dose_median": {
+          "difference": 0.001043601862317689,
+          "folds_above_zero": 4,
+          "folds_below_zero": 1,
+          "interval_95": [
+            -0.00016390566300990031,
+            0.0024688450836849022
+          ]
+        },
+        "E2_expression_minus_E0_dose_median": {
+          "difference": 0.0004354310573009279,
+          "folds_above_zero": 3,
+          "folds_below_zero": 2,
+          "interval_95": [
+            -0.0034593559985927817,
+            0.005234252240898493
+          ]
+        },
+        "E2_scaled_minus_E0_dose_median": {
+          "difference": -0.008733944192294407,
+          "folds_above_zero": 0,
+          "folds_below_zero": 5,
+          "interval_95": [
+            -0.010241824754797135,
+            -0.006724953573877474
+          ]
+        },
+        "E2_scaled_minus_E1_tissue": {
+          "difference": -0.009777546054612096,
+          "folds_above_zero": 0,
+          "folds_below_zero": 5,
+          "interval_95": [
+            -0.01161821232079264,
+            -0.007621792171406645
+          ]
+        },
+        "E2_scaled_minus_E2_expression": {
+          "difference": -0.009169375249595334,
+          "folds_above_zero": 0,
+          "folds_below_zero": 5,
+          "interval_95": [
+            -0.01212126673684653,
+            -0.006620751140734922
+          ]
+        }
+      },
+      "coverage": {
+        "cohort_rows": 49836,
+        "donor_groups_scored": 466,
+        "fewest_compounds_in_a_fold": 59,
+        "fewest_groups_in_a_fold": 130,
+        "fraction_of_cohort_rows_scored": 0.9615538967814431,
+        "held_out_rows_scored": 47920
+      },
+      "lambda": {
+        "max": 0.4859389656301133,
+        "mean": 0.43359976247274307,
+        "median": 0.439505534768458,
+        "min": 0.36696354920489943,
+        "per_fold": [
+          0.4403415932943603,
+          0.36696354920489943,
+          0.43524916946588443,
+          0.439505534768458,
+          0.4859389656301133
+        ]
+      }
+    }
+  },
+  "decision": {
+    "criteria": {
+      "lambda_above_zero_in_every_fold": true,
+      "pooled_difference_below_zero": true,
+      "pooled_interval_below_zero": true,
+      "scaled_E2_below_E0_in_every_fold": true
+    },
+    "magnitude_exaggerated": {
+      "criteria": {
+        "lambda_below_one_in_every_fold": true,
+        "pooled_interval_below_zero": true,
+        "scaled_E2_below_E2_in_every_fold": true
+      },
+      "supported": true
+    },
+    "verdict": "reproducible gain over zero cell difference"
+  },
+  "experiment_id": "qhl-gdsc2-e2-scale-dev-1",
+  "format": "qhl-e2-scale-result/1",
+  "git_head_at_run": "b7aedb34215e7ceb9203ad57d72cff12241b0967",
+  "inputs": {
+    "analysis_plan_sha256": "4fbc3ddea05e14e771c7d52fb603619473246cee8dda94286c5e0fdb2e73bcad",
+    "cohort_sha256": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa",
+    "external_result_sha256": "3f8de47bcb457704d00e987d3dee560a78726685954abf91dd976e56709f47e5",
+    "folds_sha256": "dbe0477d79784c06b540d5589ee6d37920e7b3169415e02cde742e372a6f8b79",
+    "labels_sha256": "f6f2d087bd5bb31ba7f220d6f315572d1e740e4c6c766e7b407ce1ae1e7c40db",
+    "predictions_sha256": "4bcb039bbb52adf9fc9bb2763d78f9351d8d8ba7d33cdae6c521b5519136039c",
+    "qc_report_sha256": "a86e7c79f92a92026e7bbb4bc4e204bebf9a4b377520ce5dc6350683e9b985b7",
+    "receipt_sha256": "001e56d54e6cccb38e3fb4b2b82bb5fc2e662a452909934b17eb22ebc5ef48e4"
+  },
+  "label_checks": {
+    "floors": [
+      -10,
+      -5
+    ],
+    "labels_sha256": "f6f2d087bd5bb31ba7f220d6f315572d1e740e4c6c766e7b407ce1ae1e7c40db",
+    "qc_report_equals_committed_result": true,
+    "qc_report_sha256": "a86e7c79f92a92026e7bbb4bc4e204bebf9a4b377520ce5dc6350683e9b985b7",
+    "reproduce_committed_cell_effect_mae": true,
+    "row_ids_equal_cohort": true,
+    "rows": 49836,
+    "rows_equal_committed_result": true
+  },
+  "plan_commit": "b7aedb34215e7ceb9203ad57d72cff12241b0967",
+  "plan_sha256": "3208d349ca2fe30fed93591db2738bc1ed335d7f559d9677e823988d983d0dc3",
+  "registry": {
+    "gdsc2_8.5_fitting_event_utc": "2026-12-03T05:01:47+00:00",
+    "gdsc2_8.5_role": "development"
+  },
+  "run_utc": "2026-12-03T05:02:04+00:00",
+  "sensitivity": {
+    "floor_log2_-5": {
+      "cell_effect_mae": {
+        "E0_dose_median": 0.3976132809033918,
+        "E1_tissue": 0.3986244724179477,
+        "E2_expression": 0.39797358629301605,
+        "E2_scaled": 0.3887869186729752
+      },
+      "comparisons": {
+        "E1_tissue_minus_E0_dose_median": {
+          "difference": 0.0010111915145558426,
+          "folds_above_zero": 4,
+          "folds_below_zero": 1,
+          "interval_95": [
+            -0.00016134850273466335,
+            0.002457216377844323
+          ]
+        },
+        "E2_expression_minus_E0_dose_median": {
+          "difference": 0.0003603053896242381,
+          "folds_above_zero": 3,
+          "folds_below_zero": 2,
+          "interval_95": [
+            -0.003500093330348105,
+            0.005158605280163153
+          ]
+        },
+        "E2_scaled_minus_E0_dose_median": {
+          "difference": -0.008826362230416662,
+          "folds_above_zero": 0,
+          "folds_below_zero": 5,
+          "interval_95": [
+            -0.010326661191023712,
+            -0.006807555221516098
+          ]
+        },
+        "E2_scaled_minus_E1_tissue": {
+          "difference": -0.009837553744972504,
+          "folds_above_zero": 0,
+          "folds_below_zero": 5,
+          "interval_95": [
+            -0.011648707693621266,
+            -0.00769571088592298
+          ]
+        },
+        "E2_scaled_minus_E2_expression": {
+          "difference": -0.0091866676200409,
+          "folds_above_zero": 0,
+          "folds_below_zero": 5,
+          "interval_95": [
+            -0.012174313859730914,
+            -0.0066169537558986805
+          ]
+        }
+      },
+      "lambda_per_fold": [
+        0.4374862703457986,
+        0.36704715575842495,
+        0.4343033957136363,
+        0.43443966524461675,
+        0.484435225799224
+      ],
+      "verdict": "reproducible gain over zero cell difference"
+    }
+  },
+  "status": "development result on GDSC2 8.5, a study QHL has already inspected; not a confirmation"
+}

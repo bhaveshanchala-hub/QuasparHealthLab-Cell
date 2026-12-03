@@ -52,6 +52,12 @@
           "from": "reserved_confirmation",
           "to": "confirmation_opened",
           "utc": "2026-12-03T04:25:08+00:00"
+        },
+        {
+          "event": "fitting",
+          "from": "confirmation_opened",
+          "to": "development",
+          "utc": "2026-12-03T05:01:47+00:00"
         }
       ],
       "manifests": [
@@ -67,7 +73,7 @@
         }
       ],
       "release": "8.5",
-      "role": "confirmation_opened",
+      "role": "development",
       "study": "GDSC2"
     },
     "PRISM_Repurposing_secondary@19Q4_HTS002": {

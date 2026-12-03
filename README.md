@@ -127,6 +127,17 @@ python src/external_test.py verify
 python tests/test_external_test.py
 ```
 
+## E2 scale experiment (development): one multiplier on E2's cell effect
+
+`src/e2_scale_experiment.py` tests one hypothesis formed after external test 1: E2 predicts useful variation between cells but exaggerates its size. One global multiplier λ between 0 and 1 scales E2's predicted deviation from the mean of its drug-dose group (λ = 0 predicts no cell difference, λ = 1 is E2). It is fitted on GDSC2 8.5 with five donor-grouped folds, on training donors only, and scored on held-out donors with the registered cell-effect MAE. The plan and the folds were committed before any fit. The labels are the ones external test 1 saved; the outcomes were not opened again.
+
+Development result, on a study QHL has already inspected: λ is 0.37 to 0.49 across the folds. On held-out donors the scaled E2 has cell-effect MAE 0.39589, against 0.40462 for E0 (no cell difference), 0.40506 for E2 and 0.40566 for E1. Scaled E2 − E0 is −0.00873 (95% interval −0.01024 to −0.00672), below zero in all five folds: 2.2% of the error. Scaling leaves E2's within-group ranks unchanged. The candidate (λ = 0.434) is frozen in `experiments/gdsc2-e2-scale-dev-1/candidate.json` and is not confirmed; it needs an untouched study or a blinded experiment. Details and the confirmation test: [docs/e2-scale-experiment.md](docs/e2-scale-experiment.md).
+
+```bash
+python src/e2_scale_experiment.py check
+python tests/test_e2_scale_experiment.py
+```
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)
