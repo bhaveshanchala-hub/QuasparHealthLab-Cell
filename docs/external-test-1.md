@@ -4,13 +4,19 @@
 line's pretreatment expression predict its response in an independent assay
 better than drug, dose and tissue alone?
 
-**Status.** Prepared, not scored. The cohort, the analysis plan and the
-predictions of four frozen checkpoints are committed with their hashes in
-[prediction-receipt.json](../experiments/gdsc2-external-test-1/prediction-receipt.json).
-No GDSC2 response value has been read by QHL: `INTENSITY` is cut off every raw
-line before parsing, and `LN_IC50`, `AUC`, `RMSE` and `Z_SCORE` were never
-loaded. GDSC2 is public, so these outcomes are unopened by QHL, not blinded to
-the field.
+**Status.** Scored once, on 2026-12-03. **Registered verdict: improvement not
+demonstrated.** E2's cell-effect error is not lower than E1's on GDSC2 8.5:
+the difference is +0.00336 with a 95% interval of −0.00185 to +0.01066. The
+numbers are in [Result](#result-scored-once-2026-12-03).
+
+The cohort, the analysis plan and the predictions of four frozen checkpoints
+were committed with their hashes in
+[prediction-receipt.json](../experiments/gdsc2-external-test-1/prediction-receipt.json)
+before any GDSC2 response value was read. Until the scoring run, `INTENSITY`
+was cut off every raw line before parsing. `LN_IC50`, `AUC`, `RMSE` and
+`Z_SCORE` have never been loaded. GDSC2 is public, so these outcomes were
+unopened by QHL, not blinded to the field. GDSC2 8.5 is now development data
+for any later model choice.
 
 **Not this question.** The seven-drug partner study. This benchmark does not
 use, change or score the frozen partner bundle (content SHA-256
@@ -202,9 +208,92 @@ the GDSC2 raw layout. It reads no GDSC2 response value.
 | Noise plus the cell effect E2 predicts | −0.0188 (−0.0232 to −0.0155) | E2 improves on E1 |
 | Noise plus the cell effect E1 predicts | +0.0234 (+0.0192 to +0.0279) | E2 is worse than E1 |
 
+## Result (scored once, 2026-12-03)
+
+**Registered verdict: improvement not demonstrated.** The 95% interval of the
+primary difference includes zero.
+
+| Primary comparison | Value |
+| --- | --- |
+| Cell-effect MAE, E2 expression | 0.38056 |
+| Cell-effect MAE, E1 tissue | 0.37720 |
+| E2 − E1 | +0.00336 (95% interval −0.00185 to +0.01066) |
+| Rows scored | 49,836 of 49,836 |
+| Compounds, drug-dose groups, donor groups | 59, 214, 466 |
+
+The run was made on commit `982dbb3` with receipt `001e56d5…48e4`, no code
+change and the registered settings (1,000 donor-bootstrap draws, seed 1904).
+The outcomes were opened at 2026-12-03T04:25:08Z. The aggregate result is
+[result.json](../experiments/gdsc2-external-test-1/result.json).
+
+**Exclusions at scoring: none.** Every cohort row had a usable well on a plate
+with enough controls: 105,371 drug wells on 5,391 plates. No plate, well, row
+or group was dropped. 98 wells were floored at 2⁻¹⁰, 87 of them nonpositive.
+24,698 wells read above their plate's DMSO mean and were kept as measured. All
+exclusions were made earlier, from metadata (see
+[Cohort](#cohort-metadata-only)).
+
+### Secondary results (descriptive)
+
+Cell-effect MAE of the other two models: E0 0.37677, E3a 0.38089. E0 predicts
+no cell effect, so its error is the mean absolute observed cell effect. No
+model lowers it.
+
+| Comparison | Difference | 95% interval |
+| --- | --- | --- |
+| E1 − E0 | +0.00043 | −0.00051 to +0.00157 |
+| E2 − E0 | +0.00378 | −0.00168 to +0.01114 |
+| E3a − E1 | +0.00369 | +0.00066 to +0.00655 |
+| E3a − E0 | +0.00411 | +0.00111 to +0.00726 |
+| E2 − E3a | −0.00033 | −0.00333 to +0.00603 |
+
+**Rank comparison.** Within-group Spearman correlation between predicted and
+observed values: E2 0.147 (214 groups), E3a 0.134 (214 groups), E1 0.045 (161
+groups; E1 predicts one value for every cell in the other 53). E0 has none.
+On the 161 groups where both are defined, E2 − E1 is +0.110 (95% interval
++0.089 to +0.129).
+
+**Sensitivity.** With the floor at 2⁻⁵: E2 0.37346, E1 0.36994, difference
++0.00352 (−0.00171 to +0.01070). The verdict is the same.
+
+**Subsets**, E2 − E1 cell-effect MAE. The group minimum is applied again inside
+each subset.
+
+| Subset | Rows | Compounds | Groups | Donors | E2 | E1 | Difference (95% interval) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Dose code 0 | 16,078 | 43 | 44 | 466 | 0.74401 | 0.76113 | −0.01712 (−0.02431 to −0.00816) |
+| Other dose codes | 33,758 | 58 | 170 | 466 | 0.24783 | 0.23992 | +0.00791 (+0.00252 to +0.01591) |
+| Lineage seen by the tissue model | 36,389 | 59 | 214 | 332 | 0.30956 | 0.29926 | +0.01030 (+0.00478 to +0.01870) |
+| Donors in the PRISM frozen holdout | 10,694 | 59 | 161 | 99 | 0.27996 | 0.26835 | +0.01160 (+0.00416 to +0.01817) |
+| Donors outside the PRISM split | 38,769 | 59 | 202 | 367 | 0.40896 | 0.40706 | +0.00190 (−0.00401 to +0.01118) |
+
+**Per compound** (unadjusted intervals): the point estimate favours E2 for 31
+of 59 compounds. The interval lies below zero for 10 and above zero for 12.
+
+### Reading
+
+- The registered claim is not supported. On GDSC2, E2 does not predict cell
+  effects with lower absolute error than E1.
+- The verdict is not "E2 is worse than E1" either: the interval includes zero.
+  The plan expected "worse" if no signal transferred, but that expectation
+  came from invented outcomes, so its absence here is not by itself evidence
+  of transfer.
+- Ordering and size are different questions, and only the first has support
+  here. E2 orders cells within a drug and dose weakly but better than E1
+  (descriptive, not the registered comparison). Its predicted effect sizes do
+  not lower absolute error.
+- The metrics do not separate a difference in scale between the assays from a
+  signal that is simply weak. No rescaling was registered and none was tried.
+- The subsets are descriptive and unadjusted. E2 has lower error at dose code
+  0, where observed cell effects are largest, and higher error at the other
+  dose codes.
+
 ## The one-time scoring run
 
-Not run. It needs NumPy and the raw file
+Run once, on 2026-12-03 (see [Result](#result-scored-once-2026-12-03)). It
+cannot be run again: the registry records the opening and `score` refuses a
+second one. The commands are kept as the record of what was run. The run needs
+NumPy and the raw file
 `GDSC2_public_raw_data_27Oct23.csv.zip` (SHA-256 `7bc484eb…`, full value in
 the receipt) from
 `https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/`.
@@ -233,9 +322,10 @@ stay out of Git.
 ## Files
 
 Committed: the plan, the cohort and prediction tables (label-free), the
-identity evidence, the counts, the receipt and the study manifests. Not
-committed: raw data, expression matrices, checkpoints and weights, the PubChem
-and DepMap lookups, and any outcome.
+identity evidence, the counts, the receipt, the study manifests, the registry
+with the opening, and the aggregate result. Not committed: raw data,
+expression matrices, checkpoints and weights, the PubChem and DepMap lookups,
+and any row-level outcome.
 
 ```bash
 python src/external_test.py identity --cached
