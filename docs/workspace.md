@@ -18,7 +18,8 @@ python src/workspace.py serve
 ```
 
 Then open `http://127.0.0.1:8765/` and press **Load published experiment**
-(real GDSC2 measurements, walked through as four questions; see
+(a public GDSC2 study, walked through as four questions once you import
+Sanger's official archive on this machine; see
 [published-walkthrough.md](published-walkthrough.md)) or **Load synthetic
 example** (made-up values that show every feature, run in blinded order).
 
@@ -202,11 +203,14 @@ It writes `predictions.csv` (one line per sample, drug, dose and model, with
 the reason where a value is withheld) and `state.json` (what the page shows).
 
 ```bash
-python src/workspace.py published --out .data-cache/workspace/cli-published
+python src/workspace.py published --out .data-cache/workspace/cli-published --archive PATH/TO/GDSC2_public_raw_data_27Oct23.csv.zip
 ```
 
 The published experiment as the page shows it: `state.json`,
-`walkthrough.json` (the four questions) and `predictions.csv`.
+`walkthrough.json` (the four questions) and `predictions.csv`. `--archive`
+imports the official archive first (checked by size and SHA-256); without it,
+and without an earlier import, the files hold the study and the import step
+only.
 
 ```bash
 python src/workspace.py models
@@ -219,11 +223,14 @@ python src/workspace.py example --out DIR
 ## Example files
 
 [`examples/published/gdsc2-talazoparib-sclc-1/`](../examples/published/gdsc2-talazoparib-sclc-1)
-holds the published experiment: real, public GDSC2 release 8.5 readings for
-talazoparib in two small cell lung cancer lines, with every DMSO and blank
-well of their five plates and the source position of each well. Its
-`experiment.json` links the source record. See
-[published-walkthrough.md](published-walkthrough.md).
+holds the published experiment's record, drug, cell lines and plate layout
+(talazoparib in two small cell lung cancer lines, with every DMSO and blank
+well of their five plates and the source position of each well). It holds no
+reading: the 775 readings come from Sanger's GDSC2 release 8.5 archive, which
+each user imports; they are kept in the local work folder only. Credit:
+Genome Research Limited, under
+[Sanger's data usage policy](https://depmap.sanger.ac.uk/documentation/data-usage-policy/).
+See [published-walkthrough.md](published-walkthrough.md).
 
 [`examples/workspace/`](../examples/workspace) holds the synthetic example
 for the demonstration model: 12 coded cell lines, one tumor-derived sample, a
@@ -255,12 +262,13 @@ only).
 ```bash
 python tests/test_published_example.py
 python src/published_example.py check
-node tests/published_walkthrough.mjs
+node tests/published_walkthrough.mjs --archive PATH/TO/GDSC2_public_raw_data_27Oct23.csv.zip
 ```
 
-The published experiment: unit checks, the number check (source file, saved
-labels and command line where they are on the machine) and a Chromium
-walkthrough of the four questions. See
+The published experiment: unit checks on a synthetic archive in the GDSC2 raw
+format, the number check (all 775 wells and the signed difference against the
+archive, the saved labels and the command line, where they are on the
+machine) and a Chromium walkthrough before and after the import. See
 [published-walkthrough.md](published-walkthrough.md).
 
 ## Limits

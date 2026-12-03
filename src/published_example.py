@@ -2,7 +2,8 @@
 """A published experiment for the workspace: one drug, two cell lines of one tissue, one dose, from GDSC2 8.5.
 
     python src/published_example.py select     choose the example (metadata, expression and literature only)
-    python src/published_example.py extract    write the source-linked example from the GDSC2 8.5 raw file
+    python src/published_example.py extract    maintainers: write the committed record and plate layout
+    python src/published_example.py import --archive FILE   check the official archive, extract the wells here
     python src/published_example.py check      recompute every displayed number from what this machine has
 
 The choice is made by a fixed rule from documented data completeness and
@@ -13,20 +14,24 @@ model table and pretreatment expression, the biomarker panel and the gene list
 of the E2 checkpoint. It never opens the saved labels, the committed
 predictions, a raw intensity or a model weight.
 
-``extract`` runs after the selection is committed. It reads only the chosen
-pair's plates from the public raw file and writes, under ``examples/published/
-gdsc2-talazoparib-sclc-1``, the drug structure, the two cell lines, a plate map
-of the drug well and every DMSO and blank well of those plates, and their raw
-readings. These are public GDSC2 values; nothing private is written. The
-workspace loads them with "Load published experiment".
+No reading is committed. The repository holds the drug structure, the two cell
+lines, the plate layout (each well's source BARCODE, POSITION and TAG), the
+registered per-cell results and the SHA-256 of the official archive and of the
+extract. The user downloads ``GDSC2_public_raw_data_27Oct23.csv.zip`` from
+Sanger and imports it (the page's file picker, or ``import``): QHL checks the
+archive's size and SHA-256, extracts the 775 wells of the five plates into the
+local workspace folder, checks the extract's SHA-256, and keeps nothing else.
+GDSC data: credit Genome Research Limited; Sanger's data usage policy
+(CC BY-NC-ND 4.0) is linked on the page.
 
-``check`` needs only a fresh clone for its first step, and does more when the
-local copies exist: (1) the committed readings give the committed numbers, by
-the workspace's own computation and by an independent one; (2) every committed
-reading equals the source file's; (3) the per-cell values equal QHL's saved
-GDSC2 labels; (4) the predictions equal the ``workspace.py predict`` command and
-the committed external-test predictions. A step whose input is absent is
-reported as not run, never as passed.
+``check`` needs only a fresh clone for its first step and does more when the
+local copies exist: (1) the repository holds no reading and a fresh session
+shows the study and the import step; (2) the official archive imports, and every
+imported well (extract file and page) and the signed difference equal the
+source, read again by an independent full pass; (3) the registered per-cell
+values equal QHL's saved GDSC2 labels; (4) the predictions equal the
+``workspace.py predict`` command and the committed external-test predictions.
+A step whose input is absent is reported as not run, never as passed.
 """
 
 from __future__ import annotations
@@ -310,19 +315,27 @@ def command_select(args):
 
 
 # ---------------------------------------------------------------------------
-# The published experiment: extract, files, walkthrough, check
+# The published experiment: extract, import, walkthrough, check
 # ---------------------------------------------------------------------------
 EXAMPLE_DIR = ROOT / "examples" / "published" / "gdsc2-talazoparib-sclc-1"
 EXPERIMENT_FILE = "experiment.json"
-EXPERIMENT_FORMAT = "qhl-published-experiment/1"
+EXPERIMENT_FORMAT = "qhl-published-experiment/2"
+# Committed: the drug, the two lines and the plate layout. The readings are never committed: each user imports
+# the official archive and the selected wells are extracted on that machine (EXTRACT_FILE in the work folder).
 FILES = OrderedDict([
     ("drug", ("talazoparib.smi", "Drug: talazoparib, one SMILES (PRISM structure, identity checked against GDSC)")),
     ("samples", ("samples.csv", "Samples: the two cell lines, with their public identifiers")),
-    ("plate", ("plate-map.csv", "Plate: the talazoparib well and every DMSO and blank well of the five plates")),
-    ("outcomes", ("outcomes.csv", "Outcomes: the raw CellTiter-Glo readings of those wells, as released")),
+    ("plate", ("plate-map.csv", "Plate layout: the talazoparib well and every DMSO and blank well of the five "
+                                "plates, with each well's source POSITION and TAG (no readings)")),
 ])
+EXTRACT_FILE = "outcomes.csv"
+RECEIPT_FILE = "import.json"
+DEFAULT_WORK_DIR = ROOT / ".data-cache" / "workspace"
 RAW_URL = "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_public_raw_data_27Oct23.csv.zip"
 DICTIONARY_URL = "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC_Raw_Data_Description.pdf"
+PROTOCOL_URL = "https://depmap.sanger.ac.uk/documentation/datasets/drug-sensitivity/#GDSC2"
+POLICY_URL = "https://depmap.sanger.ac.uk/documentation/data-usage-policy/"
+SANGER_TERMS_URL = "https://www.sanger.ac.uk/legal/"
 LABELS_PATH = xt.LOCAL_DIR / "labels.csv.gz"
 PLATE_COLUMNS_1536 = 48
 EXPOSURE_AS_WRITTEN = "4 d"
@@ -339,13 +352,43 @@ PUBLISHED_TABLE_S3 = {
     "rows": {"NCI-H1105": {"ic50_nM": 6.54, "slfn11_affymetrix_log2": 8.92},
              "NCI-H146": {"ic50_nM": 12.07, "slfn11_affymetrix_log2": 4.43}},
 }
-LICENCE_NOTE = ("GDSC data are distributed by the Wellcome Sanger Institute; cite Iorio et al., Cell 2016 and "
-                "Yang et al., Nucleic Acids Res 2013. The terms page could not be opened from the environment that "
-                "wrote this file (the GDSC website now returns 410 Gone and points to Cell Model Passports), so "
-                "check the current terms before reusing these values outside QHL.")
+# The three sentences on exposure, as agreed for the page and the spoken script.
+EXPOSURE_STATEMENT = ("These plates record four days from treatment to readout. Sanger\u2019s general GDSC2 protocol "
+                      "specifies 72 hours after dosing. The exact exposure for these plates is unresolved.")
+EXPOSURE = {
+    "statement": EXPOSURE_STATEMENT,
+    "recorded": {"field": "DURATION", "value_days": 4,
+                 "definition": ("Duration of the assay in days from cell line drug treatment to end point "
+                                "measurement."),
+                 "source": "GDSC raw data description (release 8.5), DURATION", "url": DICTIONARY_URL},
+    "protocol": {"text": ("24 hours after plating, cells are treated with a dose titration of each compound ... "
+                          "Following drugging, plates are returned to the incubator and cell viability is "
+                          "determined after 72 hours using a metabolic assay (CellTiter-Glo)."),
+                 "source": "Sanger Cancer Dependency Map documentation, Drug Sensitivity, GDSC2",
+                 "url": PROTOCOL_URL, "read_utc": "2026-12-03"},
+    "registered": ("External test 1 registered 96 h from the DURATION column; its plan and results are unchanged."),
+    "training": "The QHL models were trained on PRISM's five-day assay.",
+}
+ATTRIBUTION = {
+    "credit": "Genome Research Limited",
+    "text": ("Measurements: Genomics of Drug Sensitivity in Cancer (GDSC2), release 8.5, Wellcome Sanger Institute. "
+             "Credit: Genome Research Limited."),
+    "policy": ("Sanger's data usage policy for these data: Creative Commons Attribution-NonCommercial-NoDerivatives "
+               "4.0 (CC BY-NC-ND 4.0); content is attributed to Genome Research Limited with a link to the source "
+               "website, and access is provided as is."),
+    "policy_url": POLICY_URL, "terms_url": SANGER_TERMS_URL, "policy_read_utc": "2026-12-03",
+    "citation": ("Iorio F et al. A landscape of pharmacogenomic interactions in cancer. Cell 2016;166:740-754. "
+                 "Yang W et al. Genomics of Drug Sensitivity in Cancer (GDSC). Nucleic Acids Res 2013;41:D955-D961."),
+    "redistribution": ("QHL does not store or redistribute the readings. Each user downloads the official archive "
+                       "from Sanger and imports it; the selected wells are extracted on that machine only."),
+}
 PUBCHEM_URL = "https://pubchem.ncbi.nlm.nih.gov/compound/{cid}"
 CMP_URL = "https://cellmodelpassports.sanger.ac.uk/passports/{sidm}"
 CELLOSAURUS_URL = "https://www.cellosaurus.org/{rrid}"
+
+
+class ImportRefused(ValueError):
+    """The selected file is not the official archive, or its wells are not the recorded ones."""
 
 
 def well_of_position(position, columns=PLATE_COLUMNS_1536):
@@ -467,7 +510,71 @@ def _csv_text(rows):
     return buffer.getvalue()
 
 
+NOTE_PATTERN = re.compile(r"GDSC2 8\.5 POSITION (\d+), TAG (\S+)$")
+
+
+def read_layout(directory):
+    """The committed plate map as dictionaries (layout only: no readings are committed)."""
+    with open(Path(directory) / FILES["plate"][0], newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def extract_text(experiment, layout, source):
+    """The local outcomes file: one line per plate-map well, with that well's raw reading from the archive.
+
+    Every well is matched by its source BARCODE and POSITION (plate map ``notes``); its TAG, the drug and
+    concentration of the drug well, and the plate's cell line, drug set, scan and cell expansion must all equal
+    the record. Anything else is refused, so a different or edited archive cannot pass as the official one.
+    """
+    plates = {p["barcode"]: p for p in experiment["plates"]}
+    cells = {c["name"]: c for c in experiment["cells"]}
+    drug_id, conc = experiment["compound"]["gdsc_drug_id"], experiment["dose"]["concentration_as_released"]
+    rows = [["plate", "well", "value", "readout", "unit"]]
+    for row in layout:
+        barcode = row["plate"]
+        if barcode not in source or barcode not in plates:
+            raise ImportRefused(f"Plate {barcode} is not in the archive")
+        meta, plate = plates[barcode], source[barcode]
+        want = {"SANGER_MODEL_ID": cells[meta["cell"]]["sanger_model_id"], "DRUGSET_ID": meta["drugset_id"],
+                "SCAN_ID": meta["scan_id"], "CELL_ID": meta["cell_id"]}
+        for key, value in want.items():
+            if plate["meta"][key] != {value}:
+                raise ImportRefused(f"Plate {barcode}: {key} is {sorted(plate['meta'][key])}, not {value}")
+        found = NOTE_PATTERN.match(row["notes"])
+        if not found or well_of_position(found.group(1)) != row["well"]:
+            raise ImportRefused(f"Plate {barcode} well {row['well']}: no source position in the plate map")
+        position, tag = found.groups()
+        at = plate["wells"].get(position, [])
+        _kind, picked = xt.classify_well(at) if at else (None, None)
+        if picked is None or picked[0] != tag:
+            raise ImportRefused(f"Plate {barcode} POSITION {position}: expected tag {tag} in the archive")
+        if not row["control"] and (picked[1] != drug_id or picked[2] != conc):
+            raise ImportRefused(f"Plate {barcode} POSITION {position}: not drug {drug_id} at {conc} uM")
+        if picked[3].strip() in xt.MISSING:
+            raise ImportRefused(f"Plate {barcode} POSITION {position}: no reading")
+        rows.append([barcode, row["well"], picked[3], READOUT, UNIT])
+    return _csv_text(rows)
+
+
+def _sha256_text(text):
+    import hashlib
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _plate_dates(plates):
+    """DATE_CREATED (seeding) and SCAN_DATE (reading) of each plate, as released, and the days between them."""
+    from datetime import datetime
+    days = sorted({(datetime.fromisoformat(p["scan_date"].replace("Z", "+00:00")) -
+                    datetime.fromisoformat(p["date_created"].replace("Z", "+00:00"))).days for p in plates})
+    span = f"{days[0]} days apart on all {len(plates)} plates" if len(days) == 1 else f"{days} days apart"
+    return (f"The release dates each plate twice: DATE_CREATED, the date the plate was seeded, and SCAN_DATE, the "
+            f"date the reading was taken. They are {span} (as released: " + "; ".join(
+                f"{p['barcode']} {p['date_created']} to {p['scan_date']}" for p in plates) + "). The release does "
+            "not give the dosing date.")
+
+
 def command_extract(args):
+    """Maintainer step: write the committed record and layout from the archive. No reading is written to Git."""
     selection = json.loads(SELECTION_PATH.read_text(encoding="utf-8"))
     pair = selection["chosen_pair"]
     cells = [pair["high_biomarker"], pair["low_biomarker"]]          # A = high SLFN11, B = low SLFN11
@@ -488,10 +595,10 @@ def command_extract(args):
                      f"({structure['inchikey']}, PubChem CID {identity['gdsc_pubchem_cids']}).\n"
                      f"{structure['smiles'][0]}\ttalazoparib\n")
     sample_rows = [["sample_code", "sample_type", "tissue", "donor_code", "expression_normalization", "notes"]]
-    plate_rows = [["plate", "well", "sample", "compound", "concentration", "unit", "exposure", "control", "replicate",
-                   "notes"]]
-    outcome_rows = [["plate", "well", "value", "readout", "unit"]]
-    plates_out, cells_out = [], []
+    header = ["plate", "well", "sample", "compound", "concentration", "unit", "exposure", "control", "replicate",
+              "notes"]
+    plate_rows = [header]
+    plates_out, cells_out, measured_by_role = [], [], {}
     for role, cell in zip(("A", "B"), cells):
         name = cell["cell_line_name"]
         summaries = []
@@ -504,28 +611,26 @@ def command_extract(args):
             drug = summary["drug"]
             plate_rows.append([barcode, drug["well"], name, "talazoparib", conc_text, "uM", EXPOSURE_AS_WRITTEN, "",
                                str(index), f"GDSC2 8.5 POSITION {drug['position']}, TAG {drug['tag']}"])
-            outcome_rows.append([barcode, drug["well"], drug["intensity"], READOUT, UNIT])
             for kind, wells in (("vehicle", summary["vehicle"]), ("blank", summary["blank"])):
                 for w in wells:
                     plate_rows.append([barcode, w["well"], name if kind == "vehicle" else "",
                                        "DMSO" if kind == "vehicle" else "", "", "", EXPOSURE_AS_WRITTEN, kind, "",
                                        f"GDSC2 8.5 POSITION {w['position']}, TAG {w['tag']}"])
-                    outcome_rows.append([barcode, w["well"], w["intensity"], READOUT, UNIT])
         measured = measure_plates(summaries, rule["floor_log2"])
+        measured_by_role[role] = measured
         for summary, m in zip(summaries, measured):
             meta = summary["meta"]
+            drug = summary["drug"]
             plates_out.append({
                 "barcode": summary["barcode"], "cell": name, "role": role, "replicate_plate": len(
                     [p for p in plates_out if p["cell"] == name]) + 1,
                 "scan_id": meta["SCAN_ID"], "date_created": meta["DATE_CREATED"], "scan_date": meta["SCAN_DATE"],
                 "research_project": meta["RESEARCH_PROJECT"], "drugset_id": meta["DRUGSET_ID"],
-                "cell_id": meta["CELL_ID"], "seeding_density": meta["SEEDING_DENSITY"],
-                "drug_well": summary["drug"], "dose_series_uM": summary["series_uM"],
-                "dose_series_tags": summary["series_tags"], "well_kinds": summary["well_kinds"],
-                "controls": {"vehicle_wells": m["n_vehicle"], "vehicle_mean": m["vehicle_mean"],
-                             "vehicle_sd": m["vehicle_sd"], "blank_wells": m["n_blank"], "blank_mean": m["blank_mean"],
-                             "blank_sd": m["blank_sd"]},
-                "viability": m["viability"], "log2": m["log2"], "floored": m["floored"]})
+                "cell_id": meta["CELL_ID"], "seeding_density": meta["SEEDING_DENSITY"], "duration": meta["DURATION"],
+                "drug_well": {k: drug[k] for k in ("position", "well", "tag", "conc", "backfill_rows")},
+                "dose_series_uM": summary["series_uM"], "dose_series_tags": summary["series_tags"],
+                "well_kinds": summary["well_kinds"],
+                "control_wells": {"vehicle": m["n_vehicle"], "blank": m["n_blank"]}})
         row = cohort[cell["row_id"]]
         first = summaries[0]["meta"]
         sample_rows.append([name, "cell line", cell["oncotree_lineage"], cell["donor_group"].split(":", 1)[-1],
@@ -544,9 +649,8 @@ def command_extract(args):
     a, b = cells_out
     difference = {"log2": a["expected"]["log2"] - b["expected"]["log2"],
                   "percentage_points": a["expected"]["percent_of_vehicle"] - b["expected"]["percent_of_vehicle"]}
-    a_plates = [p["log2"] for p in plates_out if p["role"] == "A"]
-    b_plates = [p["log2"] for p in plates_out if p["role"] == "B"]
-    lower_b = sum(1 for x in a_plates for y in b_plates if y < x)
+    lower_b = sum(1 for x in measured_by_role["A"] for y in measured_by_role["B"] if y["log2"] < x["log2"])
+    first = plates_out[0]
     experiment = {
         "format": EXPERIMENT_FORMAT, "experiment_id": "qhl-published-example-1",
         "title": "Talazoparib at 10 nM in two small cell lung cancer lines (GDSC2 release 8.5)",
@@ -557,16 +661,15 @@ def command_extract(args):
             "name": "Genomics of Drug Sensitivity in Cancer (GDSC2)", "release": "8.5", "registry_id": STUDY,
             "role": selection["study_role"], "reserved_confirmation_untouched": selection[
                 "reserved_confirmation_untouched"],
-            "file": raw.name, "file_sha256": kb.sha256_file(raw), "url": RAW_URL, "dictionary_url": DICTIONARY_URL,
-            "how_to_find_a_well": ("Open the release file and filter BARCODE and POSITION: each committed well "
-                                   "names both in plate-map.csv (notes column)."),
-            "citation": ("Iorio F et al. A landscape of pharmacogenomic interactions in cancer. Cell "
-                         "2016;166:740-754. Yang W et al. Genomics of Drug Sensitivity in Cancer (GDSC). Nucleic "
-                         "Acids Res 2013;41:D955-D961."),
+            "file": raw.name, "file_bytes": raw.stat().st_size, "file_sha256": kb.sha256_file(raw), "url": RAW_URL,
+            "dictionary_url": DICTIONARY_URL,
+            "how_to_find_a_well": ("Open the release file and filter BARCODE and POSITION: every well in the plate "
+                                   "map names both (notes column)."),
+            "citation": ATTRIBUTION["citation"],
             "site_note": ("The GDSC website (cancerrxgene.org) now answers 410 Gone and says the data moved to "
                           "Cell Model Passports downloads and the Sanger DepMap; the release file above still "
-                          "downloads."),
-            "licence_note": LICENCE_NOTE},
+                          "downloads.")},
+        "attribution": ATTRIBUTION,
         "compound": {"name": "talazoparib", "gdsc_name": screened["name"], "synonyms": ", ".join(screened["synonyms"]),
                      "gdsc_drug_id": drug_id, "prism_broad_id": broad, "target": screened["target"],
                      "target_pathway": screened["pathway"], "smiles": structure["smiles"][0],
@@ -577,49 +680,117 @@ def command_extract(args):
                                         f"({xt.IDENTITY_CSV.relative_to(ROOT)})")},
         "cells": cells_out,
         "dose": {"concentration_as_released": conc_text, "unit": "uM", "nanomolar": float(conc_text) * 1000.0,
-                 "dilution": f"{plates_out[0]['drug_well']['tag']} (D1 is the highest of the plate's "
-                             f"{len(plates_out[0]['dose_series_uM'])} concentrations)",
+                 "dilution": f"{first['drug_well']['tag']} (D1 is the highest of the plate's "
+                             f"{len(first['dose_series_uM'])} concentrations)",
                  "model_tested_concentration_uM": dose["prism_tested_conc_uM"], "model_dose_code": dose["dose_code"]},
-        "assay": {"name": "CellTiter-Glo (Promega), ATP luminescence", "as_released": first["ASSAY"],
+        "assay": {"name": "CellTiter-Glo (Promega), ATP luminescence", "as_released": source[first["barcode"]][
+                      "meta"]["ASSAY"].copy().pop(),
                   "readout_column": "INTENSITY", "readout_unit": "raw reading as released (no unit stated)",
-                  "plate_format": 1536, "exposure": f"{first['DURATION']} days (DURATION column)",
-                  "exposure_h": float(first["DURATION"]) * 24.0},
+                  "plate_format": 1536, "exposure": EXPOSURE,
+                  "registered_exposure_h": float(first["duration"]) * 24.0,
+                  "plate_dates": _plate_dates(plates_out)},
         "plates": plates_out,
         "rule": rule,
         "expected": {"A_minus_B": difference,
-                     "cross_plate_pairs_with_B_lower": f"{lower_b} of {len(a_plates) * len(b_plates)}",
+                     "cross_plate_pairs_with_B_lower": f"{lower_b} of {len(measured_by_role['A']) * len(measured_by_role['B'])}",
+                     "registered": ("the per-cell values and the difference above are the original registered "
+                                    "results (QHL's GDSC2 rule; equal to the saved external-test labels)"),
                      "source_releases": "every well's raw reading; no collapsed value is taken from the source"},
+        "extract": {"file": EXTRACT_FILE, "wells": len(plate_rows) - 1, "plates": len(plates_out),
+                    "columns": ["plate", "well", "value", "readout", "unit"], "committed": False,
+                    "where": "the workspace folder on the user's own machine: published/<experiment_id>/outcomes.csv",
+                    "about": ("Made on import from the official archive: one line per plate-map well with its raw "
+                              "CellTiter-Glo reading. Its SHA-256 below lets QHL confirm the import without "
+                              "storing any reading.")},
         "published_measurements": PUBLISHED_TABLE_S3,
         "biomarker": {"panel_id": selection["chosen_association"]["id"], "gene": "SLFN11", "entrez": "91607",
                       "panel_file": str(PANEL_PATH.relative_to(ROOT)),
                       "check_file": "experiments/equation-search-1/biomarker-check.json"},
         "files": {key: {"name": name, "about": about} for key, (name, about) in FILES.items()},
-        "attribution": "Measurements: GDSC2 release 8.5 (Wellcome Sanger Institute). " + LICENCE_NOTE,
     }
+    layout = [dict(zip(header, r)) for r in plate_rows[1:]]
+    experiment["extract"]["sha256"] = _sha256_text(extract_text(experiment, layout, source))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    texts = {"drug": files["drug"], "samples": _csv_text(sample_rows), "plate": _csv_text(plate_rows),
-             "outcomes": _csv_text(outcome_rows)}
+    texts = {"drug": files["drug"], "samples": _csv_text(sample_rows), "plate": _csv_text(plate_rows)}
     for key, (name, _about) in FILES.items():
         (out / name).write_text(texts[key], encoding="utf-8", newline="")
         experiment["files"][key]["sha256"] = kb.sha256_file(out / name)
-    (out / EXPERIMENT_FILE).write_text(json.dumps(experiment, indent=1) + "\n", encoding="utf-8")
+    (out / EXPERIMENT_FILE).write_text(json.dumps(experiment, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"wrote": str(out.relative_to(ROOT)) if out.is_relative_to(ROOT) else str(out),
                       "plates": len(plates_out), "wells": len(plate_rows) - 1,
                       "A": {a["name"]: a["expected"]}, "B": {b["name"]: b["expected"]},
-                      "A_minus_B": difference}, indent=1))
+                      "A_minus_B": difference, "extract_sha256": experiment["extract"]["sha256"]}, indent=1))
     return 0
 
 
-def load_experiment(directory=EXAMPLE_DIR):
-    directory = Path(directory)
+def load_experiment(directory=None):
+    directory = Path(directory or EXAMPLE_DIR)
     experiment = json.loads((directory / EXPERIMENT_FILE).read_text(encoding="utf-8"))
     if experiment.get("format") != EXPERIMENT_FORMAT:
-        raise ValueError(f"{directory} does not hold a published experiment")
+        raise ValueError(f"{directory} does not hold a published experiment of format {EXPERIMENT_FORMAT}")
     for key, entry in experiment["files"].items():
         if kb.sha256_file(directory / entry["name"]) != entry["sha256"]:
             raise ValueError(f"{entry['name']} differs from the file the experiment record lists")
     return experiment
+
+
+def local_dir(experiment, work_dir=None):
+    return Path(work_dir or DEFAULT_WORK_DIR) / "published" / experiment["experiment_id"]
+
+
+def local_extract(experiment, work_dir=None):
+    """The imported wells on this machine, or ``None``: present only when they hash to the recorded extract."""
+    folder = local_dir(experiment, work_dir)
+    path = folder / EXTRACT_FILE
+    if not path.is_file() or kb.sha256_file(path) != experiment["extract"]["sha256"]:
+        return None
+    receipt = {}
+    if (folder / RECEIPT_FILE).is_file():
+        try:
+            receipt = json.loads((folder / RECEIPT_FILE).read_text(encoding="utf-8"))
+        except ValueError:
+            receipt = {}
+    return {"path": path, "receipt": receipt}
+
+
+def import_archive(archive, work_dir=None, directory=None, sha256=None, name=None):
+    """Check that ``archive`` is the official GDSC2 8.5 raw-data file and extract the recorded wells locally.
+
+    The size and SHA-256 must equal the record; every plate-map well must be found with its recorded tag, drug and
+    concentration; and the extract must hash to the recorded digest. Only the extract (775 readings) and a receipt
+    are written, to the local work folder. The archive itself is left where it is.
+    """
+    experiment = load_experiment(directory)
+    archive, study = Path(archive), experiment["study"]
+    size = archive.stat().st_size
+    if size != study["file_bytes"]:
+        raise ImportRefused(f"This file has {size:,} bytes; the official {study['file']} has {study['file_bytes']:,}. "
+                            f"Download it from {study['url']}.")
+    digest = sha256 or kb.sha256_file(archive)
+    if digest != study["file_sha256"]:
+        raise ImportRefused(f"SHA-256 {digest} is not that of the official {study['file']} "
+                            f"({study['file_sha256']}). Download it from {study['url']}.")
+    layout = read_layout(directory or EXAMPLE_DIR)
+    try:
+        source = read_source_plates(archive, sorted({r["plate"] for r in layout}))
+    except (ValueError, KeyError, OSError) as error:
+        raise ImportRefused(f"The archive could not be read as GDSC2 raw data: {error}") from error
+    text = extract_text(experiment, layout, source)
+    if _sha256_text(text) != experiment["extract"]["sha256"]:
+        raise ImportRefused("The extracted wells differ from the recorded extract")
+    folder = local_dir(experiment, work_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    temporary = folder / (EXTRACT_FILE + ".part")
+    temporary.write_text(text, encoding="utf-8", newline="")
+    temporary.replace(folder / EXTRACT_FILE)
+    receipt = {"format": "qhl-published-import/1", "experiment_id": experiment["experiment_id"],
+               "imported_utc": kb.utc_now(), "archive_name": name or archive.name, "archive_bytes": size,
+               "archive_sha256": digest, "extract_file": EXTRACT_FILE, "extract_sha256": experiment["extract"]["sha256"],
+               "wells": len(layout), "plates": len({r["plate"] for r in layout}),
+               "note": "Local copy for this machine only. Not committed; not sent anywhere."}
+    (folder / RECEIPT_FILE).write_text(json.dumps(receipt, indent=1) + "\n", encoding="utf-8")
+    return receipt
 
 
 def local_expression_csv(experiment, out_path, genes_wanted, directory=DEPMAP_DIR):
@@ -678,17 +849,49 @@ def e2_pair_contributions(checkpoint, compound_id, frame, a, b, tested_uM, top=6
                     "terms add up to the E2 difference A - B"}
 
 
-def _sign_word(value, tie=1e-12):
-    return "tie" if abs(value) <= tie else ("A lower" if value < 0 else "B lower")
+BLINDING = ("Not blinded: these outcomes were public before any prediction shown here was made. New sessions start "
+            "in blinded mode.")
 
 
-def walkthrough(experiment, state, contributions=None):
+def _q1(experiment):
+    """What was tested: from the committed record only (no reading, no result)."""
+    cells = [{k: v for k, v in c.items() if k != "expected"} for c in experiment["cells"]]
+    return {"compound": experiment["compound"], "cells": cells, "dose": experiment["dose"],
+            "assay": experiment["assay"], "study": experiment["study"], "attribution": experiment["attribution"]}
+
+
+def import_instructions(experiment, work_dir=None):
+    study, extract = experiment["study"], experiment["extract"]
+    return {"url": study["url"], "file": study["file"], "bytes": study["file_bytes"], "sha256": study["file_sha256"],
+            "wells": extract["wells"], "plates": extract["plates"],
+            "where": str(local_dir(experiment, work_dir) / EXTRACT_FILE),
+            "steps": [f"Download {study['file']} ({study['file_bytes']:,} bytes) from Sanger: {study['url']}",
+                      "Choose that file here. It is read on this machine; nothing is uploaded anywhere else.",
+                      f"QHL checks its size and SHA-256, extracts the {extract['wells']} wells of these "
+                      f"{extract['plates']} plates and keeps only those readings, in this machine's workspace folder.",
+                      "The archive itself is not copied or kept."]}
+
+
+def preview(experiment, work_dir=None):
+    """Before the archive is imported: the study, its links, the attribution and the import step. No result."""
+    return {"experiment_id": experiment["experiment_id"], "title": experiment["title"], "imported": False,
+            "blinding": BLINDING, "selection": experiment["selection"], "q1": _q1(experiment),
+            "import": import_instructions(experiment, work_dir),
+            "after_import": ("Questions 2 to 4 (what happened, what QHL predicted, and what might explain the "
+                             "difference) appear once the archive is imported.")}
+
+
+def _fmt(value):
+    return f"{value:+.3f}".replace("-", "−")
+
+
+def walkthrough(experiment, state, contributions=None, receipt=None):
     """The four questions, answered from the session's own computation and the committed record."""
     cells = experiment["cells"]
     a, b = cells
     by_sample = {c["sample"]: c for c in state["conditions"] if c["compound"] == "talazoparib"}
     ca, cb = by_sample.get(a["name"]), by_sample.get(b["name"])
-    if ca is None or cb is None:
+    if ca is None or cb is None or not ca.get("measured") or not cb.get("measured"):
         raise ValueError("The session does not hold both cells of the published experiment")
     va, vb = ca["measured"]["viability"], cb["measured"]["viability"]
     diff_log2 = va["value"] - vb["value"]
@@ -696,11 +899,39 @@ def walkthrough(experiment, state, contributions=None):
     lower, higher = (b, a) if diff_log2 > 0 else (a, b)
     nm = experiment["dose"]["nanomolar"]
     pct = {a["name"]: va["percent_of_vehicle"], b["name"]: vb["percent_of_vehicle"]}
-    sentence = (f"At {nm:.0f} nM talazoparib for {experiment['assay']['exposure'].split(' (')[0]}, {lower['name']} "
-                f"kept {pct[lower['name']]:.0f}% of its DMSO-control signal and {higher['name']} kept "
-                f"{pct[higher['name']]:.0f}%, so {lower['name']} was inhibited more, by "
-                f"{abs(diff_pp):.1f} percentage points.")
+    sentence = (f"At {nm:.0f} nM talazoparib, {lower['name']} wells gave {pct[lower['name']]:.0f}% of the "
+                f"CellTiter-Glo signal of their own plates' DMSO wells and {higher['name']} wells gave "
+                f"{pct[higher['name']]:.0f}%: the signal was {abs(diff_pp):.1f} percentage points lower for "
+                f"{lower['name']}.")
+    signal_note = ("CellTiter-Glo measures ATP by luminescence. A signal below that of the DMSO wells is read as fewer "
+                   "metabolically active cells; it does not distinguish slower growth from cell death.")
+    # Per-plate values come from the session's own computation of the imported readings.
+    meta = {p["barcode"]: p for p in experiment["plates"]}
+    plates, per_role = [], {"A": [], "B": []}
+    for cell, measured in ((a, va), (b, vb)):
+        for m in sorted(measured["plates"], key=lambda x: meta[x["plate"]]["replicate_plate"]):
+            info = meta[m["plate"]]
+            well = m["wells"][0]
+            reading = well["reading"]
+            plates.append({
+                "barcode": m["plate"], "cell": cell["name"], "role": cell["role"],
+                "replicate_plate": info["replicate_plate"], "scan_id": info["scan_id"],
+                "date_created": info["date_created"], "scan_date": info["scan_date"],
+                "seeding_density": info["seeding_density"],
+                "drug_well": {"position": info["drug_well"]["position"], "well": info["drug_well"]["well"],
+                              "tag": info["drug_well"]["tag"],
+                              "intensity": f"{reading:.0f}" if float(reading).is_integer() else repr(reading)},
+                "controls": {"vehicle_wells": m["n_vehicle"], "vehicle_mean": m["vehicle_mean"],
+                             "blank_wells": m["n_blank"], "blank_mean": m["blank_mean"]},
+                "viability": 2.0 ** m["log2"], "log2": m["log2"]})
+            per_role[cell["role"]].append(m["log2"])
+    cross = f"{sum(1 for x in per_role['A'] for y in per_role['B'] if y < x)} of {len(per_role['A']) * len(per_role['B'])}"
     models = state["models"]
+    same_tissue = a["tissue"] == b["tissue"]
+    tie_reason = {"E0_dose_median": "same value for both: E0 uses only the drug and the dose",
+                  "E1_tissue": (f"same value for both: both lines are {a['tissue'].lower()} tissue, and E1 uses only "
+                                "the drug, the dose and the tissue" if same_tissue else
+                                "same value for both")}
     predictions = []
     for model in ("E0_dose_median", "E1_tissue", "E2_expression", "E2_scaled"):
         pa, pb = ca["predicted"][model], cb["predicted"][model]
@@ -709,11 +940,41 @@ def walkthrough(experiment, state, contributions=None):
                (pb.get("reason") if pb["status"] != "predicted" else None)}
         if pa["status"] == pb["status"] == "predicted":
             d = pa["value"] - pb["value"]
-            ordering = ("no cell term: the same value for both cells" if abs(d) <= 1e-12 else
+            ordering = (tie_reason.get(model, "same value for both") if abs(d) <= 1e-12 else
                         "right" if (d < 0) == (diff_log2 < 0) else "wrong")
-            row.update(a=pa["value"], b=pb["value"], difference=d, ordering=ordering)
+            row.update(a=pa["value"], b=pb["value"], difference=d, ordering=ordering,
+                       predicted_lower=None if abs(d) <= 1e-12 else (a["name"] if d < 0 else b["name"]))
         predictions.append(row)
     available = any(p["status"] == "predicted" for p in predictions)
+    by_model = {p["model"]: p for p in predictions}
+    statements = [f"Measured: {lower['name']} gave the lower signal ({pct[lower['name']]:.1f}% against "
+                  f"{pct[higher['name']]:.1f}% of DMSO; A − B = {_fmt(diff_log2)} log2)."]
+    e2 = by_model["E2_expression"]
+    if e2["status"] == "predicted" and e2["ordering"] in ("right", "wrong"):
+        other = b["name"] if e2["predicted_lower"] == a["name"] else a["name"]
+        values = {a["name"]: e2["a"], b["name"]: e2["b"]}
+        statements.append(
+            (f"E2 predicted the opposite order: a lower value for {e2['predicted_lower']} ({_fmt(values[e2['predicted_lower']])}) "
+             f"than for {other} ({_fmt(values[other])}). The measured signal was lower for {lower['name']}, so E2's "
+             "ordering of this pair is wrong.") if e2["ordering"] == "wrong" else
+            (f"E2 predicted the same order as the measurement: a lower value for {e2['predicted_lower']} "
+             f"({_fmt(values[e2['predicted_lower']])}) than for {other} ({_fmt(values[other])})."))
+        s2 = by_model["E2_scaled"]
+        if s2["status"] == "predicted":
+            statements.append(f"Scaled E2 multiplies the E2 difference by λ, so it keeps E2's order "
+                              f"({_fmt(s2['difference'])}): {'wrong' if s2['ordering'] == 'wrong' else 'right'} "
+                              "as well.")
+    e1, e0 = by_model["E1_tissue"], by_model["E0_dose_median"]
+    if e1["status"] == "predicted" and same_tissue:
+        statements.append(f"E1 gives both lines {_fmt(e1['a'])} because they share the same tissue "
+                          f"({a['tissue'].lower()}): E1 uses only the drug, the dose and the tissue, so it cannot "
+                          "order two lines from one tissue.")
+    if e0["status"] == "predicted":
+        statements.append(f"E0 gives both lines {_fmt(e0['a'])} because it uses only the drug and the dose.")
+    if not available:
+        statements.append("No QHL prediction: the research weights are not installed. With them, E0 and E1 give "
+                          "both lines the same value (E0 uses only the drug and the dose; E1 adds the tissue, and "
+                          f"both lines are {a['tissue'].lower()}), so only E2 and scaled E2 can order the pair.")
     group = next((g for g in state["groups"] if g["group_id"] == ca["group_id"]), None)
     ref = group["scaled_reference"] if group else None
     panel = json.loads(PANEL_PATH.read_text(encoding="utf-8"))
@@ -731,32 +992,30 @@ def walkthrough(experiment, state, contributions=None):
     expected_lower = a if a["slfn11_log2_tpm1_depmap_24q4"] > b["slfn11_log2_tpm1_depmap_24q4"] else b
     paper_lower = min(cells, key=lambda c: rows[c["name"]]["ic50_nM"])
     agrees = expected_lower["name"] == lower["name"]
-    plates_a = [p["log2"] for p in experiment["plates"] if p["role"] == "A"]
-    plates_b = [p["log2"] for p in experiment["plates"] if p["role"] == "B"]
+    plates_a, plates_b = per_role["A"], per_role["B"]
     overlap = min(plates_a) < max(plates_b) if diff_log2 > 0 else min(plates_b) < max(plates_a)
     measured_check = checked["measured_in_gdsc2_development_data"]
     e2_check = next(v for k, v in checked["model_implied"].items() if k.startswith("E2_expression"))
     explain = []
     if agrees:
         explain.append(f"The published association expects {expected_lower['name']} (higher SLFN11) to be more "
-                       f"sensitive, and here it was inhibited more.")
+                       f"sensitive, and here it gave the lower signal.")
     else:
         explain.append(f"No. The published association expects {expected_lower['name']} (higher SLFN11) to be "
-                       f"more sensitive, but in this GDSC2 measurement {lower['name']} was inhibited more. The "
+                       f"more sensitive, but in this GDSC2 measurement {lower['name']} gave the lower signal. The "
                        "SLFN11 association does not explain this pair at this dose and exposure.")
     same = paper_lower["name"] == expected_lower["name"]
     explain.append(f"The source's own measurements for these two lines {'order them as the association does' if same else 'do not order them as the association does'}: "
                    f"IC50 {rows[a['name']]['ic50_nM']} nM for {a['name']} and {rows[b['name']]['ic50_nM']} nM for "
-                   f"{b['name']} ({published['assay']}). GDSC2 used 4 days in 1536-well plates. A PARP inhibitor "
-                   "kills over several rounds of DNA replication, so the shorter exposure is one possible reason "
-                   "the two results differ; nothing here tests that.")
+                   f"{b['name']} ({published['assay']}). {EXPOSURE_STATEMENT} A PARP inhibitor kills over several "
+                   "rounds of DNA replication, so a shorter exposure is one possible reason the two results differ; "
+                   "nothing here tests that.")
     if overlap:
-        pa = sorted(100.0 * 2.0 ** v for v in plates_a)
-        pb = sorted(100.0 * 2.0 ** v for v in plates_b)
-        explain.append(f"The plates overlap: {a['name']} ranged {pa[0]:.0f}-{pa[-1]:.0f}% over {len(pa)} plates and "
-                       f"{b['name']} {pb[0]:.0f}-{pb[-1]:.0f}% over {len(pb)}, and "
-                       f"{experiment['expected']['cross_plate_pairs_with_B_lower']} plate pairs put {b['name']} "
-                       "lower. The measured difference is small next to the plate-to-plate spread.")
+        pa_ = sorted(100.0 * 2.0 ** v for v in plates_a)
+        pb_ = sorted(100.0 * 2.0 ** v for v in plates_b)
+        explain.append(f"The plates overlap: {a['name']} ranged {pa_[0]:.0f}-{pa_[-1]:.0f}% over {len(pa_)} plates "
+                       f"and {b['name']} {pb_[0]:.0f}-{pb_[-1]:.0f}% over {len(pb_)}, and {cross} plate pairs put "
+                       f"{b['name']} lower. The measured difference is small next to the plate-to-plate spread.")
     if contributions:
         top = ", ".join(f"{g['gene'].split(' (')[0]} {g['contribution']:+.3f}" for g in contributions["top"][:3])
         explain.append(("QHL's E2 model reads SLFN11 directly. " if contributions["biomarker_in_model"] else
@@ -765,31 +1024,30 @@ def walkthrough(experiment, state, contributions=None):
                        + f"Its predicted difference ({contributions['total']:+.3f} log2) is a sum of many small gene "
                        f"terms; the largest are {top}.")
     return {
-        "experiment_id": experiment["experiment_id"], "title": experiment["title"],
-        "blinding": ("Not blinded: these outcomes were public before any prediction shown here was made. "
-                     "New sessions start in blinded mode."),
-        "selection": experiment["selection"],
-        "q1": {"compound": experiment["compound"], "cells": cells, "dose": experiment["dose"],
-               "assay": experiment["assay"], "study": experiment["study"]},
+        "experiment_id": experiment["experiment_id"], "title": experiment["title"], "imported": True,
+        "import": receipt or {}, "blinding": BLINDING, "selection": experiment["selection"],
+        "q1": _q1(experiment),
         "q2": {"a": {"name": a["name"], "measured": va}, "b": {"name": b["name"], "measured": vb},
                "difference": {"log2": diff_log2, "percentage_points": diff_pp, "direction": "A minus B"},
-               "sentence": sentence, "plates": experiment["plates"], "rule": experiment["rule"],
+               "registered": {"A": a["expected"], "B": b["expected"], "A_minus_B": experiment["expected"]["A_minus_B"],
+                              "note": experiment["expected"]["registered"]},
+               "sentence": sentence, "signal_note": signal_note, "plates": plates, "rule": experiment["rule"],
                "controls": ("Each plate holds one cell line. Its 126 DMSO wells (tag NC-1) set 100% and its 28 "
-                            "media-only blank wells (tag B, no cells) set 0%: viability = (reading - blank mean) / "
-                            "(DMSO mean - blank mean). The 6 untreated wells (NC-0) are not used."),
+                            "media-only blank wells (tag B, no cells) set 0%: signal relative to DMSO = (reading - "
+                            "blank mean) / (DMSO mean - blank mean). The 6 untreated wells (NC-0) are not used."),
                "replicates": (f"One talazoparib well per plate at this dose. {a['name']}: {len(plates_a)} plates "
                               f"seeded the same day; {b['name']}: {len(plates_b)} plates from separate runs. "
                               "QHL takes the median of a plate's wells, then the median across plates; with two "
                               "plates that median is the mean of their log2 values."),
                "collapsed": ("The source releases every well's raw reading, so nothing here is a collapsed value "
                              "from the source; GDSC's fitted IC50 and AUC are not used."),
-               "cross_plate": experiment["expected"]["cross_plate_pairs_with_B_lower"],
+               "cross_plate": cross,
                "seeding_note": (f"The lines were seeded at different densities ({a['seeding_density']} and "
                                 f"{b['seeding_density']} per well) and scanned on different plates, so raw "
                                 "readings are not compared across lines; only each line's own DMSO-normalized "
                                 "value is.")},
         "q3": {"available": available, "models": models["label"], "kind": models["kind"],
-               "predictions": predictions,
+               "predictions": predictions, "statements": statements,
                "measured_difference_log2": diff_log2,
                "reference": ref,
                "unit": state["predicted_unit"],
@@ -827,37 +1085,62 @@ def walkthrough(experiment, state, contributions=None):
     }
 
 
-def _read_committed(directory, experiment):
-    """Plates rebuilt from the committed plate map and outcomes with the csv module only (no workspace code)."""
-    directory = Path(directory)
-    with open(directory / experiment["files"]["plate"]["name"], newline="", encoding="utf-8") as handle:
-        layout = list(csv.DictReader(handle))
-    with open(directory / experiment["files"]["outcomes"]["name"], newline="", encoding="utf-8") as handle:
-        values = {(r["plate"], r["well"]): r["value"] for r in csv.DictReader(handle)}
-    plates = OrderedDict()
-    for row in layout:
-        plate = plates.setdefault(row["plate"], {"barcode": row["plate"], "vehicle": [], "blank": [], "drug": None,
-                                                 "sample": None})
-        well = {"well": row["well"], "intensity": values[(row["plate"], row["well"])], "notes": row["notes"]}
-        if row["control"] == "vehicle":
-            plate["vehicle"].append(well)
-        elif row["control"] == "blank":
-            plate["blank"].append(well)
-        else:
-            if plate["drug"] is not None:
-                raise ValueError(f"Plate {row['plate']} has two drug wells")
-            plate["drug"], plate["sample"] = well, row["sample"]
-    return list(plates.values()), layout, values
-
-
 def _close(a, b, tolerance=1e-12):
     return a is not None and b is not None and abs(float(a) - float(b)) <= tolerance
 
 
+def read_archive_independently(archive, barcodes):
+    """Every row of the given plates, by a full pass with ``csv.DictReader`` (no early stop, no shared reader).
+
+    ``{(barcode, position): [(tag, drug_id, conc, intensity), ...]}``. Used by ``check`` to confirm the import.
+    """
+    import zipfile
+    wanted, rows, seen = set(barcodes), defaultdict(list), Counter()
+    with zipfile.ZipFile(archive) as bundle:
+        names = [n for n in bundle.namelist() if n.endswith(".csv")]
+        with io.TextIOWrapper(bundle.open(names[0]), encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                if row["BARCODE"] in wanted:
+                    seen[row["BARCODE"]] += 1
+                    rows[(row["BARCODE"], row["POSITION"])].append(
+                        (row["TAG"], row["DRUG_ID"], row["CONC"], row["INTENSITY"]))
+    return rows, dict(seen)
+
+
+def independent_numbers(experiment, layout, values):
+    """Per-plate and per-cell values by the registered rule, from (plate, well) -> reading, with plain Python."""
+    plates = OrderedDict()
+    for row in layout:
+        plate = plates.setdefault(row["plate"], {"barcode": row["plate"], "vehicle": [], "blank": [], "drug": None,
+                                                 "sample": None})
+        well = {"well": row["well"], "intensity": values[(row["plate"], row["well"])]}
+        if row["control"] in ("vehicle", "blank"):
+            plate[row["control"]].append(well)
+        else:
+            plate["drug"], plate["sample"] = well, row["sample"]
+    measured = measure_plates(list(plates.values()), experiment["rule"]["floor_log2"])
+    by_cell = defaultdict(list)
+    for plate, m in zip(plates.values(), measured):
+        by_cell[plate["sample"]].append(m)
+    cells = {name: collapse(items) for name, items in by_cell.items()}
+    a, b = (c["name"] for c in experiment["cells"])
+    return {"plates": {p["barcode"]: m for p, m in zip(plates.values(), measured)}, "cells": cells,
+            "A_minus_B": {"log2": cells[a]["log2"] - cells[b]["log2"],
+                          "percentage_points": cells[a]["percent_of_vehicle"] - cells[b]["percent_of_vehicle"]}}
+
+
+def command_import(args):
+    receipt = import_archive(args.archive, args.work_dir)
+    print(json.dumps(receipt, indent=1))
+    return 0
+
+
 def command_check(args):
+    import time
     import workspace as ws
     directory = Path(args.dir)
     experiment = load_experiment(directory)
+    layout = read_layout(directory)
     report, failures = OrderedDict(), []
 
     def step(name, ok, detail):
@@ -866,52 +1149,81 @@ def command_check(args):
         if ok is False:
             failures.append(name)
 
-    rule = experiment["rule"]
-    plates, layout, values = _read_committed(directory, experiment)
-    independent = {p["barcode"]: m for p, m in zip(plates, measure_plates(plates, rule["floor_log2"]))}
-    recorded = {p["barcode"]: p for p in experiment["plates"]}
-    plate_ok = all(_close(independent[b]["log2"], recorded[b]["log2"]) and
-                   _close(independent[b]["vehicle_mean"], recorded[b]["controls"]["vehicle_mean"])
-                   and _close(independent[b]["blank_mean"], recorded[b]["controls"]["blank_mean"])
-                   and independent[b]["n_vehicle"] == recorded[b]["controls"]["vehicle_wells"]
-                   and independent[b]["n_blank"] == recorded[b]["controls"]["blank_wells"] for b in recorded)
-    by_cell = defaultdict(list)
-    for p in plates:
-        by_cell[p["sample"]].append(independent[p["barcode"]])
-    cell_values = {name: collapse(rows) for name, rows in by_cell.items()}
+    # 1. The repository holds no reading, and a fresh session shows the study and the import step only.
+    committed = sorted(p.name for p in directory.iterdir())
+    no_readings = (EXTRACT_FILE not in committed and "value" not in layout[0]
+                   and all(not {"intensity", "vehicle_mean", "blank_mean"} & set(p["drug_well"]) and
+                           not {"controls", "viability", "log2"} & set(p) for p in experiment["plates"]))
     with tempfile.TemporaryDirectory() as tmp:
-        session = ws.load_published(ws.UnavailableModels(), Path(tmp) / "no-weights", directory)
-        state = session.state()
-    shown = {c["sample"]: c["measured"]["viability"] for c in state["conditions"]}
-    app_ok = all(_close(shown[c["name"]]["value"], c["expected"]["log2"]) and
-                 _close(shown[c["name"]]["percent_of_vehicle"], c["expected"]["percent_of_vehicle"], 1e-9)
-                 for c in experiment["cells"])
-    unavailable = all(p["status"] == "unavailable" for c in state["conditions"] for p in c["predicted"].values())
-    step("1. committed readings give the committed numbers", plate_ok and app_ok and unavailable and all(
-        _close(cell_values[c["name"]]["log2"], c["expected"]["log2"]) for c in experiment["cells"]), {
-        "independent_recompute": {n: v for n, v in cell_values.items()},
-        "workspace_page_values": {n: {"log2": v["value"], "percent_of_vehicle": v["percent_of_vehicle"]}
-                                  for n, v in shown.items()},
-        "without_weights_every_prediction_is_unavailable": unavailable,
-        "A_minus_B_log2": state["published"]["q2"]["difference"]["log2"]})
+        fresh = ws.load_published(ws.UnavailableModels(), Path(tmp) / "fresh", directory, work_dir=Path(tmp) / "work")
+        state = fresh.state()
+    view = state["published"]
+    step("1. the repository holds no reading; a fresh clone shows the study, links and import step",
+         no_readings and view["imported"] is False and view["q1"]["study"]["url"] == RAW_URL
+         and view["import"]["sha256"] == experiment["study"]["file_sha256"] and state["mode"]["outcomes_loaded"] is False
+         and "Genome Research Limited" in view["q1"]["attribution"]["text"],
+         {"committed_files": committed, "plate_map_columns": list(layout[0]), "wells_in_layout": len(layout),
+          "fresh_session_imported": view["imported"], "outcomes_loaded": state["mode"]["outcomes_loaded"]})
 
-    raw = Path(args.raw)
-    if raw.exists():
-        digest = kb.sha256_file(raw)
-        source = read_source_plates(raw, list(recorded))
-        mismatches = 0
-        for row in layout:
-            found = re.match(r"GDSC2 8\.5 POSITION (\d+), TAG (\S+)$", row["notes"])
-            rows = source[row["plate"]]["wells"].get(found.group(1), []) if found else []
-            kind, picked = xt.classify_well(rows) if rows else (None, None)
-            if (picked is None or picked[0] != found.group(2) or well_of_position(found.group(1)) != row["well"]
-                    or picked[3] != values[(row["plate"], row["well"])]):
-                mismatches += 1
-        step("2. every committed reading equals the source file", digest == experiment["study"]["file_sha256"]
-             and mismatches == 0, {"file": raw.name, "sha256_matches_record": digest == experiment["study"][
-                 "file_sha256"], "wells_compared": len(layout), "mismatches": mismatches})
+    archive = Path(args.archive)
+    work = tempfile.TemporaryDirectory()
+    imported = False
+    if archive.exists():
+        started = time.time()
+        try:
+            receipt = import_archive(archive, work.name, directory)
+            imported = True
+        except ImportRefused as error:
+            step("2. the official archive imports, and all imported wells and the difference equal the source", False,
+                 {"refused": str(error)})
+            receipt = None
+        if imported:
+            seconds = time.time() - started
+            extract = local_extract(experiment, work.name)
+            with open(extract["path"], newline="", encoding="utf-8") as handle:
+                extracted = {(r["plate"], r["well"]): r["value"] for r in csv.DictReader(handle)}
+            session = ws.load_published(ws.UnavailableModels(), Path(work.name) / "session", directory,
+                                        work_dir=work.name)
+            page = session.state()
+            shown = {(p["plate"], w["well"]): w["measurements"][0]["value_as_uploaded"]
+                     for p in page["plates"] for w in p["wells"] if w["measurements"]}
+            rows, seen = read_archive_independently(archive, {r["plate"] for r in layout})
+            mismatches, compared, source_values = [], 0, {}
+            for row in layout:
+                position, tag = NOTE_PATTERN.match(row["notes"]).groups()
+                found = [r for r in rows.get((row["plate"], position), []) if r[0] == tag]
+                compared += 1
+                key = (row["plate"], row["well"])
+                if len(found) != 1:
+                    mismatches.append(f"{key}: {len(found)} source rows with tag {tag}")
+                    continue
+                source_values[key] = found[0][3]
+                if not (found[0][3] == extracted.get(key) == shown.get(key)):
+                    mismatches.append(f"{key}: source {found[0][3]}, extract {extracted.get(key)}, page {shown.get(key)}")
+            numbers = independent_numbers(experiment, layout, source_values) if not mismatches else None
+            walk = page["published"]
+            regs = {c["name"]: c["expected"] for c in experiment["cells"]}
+            same_numbers = numbers is not None and all(
+                _close(numbers["cells"][n]["log2"], regs[n]["log2"]) and
+                _close(numbers["cells"][n]["log2"], walk["q2"][k]["measured"]["value"])
+                for n, k in zip(regs, ("a", "b"))) and _close(
+                numbers["A_minus_B"]["log2"], walk["q2"]["difference"]["log2"]) and _close(
+                numbers["A_minus_B"]["log2"], experiment["expected"]["A_minus_B"]["log2"]) and _close(
+                numbers["A_minus_B"]["percentage_points"], walk["q2"]["difference"]["percentage_points"], 1e-9)
+            step("2. the official archive imports, and all imported wells and the difference equal the source",
+                 not mismatches and compared == experiment["extract"]["wells"] and same_numbers, {
+                     "archive": archive.name, "sha256_matches_record": receipt["archive_sha256"] ==
+                     experiment["study"]["file_sha256"], "import_seconds": round(seconds, 1),
+                     "wells_compared_source_extract_page": compared, "mismatches": mismatches[:10],
+                     "source_rows_read_per_plate": seen,
+                     "signed_difference_A_minus_B": {
+                         "independent_from_source": numbers["A_minus_B"] if numbers else None,
+                         "page": walk["q2"]["difference"], "registered": experiment["expected"]["A_minus_B"]},
+                     "per_cell_log2": {n: {"independent": numbers["cells"][n]["log2"] if numbers else None,
+                                           "registered": regs[n]["log2"]} for n in regs}})
     else:
-        step("2. every committed reading equals the source file", None, f"{raw} is not on this machine")
+        step("2. the official archive imports, and all imported wells and the difference equal the source", None,
+             f"{archive} is not on this machine")
 
     if LABELS_PATH.exists():
         wanted = {c["cohort_row_id"]: c for c in experiment["cells"]}
@@ -919,21 +1231,22 @@ def command_check(args):
         with gzip.open(LABELS_PATH, "rt", encoding="utf-8", newline="") as handle:
             for row in csv.DictReader(handle):
                 if row["row_id"] in wanted:
-                    labels[row["row_id"]] = float(row[f"log2_viability_floor_{rule['floor_log2']}"])
+                    labels[row["row_id"]] = float(row[f"log2_viability_floor_{experiment['rule']['floor_log2']}"])
         ok = len(labels) == 2 and all(_close(labels[k], c["expected"]["log2"]) for k, c in wanted.items())
-        step("3. per-cell values equal QHL's saved GDSC2 labels", ok,
-             {wanted[k]["name"]: {"saved_label": v, "shown": wanted[k]["expected"]["log2"]} for k, v in labels.items()})
+        step("3. the registered per-cell values equal QHL's saved GDSC2 labels", ok,
+             {wanted[k]["name"]: {"saved_label": v, "registered": wanted[k]["expected"]["log2"]}
+              for k, v in labels.items()})
     else:
-        step("3. per-cell values equal QHL's saved GDSC2 labels", None, f"{LABELS_PATH} is not on this machine")
+        step("3. the registered per-cell values equal QHL's saved GDSC2 labels", None,
+             f"{LABELS_PATH} is not on this machine")
 
-    if ws.frozen_paths():
+    if ws.frozen_paths() and imported:
         models = ws.load_models("frozen")
         with tempfile.TemporaryDirectory() as tmp:
-            session = ws.load_published(models, Path(tmp) / "published", directory)
+            session = ws.load_published(models, Path(tmp) / "published", directory, work_dir=work.name)
             state = session.state()
             page = {(c["sample"], m): p.get("value") for c in state["conditions"] for m, p in c["predicted"].items()}
-            expression = Path(tmp) / "published" / "uploads"
-            expression = next(iter(sorted(expression.glob("*expression*.csv"))), None)
+            expression = next(iter(sorted((Path(tmp) / "published" / "uploads").glob("*expression*.csv"))), None)
             if expression is None:
                 step("4. predictions equal the CLI and the committed predictions", None,
                      "no local DepMap 24Q4 expression for the two cells")
@@ -943,16 +1256,16 @@ def command_check(args):
                     str(directory / experiment["files"]["samples"]["name"]), str(expression),
                     str(directory / experiment["files"]["plate"]["name"]), None, Path(tmp) / "cli", blinded=True)
                 cli = {(r["sample"], r["model"]): r["prediction"] for r in rows}
-                committed = {}
+                committed_predictions = {}
                 with gzip.open(xt.PREDICTIONS_CSV, "rt", encoding="utf-8", newline="") as handle:
                     for row in csv.DictReader(handle):
                         for c in experiment["cells"]:
                             if row["row_id"] == c["cohort_row_id"]:
                                 for m in ("E0_dose_median", "E1_tissue", "E2_expression"):
-                                    committed[(c["name"], m)] = float(row[m])
+                                    committed_predictions[(c["name"], m)] = float(row[m])
                 same_cli = all(_close(page[k], cli[k]) for k in page if page[k] is not None) and \
                     set(k for k in page if page[k] is not None) == set(k for k in cli if cli[k] is not None)
-                same_committed = all(_close(page[k], v, 1e-9) for k, v in committed.items())
+                same_committed = all(_close(page[k], v, 1e-9) for k, v in committed_predictions.items())
                 contributions = state["published"]["q4"]["model_use"]
                 sums = contributions is not None and _close(
                     contributions["total"], page[(experiment["cells"][0]["name"], "E2_expression")] -
@@ -961,10 +1274,14 @@ def command_check(args):
                      and sums, {"page": {f"{k[0]} {k[1]}": v for k, v in sorted(page.items())},
                                 "workspace_predict_command": same_cli,
                                 "committed_external_test_predictions": same_committed,
-                                "e2_gene_terms_add_up_to_the_e2_difference": sums})
+                                "e2_gene_terms_add_up_to_the_e2_difference": sums,
+                                "ordering": {p["model"]: p.get("ordering") for p in
+                                             state["published"]["q3"]["predictions"]}})
     else:
         step("4. predictions equal the CLI and the committed predictions", None,
-             "the frozen research checkpoints are not on this machine")
+             "needs the frozen research checkpoints and an imported archive" if imported else
+             "needs an imported archive (step 2)")
+    work.cleanup()
     print(json.dumps(report, indent=1))
     if failures:
         print("FAILED: " + "; ".join(failures), file=sys.stderr)
@@ -976,15 +1293,23 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("select", help="choose the example from metadata, expression and the literature panel")
-    p = sub.add_parser("extract", help="write the source-linked example from the GDSC2 8.5 raw file")
+    p = sub.add_parser("extract", help="maintainers: write the committed record and layout from the archive")
     p.add_argument("--raw", default=str(xt.RAW_ZIP))
     p.add_argument("--out", default=str(EXAMPLE_DIR))
+    p = sub.add_parser("import", help="check the official GDSC2 8.5 archive and extract the wells on this machine")
+    p.add_argument("--archive", required=True, help="GDSC2_public_raw_data_27Oct23.csv.zip, as downloaded")
+    p.add_argument("--work-dir", default=str(DEFAULT_WORK_DIR))
     p = sub.add_parser("check", help="recompute every displayed number from what this machine has")
-    p.add_argument("--raw", default=str(xt.RAW_ZIP))
+    p.add_argument("--archive", "--raw", dest="archive", default=str(xt.RAW_ZIP))
     p.add_argument("--dir", default=str(EXAMPLE_DIR))
     args = parser.parse_args(argv)
-    return {"select": command_select, "extract": command_extract, "check": command_check}[args.command](args)
+    return {"select": command_select, "extract": command_extract, "import": command_import,
+            "check": command_check}[args.command](args)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except ImportRefused as error:
+        print(f"Refused: {error}", file=sys.stderr)
+        raise SystemExit(2)

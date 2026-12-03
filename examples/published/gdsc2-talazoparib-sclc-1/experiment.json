@@ -1,10 +1,10 @@
 {
- "format": "qhl-published-experiment/1",
+ "format": "qhl-published-experiment/2",
  "experiment_id": "qhl-published-example-1",
  "title": "Talazoparib at 10 nM in two small cell lung cancer lines (GDSC2 release 8.5)",
- "created_utc": "2026-12-03T22:43:51+00:00",
- "git_head": "0aeb510fee232d4aa7b84fe986c4e5a7b00a52df",
- "code_sha256": "65ab6b69dc2559f2b5ebf574d79341d27a2710a610992ccb67a7fc3de59da5a8",
+ "created_utc": "2026-12-03T23:19:28+00:00",
+ "git_head": "58cc9556ef523b4c219636278e3b069f8bf73bbc",
+ "code_sha256": "694cfa23ae786bfb71a6bbbf0ce06b9b870ee5d6cb7d700624c11fb22b5ea4ed",
  "selection": {
   "file": "experiments/published-example-1/selection.json",
   "sha256": "3be5ee268ca998cbb75ebc1769403415333aa752badefcc64d57e05d7336c142",
@@ -24,13 +24,23 @@
   "role": "development (opened once for external test 1, then used for development)",
   "reserved_confirmation_untouched": "CTRP@v2.0_2015_ctd2_expanded",
   "file": "GDSC2_public_raw_data_27Oct23.csv.zip",
+  "file_bytes": 122676850,
   "file_sha256": "7bc484eb0e859d58bfca30f72121cd353b26d35b28d18549464d496f3fc1bfc6",
   "url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_public_raw_data_27Oct23.csv.zip",
   "dictionary_url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC_Raw_Data_Description.pdf",
-  "how_to_find_a_well": "Open the release file and filter BARCODE and POSITION: each committed well names both in plate-map.csv (notes column).",
+  "how_to_find_a_well": "Open the release file and filter BARCODE and POSITION: every well in the plate map names both (notes column).",
   "citation": "Iorio F et al. A landscape of pharmacogenomic interactions in cancer. Cell 2016;166:740-754. Yang W et al. Genomics of Drug Sensitivity in Cancer (GDSC). Nucleic Acids Res 2013;41:D955-D961.",
-  "site_note": "The GDSC website (cancerrxgene.org) now answers 410 Gone and says the data moved to Cell Model Passports downloads and the Sanger DepMap; the release file above still downloads.",
-  "licence_note": "GDSC data are distributed by the Wellcome Sanger Institute; cite Iorio et al., Cell 2016 and Yang et al., Nucleic Acids Res 2013. The terms page could not be opened from the environment that wrote this file (the GDSC website now returns 410 Gone and points to Cell Model Passports), so check the current terms before reusing these values outside QHL."
+  "site_note": "The GDSC website (cancerrxgene.org) now answers 410 Gone and says the data moved to Cell Model Passports downloads and the Sanger DepMap; the release file above still downloads."
+ },
+ "attribution": {
+  "credit": "Genome Research Limited",
+  "text": "Measurements: Genomics of Drug Sensitivity in Cancer (GDSC2), release 8.5, Wellcome Sanger Institute. Credit: Genome Research Limited.",
+  "policy": "Sanger's data usage policy for these data: Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 (CC BY-NC-ND 4.0); content is attributed to Genome Research Limited with a link to the source website, and access is provided as is.",
+  "policy_url": "https://depmap.sanger.ac.uk/documentation/data-usage-policy/",
+  "terms_url": "https://www.sanger.ac.uk/legal/",
+  "policy_read_utc": "2026-12-03",
+  "citation": "Iorio F et al. A landscape of pharmacogenomic interactions in cancer. Cell 2016;166:740-754. Yang W et al. Genomics of Drug Sensitivity in Cancer (GDSC). Nucleic Acids Res 2013;41:D955-D961.",
+  "redistribution": "QHL does not store or redistribute the readings. Each user downloads the official archive from Sanger and imports it; the selected wells are extracted on that machine only."
  },
  "compound": {
   "name": "talazoparib",
@@ -122,8 +132,26 @@
   "readout_column": "INTENSITY",
   "readout_unit": "raw reading as released (no unit stated)",
   "plate_format": 1536,
-  "exposure": "4 days (DURATION column)",
-  "exposure_h": 96.0
+  "exposure": {
+   "statement": "These plates record four days from treatment to readout. Sanger’s general GDSC2 protocol specifies 72 hours after dosing. The exact exposure for these plates is unresolved.",
+   "recorded": {
+    "field": "DURATION",
+    "value_days": 4,
+    "definition": "Duration of the assay in days from cell line drug treatment to end point measurement.",
+    "source": "GDSC raw data description (release 8.5), DURATION",
+    "url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC_Raw_Data_Description.pdf"
+   },
+   "protocol": {
+    "text": "24 hours after plating, cells are treated with a dose titration of each compound ... Following drugging, plates are returned to the incubator and cell viability is determined after 72 hours using a metabolic assay (CellTiter-Glo).",
+    "source": "Sanger Cancer Dependency Map documentation, Drug Sensitivity, GDSC2",
+    "url": "https://depmap.sanger.ac.uk/documentation/datasets/drug-sensitivity/#GDSC2",
+    "read_utc": "2026-12-03"
+   },
+   "registered": "External test 1 registered 96 h from the DURATION column; its plan and results are unchanged.",
+   "training": "The QHL models were trained on PRISM's five-day assay."
+  },
+  "registered_exposure_h": 96.0,
+  "plate_dates": "The release dates each plate twice: DATE_CREATED, the date the plate was seeded, and SCAN_DATE, the date the reading was taken. They are 4 days apart on all 5 plates (as released: 54357 2019-06-10T23:00:00Z to 2019-06-14T23:00:00Z; 54358 2019-06-10T23:00:00Z to 2019-06-14T23:00:00Z; 54359 2019-06-10T23:00:00Z to 2019-06-14T23:00:00Z; 44226 2018-10-29T00:00:00Z to 2018-11-02T00:00:00Z; 45340 2018-11-20T00:00:00Z to 2018-11-24T00:00:00Z). The release does not give the dosing date."
  },
  "plates": [
   {
@@ -138,12 +166,12 @@
    "drugset_id": "525",
    "cell_id": "7695",
    "seeding_density": "5000",
+   "duration": "4",
    "drug_well": {
     "position": 608,
     "well": "M32",
     "tag": "L108-D7-S",
     "conc": "0.0100052698506632",
-    "intensity": "40329",
     "backfill_rows": 0
    },
    "dose_series_uM": [
@@ -195,17 +223,10 @@
     "other_tag:R2-D7-S": 1,
     "other_tag:UN-USED": 276
    },
-   "controls": {
-    "vehicle_wells": 126,
-    "vehicle_mean": 52530.34920634921,
-    "vehicle_sd": 4928.187808624927,
-    "blank_wells": 28,
-    "blank_mean": 1877.642857142857,
-    "blank_sd": 568.575622142946
-   },
-   "viability": 0.7591175262732949,
-   "log2": -0.39760483448272926,
-   "floored": false
+   "control_wells": {
+    "vehicle": 126,
+    "blank": 28
+   }
   },
   {
    "barcode": "54358",
@@ -219,12 +240,12 @@
    "drugset_id": "525",
    "cell_id": "7695",
    "seeding_density": "5000",
+   "duration": "4",
    "drug_well": {
     "position": 608,
     "well": "M32",
     "tag": "L108-D7-S",
     "conc": "0.0100052698506632",
-    "intensity": "52470",
     "backfill_rows": 0
    },
    "dose_series_uM": [
@@ -276,17 +297,10 @@
     "other_tag:R2-D7-S": 1,
     "other_tag:UN-USED": 276
    },
-   "controls": {
-    "vehicle_wells": 126,
-    "vehicle_mean": 56383.97619047619,
-    "vehicle_sd": 5551.8592539282345,
-    "blank_wells": 28,
-    "blank_mean": 1653.8214285714287,
-    "blank_sd": 432.30211088932367
-   },
-   "viability": 0.928485928689525,
-   "log2": -0.1070480487693904,
-   "floored": false
+   "control_wells": {
+    "vehicle": 126,
+    "blank": 28
+   }
   },
   {
    "barcode": "54359",
@@ -300,12 +314,12 @@
    "drugset_id": "525",
    "cell_id": "7695",
    "seeding_density": "5000",
+   "duration": "4",
    "drug_well": {
     "position": 608,
     "well": "M32",
     "tag": "L108-D7-S",
     "conc": "0.0100052698506632",
-    "intensity": "59640",
     "backfill_rows": 0
    },
    "dose_series_uM": [
@@ -357,17 +371,10 @@
     "other_tag:R2-D7-S": 1,
     "other_tag:UN-USED": 276
    },
-   "controls": {
-    "vehicle_wells": 126,
-    "vehicle_mean": 60915.69047619047,
-    "vehicle_sd": 6483.168128579466,
-    "blank_wells": 28,
-    "blank_mean": 1780.5714285714287,
-    "blank_sd": 537.1798394338529
-   },
-   "viability": 0.97842753178254,
-   "log2": -0.03146309473496554,
-   "floored": false
+   "control_wells": {
+    "vehicle": 126,
+    "blank": 28
+   }
   },
   {
    "barcode": "44226",
@@ -381,12 +388,12 @@
    "drugset_id": "525",
    "cell_id": "3282",
    "seeding_density": "1250",
+   "duration": "4",
    "drug_well": {
     "position": 608,
     "well": "M32",
     "tag": "L108-D7-S",
     "conc": "0.0100052698506632",
-    "intensity": "20258",
     "backfill_rows": 0
    },
    "dose_series_uM": [
@@ -438,17 +445,10 @@
     "other_tag:R2-D7-S": 1,
     "other_tag:UN-USED": 276
    },
-   "controls": {
-    "vehicle_wells": 126,
-    "vehicle_mean": 25166.579365079364,
-    "vehicle_sd": 2987.433596525753,
-    "blank_wells": 28,
-    "blank_mean": 569.6785714285714,
-    "blank_sd": 220.0993132019218
-   },
-   "viability": 0.8004391119735533,
-   "log2": -0.3211364313022908,
-   "floored": false
+   "control_wells": {
+    "vehicle": 126,
+    "blank": 28
+   }
   },
   {
    "barcode": "45340",
@@ -462,12 +462,12 @@
    "drugset_id": "525",
    "cell_id": "3282",
    "seeding_density": "1250",
+   "duration": "4",
    "drug_well": {
     "position": 608,
     "well": "M32",
     "tag": "L108-D7-S",
     "conc": "0.0100052698506632",
-    "intensity": "16531",
     "backfill_rows": 0
    },
    "dose_series_uM": [
@@ -519,17 +519,10 @@
     "other_tag:R2-D7-S": 1,
     "other_tag:UN-USED": 276
    },
-   "controls": {
-    "vehicle_wells": 126,
-    "vehicle_mean": 23853.571428571428,
-    "vehicle_sd": 2744.77961353132,
-    "blank_wells": 28,
-    "blank_mean": 550.1785714285714,
-    "blank_sd": 333.73243369739674
-   },
-   "viability": 0.6857723047686191,
-   "log2": -0.5441984533431455,
-   "floored": false
+   "control_wells": {
+    "vehicle": 126,
+    "blank": 28
+   }
   }
  ],
  "rule": {
@@ -550,7 +543,24 @@
    "percentage_points": 18.759526560552402
   },
   "cross_plate_pairs_with_B_lower": "5 of 6",
+  "registered": "the per-cell values and the difference above are the original registered results (QHL's GDSC2 rule; equal to the saved external-test labels)",
   "source_releases": "every well's raw reading; no collapsed value is taken from the source"
+ },
+ "extract": {
+  "file": "outcomes.csv",
+  "wells": 775,
+  "plates": 5,
+  "columns": [
+   "plate",
+   "well",
+   "value",
+   "readout",
+   "unit"
+  ],
+  "committed": false,
+  "where": "the workspace folder on the user's own machine: published/<experiment_id>/outcomes.csv",
+  "about": "Made on import from the official archive: one line per plate-map well with its raw CellTiter-Glo reading. Its SHA-256 below lets QHL confirm the import without storing any reading.",
+  "sha256": "f296221bdbfe3821d6ea655fa21851ab207bd040dd029de08664c1611bd6b76a"
  },
  "published_measurements": {
   "where": "Murai et al. 2016, supplementary Table S3 (page 9 of the supplement PDF)",
@@ -590,14 +600,8 @@
   },
   "plate": {
    "name": "plate-map.csv",
-   "about": "Plate: the talazoparib well and every DMSO and blank well of the five plates",
+   "about": "Plate layout: the talazoparib well and every DMSO and blank well of the five plates, with each well's source POSITION and TAG (no readings)",
    "sha256": "61129b486c58a0ada7b46836e0ca25a6b31b27d8aeb9a291f821cd15696f1215"
-  },
-  "outcomes": {
-   "name": "outcomes.csv",
-   "about": "Outcomes: the raw CellTiter-Glo readings of those wells, as released",
-   "sha256": "f296221bdbfe3821d6ea655fa21851ab207bd040dd029de08664c1611bd6b76a"
   }
- },
- "attribution": "Measurements: GDSC2 release 8.5 (Wellcome Sanger Institute). GDSC data are distributed by the Wellcome Sanger Institute; cite Iorio et al., Cell 2016 and Yang et al., Nucleic Acids Res 2013. The terms page could not be opened from the environment that wrote this file (the GDSC website now returns 410 Gone and points to Cell Model Passports), so check the current terms before reusing these values outside QHL."
+ }
 }

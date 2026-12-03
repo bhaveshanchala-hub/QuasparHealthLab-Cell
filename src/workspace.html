@@ -44,7 +44,7 @@ footer{padding-top:8px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
 <span id="model-line" class="fine"></span>
 </section>
 <details class="panel pad" style="margin-bottom:12px"><summary>Example files: a published experiment (real GDSC2 data) and a synthetic one</summary>
-<p class="fine"><b>Published experiment.</b> Real, public measurements from GDSC2 release 8.5: one drug, two cell lines of one tissue, one dose, every DMSO and blank well of their plates. It is shown as recorded and is not blinded (the outcomes were public before any prediction).</p>
+<p class="fine"><b>Published experiment.</b> A public GDSC2 release 8.5 experiment: one drug, two cell lines of one tissue, one dose, every DMSO and blank well of their plates. QHL stores its layout but no reading: "Load published experiment" asks for the official archive from Sanger, checks it by SHA-256 and extracts the wells on this machine. It is not blinded (the outcomes were public before any prediction). These files hold no reading:</p>
 <ul id="published-list" class="tight"></ul>
 <p class="fine"><b>Synthetic example.</b> Synthetic values and coded identifiers, to see the expected formats. "Load synthetic example" loads the first six in the order a blinded experiment runs: inputs, seal, outcomes.</p>
 <ul id="example-list" class="tight"></ul>
@@ -299,10 +299,39 @@ function cell(model, condition) {
   if (p.status === "predicted") return el("td", {class: "num", "data-model": model, "data-sample": condition.sample, "data-value": String(p.value), title: `${p.checkpoint} · predicted`}, fmt(p.value), p.flags.length ? el("span", {title: p.flags.join(" · "), text: " ⚑"}) : null);
   return el("td", {class: "withheld", "data-model": model, "data-sample": condition.sample, "data-withheld": p.reason_code, title: p.reason, text: p.label || "withheld"});
 }
+function importBox(w) {
+  const info = w.import, input = el("input", {id: "published-archive", type: "file", accept: ".zip,application/zip"});
+  input.addEventListener("change", () => importArchive(input));
+  return el("div", {class: "q", id: "published-import"}, el("h3", {}, el("span", {class: "num-badge", text: "↓"}), "Import the official archive"),
+    el("p", {}, "QHL does not store these readings. To see what happened, download ", link(info.url, info.file), ` (${info.bytes.toLocaleString("en")} bytes) from Sanger and choose it below.`),
+    el("ol", {class: "tight fine"}, info.steps.map(s => el("li", {text: s}))),
+    el("div", {class: "upload"}, el("label", {}, "GDSC2 8.5 raw-data archive (.zip)", input)),
+    el("p", {class: "hash", id: "published-sha", text: `Expected SHA-256: ${info.sha256}`}),
+    el("p", {class: "fine", id: "published-where", text: `The ${info.wells} wells are kept at ${info.where} on this machine.`}),
+    el("p", {class: "fine", id: "import-status", "aria-live": "polite"}),
+    el("p", {class: "fine", text: w.after_import}));
+}
+async function importArchive(input) {
+  const file = input.files[0]; if (!file) return;
+  const status = $("import-status"); if (status) status.textContent = `Checking ${file.name} and extracting the wells… this takes about 10 seconds.`;
+  input.disabled = true;
+  const next = await call(`/api/published/import?name=${encodeURIComponent(file.name)}`, {method: "POST", body: file, headers: {"Content-Type": "application/zip"}});
+  input.disabled = false; input.value = "";
+  if (next) { state = next; render(); show("results"); const q2 = $("q2"); if (q2) q2.scrollIntoView({block: "start"}); }
+  else if ($("import-status")) $("import-status").textContent = "";
+}
+function exposureText(x) {
+  const r = x.recorded, p = x.protocol;
+  return el("div", {id: "q1-exposure"}, el("div", {id: "exposure-statement", text: x.statement}),
+    el("div", {class: "fine"}, "Sources: ", link(r.url, `${r.source}`), ` (“${r.definition}”); `, link(p.url, p.source), ` (“${p.text}”).`),
+    el("div", {class: "fine", text: `${x.registered} ${x.training}`}));
+}
 function renderPublished(w) {
-  const q1 = w.q1, q2 = w.q2, q3 = w.q3, q4 = w.q4, [A, B] = q1.cells;
-  const out = el("section", {class: "walk", id: "published", "aria-label": "Published experiment walkthrough"});
-  out.append(el("h2", {}, w.title + " ", tag("meas", "real data")), el("p", {class: "fine", text: `${w.blinding} The example was chosen by a fixed rule from data completeness and the literature before any outcome or prediction of the pair was read (${w.selection.file}).`}));
+  const q1 = w.q1, q2 = w.q2, q3 = w.q3, q4 = w.q4, [A, B] = q1.cells, at = q1.attribution;
+  const out = el("section", {class: "walk", id: "published", "aria-label": "Published experiment walkthrough", "data-imported": String(w.imported)});
+  out.append(el("h2", {}, w.title + " ", tag("meas", "real data")), el("p", {class: "fine", text: `${w.blinding} The example was chosen by a fixed rule from data completeness and the literature before any outcome or prediction of the pair was read (${w.selection.file}).`}),
+    el("p", {class: "fine", id: "attribution"}, `${at.text} `, link(at.policy_url, "Sanger data usage policy"), ` (${at.policy.replace(/^Sanger's data usage policy for these data: /, "")}) ${at.redistribution}`));
+  if (w.imported && w.import && w.import.archive_sha256) out.append(el("p", {class: "fine", id: "import-receipt", text: `Imported on this machine from ${w.import.archive_name} (SHA-256 ${w.import.archive_sha256}, the official file) at ${w.import.imported_utc}: ${w.import.wells} wells extracted; nothing else kept.`}));
 
   // 1. What was tested?
   const drug = state.drugs[0], svg = drug && drug.structure && drug.structure.svg ? svgNode(drug.structure.svg) : null;
@@ -314,9 +343,10 @@ function renderPublished(w) {
         el("dt", {text: "Tissue"}), el("dd", {text: `${A.tissue} · ${A.subtype} (both lines)`}),
         el("dt", {text: "Concentration"}), el("dd", {}, `${q1.dose.concentration_as_released} µM as released (${q1.dose.nanomolar.toFixed(1)} nM) · ${q1.dose.dilution}`, el("div", {class: "fine", text: `The models were trained at ${q1.dose.model_tested_concentration_uM} µM, within the 1.10-fold tolerance.`})),
         el("dt", {text: "Assay"}), el("dd", {text: `${q1.assay.name} · ${q1.assay.plate_format}-well plates · readout ${q1.assay.readout_column} (${q1.assay.readout_unit})`}),
-        el("dt", {text: "Exposure"}), el("dd", {text: `${q1.assay.exposure}. The models were trained on a five-day assay.`}),
-        el("dt", {text: "Source study"}), el("dd", {}, `${q1.study.name}, release ${q1.study.release} (${q1.study.role}) · `, link(q1.study.url, "release file"), " · ", link(q1.study.dictionary_url, "data dictionary"), el("div", {class: "fine", text: `${q1.study.how_to_find_a_well} ${q1.study.site_note}`}), el("div", {class: "fine", text: `Cite: ${q1.study.citation}`})))));
+        el("dt", {text: "Exposure"}), el("dd", {}, exposureText(q1.assay.exposure), el("div", {class: "fine", id: "plate-dates", text: q1.assay.plate_dates})),
+        el("dt", {text: "Source study"}), el("dd", {}, `${q1.study.name}, release ${q1.study.release} (${q1.study.role}) · `, link(q1.study.url, "release file"), " · ", link(q1.study.dictionary_url, "data dictionary"), " · ", link(at.policy_url, "data usage policy"), el("div", {class: "fine", text: `${q1.study.how_to_find_a_well} ${q1.study.site_note}`}), el("div", {class: "fine", text: `Credit: ${at.credit}. Cite: ${q1.study.citation}`})))));
   out.append(s1);
+  if (!w.imported) { out.append(importBox(w)); return out; }
 
   // 2. What happened?
   const plateRows = q2.plates.map(p => el("tr", {"data-plate-row": p.barcode}, el("td", {text: `${p.role} · ${p.cell}`}), el("td", {class: "num", text: `${p.barcode} (#${p.replicate_plate})`}), el("td", {class: "num", text: `${p.drug_well.well} (POSITION ${p.drug_well.position})`}),
@@ -324,22 +354,24 @@ function renderPublished(w) {
     el("td", {class: "num", "data-value": String(100 * p.viability), text: pct(100 * p.viability)}), el("td", {class: "num", "data-value": String(p.log2), text: fmt(p.log2)})));
   const summary = (c, m) => el("tr", {"data-cell-summary": c.name}, el("td", {}, el("b", {text: `${c.role} · ${c.name}`})), el("td", {class: "fine", colspan: "5", text: `median across ${m.n_plates} plate(s) (${m.n_wells} well(s))`}), el("td", {class: "num", "data-measured-percent": c.name, "data-value": String(m.percent_of_vehicle)}, el("b", {text: pct(m.percent_of_vehicle)})), el("td", {class: "num", "data-measured-log2": c.name, "data-value": String(m.value)}, el("b", {text: fmt(m.value)})));
   const s2 = el("div", {class: "q", id: "q2"}, el("h3", {}, el("span", {class: "num-badge", text: "2"}), "What happened? ", tag("meas", "measured")),
-    el("p", {class: "lead", id: "q2-sentence", text: q2.sentence}),
+    el("p", {class: "lead", id: "q2-sentence", text: q2.sentence}), el("p", {class: "fine", id: "q2-signal", text: q2.signal_note}),
     el("div", {class: "scroll"}, el("table", {id: "q2-table"}, el("tr", {}, ...["Cell", "Plate", "Well", "Raw reading", "DMSO mean", "Blank mean", "% of DMSO", "log2"].map(t => el("th", {text: t}))), plateRows, summary(A, q2.a.measured), summary(B, q2.b.measured),
       el("tr", {id: "q2-difference"}, el("td", {}, el("b", {text: "A − B"})), el("td", {class: "fine", colspan: "5", text: `signed difference, ${A.name} minus ${B.name}`}), el("td", {class: "num diff", "data-value": String(q2.difference.percentage_points), text: pp(q2.difference.percentage_points)}), el("td", {class: "num diff", "data-value": String(q2.difference.log2), text: fmt(q2.difference.log2)})))),
     el("ul", {class: "tight fine"}, el("li", {}, el("b", {text: "Controls. "}), q2.controls), el("li", {}, el("b", {text: "Replicates. "}), q2.replicates + ` ${q2.cross_plate} plate pairs put ${B.name} lower.`), el("li", {}, el("b", {text: "Units. "}), q2.seeding_note), el("li", {}, el("b", {text: "Collapsed values. "}), q2.collapsed)));
   out.append(s2);
 
   // 3. What did QHL predict?
-  const order = o => !o ? el("span", {class: "fine", text: "—"}) : o === "wrong" ? el("span", {class: "wrong", text: "wrong order"}) : o === "right" ? el("span", {class: "right", text: "right order"}) : el("span", {class: "fine", text: o});
+  const order = (o, p) => !o ? el("span", {class: "fine", text: "—"}) : o === "wrong" ? el("span", {class: "wrong", text: `wrong order: predicted ${p.predicted_lower} lower`}) : o === "right" ? el("span", {class: "right", text: `right order: predicted ${p.predicted_lower} lower`}) : el("span", {class: "fine", text: o});
   const predRows = q3.predictions.map(p => el("tr", {"data-q3-model": p.model, "data-status": p.status}, el("td", {}, p.label + " ", tag(p.status === "predicted" ? "pred" : "held", p.status === "predicted" ? "predicted" : p.status)),
     el("td", {class: "num", "data-cell": "A", "data-value": p.status === "predicted" ? String(p.a) : null, text: p.status === "predicted" ? fmt(p.a) : p.status}), el("td", {class: "num", "data-cell": "B", "data-value": p.status === "predicted" ? String(p.b) : null, text: p.status === "predicted" ? fmt(p.b) : p.status}),
-    el("td", {class: "num diff", "data-value": p.difference === undefined ? null : String(p.difference), text: p.difference === undefined ? "—" : fmt(p.difference)}), el("td", {}, p.status === "predicted" ? order(p.ordering) : el("span", {class: "fine", text: p.status === "unavailable" ? "no prediction (see above)" : p.reason || ""}))));
+    el("td", {class: "num diff", "data-value": p.difference === undefined ? null : String(p.difference), text: p.difference === undefined ? "—" : fmt(p.difference)}), el("td", {}, p.status === "predicted" ? order(p.ordering, p) : el("span", {class: "fine", text: p.status === "unavailable" ? "no prediction (see above)" : p.reason || ""}))));
   const ref = q3.reference;
   const s3 = el("div", {class: "q", id: "q3"}, el("h3", {}, el("span", {class: "num-badge", text: "3"}), "What did QHL predict? ", tag("pred", "predicted")),
     q3.available ? null : el("div", {class: "caution", id: "q3-unavailable", text: q3.unavailable_note}),
+    el("p", {class: "lead", id: "q3-sentence", text: q3.statements[1] || q3.statements[0]}),
+    el("ul", {class: "tight", id: "q3-statements"}, q3.statements.map(s => el("li", {text: s}))),
     el("div", {class: "scroll"}, el("table", {id: "q3-table"}, el("tr", {}, el("th", {text: ""}), el("th", {text: `A · ${A.name}`}), el("th", {text: `B · ${B.name}`}), el("th", {text: "A − B"}), el("th", {text: "Ordering against the measurement"})),
-      el("tr", {"data-q3-model": "measured"}, el("td", {}, "Measured ", tag("meas", "measured")), el("td", {class: "num", text: fmt(q2.a.measured.value)}), el("td", {class: "num", text: fmt(q2.b.measured.value)}), el("td", {class: "num diff", text: fmt(q2.difference.log2)}), el("td", {class: "fine", text: `${q2.difference.log2 > 0 ? B.name : A.name} lower`})), predRows)),
+      el("tr", {"data-q3-model": "measured"}, el("td", {}, "Measured ", tag("meas", "measured")), el("td", {class: "num", text: fmt(q2.a.measured.value)}), el("td", {class: "num", text: fmt(q2.b.measured.value)}), el("td", {class: "num diff", text: fmt(q2.difference.log2)}), el("td", {class: "fine", text: `measured: ${q2.difference.log2 > 0 ? B.name : A.name} lower`})), predRows)),
     el("p", {class: "fine", text: `All values are log2 relative to vehicle. Predictions are in the training assay's unit (${q3.unit}), so compare the A − B column, not absolute values.`}),
     el("ul", {class: "tight fine"}, el("li", {}, el("b", {text: "Checkpoint. "}), q3.models + (q3.available ? `: ${[...new Set(q3.predictions.filter(p => p.checkpoint).map(p => p.checkpoint))].join("; ")}` : "")),
       el("li", {}, el("b", {text: "Reference group. "}), ref && ref.usable ? `Scaled E2 is centred on the mean E2 prediction of ${ref.samples.map(s => s.sample).join(" and ")} (${ref.n_donors} donors, λ = ${ref.lambda}). ${ref.caution || ""} E0's baseline is the PRISM training median at this drug and dose.` : !q3.available ? "None without the research weights. With them, scaled E2 is centred on the mean E2 prediction of these two lines, and E0's baseline is the PRISM training median at this drug and dose." : "Scaled E2 has no reference here: it needs E2 predictions from at least two donors. E0's baseline is the PRISM training median at this drug and dose."),
@@ -372,8 +404,8 @@ function renderPublished(w) {
 }
 function renderResults() {
   const box = clear($("results-body"));
+  if (state.published) { box.append(renderPublished(state.published)); if (!state.published.imported) return; }
   if (!state.groups.length) { box.append(el("p", {class: "fine", text: "Nothing to show yet. Results appear once a plate map names samples and compounds."})); return; }
-  if (state.published) box.append(renderPublished(state.published));
   if (!state.groups.some(g => g.group_id === groupId)) { groupId = (state.groups.find(g => g.compound_id) || state.groups[0]).group_id; pair = [null, null]; }
   if (state.published && pair[0] === null && pair[1] === null) pair = [state.published.q2.a.name, state.published.q2.b.name];
   const group = state.groups.find(g => g.group_id === groupId), members = group.members.map(id => state.conditions.find(c => c.condition_id === id));
@@ -434,7 +466,7 @@ async function loadExamples() {
 }
 document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => show(button.dataset.tab)));
 $("load-example").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; if (await post("/api/example", {variant: "complete"})) show("results"); });
-$("load-published").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; plateIndex = 0; if (await post("/api/published")) { show("results"); $("published").scrollIntoView({block: "start"}); } });
+$("load-published").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; plateIndex = 0; if (await post("/api/published")) { show("results"); $(state.published && !state.published.imported ? "published-import" : "published").scrollIntoView({block: "start"}); } });
 $("example-missing").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; if (await post("/api/example", {variant: "missing-genes"})) show("samples"); });
 $("example-dna").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; if (await post("/api/example", {variant: "dna-only"})) show("samples"); });
 $("new-session").addEventListener("click", () => { selected = null; groupId = null; pair = [null, null]; colour = "layout"; post("/api/reset"); });

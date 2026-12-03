@@ -4,7 +4,7 @@
     python src/workspace.py serve                 http://127.0.0.1:8765, this machine only
     python src/workspace.py example --out DIR     write the example files for the loaded checkpoint
     python src/workspace.py predict --drug F --samples F --expression F --plate F [--outcomes F] --out DIR
-    python src/workspace.py published --out DIR   the published GDSC2 experiment, as the page shows it
+    python src/workspace.py published --out DIR [--archive ZIP]   the published GDSC2 experiment, as the page shows it
     python src/workspace.py models                which checkpoint is loaded
 
 The page (``src/workspace.html``) and the ``predict`` command go through the
@@ -15,10 +15,13 @@ under ``.data-cache/checkpoints`` are used when present. Without them (a fresh
 clone, CI) a tiny SYNTHETIC demonstration checkpoint is built from a fixed
 seed: random weights, fitted to nothing, labelled as such everywhere.
 
-"Load published experiment" opens real, public GDSC2 measurements
-(``examples/published``). It never uses the synthetic demonstration: without
-the frozen checkpoints its predictions read "unavailable" and the
-measurements stay visible.
+"Load published experiment" opens a public GDSC2 experiment
+(``examples/published``). The repository holds its layout but no reading: the
+user selects the official GDSC2 8.5 archive, which is checked by SHA-256 and
+from which the experiment's wells are extracted into the local work folder
+(``published_example.import_archive``). It never uses the synthetic
+demonstration: without the frozen checkpoints its predictions read
+"unavailable" and the measurements stay visible.
 
 Uploads and session files stay under ``.data-cache/workspace`` (gitignored).
 The server binds to loopback, refuses any other Host, and never makes an
@@ -101,6 +104,7 @@ DEMO_NOTICE = "SYNTHETIC demonstration model: numbers are not predictions"
 DEMO_SEED = 20261203
 EXAMPLE_SEED = 1904
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 256 * 1024 * 1024      # the official GDSC2 8.5 raw-data archive is 122,676,850 bytes
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
 RECORD_FORMAT = "qhl-workspace-prediction-record/1"
 SEAL_FORMAT = "qhl-workspace-seal/1"
@@ -470,6 +474,8 @@ class Session:
         self._counter = 0
         self.measurement_rule = RULE_WORKSPACE
         self.published = None               # the published-experiment record, when one is loaded
+        self.published_receipt = None       # the local import receipt, once the archive has been imported
+        self.published_work_dir = None
         self._published_view = None
         self._note(f"Session started. Models: {models.describe()['label']}.")
 
@@ -1166,7 +1172,9 @@ class Session:
         if self.published is not None:
             if self._published_view is None:
                 import published_example as pe
-                self._published_view = pe.walkthrough(self.published, out, self._contributions())
+                self._published_view = (
+                    pe.walkthrough(self.published, out, self._contributions(), self.published_receipt)
+                    if self.published_receipt is not None else pe.preview(self.published, self.published_work_dir))
             out["published"] = self._published_view
         return out
 
@@ -1372,23 +1380,31 @@ def load_example(session, directory, variant="complete"):
     return session
 
 
-def published_files(directory=PUBLISHED_DIR):
-    """The committed files of the published experiment, for download."""
+def published_files(directory=None):
+    """The committed files of the published experiment, for download. None of them holds a reading."""
     import published_example as pe
-    experiment = pe.load_experiment(directory)
+    experiment = pe.load_experiment(directory or PUBLISHED_DIR)
     return [{"name": e["name"], "about": e["about"]} for e in experiment["files"].values()] + [
-        {"name": pe.EXPERIMENT_FILE, "about": "Record: source links, plates, controls, rule and expected values"}]
+        {"name": pe.EXPERIMENT_FILE, "about": "Record: source links, checksums, plate metadata, rule and the "
+                                              "registered per-cell results (no readings)"}]
 
 
-def load_published(models, session_dir, directory=PUBLISHED_DIR):
-    """A session with the published GDSC2 experiment. Never the synthetic model; never blinded (the data are public)."""
+def load_published(models, session_dir, directory=None, work_dir=None):
+    """A session with the published GDSC2 experiment. Never the synthetic model; never blinded (the data are public).
+
+    Until the official archive has been imported on this machine the session holds the drug, the two cell lines
+    and the plate layout, and shows the study and the import step. Once the local extract is there (and hashes to
+    the recorded digest) its readings are loaded as the outcomes.
+    """
     import published_example as pe
-    directory = Path(directory)
+    directory = Path(directory or PUBLISHED_DIR)
+    work_dir = Path(work_dir or WORK_DIR)
     experiment = pe.load_experiment(directory)
     use = models if models.kind == "frozen" else UnavailableModels()
     session = Session(use, session_dir, blinded=False)
     session.measurement_rule = RULE_REGISTERED
     session.published = experiment
+    session.published_work_dir = work_dir
     files = experiment["files"]
     session.add_drug_file((directory / files["drug"]["name"]).read_bytes(), files["drug"]["name"])
     session.set_samples((directory / files["samples"]["name"]).read_bytes(), files["samples"]["name"])
@@ -1401,10 +1417,23 @@ def load_published(models, session_dir, directory=PUBLISHED_DIR):
         else:
             session._note("No local DepMap 24Q4 expression for these cell lines: E2 and scaled E2 are withheld.")
     session.set_plate((directory / files["plate"]["name"]).read_bytes(), files["plate"]["name"])
-    session.set_outcomes((directory / files["outcomes"]["name"]).read_bytes(), files["outcomes"]["name"])
-    session._note(f"Published experiment {experiment['experiment_id']} loaded: {experiment['title']}. Outcomes were "
-                  "public before any prediction here, so this session is not blinded.")
+    extract = pe.local_extract(experiment, work_dir)
+    if extract is None:
+        session._note(f"Published experiment {experiment['experiment_id']} opened: {experiment['title']}. No "
+                      "reading is stored in QHL; import the official GDSC2 8.5 archive to see the measurements.")
+        return session
+    session.set_outcomes(extract["path"].read_bytes(), pe.EXTRACT_FILE)
+    session.published_receipt = extract["receipt"] or {"extract_sha256": experiment["extract"]["sha256"]}
+    session._note(f"Published experiment {experiment['experiment_id']} loaded from the local extract of the official "
+                  "archive. Outcomes were public before any prediction here, so this session is not blinded.")
     return session
+
+
+def import_published_archive(models, archive, session_dir, work_dir=None, directory=None, sha256=None, name=None):
+    """Check and extract the official archive on this machine, then open the published experiment with it."""
+    import published_example as pe
+    pe.import_archive(archive, work_dir or WORK_DIR, directory or PUBLISHED_DIR, sha256=sha256, name=name)
+    return load_published(models, session_dir, directory, work_dir)
 
 
 # ---------------------------------------------------------------------------
@@ -1522,12 +1551,61 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._json(404, {"error": "Not found"})
 
+    def _receive_archive(self, folder):
+        """Stream the request body to a file in the local work folder, hashing it on the way. Nothing else."""
+        import hashlib
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0:
+            raise WorkspaceRefused("No file was received")
+        if length > MAX_ARCHIVE_BYTES:
+            self.close_connection = True
+            raise WorkspaceRefused(f"The file is larger than {MAX_ARCHIVE_BYTES // (1024 * 1024)} MB; the official "
+                                   "GDSC2 8.5 archive is 117 MB")
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"incoming-{secrets.token_hex(6)}.zip"
+        digest, remaining = hashlib.sha256(), length
+        with open(path, "wb") as handle:
+            while remaining:
+                block = self.rfile.read(min(remaining, 1 << 20))
+                if not block:
+                    break
+                handle.write(block)
+                digest.update(block)
+                remaining -= len(block)
+        if remaining:
+            path.unlink(missing_ok=True)
+            raise WorkspaceRefused("The file arrived incomplete")
+        return path, digest.hexdigest()
+
+    def _import_published(self, workspace, query):
+        name = (query.get("name") or ["archive.zip"])[0]
+        path = None
+        try:
+            path, digest = self._receive_archive(workspace.work_dir / "published" / "incoming")
+            session_dir = new_session_dir(workspace.work_dir)
+            session = import_published_archive(workspace.models, path, session_dir, workspace.work_dir,
+                                               sha256=digest, name=Path(name).name)
+            with workspace.lock:
+                workspace.session = session
+                self._json(200, workspace.session.state())
+        except (WorkspaceRefused, ValueError) as error:
+            import published_example as pe
+            with workspace.lock:
+                self._json(409 if isinstance(error, (WorkspaceRefused, pe.ImportRefused)) else 400,
+                           {"error": str(error), "state": workspace.session.state()})
+        finally:
+            if path is not None:
+                path.unlink(missing_ok=True)
+
     def do_POST(self):  # noqa: N802
         if not self._allowed(True):
             return
         workspace = self.server.workspace
         url = urllib.parse.urlsplit(self.path)
         query = urllib.parse.parse_qs(url.query)
+        if url.path == "/api/published/import":
+            self._import_published(workspace, query)
+            return
         try:
             data = self._body()
             with workspace.lock:
@@ -1560,7 +1638,8 @@ class Handler(BaseHTTPRequestHandler):
                         load_example(fresh, example_dir(workspace.models, workspace.work_dir),
                                      payload.get("variant") or "complete")
                     elif url.path == "/api/published":
-                        workspace.session = load_published(workspace.models, new_session_dir(workspace.work_dir))
+                        workspace.session = load_published(workspace.models, new_session_dir(workspace.work_dir),
+                                                           work_dir=workspace.work_dir)
                     else:
                         self._json(404, {"error": "Not found"})
                         return
@@ -1628,6 +1707,7 @@ def main(argv=None):
     p.add_argument("--out", required=True)
     p = sub.add_parser("published", help="the published GDSC2 experiment, computed as the page shows it")
     p.add_argument("--out", required=True)
+    p.add_argument("--archive", help="the official GDSC2 8.5 raw-data archive, to import first (checked by SHA-256)")
     p = sub.add_parser("predict", help="the page's computation, from the command line")
     p.add_argument("--drug", action="append", default=[], help="SMILES/SDF file or catalog identifier; repeatable")
     p.add_argument("--samples")
@@ -1656,19 +1736,27 @@ def main(argv=None):
         if args.command == "example":
             result = write_example(models, args.out)
         elif args.command == "published":
-            session = load_published(models, Path(args.out))
+            if args.archive:
+                session = import_published_archive(models, args.archive, Path(args.out), args.work_dir)
+            else:
+                session = load_published(models, Path(args.out), work_dir=args.work_dir)
             state = session.state()
             rows = prediction_rows(session.compute())
             (Path(args.out) / "state.json").write_text(json.dumps(state, indent=1, allow_nan=False), encoding="utf-8")
             (Path(args.out) / "walkthrough.json").write_text(json.dumps(state["published"], indent=1, allow_nan=False),
                                                              encoding="utf-8")
             write_predictions_csv(rows, Path(args.out) / "predictions.csv")
+            if not state["published"]["imported"]:
+                print(json.dumps({"out": str(args.out), "imported": False,
+                                  "import": state["published"]["import"]["steps"],
+                                  "files": ["state.json", "walkthrough.json", "predictions.csv"]}, indent=2))
+                return 0
             q2, q3 = state["published"]["q2"], state["published"]["q3"]
             result = {"out": str(args.out), "models": state["models"]["label"],
                       "measured": {q2[k]["name"]: {"log2": q2[k]["measured"]["value"],
                                                    "percent_of_vehicle": q2[k]["measured"]["percent_of_vehicle"]}
                                    for k in ("a", "b")},
-                      "A_minus_B": q2["difference"], "sentence": q2["sentence"],
+                      "A_minus_B": q2["difference"], "sentence": q2["sentence"], "statements": q3["statements"],
                       "predictions": [{k: p.get(k) for k in ("model", "status", "a", "b", "difference", "ordering")}
                                       for p in q3["predictions"]],
                       "files": ["state.json", "walkthrough.json", "predictions.csv"]}
@@ -1688,6 +1776,12 @@ def main(argv=None):
                       "sealed": state["seal"]["prediction_record_sha256"] if state["seal"] else None,
                       "files": ["state.json", "predictions.csv"]}
     except (WorkspaceRefused, wi.IntakeError, kb.BundleError, eb.InferenceRefused) as error:
+        print(f"Refused: {error}", file=sys.stderr)
+        return 2
+    except ValueError as error:
+        import published_example as pe
+        if not isinstance(error, pe.ImportRefused):
+            raise
         print(f"Refused: {error}", file=sys.stderr)
         return 2
     print(json.dumps(result, indent=2))
