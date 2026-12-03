@@ -1,0 +1,659 @@
+{
+ "format": "qhl-published-example-selection/1",
+ "experiment_id": "qhl-published-example-1",
+ "status": "chosen by the rule below before any outcome or prediction of the chosen pair was read; the aggregate biomarker check of equation search 1 (biomarker-check.json, all lineages) was already known",
+ "created_utc": "2026-12-03T22:29:22+00:00",
+ "git_head": "eea414ef6fe79a7941fb35a004b0601bdf8eead2",
+ "code_sha256": "880804782e31df91bdd58fd5fb4c5f887af6fc40e270ee4f3426ffea393765dc",
+ "study": "GDSC2@8.5",
+ "study_role": "development (opened once for external test 1, then used for development)",
+ "reserved_confirmation_untouched": "CTRP@v2.0_2015_ctd2_expanded",
+ "rule": [
+  "1. Panel association: testable, unflagged, a numerical correlation between baseline mRNA and a viability measurement across a cell-line panel in the checked text, compound active as supplied.",
+  "2. Data completeness: the association whose drug has the most cell lines at one model-supported dose and lineage that are outside PRISM, in a lineage the models know, and measured on two or more plates.",
+  "3. Dose: the model-supported GDSC2 dose inside the concentration range the source tested.",
+  "4. Cell lines: the source's lineage and subtype, named in the source's cell-line table, outside PRISM, two or more plates at that dose, every gene of the drug's E2 model present.",
+  "5. Pair: the same plate layout (drug set), biomarker differing by at least 2.0 log2(TPM+1); most plates in total, then the largest biomarker contrast."
+ ],
+ "step1_panel_screen": [
+  {
+   "id": "B01",
+   "compound": "Tanespimycin",
+   "gene": "NQO1",
+   "eligible": false,
+   "reason": "no correlation coefficient between baseline mRNA and viability in the checked text (Kelland: enzyme activity and protein; CCLE ranks NQO1 without a coefficient)"
+  },
+  {
+   "id": "B02",
+   "compound": "Camptothecin",
+   "gene": "SLFN11",
+   "eligible": true,
+   "reason": "eligible"
+  },
+  {
+   "id": "B03",
+   "compound": "Irinotecan",
+   "gene": "SLFN11",
+   "eligible": false,
+   "reason": "irinotecan is a prodrug: cells must convert it to SN-38, so the response in culture also depends on that conversion"
+  },
+  {
+   "id": "B05",
+   "compound": "Talazoparib",
+   "gene": "SLFN11",
+   "eligible": true,
+   "reason": "eligible"
+  },
+  {
+   "id": "B06",
+   "compound": "Olaparib",
+   "gene": "SLFN11",
+   "eligible": false,
+   "reason": "flagged: one source uses GDSC drug response, the programme of the development study"
+  },
+  {
+   "id": "B07",
+   "compound": "Lapatinib",
+   "gene": "ERBB2",
+   "eligible": false,
+   "reason": "no mRNA coefficient in the checked text (Konecny abstract only; Daemen uses copy number)"
+  },
+  {
+   "id": "B10",
+   "compound": "Venetoclax",
+   "gene": "BCL2",
+   "eligible": false,
+   "reason": "flagged: one source uses CTRP drug response; the context is blood lines, which PRISM did not include"
+  },
+  {
+   "id": "B11",
+   "compound": "ABT737",
+   "gene": "MCL1",
+   "eligible": false,
+   "reason": "the evidence manipulates MCL-1 protein; it is not baseline expression across a panel"
+  },
+  {
+   "id": "B17",
+   "compound": "Mitoxantrone",
+   "gene": "ABCG2",
+   "eligible": false,
+   "reason": "enforced expression in one cell line, not a panel correlation"
+  },
+  {
+   "id": "B18",
+   "compound": "AZD4547",
+   "gene": "FGFR1",
+   "eligible": false,
+   "reason": "the biomarker is copy number, checked from the abstract only"
+  },
+  {
+   "id": "B19",
+   "compound": "AZD4547",
+   "gene": "FGFR2",
+   "eligible": false,
+   "reason": "the biomarker is copy number, checked from the abstract only"
+  },
+  {
+   "id": "B22",
+   "compound": "Tamoxifen",
+   "gene": "ESR1",
+   "eligible": false,
+   "reason": "the biomarker is protein, as a category, checked from the abstract only"
+  }
+ ],
+ "step2_completeness": {
+  "B02": {
+   "compound": "Camptothecin",
+   "gene": "SLFN11",
+   "best": {
+    "gdsc_conc_uM": "0.0100017563084078",
+    "lineage": "Lung",
+    "cells": 25,
+    "eligible": 4
+   },
+   "table": [
+    {
+     "gdsc_conc_uM": "0.0100017563084078",
+     "lineage": "Lung",
+     "cells": 25,
+     "eligible": 4
+    },
+    {
+     "gdsc_conc_uM": "0.0100017563084078",
+     "lineage": "Skin",
+     "cells": 11,
+     "eligible": 3
+    },
+    {
+     "gdsc_conc_uM": "0.0100017563084078",
+     "lineage": "Breast",
+     "cells": 4,
+     "eligible": 1
+    },
+    {
+     "gdsc_conc_uM": "0.0100017563084078",
+     "lineage": "Prostate",
+     "cells": 1,
+     "eligible": 1
+    },
+    {
+     "gdsc_conc_uM": "0.0100017563084078",
+     "lineage": "Uterus",
+     "cells": 2,
+     "eligible": 1
+    },
+    {
+     "gdsc_conc_uM": "0.0100017563084078",
+     "lineage": "Bladder/Urinary Tract",
+     "cells": 1,
+     "eligible": 0
+    },
+    {
+     "gdsc_conc_uM": "0.0100017563084078",
+     "lineage": "Bowel",
+     "cells": 4,
+     "eligible": 0
+    },
+    {
+     "gdsc_conc_uM": "0.0100017563084078",
+     "lineage": "CNS/Brain",
+     "cells": 4,
+     "eligible": 0
+    }
+   ]
+  },
+  "B05": {
+   "compound": "Talazoparib",
+   "gene": "SLFN11",
+   "best": {
+    "gdsc_conc_uM": "0.0100052698506632",
+    "lineage": "Lung",
+    "cells": 85,
+    "eligible": 12
+   },
+   "table": [
+    {
+     "gdsc_conc_uM": "0.0100052698506632",
+     "lineage": "Lung",
+     "cells": 85,
+     "eligible": 12
+    },
+    {
+     "gdsc_conc_uM": "10.0",
+     "lineage": "Lung",
+     "cells": 85,
+     "eligible": 12
+    },
+    {
+     "gdsc_conc_uM": "0.0100052698506632",
+     "lineage": "Ovary/Fallopian Tube",
+     "cells": 17,
+     "eligible": 10
+    },
+    {
+     "gdsc_conc_uM": "10.0",
+     "lineage": "Ovary/Fallopian Tube",
+     "cells": 17,
+     "eligible": 10
+    },
+    {
+     "gdsc_conc_uM": "0.0100052698506632",
+     "lineage": "Breast",
+     "cells": 32,
+     "eligible": 4
+    },
+    {
+     "gdsc_conc_uM": "10.0",
+     "lineage": "Breast",
+     "cells": 32,
+     "eligible": 4
+    },
+    {
+     "gdsc_conc_uM": "0.0100052698506632",
+     "lineage": "Bowel",
+     "cells": 28,
+     "eligible": 3
+    },
+    {
+     "gdsc_conc_uM": "10.0",
+     "lineage": "Bowel",
+     "cells": 28,
+     "eligible": 3
+    }
+   ]
+  }
+ },
+ "chosen_association": {
+  "id": "B05",
+  "compound": "Talazoparib",
+  "gene": "SLFN11",
+  "expected_direction": "higher expression, lower viability (more sensitive)",
+  "cell_context": "NCI-60, pan-cancer; 36 small cell lung cancer lines",
+  "biomarker_measured_as": "mRNA",
+  "evidence": "NCI-60 activity against SLFN11 transcript: Pearson r = 0.62 (p = 5.4e-7). 36 SCLC lines: IC50 (CellTiter-Glo, 5 or 7 days) against SLFN11 mRNA, r = 0.438 (p < 0.01).",
+  "sources": [
+   "murai2016"
+  ]
+ },
+ "source_context": {
+  "source": "murai2016",
+  "subtype": "Small Cell Lung Cancer",
+  "lineage": "Lung",
+  "tested_range_uM": [
+   0.00064,
+   2.0
+  ],
+  "tested_concentrations_nM": [
+   2000,
+   400,
+   80,
+   16,
+   3.2,
+   0.64
+  ],
+  "assay": "CellTiter-Glo, 5 or 7 days, 96-well plates, duplicate wells",
+  "where": "Methods (cell viability assays) and Table S2 of the supplement",
+  "cell_lines": [
+   "COR-L88",
+   "SBC-5",
+   "DMS 114",
+   "DMS 79",
+   "NCI-H1836",
+   "NCI-H1876",
+   "NCI-H1963",
+   "NCI-H69",
+   "NCI-H1048",
+   "NCI-H1341",
+   "NCI-H146",
+   "NCI-H196",
+   "NCI-H2029",
+   "NCI-H209",
+   "NCI-H211",
+   "NCI-H2141",
+   "NCI-H2171",
+   "NCI-H446",
+   "NCI-H82",
+   "NCI-H889",
+   "SHP-77",
+   "NCI-H1105",
+   "NCI-H2066",
+   "COR-L279",
+   "DMS-153",
+   "DMS-53",
+   "NCI-H1092",
+   "NCI-H1436",
+   "NCI-H1618",
+   "NCI-H1694",
+   "NCI-H1930",
+   "NCI-H2081",
+   "SCLC-21H",
+   "NCI-H524",
+   "NCI-H526",
+   "NCI-H841",
+   "NCI-H2107",
+   "NCI-H748",
+   "HGC-27",
+   "DU145",
+   "DD9"
+  ]
+ },
+ "step3_dose": {
+  "cohort_doses_uM": [
+   0.0100052698506632,
+   10.0
+  ],
+  "chosen_gdsc_conc_uM": 0.0100052698506632,
+  "gdsc_conc_text": "0.0100052698506632",
+  "prism_tested_conc_uM": 0.00976562,
+  "dose_code": 5,
+  "why": "the only cohort dose inside 0.00064-2.0 uM"
+ },
+ "compound": {
+  "name": "Talazoparib",
+  "gdsc_drug_id": "1259",
+  "prism_broad_id": "BRD-K95142244-001-01-5"
+ },
+ "step4_cells": {
+  "counts": {
+   "rows_in_lineage": 85,
+   "excluded_first_by:subtype": 52,
+   "kept": 7,
+   "excluded_first_by:named_by_source": 10,
+   "excluded_first_by:plates": 15,
+   "excluded_first_by:outside_prism": 1
+  },
+  "eligible": [
+   {
+    "cell_line_name": "COR-L279",
+    "sanger_model_id": "SIDM00511",
+    "depmap_id": "ACH-000257",
+    "rrid": "CVCL_1140",
+    "cosmic_id": "910937",
+    "oncotree_lineage": "Lung",
+    "oncotree_subtype": "Small Cell Lung Cancer",
+    "donor_group": "donor:PT-7LsK3v",
+    "prism_role_of_donor": "not_in_prism_split",
+    "row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM00511|Glo|4d",
+    "n_plates": 2,
+    "n_wells": 2,
+    "plates": [
+     "21110",
+     "21111"
+    ],
+    "drugsets": [
+     "284"
+    ],
+    "projects": [
+     "GDSC_001-B"
+    ],
+    "biomarker_log2_tpm1": 6.924812,
+    "e2_genes_present": "200 of 200",
+    "e2_genes_without_a_value": 0
+   },
+   {
+    "cell_line_name": "COR-L88",
+    "sanger_model_id": "SIDM00506",
+    "depmap_id": "ACH-000508",
+    "rrid": "CVCL_1141",
+    "cosmic_id": "906808",
+    "oncotree_lineage": "Lung",
+    "oncotree_subtype": "Small Cell Lung Cancer",
+    "donor_group": "donor:PT-YUXlCn",
+    "prism_role_of_donor": "not_in_prism_split",
+    "row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM00506|Glo|4d",
+    "n_plates": 2,
+    "n_wells": 2,
+    "plates": [
+     "17829",
+     "18257"
+    ],
+    "drugsets": [
+     "284"
+    ],
+    "projects": [
+     "GDSC_001-B"
+    ],
+    "biomarker_log2_tpm1": 2.31034,
+    "e2_genes_present": "200 of 200",
+    "e2_genes_without_a_value": 0
+   },
+   {
+    "cell_line_name": "NCI-H1105",
+    "sanger_model_id": "SIDM00652",
+    "depmap_id": "ACH-000780",
+    "rrid": "CVCL_1455",
+    "cosmic_id": "908468",
+    "oncotree_lineage": "Lung",
+    "oncotree_subtype": "Small Cell Lung Cancer",
+    "donor_group": "donor:PT-SCGBeX",
+    "prism_role_of_donor": "not_in_prism_split",
+    "row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM00652|Glo|4d",
+    "n_plates": 3,
+    "n_wells": 3,
+    "plates": [
+     "54357",
+     "54358",
+     "54359"
+    ],
+    "drugsets": [
+     "525"
+    ],
+    "projects": [
+     "GDSC_Plus"
+    ],
+    "biomarker_log2_tpm1": 6.364047,
+    "e2_genes_present": "200 of 200",
+    "e2_genes_without_a_value": 0
+   },
+   {
+    "cell_line_name": "NCI-H146",
+    "sanger_model_id": "SIDM00698",
+    "depmap_id": "ACH-000506",
+    "rrid": "CVCL_1473",
+    "cosmic_id": "910899",
+    "oncotree_lineage": "Lung",
+    "oncotree_subtype": "Small Cell Lung Cancer",
+    "donor_group": "donor:PT-VTukYY",
+    "prism_role_of_donor": "not_in_prism_split",
+    "row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM00698|Glo|4d",
+    "n_plates": 2,
+    "n_wells": 2,
+    "plates": [
+     "44226",
+     "45340"
+    ],
+    "drugsets": [
+     "525"
+    ],
+    "projects": [
+     "GDSC_Plus"
+    ],
+    "biomarker_log2_tpm1": 0.286881,
+    "e2_genes_present": "200 of 200",
+    "e2_genes_without_a_value": 0
+   },
+   {
+    "cell_line_name": "NCI-H1836",
+    "sanger_model_id": "SIDM00770",
+    "depmap_id": "ACH-000559",
+    "rrid": "CVCL_1498",
+    "cosmic_id": "1240182",
+    "oncotree_lineage": "Lung",
+    "oncotree_subtype": "Small Cell Lung Cancer",
+    "donor_group": "donor:PT-xIjoai",
+    "prism_role_of_donor": "not_in_prism_split",
+    "row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM00770|Glo|4d",
+    "n_plates": 2,
+    "n_wells": 2,
+    "plates": [
+     "57713",
+     "58048"
+    ],
+    "drugsets": [
+     "525"
+    ],
+    "projects": [
+     "GDSC_Plus"
+    ],
+    "biomarker_log2_tpm1": 1.389567,
+    "e2_genes_present": "200 of 200",
+    "e2_genes_without_a_value": 0
+   },
+   {
+    "cell_line_name": "NCI-H69",
+    "sanger_model_id": "SIDM01121",
+    "depmap_id": "ACH-000358",
+    "rrid": "CVCL_1579",
+    "cosmic_id": "688027",
+    "oncotree_lineage": "Lung",
+    "oncotree_subtype": "Small Cell Lung Cancer",
+    "donor_group": "donor:PT-XQlkPK",
+    "prism_role_of_donor": "not_in_prism_split",
+    "row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM01121|Glo|4d",
+    "n_plates": 2,
+    "n_wells": 2,
+    "plates": [
+     "20249",
+     "20279"
+    ],
+    "drugsets": [
+     "284"
+    ],
+    "projects": [
+     "GDSC_001-B"
+    ],
+    "biomarker_log2_tpm1": 0.925999,
+    "e2_genes_present": "200 of 200",
+    "e2_genes_without_a_value": 0
+   },
+   {
+    "cell_line_name": "SHP-77",
+    "sanger_model_id": "SIDM01078",
+    "depmap_id": "ACH-000790",
+    "rrid": "CVCL_1693",
+    "cosmic_id": "724872",
+    "oncotree_lineage": "Lung",
+    "oncotree_subtype": "Small Cell Lung Cancer",
+    "donor_group": "donor:PT-EI5eP1",
+    "prism_role_of_donor": "not_in_prism_split",
+    "row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM01078|Glo|4d",
+    "n_plates": 2,
+    "n_wells": 2,
+    "plates": [
+     "18735",
+     "19127"
+    ],
+    "drugsets": [
+     "284"
+    ],
+    "projects": [
+     "GDSC_001-B"
+    ],
+    "biomarker_log2_tpm1": 0.084064,
+    "e2_genes_present": "200 of 200",
+    "e2_genes_without_a_value": 0
+   }
+  ]
+ },
+ "e2_checkpoint_genes": {
+  "checkpoint": "qhl-hts002-equation-candidate-0.3.0-E2_expression",
+  "n_genes": 200
+ },
+ "step5_pairs": [
+  {
+   "high": "NCI-H1105",
+   "low": "NCI-H146",
+   "drugset": "525",
+   "plates": 5,
+   "contrast": 6.077166
+  },
+  {
+   "high": "NCI-H1105",
+   "low": "NCI-H1836",
+   "drugset": "525",
+   "plates": 5,
+   "contrast": 4.97448
+  },
+  {
+   "high": "COR-L279",
+   "low": "SHP-77",
+   "drugset": "284",
+   "plates": 4,
+   "contrast": 6.840748
+  },
+  {
+   "high": "COR-L279",
+   "low": "NCI-H69",
+   "drugset": "284",
+   "plates": 4,
+   "contrast": 5.998813
+  },
+  {
+   "high": "COR-L279",
+   "low": "COR-L88",
+   "drugset": "284",
+   "plates": 4,
+   "contrast": 4.614472
+  },
+  {
+   "high": "COR-L88",
+   "low": "SHP-77",
+   "drugset": "284",
+   "plates": 4,
+   "contrast": 2.226276
+  }
+ ],
+ "chosen_pair": {
+  "high_biomarker": {
+   "cell_line_name": "NCI-H1105",
+   "sanger_model_id": "SIDM00652",
+   "depmap_id": "ACH-000780",
+   "rrid": "CVCL_1455",
+   "cosmic_id": "908468",
+   "oncotree_lineage": "Lung",
+   "oncotree_subtype": "Small Cell Lung Cancer",
+   "donor_group": "donor:PT-SCGBeX",
+   "prism_role_of_donor": "not_in_prism_split",
+   "row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM00652|Glo|4d",
+   "n_plates": 3,
+   "n_wells": 3,
+   "plates": [
+    "54357",
+    "54358",
+    "54359"
+   ],
+   "drugsets": [
+    "525"
+   ],
+   "projects": [
+    "GDSC_Plus"
+   ],
+   "biomarker_log2_tpm1": 6.364047,
+   "e2_genes_present": "200 of 200",
+   "e2_genes_without_a_value": 0
+  },
+  "low_biomarker": {
+   "cell_line_name": "NCI-H146",
+   "sanger_model_id": "SIDM00698",
+   "depmap_id": "ACH-000506",
+   "rrid": "CVCL_1473",
+   "cosmic_id": "910899",
+   "oncotree_lineage": "Lung",
+   "oncotree_subtype": "Small Cell Lung Cancer",
+   "donor_group": "donor:PT-VTukYY",
+   "prism_role_of_donor": "not_in_prism_split",
+   "row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM00698|Glo|4d",
+   "n_plates": 2,
+   "n_wells": 2,
+   "plates": [
+    "44226",
+    "45340"
+   ],
+   "drugsets": [
+    "525"
+   ],
+   "projects": [
+    "GDSC_Plus"
+   ],
+   "biomarker_log2_tpm1": 0.286881,
+   "e2_genes_present": "200 of 200",
+   "e2_genes_without_a_value": 0
+  },
+  "drugset": "525",
+  "biomarker": "SLFN11",
+  "biomarker_contrast_log2_tpm1": 6.077166
+ },
+ "files_read": {
+  "biomarker_panel": {
+   "path": "experiments/equation-search-1/biomarker-panel.json",
+   "sha256": "a48c26fba352919c853fb9f6628f74ee66e882cf60594e087552956a190327d5"
+  },
+  "cohort": {
+   "path": "experiments/gdsc2-external-test-1/cohort.csv.gz",
+   "sha256": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa"
+  },
+  "well_scan_metadata_only": {
+   "path": ".data-cache/external-test-1/well-scan.json",
+   "sha256": "9f8e511eb13edee4d8fdf1b711f2935192141f53d1a2e31f0e300e44295936bf"
+  },
+  "depmap_model_table": {
+   "path": ".data-cache/depmap-24q4/model/Model.csv",
+   "sha256": "b7a0c1385e6cef30132b56aff61f1261d11e3f490490b355c430d32ee0dbdcfa"
+  },
+  "depmap_expression": {
+   "path": ".data-cache/depmap-24q4/expression.npy",
+   "sha256": "92451ef0206ebd7e54a9b79c589d28dc4728cbe12667fc38d77239bbe418fde9"
+  },
+  "e2_manifest_gene_lists_only": {
+   "path": ".data-cache/checkpoints/qhl-hts002-equation-candidate-0.3.0-E2_expression/manifest.json",
+   "sha256": "cbdfbba2f0c83c1f1b037f03bfdfd3a4c290f5aa72ef2d91170e792a9e9f2cea"
+  }
+ },
+ "not_read": {
+  "saved GDSC2 labels": ".data-cache/external-test-1/labels.csv.gz",
+  "committed predictions": "experiments/gdsc2-external-test-1/predictions.csv.gz",
+  "raw intensities": "INTENSITY column of GDSC2_public_raw_data_27Oct23.csv.zip",
+  "model weights": "arrays.npz of every checkpoint",
+  "equation search results": "experiments/equation-search-1/*.csv, attempts and weights"
+ }
+}
