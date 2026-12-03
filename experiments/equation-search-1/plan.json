@@ -1,0 +1,407 @@
+{
+ "format": "qhl-equation-search-plan/1",
+ "experiment_id": "qhl-equation-search-1",
+ "status": "Development experiment on GDSC2 8.5, a study QHL has already inspected. Written and committed before any equation of this search was fitted to a measured response. Nothing here is a confirmation, whatever it shows. A result that no new equation improves on the baseline is a valid outcome.",
+ "question": "Is there an interpretable equation for the difference between cells that predicts held-out GDSC2 donors better than E2 scaled by one multiplier?",
+ "what_was_already_known": [
+  "External test 1 (registered, scored once): E2 did not improve on E1; predicting no cell difference (E0) was as good as either.",
+  "E2 scale experiment (development): E2's cell effect times about 0.43 lowered held-out error by 0.0087 log2 units against E0 (95% interval -0.0102 to -0.0067), in 5 of 5 donor folds; held-out error 0.39589 against 0.40462 for E0, 0.40566 for E1 and 0.40506 for E2.",
+  "Descriptive results seen before this plan: E2's ranks correlate with measured ranks (within-group Spearman about 0.15) and E1's barely do; E2 does better at the highest dose than at the others; the fitted multiplier varied from 0.37 to 0.49 across folds.",
+  "The families below were chosen with that knowledge. That is why every choice is made inside training donors and why the whole procedure is also run on shuffled data."
+ ],
+ "inputs": {
+  "labels": ".data-cache/external-test-1/labels.csv.gz, saved by the one-time scoring run of external test 1; local, never in Git",
+  "labels_sha256": "f6f2d087bd5bb31ba7f220d6f315572d1e740e4c6c766e7b407ce1ae1e7c40db",
+  "labels_floor_log2": -10,
+  "cohort_sha256": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa",
+  "frozen_predictions_sha256": "4bcb039bbb52adf9fc9bb2763d78f9351d8d8ba7d33cdae6c521b5519136039c",
+  "e2_scale_result_sha256": "4bf390ffd1143f18810c083aec587c1e1947c0df60e843ee005830e4b646e297",
+  "rows": 49836,
+  "drug_dose_groups": 214,
+  "compounds": 59,
+  "donors": 466,
+  "cell_models": 466,
+  "expression": "DepMap 24Q4 log2(TPM+1), the matrix the frozen models read; pretreatment",
+  "design": "Every term of the frozen checkpoints was rebuilt for every cohort cell at every cohort drug-dose group without reading an outcome, and sums to the frozen predictions (largest difference 1.8e-15).",
+  "no_new_outcome_access": "The raw GDSC2 file is not read and the one-time scoring command is not run. The code of this experiment has no call to either. LN_IC50, AUC, RMSE and Z_SCORE are not loaded."
+ },
+ "search": {
+  "what_a_candidate_predicts": "a cell effect: the cell's log2 viability minus the mean of its drug-dose group among the cells compared. The group level is not predicted and does not enter the metric.",
+  "formula_versus_setting": "A formula is a set of terms and how their weights are indexed (what multiplies what, and which index a weight carries). Two formulas differ in structure. A setting is a shrinkage strength, a gene count or the loss of the same formula. Formulas and settings are counted separately; only formulas count toward the 100-200 target.",
+  "formulas": 134,
+  "settings": 550,
+  "by_family": {
+   "S": 53,
+   "P": 15,
+   "B": 12,
+   "T": 18,
+   "G": 18,
+   "C": 12,
+   "TG": 6
+  },
+  "registry_file": "experiments/equation-search-1/formula-registry.json",
+  "registry_sha256": "92b13437cc50ec036a3073ba8292f0ac828df2617a984351e7de86bb79e4b501",
+  "registry_order": "the order of the registry file; it breaks ties",
+  "families": {
+   "S": "one frozen PRISM-fitted term with a multiplier whose form varies: one number, linear or quadratic in dose, linear in PRISM's activity, per dose level with neighbouring levels pulled together, per drug shrunk to the shared value, per drug and dose, rescaled to the observed spread, per lineage, or linear in PRISM's support for the drug's model",
+   "P": "two or three parts of the same checkpoint with separate multipliers: the dose-independent and dose-dependent expression terms of E2, the tissue terms of E1, the tissue and expression terms of E3a, and E2's expression term split into a general score of the cell and a drug-specific remainder",
+   "B": "blends of E2's expression term and E1's tissue term with separate multipliers",
+   "T": "lineage offsets fitted on GDSC2 training donors, per drug or shared, alone or on top of a rescaled E2 term or blend; shrunk toward zero",
+   "G": "small gene signatures fitted on GDSC2 training donors, per drug or shared: 1 to 30 genes screened inside the training fold, ridge weights shrunk toward zero; alone or on top of a rescaled E2 term or blend",
+   "C": "a proliferation index (11 cell-cycle genes named in the code) with a weight per drug or one shared weight, alone or on top of a rescaled E2 term",
+   "TG": "lineage offsets, then a gene signature on what the offsets leave, per drug"
+  },
+  "terms_from_frozen_checkpoints": {
+   "dE2": "E2's expression term, X·w + (X·z)·v",
+   "dE2x": "E2's dose-independent expression term, X·w",
+   "dE2xz": "E2's dose-dependent expression term, (X·z)·v",
+   "dE1": "E1's tissue term, T·a + (T·z)·b",
+   "dE1t": "E1's dose-independent tissue term, T·a",
+   "dE1tz": "E1's dose-dependent tissue term, (T·z)·b",
+   "dE3a": "E3a's tissue and expression terms, T·a + (T·z)·b + X·w",
+   "dE3ax": "E3a's expression term, X·w",
+   "dE3at": "E3a's tissue terms, T·a + (T·z)·b",
+   "G": "the cell's general expression score: the mean of dE2x over the 59 compounds",
+   "dE2x - G": "E2's dose-independent expression term minus the cell's general score"
+  },
+  "weight_structures": {
+   "global": "one multiplier",
+   "dose_linear": "a multiplier linear in log10 concentration: l0 + l1·zc",
+   "dose_quadratic": "a multiplier quadratic in log10 concentration: l0 + l1·zc + l2·zc^2",
+   "activity": "a multiplier linear in PRISM's median effect at that dose: l0 + l1·|E0|",
+   "dose_step": "one multiplier per PRISM dose level, neighbouring levels pulled together",
+   "per_drug": "one multiplier per drug, shrunk toward the shared multiplier",
+   "per_drug_dose_linear": "per drug, linear in log10 concentration, shrunk toward the shared line",
+   "per_group": "one multiplier per drug and dose, shrunk toward the drug's and the shared multiplier",
+   "spread": "one multiplier on the term rescaled to the group's observed spread in the training donors",
+   "per_lineage": "one multiplier per lineage, shrunk toward the shared multiplier",
+   "support": "a multiplier linear in the support PRISM gave the drug's model: l0 + l1·s"
+  },
+  "amplitudes_of_new_terms": {
+   "flat": "the same at every dose of the drug",
+   "spread": "scaled by the dose group's observed spread in the training donors, relative to the drug's mean",
+   "activity": "scaled by PRISM's median effect |E0| at the dose, relative to the drug's mean"
+  },
+  "symbols_and_units": {
+   "cell effect": {
+    "definition": "a cell's log2 viability minus the mean log2 viability of the cells compared in the same drug-dose group; an equation predicts this difference, never the group's level",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "zc": {
+    "definition": "log10 of the tested concentration in uM, minus the mean of that quantity over the cohort's drug-dose groups",
+    "unit": "log10 uM"
+   },
+   "|E0|": {
+    "definition": "absolute value of PRISM's median log2 fold change at the drug and dose (the E0 prediction)",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "l": {
+    "definition": "a multiplier fitted on GDSC2 training donors; l1 is per log10 uM beside zc, per log2 unit beside |E0| and per unit of s beside s",
+    "unit": "dimensionless"
+   },
+   "r[drug, dose]": {
+    "definition": "spread (SD) of the measured cell effects divided by the spread of the term, among the training donors of the drug-dose group, clipped to 0..5",
+    "unit": "dimensionless"
+   },
+   "s[drug]": {
+    "definition": "5 minus log10 of the ridge penalty PRISM's inner cross-validation chose for the drug's model; larger when PRISM supported a less shrunk model",
+    "unit": "dimensionless"
+   },
+   "u[drug, lineage]": {
+    "definition": "offset of a lineage for a drug, fitted for lineages with at least 3 training cells and zero for the others",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "u[lineage]": {
+    "definition": "offset of a lineage shared by all drugs, fitted for lineages with at least 3 training cells and zero for the others",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "x[g]": {
+    "definition": "pretreatment expression of gene g, log2(TPM+1), minus its mean and divided by its SD over the training cells",
+    "unit": "SD of log2(TPM+1)"
+   },
+   "b[drug, g]": {
+    "definition": "weight of gene g for the drug; the genes are the K (at most 30) of the 5000 most variable genes that correlate most with the drug's training residual, chosen inside the training fold",
+    "unit": "log2 units per SD"
+   },
+   "b[g]": {
+    "definition": "weight of gene g shared by all drugs; the genes are chosen inside the training fold",
+    "unit": "log2 units per SD"
+   },
+   "p": {
+    "definition": "proliferation index: the mean log2(TPM+1) of BIRC5, CCNB1, CDC20, NUF2, CEP55, NDC80, MKI67, PTTG1, RRM2, TYMS, UBE2C, minus its mean and divided by its SD over the training cells",
+    "unit": "SD of the index"
+   },
+   "q[drug]": {
+    "definition": "weight of the proliferation index for the drug",
+    "unit": "log2 units per SD"
+   },
+   "q": {
+    "definition": "weight of the proliferation index shared by all drugs",
+    "unit": "log2 units per SD"
+   },
+   "A[drug, dose]": {
+    "definition": "amplitude of a new term at a dose: the group's measured spread among the training donors (spread) or |E0| (activity), divided by the drug's mean of the same quantity",
+    "unit": "dimensionless"
+   },
+   "dE2": {
+    "definition": "E2's expression term, X·w + (X·z)·v; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "dE2x": {
+    "definition": "E2's dose-independent expression term, X·w; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "dE2xz": {
+    "definition": "E2's dose-dependent expression term, (X·z)·v; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "dE1": {
+    "definition": "E1's tissue term, T·a + (T·z)·b; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "dE1t": {
+    "definition": "E1's dose-independent tissue term, T·a; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "dE1tz": {
+    "definition": "E1's dose-dependent tissue term, (T·z)·b; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "dE3a": {
+    "definition": "E3a's tissue and expression terms, T·a + (T·z)·b + X·w; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "dE3ax": {
+    "definition": "E3a's expression term, X·w; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "dE3at": {
+    "definition": "E3a's tissue terms, T·a + (T·z)·b; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "G": {
+    "definition": "the cell's general expression score: the mean of dE2x over the 59 compounds; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   },
+   "dE2x - G": {
+    "definition": "E2's dose-independent expression term minus the cell's general score; weights of the frozen PRISM-fitted checkpoint, unchanged",
+    "unit": "log2 units of viability (log2 of treated over vehicle signal)"
+   }
+  },
+  "settings_grids": {
+   "shrinkage_of_indexed_multipliers_tau": [
+    0.3,
+    1.0,
+    3.0,
+    10.0
+   ],
+   "per_drug_and_dose_tau_pairs": [
+    [
+     1.0,
+     1.0
+    ],
+    [
+     1.0,
+     10.0
+    ],
+    [
+     3.0,
+     3.0
+    ],
+    [
+     10.0,
+     10.0
+    ]
+   ],
+   "dose_step_smoothing_tau": [
+    0.1,
+    1.0,
+    10.0
+   ],
+   "one_multiplier_loss": [
+    "l2",
+    "l1"
+   ],
+   "gene_counts": [
+    1,
+    3,
+    10,
+    30
+   ],
+   "gene_ridge_alpha": [
+    0.3,
+    3.0,
+    30.0
+   ],
+   "gene_universe": "the 5000 genes of highest variance among the training cells",
+   "tissue_then_genes": [
+    [
+     1.0,
+     3,
+     3.0
+    ],
+    [
+     1.0,
+     3,
+     30.0
+    ],
+    [
+     1.0,
+     10,
+     3.0
+    ],
+    [
+     1.0,
+     10,
+     30.0
+    ],
+    [
+     10.0,
+     3,
+     3.0
+    ],
+    [
+     10.0,
+     3,
+     30.0
+    ],
+    [
+     10.0,
+     10,
+     3.0
+    ],
+    [
+     10.0,
+     10,
+     30.0
+    ]
+   ],
+   "lineage_minimum_training_cells": 3
+  },
+  "ideas_covered": {
+   "similar doses share information": "dose_step (neighbouring PRISM dose levels pulled together), dose_linear and dose_quadratic multipliers, per_group multipliers shrunk toward the drug's value",
+   "a drug-specific expression effect that varies smoothly with dose": "per_drug_dose_linear on E2's term; separate multipliers for E2's dose-independent and dose-dependent expression terms; activity multipliers",
+   "shrinking poorly supported effects toward zero": "ridge on every indexed weight; lineage offsets only for lineages with at least 3 training cells; support multipliers that depend on how strongly PRISM supported the drug's model; gene weights shrunk by alpha"
+  }
+ },
+ "folds": {
+  "unit": "donor group. In this cohort each of the 466 donor groups has one cell model; every row (sample, repeat, well, dose) of a donor is in one outer fold and, inside a training set, in one inner fold.",
+  "outer": {
+   "folds": 5,
+   "file": "experiments/gdsc2-e2-scale-dev-1/folds.csv",
+   "sha256": "dbe0477d79784c06b540d5589ee6d37920e7b3169415e02cde742e372a6f8b79",
+   "note": "the five donor folds of the E2 scale experiment, unchanged, so the comparators can be checked against its published fold values"
+  },
+  "inner": {
+   "folds": 4,
+   "assignment": "the training donors of an outer fold are sorted by SHA-256 of '<salt>|<donor group>' and dealt to inner folds in turn; no random number and no outcome is used",
+   "salt": "qhl-equation-search-1|inner"
+  }
+ },
+ "fitting": {
+  "where": "Everything fitted from GDSC2 is fitted on training donors only: multipliers, lineage offsets, the gene universe, gene standardization, the gene screen, gene weights, the proliferation index's standardization, amplitude tables and spread ratios. Group means used for centring are taken over the rows being fitted or scored, never across the split.",
+  "multipliers_on_frozen_terms": "penalized weighted least squares with the row weights of the metric (each scored compound counts equally, each of its drug-dose groups equally, each cell of a group equally); a single multiplier is also fitted by minimizing the metric itself (weighted median, loss 'l1')",
+  "new_terms": "fitted in a second step on what the rescaled frozen terms leave unexplained in the training donors (stagewise), by ridge with the same row weights; the base term's setting is the one its own inner folds chose",
+  "frozen_checkpoints": "E0, E1, E2 and E3a are used as frozen. None is refitted or changed."
+ },
+ "comparators": {
+  "same_rows": "The selected procedure, scaled E2, E2, E1 and E0 are scored on identical held-out rows.",
+  "scaled_E2": "The multiplier of scaled E2 is refitted on each training set (inner and outer) by the method of the E2 scale experiment: the metric minimized over 0..1. The published multiplier 0.4341666301573871 was fitted on all 466 donors and is not used anywhere in this search.",
+  "checkpoints_that_saw_evaluation_donors": "The same rule holds for any fitted quantity: nothing fitted on a donor is used to predict that donor. The frozen PRISM checkpoints were fitted on 329 PRISM donor groups; the cohort excludes every cell model sharing a donor with them, so they have seen none of the 466 donors. The candidate E2_scaled-gdsc2-dev-1 has seen all 466 and is not used.",
+  "check": "The refitted multiplier and the four comparators' held-out errors are compared, per fold, with the published values of the E2 scale experiment."
+ },
+ "metric": {
+  "primary": "compound-macro cell-effect MAE in log2 units: within each drug-dose group, |observed deviation from the group mean - predicted deviation from the group mean|, averaged over cells, then groups of a compound, then compounds. Groups need at least 10 cell models from 10 donors among the rows scored.",
+  "also_reported": [
+   "within-group Spearman rank correlation (compound-macro mean)",
+   "coverage: rows, groups, compounds and donors scored",
+   "paired donor bootstrap: 1,000 draws per held-out fold, seed 1904 + fold; pooled estimate = mean of the five fold values, pooled interval = 95% percentile interval of the mean of the fold draws",
+   "per compound: procedure minus scaled E2 and minus E0, and which compounds got worse"
+  ]
+ },
+ "selection": {
+  "step_1_settings": "For each formula, the setting with the lowest mean inner-fold error.",
+  "step_2_formula": "Among formulas, the lowest mean inner-fold error; formulas within 0.001 of the best count as tied, and the tie goes to the formula with the fewest non-zero weights, then the earlier one in the registry.",
+  "step_3_fallback": "The chosen formula is used only if its inner-fold error is at least 0.004 below the refitted scaled E2's inner-fold error and it is not scaled E2's own formula (S.e2:global). Otherwise the procedure predicts with the refitted scaled E2.",
+  "step_4_refit": "The chosen formula is refitted on all outer training donors at its chosen setting and predicts the outer held-out donors once.",
+  "what_is_scored": "The whole procedure, on donors that took no part in any step of it. The held-out error of single formulas is reported in the table for description and plays no part in the verdict.",
+  "minimum_worthwhile_improvement": 0.004,
+  "tie_tolerance": 0.001,
+  "why_this_minimum": "0.004 log2 units is about 1% of the error and about half of what scaling E2 gained over predicting no cell difference (0.0087). Differences between folds of that gain had a standard deviation of about 0.002, so a smaller gain would not be told apart from fold-to-fold variation, and would not justify a more complicated equation."
+ },
+ "decision_rule": {
+  "a_new_equation_improves_on_scaled_E2": [
+   "a new equation was selected in at least one outer fold",
+   "pooled procedure - scaled E2 is at most -0.004",
+   "the pooled 95% interval of that difference lies below zero",
+   "the procedure is below scaled E2 in at least 4 of 5 folds",
+   "the same procedure shows an apparent gain over E0 in at most 5% of the shuffled datasets"
+  ],
+  "otherwise": "no new equation improves on scaled E2",
+  "verdicts": [
+   "a new equation improves on scaled E2",
+   "no new equation improves on scaled E2"
+  ]
+ },
+ "controls": {
+  "shuffles": 100,
+  "shuffle": "the cells are permuted so that no cell keeps its own features (one cycle); every row takes the lineage, expression and checkpoint terms of another cell. Outcomes, groups and folds stay. The whole procedure, comparator included, is rerun.",
+  "shuffle_seed": 20261203,
+  "apparent_gain": "pooled procedure - E0 at most -0.004; also reported: how often the pooled interval lies below zero, how often a new equation is selected in any fold, how often the full rule against scaled E2 passes, and how often the best single formula picked by its held-out error (the mistake nesting prevents) appears to gain",
+  "planted": {
+   "what": "a known cell effect is added to shuffled data, so the real signal is destroyed and only the planted one remains",
+   "scenarios": {
+    "incumbent_only": "0.4·dE2: the truth is the comparator's formula; a new equation should not be selected",
+    "activity_multiplier": "(0.15 + 0.25·|E0|)·dE2: the truth is S.e2:activity",
+    "tissue_offsets": "0.4·dE2 + u[drug, lineage], u ~ Normal(0, 0.3): the truth is T.tissue.flat@e2:global"
+   },
+   "magnitudes": [
+    1.0,
+    0.5
+   ],
+   "replicates_each": 4,
+   "seed": 20261204,
+   "expected": "incumbent_only: no new equation selected; activity_multiplier and tissue_offsets: a formula containing the planted term selected and the rule passed, more often at magnitude 1.0 than 0.5"
+  },
+  "bootstrap_draws_in_controls": 300
+ },
+ "budget": {
+  "cpu_seconds": 18000,
+  "how_measured": "process CPU time of the fold jobs, summed",
+  "order": "the real outcomes first (5 outer folds), then the 24 planted datasets, then the shuffles in order; three datasets at a time",
+  "stop_rule": "no dataset is started once the CPU time used reaches the budget. Whatever was completed is reported and what was not attempted is listed. The search is not extended, repeated or resumed, whatever the result.",
+  "pilot": "one outer fold on random numbers in place of outcomes took 20.0 CPU-seconds (1.7 CPU-minutes per dataset), so the 125 datasets are expected to use about 3.5 CPU-hours",
+  "runs": "once; the run command refuses when a result exists"
+ },
+ "records": {
+  "every_attempt": "experiments/equation-search-1/attempts.csv.gz: every formula, setting and outer fold on the real outcomes with its inner-fold error or its failure",
+  "table": "experiments/equation-search-1/equation-results.csv: one row per formula, failures included",
+  "controls": "experiments/equation-search-1/controls.json: every shuffled and planted dataset",
+  "weights": "the fitted weights of the finalists stay in .data-cache/equation-search-1/weights (they carry gene-level weights fitted on GDSC2); their SHA-256 is committed",
+  "committed_files_are_aggregates": "no row-level outcome, no cell-level measured value and no weight file is committed"
+ },
+ "finalists": {
+  "who": "every formula selected in an outer fold, every formula that was best in the inner folds of an outer fold, then the formulas with the lowest inner-fold error until there are seven",
+  "shown": "the equation, each term with its definition and unit, the held-out error against the four comparators, and a worked example",
+  "worked_example": "the held-out row of outer fold 0 with the smallest row id, the same row for every finalist: every term's value, weight and product from the weights fitted without that cell's fold, the group reference, and the predicted cell effect. 'python src/equation_search.py example' recomputes it from the saved weights. The measured value of the single cell is not shown."
+ },
+ "biomarker_panel": {
+  "file": "experiments/equation-search-1/biomarker-panel.json",
+  "sha256": "a48c26fba352919c853fb9f6628f74ee66e882cf60594e087552956a190327d5",
+  "recorded": "before any finalist existed",
+  "rule": "in the panel file; agreements, contradictions and inconclusive cases are reported for the measured data and for each model separately; viability only"
+ },
+ "registry_event": "An 'equation_selection' event is recorded for GDSC2 8.5 (already development data) in the study registry before the first fit.",
+ "seeds": {
+  "bootstrap": 1904,
+  "shuffles": 20261203,
+  "planted": 20261204,
+  "folds": "by hash; no random number"
+ },
+ "limits": [
+  "GDSC2 8.5 has been inspected, and the families were chosen after reading its earlier results. A gain here is a development finding and needs an untouched study or a blinded experiment.",
+  "The outer folds are the folds on which scaled E2 was already evaluated; the comparator's published gain is therefore not new evidence.",
+  "One laboratory, one assay, cell lines only. Nothing here speaks to primary cells, tumours or patients.",
+  "The search is finite: 134 formulas of seven families. Not finding a better equation among them does not show that none exists."
+ ]
+}

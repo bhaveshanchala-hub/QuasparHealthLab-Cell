@@ -1,0 +1,641 @@
+{
+ "format": "qhl-biomarker-panel/1",
+ "experiment_id": "qhl-equation-search-1",
+ "status": "Recorded and committed before any equation of the search was fitted. Every citation was checked against its PubMed record and, where the text could be opened, against the paper; corrections made by that check are kept in the evidence text.",
+ "what_is_compared": "Each association concerns pretreatment expression of one gene and VIABILITY after one compound. RNA change after treatment and morphology are different measurements and are not used as evidence for a viability association.",
+ "roles": {
+  "testable": "the compound is in the cohort and the source reports the direction for this compound",
+  "context_only": "listed for context and never scored: a class inference, a different compound, no numerical viability measurement with units in the text that could be checked (a statement such as 'top predictor' or 'strong response' is context), or a direction the source does not establish"
+ },
+ "rule": {
+  "cells": "the cohort cells measured with the compound in its drug-dose group with the most cells (ties: the highest concentration); restricted to context_lineages when at least 10 such cells exist, otherwise all lineages with 'context not matched' recorded",
+  "expression": "log2(TPM+1) of the gene in DepMap 24Q4, the expression the models read",
+  "model_implied": "Spearman correlation between the gene's expression and a model's predicted cell effect for cells the model's weights never saw (held-out outer folds), for E1, E2 (scaled E2 has the same ranks) and each finalist",
+  "measured": "Spearman correlation between the gene's expression and the measured log2 viability of the same cells in GDSC2 8.5 (development data), reported beside the model-implied value and never merged with it",
+  "interval": "95% percentile interval from 1,000 bootstrap draws of cells, seed 1904",
+  "agreement": "the correlation has the expected sign and its interval excludes zero",
+  "contradiction": "the correlation has the opposite sign and its interval excludes zero",
+  "inconclusive": "anything else, including fewer than 10 cells or a gene missing from the expression matrix",
+  "flags": "an association whose source reuses the training screen (PRISM) is scored but not counted as independent support; sources using GDSC or CTRP response data are marked"
+ },
+ "not_in_the_cohort": "Corsello 2020 also reports tepoxalin with high ABCB1 (more killing), PDE3A expression with anagrelide and zardaverine (more killing) and disulfiram with low MT1E/MT2A (Pearson 0.33 and 0.23 across 560 lines). Those compounds are not in the 59-compound cohort, and the source is the training screen.",
+ "sources": {
+  "kelland1999": {
+   "citation": "Kelland LR et al. DT-Diaphorase expression and tumor cell sensitivity to 17-allylamino,17-demethoxygeldanamycin, an inhibitor of heat shock protein 90. J Natl Cancer Inst 1999;91(22):1940-9.",
+   "doi": "10.1093/jnci/91.22.1940",
+   "pmid": "10564678",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "abstract only"
+  },
+  "barretina2012": {
+   "citation": "Barretina J et al. The Cancer Cell Line Encyclopedia enables predictive modelling of anticancer drug sensitivity. Nature 2012;483(7391):603-7.",
+   "doi": "10.1038/nature11003",
+   "pmid": "22460905",
+   "response_data_from": "CCLE pharmacology (activity area over an 8-point dose-response curve)",
+   "checked_from": "full text"
+  },
+  "zoppoli2012": {
+   "citation": "Zoppoli G et al. Putative DNA/RNA helicase Schlafen-11 (SLFN11) sensitizes cancer cells to DNA-damaging agents. Proc Natl Acad Sci U S A 2012;109(37):15030-5.",
+   "doi": "10.1073/pnas.1205943109",
+   "pmid": "22927417",
+   "response_data_from": "NCI-60 (CellMiner) and authors' own experiments",
+   "checked_from": "full text, through a summarizing fetch; numbers cross-checked in the Europe PMC full-text index"
+  },
+  "murai2016": {
+   "citation": "Murai J et al. Resistance to PARP inhibitors by SLFN11 inactivation can be overcome by ATR inhibition. Oncotarget 2016;7(47):76534-76550.",
+   "doi": "10.18632/oncotarget.12266",
+   "pmid": "27708213",
+   "response_data_from": "NCI-60 and authors' own experiments",
+   "checked_from": "full text"
+  },
+  "lok2017": {
+   "citation": "Lok BH et al. PARP Inhibitor Activity Correlates with SLFN11 Expression and Demonstrates Synergy with Temozolomide in Small Cell Lung Cancer. Clin Cancer Res 2017;23(2):523-535.",
+   "doi": "10.1158/1078-0432.CCR-16-1040",
+   "pmid": "27440269",
+   "response_data_from": "GDSC IC50 and authors' own experiments",
+   "checked_from": "full text"
+  },
+  "konecny2006": {
+   "citation": "Konecny GE et al. Activity of the dual kinase inhibitor lapatinib (GW572016) against HER-2-overexpressing and trastuzumab-treated breast cancer cells. Cancer Res 2006;66(3):1630-9.",
+   "doi": "10.1158/0008-5472.CAN-05-1182",
+   "pmid": "16452222",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "abstract only"
+  },
+  "daemen2013": {
+   "citation": "Daemen A et al. Modeling precision treatment of breast cancer. Genome Biol 2013;14(10):R110.",
+   "doi": null,
+   "pmid": "24176112",
+   "response_data_from": "authors' own screen",
+   "checked_from": "full text"
+  },
+  "yauch2005": {
+   "citation": "Yauch RL et al. Epithelial versus mesenchymal phenotype determines in vitro sensitivity and predicts clinical activity of erlotinib in lung cancer patients. Clin Cancer Res 2005;11(24 Pt 1):8686-98.",
+   "doi": "10.1158/1078-0432.CCR-05-1492",
+   "pmid": "16361555",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "abstract only"
+  },
+  "pan2014": {
+   "citation": "Pan R et al. Selective BCL-2 inhibition by ABT-199 causes on-target cell death in acute myeloid leukemia. Cancer Discov 2014;4(3):362-75.",
+   "doi": "10.1158/2159-8290.CD-13-0609",
+   "pmid": "24346116",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "full text"
+  },
+  "rees2016": {
+   "citation": "Rees MG et al. Correlating chemical sensitivity and basal gene expression reveals mechanism of action. Nat Chem Biol 2016;12(2):109-16.",
+   "doi": null,
+   "pmid": "26656090",
+   "response_data_from": "Broad CTRP",
+   "checked_from": "full text"
+  },
+  "vandelft2006": {
+   "citation": "van Delft MF et al. The BH3 mimetic ABT-737 targets selective Bcl-2 proteins and efficiently induces apoptosis via Bak/Bax if Mcl-1 is neutralized. Cancer Cell 2006;10(5):389-99.",
+   "doi": "10.1016/j.ccr.2006.08.027",
+   "pmid": "17097561",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "full text, through a summarizing fetch; numbers cross-checked in the Europe PMC full-text index"
+  },
+  "konopleva2006": {
+   "citation": "Konopleva M et al. Mechanisms of apoptosis sensitivity and resistance to the BH3 mimetic ABT-737 in acute myeloid leukemia. Cancer Cell 2006;10(5):375-88.",
+   "doi": "10.1016/j.ccr.2006.10.006",
+   "pmid": "17097560",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "abstract only"
+  },
+  "szakacs2004": {
+   "citation": "Szakacs G et al. Predicting drug sensitivity and resistance: profiling ABC transporter genes in cancer cells. Cancer Cell 2004;6(2):129-37.",
+   "doi": "10.1016/j.ccr.2004.06.026",
+   "pmid": "15324696",
+   "response_data_from": "NCI-60",
+   "checked_from": "abstract only"
+  },
+  "corsello2020": {
+   "citation": "Corsello SM et al. Discovering the anti-cancer potential of non-oncology drugs by systematic viability profiling. Nat Cancer 2020;1(2):235-248.",
+   "doi": "10.1038/s43018-019-0018-6",
+   "pmid": "32613204",
+   "response_data_from": "Broad PRISM Repurposing screen",
+   "checked_from": "full text"
+  },
+  "dry2010": {
+   "citation": "Dry JR et al. Transcriptional pathway signatures predict MEK addiction and response to selumetinib (AZD6244). Cancer Res 2010;70(6):2264-73.",
+   "doi": "10.1158/0008-5472.CAN-09-1577",
+   "pmid": "20215513",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "full text"
+  },
+  "doyle1998": {
+   "citation": "Doyle LA et al. A multidrug resistance transporter from human MCF-7 breast cancer cells. Proc Natl Acad Sci U S A 1998;95(26):15665-70.",
+   "doi": "10.1073/pnas.95.26.15665",
+   "pmid": "9861027",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "full text, through a summarizing fetch; numbers cross-checked in the Europe PMC full-text index"
+  },
+  "zhang2012": {
+   "citation": "Zhang J et al. Translating the therapeutic potential of AZD4547 in FGFR1-amplified non-small cell lung cancer through the use of patient-derived tumor xenograft models. Clin Cancer Res 2012;18(24):6658-67.",
+   "doi": null,
+   "pmid": "23082000",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "abstract only"
+  },
+  "xie2013": {
+   "citation": "Xie L et al. FGFR2 gene amplification in gastric cancer predicts sensitivity to the selective FGFR inhibitor AZD4547. Clin Cancer Res 2013;19(9):2572-83.",
+   "doi": null,
+   "pmid": "23493349",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "abstract only"
+  },
+  "zou2007": {
+   "citation": "Zou HY et al. An orally available small-molecule inhibitor of c-Met, PF-2341066, exhibits cytoreductive antitumor efficacy through antiproliferative and antiangiogenic mechanisms. Cancer Res 2007;67(9):4408-17.",
+   "doi": "10.1158/0008-5472.CAN-06-4443",
+   "pmid": "17483355",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "abstract only"
+  },
+  "davidson2004": {
+   "citation": "Davidson JD et al. An increase in the expression of ribonucleotide reductase large subunit 1 is associated with gemcitabine resistance in non-small cell lung cancer cell lines. Cancer Res 2004;64(11):3761-6.",
+   "doi": "10.1158/0008-5472.CAN-03-3363",
+   "pmid": "15172981",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "abstract only"
+  },
+  "reddel1985": {
+   "citation": "Reddel RR et al. Differential sensitivity of human breast cancer cell lines to the growth-inhibitory effects of tamoxifen. Cancer Res 1985;45(4):1525-31.",
+   "doi": null,
+   "pmid": "3978620",
+   "response_data_from": "authors' own experiments",
+   "checked_from": "abstract only"
+  },
+  "knudsen2014": {
+   "citation": "Knudsen S et al. Development and validation of a gene expression score that predicts response to fulvestrant in breast cancer patients. PLoS One 2014;9(2):e87415.",
+   "doi": "10.1371/journal.pone.0087415",
+   "pmid": "24505287",
+   "response_data_from": "NCI-60 and a 20-line breast panel",
+   "checked_from": "full text"
+  }
+ },
+ "associations": [
+  {
+   "id": "B01",
+   "compound": "Tanespimycin",
+   "gene": "NQO1",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "two human tumour cell panels and an isogenic colon pair; about 480 CCLE lines",
+   "context_lineages": null,
+   "biomarker_measured_as": "enzyme activity and protein (Kelland); mRNA (CCLE)",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "Growth inhibition by SRB: NQO1 transfection into DT-diaphorase-deficient BE colon cells gave a 32-fold increase in growth-inhibitory activity; panel relationship reported as positive without a coefficient. CCLE: NQO1 mRNA is the top predictive feature of 17-AAG activity area (no coefficient in text).",
+   "sources": [
+    "kelland1999",
+    "barretina2012"
+   ],
+   "flags": [],
+   "note": null
+  },
+  {
+   "id": "B02",
+   "compound": "Camptothecin",
+   "gene": "SLFN11",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "NCI-60, pan-cancer",
+   "context_lineages": null,
+   "biomarker_measured_as": "mRNA",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "NCI-60 activity as -log10 GI50 (molar): Pearson r = 0.707 with SLFN11 mRNA. SLFN11 siRNA in DU-145: at least fivefold lower camptothecin sensitivity (MTS, 72 h).",
+   "sources": [
+    "zoppoli2012"
+   ],
+   "flags": [],
+   "note": null
+  },
+  {
+   "id": "B03",
+   "compound": "Irinotecan",
+   "gene": "SLFN11",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "NCI-60 and CCLE, pan-cancer",
+   "context_lineages": null,
+   "biomarker_measured_as": "mRNA",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "NCI-60 -log10 GI50: Pearson r = 0.613 (P = 2.5e-7). CCLE: SLFN11 mRNA is the top correlate of irinotecan activity area (250 lines).",
+   "sources": [
+    "zoppoli2012",
+    "barretina2012"
+   ],
+   "flags": [],
+   "note": null
+  },
+  {
+   "id": "B04",
+   "compound": "SN-38",
+   "gene": "SLFN11",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "none: SN-38 is in neither paper",
+   "context_lineages": null,
+   "biomarker_measured_as": "mRNA",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "Inferred from irinotecan, of which SN-38 is the active metabolite. No measurement of SN-38 in the cited papers.",
+   "sources": [
+    "zoppoli2012",
+    "barretina2012"
+   ],
+   "flags": [],
+   "note": "class inference, not a measurement"
+  },
+  {
+   "id": "B05",
+   "compound": "Talazoparib",
+   "gene": "SLFN11",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "NCI-60, pan-cancer; 36 small cell lung cancer lines",
+   "context_lineages": null,
+   "biomarker_measured_as": "mRNA",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "NCI-60 activity against SLFN11 transcript: Pearson r = 0.62 (p = 5.4e-7). 36 SCLC lines: IC50 (CellTiter-Glo, 5 or 7 days) against SLFN11 mRNA, r = 0.438 (p < 0.01).",
+   "sources": [
+    "murai2016"
+   ],
+   "flags": [],
+   "note": null
+  },
+  {
+   "id": "B06",
+   "compound": "Olaparib",
+   "gene": "SLFN11",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "isogenic SLFN11-deleted lines; NCI-60; GDSC",
+   "context_lineages": null,
+   "biomarker_measured_as": "gene deletion; mRNA",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "SLFN11-deleted DU145, EW8, CCRF-CEM and MOLT4 were resistant (percent viability, ATPlite, 72 h). In the NCI-60 the correlation was positive but not statistically significant. Lok 2017 ranks SLFN11 among the top genes against GDSC IC50 (no coefficient in text).",
+   "sources": [
+    "murai2016",
+    "lok2017"
+   ],
+   "flags": [
+    "one source (Lok 2017) uses GDSC drug response, the programme of the development study"
+   ],
+   "note": "the viability values of the isogenic lines are in dose-response figures; none was read as a number, and the NCI-60 correlation was not significant"
+  },
+  {
+   "id": "B07",
+   "compound": "Lapatinib",
+   "gene": "ERBB2",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "breast cancer cell lines (31 and 70 lines)",
+   "context_lineages": [
+    "Breast"
+   ],
+   "biomarker_measured_as": "HER-2 expression (Konecny); copy number (Daemen); mRNA or copy number (CCLE)",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "IC50 0.010 to 18.6 umol/L across 31 breast lines, significantly correlated with HER-2 expression (coefficient not in the abstract). ERBB2 amplification against lapatinib GI50 response in 70 breast lines: t-test P = 2.1e-11.",
+   "sources": [
+    "konecny2006",
+    "daemen2013",
+    "barretina2012"
+   ],
+   "flags": [],
+   "note": null
+  },
+  {
+   "id": "B08",
+   "compound": "Erlotinib",
+   "gene": "CDH1",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "42 non-small cell lung cancer lines",
+   "context_lineages": [
+    "Lung"
+   ],
+   "biomarker_measured_as": "multigene signature mRNA; E-cadherin protein",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "The abstract reports an epithelial-to-mesenchymal signature as a determinant of insensitivity without an in-vitro number, endpoint or assay. The only number is clinical (time to progression HR 0.37).",
+   "sources": [
+    "yauch2005"
+   ],
+   "flags": [],
+   "note": "no numerical in-vitro measurement in the text that could be checked"
+  },
+  {
+   "id": "B09",
+   "compound": "Erlotinib",
+   "gene": "VIM",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "expected_sign_of_correlation_with_log2_viability": 1,
+   "cell_context": "42 non-small cell lung cancer lines",
+   "context_lineages": [
+    "Lung"
+   ],
+   "biomarker_measured_as": "multigene signature mRNA; vimentin protein",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "As B08: mesenchymal lines were insensitive; qualitative only.",
+   "sources": [
+    "yauch2005"
+   ],
+   "flags": [],
+   "note": "no numerical in-vitro measurement in the text that could be checked"
+  },
+  {
+   "id": "B10",
+   "compound": "Venetoclax",
+   "gene": "BCL2",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "12 acute myeloid leukaemia lines; CTRP pan-cancer",
+   "context_lineages": [
+    "Myeloid",
+    "Lymphoid"
+   ],
+   "biomarker_measured_as": "protein (Pan); mRNA (Rees)",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "12 AML lines, 48 h, live cells by Annexin-V/PI flow cytometry: IC50 from below 10 nM to above 1000 nM; BCL-2 protein correlated with sensitivity by Spearman analysis (coefficient only in a figure). Rees 2016: high BCL2 mRNA correlated with ABT-199 sensitivity (AUC), no coefficient in text.",
+   "sources": [
+    "pan2014",
+    "rees2016"
+   ],
+   "flags": [
+    "one source (Rees 2016) uses CTRP drug response, the screen considered for confirmation"
+   ],
+   "note": "the endpoint is numerical; the association statistic was not read as a number"
+  },
+  {
+   "id": "B11",
+   "compound": "ABT737",
+   "gene": "MCL1",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "expected_sign_of_correlation_with_log2_viability": 1,
+   "cell_context": "mouse FDC-P1 myeloid cells with Mcl-1 neutralized; HeLa and MCF-7 knockdown; AML cells",
+   "context_lineages": null,
+   "biomarker_measured_as": "protein, manipulated",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "Viability by propidium iodide exclusion, 24 h: EC50 above 10 uM; neutralizing Mcl-1 with Noxa increased sensitivity more than 2,000-fold (EC50 about 5 nM). AML cells with increased MCL-1: ABT-737 inactive (qualitative).",
+   "sources": [
+    "vandelft2006",
+    "konopleva2006"
+   ],
+   "flags": [],
+   "note": "evidence from manipulating MCL-1, not from baseline expression across a panel"
+  },
+  {
+   "id": "B12",
+   "compound": "Navitoclax",
+   "gene": "MCL1",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "expected_sign_of_correlation_with_log2_viability": 1,
+   "cell_context": "none: navitoclax is in neither paper",
+   "context_lineages": null,
+   "biomarker_measured_as": "protein",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "Inferred from ABT-737, a close analogue. No measurement of navitoclax in the cited papers.",
+   "sources": [
+    "vandelft2006",
+    "konopleva2006"
+   ],
+   "flags": [],
+   "note": "class inference, not a measurement"
+  },
+  {
+   "id": "B13",
+   "compound": "Docetaxel",
+   "gene": "ABCB1",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "expected_sign_of_correlation_with_log2_viability": 1,
+   "cell_context": "489 PRISM lines, pan-cancer",
+   "context_lineages": null,
+   "biomarker_measured_as": "mRNA",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "High ABCB1 mRNA was the top predictor of resistance (Fig. 7a); no coefficient in text. Szakacs 2004 (NCI-60) names no taxane in its abstract.",
+   "sources": [
+    "corsello2020",
+    "szakacs2004"
+   ],
+   "flags": [
+    "the source reuses the training screen (PRISM Repurposing): agreement is not independent support"
+   ],
+   "note": "a qualitative statement ('the top predictor of resistance') without a number in the text, from the training screen itself"
+  },
+  {
+   "id": "B14",
+   "compound": "Paclitaxel",
+   "gene": "ABCB1",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "expected_sign_of_correlation_with_log2_viability": 1,
+   "cell_context": "489 PRISM lines, pan-cancer",
+   "context_lineages": null,
+   "biomarker_measured_as": "mRNA",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "As B13.",
+   "sources": [
+    "corsello2020",
+    "szakacs2004"
+   ],
+   "flags": [
+    "the source reuses the training screen (PRISM Repurposing): agreement is not independent support"
+   ],
+   "note": "a qualitative statement ('the top predictor of resistance') without a number in the text, from the training screen itself"
+  },
+  {
+   "id": "B15",
+   "compound": "Trametinib",
+   "gene": "DUSP6",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "none for trametinib: the paper tests selumetinib",
+   "context_lineages": null,
+   "biomarker_measured_as": "mRNA, one gene of an 18-gene signature",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "Selumetinib GI50 (umol/L, MTS, 72 h): an 18-gene MEK-functional-activation signature that includes DUSP6, with a 13-gene resistance signature, classified lines with sensitivity 0.96 and specificity 0.82. No statistic for DUSP6 alone; trametinib and refametinib are not in the paper.",
+   "sources": [
+    "dry2010"
+   ],
+   "flags": [],
+   "note": "class inference from another MEK inhibitor; no single-gene statistic"
+  },
+  {
+   "id": "B16",
+   "compound": "Refametinib",
+   "gene": "DUSP6",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "none for refametinib: the paper tests selumetinib",
+   "context_lineages": null,
+   "biomarker_measured_as": "mRNA, one gene of an 18-gene signature",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "As B15.",
+   "sources": [
+    "dry2010"
+   ],
+   "flags": [],
+   "note": "class inference from another MEK inhibitor; no single-gene statistic"
+  },
+  {
+   "id": "B17",
+   "compound": "Mitoxantrone",
+   "gene": "ABCG2",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "expected_sign_of_correlation_with_log2_viability": 1,
+   "cell_context": "MCF-7 breast cancer cells with enforced BCRP expression",
+   "context_lineages": null,
+   "biomarker_measured_as": "enforced cDNA expression; mRNA by Northern blot",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "Median LC50 (nM), sulforhodamine B: MCF-7 41, empty vector 40, BCRP clones 370 (9.0-fold) and 1,300 (32-fold).",
+   "sources": [
+    "doyle1998"
+   ],
+   "flags": [],
+   "note": "enforced expression in one line, not a panel correlation"
+  },
+  {
+   "id": "B18",
+   "compound": "AZD4547",
+   "gene": "FGFR1",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "FGFR1-amplified lung cancer lines",
+   "context_lineages": [
+    "Lung"
+   ],
+   "biomarker_measured_as": "copy number",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "FGFR1-amplified lung lines: GI50 0.003 to 0.111 umol/L, with potent inhibition only in amplified lines.",
+   "sources": [
+    "zhang2012"
+   ],
+   "flags": [],
+   "note": "the biomarker is copy number; mRNA is used here as a proxy"
+  },
+  {
+   "id": "B19",
+   "compound": "AZD4547",
+   "gene": "FGFR2",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "FGFR2-amplified gastric cancer lines",
+   "context_lineages": [
+    "Esophagus/Stomach"
+   ],
+   "biomarker_measured_as": "copy number",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "FGFR2-amplified gastric SNU-16 and KATOIII: GI50 3 and 5 nmol/L.",
+   "sources": [
+    "xie2013"
+   ],
+   "flags": [],
+   "note": "the biomarker is copy number; mRNA is used here as a proxy"
+  },
+  {
+   "id": "B20",
+   "compound": "Crizotinib",
+   "gene": "MET",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "c-Met-dependent tumour lines; CCLE pan-cancer",
+   "context_lineages": null,
+   "biomarker_measured_as": "c-Met activation; copy number (CCLE)",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "Inhibition of c-Met-dependent proliferation, migration or invasion: IC50 5 to 20 nmol/L. CCLE: HGF expression and MET amplification are top predictors of PF-2341066 activity area (no coefficient in text).",
+   "sources": [
+    "zou2007",
+    "barretina2012"
+   ],
+   "flags": [],
+   "note": "the numbers are potencies in c-Met-dependent models, not a comparison across MET levels; the predictor claim is qualitative; the biomarker is amplification or activation, not mRNA"
+  },
+  {
+   "id": "B21",
+   "compound": "Gemcitabine",
+   "gene": "RRM1",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "expected_sign_of_correlation_with_log2_viability": 1,
+   "cell_context": "two gemcitabine-selected non-small cell lung cancer lines against their parents",
+   "context_lineages": [
+    "Lung"
+   ],
+   "biomarker_measured_as": "mRNA and protein",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "The number in the abstract is an RNA change (more than 125-fold RRM1 RNA in H358-G200), not a viability measurement; the IC50 shift is not in the abstract.",
+   "sources": [
+    "davidson2004"
+   ],
+   "flags": [],
+   "note": "the numerical measurement is RNA, not viability; acquired resistance, not a panel"
+  },
+  {
+   "id": "B22",
+   "compound": "Tamoxifen",
+   "gene": "ESR1",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "8 ER-positive and 5 ER-negative breast cancer lines",
+   "context_lineages": [
+    "Breast"
+   ],
+   "biomarker_measured_as": "protein (binding sites per cell), as a category",
+   "role": "testable",
+   "numerical_viability_measurement_with_units": true,
+   "evidence": "ER-positive lines were 4- to more than 75-fold more sensitive to growth inhibition. Within ER-positive lines, inhibition did not correlate with ER concentration.",
+   "sources": [
+    "reddel1985"
+   ],
+   "flags": [],
+   "note": "a categorical difference; a graded effect of ESR1 is not supported by the source"
+  },
+  {
+   "id": "B23",
+   "compound": "Fulvestrant",
+   "gene": "ESR1",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "cell_context": "NCI-60 and a 20-line breast panel",
+   "context_lineages": [
+    "Breast"
+   ],
+   "biomarker_measured_as": "mRNA",
+   "role": "context_only",
+   "numerical_viability_measurement_with_units": false,
+   "evidence": "No ER-positive against ER-negative difference is given. Within ER-positive lines ESR1 mRNA correlated 0.34 with GI50, that is, slightly less sensitivity with higher ESR1.",
+   "sources": [
+    "knudsen2014"
+   ],
+   "flags": [],
+   "note": "the direction across breast lines is not established by a number"
+  }
+ ],
+ "counts": {
+  "associations": 23,
+  "testable": 12,
+  "context_only": 11,
+  "testable_from_the_training_screen": 0,
+  "entries_citing_the_training_screen": 2
+ },
+ "access_note": "Entries marked 'abstract only' could not be opened in full from this environment (publisher hosts are not reachable); assay and exposure details for those are as the abstract gives them."
+}

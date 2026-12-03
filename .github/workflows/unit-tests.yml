@@ -32,3 +32,4 @@ jobs:
           python tests/test_study_import.py
           python tests/test_external_test.py
           python tests/test_e2_scale_experiment.py
+          python tests/test_equation_search.py
