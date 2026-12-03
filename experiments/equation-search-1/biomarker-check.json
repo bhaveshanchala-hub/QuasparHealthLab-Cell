@@ -1,0 +1,1541 @@
+{
+ "format": "qhl-biomarker-check/1",
+ "experiment_id": "qhl-equation-search-1",
+ "panel_sha256": "a48c26fba352919c853fb9f6628f74ee66e882cf60594e087552956a190327d5",
+ "what": "Spearman correlation between a gene's pretreatment expression and (a) measured log2 viability and (b) each model's predicted cell effect, among the cohort cells of one drug-dose group. Predicted effects of fitted formulas come from weights that never saw the cell's donor. E0 predicts no cell difference and implies no association.",
+ "rule": {
+  "cells": "the cohort cells measured with the compound in its drug-dose group with the most cells (ties: the highest concentration); restricted to context_lineages when at least 10 such cells exist, otherwise all lineages with 'context not matched' recorded",
+  "expression": "log2(TPM+1) of the gene in DepMap 24Q4, the expression the models read",
+  "model_implied": "Spearman correlation between the gene's expression and a model's predicted cell effect for cells the model's weights never saw (held-out outer folds), for E1, E2 (scaled E2 has the same ranks) and each finalist",
+  "measured": "Spearman correlation between the gene's expression and the measured log2 viability of the same cells in GDSC2 8.5 (development data), reported beside the model-implied value and never merged with it",
+  "interval": "95% percentile interval from 1,000 bootstrap draws of cells, seed 1904",
+  "agreement": "the correlation has the expected sign and its interval excludes zero",
+  "contradiction": "the correlation has the opposite sign and its interval excludes zero",
+  "inconclusive": "anything else, including fewer than 10 cells or a gene missing from the expression matrix",
+  "flags": "an association whose source reuses the training screen (PRISM) is scored but not counted as independent support; sources using GDSC or CTRP response data are marked"
+ },
+ "bootstrap": {
+  "draws": 1000,
+  "seed": 1904,
+  "unit": "cells"
+ },
+ "summary": {
+  "associations": 23,
+  "scored": 12,
+  "context_only": 11,
+  "scored_with_a_source_independent_of_the_training_screen": 12,
+  "measured_in_gdsc2_development_data": {
+   "all_scored": {
+    "agreement": 8,
+    "inconclusive": 4
+   },
+   "independent_of_the_training_screen": {
+    "agreement": 8,
+    "inconclusive": 4
+   }
+  },
+  "model_implied": {
+   "E1_tissue": {
+    "all_scored": {
+     "agreement": 2,
+     "inconclusive": 9,
+     "contradiction": 1
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 2,
+     "inconclusive": 9,
+     "contradiction": 1
+    }
+   },
+   "E2_expression (scaled E2 has the same ranks)": {
+    "all_scored": {
+     "agreement": 8,
+     "inconclusive": 4
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 8,
+     "inconclusive": 4
+    }
+   },
+   "TG.tissue_genes.spread@e2:global": {
+    "all_scored": {
+     "agreement": 9,
+     "inconclusive": 3
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 9,
+     "inconclusive": 3
+    }
+   },
+   "G.genes.spread@e2:global": {
+    "all_scored": {
+     "agreement": 8,
+     "inconclusive": 4
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 8,
+     "inconclusive": 4
+    }
+   },
+   "G.genes.activity@e2:global": {
+    "all_scored": {
+     "agreement": 8,
+     "inconclusive": 3,
+     "contradiction": 1
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 8,
+     "inconclusive": 3,
+     "contradiction": 1
+    }
+   },
+   "G.genes.activity@e2:per_drug": {
+    "all_scored": {
+     "agreement": 9,
+     "inconclusive": 3
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 9,
+     "inconclusive": 3
+    }
+   },
+   "G.genes.spread@e2:per_drug": {
+    "all_scored": {
+     "agreement": 8,
+     "inconclusive": 4
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 8,
+     "inconclusive": 4
+    }
+   },
+   "G.genes.spread@e2:global+e1:global": {
+    "all_scored": {
+     "agreement": 9,
+     "inconclusive": 3
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 9,
+     "inconclusive": 3
+    }
+   },
+   "TG.tissue_genes.activity@e2:global": {
+    "all_scored": {
+     "agreement": 8,
+     "inconclusive": 4
+    },
+    "independent_of_the_training_screen": {
+     "agreement": 8,
+     "inconclusive": 4
+    }
+   }
+  }
+ },
+ "associations": [
+  {
+   "id": "B01",
+   "compound": "Tanespimycin",
+   "gene": "NQO1",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "testable",
+   "flags": [],
+   "measurement": "viability",
+   "tested_concentration_uM": 0.00976562,
+   "cell_context_used": "all lineages",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 454,
+    "spearman": -0.3768225548124993,
+    "interval_95": [
+     -0.4565319383502743,
+     -0.29158370295902325
+    ],
+    "call": "agreement"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 454,
+     "spearman": -0.1289129034477713,
+     "interval_95": [
+      -0.2148672873014239,
+      -0.03762590759351361
+     ],
+     "call": "agreement"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 454,
+     "spearman": -0.38323553175349456,
+     "interval_95": [
+      -0.4572435380011082,
+      -0.30593583843160166
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 454,
+     "spearman": -0.6665882920355507,
+     "interval_95": [
+      -0.7115790492264273,
+      -0.6132315875846434
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 454,
+     "spearman": -0.7042853140923779,
+     "interval_95": [
+      -0.7460950839781407,
+      -0.6551738564236943
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 454,
+     "spearman": -0.7042853140923779,
+     "interval_95": [
+      -0.7460950839781407,
+      -0.6551738564236943
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 454,
+     "spearman": -0.7354629218853342,
+     "interval_95": [
+      -0.7729902558451875,
+      -0.6903269204051282
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 454,
+     "spearman": -0.7354629218853342,
+     "interval_95": [
+      -0.7729902558451875,
+      -0.6903269204051282
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 454,
+     "spearman": -0.6284266646524845,
+     "interval_95": [
+      -0.6771384568716884,
+      -0.5683588937402116
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 454,
+     "spearman": -0.6800090766671298,
+     "interval_95": [
+      -0.725018420726607,
+      -0.628502277192358
+     ],
+     "call": "agreement"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B02",
+   "compound": "Camptothecin",
+   "gene": "SLFN11",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "testable",
+   "flags": [],
+   "measurement": "viability",
+   "tested_concentration_uM": 0.00976562,
+   "cell_context_used": "all lineages",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 97,
+    "spearman": -0.3153579358915509,
+    "interval_95": [
+     -0.5026008337600391,
+     -0.1122165004610237
+    ],
+    "call": "agreement"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 97,
+     "spearman": 0.16903817385215866,
+     "interval_95": [
+      -0.018720831272616922,
+      0.35358203072465344
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 97,
+     "spearman": -0.24586504517728128,
+     "interval_95": [
+      -0.4152167537332761,
+      -0.05573060589641883
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 97,
+     "spearman": -0.2857039537625552,
+     "interval_95": [
+      -0.4419018354560593,
+      -0.0923329981623531
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 97,
+     "spearman": -0.2621517222800579,
+     "interval_95": [
+      -0.4249311821512016,
+      -0.06605190533148914
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 97,
+     "spearman": -0.2621517222800579,
+     "interval_95": [
+      -0.4249311821512016,
+      -0.06605190533148914
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 97,
+     "spearman": -0.2713964005224898,
+     "interval_95": [
+      -0.43376262648326736,
+      -0.07482716637011644
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 97,
+     "spearman": -0.2713964005224898,
+     "interval_95": [
+      -0.43376262648326736,
+      -0.07482716637011644
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 97,
+     "spearman": -0.26343387893530273,
+     "interval_95": [
+      -0.4234888550851198,
+      -0.06824212250783547
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 97,
+     "spearman": -0.3004060167426959,
+     "interval_95": [
+      -0.45850639465134335,
+      -0.10158560981061122
+     ],
+     "call": "agreement"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B03",
+   "compound": "Irinotecan",
+   "gene": "SLFN11",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "testable",
+   "flags": [],
+   "measurement": "viability",
+   "tested_concentration_uM": 0.15625,
+   "cell_context_used": "all lineages",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 427,
+    "spearman": -0.125804684461153,
+    "interval_95": [
+     -0.21812010453742514,
+     -0.03553514127306883
+    ],
+    "call": "agreement"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 427,
+     "spearman": -0.14966326248392925,
+     "interval_95": [
+      -0.2439420219107951,
+      -0.06031271333410594
+     ],
+     "call": "agreement"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 427,
+     "spearman": -0.2936042528372208,
+     "interval_95": [
+      -0.38076356470712586,
+      -0.19657279438486008
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 427,
+     "spearman": -0.48918599122525125,
+     "interval_95": [
+      -0.5589425199415508,
+      -0.4094004034169378
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 427,
+     "spearman": -0.4497511130167558,
+     "interval_95": [
+      -0.5235328644065484,
+      -0.36638027928124733
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 427,
+     "spearman": -0.38088553364908706,
+     "interval_95": [
+      -0.465601391799944,
+      -0.28640978687699875
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 427,
+     "spearman": -0.3474826809291208,
+     "interval_95": [
+      -0.43224699398452876,
+      -0.25336466345045344
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 427,
+     "spearman": -0.4015490149042739,
+     "interval_95": [
+      -0.48261869780127925,
+      -0.31061172217361305
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 427,
+     "spearman": -0.44042372085703385,
+     "interval_95": [
+      -0.5151632910620664,
+      -0.35714074409143237
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 427,
+     "spearman": -0.418416920635802,
+     "interval_95": [
+      -0.4981219543847394,
+      -0.32853939127178367
+     ],
+     "call": "agreement"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B04",
+   "compound": "SN-38",
+   "gene": "SLFN11",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "context_only",
+   "flags": [],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "class inference, not a measurement"
+  },
+  {
+   "id": "B05",
+   "compound": "Talazoparib",
+   "gene": "SLFN11",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "testable",
+   "flags": [],
+   "measurement": "viability",
+   "tested_concentration_uM": 10.0,
+   "cell_context_used": "all lineages",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 459,
+    "spearman": -0.4937826713576726,
+    "interval_95": [
+     -0.5642497749112569,
+     -0.41341367733132983
+    ],
+    "call": "agreement"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 459,
+     "spearman": 0.00818588512542158,
+     "interval_95": [
+      -0.08362933337252547,
+      0.10004421772829367
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 459,
+     "spearman": -0.24329633127153794,
+     "interval_95": [
+      -0.3318363192450318,
+      -0.15439300412728402
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 459,
+     "spearman": -0.47486002463845506,
+     "interval_95": [
+      -0.5440828739022027,
+      -0.4003769544942731
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 459,
+     "spearman": -0.4631928514255984,
+     "interval_95": [
+      -0.5346779039596756,
+      -0.3867931056536866
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 459,
+     "spearman": -0.46438294367521354,
+     "interval_95": [
+      -0.5358303534592453,
+      -0.38829011160118965
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 459,
+     "spearman": -0.44333955120204144,
+     "interval_95": [
+      -0.5204865161664713,
+      -0.366632235108027
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 459,
+     "spearman": -0.4427243692549804,
+     "interval_95": [
+      -0.5197311533217601,
+      -0.3653482707733969
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 459,
+     "spearman": -0.4550257122781018,
+     "interval_95": [
+      -0.5283148588297464,
+      -0.377762104251035
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 459,
+     "spearman": -0.4749019716826566,
+     "interval_95": [
+      -0.545616454443525,
+      -0.4003216525134964
+     ],
+     "call": "agreement"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B06",
+   "compound": "Olaparib",
+   "gene": "SLFN11",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "testable",
+   "flags": [
+    "one source (Lok 2017) uses GDSC drug response, the programme of the development study"
+   ],
+   "measurement": "viability",
+   "tested_concentration_uM": 10.0,
+   "cell_context_used": "all lineages",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 465,
+    "spearman": -0.3416622369292586,
+    "interval_95": [
+     -0.4281674589066218,
+     -0.24554464053254502
+    ],
+    "call": "agreement"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 465,
+     "spearman": 0.02631381085693902,
+     "interval_95": [
+      -0.061453685842351925,
+      0.11830137549435679
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 465,
+     "spearman": -0.26450657359172036,
+     "interval_95": [
+      -0.350483205968815,
+      -0.17047464928570577
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 465,
+     "spearman": -0.34802781295494384,
+     "interval_95": [
+      -0.42726403116947514,
+      -0.25655771125581134
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 465,
+     "spearman": -0.30788803985587077,
+     "interval_95": [
+      -0.39081652734442535,
+      -0.21818842455830698
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 465,
+     "spearman": -0.3266389761881971,
+     "interval_95": [
+      -0.4100136483692833,
+      -0.2358765530568722
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 465,
+     "spearman": -0.3339475120976796,
+     "interval_95": [
+      -0.4163240732562845,
+      -0.24461886875209304
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 465,
+     "spearman": -0.316738911985415,
+     "interval_95": [
+      -0.3988052229040739,
+      -0.22680654827341695
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 465,
+     "spearman": -0.3149615519664676,
+     "interval_95": [
+      -0.39651004282988983,
+      -0.22391520859309616
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 465,
+     "spearman": -0.35240821970121433,
+     "interval_95": [
+      -0.4337894073376056,
+      -0.2630877972167628
+     ],
+     "call": "agreement"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B07",
+   "compound": "Lapatinib",
+   "gene": "ERBB2",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "testable",
+   "flags": [],
+   "measurement": "viability",
+   "tested_concentration_uM": 10.0,
+   "cell_context_used": "the source's lineages: Breast",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 32,
+    "spearman": -0.14222873900293256,
+    "interval_95": [
+     -0.5185351199502415,
+     0.2733176548007178
+    ],
+    "call": "inconclusive",
+    "why": "the interval includes zero"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 32,
+     "call": "inconclusive",
+     "why": "no variation between these cells"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 32,
+     "spearman": -0.3552052785923754,
+     "interval_95": [
+      -0.6283786964550884,
+      -0.00012409257685926922
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 32,
+     "spearman": -0.2829912023460411,
+     "interval_95": [
+      -0.5954468358447083,
+      0.09711214839562021
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 32,
+     "spearman": -0.2958211143695015,
+     "interval_95": [
+      -0.6006161486113666,
+      0.0490003287061309
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 32,
+     "spearman": -0.14882697947214077,
+     "interval_95": [
+      -0.5155169187919607,
+      0.23356001481709132
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 32,
+     "spearman": -0.13233137829912023,
+     "interval_95": [
+      -0.48208049990810503,
+      0.22367886746327778
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 32,
+     "spearman": -0.3196480938416422,
+     "interval_95": [
+      -0.6086849315805137,
+      0.016946514373471305
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 32,
+     "spearman": -0.375,
+     "interval_95": [
+      -0.6440131894856027,
+      -0.03431339239513031
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 32,
+     "spearman": -0.018328445747800588,
+     "interval_95": [
+      -0.39440951110126554,
+      0.345572225196202
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B08",
+   "compound": "Erlotinib",
+   "gene": "CDH1",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "context_only",
+   "flags": [],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "no numerical in-vitro measurement in the text that could be checked"
+  },
+  {
+   "id": "B09",
+   "compound": "Erlotinib",
+   "gene": "VIM",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "role": "context_only",
+   "flags": [],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "no numerical in-vitro measurement in the text that could be checked"
+  },
+  {
+   "id": "B10",
+   "compound": "Venetoclax",
+   "gene": "BCL2",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "testable",
+   "flags": [
+    "one source (Rees 2016) uses CTRP drug response, the screen considered for confirmation"
+   ],
+   "measurement": "viability",
+   "tested_concentration_uM": 0.00976562,
+   "cell_context_used": "the source's lineages: Myeloid, Lymphoid",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 116,
+    "spearman": -0.41440672591350897,
+    "interval_95": [
+     -0.5638591166964525,
+     -0.2647422979548955
+    ],
+    "call": "agreement"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 116,
+     "call": "inconclusive",
+     "why": "no variation between these cells"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 116,
+     "spearman": -0.04820309962271903,
+     "interval_95": [
+      -0.22832303413576951,
+      0.1361041185226399
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 116,
+     "spearman": -0.33147463657935805,
+     "interval_95": [
+      -0.4751203202766386,
+      -0.17875875805672814
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 116,
+     "spearman": -0.32866064272627327,
+     "interval_95": [
+      -0.4741203237471219,
+      -0.15580884715453483
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 116,
+     "spearman": -0.4020282283630539,
+     "interval_95": [
+      -0.5360566621695891,
+      -0.24257489581825498
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 116,
+     "spearman": -0.401343951169271,
+     "interval_95": [
+      -0.5350492441251471,
+      -0.24279993760581708
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 116,
+     "spearman": -0.348335534174481,
+     "interval_95": [
+      -0.4894490640563754,
+      -0.17789239567151086
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 116,
+     "spearman": -0.32783412813827706,
+     "interval_95": [
+      -0.4727678260710105,
+      -0.15346626245929623
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 116,
+     "spearman": -0.2511720169112045,
+     "interval_95": [
+      -0.40708344696815846,
+      -0.09186796707207093
+     ],
+     "call": "agreement"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B11",
+   "compound": "ABT737",
+   "gene": "MCL1",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "role": "testable",
+   "flags": [],
+   "measurement": "viability",
+   "tested_concentration_uM": 10.0,
+   "cell_context_used": "all lineages",
+   "expected_sign_of_correlation_with_log2_viability": 1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 459,
+    "spearman": 0.265829580441918,
+    "interval_95": [
+     0.17980773754092538,
+     0.3448960959852536
+    ],
+    "call": "agreement"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 459,
+     "spearman": 0.04596717817934935,
+     "interval_95": [
+      -0.04122932202349115,
+      0.12640146786454512
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 459,
+     "spearman": 0.015684849879948507,
+     "interval_95": [
+      -0.07461331995135285,
+      0.10190928663929874
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 459,
+     "spearman": 0.0968311289604307,
+     "interval_95": [
+      0.00186087889634892,
+      0.18676822714470084
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 459,
+     "spearman": 0.1498284034251392,
+     "interval_95": [
+      0.05177484275319651,
+      0.2346502690759521
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 459,
+     "spearman": 0.1498079902190358,
+     "interval_95": [
+      0.05160615058079863,
+      0.23472453380738925
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 459,
+     "spearman": 0.1288101225924725,
+     "interval_95": [
+      0.03230050216427831,
+      0.21476921069451665
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 459,
+     "spearman": 0.12870241035601188,
+     "interval_95": [
+      0.03205342885651917,
+      0.21489430714288663
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 459,
+     "spearman": 0.15003669258285712,
+     "interval_95": [
+      0.05176292129632908,
+      0.23568991370177217
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 459,
+     "spearman": 0.0516180490590154,
+     "interval_95": [
+      -0.0432308711045683,
+      0.13886721077728548
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B12",
+   "compound": "Navitoclax",
+   "gene": "MCL1",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "role": "context_only",
+   "flags": [],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "class inference, not a measurement"
+  },
+  {
+   "id": "B13",
+   "compound": "Docetaxel",
+   "gene": "ABCB1",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "role": "context_only",
+   "flags": [
+    "the source reuses the training screen (PRISM Repurposing): agreement is not independent support"
+   ],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "a qualitative statement ('the top predictor of resistance') without a number in the text, from the training screen itself"
+  },
+  {
+   "id": "B14",
+   "compound": "Paclitaxel",
+   "gene": "ABCB1",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "role": "context_only",
+   "flags": [
+    "the source reuses the training screen (PRISM Repurposing): agreement is not independent support"
+   ],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "a qualitative statement ('the top predictor of resistance') without a number in the text, from the training screen itself"
+  },
+  {
+   "id": "B15",
+   "compound": "Trametinib",
+   "gene": "DUSP6",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "context_only",
+   "flags": [],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "class inference from another MEK inhibitor; no single-gene statistic"
+  },
+  {
+   "id": "B16",
+   "compound": "Refametinib",
+   "gene": "DUSP6",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "context_only",
+   "flags": [],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "class inference from another MEK inhibitor; no single-gene statistic"
+  },
+  {
+   "id": "B17",
+   "compound": "Mitoxantrone",
+   "gene": "ABCG2",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "role": "testable",
+   "flags": [],
+   "measurement": "viability",
+   "tested_concentration_uM": 0.00976562,
+   "cell_context_used": "all lineages",
+   "expected_sign_of_correlation_with_log2_viability": 1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 346,
+    "spearman": 0.07282829594876336,
+    "interval_95": [
+     -0.03694535643600706,
+     0.17485402454320795
+    ],
+    "call": "inconclusive",
+    "why": "the interval includes zero"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 346,
+     "spearman": -0.15234098131670562,
+     "interval_95": [
+      -0.24742429532995794,
+      -0.05472076953536907
+     ],
+     "call": "contradiction"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 346,
+     "spearman": 0.21945435128187937,
+     "interval_95": [
+      0.11735767545102534,
+      0.3155979425620107
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 346,
+     "spearman": 0.2787068261489821,
+     "interval_95": [
+      0.17423526903633685,
+      0.37616579250020526
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 346,
+     "spearman": 0.2655913915149848,
+     "interval_95": [
+      0.16407204938251815,
+      0.36593250310562037
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 346,
+     "spearman": 0.2655913915149848,
+     "interval_95": [
+      0.16407204938251815,
+      0.36593250310562037
+     ],
+     "call": "agreement"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 346,
+     "spearman": 0.3049511722629424,
+     "interval_95": [
+      0.19911565309108809,
+      0.40130945421676983
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 346,
+     "spearman": 0.3049511722629424,
+     "interval_95": [
+      0.19911565309108809,
+      0.40130945421676983
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 346,
+     "spearman": 0.24521411059036718,
+     "interval_95": [
+      0.13916113173992126,
+      0.34782526455126905
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 346,
+     "spearman": 0.2630506437696654,
+     "interval_95": [
+      0.15910434872726012,
+      0.36040029955219605
+     ],
+     "call": "agreement"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B18",
+   "compound": "AZD4547",
+   "gene": "FGFR1",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "testable",
+   "flags": [],
+   "measurement": "viability",
+   "tested_concentration_uM": 0.00976562,
+   "cell_context_used": "the source's lineages: Lung",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 62,
+    "spearman": -0.14603558352881044,
+    "interval_95": [
+     -0.356868877969768,
+     0.12577728039948652
+    ],
+    "call": "inconclusive",
+    "why": "the interval includes zero"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 62,
+     "call": "inconclusive",
+     "why": "no variation between these cells"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 62,
+     "spearman": -0.5387627649621263,
+     "interval_95": [
+      -0.6994488839440417,
+      -0.3378375518690542
+     ],
+     "call": "agreement"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 62,
+     "spearman": -0.4008360722586784,
+     "interval_95": [
+      -0.6071984160557865,
+      -0.14609979268407883
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 62,
+     "spearman": -0.25570707279729976,
+     "interval_95": [
+      -0.49833370372845087,
+      0.003405278655235027
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 62,
+     "spearman": -0.1393873003676437,
+     "interval_95": [
+      -0.3842037627585333,
+      0.11020720391483499
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 62,
+     "spearman": -0.25560634123425174,
+     "interval_95": [
+      -0.4971514184653177,
+      -0.004482167854487135
+     ],
+     "call": "agreement"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 62,
+     "spearman": -0.1445497929738527,
+     "interval_95": [
+      -0.39425983924115976,
+      0.11570519033344184
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 62,
+     "spearman": -0.19939812905347837,
+     "interval_95": [
+      -0.4462888035919181,
+      0.046926942228241876
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 62,
+     "spearman": -0.27524899602860803,
+     "interval_95": [
+      -0.5204540576368406,
+      -0.006282461089864807
+     ],
+     "call": "agreement"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B19",
+   "compound": "AZD4547",
+   "gene": "FGFR2",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "testable",
+   "flags": [],
+   "measurement": "viability",
+   "tested_concentration_uM": 0.00976562,
+   "cell_context_used": "the source's lineages: Esophagus/Stomach",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 25,
+    "spearman": -0.4900000000000001,
+    "interval_95": [
+     -0.7834597898669408,
+     -0.055360911359873484
+    ],
+    "call": "agreement"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 25,
+     "call": "inconclusive",
+     "why": "no variation between these cells"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 25,
+     "spearman": 0.19692307692307695,
+     "interval_95": [
+      -0.2284278688979505,
+      0.5473036183704769
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 25,
+     "spearman": 0.26230769230769235,
+     "interval_95": [
+      -0.19197987077356277,
+      0.6321605996382854
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 25,
+     "spearman": 0.31230769230769234,
+     "interval_95": [
+      -0.13576673521024865,
+      0.6856608692435441
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 25,
+     "spearman": 0.3207692307692308,
+     "interval_95": [
+      -0.1151976137749824,
+      0.6875449751323285
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 25,
+     "spearman": 0.021538461538461545,
+     "interval_95": [
+      -0.4488471999672909,
+      0.4562529189363687
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 25,
+     "spearman": 0.12384615384615387,
+     "interval_95": [
+      -0.3490895001937234,
+      0.5422964523089323
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 25,
+     "spearman": 0.30076923076923084,
+     "interval_95": [
+      -0.17436350700206224,
+      0.6902535592263673
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 25,
+     "spearman": 0.2307692307692308,
+     "interval_95": [
+      -0.18191450493240774,
+      0.5963035141960361
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B20",
+   "compound": "Crizotinib",
+   "gene": "MET",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "context_only",
+   "flags": [],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "the numbers are potencies in c-Met-dependent models, not a comparison across MET levels; the predictor claim is qualitative; the biomarker is amplification or activation, not mRNA"
+  },
+  {
+   "id": "B21",
+   "compound": "Gemcitabine",
+   "gene": "RRM1",
+   "expected_direction": "higher expression, higher viability (resistance)",
+   "role": "context_only",
+   "flags": [],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "the numerical measurement is RNA, not viability; acquired resistance, not a panel"
+  },
+  {
+   "id": "B22",
+   "compound": "Tamoxifen",
+   "gene": "ESR1",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "testable",
+   "flags": [],
+   "measurement": "viability",
+   "tested_concentration_uM": 10.0,
+   "cell_context_used": "the source's lineages: Breast",
+   "expected_sign_of_correlation_with_log2_viability": -1,
+   "measured_in_gdsc2_development_data": {
+    "cells": 32,
+    "spearman": 0.2984691651956695,
+    "interval_95": [
+     -0.04869339495336936,
+     0.5881743644006874
+    ],
+    "call": "inconclusive",
+    "why": "the interval includes zero"
+   },
+   "model_implied": {
+    "E1_tissue": {
+     "cells": 32,
+     "call": "inconclusive",
+     "why": "no variation between these cells"
+    },
+    "E2_expression (scaled E2 has the same ranks)": {
+     "cells": 32,
+     "spearman": 0.09313411297260449,
+     "interval_95": [
+      -0.30911940266773974,
+      0.46212866191775015
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "TG.tissue_genes.spread@e2:global": {
+     "cells": 32,
+     "spearman": 0.06196718540303212,
+     "interval_95": [
+      -0.26509774719208024,
+      0.3700647381888522
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.spread@e2:global": {
+     "cells": 32,
+     "spearman": 0.2663855632858156,
+     "interval_95": [
+      -0.09552425245260544,
+      0.5564107090077076
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.activity@e2:global": {
+     "cells": 32,
+     "spearman": 0.3690530893973481,
+     "interval_95": [
+      0.001651576464912227,
+      0.623669178132026
+     ],
+     "call": "contradiction"
+    },
+    "G.genes.activity@e2:per_drug": {
+     "cells": 32,
+     "spearman": 0.3459528960222533,
+     "interval_95": [
+      -0.010399162202380274,
+      0.6300828481667263
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.spread@e2:per_drug": {
+     "cells": 32,
+     "spearman": 0.24163535609821402,
+     "interval_95": [
+      -0.1365721826237954,
+      0.5424300558803742
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "G.genes.spread@e2:global+e1:global": {
+     "cells": 32,
+     "spearman": 0.21211844234114843,
+     "interval_95": [
+      -0.17187255631767748,
+      0.5122654749386407
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    },
+    "TG.tissue_genes.activity@e2:global": {
+     "cells": 32,
+     "spearman": 0.0863507228545211,
+     "interval_95": [
+      -0.27178134756939654,
+      0.3966976359024319
+     ],
+     "call": "inconclusive",
+     "why": "the interval includes zero"
+    }
+   },
+   "status": "scored"
+  },
+  {
+   "id": "B23",
+   "compound": "Fulvestrant",
+   "gene": "ESR1",
+   "expected_direction": "higher expression, lower viability (more sensitive)",
+   "role": "context_only",
+   "flags": [],
+   "measurement": "viability",
+   "status": "context only: not scored",
+   "why": "the direction across breast lines is not established by a number"
+  }
+ ]
+}
