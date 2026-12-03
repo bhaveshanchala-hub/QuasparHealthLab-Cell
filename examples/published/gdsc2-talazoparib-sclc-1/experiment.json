@@ -1,0 +1,607 @@
+{
+ "format": "qhl-published-experiment/2",
+ "experiment_id": "qhl-published-example-1",
+ "title": "Talazoparib at 10 nM in two small cell lung cancer lines (GDSC2 release 8.5)",
+ "created_utc": "2026-12-03T23:19:28+00:00",
+ "git_head": "58cc9556ef523b4c219636278e3b069f8bf73bbc",
+ "code_sha256": "694cfa23ae786bfb71a6bbbf0ce06b9b870ee5d6cb7d700624c11fb22b5ea4ed",
+ "selection": {
+  "file": "experiments/published-example-1/selection.json",
+  "sha256": "3be5ee268ca998cbb75ebc1769403415333aa752badefcc64d57e05d7336c142",
+  "status": "chosen by the rule below before any outcome or prediction of the chosen pair was read; the aggregate biomarker check of equation search 1 (biomarker-check.json, all lineages) was already known",
+  "rule": [
+   "1. Panel association: testable, unflagged, a numerical correlation between baseline mRNA and a viability measurement across a cell-line panel in the checked text, compound active as supplied.",
+   "2. Data completeness: the association whose drug has the most cell lines at one model-supported dose and lineage that are outside PRISM, in a lineage the models know, and measured on two or more plates.",
+   "3. Dose: the model-supported GDSC2 dose inside the concentration range the source tested.",
+   "4. Cell lines: the source's lineage and subtype, named in the source's cell-line table, outside PRISM, two or more plates at that dose, every gene of the drug's E2 model present.",
+   "5. Pair: the same plate layout (drug set), biomarker differing by at least 2.0 log2(TPM+1); most plates in total, then the largest biomarker contrast."
+  ]
+ },
+ "study": {
+  "name": "Genomics of Drug Sensitivity in Cancer (GDSC2)",
+  "release": "8.5",
+  "registry_id": "GDSC2@8.5",
+  "role": "development (opened once for external test 1, then used for development)",
+  "reserved_confirmation_untouched": "CTRP@v2.0_2015_ctd2_expanded",
+  "file": "GDSC2_public_raw_data_27Oct23.csv.zip",
+  "file_bytes": 122676850,
+  "file_sha256": "7bc484eb0e859d58bfca30f72121cd353b26d35b28d18549464d496f3fc1bfc6",
+  "url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_public_raw_data_27Oct23.csv.zip",
+  "dictionary_url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC_Raw_Data_Description.pdf",
+  "how_to_find_a_well": "Open the release file and filter BARCODE and POSITION: every well in the plate map names both (notes column).",
+  "citation": "Iorio F et al. A landscape of pharmacogenomic interactions in cancer. Cell 2016;166:740-754. Yang W et al. Genomics of Drug Sensitivity in Cancer (GDSC). Nucleic Acids Res 2013;41:D955-D961.",
+  "site_note": "The GDSC website (cancerrxgene.org) now answers 410 Gone and says the data moved to Cell Model Passports downloads and the Sanger DepMap; the release file above still downloads."
+ },
+ "attribution": {
+  "credit": "Genome Research Limited",
+  "text": "Measurements: Genomics of Drug Sensitivity in Cancer (GDSC2), release 8.5, Wellcome Sanger Institute. Credit: Genome Research Limited.",
+  "policy": "Sanger's data usage policy for these data: Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 (CC BY-NC-ND 4.0); content is attributed to Genome Research Limited with a link to the source website, and access is provided as is.",
+  "policy_url": "https://depmap.sanger.ac.uk/documentation/data-usage-policy/",
+  "terms_url": "https://www.sanger.ac.uk/legal/",
+  "policy_read_utc": "2026-12-03",
+  "citation": "Iorio F et al. A landscape of pharmacogenomic interactions in cancer. Cell 2016;166:740-754. Yang W et al. Genomics of Drug Sensitivity in Cancer (GDSC). Nucleic Acids Res 2013;41:D955-D961.",
+  "redistribution": "QHL does not store or redistribute the readings. Each user downloads the official archive from Sanger and imports it; the selected wells are extracted on that machine only."
+ },
+ "compound": {
+  "name": "talazoparib",
+  "gdsc_name": "Talazoparib",
+  "synonyms": "BMN-673, BMN 973",
+  "gdsc_drug_id": "1259",
+  "prism_broad_id": "BRD-K95142244-001-01-5",
+  "target": "PARP1, PARP2",
+  "target_pathway": "Genome integrity",
+  "smiles": "Cn1ncnc1[C@@H]1[C@H](Nc2cc(F)cc3c2c1n[nH]c3=O)c1ccc(F)cc1",
+  "smiles_source": "PRISM 19Q4 secondary-screen treatment table",
+  "parent_inchikey": "HWGQMRYQVZSGDQ-HZPDHXFCSA-N",
+  "pubchem_cid": "135565082",
+  "pubchem_url": "https://pubchem.ncbi.nlm.nih.gov/compound/135565082",
+  "identity_check": "verified: structure and depmap crossref (experiments/gdsc2-external-test-1/compound-identity.csv)"
+ },
+ "cells": [
+  {
+   "role": "A",
+   "name": "NCI-H1105",
+   "sanger_model_id": "SIDM00652",
+   "depmap_id": "ACH-000780",
+   "rrid": "CVCL_1455",
+   "cosmic_id": "908468",
+   "tissue": "Lung",
+   "subtype": "Small Cell Lung Cancer",
+   "donor_code": "PT-SCGBeX",
+   "gdsc_cell_id": "7695",
+   "seeding_density": "5000",
+   "prism_role_of_donor": "not_in_prism_split",
+   "cohort_row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM00652|Glo|4d",
+   "plates": [
+    "54357",
+    "54358",
+    "54359"
+   ],
+   "slfn11_log2_tpm1_depmap_24q4": 6.364047,
+   "links": {
+    "cell_model_passports": "https://cellmodelpassports.sanger.ac.uk/passports/SIDM00652",
+    "cellosaurus": "https://www.cellosaurus.org/CVCL_1455"
+   },
+   "expected": {
+    "log2": -0.1070480487693904,
+    "percent_of_vehicle": 92.8485928689525,
+    "n_plates": 3
+   }
+  },
+  {
+   "role": "B",
+   "name": "NCI-H146",
+   "sanger_model_id": "SIDM00698",
+   "depmap_id": "ACH-000506",
+   "rrid": "CVCL_1473",
+   "cosmic_id": "910899",
+   "tissue": "Lung",
+   "subtype": "Small Cell Lung Cancer",
+   "donor_code": "PT-VTukYY",
+   "gdsc_cell_id": "3282",
+   "seeding_density": "1250",
+   "prism_role_of_donor": "not_in_prism_split",
+   "cohort_row_id": "GDSC2-8.5|1259|0.0100052698506632|SIDM00698|Glo|4d",
+   "plates": [
+    "44226",
+    "45340"
+   ],
+   "slfn11_log2_tpm1_depmap_24q4": 0.286881,
+   "links": {
+    "cell_model_passports": "https://cellmodelpassports.sanger.ac.uk/passports/SIDM00698",
+    "cellosaurus": "https://www.cellosaurus.org/CVCL_1473"
+   },
+   "expected": {
+    "log2": -0.43266744232271814,
+    "percent_of_vehicle": 74.08906630840009,
+    "n_plates": 2
+   }
+  }
+ ],
+ "dose": {
+  "concentration_as_released": "0.0100052698506632",
+  "unit": "uM",
+  "nanomolar": 10.0052698506632,
+  "dilution": "L108-D7-S (D1 is the highest of the plate's 7 concentrations)",
+  "model_tested_concentration_uM": 0.00976562,
+  "model_dose_code": 5
+ },
+ "assay": {
+  "name": "CellTiter-Glo (Promega), ATP luminescence",
+  "as_released": "Glo",
+  "readout_column": "INTENSITY",
+  "readout_unit": "raw reading as released (no unit stated)",
+  "plate_format": 1536,
+  "exposure": {
+   "statement": "These plates record four days from treatment to readout. Sanger’s general GDSC2 protocol specifies 72 hours after dosing. The exact exposure for these plates is unresolved.",
+   "recorded": {
+    "field": "DURATION",
+    "value_days": 4,
+    "definition": "Duration of the assay in days from cell line drug treatment to end point measurement.",
+    "source": "GDSC raw data description (release 8.5), DURATION",
+    "url": "https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC_Raw_Data_Description.pdf"
+   },
+   "protocol": {
+    "text": "24 hours after plating, cells are treated with a dose titration of each compound ... Following drugging, plates are returned to the incubator and cell viability is determined after 72 hours using a metabolic assay (CellTiter-Glo).",
+    "source": "Sanger Cancer Dependency Map documentation, Drug Sensitivity, GDSC2",
+    "url": "https://depmap.sanger.ac.uk/documentation/datasets/drug-sensitivity/#GDSC2",
+    "read_utc": "2026-12-03"
+   },
+   "registered": "External test 1 registered 96 h from the DURATION column; its plan and results are unchanged.",
+   "training": "The QHL models were trained on PRISM's five-day assay."
+  },
+  "registered_exposure_h": 96.0,
+  "plate_dates": "The release dates each plate twice: DATE_CREATED, the date the plate was seeded, and SCAN_DATE, the date the reading was taken. They are 4 days apart on all 5 plates (as released: 54357 2019-06-10T23:00:00Z to 2019-06-14T23:00:00Z; 54358 2019-06-10T23:00:00Z to 2019-06-14T23:00:00Z; 54359 2019-06-10T23:00:00Z to 2019-06-14T23:00:00Z; 44226 2018-10-29T00:00:00Z to 2018-11-02T00:00:00Z; 45340 2018-11-20T00:00:00Z to 2018-11-24T00:00:00Z). The release does not give the dosing date."
+ },
+ "plates": [
+  {
+   "barcode": "54357",
+   "cell": "NCI-H1105",
+   "role": "A",
+   "replicate_plate": 1,
+   "scan_id": "51088",
+   "date_created": "2019-06-10T23:00:00Z",
+   "scan_date": "2019-06-14T23:00:00Z",
+   "research_project": "GDSC_Plus",
+   "drugset_id": "525",
+   "cell_id": "7695",
+   "seeding_density": "5000",
+   "duration": "4",
+   "drug_well": {
+    "position": 608,
+    "well": "M32",
+    "tag": "L108-D7-S",
+    "conc": "0.0100052698506632",
+    "backfill_rows": 0
+   },
+   "dose_series_uM": [
+    10.0,
+    3.16255534471853,
+    1.00017563084078,
+    0.31631107869727204,
+    0.10003512925277401,
+    0.031636663267797106,
+    0.0100052698506632
+   ],
+   "dose_series_tags": {
+    "L108-D1-S": "10",
+    "L108-D2-S": "3.16255534471853",
+    "L108-D3-S": "1.00017563084078",
+    "L108-D4-S": "0.31631107869727204",
+    "L108-D5-S": "0.10003512925277401",
+    "L108-D6-S": "0.031636663267797106",
+    "L108-D7-S": "0.0100052698506632"
+   },
+   "well_kinds": {
+    "blank": 28,
+    "drug": 777,
+    "negative_control": 126,
+    "other_tag:NC-0": 6,
+    "other_tag:PC1-D1-S": 20,
+    "other_tag:PC1-D2-S": 3,
+    "other_tag:PC1-D3-S": 3,
+    "other_tag:PC1-D4-S": 3,
+    "other_tag:PC1-D5-S": 3,
+    "other_tag:PC2-D1-S": 20,
+    "other_tag:PC2-D2-S": 3,
+    "other_tag:PC2-D3-S": 3,
+    "other_tag:PC2-D4-S": 3,
+    "other_tag:PC2-D5-S": 3,
+    "other_tag:R1-D1-S": 1,
+    "other_tag:R1-D2-S": 1,
+    "other_tag:R1-D3-S": 1,
+    "other_tag:R1-D4-S": 1,
+    "other_tag:R1-D5-S": 1,
+    "other_tag:R1-D6-S": 1,
+    "other_tag:R1-D7-S": 1,
+    "other_tag:R2-D1-S": 1,
+    "other_tag:R2-D2-S": 1,
+    "other_tag:R2-D3-S": 1,
+    "other_tag:R2-D4-S": 1,
+    "other_tag:R2-D5-S": 1,
+    "other_tag:R2-D6-S": 1,
+    "other_tag:R2-D7-S": 1,
+    "other_tag:UN-USED": 276
+   },
+   "control_wells": {
+    "vehicle": 126,
+    "blank": 28
+   }
+  },
+  {
+   "barcode": "54358",
+   "cell": "NCI-H1105",
+   "role": "A",
+   "replicate_plate": 2,
+   "scan_id": "51086",
+   "date_created": "2019-06-10T23:00:00Z",
+   "scan_date": "2019-06-14T23:00:00Z",
+   "research_project": "GDSC_Plus",
+   "drugset_id": "525",
+   "cell_id": "7695",
+   "seeding_density": "5000",
+   "duration": "4",
+   "drug_well": {
+    "position": 608,
+    "well": "M32",
+    "tag": "L108-D7-S",
+    "conc": "0.0100052698506632",
+    "backfill_rows": 0
+   },
+   "dose_series_uM": [
+    10.0,
+    3.16255534471853,
+    1.00017563084078,
+    0.31631107869727204,
+    0.10003512925277401,
+    0.031636663267797106,
+    0.0100052698506632
+   ],
+   "dose_series_tags": {
+    "L108-D1-S": "10",
+    "L108-D2-S": "3.16255534471853",
+    "L108-D3-S": "1.00017563084078",
+    "L108-D4-S": "0.31631107869727204",
+    "L108-D5-S": "0.10003512925277401",
+    "L108-D6-S": "0.031636663267797106",
+    "L108-D7-S": "0.0100052698506632"
+   },
+   "well_kinds": {
+    "blank": 28,
+    "drug": 777,
+    "negative_control": 126,
+    "other_tag:NC-0": 6,
+    "other_tag:PC1-D1-S": 20,
+    "other_tag:PC1-D2-S": 3,
+    "other_tag:PC1-D3-S": 3,
+    "other_tag:PC1-D4-S": 3,
+    "other_tag:PC1-D5-S": 3,
+    "other_tag:PC2-D1-S": 20,
+    "other_tag:PC2-D2-S": 3,
+    "other_tag:PC2-D3-S": 3,
+    "other_tag:PC2-D4-S": 3,
+    "other_tag:PC2-D5-S": 3,
+    "other_tag:R1-D1-S": 1,
+    "other_tag:R1-D2-S": 1,
+    "other_tag:R1-D3-S": 1,
+    "other_tag:R1-D4-S": 1,
+    "other_tag:R1-D5-S": 1,
+    "other_tag:R1-D6-S": 1,
+    "other_tag:R1-D7-S": 1,
+    "other_tag:R2-D1-S": 1,
+    "other_tag:R2-D2-S": 1,
+    "other_tag:R2-D3-S": 1,
+    "other_tag:R2-D4-S": 1,
+    "other_tag:R2-D5-S": 1,
+    "other_tag:R2-D6-S": 1,
+    "other_tag:R2-D7-S": 1,
+    "other_tag:UN-USED": 276
+   },
+   "control_wells": {
+    "vehicle": 126,
+    "blank": 28
+   }
+  },
+  {
+   "barcode": "54359",
+   "cell": "NCI-H1105",
+   "role": "A",
+   "replicate_plate": 3,
+   "scan_id": "51082",
+   "date_created": "2019-06-10T23:00:00Z",
+   "scan_date": "2019-06-14T23:00:00Z",
+   "research_project": "GDSC_Plus",
+   "drugset_id": "525",
+   "cell_id": "7695",
+   "seeding_density": "5000",
+   "duration": "4",
+   "drug_well": {
+    "position": 608,
+    "well": "M32",
+    "tag": "L108-D7-S",
+    "conc": "0.0100052698506632",
+    "backfill_rows": 0
+   },
+   "dose_series_uM": [
+    10.0,
+    3.16255534471853,
+    1.00017563084078,
+    0.31631107869727204,
+    0.10003512925277401,
+    0.031636663267797106,
+    0.0100052698506632
+   ],
+   "dose_series_tags": {
+    "L108-D1-S": "10",
+    "L108-D2-S": "3.16255534471853",
+    "L108-D3-S": "1.00017563084078",
+    "L108-D4-S": "0.31631107869727204",
+    "L108-D5-S": "0.10003512925277401",
+    "L108-D6-S": "0.031636663267797106",
+    "L108-D7-S": "0.0100052698506632"
+   },
+   "well_kinds": {
+    "blank": 28,
+    "drug": 777,
+    "negative_control": 126,
+    "other_tag:NC-0": 6,
+    "other_tag:PC1-D1-S": 20,
+    "other_tag:PC1-D2-S": 3,
+    "other_tag:PC1-D3-S": 3,
+    "other_tag:PC1-D4-S": 3,
+    "other_tag:PC1-D5-S": 3,
+    "other_tag:PC2-D1-S": 20,
+    "other_tag:PC2-D2-S": 3,
+    "other_tag:PC2-D3-S": 3,
+    "other_tag:PC2-D4-S": 3,
+    "other_tag:PC2-D5-S": 3,
+    "other_tag:R1-D1-S": 1,
+    "other_tag:R1-D2-S": 1,
+    "other_tag:R1-D3-S": 1,
+    "other_tag:R1-D4-S": 1,
+    "other_tag:R1-D5-S": 1,
+    "other_tag:R1-D6-S": 1,
+    "other_tag:R1-D7-S": 1,
+    "other_tag:R2-D1-S": 1,
+    "other_tag:R2-D2-S": 1,
+    "other_tag:R2-D3-S": 1,
+    "other_tag:R2-D4-S": 1,
+    "other_tag:R2-D5-S": 1,
+    "other_tag:R2-D6-S": 1,
+    "other_tag:R2-D7-S": 1,
+    "other_tag:UN-USED": 276
+   },
+   "control_wells": {
+    "vehicle": 126,
+    "blank": 28
+   }
+  },
+  {
+   "barcode": "44226",
+   "cell": "NCI-H146",
+   "role": "B",
+   "replicate_plate": 1,
+   "scan_id": "42840",
+   "date_created": "2018-10-29T00:00:00Z",
+   "scan_date": "2018-11-02T00:00:00Z",
+   "research_project": "GDSC_Plus",
+   "drugset_id": "525",
+   "cell_id": "3282",
+   "seeding_density": "1250",
+   "duration": "4",
+   "drug_well": {
+    "position": 608,
+    "well": "M32",
+    "tag": "L108-D7-S",
+    "conc": "0.0100052698506632",
+    "backfill_rows": 0
+   },
+   "dose_series_uM": [
+    10.0,
+    3.16255534471853,
+    1.00017563084078,
+    0.31631107869727204,
+    0.10003512925277401,
+    0.031636663267797106,
+    0.0100052698506632
+   ],
+   "dose_series_tags": {
+    "L108-D1-S": "10",
+    "L108-D2-S": "3.16255534471853",
+    "L108-D3-S": "1.00017563084078",
+    "L108-D4-S": "0.31631107869727204",
+    "L108-D5-S": "0.10003512925277401",
+    "L108-D6-S": "0.031636663267797106",
+    "L108-D7-S": "0.0100052698506632"
+   },
+   "well_kinds": {
+    "blank": 28,
+    "drug": 777,
+    "negative_control": 126,
+    "other_tag:NC-0": 6,
+    "other_tag:PC1-D1-S": 20,
+    "other_tag:PC1-D2-S": 3,
+    "other_tag:PC1-D3-S": 3,
+    "other_tag:PC1-D4-S": 3,
+    "other_tag:PC1-D5-S": 3,
+    "other_tag:PC2-D1-S": 20,
+    "other_tag:PC2-D2-S": 3,
+    "other_tag:PC2-D3-S": 3,
+    "other_tag:PC2-D4-S": 3,
+    "other_tag:PC2-D5-S": 3,
+    "other_tag:R1-D1-S": 1,
+    "other_tag:R1-D2-S": 1,
+    "other_tag:R1-D3-S": 1,
+    "other_tag:R1-D4-S": 1,
+    "other_tag:R1-D5-S": 1,
+    "other_tag:R1-D6-S": 1,
+    "other_tag:R1-D7-S": 1,
+    "other_tag:R2-D1-S": 1,
+    "other_tag:R2-D2-S": 1,
+    "other_tag:R2-D3-S": 1,
+    "other_tag:R2-D4-S": 1,
+    "other_tag:R2-D5-S": 1,
+    "other_tag:R2-D6-S": 1,
+    "other_tag:R2-D7-S": 1,
+    "other_tag:UN-USED": 276
+   },
+   "control_wells": {
+    "vehicle": 126,
+    "blank": 28
+   }
+  },
+  {
+   "barcode": "45340",
+   "cell": "NCI-H146",
+   "role": "B",
+   "replicate_plate": 2,
+   "scan_id": "43771",
+   "date_created": "2018-11-20T00:00:00Z",
+   "scan_date": "2018-11-24T00:00:00Z",
+   "research_project": "GDSC_Plus",
+   "drugset_id": "525",
+   "cell_id": "3282",
+   "seeding_density": "1250",
+   "duration": "4",
+   "drug_well": {
+    "position": 608,
+    "well": "M32",
+    "tag": "L108-D7-S",
+    "conc": "0.0100052698506632",
+    "backfill_rows": 0
+   },
+   "dose_series_uM": [
+    10.0,
+    3.16255534471853,
+    1.00017563084078,
+    0.31631107869727204,
+    0.10003512925277401,
+    0.031636663267797106,
+    0.0100052698506632
+   ],
+   "dose_series_tags": {
+    "L108-D1-S": "10",
+    "L108-D2-S": "3.16255534471853",
+    "L108-D3-S": "1.00017563084078",
+    "L108-D4-S": "0.31631107869727204",
+    "L108-D5-S": "0.10003512925277401",
+    "L108-D6-S": "0.031636663267797106",
+    "L108-D7-S": "0.0100052698506632"
+   },
+   "well_kinds": {
+    "blank": 28,
+    "drug": 777,
+    "negative_control": 126,
+    "other_tag:NC-0": 6,
+    "other_tag:PC1-D1-S": 20,
+    "other_tag:PC1-D2-S": 3,
+    "other_tag:PC1-D3-S": 3,
+    "other_tag:PC1-D4-S": 3,
+    "other_tag:PC1-D5-S": 3,
+    "other_tag:PC2-D1-S": 20,
+    "other_tag:PC2-D2-S": 3,
+    "other_tag:PC2-D3-S": 3,
+    "other_tag:PC2-D4-S": 3,
+    "other_tag:PC2-D5-S": 3,
+    "other_tag:R1-D1-S": 1,
+    "other_tag:R1-D2-S": 1,
+    "other_tag:R1-D3-S": 1,
+    "other_tag:R1-D4-S": 1,
+    "other_tag:R1-D5-S": 1,
+    "other_tag:R1-D6-S": 1,
+    "other_tag:R1-D7-S": 1,
+    "other_tag:R2-D1-S": 1,
+    "other_tag:R2-D2-S": 1,
+    "other_tag:R2-D3-S": 1,
+    "other_tag:R2-D4-S": 1,
+    "other_tag:R2-D5-S": 1,
+    "other_tag:R2-D6-S": 1,
+    "other_tag:R2-D7-S": 1,
+    "other_tag:UN-USED": 276
+   },
+   "control_wells": {
+    "vehicle": 126,
+    "blank": 28
+   }
+  }
+ ],
+ "rule": {
+  "id": "gdsc2-registered",
+  "source": "experiments/gdsc2-external-test-1/analysis-plan.json",
+  "normalization": "v = (I - mean(B)) / (mean(NC-1) - mean(B)), with plate means over control wells that have a finite INTENSITY",
+  "negative_control": "wells tagged NC-1 (treated with DMSO), each alone at its position",
+  "blank": "wells tagged B (media, no cells), each alone at its position",
+  "missing_controls": "a plate is excluded when fewer than 10 usable NC-1 wells or fewer than 10 usable B wells remain, or when mean(NC-1) <= mean(B)",
+  "floor_log2": -10,
+  "min_control_wells": 10,
+  "replicate_wells": "median of the well labels of one experiment within a plate, then the median of those plate values across plates",
+  "other_tags": "reference-compound (R#-D#-S), positive-control (PC...), untreated (NC-0), unused (UN-USED) and undocumented (T#-S) rows are not used"
+ },
+ "expected": {
+  "A_minus_B": {
+   "log2": 0.32561939355332775,
+   "percentage_points": 18.759526560552402
+  },
+  "cross_plate_pairs_with_B_lower": "5 of 6",
+  "registered": "the per-cell values and the difference above are the original registered results (QHL's GDSC2 rule; equal to the saved external-test labels)",
+  "source_releases": "every well's raw reading; no collapsed value is taken from the source"
+ },
+ "extract": {
+  "file": "outcomes.csv",
+  "wells": 775,
+  "plates": 5,
+  "columns": [
+   "plate",
+   "well",
+   "value",
+   "readout",
+   "unit"
+  ],
+  "committed": false,
+  "where": "the workspace folder on the user's own machine: published/<experiment_id>/outcomes.csv",
+  "about": "Made on import from the official archive: one line per plate-map well with its raw CellTiter-Glo reading. Its SHA-256 below lets QHL confirm the import without storing any reading.",
+  "sha256": "f296221bdbfe3821d6ea655fa21851ab207bd040dd029de08664c1611bd6b76a"
+ },
+ "published_measurements": {
+  "where": "Murai et al. 2016, supplementary Table S3 (page 9 of the supplement PDF)",
+  "assay": "talazoparib alone, CellTiter-Glo after 5 or 7 days, 96-well plates (the paper's Methods)",
+  "columns": {
+   "ic50_nM": "IC50 of talazoparib (nM)",
+   "slfn11_affymetrix_log2": "SLFN11 transcript (Affymetrix value, log2)"
+  },
+  "rows": {
+   "NCI-H1105": {
+    "ic50_nM": 6.54,
+    "slfn11_affymetrix_log2": 8.92
+   },
+   "NCI-H146": {
+    "ic50_nM": 12.07,
+    "slfn11_affymetrix_log2": 4.43
+   }
+  }
+ },
+ "biomarker": {
+  "panel_id": "B05",
+  "gene": "SLFN11",
+  "entrez": "91607",
+  "panel_file": "experiments/equation-search-1/biomarker-panel.json",
+  "check_file": "experiments/equation-search-1/biomarker-check.json"
+ },
+ "files": {
+  "drug": {
+   "name": "talazoparib.smi",
+   "about": "Drug: talazoparib, one SMILES (PRISM structure, identity checked against GDSC)",
+   "sha256": "2af50dbb1293b3046c2a8d8936ae3ad9e74c3c183329804e4a5b2c2aa3834092"
+  },
+  "samples": {
+   "name": "samples.csv",
+   "about": "Samples: the two cell lines, with their public identifiers",
+   "sha256": "195f0e42e9abaa3580692696f72bef3b3f3f4702da04ed784165bfc8998637d2"
+  },
+  "plate": {
+   "name": "plate-map.csv",
+   "about": "Plate layout: the talazoparib well and every DMSO and blank well of the five plates, with each well's source POSITION and TAG (no readings)",
+   "sha256": "61129b486c58a0ada7b46836e0ca25a6b31b27d8aeb9a291f821cd15696f1215"
+  }
+ }
+}
