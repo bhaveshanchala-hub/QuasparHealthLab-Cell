@@ -146,11 +146,20 @@ By the plan's rule a new equation improves on scaled E2: cell-effect MAE 0.35589
 
 ## Experiment workspace (local, research prototype)
 
-`src/workspace.py` serves a page on your own machine where a scientist imports an experiment and inspects it: a drug (SMILES file, single-compound SDF or catalog identifier, drawn in 2D), coded samples with pretreatment expression, a clickable 96- or 384-well plate map, and an optional file of measured outcomes. It shows what was uploaded, what was measured, and what the saved models predict where they have evidence, each value labelled measured or predicted with its unit and source. Every withheld prediction shows the checkpoint, the supported domain and the reason. It binds to `127.0.0.1` only, loads nothing from the internet, and never fits anything. It gives no treatment recommendation. On a fresh clone it runs on a synthetic demonstration checkpoint and says so. Guide, file formats and limits: [docs/workspace.md](docs/workspace.md). Synthetic example files: [examples/workspace/](examples/workspace).
+`src/workspace.py` serves a page on your own machine where a scientist imports an experiment and inspects it: a drug (SMILES file, single-compound SDF or catalog identifier, drawn in 2D), coded samples with pretreatment expression, a clickable 96-, 384- or 1536-well plate map, and an optional file of measured outcomes. It shows what was uploaded, what was measured, and what the saved models predict where they have evidence, each value labelled measured or predicted with its unit and source. Every withheld prediction shows the checkpoint, the supported domain and the reason. It binds to `127.0.0.1` only, loads nothing from the internet, and never fits anything. It gives no treatment recommendation. On a fresh clone it runs on a synthetic demonstration checkpoint and says so. Guide, file formats and limits: [docs/workspace.md](docs/workspace.md). Synthetic example files: [examples/workspace/](examples/workspace).
 
 ```bash
 python src/workspace.py serve
 python tests/test_workspace.py
+```
+
+### Published experiment: talazoparib in two small cell lung cancer lines
+
+**Load published experiment** opens real, public GDSC2 release 8.5 measurements and answers four questions on the Results tab: what was tested, what happened, what QHL predicted, and what might explain the difference. At 10 nM talazoparib for 4 days, NCI-H146 kept 74.1% of its DMSO-control signal and NCI-H1105 kept 92.8% (difference +18.8 percentage points, +0.326 log2, NCI-H1105 minus NCI-H146). The published SLFN11 association expects the opposite order, so it does not explain this pair; with the frozen weights E2 also gets the order wrong, and SLFN11 is not among its genes. The plates overlap, so the measured difference is small next to plate-to-plate spread. The example was chosen by a committed rule before any of its outcomes or predictions were read. Without the research weights the predictions read *unavailable* and the measurements stay. Every number is checked against the source file, QHL's saved labels and the command line. Details and a three-minute script: [docs/published-walkthrough.md](docs/published-walkthrough.md).
+
+```bash
+python src/published_example.py check
+python tests/test_published_example.py
 ```
 
 ## CTRPv2 feasibility (metadata only: not established)

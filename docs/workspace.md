@@ -17,7 +17,10 @@ predictions.*
 python src/workspace.py serve
 ```
 
-Then open `http://127.0.0.1:8765/` and press **Load example experiment**.
+Then open `http://127.0.0.1:8765/` and press **Load published experiment**
+(real GDSC2 measurements, walked through as four questions; see
+[published-walkthrough.md](published-walkthrough.md)) or **Load synthetic
+example** (made-up values that show every feature, run in blinded order).
 
 It needs Python 3.12 with `numpy`, `rdkit` and `duckdb` (the versions the unit
 tests use). Options: `--port N`, `--open-mode` (start with blinded mode off),
@@ -30,6 +33,7 @@ and before the command `--models auto|frozen|synthetic-demo` and
 | --- | --- |
 | Frozen checkpoints present | E0, E1 and E2 from `.data-cache/checkpoints/qhl-hts002-equation-candidate-0.3.0-*` (fitted on PRISM HTS002; local, not in Git), and scaled E2 with the multiplier in `experiments/gdsc2-e2-scale-dev-1/candidate.json` (a development candidate, not confirmed). |
 | Fresh clone, CI | A tiny **SYNTHETIC demonstration checkpoint**: random weights from a fixed seed, fitted to no data. The page says so in a banner. It exists to show how the workspace behaves. |
+| Published experiment | The frozen checkpoints when present. Otherwise **no model**: every prediction reads *unavailable* and the real measurements stay on screen. The synthetic checkpoint is never used for real data. |
 
 An upload never fits, refits or tunes anything. The workspace only calls
 `equation_benchmark.predict_requests` on the saved checkpoints.
@@ -103,15 +107,17 @@ nothing is inferred from DNA variants.
 | Column | Meaning |
 | --- | --- |
 | `plate` | plate name |
-| `well` | `A1` to `H12` (96-well) or to `P24` (384-well) |
+| `well` | `A1` to `H12` (96-well), to `P24` (384-well) or to `AF48` (1536-well: rows A–Z, then AA–AF) |
 | `sample` | a `sample_code` |
 | `compound` | the code of an uploaded drug, or a catalog identifier |
 | `concentration`, `unit` | for example `2.5`, `uM` (also `nM`, `pM`, `mM`, `M`) |
 | `exposure` | hours, for example `120`; `72 h` and `5 d` are also read |
 | `control` | blank for a treated well; `vehicle`, `blank` or `positive` |
 | `replicate` | replicate label |
+| `notes` | optional free text, for example where the well is in a source file |
 
-A plate with a well beyond row H or column 12 is drawn as 384 wells. Click a
+A plate with a well beyond row H or column 12 is drawn as 384 wells, and one
+beyond row P or column 24 as 1536 wells. Click a
 well to see its sample, compound, dose and any measurement. A plate map with
 other columns is refused: outcomes go in their own file.
 
@@ -196,6 +202,13 @@ It writes `predictions.csv` (one line per sample, drug, dose and model, with
 the reason where a value is withheld) and `state.json` (what the page shows).
 
 ```bash
+python src/workspace.py published --out .data-cache/workspace/cli-published
+```
+
+The published experiment as the page shows it: `state.json`,
+`walkthrough.json` (the four questions) and `predictions.csv`.
+
+```bash
 python src/workspace.py models
 ```
 
@@ -204,6 +217,13 @@ python src/workspace.py example --out DIR
 ```
 
 ## Example files
+
+[`examples/published/gdsc2-talazoparib-sclc-1/`](../examples/published/gdsc2-talazoparib-sclc-1)
+holds the published experiment: real, public GDSC2 release 8.5 readings for
+talazoparib in two small cell lung cancer lines, with every DMSO and blank
+well of their five plates and the source position of each well. Its
+`experiment.json` links the source record. See
+[published-walkthrough.md](published-walkthrough.md).
 
 [`examples/workspace/`](../examples/workspace) holds the synthetic example
 for the demonstration model: 12 coded cell lines, one tumor-derived sample, a
@@ -231,6 +251,17 @@ genes, a DNA-only file and the blinded order, and compares every prediction
 on screen with the command line. Add `--models frozen` to run it on the frozen
 checkpoints, and `--docs` to refresh the pictures above (synthetic model
 only).
+
+```bash
+python tests/test_published_example.py
+python src/published_example.py check
+node tests/published_walkthrough.mjs
+```
+
+The published experiment: unit checks, the number check (source file, saved
+labels and command line where they are on the machine) and a Chromium
+walkthrough of the four questions. See
+[published-walkthrough.md](published-walkthrough.md).
 
 ## Limits
 
