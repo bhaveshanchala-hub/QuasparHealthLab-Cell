@@ -37,3 +37,5 @@ jobs:
           python tests/test_equation_search_posthoc.py
           python tests/test_workspace.py
           python tests/test_ctrp_feasibility.py
+          python tests/test_within_tissue_rna.py
+          python src/within_tissue_rna.py rehearse --draws 100
