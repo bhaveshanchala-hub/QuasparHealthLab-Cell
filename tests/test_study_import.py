@@ -321,8 +321,15 @@ class CorrectionTest(unittest.TestCase):
             for version, digest in listed.items():
                 manifest = json.loads((MANIFESTS / f"{name}-v{version}.json").read_text(encoding="utf-8"))
                 self.assertEqual(manifest["manifest_sha256"], digest)
-        self.assertIn(registry["releases"]["GDSC2@8.5"]["role"], ("reserved_confirmation", "confirmation_opened"))
-        self.assertNotEqual(registry["releases"]["GDSC2@8.5"]["role"], "development")
+        entry = registry["releases"]["GDSC2@8.5"]
+        events = [e["event"] for e in entry["events"]]
+        if entry["role"] == "development":
+            # Development use is allowed only after the one confirmation: the reservation was kept until then.
+            self.assertEqual(events.count("confirmation"), 1)
+            first_use = min(i for i, e in enumerate(events) if e in ("fitting", "tuning", "equation_selection"))
+            self.assertLess(events.index("confirmation"), first_use)
+        else:
+            self.assertIn(entry["role"], ("reserved_confirmation", "confirmation_opened"))
 
 
 class RegistryTest(unittest.TestCase):
