@@ -1,0 +1,1344 @@
+{
+ "format": "qhl-within-tissue-rna-result/1",
+ "experiment_id": "qhl-within-tissue-rna-1",
+ "run_utc": "2026-12-03T23:53:20+00:00",
+ "git_head": "6d0b3df174c3b62e67e0ab075660338481ce48a6",
+ "code_sha256": "f1b6f027e9ab6c1efbb1fbb8f50d4d3a118cb97685eaf6508b1991675888ea50",
+ "inputs_sha256": {
+  "plan": "1a40c75923a9892f67d0ce7ae3dddd6e57818b7121df2ef219625edd50b1674f",
+  "labels": "f6f2d087bd5bb31ba7f220d6f315572d1e740e4c6c766e7b407ce1ae1e7c40db",
+  "cohort": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa",
+  "predictions": "4bcb039bbb52adf9fc9bb2763d78f9351d8d8ba7d33cdae6c521b5519136039c",
+  "primary_disease": "b7a0c1385e6cef30132b56aff61f1261d11e3f490490b355c430d32ee0dbdcfa"
+ },
+ "question": "For two cell lines from the same tissue that receive the same known drug at the same dose, does a model that reads the lines' baseline RNA order their measured responses better than a model that knows only the drug, the dose and the tissue?",
+ "development_note": "Development data: these labels were read for external test 1, the E2 scale experiment and equation search 1. The within-tissue comparison itself is new, and E2's predictions were frozen before any GDSC2 outcome.",
+ "rows": 49836,
+ "rows_excluded_without_label_or_prediction": 0,
+ "strata": 3280,
+ "compounds_in_rows": 59,
+ "donor_groups_in_rows": 466,
+ "pairs": {
+  "formed": 931433,
+  "same_donor_not_formed": 0,
+  "equal_labels_not_scored": 7,
+  "scored": 931426
+ },
+ "primary": {
+  "pairs": 931426,
+  "compounds": 59,
+  "donor_groups": 462,
+  "E0_dose_median": {
+   "value": 0.5,
+   "interval_95": [
+    0.5,
+    0.5
+   ]
+  },
+  "E1_tissue": {
+   "value": 0.5,
+   "interval_95": [
+    0.5,
+    0.5
+   ]
+  },
+  "E2_expression": {
+   "value": 0.5321629213253795,
+   "interval_95": [
+    0.5240616358215787,
+    0.5400639585021679
+   ]
+  },
+  "E3a_full_without_dose_expression": {
+   "value": 0.5309313620761097,
+   "interval_95": [
+    0.5227696687057813,
+    0.5385938985709179
+   ]
+  },
+  "E2_expression_minus_E1_tissue": {
+   "value": 0.03216292132537937,
+   "interval_95": [
+    0.024061635821578695,
+    0.04006395850216796
+   ]
+  },
+  "E3a_full_without_dose_expression_minus_E1_tissue": {
+   "value": 0.03093136207610966,
+   "interval_95": [
+    0.022769668705781475,
+    0.038593898570917766
+   ]
+  },
+  "E0_dose_median_minus_E1_tissue": {
+   "value": 0.0,
+   "interval_95": [
+    0.0,
+    0.0
+   ]
+  },
+  "decision": "RNA helps order same-tissue pairs",
+  "decision_reasons": [
+   "95% interval +0.0241 to +0.0401 lies above 0"
+  ],
+  "draws": 2000,
+  "seed": 20261203
+ },
+ "e1_pairs_not_tied": 0,
+ "per_compound": {
+  "comparison": "E2_expression_minus_E1_tissue",
+  "rows": [
+   {
+    "prism_broad_id": "BRD-A17883755-001-06-1",
+    "pairs": 19150,
+    "difference": -0.0004699738903394256,
+    "interval_95": [
+     -0.0315074733861056,
+     0.031242841407875803
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-A85667082-001-12-7",
+    "pairs": 21386,
+    "difference": -0.0009351912466099317,
+    "interval_95": [
+     -0.025452130901293463,
+     0.022777793752396195
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K02113016-001-15-4",
+    "pairs": 24463,
+    "difference": 0.028226300944283203,
+    "interval_95": [
+     -0.0003268470020717156,
+     0.05727877682712156
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K03449891-001-08-6",
+    "pairs": 19581,
+    "difference": 0.0231091364077422,
+    "interval_95": [
+     -0.007057838039393249,
+     0.05418842269806883
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K04548931-003-16-5",
+    "pairs": 7111,
+    "difference": -0.0035859935311489243,
+    "interval_95": [
+     -0.045482039686121724,
+     0.03863163141661227
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K08109215-001-06-4",
+    "pairs": 17332,
+    "difference": 0.021751673205631202,
+    "interval_95": [
+     -0.007864206998822383,
+     0.05028762478890031
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K08547377-394-03-5",
+    "pairs": 20631,
+    "difference": 0.03225728272987252,
+    "interval_95": [
+     0.006944906145002116,
+     0.05862686532062522
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K09951645-001-06-8",
+    "pairs": 23494,
+    "difference": -0.0019153826508895887,
+    "interval_95": [
+     -0.03386491367770462,
+     0.029788518411056477
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K12184916-001-15-4",
+    "pairs": 9872,
+    "difference": 0.011446515397082658,
+    "interval_95": [
+     -0.029632013685326506,
+     0.04989849201143632
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K12343256-001-08-9",
+    "pairs": 10130,
+    "difference": 0.11076011846001975,
+    "interval_95": [
+     0.06479847705969412,
+     0.1535079391703186
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K15108141-001-06-6",
+    "pairs": 33940,
+    "difference": 0.05680612846199175,
+    "interval_95": [
+     0.0268071383901299,
+     0.0876844702369348
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K16189898-003-03-3",
+    "pairs": 1154,
+    "difference": 0.06239168110918544,
+    "interval_95": [
+     -0.003313079190058381,
+     0.13643392422398046
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K19687926-379-07-4",
+    "pairs": 22860,
+    "difference": 0.05726159230096238,
+    "interval_95": [
+     0.028138899692919713,
+     0.08647917274066853
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K21680192-300-14-4",
+    "pairs": 5671,
+    "difference": 0.020543114089225885,
+    "interval_95": [
+     -0.030608084955605328,
+     0.07003429625399571
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K23984367-075-15-2",
+    "pairs": 22144,
+    "difference": 0.011876806358381503,
+    "interval_95": [
+     -0.018052565040526488,
+     0.04267834773028201
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K25412176-001-01-9",
+    "pairs": 25415,
+    "difference": 0.02882156206964391,
+    "interval_95": [
+     0.003663197768569932,
+     0.05441955879521665
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K26756394-001-02-2",
+    "pairs": 19724,
+    "difference": 0.01698438450618536,
+    "interval_95": [
+     -0.010758344569748545,
+     0.045745987530548905
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K28360340-001-08-3",
+    "pairs": 1340,
+    "difference": -0.009701492537313432,
+    "interval_95": [
+     -0.08530594046253462,
+     0.06674242204049667
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K28392481-001-05-1",
+    "pairs": 9108,
+    "difference": 0.034475186649099696,
+    "interval_95": [
+     -0.005009246897503039,
+     0.07793241118073331
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K28965160-001-01-1",
+    "pairs": 25754,
+    "difference": 0.02387978566436282,
+    "interval_95": [
+     -0.003240300153799741,
+     0.051008964076047936
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K29905972-001-06-3",
+    "pairs": 22475,
+    "difference": 0.03174638487208009,
+    "interval_95": [
+     0.0008108377557081199,
+     0.06399628949810254
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K30577245-341-01-9",
+    "pairs": 5671,
+    "difference": 0.06621407159231177,
+    "interval_95": [
+     0.01783151484155612,
+     0.11840153997861427
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K35520305-001-17-7",
+    "pairs": 5671,
+    "difference": -0.025304179157115147,
+    "interval_95": [
+     -0.07239023052706409,
+     0.023309063142345002
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K37890730-001-15-1",
+    "pairs": 577,
+    "difference": 0.0805892547660312,
+    "interval_95": [
+     -0.015431975817789857,
+     0.1683861044417766
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K38332599-001-01-3",
+    "pairs": 31352,
+    "difference": 0.0302692013268691,
+    "interval_95": [
+     0.005729810164001382,
+     0.053825419467950546
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K41312087-001-02-7",
+    "pairs": 9883,
+    "difference": -0.037589800667813415,
+    "interval_95": [
+     -0.07834776152167457,
+     0.003230990454691961
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K42191735-001-05-3",
+    "pairs": 19744,
+    "difference": 0.03950567260940033,
+    "interval_95": [
+     0.007651902963179163,
+     0.0692601986044015
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K43471985-001-03-0",
+    "pairs": 17332,
+    "difference": 0.012116316639741519,
+    "interval_95": [
+     -0.0176336314103743,
+     0.041876617634033
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K44665581-001-01-8",
+    "pairs": 5671,
+    "difference": 0.03412096631987304,
+    "interval_95": [
+     -0.012016503575636613,
+     0.0799033922879942
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K49328571-001-15-0",
+    "pairs": 16084,
+    "difference": 0.0870430241233524,
+    "interval_95": [
+     0.04957251942229693,
+     0.1227104609677538
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K52911425-001-09-8",
+    "pairs": 22029,
+    "difference": 0.013958872395478687,
+    "interval_95": [
+     -0.013062206936612747,
+     0.04284331006827263
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K53734668-003-02-0",
+    "pairs": 17332,
+    "difference": 0.011193168705285021,
+    "interval_95": [
+     -0.01664378131608368,
+     0.04334085997984262
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K54606188-001-13-1",
+    "pairs": 21325,
+    "difference": 0.03228604923798359,
+    "interval_95": [
+     0.002381064906912456,
+     0.06298410807473122
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K56301217-001-07-4",
+    "pairs": 19744,
+    "difference": 0.08524108589951378,
+    "interval_95": [
+     0.05686230400142784,
+     0.11455103158039334
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K61397605-001-03-4",
+    "pairs": 5671,
+    "difference": -0.002204196790689473,
+    "interval_95": [
+     -0.05210426140874617,
+     0.049818986049484995
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K62008436-001-22-1",
+    "pairs": 6664,
+    "difference": 0.08478391356542617,
+    "interval_95": [
+     0.041554250885803404,
+     0.12862047444078775
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K62391742-001-03-0",
+    "pairs": 10202,
+    "difference": -0.010390119584395216,
+    "interval_95": [
+     -0.05179915198901382,
+     0.033440212012940014
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K64890080-001-13-8",
+    "pairs": 8847,
+    "difference": 0.07793602351079462,
+    "interval_95": [
+     0.028213503578272264,
+     0.12185784583672829
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K65924316-001-03-1",
+    "pairs": 19150,
+    "difference": 0.01947780678851175,
+    "interval_95": [
+     -0.010753291552039497,
+     0.04849449942617641
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K66175015-001-09-0",
+    "pairs": 22735,
+    "difference": 0.06885858808005278,
+    "interval_95": [
+     0.039413943972709094,
+     0.09827599988425034
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K67844266-003-01-9",
+    "pairs": 19744,
+    "difference": 0.05019246353322528,
+    "interval_95": [
+     0.01982686641976949,
+     0.07976423469830837
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K69932463-001-10-6",
+    "pairs": 5779,
+    "difference": 0.060304550960373765,
+    "interval_95": [
+     0.011749361822538502,
+     0.11091745796606256
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K70401845-003-09-6",
+    "pairs": 7381,
+    "difference": 0.008874136295894865,
+    "interval_95": [
+     -0.03464462543663544,
+     0.05203061521489607
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K72414522-001-06-7",
+    "pairs": 11390,
+    "difference": 0.02449517120280948,
+    "interval_95": [
+     -0.007444201485533044,
+     0.05806096213961559
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K75009076-001-02-1",
+    "pairs": 9791,
+    "difference": -0.041313451128587475,
+    "interval_95": [
+     -0.08230064953333148,
+     -0.00114871656244214
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K75295174-001-05-0",
+    "pairs": 27666,
+    "difference": 0.053675992192582955,
+    "interval_95": [
+     0.024964823679556675,
+     0.08267799227825001
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K77908580-001-09-6",
+    "pairs": 17332,
+    "difference": 0.022963304869605353,
+    "interval_95": [
+     -0.010178584076175605,
+     0.05360090794563777
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K78431006-001-10-2",
+    "pairs": 32686,
+    "difference": 0.028391360215382733,
+    "interval_95": [
+     0.003998419978261446,
+     0.05364525700451991
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K81473043-001-14-6",
+    "pairs": 9575,
+    "difference": 0.07848563968668407,
+    "interval_95": [
+     0.03244922263211703,
+     0.12301363572543178
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K81528515-001-13-8",
+    "pairs": 9715,
+    "difference": -0.008080288214101904,
+    "interval_95": [
+     -0.04440501420054792,
+     0.030071186160307267
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K82746043-001-15-1",
+    "pairs": 32215,
+    "difference": 0.007900046562160484,
+    "interval_95": [
+     -0.023705499178137864,
+     0.03738613322193697
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K85751432-001-03-3",
+    "pairs": 9575,
+    "difference": 0.09498694516971279,
+    "interval_95": [
+     0.0485644198765414,
+     0.13961557479487632
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K86930074-001-05-0",
+    "pairs": 19744,
+    "difference": 0.02471636952998379,
+    "interval_95": [
+     -0.0071711766388160595,
+     0.05721840862217205
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K89561498-001-01-7",
+    "pairs": 7114,
+    "difference": 0.1102052291256677,
+    "interval_95": [
+     0.06991226535479644,
+     0.15042920033004864
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K93754473-048-20-2",
+    "pairs": 19744,
+    "difference": -0.01478930307941653,
+    "interval_95": [
+     -0.04916446137178434,
+     0.019507227455130522
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K95142244-001-01-5",
+    "pairs": 19744,
+    "difference": 0.06265194489465153,
+    "interval_95": [
+     0.0273444321317131,
+     0.09683087419920783
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K98572433-001-02-9",
+    "pairs": 22847,
+    "difference": 0.050181643104127455,
+    "interval_95": [
+     0.019010400615539866,
+     0.08072717200904045
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K99113996-001-02-0",
+    "pairs": 11390,
+    "difference": 0.04056189640035118,
+    "interval_95": [
+     0.003423086564596908,
+     0.07511365938001728
+    ]
+   },
+   {
+    "prism_broad_id": "BRD-K99964838-001-11-9",
+    "pairs": 9575,
+    "difference": 0.0193733681462141,
+    "interval_95": [
+     -0.026390679946646723,
+     0.06284785831151055
+    ]
+   }
+  ],
+  "point_above_zero": 47,
+  "point_below_zero": 12,
+  "interval_above_zero": 25,
+  "interval_below_zero": 1
+ },
+ "secondary": {
+  "size:0-0.25": {
+   "pairs": 484823,
+   "compounds": 59,
+   "donor_groups": 462,
+   "E2_expression": {
+    "value": 0.5101013916660285,
+    "interval_95": [
+     0.5051395497039028,
+     0.5147333871950618
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.010101391666028586,
+    "interval_95": [
+     0.005139549703902912,
+     0.014733387195061766
+    ]
+   }
+  },
+  "size:0.25-1": {
+   "pairs": 294845,
+   "compounds": 59,
+   "donor_groups": 462,
+   "E2_expression": {
+    "value": 0.5373983595663847,
+    "interval_95": [
+     0.5252996818049976,
+     0.5493345274899458
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.03739835956638471,
+    "interval_95": [
+     0.025299681804997653,
+     0.04933452748994582
+    ]
+   }
+  },
+  "size:1-inf": {
+   "pairs": 151758,
+   "compounds": 57,
+   "donor_groups": 462,
+   "E2_expression": {
+    "value": 0.5824575694718026,
+    "interval_95": [
+     0.5508784331168665,
+     0.6139071354271103
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.08245756947180267,
+    "interval_95": [
+     0.050878433116866344,
+     0.11390713542711017
+    ]
+   }
+  },
+  "dose:code 0": {
+   "pairs": 314607,
+   "compounds": 43,
+   "donor_groups": 462,
+   "E2_expression": {
+    "value": 0.5545997450780155,
+    "interval_95": [
+     0.5391415817734685,
+     0.5675675173419004
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.05459974507801545,
+    "interval_95": [
+     0.03914158177346846,
+     0.06756751734190025
+    ]
+   }
+  },
+  "dose:other codes": {
+   "pairs": 616819,
+   "compounds": 58,
+   "donor_groups": 462,
+   "E2_expression": {
+    "value": 0.5221398346519251,
+    "interval_95": [
+     0.5151115260119145,
+     0.5290895957312935
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.02213983465192516,
+    "interval_95": [
+     0.015111526011914431,
+     0.02908959573129357
+    ]
+   }
+  },
+  "lineage:Bone": {
+   "pairs": 5900,
+   "compounds": 57,
+   "donor_groups": 11,
+   "E2_expression": {
+    "value": 0.5351143009037745,
+    "interval_95": [
+     0.4873075843291805,
+     0.5748176321881092
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.0351143009037746,
+    "interval_95": [
+     -0.01269241567081956,
+     0.07481763218810916
+    ]
+   }
+  },
+  "lineage:Bowel": {
+   "pairs": 48157,
+   "compounds": 59,
+   "donor_groups": 29,
+   "E2_expression": {
+    "value": 0.5335777442985615,
+    "interval_95": [
+     0.5150405418030704,
+     0.5537189074552689
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.03357774429856159,
+    "interval_95": [
+     0.015040541803070349,
+     0.053718907455268854
+    ]
+   }
+  },
+  "lineage:Breast": {
+   "pairs": 79288,
+   "compounds": 59,
+   "donor_groups": 33,
+   "E2_expression": {
+    "value": 0.5636027696706392,
+    "interval_95": [
+     0.5430737843637047,
+     0.5822184283005891
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.06360276967063919,
+    "interval_95": [
+     0.04307378436370473,
+     0.08221842830058924
+    ]
+   }
+  },
+  "lineage:CNS/Brain": {
+   "pairs": 9973,
+   "compounds": 59,
+   "donor_groups": 16,
+   "E2_expression": {
+    "value": 0.5549406603298783,
+    "interval_95": [
+     0.5270506074781018,
+     0.5763490833581043
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.054940660329878425,
+    "interval_95": [
+     0.027050607478101913,
+     0.07634908335810436
+    ]
+   }
+  },
+  "lineage:Cervix": {
+   "pairs": 5891,
+   "compounds": 57,
+   "donor_groups": 11,
+   "E2_expression": {
+    "value": 0.523471557682084,
+    "interval_95": [
+     0.4922473741920591,
+     0.5499763902509898
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.023471557682083997,
+    "interval_95": [
+     -0.007752625807940905,
+     0.04997639025098972
+    ]
+   }
+  },
+  "lineage:Esophagus/Stomach": {
+   "pairs": 33724,
+   "compounds": 57,
+   "donor_groups": 27,
+   "E2_expression": {
+    "value": 0.5249095846288017,
+    "interval_95": [
+     0.503788156180024,
+     0.5460478181064371
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.02490958462880167,
+    "interval_95": [
+     0.0037881561800241696,
+     0.046047818106437016
+    ]
+   }
+  },
+  "lineage:Head and Neck": {
+   "pairs": 15247,
+   "compounds": 59,
+   "donor_groups": 19,
+   "E2_expression": {
+    "value": 0.5455202972572502,
+    "interval_95": [
+     0.5103983106879343,
+     0.5753649001504159
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.045520297257250035,
+    "interval_95": [
+     0.010398310687934263,
+     0.07536490015041575
+    ]
+   }
+  },
+  "lineage:Lung": {
+   "pairs": 310019,
+   "compounds": 59,
+   "donor_groups": 87,
+   "E2_expression": {
+    "value": 0.5438918255471115,
+    "interval_95": [
+     0.5335537904957902,
+     0.5549134484188045
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.04389182554711157,
+    "interval_95": [
+     0.03355379049579015,
+     0.05491344841880453
+    ]
+   }
+  },
+  "lineage:Lymphoid": {
+   "pairs": 329795,
+   "compounds": 59,
+   "donor_groups": 86,
+   "E2_expression": {
+    "value": 0.5134547265922459,
+    "interval_95": [
+     0.49805340070327875,
+     0.5284882809775546
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.01345472659224594,
+    "interval_95": [
+     -0.001946599296721244,
+     0.028488280977554577
+    ]
+   }
+  },
+  "lineage:Myeloid": {
+   "pairs": 40540,
+   "compounds": 59,
+   "donor_groups": 32,
+   "E2_expression": {
+    "value": 0.5121960489914444,
+    "interval_95": [
+     0.4891471972797244,
+     0.5340764140931553
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.012196048991444447,
+    "interval_95": [
+     -0.010852802720275634,
+     0.0340764140931553
+    ]
+   }
+  },
+  "lineage:Ovary/Fallopian Tube": {
+   "pairs": 11104,
+   "compounds": 59,
+   "donor_groups": 17,
+   "E2_expression": {
+    "value": 0.5371151807398205,
+    "interval_95": [
+     0.4953733036177353,
+     0.578138834949395
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.03711518073982045,
+    "interval_95": [
+     -0.004626696382264709,
+     0.07813883494939486
+    ]
+   }
+  },
+  "lineage:Pancreas": {
+   "pairs": 6926,
+   "compounds": 57,
+   "donor_groups": 11,
+   "E2_expression": {
+    "value": 0.5094263074487692,
+    "interval_95": [
+     0.46587150813483796,
+     0.55127907789092
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.009426307448769121,
+    "interval_95": [
+     -0.03412849186516198,
+     0.05127907789091998
+    ]
+   }
+  },
+  "lineage:Peripheral Nervous System": {
+   "pairs": 9325,
+   "compounds": 59,
+   "donor_groups": 16,
+   "E2_expression": {
+    "value": 0.521762732737024,
+    "interval_95": [
+     0.4862610393612681,
+     0.5558546791638388
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.02176273273702396,
+    "interval_95": [
+     -0.01373896063873195,
+     0.05585467916383879
+    ]
+   }
+  },
+  "lineage:Skin": {
+   "pairs": 13617,
+   "compounds": 59,
+   "donor_groups": 19,
+   "E2_expression": {
+    "value": 0.5534224079780249,
+    "interval_95": [
+     0.5241814307452717,
+     0.5827495145381597
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.05342240797802491,
+    "interval_95": [
+     0.024181430745271668,
+     0.0827495145381598
+    ]
+   }
+  },
+  "same primary disease": {
+   "pairs": 486373,
+   "compounds": 59,
+   "donor_groups": 446,
+   "E2_expression": {
+    "value": 0.5338311398815327,
+    "interval_95": [
+     0.526081578969936,
+     0.5413916074289133
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.0338311398815327,
+    "interval_95": [
+     0.026081578969936046,
+     0.04139160742891334
+    ]
+   }
+  },
+  "different primary disease": {
+   "pairs": 445053,
+   "compounds": 59,
+   "donor_groups": 396,
+   "E2_expression": {
+    "value": 0.5305166346177362,
+    "interval_95": [
+     0.5191956972309698,
+     0.5422745576527543
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.030516634617736182,
+    "interval_95": [
+     0.019195697230969793,
+     0.04227455765275433
+    ]
+   }
+  },
+  "donors:frozen_holdout": {
+   "pairs": 46673,
+   "compounds": 59,
+   "donor_groups": 96,
+   "E2_expression": {
+    "value": 0.528031173650968,
+    "interval_95": [
+     0.5088595700861235,
+     0.547575471469843
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.02803117365096802,
+    "interval_95": [
+     0.008859570086123486,
+     0.047575471469842895
+    ]
+   }
+  },
+  "donors:not_in_prism_split": {
+   "pairs": 660346,
+   "compounds": 59,
+   "donor_groups": 364,
+   "E2_expression": {
+    "value": 0.5283862589515012,
+    "interval_95": [
+     0.5190810417592929,
+     0.5383502059325752
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.028386258951501195,
+    "interval_95": [
+     0.01908104175929292,
+     0.03835020593257528
+    ]
+   }
+  },
+  "floor -5": {
+   "pairs": 930950,
+   "compounds": 59,
+   "donor_groups": 462,
+   "E2_expression": {
+    "value": 0.5322137164600664,
+    "interval_95": [
+     0.5241158605843099,
+     0.5401599169027371
+    ]
+   },
+   "E1_tissue": {
+    "value": 0.5,
+    "interval_95": [
+     0.5,
+     0.5
+    ]
+   },
+   "E2_expression_minus_E1_tissue": {
+    "value": 0.03221371646006631,
+    "interval_95": [
+     0.024115860584309805,
+     0.04015991690273717
+    ]
+   }
+  }
+ },
+ "replicate_ceiling": {
+  "rows_with_two_or_more_plates": 9969,
+  "pairs_dropped_for_equal_full_labels": 0,
+  "pairs": 108129,
+  "compounds": 59,
+  "donor_groups": 460,
+  "half_agreement": {
+   "value": 0.6838623081179078,
+   "interval_95": [
+    0.6492110325580513,
+    0.7171734208280492
+   ]
+  },
+  "E2_against_one_half": {
+   "value": 0.5461967551578452,
+   "interval_95": [
+    0.5187436849819042,
+    0.5727434258792773
+   ]
+  },
+  "E2_against_full_label": {
+   "value": 0.5521269600933164,
+   "interval_95": [
+    0.5220397595129317,
+    0.5801006076747998
+   ]
+  },
+  "ceiling": {
+   "value": 0.8032015073494093,
+   "interval_95": [
+    0.7731401037525749,
+    0.8295249768991099
+   ],
+   "formula": "(1 + sqrt(max(0, 2r - 1))) / 2"
+  },
+  "check": {
+   "-10": {
+    "rows_compared": 49836,
+    "rows_missing": 0,
+    "largest_difference": 0.0
+   },
+   "-5": {
+    "rows_compared": 49836,
+    "rows_missing": 0,
+    "largest_difference": 0.0
+   }
+  }
+ },
+ "controls": {
+  "shuffled_E2": {
+   "shuffles": 20,
+   "mean": 0.5001881359335254,
+   "min": 0.4946875881951458,
+   "max": 0.5048715390741187
+  },
+  "planted": {
+   "pairs": 931433,
+   "compounds": 59,
+   "donor_groups": 462,
+   "E2_expression": {
+    "value": 0.7491826939282054,
+    "interval_95": [
+     0.7435271602504309,
+     0.7548924599070694
+    ]
+   },
+   "E2_expression_minus_0.5": {
+    "value": 0.24918269392820538,
+    "interval_95": [
+     0.24352716025043095,
+     0.25489245990706916
+    ]
+   }
+  }
+ },
+ "published_pair": {
+  "cells": [
+   "NCI-H1105",
+   "NCI-H146"
+  ],
+  "drug": "talazoparib",
+  "concentration_uM": "0.0100052698506632",
+  "scored": true,
+  "pair_score": {
+   "E0_dose_median": 0.5,
+   "E1_tissue": 0.5,
+   "E2_expression": 0.0,
+   "E3a_full_without_dose_expression": 0.0
+  }
+ }
+}
