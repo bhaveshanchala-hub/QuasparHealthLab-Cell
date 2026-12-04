@@ -339,5 +339,106 @@ class ObsCheck(unittest.TestCase):
         self.assertEqual((bad["mismatched"], bad["missing"]), (1, 1))
 
 
+class Addendum(unittest.TestCase):
+    """Addendum 1: footprint, control overlap, disjoint-control sensitivity, reconciliation, example labels."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.plan = cs.load_plan()
+        cls.rows = cs.synthetic_rows("composition", seed=2, plates=4, treatments=12, lines=12)
+        for r in cls.rows:
+            r["hist_s"] = r["hist_g2m"] = [0] * (len(cs.HIST_EDGES) - 1)
+        cls.res = cs.analyze(cls.rows, cls.plan, n_boot=60, log=None, scale=True, controls=True)
+
+    def test_footprint_matches_predict_and_never_trains_on_the_target_line(self):
+        P = self.res["_predictions"]
+        cov = P["covered"]
+        self.assertTrue(cov.any())
+        self.assertTrue(np.array_equal(P["footprint"]["conditions"][cov], P["ntrain"][cov]))
+        self.assertFalse(P["footprint"]["target_line_conditions"][cov].any())
+        self.assertTrue((P["footprint"]["plates"][cov] >= 1).all())
+        self.assertIn("parallel vehicle controls", self.res["prediction_time_inputs"]["M2_drug_dose_composition"])
+
+    def test_overlap_audit_finds_shared_wells_only_in_training(self):
+        co = self.res["control_overlap"]
+        self.assertEqual(co["held_out_targets"]["shared_vehicle_wells"], 0)
+        tc = co["training_conditions"]
+        self.assertGreater(tc["training_uses"], 0)
+        self.assertEqual(tc["uses_with_shared_wells"], tc["training_uses"])
+        share = tc["share_of_baseline_profiles_from_the_conditions_own_reference_wells"]
+        self.assertTrue(0 < share["min"] <= share["mean"] <= share["max"] < 1)
+
+    def test_disjoint_controls_use_no_well_twice_and_score_all_models_on_one_set(self):
+        sens = self.res["disjoint_control_sensitivity"]
+        self.assertIn("not the registered primary", sens["label"])
+        self.assertEqual(len(sens["assignments"]), 2)
+        for a in sens["assignments"]:
+            self.assertEqual(a["wells_in_both_roles"], 0)
+            self.assertEqual(a["predictor_wells_n"], 4)          # one of the two vehicle wells on each of 4 plates
+            self.assertEqual(a["reference_wells_n"], 4)
+            self.assertGreater(a["covered_conditions"], 0)
+            for m in cs.MODELS:
+                self.assertIsNotNone(a[m]["value"])
+
+    def test_benchmark_reports_every_model_against_both_baselines(self):
+        p = self.res["primary"]
+        for key in ("M2_drug_dose_composition_minus_M1_drug_dose", "M1_drug_dose_minus_M0_no_change",
+                    "M2_drug_dose_composition_minus_M0_no_change", "M2b_slope_minus_M0_no_change"):
+            self.assertIsNotNone(p[key]["interval_95"])
+        st = self.res["benchmark_statement"]
+        self.assertIn(st["strongest_baseline"], (cs.NULL, cs.COMPARATOR))
+        self.assertIn("strongest baseline", st["reading"])
+        for row in self.res["scale"]["cells_per_condition"] + self.res["scale"]["independent_conditions"]:
+            self.assertIsNotNone(row["M0"])
+
+    def test_reconciliation_adds_up(self):
+        n_all = sum(r["n"] for r in self.rows)
+        stream = {"profiles_streamed": n_all + 7, "duplicates_removed": 7, "unique_profiles": n_all}
+        profiles, rec = cs.profile_counts(self.rows, self.res, stream, n_all, {"mismatched": 0, "missing": 0})
+        self.assertEqual(rec["selected"]["profiles"], n_all)
+        self.assertEqual(rec["streamed"]["profiles"] - rec["unique_processed"]["duplicates_removed"],
+                         rec["unique_processed"]["profiles"])
+        a, u, h = rec["analyzed"], rec["used_for_training"], rec["held_out"]
+        self.assertEqual(a["profiles"], profiles["analyzed"])
+        self.assertEqual(rec["excluded_from_analysis"]["profiles"], n_all - a["profiles"])
+        for b in (a, u, h):
+            self.assertEqual(b["profiles"], b["treated_profiles"] + b["vehicle_profiles"])
+            self.assertLessEqual(b["compounds"], b["drug_dose_treatments"])
+        self.assertLessEqual(h["treated_profiles"], a["treated_profiles"])
+        self.assertLessEqual(u["treated_wells"], a["treated_wells"])
+        self.assertEqual(h["conditions_well_by_line"], int(self.res["_predictions"]["covered"].sum()))
+
+    def test_example_carries_errors_counts_and_training_labels_and_the_write_up_renders(self):
+        saved = cs.EXAMPLE
+        cs.EXAMPLE = {"drug": "D00", "dose_uM": 0.5, "cell_line": "L03", "cell_name": "line three",
+                      "wells": {"plate1": "t0_0", "plate2": "t0_1"}}
+        try:
+            preds = cs.prediction_records(self.res)
+            ex = cs.example_from_predictions(self.rows, preds)
+        finally:
+            cs.EXAMPLE = saved
+        self.assertEqual(len(ex["experiments"]), 2)
+        for e in ex["experiments"]:
+            h = e["held_out_prediction"]
+            self.assertEqual(len(e["vehicle_wells"]), 2)
+            self.assertGreater(e["treated"]["n"], 0)
+            if h[cs.PRIMARY] is not None:
+                self.assertAlmostEqual(e["absolute_error_pp"][cs.PRIMARY], abs(h[cs.PRIMARY] - h["measured_delta_pp"]))
+            self.assertFalse(h["target_line_in_training"])
+            self.assertIn("not in training", e["training_status"]["condition"])
+        n_all = sum(r["n"] for r in self.rows)
+        profiles, rec = cs.profile_counts(self.rows, self.res, {"profiles_streamed": n_all, "duplicates_removed": 0,
+                                                                 "unique_profiles": n_all}, n_all,
+                                          {"mismatched": 0, "missing": 0})
+        out = cs._json_safe(dict(profiles=profiles, profile_reconciliation=rec, **cs._strip(self.res),
+                                 phase_agreement_with_provider={"same_phase": 0.9, "same_cycling_call": 0.95,
+                                                                "profiles_compared": 10},
+                                 frozen_checkpoint={"path": "x", "sha256": "0" * 64}, example=ex))
+        md = cs.markdown(out, self.plan)
+        for heading in ("## Profile reconciliation", "minus no change (M0)", "## Inputs at prediction time",
+                        "parallel vehicle controls", "not the registered primary", "## Example"):
+            self.assertIn(heading, md)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

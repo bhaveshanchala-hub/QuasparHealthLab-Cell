@@ -50,6 +50,7 @@ def synthetic(directory):
     preds = [
         {"sample": "t1", "plate": "plate1", "drug": "X", "dose_uM": 1.0, "cell_line": "L1", "n_treated": 300,
          "n_vehicle": 800, "measured_delta_pp": -40.0, "covered": True, "training_conditions": 12,
+         "training_wells": 9, "training_plates": 1, "training_cell_lines": 12, "target_line_in_training": False,
          "baseline": 0.5, "replicate_delta_pp": -40.0, "M0_no_change": 0.0, "M1_drug_dose": -30.0,
          "M2_drug_dose_composition": -35.0, "M2b_slope": -33.0},
         {"sample": "t2", "plate": "plate2", "drug": "X", "dose_uM": 1.0, "cell_line": "L1", "n_treated": 150,
@@ -124,6 +125,13 @@ class LocalData(unittest.TestCase):
         self.assertAlmostEqual(e1["cycling_treated"], 0.1)
         self.assertEqual(e1["measured_delta_pp"], -40.0)
         self.assertEqual(e1["predicted_delta_pp"]["M2_drug_dose_composition"], -35.0)
+        self.assertAlmostEqual(e1["absolute_error_pp"]["M2_drug_dose_composition"], 5.0)
+        self.assertAlmostEqual(e1["absolute_error_pp"]["M0_no_change"], 40.0)
+        self.assertEqual((e1["training"]["wells"], e1["training"]["plates"]), (9, 1))
+        self.assertFalse(e1["training"]["target_line_in_training"])
+        self.assertAlmostEqual(s["absolute_error_pp_mean"]["M1_drug_dose"], 11.0)
+        self.assertIn("parallel vehicle controls", v["vehicle_label"])
+        self.assertIn("never in training", v["training_status"]["condition"])
         self.assertEqual(e2["vehicle"]["n"], 200)
         self.assertAlmostEqual(s["predicted_delta_pp_mean"]["M2_drug_dose_composition"], -33.0)
         self.assertAlmostEqual(s["measured_delta_pp_mean"], -40.0)

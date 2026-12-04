@@ -115,6 +115,8 @@ class CellStateData:
         self.edges = ex.get("histogram_edges")
         self.names = {ex["cell_line"]: ex["cell_name"]}
         for e in ex["experiments"]:
+            if e.get("held_out_prediction"):
+                e["held_out_prediction"].setdefault("target_line_in_training", False)
             if e.get("treated"):
                 self.rows.append({"sample": e["treated_well"], "plate": e["plate"], "drug": ex["drug"],
                                   "dose_uM": ex["dose_uM"], "vehicle": False, "cell_line": ex["cell_line"],
@@ -201,7 +203,13 @@ class CellStateData:
                 cycling_treated=ct, cycling_vehicle=cv,
                 measured_delta_pp=p.get("measured_delta_pp"),
                 predicted_delta_pp={m: p.get(m) for m in MODELS},
+                absolute_error_pp={m: (abs(p[m] - p["measured_delta_pp"]) if p.get(m) is not None
+                                       and p.get("measured_delta_pp") is not None else None) for m in MODELS},
                 covered=bool(p.get("covered")), training_conditions=p.get("training_conditions"),
+                training=OrderedDict(conditions=p.get("training_conditions"), wells=p.get("training_wells"),
+                                     plates=p.get("training_plates"), cell_lines=p.get("training_cell_lines"),
+                                     treated_profiles=p.get("training_treated_profiles"),
+                                     target_line_in_training=bool(p.get("target_line_in_training"))),
                 baseline_cycling_fraction=p.get("baseline"),
                 replicate_delta_pp=p.get("replicate_delta_pp")))
         treated_cells = sum(e["treated"]["n"] for e in experiments if e["treated"])
@@ -210,6 +218,8 @@ class CellStateData:
         mean = lambda xs: sum(xs) / len(xs) if xs else None  # noqa: E731
         predicted = {m: mean([e["predicted_delta_pp"][m] for e in experiments
                               if e["covered"] and e["predicted_delta_pp"][m] is not None]) for m in MODELS}
+        abs_err = {m: mean([e["absolute_error_pp"][m] for e in experiments
+                            if e["covered"] and e["absolute_error_pp"][m] is not None]) for m in MODELS}
         return OrderedDict(
             drug=drug, dose_uM=dose, cell_line=cell_line, cell_name=self.names.get(cell_line),
             source=self.source, state_label=STATE_LABEL, histogram_edges=self.edges,
@@ -219,7 +229,18 @@ class CellStateData:
                 treated_wells=len(experiments), plates=len({e["plate"] for e in experiments}),
                 vehicle_wells=len({w for e in experiments for w in e["vehicle_wells"]}),
                 treated_cells=treated_cells, vehicle_cells=vehicle_cells,
-                measured_delta_pp_mean=mean(measured), predicted_delta_pp_mean=predicted),
+                measured_delta_pp_mean=mean(measured), predicted_delta_pp_mean=predicted,
+                absolute_error_pp_mean=abs_err),
+            training_status=OrderedDict(
+                compound_and_dose="in training for each held-out prediction when it has training conditions: the "
+                                  "same drug and dose in other cell lines on other plates",
+                cell_line="never in the training conditions of its own prediction; its baseline comes from parallel "
+                          "vehicle controls (DMSO wells at the same 24 h endpoint) on the other plates",
+                condition="never in training for its own prediction (its plate and its cell line are left out)",
+                frozen_checkpoint="refitted on every selected plate: compound, cell line and condition are all in "
+                                  "its training"),
+            vehicle_label="parallel vehicle controls: DMSO wells of the same plate and cell line, profiled at the same "
+                          "24 h endpoint",
             model_labels=MODEL_LABELS,
             how_predicted=("Held out: each prediction was made with the condition's own plate and its own cell "
                            "line removed from training. Inputs are the drug, the dose and the line's cycling "

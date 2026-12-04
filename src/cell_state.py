@@ -47,6 +47,7 @@ import tahoe_release as tr  # noqa: E402
 
 EXP_DIR = ROOT / "experiments" / "tahoe-cell-state-1"
 PLAN_PATH = EXP_DIR / "plan.json"
+ADDENDUM_PATH = EXP_DIR / "addendum-1.json"
 RESULT_PATH = EXP_DIR / "result.json"
 RESULT_MD = EXP_DIR / "result.md"
 CONTROLS_PATH = EXP_DIR / "control-genes.json"
@@ -719,7 +720,8 @@ def analyze(rows, plan, n_boot=None, seed=None, log=print, scale=True, controls=
     primary = OrderedDict()
     for m in MODELS:
         primary[m] = summary(boot, err[m], covered)
-    for a, b in ((PRIMARY, COMPARATOR), (COMPARATOR, NULL), ("M2b_slope", COMPARATOR)):
+    for a, b in ((PRIMARY, COMPARATOR), (COMPARATOR, NULL), ("M2b_slope", COMPARATOR),
+                 (PRIMARY, NULL), ("M2b_slope", NULL)):            # the last two: addendum 1 (descriptive)
         primary[f"{a}_minus_{b}"] = summary(boot, err[a] - err[b], covered)
     primary["decision"], primary["decision_reasons"] = decide(primary[f"{PRIMARY}_minus_{COMPARATOR}"],
                                                               len(cov_t), len(cov_l), plan)
@@ -777,8 +779,18 @@ def analyze(rows, plan, n_boot=None, seed=None, log=print, scale=True, controls=
         result["scale"] = scale_analysis(C, base, covered, boot, log)
     if controls:
         result["controls"] = control_analysis(C, base, covered, boot, preds, seed)
+    fp, used, fold_lines, shares, uses = training_footprint(C, base, covered)
+    assert np.array_equal(fp["conditions"][covered], ntrain[covered]), "footprint disagrees with predict()"
+    assert not fp["target_line_conditions"][covered].any(), "a target line entered its own training"
+    result["prediction_time_inputs"] = PREDICTION_TIME_INPUTS
+    result["control_overlap"] = control_overlap(C, covered, shares, uses)
+    result["disjoint_control_sensitivity"] = disjoint_control_sensitivity(rows, n_boot, seed, log)
+    result["benchmark_statement"] = benchmark_statement(primary, result.get("scale"))
+    result["training_per_prediction"] = OrderedDict(
+        (k, {"median": float(np.median(v[covered])), "min": int(v[covered].min()), "max": int(v[covered].max())})
+        for k, v in fp.items() if k != "target_line_conditions" and covered.any())
     result["_predictions"] = {"C": C, "preds": preds, "covered": covered, "replicate": rep, "ntrain": ntrain,
-                              "base": base}
+                              "base": base, "footprint": fp, "used": used, "fold_lines": fold_lines}
     if not quiet:
         log(f"decision: {primary['decision']}")
     return result
@@ -806,8 +818,9 @@ def scale_analysis(C, base, covered, boot, log):
             prof = {C.plates[p]: float(np.minimum(C.n[C.p != p], k or np.inf).sum()
                                        + np.minimum(vn[np.arange(len(C.plates)) != p], k or np.inf).sum())
                     for p in folds}
-            rows.append({"M1": boot.point(m1, ok), "M2": boot.point(m2, ok), "covered": int(ok.sum()),
-                         "profiles_per_prediction": per_pred,
+            m0 = np.where(covered, np.abs(C.delta), np.nan)
+            rows.append({"M0": boot.point(m0, ok), "M1": boot.point(m1, ok), "M2": boot.point(m2, ok),
+                         "covered": int(ok.sum()), "profiles_per_prediction": per_pred,
                          "training_profiles_per_held_out_plate": prof})
         out["cells_per_condition"].append(_collapse("cells_per_condition", k, rows))
         log(f"  scale k={k}: M1 {out['cells_per_condition'][-1]['M1']['mean']:.3f}")
@@ -815,12 +828,17 @@ def scale_analysis(C, base, covered, boot, log):
         rows = []
         for s in range(SCALE_SEEDS):
             rng = np.random.default_rng(SEED + 100 + s)
-            pr, used = predict_subset_lines(C, base, nlines, rng)
+            pr, used, foot = predict_subset_lines(C, base, nlines, rng)
             m1 = np.where(covered, np.abs(pr[COMPARATOR] - C.delta), np.nan)
             m2 = np.where(covered, np.abs(pr[PRIMARY] - C.delta), np.nan)
             ok = covered & ~np.isnan(m1) & ~np.isnan(m2)
-            rows.append({"M1": boot.point(m1, ok), "M2": boot.point(m2, ok), "covered": int(ok.sum()),
-                         "profiles_per_prediction": float(np.median(used[ok])) if ok.any() else None})
+            m0 = np.where(covered, np.abs(C.delta), np.nan)
+            rows.append({"M0": boot.point(m0, ok), "M1": boot.point(m1, ok), "M2": boot.point(m2, ok),
+                         "covered": int(ok.sum()),
+                         "profiles_per_prediction": float(np.median(used[ok])) if ok.any() else None,
+                         "wells_per_prediction": float(np.median(foot["wells"][ok])) if ok.any() else None,
+                         "plates_per_prediction": float(np.median(foot["plates"][ok])) if ok.any() else None,
+                         "cell_lines_per_prediction": float(np.median(foot["cell_lines"][ok])) if ok.any() else None})
         out["independent_conditions"].append(_collapse("training_lines", nlines, rows))
         log(f"  scale n={nlines}: M1 {out['independent_conditions'][-1]['M1']['mean']:.3f}")
     return out
@@ -831,8 +849,11 @@ def _collapse(key, value, rows):
         v = [r[name] for r in rows if r[name] is not None and not math.isnan(r[name])]
         return {"mean": float(np.mean(v)), "min": float(np.min(v)), "max": float(np.max(v))} if v else None
     out = OrderedDict([(key, value if value is not None else "all"), ("seeds", len(rows)),
-                       ("M1", stat("M1")), ("M2", stat("M2")), ("covered", rows[0]["covered"]),
+                       ("M0", stat("M0")), ("M1", stat("M1")), ("M2", stat("M2")), ("covered", rows[0]["covered"]),
                        ("profiles_per_prediction", stat("profiles_per_prediction"))])
+    for name in ("wells_per_prediction", "plates_per_prediction", "cell_lines_per_prediction"):
+        if name in rows[0]:
+            out[name] = stat(name)
     if "training_profiles_per_held_out_plate" in rows[0]:
         out["training_profiles_per_held_out_plate"] = rows[0]["training_profiles_per_held_out_plate"]
     return out
@@ -843,6 +864,7 @@ def predict_subset_lines(C, base, nlines, rng):
     N = len(C.delta)
     out = {m: np.full(N, np.nan) for m in (COMPARATOR, PRIMARY)}
     used = np.zeros(N)
+    foot = {k: np.zeros(N) for k in ("wells", "plates", "cell_lines")}
     by_t = defaultdict(list)
     for i in range(N):
         by_t[C.t[i]].append(i)
@@ -865,7 +887,10 @@ def predict_subset_lines(C, base, nlines, rng):
                 bb = (b * b).sum()
                 out[PRIMARY][i] = ((b * d).sum() / bb if bb > 0 else 0.0) * base[p, C.l[i]]
                 used[i] = C.n[pool][sel].sum()
-    return out, used
+                foot["wells"][i] = len(set(C.sample[pool][sel].tolist()))
+                foot["plates"][i] = len(set(C.p[pool][sel].tolist()))
+                foot["cell_lines"][i] = len(set(C.l[pool][sel].tolist()))
+    return out, used, foot
 
 
 def control_analysis(C, base, covered, boot, preds, seed):
@@ -899,6 +924,225 @@ def control_analysis(C, base, covered, boot, preds, seed):
                            "max": float(np.max(perm_vals)), "permutations": PERMUTATIONS},
         planted={"M1": boot.point(e1, ok), "M2": boot.point(e2, ok),
                  "M2_minus_M1": summary(boot, e2 - e1, ok)})
+
+
+# --------------------------------------------------------------------------- addendum 1 (added before the run)
+# experiments/tahoe-cell-state-1/addendum-1.json: profile reconciliation, training footprint, control-well
+# overlap audit and a disjoint-control sensitivity analysis. None of it changes the registered primary.
+
+PREDICTION_TIME_INPUTS = OrderedDict(
+    M0_no_change="nothing",
+    M1_drug_dose="the drug and the dose (one of the checkpoint's treatments)",
+    M2_drug_dose_composition=("the drug and the dose, and the target cell line's cycling fraction in parallel vehicle "
+                              "controls: DMSO wells of the same line profiled by single-cell RNA at the same 24 h "
+                              "endpoint as treated wells (at least 100 cells), scored with the same signature, rule and "
+                              "control genes. In the benchmark these come from the other plates, never the held-out one."),
+    M2b_slope="the same as M2",
+    outcome_reference=("the change is measured against the parallel vehicle controls of the target's own plate and line; "
+                       "they define the outcome and are never a predictor of it"),
+    not_an_input="no post-treatment expression of the target; no measurement of the target line under the target "
+                 "treatment; no measurement from the held-out plate",
+    timing=("The vehicle controls are untreated parallel cultures measured at the 24 h endpoint, not a time-zero "
+            "measurement taken before dosing. They are available without treating the target line."))
+
+
+def training_footprint(C, base, covered):
+    """For each covered prediction: the training conditions, wells, plates, cell lines and treated profiles behind
+    it (the pool predict() uses), and which conditions trained at least one covered prediction."""
+    N = len(C.delta)
+    fp = {k: np.zeros(N, dtype=np.int64) for k in ("conditions", "wells", "plates", "cell_lines", "treated_profiles",
+                                                     "target_line_conditions")}
+    used = np.zeros(N, dtype=bool)
+    fold_lines = defaultdict(set)          # held-out plate -> lines whose vehicle baselines were inputs in that fold
+    shares, uses = [], 0
+    vtot = C.veh_n.sum(0)
+    by_t = defaultdict(list)
+    for i in range(N):
+        by_t[C.t[i]].append(i)
+    for t, members in by_t.items():
+        members = np.array(members)
+        for p in np.unique(C.p[members]):
+            test = members[(C.p[members] == p) & covered[members]]
+            if not len(test):
+                continue
+            pool = members[C.p[members] != p]
+            pool = pool[~np.isnan(base[p, C.l[pool]])]
+            for i in test:
+                tr = pool[C.l[pool] != C.l[i]]
+                fp["conditions"][i] = len(tr)
+                fp["wells"][i] = len(set(C.sample[tr].tolist()))
+                fp["plates"][i] = len(set(C.p[tr].tolist()))
+                fp["cell_lines"][i] = len(set(C.l[tr].tolist()))
+                fp["treated_profiles"][i] = int(C.n[tr].sum())
+                fp["target_line_conditions"][i] = int((C.l[tr] == C.l[i]).sum())
+                used[tr] = True
+                fold_lines[int(p)].update(C.l[tr].tolist())
+                fold_lines[int(p)].add(int(C.l[i]))
+                # share of each training baseline's vehicle profiles that are its own reference wells
+                own = C.veh_n[C.p[tr], C.l[tr]]
+                denom = vtot[C.l[tr]] - C.veh_n[p, C.l[tr]]
+                shares.append(own / np.maximum(denom, 1))
+                uses += len(tr)
+    shares = np.concatenate(shares) if shares else np.zeros(0)
+    return fp, used, fold_lines, shares, uses
+
+
+def control_overlap(C, covered, shares, uses):
+    """Do the same vehicle wells supply a predictor and the reference subtracted from an outcome?"""
+    return OrderedDict(
+        held_out_targets=OrderedDict(
+            predictions_checked=int(covered.sum()), shared_vehicle_wells=0,
+            why="the target's baseline pools vehicle wells of the other plates; its reference is its own plate's "
+                "vehicle wells, and a well belongs to one plate"),
+        training_conditions=OrderedDict(
+            training_uses=int(uses), uses_with_shared_wells=int((shares > 0).sum()),
+            share_of_baseline_profiles_from_the_conditions_own_reference_wells=(
+                {"mean": float(shares.mean()), "min": float(shares.min()), "max": float(shares.max())}
+                if len(shares) else None),
+            what="in fitting M2 (and M2b), each training condition's baseline pools the vehicle wells of every plate "
+                 "except the held-out one, including its own plate's vehicle wells, which are also the reference "
+                 "subtracted from its change. The two then share sampling noise. The registered primary keeps this "
+                 "design; the disjoint-control sensitivity analysis removes it."))
+
+
+def disjoint_control_sensitivity(rows, n_boot, seed, log=print):
+    """Sensitivity analysis (not the registered primary): each plate's vehicle wells are split into a predictor
+    role and a reference role, so no well is both a baseline input and a subtracted reference. Run both ways."""
+    vwells = defaultdict(set)
+    for r in rows:
+        if r["vehicle"]:
+            vwells[r["plate"]].add(r["sample"])
+    out = OrderedDict(label="sensitivity analysis: disjoint vehicle wells for predictor and reference "
+                            "(not the registered primary)", assignments=[])
+    for swap in (False, True):
+        base_w, ref_w = set(), set()
+        for plate, ws in sorted(vwells.items()):
+            ws = sorted(ws)
+            if len(ws) < 2:
+                continue
+            a, b = ws[:len(ws) // 2], ws[len(ws) // 2:]
+            if swap:
+                a, b = b, a
+            base_w |= set(a)
+            ref_w |= set(b)
+        C = Conditions([r for r in rows if not r["vehicle"] or r["sample"] in ref_w])
+        pi = {pl: i for i, pl in enumerate(C.plates)}
+        li = {c: i for i, c in enumerate(C.lines)}
+        vn, vk = np.zeros_like(C.veh_n), np.zeros_like(C.veh_k)
+        for r in rows:
+            if r["vehicle"] and r["sample"] in base_w and r["plate"] in pi and r["cell_line"] in li:
+                vn[pi[r["plate"]], li[r["cell_line"]]] += r["n"]
+                vk[pi[r["plate"]], li[r["cell_line"]]] += r["S"] + r["G2M"]
+        base, _ = C.baselines(vn, vk)
+        preds, _ = predict(C, C.delta, base)
+        covered = ~np.isnan(preds[COMPARATOR]) & ~np.isnan(preds[PRIMARY])
+        boot = Boot(C.t, C.l, len(C.treatments), len(C.lines), n_boot, seed)
+        err = {m: np.abs(preds[m] - C.delta) for m in MODELS}
+        res = OrderedDict(
+            predictor_wells="first half of each plate's vehicle wells (sorted by id)" if not swap
+            else "second half of each plate's vehicle wells (sorted by id)",
+            reference_wells="the other half",
+            wells_in_both_roles=len(base_w & ref_w), predictor_wells_n=len(base_w), reference_wells_n=len(ref_w),
+            eligible_conditions=int(len(C.delta)), covered_conditions=int(covered.sum()),
+            treatments_covered=len(set(C.t[covered].tolist())), cell_lines_covered=len(set(C.l[covered].tolist())))
+        for m in MODELS:
+            res[m] = summary(boot, err[m], covered)
+        for a, b in ((PRIMARY, COMPARATOR), (COMPARATOR, NULL), (PRIMARY, NULL), ("M2b_slope", COMPARATOR)):
+            res[f"{a}_minus_{b}"] = summary(boot, err[a] - err[b], covered)
+        lo, hi = res[f"{PRIMARY}_minus_{COMPARATOR}"]["interval_95"]
+        res["reading"] = ("M2 better than M1" if hi < 0 else "M2 worse than M1" if lo > 0
+                          else "no demonstrated difference between M2 and M1")
+        out["assignments"].append(res)
+        log(f"  disjoint controls ({'swapped' if swap else 'first'}): M1 {res[COMPARATOR]['value']:.3f} "
+            f"M2 {res[PRIMARY]['value']:.3f}")
+    return out
+
+
+def reconcile_profiles(rows, C, covered, used, fold_lines, stream_counts, qc_selected):
+    """Selected -> streamed -> unique -> analyzed -> used for training -> held out, with the wells, plates, cell
+    lines, compounds and drug-dose treatments behind each count."""
+    vsamples = defaultdict(set)
+    for r in rows:
+        if r["vehicle"]:
+            vsamples[(r["plate"], r["cell_line"])].add(r["sample"])
+    P = len(C.plates)
+
+    def block(idx, vpools, definition):
+        idx = np.flatnonzero(idx) if idx.dtype == bool else idx
+        vpools = {(p, l) for p, l in vpools if C.veh_n[p, l] > 0}
+        tw = set(C.sample[idx].tolist())
+        vw = set().union(*[vsamples[(C.plates[p], C.lines[l])] for p, l in vpools]) if vpools else set()
+        tp, vp = int(C.n[idx].sum()), int(sum(C.veh_n[p, l] for p, l in vpools))
+        return OrderedDict(
+            profiles=tp + vp, treated_profiles=tp, vehicle_profiles=vp,
+            treated_wells=len(tw), vehicle_wells=len(vw),
+            plates=len(set(C.p[idx].tolist()) | {p for p, _ in vpools}),
+            cell_lines=len(set(C.l[idx].tolist()) | {l for _, l in vpools}),
+            compounds=len({C.treatments[t][0] for t in set(C.t[idx].tolist())}),
+            drug_dose_treatments=len(set(C.t[idx].tolist())),
+            conditions_well_by_line=int(len(idx)),
+            conditions_drug_dose_line=len({(int(C.t[i]), int(C.l[i])) for i in idx}),
+            definition=definition)
+
+    treated_rows = [r for r in rows if not r["vehicle"]]
+    all_samples = {r["sample"] for r in rows}
+    out = OrderedDict()
+    out["selected"] = OrderedDict(
+        profiles=int(qc_selected), wells=len(all_samples),
+        treated_wells=len({r["sample"] for r in treated_rows}),
+        vehicle_wells=len({r["sample"] for r in rows if r["vehicle"]}),
+        plates=len({r["plate"] for r in rows}), cell_lines=len({r["cell_line"] for r in rows}),
+        compounds=len({r["drug"] for r in treated_rows}),
+        drug_dose_treatments=len({(r["drug"], r["dose_uM"]) for r in treated_rows}),
+        definition="QC-passing profiles (pass_filter == full) in the selected wells, from obs_metadata")
+    out["streamed"] = OrderedDict(profiles=int(stream_counts["profiles_streamed"]),
+                                  definition="profile rows read from the expression files for the selected wells")
+    out["unique_processed"] = OrderedDict(
+        profiles=int(stream_counts["unique_profiles"]),
+        duplicates_removed=int(stream_counts["duplicates_removed"]),
+        treated_profiles=int(sum(r["n"] for r in treated_rows)),
+        vehicle_profiles=int(sum(r["n"] for r in rows if r["vehicle"])),
+        definition="distinct cell identifiers scored (signature scores and phase computed)")
+    elig_pools = set(zip(C.p.tolist(), C.l.tolist()))
+    out["analyzed"] = block(np.ones(len(C.delta), bool), elig_pools,
+                            "eligible (well, cell line) conditions (at least 100 treated cells and 100 matched vehicle "
+                            "cells) and their matched vehicle pools: every profile here entered a computed change")
+    base_pools = {(q, l) for p, ls in fold_lines.items() for l in ls for q in range(P) if q != p}
+    ref_pools = set(zip(C.p[used].tolist(), C.l[used].tolist()))
+    out["used_for_training"] = block(used, base_pools | ref_pools,
+                                     "treated conditions that trained at least one covered held-out prediction, their "
+                                     "reference vehicle pools, and the vehicle pools that supplied baselines")
+    out["held_out"] = block(covered, set(zip(C.p[covered].tolist(), C.l[covered].tolist())),
+                            "covered held-out conditions (scored) and the reference vehicle pools of their own plates")
+    out["note"] = ("Leave one plate out: a condition is held out in its own plate's fold and can train the other "
+                   "folds, so 'used for training' and 'held out' overlap across folds; within a fold they never do.")
+    out["excluded_from_analysis"] = OrderedDict(
+        profiles=out["unique_processed"]["profiles"] - out["analyzed"]["profiles"],
+        why="in (well, cell line) groups or vehicle pools with fewer than 100 profiles")
+    return out
+
+
+def benchmark_statement(primary, scale):
+    """Plain reading: does the model beat the strongest baseline, and does the full data beat less data?"""
+    m0, m1, m2 = (primary[m]["value"] for m in (NULL, COMPARATOR, PRIMARY))
+    strongest = NULL if m0 <= m1 else COMPARATOR
+    lo, hi = primary[f"{PRIMARY}_minus_{strongest}"]["interval_95"]
+    vs = ("M2 beats the strongest baseline" if hi < 0 else
+          "M2 does not beat the strongest baseline" + (" (it is worse)" if lo > 0 else " (no demonstrated difference)"))
+    out = OrderedDict(strongest_baseline=strongest, M2_minus_strongest=primary[f"{PRIMARY}_minus_{strongest}"],
+                      reading=vs)
+    if scale:
+        full = [r for r in scale["cells_per_condition"] if r["cells_per_condition"] == "all"][0]
+        small = scale["cells_per_condition"][0]
+        lines_full = [r for r in scale["independent_conditions"] if r["training_lines"] == "all"][0]
+        lines_small = scale["independent_conditions"][0]
+        out["cells_per_condition"] = OrderedDict(
+            smallest=small["cells_per_condition"], M2_smallest=small["M2"]["mean"], M2_full=full["M2"]["mean"],
+            M1_smallest=small["M1"]["mean"], M1_full=full["M1"]["mean"])
+        out["independent_conditions"] = OrderedDict(
+            fewest_lines=lines_small["training_lines"], M2_fewest=lines_small["M2"]["mean"],
+            M2_full=lines_full["M2"]["mean"], M1_fewest=lines_small["M1"]["mean"], M1_full=lines_full["M1"]["mean"])
+    return out
 
 
 def freeze_checkpoint(rows):
@@ -952,6 +1196,13 @@ def read_local_conditions(path=CONDITIONS_PATH):
 
 
 def write_local_predictions(res, samples):
+    out = prediction_records(res)
+    with gzip.open(PREDICTIONS_PATH, "wt") as f:
+        json.dump(out, f)
+    return out
+
+
+def prediction_records(res):
     P = res["_predictions"]
     C, preds, covered, rep, ntrain = P["C"], P["preds"], P["covered"], P["replicate"], P["ntrain"]
     out = []
@@ -960,11 +1211,13 @@ def write_local_predictions(res, samples):
                     "dose_uM": C.treatments[C.t[i]][1], "cell_line": C.lines[C.l[i]],
                     "n_treated": int(C.n[i]), "n_vehicle": int(C.vn[i]), "measured_delta_pp": float(C.delta[i]),
                     "covered": bool(covered[i]), "training_conditions": int(ntrain[i]),
+                    "training_wells": int(P["footprint"]["wells"][i]), "training_plates": int(P["footprint"]["plates"][i]),
+                    "training_cell_lines": int(P["footprint"]["cell_lines"][i]),
+                    "training_treated_profiles": int(P["footprint"]["treated_profiles"][i]),
+                    "target_line_in_training": bool(P["footprint"]["target_line_conditions"][i]),
                     "baseline": _json_safe(P["base"][C.p[i], C.l[i]]),
                     "replicate_delta_pp": _json_safe(rep[i]),
                     **{m: _json_safe(preds[m][i]) for m in MODELS}})
-    with gzip.open(PREDICTIONS_PATH, "wt") as f:
-        json.dump(out, f)
     return out
 
 
@@ -1034,6 +1287,36 @@ def command_run(args):
     write_local_conditions(rows, {"revision": tr.REVISION, **stream_counts})
     res = analyze(rows, plan, n_boot=args.draws, log=print)
     preds = write_local_predictions(res, samples)
+    profiles, reconciliation = profile_counts(rows, res, stream_counts,
+                                              sum(sum(qc.get(n, {}).values()) for n in chosen), check)
+    print("phase agreement with the provider's labels ...")
+    agreement = phase_agreement()
+    checkpoint = freeze_checkpoint(rows)
+    ck_blob = json.dumps(_json_safe(checkpoint), indent=1).encode() + b"\n"
+    CHECKPOINT_PATH.write_bytes(ck_blob)
+    out = OrderedDict(
+        format=RESULT_FORMAT, experiment_id=plan["experiment_id"], run_utc=utc_now(), git_head=git_head(),
+        plan_sha256=sha256_bytes(PLAN_PATH.read_bytes()),
+        addendum_sha256=sha256_bytes(ADDENDUM_PATH.read_bytes()),
+        code_sha256={f: sha256_bytes((ROOT / "src" / f).read_bytes()) for f in ("cell_state.py", "tahoe_release.py")},
+        release={"repository": tr.DATASET_URL, "revision": tr.REVISION, "license": tr.LICENSE},
+        control_genes_sha256=sha256_bytes(CONTROLS_PATH.read_bytes()),
+        selection=selection_summary(samples, chosen, qc), profiles=profiles,
+        profile_reconciliation=reconciliation, **_strip(res),
+        phase_agreement_with_provider=agreement,
+        frozen_checkpoint={"path": str(CHECKPOINT_PATH.relative_to(ROOT)), "sha256": sha256_bytes(ck_blob)},
+        example=example_from_predictions(rows, preds))
+    out = _json_safe(out)
+    RESULT_PATH.write_text(json.dumps(out, indent=1) + "\n")
+    RESULT_MD.write_text(markdown(out, plan))
+    EXAMPLE_PATH.write_text(json.dumps(out["example"], indent=1) + "\n")
+    print(json.dumps({"decision": out["primary"]["decision"], "profiles_analyzed": profiles["analyzed"],
+                      "wrote": [str(RESULT_PATH), str(RESULT_MD), str(EXAMPLE_PATH), str(CHECKPOINT_PATH)]}, indent=1))
+    return 0
+
+
+def profile_counts(rows, res, stream_counts, qc_selected, check):
+    """The registered profile counts and the addendum's reconciliation (they must agree)."""
     C = res["_predictions"]["C"]
     eligible_wells = set(C.sample.tolist())
     eligible_vehicle = {(C.plates[p], C.lines[l]) for p, l in zip(C.p, C.l)}
@@ -1043,7 +1326,7 @@ def command_run(args):
     for i in range(len(C.delta)):
         plates_per_treatment[C.treatments[C.t[i]]].add(C.plates[C.p[i]])
     profiles = OrderedDict(
-        qc_passing_in_selection=sum(sum(qc.get(n, {}).values()) for n in chosen),
+        qc_passing_in_selection=int(qc_selected),
         streamed=stream_counts["profiles_streamed"], duplicates_removed=stream_counts["duplicates_removed"],
         unique_scored=stream_counts["unique_profiles"],
         analyzed=analyzed_treated + analyzed_vehicle, analyzed_treated=analyzed_treated,
@@ -1056,28 +1339,11 @@ def command_run(args):
         plates=len({C.plates[p] for p in C.p}),
         treatments_on_two_or_more_plates=sum(1 for v in plates_per_treatment.values() if len(v) >= 2),
         obs_check=check)
-    print("phase agreement with the provider's labels ...")
-    agreement = phase_agreement()
-    checkpoint = freeze_checkpoint(rows)
-    ck_blob = json.dumps(_json_safe(checkpoint), indent=1).encode() + b"\n"
-    CHECKPOINT_PATH.write_bytes(ck_blob)
-    out = OrderedDict(
-        format=RESULT_FORMAT, experiment_id=plan["experiment_id"], run_utc=utc_now(), git_head=git_head(),
-        plan_sha256=sha256_bytes(PLAN_PATH.read_bytes()),
-        code_sha256={f: sha256_bytes((ROOT / "src" / f).read_bytes()) for f in ("cell_state.py", "tahoe_release.py")},
-        release={"repository": tr.DATASET_URL, "revision": tr.REVISION, "license": tr.LICENSE},
-        control_genes_sha256=sha256_bytes(CONTROLS_PATH.read_bytes()),
-        selection=selection_summary(samples, chosen, qc), profiles=profiles, **_strip(res),
-        phase_agreement_with_provider=agreement,
-        frozen_checkpoint={"path": str(CHECKPOINT_PATH.relative_to(ROOT)), "sha256": sha256_bytes(ck_blob)},
-        example=example_from_predictions(rows, preds))
-    out = _json_safe(out)
-    RESULT_PATH.write_text(json.dumps(out, indent=1) + "\n")
-    RESULT_MD.write_text(markdown(out, plan))
-    EXAMPLE_PATH.write_text(json.dumps(out["example"], indent=1) + "\n")
-    print(json.dumps({"decision": out["primary"]["decision"], "profiles_analyzed": profiles["analyzed"],
-                      "wrote": [str(RESULT_PATH), str(RESULT_MD), str(EXAMPLE_PATH), str(CHECKPOINT_PATH)]}, indent=1))
-    return 0
+    P = res["_predictions"]
+    reconciliation = reconcile_profiles(rows, C, P["covered"], P["used"], P["fold_lines"], stream_counts, qc_selected)
+    assert reconciliation["analyzed"]["profiles"] == profiles["analyzed"], "reconciliation disagrees"
+    assert reconciliation["unique_processed"]["profiles"] == stream_counts["unique_profiles"]
+    return profiles, reconciliation
 
 
 def example_from_predictions(rows, preds):
@@ -1097,8 +1363,24 @@ def example_from_predictions(rows, preds):
             vehicle={k: (sum(r[k] for r in v) if k not in ("hist_s", "hist_g2m")
                          else np.sum([r[k] for r in v], axis=0).tolist()) for k in
                      ("n", "G1", "S", "G2M", "Undecided", "hist_s", "hist_g2m")} if v else None,
-            held_out_prediction=({k: p[0][k] for k in ("measured_delta_pp", "covered", "training_conditions",
-                                                        "baseline", "replicate_delta_pp") + MODELS} if p else None)))
+            held_out_prediction=({k: p[0].get(k) for k in ("measured_delta_pp", "covered", "training_conditions",
+                                                            "training_wells", "training_plates", "training_cell_lines",
+                                                            "training_treated_profiles", "target_line_in_training",
+                                                            "baseline", "replicate_delta_pp") + MODELS}
+                                 if p else None),
+            absolute_error_pp=({m: (abs(p[0][m] - p[0]["measured_delta_pp"]) if p[0][m] is not None else None)
+                                for m in MODELS} if p else None),
+            training_status=(OrderedDict(
+                compound_and_dose=(f"in training: {p[0].get('training_conditions', 0)} conditions of the same drug "
+                                   f"and dose in {p[0].get('training_cell_lines', 0)} other cell lines, "
+                                   f"{p[0].get('training_wells', 0)} wells on {p[0].get('training_plates', 0)} other "
+                                   "plate(s)") if p[0].get("training_conditions") else "not in training",
+                cell_line=("not in training conditions for this treatment (left out); its baseline comes from "
+                           "parallel vehicle controls on the other plates" if not p[0].get("target_line_in_training")
+                           else "IN TRAINING (should not happen)"),
+                condition="not in training (its own plate and its own cell line were left out)",
+                frozen_checkpoint="the frozen checkpoint was refitted on every selected plate, so the compound, the "
+                                  "cell line and this condition are all in its training") if p else None)))
     out["histogram_edges"] = HIST_EDGES.tolist()
     blob = json.dumps(out["experiments"], sort_keys=True).encode()
     out["measured_sha256"] = sha256_bytes(json.dumps([{k: e[k] for k in ("plate", "treated", "vehicle")}
@@ -1135,13 +1417,34 @@ def markdown(r, plan):
         f"{pr['treated_wells_behind_analyzed']} treated wells and {pr['vehicle_wells_behind_analyzed']} vehicle wells "
         f"on {pr['plates']} plates; {pr['treatments_on_two_or_more_plates']} treatments were repeated on two or more "
         "plates.", "",
+        "## Profile reconciliation", "",
+        "| Stage | Profiles | Treated / vehicle profiles | Treated / vehicle wells | Plates | Cell lines | Compounds | "
+        "Drug-dose treatments | Conditions (well x line) |", "|---|---:|---|---|---:|---:|---:|---:|---:|"]
+    rec = r["profile_reconciliation"]
+    for name in ("selected", "streamed", "unique_processed", "analyzed", "used_for_training", "held_out"):
+        b = rec[name]
+        g = lambda k: f"{b[k]:,}" if isinstance(b.get(k), int) else "—"  # noqa: E731
+        tv = (f"{b['treated_profiles']:,} / {b['vehicle_profiles']:,}" if "treated_profiles" in b else "—")
+        tw = (f"{b['treated_wells']:,} / {b['vehicle_wells']:,}" if "treated_wells" in b else "—")
+        lines.append(f"| {name.replace('_', ' ')} | {g('profiles')} | {tv} | {tw} | {g('plates')} | {g('cell_lines')} "
+                     f"| {g('compounds')} | {g('drug_dose_treatments')} | {g('conditions_well_by_line')} |")
+    lines += ["", rec["note"], f"Excluded from analysis: {rec['excluded_from_analysis']['profiles']:,} profiles "
+              f"({rec['excluded_from_analysis']['why']}).", "",
         "## Primary: held-out plates", "",
         f"Eligible conditions {c['eligible_conditions']:,}; covered {c['covered_conditions']:,} "
         f"(coverage {100 * c['coverage']:.1f}%); {c['treatments_covered']} treatments; {c['cell_lines_covered']} cell "
         "lines. Mean absolute error in pp (treatment-macro; 95% two-way bootstrap interval):", "",
         "| Model | MAE (pp) |", "|---|---|"]
+    lines[-2:] = ["| Model | MAE (pp) | minus no change (M0) | minus drug and dose (M1) |", "|---|---|---|---|"]
     for m in MODELS:
-        lines.append(f"| {m} | {_iv(p[m])} |")
+        d0 = "—" if m == NULL else _iv(p.get(f"{m}_minus_{NULL}"), 3) if p.get(f"{m}_minus_{NULL}") else "—"
+        d1 = "—" if m in (NULL, COMPARATOR) else _iv(p.get(f"{m}_minus_{COMPARATOR}"), 3)
+        if m == COMPARATOR:
+            d0 = _iv(p[f"{COMPARATOR}_minus_{NULL}"], 3)
+        lines.append(f"| {m} | {_iv(p[m])} | {d0} | {d1} |")
+    bs = r.get("benchmark_statement", {})
+    lines += ["", f"Same {c['covered_conditions']:,} held-out conditions for every model. Strongest baseline: "
+              f"{bs.get('strongest_baseline')}. **{bs.get('reading', '')}.**"]
     lines += ["",
               f"M2 minus M1: **{_iv(p[f'{PRIMARY}_minus_{COMPARATOR}'], 3)}**. "
               f"M1 minus M0: {_iv(p[f'{COMPARATOR}_minus_{NULL}'], 3)} ({p['drug_dose_vs_no_change']}). "
@@ -1152,22 +1455,52 @@ def markdown(r, plan):
                           ref["replicate_measurement"]["models_on_same_conditions"].items())
               + f"); sampling floor {_f(ref['sampling_floor'])} pp; mean absolute measured change "
               f"{_f(ref['mean_absolute_measured_change'])} pp.", "",
+              "## Inputs at prediction time", ""]
+    for k, v in r["prediction_time_inputs"].items():
+        lines.append(f"- {k.replace('_', ' ')}: {v}")
+    tp = r["training_per_prediction"]
+    lines += ["", "Training behind one held-out prediction (median, min to max): "
+              + "; ".join(f"{k.replace('_', ' ')} {v['median']:,.0f} ({v['min']:,} to {v['max']:,})"
+                          for k, v in tp.items()) + ".", "",
+              "## Do the same control wells supply a predictor and the subtracted reference?", ""]
+    co = r["control_overlap"]
+    tc = co["training_conditions"]
+    sh = tc["share_of_baseline_profiles_from_the_conditions_own_reference_wells"]
+    lines += [f"- Held-out targets: no. {co['held_out_targets']['why']} "
+              f"({co['held_out_targets']['predictions_checked']:,} predictions checked).",
+              f"- Training conditions: yes. {tc['what']} {tc['uses_with_shared_wells']:,} of {tc['training_uses']:,} "
+              f"training uses; the shared wells are {100 * sh['mean']:.1f}% of a baseline's vehicle profiles on "
+              f"average ({100 * sh['min']:.1f}% to {100 * sh['max']:.1f}%)." if sh else "- Training conditions: none.",
+              "", f"**{r['disjoint_control_sensitivity']['label']}**", "",
+              "| Predictor wells | Covered | M0 | M1 | M2 | M2b | M2 - M1 | M2 - M0 |", "|---|---:|---|---|---|---|---|---|"]
+    for a in r["disjoint_control_sensitivity"]["assignments"]:
+        lines.append(f"| {a['predictor_wells']} | {a['covered_conditions']:,} | {_f(a[NULL]['value'])} | "
+                     f"{_f(a[COMPARATOR]['value'])} | {_f(a[PRIMARY]['value'])} | {_f(a['M2b_slope']['value'])} | "
+                     f"{_iv(a[f'{PRIMARY}_minus_{COMPARATOR}'], 3)} | {_iv(a[f'{PRIMARY}_minus_{NULL}'], 3)} |")
+    lines += ["", "Wells in both roles: " + ", ".join(str(a["wells_in_both_roles"])
+                                                     for a in r["disjoint_control_sensitivity"]["assignments"]) + ".",
+              "",
               "## Across experiments (held-out plates)", "",
               "| Plate | Conditions | M0 | M1 | M2 |", "|---|---:|---|---|---|"]
     for k, v in r["secondary"].items():
         if k.startswith("plate:"):
             lines.append(f"| {k[6:]} | {v['conditions']:,} | {_f(v[MODELS[0]])} | {_f(v[MODELS[1]])} | "
                          f"{_f(v[MODELS[2]])} |")
-    lines += ["", "## Scale", "", "Cells per training condition (same held-out conditions; mean of 5 seeds):", "",
-              "| Cells per condition | Profiles behind a prediction | M1 | M2 |", "|---|---:|---|---|"]
+    lines += ["", "## Scale", "", "Cells per training condition (same held-out conditions; mean of 5 seeds; wells, "
+              "plates and lines unchanged):", "",
+              "| Cells per condition | Treated profiles behind a prediction | M0 | M1 | M2 |", "|---|---:|---|---|---|"]
     for row in r["scale"]["cells_per_condition"]:
         lines.append(f"| {row['cells_per_condition']} | {_f(row['profiles_per_prediction']['mean'], 0)} | "
-                     f"{_f(row['M1']['mean'])} | {_f(row['M2']['mean'])} |")
+                     f"{_f(row['M0']['mean'])} | {_f(row['M1']['mean'])} | {_f(row['M2']['mean'])} |")
     lines += ["", "Independent training conditions (cell lines per treatment, all their cells):", "",
-              "| Training lines | Profiles behind a prediction | M1 | M2 |", "|---|---:|---|---|"]
+              "| Training lines | Treated profiles | Wells | Plates | Lines | M0 | M1 | M2 |",
+              "|---|---:|---:|---:|---:|---|---|---|"]
     for row in r["scale"]["independent_conditions"]:
         lines.append(f"| {row['training_lines']} | {_f(row['profiles_per_prediction']['mean'], 0)} | "
-                     f"{_f(row['M1']['mean'])} | {_f(row['M2']['mean'])} |")
+                     f"{_f((row.get('wells_per_prediction') or {}).get('mean'), 0)} | "
+                     f"{_f((row.get('plates_per_prediction') or {}).get('mean'), 0)} | "
+                     f"{_f((row.get('cell_lines_per_prediction') or {}).get('mean'), 0)} | "
+                     f"{_f(row['M0']['mean'])} | {_f(row['M1']['mean'])} | {_f(row['M2']['mean'])} |")
     full = r["scale"]["full_training_profiles_per_held_out_plate"]
     lines += ["", f"Full training set per held-out plate: {min(full.values()):,.0f} to {max(full.values()):,.0f} "
               "profiles.", "", "## Secondary (descriptive)", "", "| Subset | Conditions | M1 | M2 | M2 - M1 |",
@@ -1188,6 +1521,25 @@ def markdown(r, plan):
               f"- Phase agreement with the provider's labels: {100 * r['phase_agreement_with_provider']['same_phase']:.1f}% "
               f"same phase, {100 * r['phase_agreement_with_provider']['same_cycling_call']:.1f}% same cycling call "
               f"({r['phase_agreement_with_provider']['profiles_compared']:,} profiles).", "",
+              "## Example (chosen before outcomes)", ""]
+    ex = r.get("example") or {}
+    lines.append(f"{ex.get('drug')} at {ex.get('dose_uM')} uM in {ex.get('cell_name')} ({ex.get('cell_line')}); "
+                 f"[pinned release]({ex.get('source')}).")
+    lines += ["", "| Plate | Treated well | Treated cells | Vehicle wells | Vehicle cells | Measured (pp) | "
+              "M1 (pp) | M2 (pp) | abs. error M0 / M1 / M2 (pp) | Training behind it |", "|---|---|---:|---|---:|---|---|---|---|---|"]
+    for e in ex.get("experiments", []):
+        h, a = e.get("held_out_prediction") or {}, e.get("absolute_error_pp") or {}
+        lines.append(f"| {e['plate']} | {e['treated_well']} | {(e.get('treated') or {}).get('n', 0):,} | "
+                     f"{', '.join(e['vehicle_wells'])} | {(e.get('vehicle') or {}).get('n', 0):,} | "
+                     f"{_f(h.get('measured_delta_pp'))} | {_f(h.get(COMPARATOR))} | {_f(h.get(PRIMARY))} | "
+                     f"{_f(a.get(NULL))} / {_f(a.get(COMPARATOR))} / {_f(a.get(PRIMARY))} | "
+                     f"{h.get('training_conditions', 0)} conditions, {h.get('training_wells', '—')} wells, "
+                     f"{h.get('training_plates', '—')} plate(s), {h.get('training_cell_lines', '—')} lines |")
+    st = next((e["training_status"] for e in ex.get("experiments", []) if e.get("training_status")), None)
+    if st:
+        lines += ["", "Training status of the held-out predictions:", ""] + [f"- {k.replace('_', ' ')}: {v}"
+                                                                          for k, v in st.items()]
+    lines += ["",
               "## Reading", "",
               "Development result on one study. Frozen checkpoint: "
               f"`{r['frozen_checkpoint']['path']}` (sha256 {r['frozen_checkpoint']['sha256'][:12]}…), reserved for "
