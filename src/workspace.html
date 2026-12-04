@@ -16,13 +16,14 @@ button,a,input,select{touch-action:manipulation;font:inherit}button:focus-visibl
 .banner{background:var(--warnbg);border:1px solid #ecd9a4;color:var(--warn);border-radius:12px;padding:9px 14px;margin-bottom:12px;font-weight:600;font-size:.9rem}.alert{background:#fdecec;border:1px solid #f1c3c3;color:#8a1f1f;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:.92rem}.note{background:#f5f3fa;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.9rem;color:var(--ink)}.caution{background:var(--warnbg);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.9rem;color:var(--warn)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.grid2.wide{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}section[hidden]{display:none}
 .upload{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:10px 0}.upload label{display:grid;gap:3px;font-size:.84rem;font-weight:600}.upload input[type=text]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:230px}
-table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.78rem;color:var(--muted);font-weight:650}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.78rem;color:var(--muted);font-weight:650}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}.scroll{overflow-x:auto}.cs-table td.hash{overflow-wrap:normal;white-space:nowrap}
 dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:8px 0;font-size:.9rem}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 .card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px}.structure{background:#fbfaff;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;min-height:190px;padding:6px}.structure svg{width:100%;height:auto}pre{background:#f7f6fa;border-radius:10px;padding:8px 10px;font-size:.78rem;overflow:auto;max-height:130px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .plate{display:grid;gap:3px;margin:10px 0;align-items:center}.plate .head{font-size:.68rem;color:var(--muted);text-align:center}.well{aspect-ratio:1;border-radius:50%;border:1.5px solid #d8d5e3;background:#fff;padding:0;cursor:pointer;min-width:0}.well.empty{border-style:dashed;background:#fcfbfe;cursor:default}.well.vehicle{background:#dcedf0;border-color:#8dbcc4}.well.blank{background:#ececf1;border-color:#b9b8c6}.well.positive{background:#fde3e3;border-color:#d59a9a}.well[aria-pressed=true]{outline:3px solid #202032;outline-offset:1px}.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1.5px solid #d8d5e3}
 .steps{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0}.hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;overflow-wrap:anywhere}
 .withheld{color:#5a5a6c;font-style:italic}.diff{font-weight:650}ul.tight{margin:.3rem 0;padding-left:1.2rem}ul.tight li{margin:.15rem 0}details summary{cursor:pointer;font-weight:650}
 footer{padding-top:8px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
+.upload select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:180px;background:#fff}.chart{width:100%;height:auto;display:block}.chart text{font-size:11px;fill:#565668}.keyrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted);margin:4px 0}.keyrow i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 @media(max-width:820px){.grid2,.grid2.wide,.card{grid-template-columns:1fr}main,header,footer{padding-left:14px;padding-right:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -44,7 +45,7 @@ footer{padding-top:8px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
 <div class="steps"><button id="example-missing" class="plain">Load the example with an expression file that lacks required genes</button><button id="example-dna" class="plain">Load the example with a DNA-only file</button></div>
 </details>
 <nav class="bar panel" aria-label="Workspace sections"><span class="buttons" role="group">
-<button id="tab-drug" data-tab="drug" aria-pressed="true">1 · Drug</button><button id="tab-samples" data-tab="samples" aria-pressed="false">2 · Samples</button><button id="tab-plate" data-tab="plate" aria-pressed="false">3 · Plate</button><button id="tab-results" data-tab="results" aria-pressed="false">4 · Results</button></span>
+<button id="tab-drug" data-tab="drug" aria-pressed="true">1 · Drug</button><button id="tab-samples" data-tab="samples" aria-pressed="false">2 · Samples</button><button id="tab-plate" data-tab="plate" aria-pressed="false">3 · Plate</button><button id="tab-results" data-tab="results" aria-pressed="false">4 · Results</button><button id="tab-cellstate" data-tab="cellstate" aria-pressed="false">5 · Cell state</button></span>
 <span id="progress" class="fine"></span></nav>
 
 <section id="panel-drug" class="panel pad">
@@ -72,6 +73,15 @@ footer{padding-top:8px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
 <section id="panel-results" class="panel pad" hidden>
 <h2>Results</h2><p class="fine">Measured values and predicted values are different things and are labelled separately, each with its unit and its source.</p>
 <div id="results-body"></div>
+</section>
+
+<section id="panel-cellstate" class="panel pad" hidden>
+<h2>Cell state after treatment · Tahoe-100M</h2>
+<p class="fine" id="cs-label"></p>
+<div id="cs-source" class="note"></div>
+<div class="upload"><label>Compound<select id="cs-drug"></select></label><label>Dose<select id="cs-dose"></select></label><label>Cell line<select id="cs-line"></select></label>
+<label class="fine" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cs-supported" checked> Only conditions with a held-out prediction</label></div>
+<div id="cs-body"></div>
 </section>
 
 <details class="panel pad" style="margin:12px 0"><summary>Session log, checkpoint and what stays local</summary>
@@ -124,7 +134,8 @@ async function upload(kind, input) {
 }
 function show(name) {
   tab = name;
-  for (const key of ["drug", "samples", "plate", "results"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  for (const key of ["drug", "samples", "plate", "results", "cellstate"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  if (name === "cellstate") loadCellState();
 }
 
 function renderTop() {
@@ -339,6 +350,135 @@ async function loadExamples() {
   const list = clear($("example-list"));
   for (const file of data.files) list.append(el("li", {}, el("a", {href: file.href, download: file.name, text: file.name}), ` · ${file.about}`));
 }
+
+// ---- cell state (Tahoe-100M): read-only, separate from the upload session ----
+let cs = null, csView = null;
+const PHASE_KEYS = ["G1", "S", "G2M", "Undecided"], PHASE_NAMES = {G1: "G1", S: "S", G2M: "G2/M", Undecided: "Undecided"};
+const PHASE_COLOURS = {G1: "#c9c6d6", S: "#2f8f9d", G2M: "#6341c8", Undecided: "#efe9d6"};
+const CS_VEHICLE = "#7a7a8c", CS_TREATED = "#c0392b";
+const pp = v => v === null || v === undefined ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)} pp`;
+const pct = v => v === null || v === undefined ? "—" : `${(100 * v).toFixed(1)}%`;
+const num = v => v === null || v === undefined ? "—" : Number(v).toLocaleString("en-US");
+function svgEl(tag, attrs, ...kids) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (k === "text") node.textContent = v; else node.setAttribute(k, v);
+  for (const kid of kids.flat()) if (kid) node.append(kid);
+  return node;
+}
+async function loadCellState() {
+  if (cs) return;
+  const data = await call("/api/cell-state/options"); if (!data) return;
+  cs = data;
+  $("cs-label").textContent = data.state_label;
+  const src = clear($("cs-source"));
+  src.append(el("div", {}, tag(data.source === "local" ? "ok" : "held", data.source === "local" ? "local import" : data.source === "example" ? "committed example" : "no data"), ` ${data.note}`));
+  src.append(el("div", {class: "fine", text: `${num(data.n_conditions)} eligible conditions on this machine, ${num(data.n_supported)} with a held-out prediction.`}));
+  if (data.import_commands.length) src.append(el("pre", {text: data.import_commands.join("\n")}));
+  if (data.benchmark) {
+    const b = data.benchmark;
+    src.append(el("div", {class: "fine"}, el("b", {text: "Held-out benchmark: "}), `${b.metric}; ${num(b.covered_conditions)} covered conditions; ${num(b.profiles_analyzed)} profiles analysed. Decision: ${b.decision}. `,
+      ...Object.keys(b.mae).map(m => `${data.model_labels[m] || m}: ${b.mae[m] === null || b.mae[m] === undefined ? "—" : b.mae[m].toFixed(2)} pp${b.interval_95[m] ? ` (95% interval ${b.interval_95[m][0].toFixed(2)} to ${b.interval_95[m][1].toFixed(2)})` : ""}. `)));
+  }
+  fillCellState(true);
+}
+function csChoices() { return (cs ? cs.conditions : []).filter(c => !$("cs-supported").checked || c.supported); }
+function setOptions(select, values, label, keep) {
+  const before = keep ? select.value : null; clear(select);
+  for (const v of values) select.append(el("option", {value: String(v), text: label(v)}));
+  if (before !== null && values.map(String).includes(before)) select.value = before;
+}
+function fillCellState(first) {
+  const all = csChoices();
+  const drugs = [...new Set(all.map(c => c.drug))].sort((a, b) => a.localeCompare(b));
+  setOptions($("cs-drug"), drugs, d => d, !first);
+  if (first && cs.conditions.length) { const ex = cs.conditions.find(c => c.drug === "Abemaciclib" && c.cell_line === "CVCL_0023"); if (ex) $("cs-drug").value = ex.drug; }
+  const doses = [...new Set(all.filter(c => c.drug === $("cs-drug").value).map(c => c.dose_uM))].sort((a, b) => a - b);
+  setOptions($("cs-dose"), doses, d => `${d} µM`, true);
+  if (first && doses.includes(0.05) && $("cs-drug").value === "Abemaciclib") $("cs-dose").value = "0.05";
+  const lines = all.filter(c => c.drug === $("cs-drug").value && String(c.dose_uM) === $("cs-dose").value);
+  setOptions($("cs-line"), lines.map(c => c.cell_line), l => { const c = lines.find(x => x.cell_line === l); return `${c.cell_name ? `${c.cell_name} (${l})` : l}${c.supported ? "" : " · no prediction"}`; }, true);
+  if (first && lines.some(c => c.cell_line === "CVCL_0023")) $("cs-line").value = "CVCL_0023";
+  showCellState();
+}
+async function showCellState() {
+  const body = clear($("cs-body"));
+  if (!$("cs-line").value) { body.append(el("p", {class: "fine", text: "No eligible condition to show."})); return; }
+  const q = new URLSearchParams({drug: $("cs-drug").value, dose: $("cs-dose").value, line: $("cs-line").value});
+  const v = await call(`/api/cell-state/view?${q}`); if (!v) return;
+  csView = v; renderCellState(v);
+}
+function phaseBars(e) {
+  const W = 520, rowH = 24, rows = [["Vehicle (DMSO)", e.vehicle], ["Treated", e.treated]];
+  const g = svgEl("svg", {viewBox: `0 0 ${W} ${rows.length * (rowH + 10) + 6}`, class: "chart", role: "img", "aria-label": `Phase composition on ${e.plate}`});
+  rows.forEach(([name, b], i) => {
+    const y = 4 + i * (rowH + 10);
+    g.append(svgEl("text", {x: 0, y: y + 15, text: name}));
+    if (!b) return;
+    let x = 110;
+    for (const k of PHASE_KEYS) {
+      const w = (W - 120) * b[k] / b.n;
+      g.append(svgEl("rect", {x, y, width: Math.max(0, w), height: rowH, fill: PHASE_COLOURS[k]}, svgEl("title", {text: `${PHASE_NAMES[k]}: ${b[k]} of ${b.n} cells (${(100 * b[k] / b.n).toFixed(1)}%)`})));
+      if (w > 34) g.append(svgEl("text", {x: x + 4, y: y + 15, fill: k === "G2M" || k === "S" ? "#fff" : "#202032", style: `fill:${k === "G2M" || k === "S" ? "#fff" : "#202032"}`, text: `${(100 * b[k] / b.n).toFixed(0)}%`}));
+      x += w;
+    }
+  });
+  return g;
+}
+function histogram(edges, vehicle, treated, title) {
+  const W = 520, H = 150, L = 34, B = 24, n = edges.length - 1;
+  const fv = vehicle.map(c => c / Math.max(1, vehicle.reduce((a, b) => a + b, 0))), ft = treated.map(c => c / Math.max(1, treated.reduce((a, b) => a + b, 0)));
+  const top = Math.max(...fv, ...ft, 0.01);
+  const X = i => L + (W - L - 6) * i / n, Y = f => H - B - (H - B - 8) * f / top;
+  const g = svgEl("svg", {viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": title});
+  g.append(svgEl("line", {x1: L, y1: H - B, x2: W - 6, y2: H - B, stroke: "#c9c6d6"}));
+  for (const t of [-0.5, 0, 0.5, 1.0]) { const i = (t - edges[0]) / (edges[1] - edges[0]); g.append(svgEl("text", {x: X(i) - 8, y: H - 8, text: t.toFixed(1)})); }
+  g.append(svgEl("text", {x: L, y: 12, text: title}));
+  const line = (f, colour, dash) => svgEl("polyline", {fill: "none", stroke: colour, "stroke-width": 2, "stroke-dasharray": dash || "", points: f.map((y, i) => `${X(i + 0.5).toFixed(1)},${Y(y).toFixed(1)}`).join(" ")});
+  g.append(line(fv, CS_VEHICLE, "5 3"), line(ft, CS_TREATED));
+  const zero = (0 - edges[0]) / (edges[1] - edges[0]); g.append(svgEl("line", {x1: X(zero), y1: 8, x2: X(zero), y2: H - B, stroke: "#e3e1ec"}));
+  return g;
+}
+function renderCellState(v) {
+  const body = clear($("cs-body"));
+  const s = v.summary;
+  body.append(el("h3", {text: `${v.drug} · ${v.dose_uM} µM · ${v.cell_name ? `${v.cell_name} (${v.cell_line})` : v.cell_line}`}),
+    el("p", {class: "fine", id: "cs-counts"}, tag("meas", "measured"), ` ${num(s.treated_wells)} independently treated well(s) on ${num(s.plates)} plate(s), ${num(s.treated_cells)} treated cells; parallel vehicle controls: ${num(s.vehicle_cells)} cells in ${num(s.vehicle_wells)} DMSO well(s) on the same plates${s.not_eligible_treated_wells ? `; ${num(s.not_eligible_treated_wells)} further treated well(s) not eligible (listed below the table)` : ""}. `,
+      el("a", {href: v.release_link, text: "Tahoe-100M release (pinned)", rel: "noreferrer"})));
+  if (!v.supported) body.append(el("div", {class: "caution", id: "cs-unsupported", text: "No held-out model prediction for this condition: fewer than five training conditions remained after its plate and its cell line were left out, so the drug-and-dose and baseline-state models are withheld. Measurements are shown; the no-change reference (0 pp) needs no training and is shown with its error, outside the registered benchmark."}));
+  const errText = (e, m) => e.absolute_error_pp && e.absolute_error_pp[m] !== null && e.absolute_error_pp[m] !== undefined ? `abs. error ${e.absolute_error_pp[m].toFixed(2)} pp` : "";
+  const predCell = (e, m) => {
+    const status = (e.prediction_status || {})[m] || (e.covered ? "held-out prediction" : "withheld");
+    const value = e.predicted_delta_pp[m];
+    if (value === null || value === undefined) {
+      const why = status.startsWith("withheld: ") ? status.slice("withheld: ".length) : "";
+      return el("td", {class: "withheld", "data-model": m, "data-status": "withheld", title: status, style: "min-width:9rem"}, "withheld", why ? el("div", {class: "fine", text: why}) : null);
+    }
+    return el("td", {class: "num", "data-model": m, "data-status": e.covered ? "held-out" : "reference", "data-predicted": value, "data-error": e.absolute_error_pp[m], title: status}, pp(value), el("div", {class: "fine", text: errText(e, m)}), e.covered ? null : el("div", {class: "fine withheld", text: "reference; outside the benchmark"}));
+  };
+  const table = el("table", {id: "cs-table", class: "cs-table"}, el("tr", {}, ...["Plate", "Treated well", "Parallel vehicle wells", "Cells (treated / vehicle)", "Cycling, vehicle", "Cycling, treated", "Measured change", ...Object.keys(v.model_labels).map(m => v.model_labels[m]), "Training behind the prediction", "Replicate on another plate"].map(t => el("th", {text: t}))));
+  for (const e of v.experiments) table.append(el("tr", {"data-plate": e.plate}, el("td", {text: e.plate}), el("td", {class: "hash", text: e.treated_well}), el("td", {class: "hash", text: e.vehicle_wells.join(", ")}),
+    el("td", {class: "num", text: `${num(e.treated && e.treated.n)} / ${num(e.vehicle && e.vehicle.n)}`}), el("td", {class: "num", text: pct(e.cycling_vehicle)}), el("td", {class: "num", text: pct(e.cycling_treated)}),
+    el("td", {class: "num diff", "data-measured": e.measured_delta_pp, text: pp(e.measured_delta_pp)}), ...Object.keys(v.model_labels).map(m => predCell(e, m)),
+    el("td", {class: "fine", "data-training-conditions": e.training ? e.training.conditions : "", text: e.training && e.training.conditions ? `${num(e.training.conditions)} conditions: ${num(e.training.wells)} wells, ${num(e.training.plates)} plate(s), ${num(e.training.cell_lines)} lines, ${num(e.training.treated_profiles)} treated cells; target line ${e.training.target_line_in_training ? "IN" : "not in"} training` : `0 training conditions; target line ${e.training && e.training.target_line_in_training ? "IN" : "not in"} training`}), el("td", {class: "num", text: pp(e.replicate_delta_pp)})));
+  const ne = v.not_eligible || [];
+  if (ne.length) table.append(...ne.map(n => el("tr", {"data-plate": n.plate, "data-eligible": "no", class: "fine"}, el("td", {text: n.plate}), el("td", {class: "hash", text: n.treated_well}), el("td", {class: "hash", text: n.vehicle_wells.join(", ")}),
+    el("td", {class: "num", text: `${num(n.treated_cells)} / ${num(n.vehicle_cells)}`}), el("td", {colspan: 3 + Object.keys(v.model_labels).length + 2, class: "withheld", style: "white-space:normal", text: `not eligible: ${n.reason}${n.well_profiles_all_lines !== null && n.well_profiles_all_lines !== undefined ? `; the release holds ${num(n.well_profiles_all_lines)} QC-passing profiles in this well across ${num(n.well_cell_lines)} cell lines` : ""}`}))));
+  const st = v.training_status || {};
+  body.append(el("h3", {}, "Measured and predicted change in cycling fraction ", tag("meas", "measured"), " ", tag("pred", "predicted, held out")), el("div", {class: "scroll"}, table),
+    el("p", {class: "fine", text: v.how_predicted}),
+    el("ul", {class: "tight fine", id: "cs-training"}, ...[["Compound and dose", st.compound_and_dose], ["Cell line", st.cell_line], ["This condition", st.condition], ["Frozen checkpoint", st.frozen_checkpoint]].filter(x => x[1]).map(([k, t]) => el("li", {}, el("b", {text: `${k}: `}), t))),
+    el("p", {class: "fine", text: `Vehicle: ${v.vehicle_label || "matched DMSO wells"}.`}));
+  body.append(el("h3", {text: "Phase composition, vehicle and treated"}), el("div", {class: "keyrow"}, ...PHASE_KEYS.map(k => el("span", {}, el("i", {style: `background:${PHASE_COLOURS[k]}`}), PHASE_NAMES[k]))));
+  body.append(el("div", {class: "grid2"}, ...v.experiments.map(e => el("div", {}, el("div", {class: "fine", text: `${e.plate} · treated well ${e.treated_well} · ${num(e.treated && e.treated.n)} treated and ${num(e.vehicle && e.vehicle.n)} vehicle cells`}), phaseBars(e)))));
+  const sum = (key, side) => v.experiments.filter(e => e[side]).reduce((acc, e) => acc.map((a, i) => a + e[side][key][i]), new Array(v.histogram_edges.length - 1).fill(0));
+  body.append(el("h3", {text: "Score distributions, all plates pooled"}), el("div", {class: "keyrow"}, el("span", {}, el("i", {style: `background:${CS_VEHICLE}`}), "Vehicle (dashed)"), el("span", {}, el("i", {style: `background:${CS_TREATED}`}), "Treated")),
+    el("div", {class: "grid2"}, histogram(v.histogram_edges, sum("hist_s", "vehicle"), sum("hist_s", "treated"), "S-phase score (fraction of cells)"), histogram(v.histogram_edges, sum("hist_g2m", "vehicle"), sum("hist_g2m", "treated"), "G2/M score (fraction of cells)")));
+  body.append(el("details", {}, el("summary", {text: "Reproduce these numbers"}), el("pre", {text: v.reproduce.join("\n")})));
+}
+$("cs-drug").addEventListener("change", () => fillCellState(false));
+$("cs-dose").addEventListener("change", () => fillCellState(false));
+$("cs-line").addEventListener("change", showCellState);
+$("cs-supported").addEventListener("change", () => fillCellState(false));
 document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => show(button.dataset.tab)));
 $("load-example").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; if (await post("/api/example", {variant: "complete"})) show("results"); });
 $("example-missing").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; if (await post("/api/example", {variant: "missing-genes"})) show("samples"); });

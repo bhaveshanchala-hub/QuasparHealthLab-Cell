@@ -38,7 +38,7 @@ Predicted values are log2 fold change in viability against vehicle, as in the
 PRISM five-day pooled assay. Your assay may differ, so compare differences
 between cells rather than absolute values.
 
-## The four tabs
+## The tabs
 
 ### 1. Drug
 
@@ -151,6 +151,36 @@ samples define `m_ref`: those with an E2 prediction at that drug and dose.
 - With fewer than 10 cell models from 10 donors the value is shown with a
   caution: the multiplier was evaluated only on larger groups.
 - A sample of another type has no compatible reference among cell lines.
+
+### 5. Cell state (Tahoe-100M, read-only)
+
+This tab is separate from the uploads: it shows published single-cell data
+and the cell-state models' held-out predictions.
+
+1. Choose a compound, dose and cell line from the eligible conditions. Untick
+   *Only conditions with a held-out prediction* to see every condition.
+2. For each plate the tab shows:
+   - the treated well and its parallel vehicle wells (DMSO, same plate and
+     line, same 24 h endpoint);
+   - the treated and vehicle cell counts;
+   - phase composition and S and G2/M score distributions;
+   - the measured change in cycling fraction;
+   - each model's held-out prediction and absolute error;
+   - the training behind each prediction (conditions, wells, plates, lines
+     and cells).
+3. Treated wells of the same drug, dose and line that are not eligible are
+   listed with the reason.
+
+Without a held-out prediction:
+
+- The drug-and-dose and baseline-state models are withheld, with the count of
+  training conditions.
+- The no-change reference (0 pp) is shown with its error, outside the
+  benchmark.
+
+`python src/cell_state_view.py --drug … --dose … --line …` prints the same
+JSON. The method and the held-out benchmark are in
+[cell-state.md](cell-state.md).
 
 ## When a prediction is withheld
 

@@ -39,6 +39,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import cell_state_view as csv_view  # noqa: E402
 import equation_benchmark as eb  # noqa: E402
 import external_test as xt  # noqa: E402
 import known_drug_bundle as kb  # noqa: E402
@@ -1217,6 +1218,7 @@ class Workspace:
         self.models, self.work_dir, self.default_blinded = models, Path(work_dir), blinded
         self.lock = threading.Lock()
         self.session = Session(models, new_session_dir(self.work_dir), blinded)
+        self.cell_state = csv_view.CellStateData()   # read-only; never fits a model
 
     def reset(self, blinded=None):
         self.session = Session(self.models, new_session_dir(self.work_dir),
@@ -1296,6 +1298,17 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {"files": [{"name": n, "about": a, "href": f"/examples/{n}",
                                         "bytes": (directory / n).stat().st_size} for n, a in EXAMPLE_FILES.items()],
                              "synthetic_values": True})
+        elif url.path == "/api/cell-state/options":
+            with workspace.lock:
+                self._json(200, workspace.cell_state.options())
+        elif url.path == "/api/cell-state/view":
+            query = urllib.parse.parse_qs(url.query)
+            pick = {k: (query.get(k) or [""])[0] for k in ("drug", "dose", "line")}
+            try:
+                with workspace.lock:
+                    self._json(200, workspace.cell_state.view(pick["drug"], pick["dose"], pick["line"]))
+            except csv_view.ViewRefused as error:
+                self._json(404, {"error": str(error)})
         elif url.path.startswith("/examples/"):
             name = urllib.parse.unquote(url.path[len("/examples/"):])
             if name not in EXAMPLE_FILES:

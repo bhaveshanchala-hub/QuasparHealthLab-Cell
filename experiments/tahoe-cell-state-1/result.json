@@ -1,0 +1,1793 @@
+{
+ "format": "qhl-cell-state-result/1",
+ "experiment_id": "qhl-tahoe-cell-state-1",
+ "run_utc": "2026-12-04T04:28:45+00:00",
+ "git_head": "2572a42f9b9cd1dd95c2932b1f392f667edbb370",
+ "plan_sha256": "64385c79752c1306bb19080e2ba7921de41e1f894af2ae358d2a81f1bb603204",
+ "addendum_sha256": "ba5c5aba26b2b2382ef29f382fe6572f68964d5441790d8959ff9dc2b73caa34",
+ "code_sha256": {
+  "cell_state.py": "9f981d1aef30970a845c6ea5c90431bc3bfd1d3727978589a8e32d3a7c6b27f4",
+  "tahoe_release.py": "2d03df813533be54232c49233ca07fa5bb07f9c5348c58cb149b09f28a2dffda"
+ },
+ "release": {
+  "repository": "https://huggingface.co/datasets/tahoebio/Tahoe-100M",
+  "revision": "349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+  "license": "CC0 1.0 Universal"
+ },
+ "control_genes_sha256": "ead10c6c60e390371e6272299e89bf46f5d02e04c4579c0394753cbff01bd0dc",
+ "selection": {
+  "wells": 381,
+  "treated_wells": 353,
+  "vehicle_wells": 28,
+  "plates": 14,
+  "treatments": 186,
+  "drugs": 131,
+  "doses_uM": [
+   0.05,
+   0.5,
+   5.0
+  ],
+  "treatments_on_two_or_more_selected_wells": 150,
+  "treatments_on_two_or_more_plates": 150,
+  "wells_by_group": {
+   "B": 165,
+   "A": 188,
+   "vehicle": 28
+  },
+  "qc_passing_profiles": 28423994
+ },
+ "profiles": {
+  "qc_passing_in_selection": 28423994,
+  "streamed": 28423994,
+  "duplicates_removed": 0,
+  "unique_scored": 28423994,
+  "analyzed": 28377741,
+  "analyzed_treated": 26173864,
+  "analyzed_vehicle": 2203877,
+  "analyzed_definition": "unique QC-passing profiles whose state entered an eligible condition's treated or matched-vehicle fraction, and so a computed change",
+  "treated_wells_behind_analyzed": 343,
+  "vehicle_wells_behind_analyzed": 28,
+  "plates": 14,
+  "treatments_on_two_or_more_plates": 140,
+  "obs_check": {
+   "conditions_checked": 18891,
+   "mismatched": 0,
+   "missing": 0,
+   "examples": []
+  }
+ },
+ "profile_reconciliation": {
+  "selected": {
+   "profiles": 28423994,
+   "wells": 381,
+   "treated_wells": 353,
+   "vehicle_wells": 28,
+   "plates": 14,
+   "cell_lines": 50,
+   "compounds": 131,
+   "drug_dose_treatments": 186,
+   "definition": "QC-passing profiles (pass_filter == full) in the selected wells, from obs_metadata"
+  },
+  "streamed": {
+   "profiles": 28423994,
+   "definition": "profile rows read from the expression files for the selected wells"
+  },
+  "unique_processed": {
+   "profiles": 28423994,
+   "duplicates_removed": 0,
+   "treated_profiles": 26218208,
+   "vehicle_profiles": 2205786,
+   "definition": "distinct cell identifiers scored (signature scores and phase computed)"
+  },
+  "analyzed": {
+   "profiles": 28377741,
+   "treated_profiles": 26173864,
+   "vehicle_profiles": 2203877,
+   "treated_wells": 343,
+   "vehicle_wells": 28,
+   "plates": 14,
+   "cell_lines": 48,
+   "compounds": 131,
+   "drug_dose_treatments": 186,
+   "conditions_well_by_line": 16035,
+   "conditions_drug_dose_line": 8788,
+   "definition": "eligible (well, cell line) conditions (at least 100 treated cells and 100 matched vehicle cells) and their matched vehicle pools: every profile here entered a computed change"
+  },
+  "used_for_training": {
+   "profiles": 24273170,
+   "treated_profiles": 22068339,
+   "vehicle_profiles": 2204831,
+   "treated_wells": 297,
+   "vehicle_wells": 28,
+   "plates": 14,
+   "cell_lines": 48,
+   "compounds": 109,
+   "drug_dose_treatments": 140,
+   "conditions_well_by_line": 13883,
+   "conditions_drug_dose_line": 6636,
+   "definition": "treated conditions that trained at least one covered held-out prediction, their reference vehicle pools, and the vehicle pools that supplied baselines"
+  },
+  "held_out": {
+   "profiles": 24272216,
+   "treated_profiles": 22068339,
+   "vehicle_profiles": 2203877,
+   "treated_wells": 297,
+   "vehicle_wells": 28,
+   "plates": 14,
+   "cell_lines": 48,
+   "compounds": 109,
+   "drug_dose_treatments": 140,
+   "conditions_well_by_line": 13883,
+   "conditions_drug_dose_line": 6636,
+   "definition": "covered held-out conditions (scored) and the reference vehicle pools of their own plates"
+  },
+  "note": "Leave one plate out: a condition is held out in its own plate's fold and can train the other folds, so 'used for training' and 'held out' overlap across folds; within a fold they never do.",
+  "excluded_from_analysis": {
+   "profiles": 46253,
+   "why": "in (well, cell line) groups or vehicle pools with fewer than 100 profiles"
+  }
+ },
+ "counts": {
+  "treated_conditions_streamed": 17491,
+  "eligible_conditions": 16035,
+  "covered_conditions": 13883,
+  "coverage": 0.8657935765512941,
+  "treatments_eligible": 186,
+  "treatments_covered": 140,
+  "cell_lines_eligible": 50,
+  "cell_lines_covered": 48,
+  "plates": 14,
+  "coverage_by_plate": {
+   "plate1": {
+    "eligible": 189,
+    "covered": 189
+   },
+   "plate2": {
+    "eligible": 143,
+    "covered": 143
+   },
+   "plate3": {
+    "eligible": 135,
+    "covered": 135
+   },
+   "plate4": {
+    "eligible": 48,
+    "covered": 48
+   },
+   "plate5": {
+    "eligible": 286,
+    "covered": 286
+   },
+   "plate6": {
+    "eligible": 4396,
+    "covered": 4348
+   },
+   "plate7": {
+    "eligible": 639,
+    "covered": 639
+   },
+   "plate8": {
+    "eligible": 618,
+    "covered": 618
+   },
+   "plate9": {
+    "eligible": 598,
+    "covered": 598
+   },
+   "plate10": {
+    "eligible": 139,
+    "covered": 139
+   },
+   "plate11": {
+    "eligible": 47,
+    "covered": 47
+   },
+   "plate12": {
+    "eligible": 47,
+    "covered": 47
+   },
+   "plate13": {
+    "eligible": 4384,
+    "covered": 2280
+   },
+   "plate14": {
+    "eligible": 4366,
+    "covered": 4366
+   }
+  },
+  "training_conditions_per_prediction": {
+   "median": 46.0,
+   "min": 39
+  }
+ },
+ "primary": {
+  "M0_no_change": {
+   "value": 4.006273110974201,
+   "interval_95": [
+    3.500086463076551,
+    4.5462253199774825
+   ]
+  },
+  "M1_drug_dose": {
+   "value": 4.396367809454181,
+   "interval_95": [
+    3.9596596863876026,
+    4.825197479869866
+   ]
+  },
+  "M2_drug_dose_composition": {
+   "value": 4.342314436744458,
+   "interval_95": [
+    3.851192985007174,
+    4.8486218029916905
+   ]
+  },
+  "M2b_slope": {
+   "value": 4.419187767548735,
+   "interval_95": [
+    3.9708981009467688,
+    4.884728527517755
+   ]
+  },
+  "M2_drug_dose_composition_minus_M1_drug_dose": {
+   "value": -0.05405337270972229,
+   "interval_95": [
+    -0.25118898908435006,
+    0.13360509732011433
+   ]
+  },
+  "M1_drug_dose_minus_M0_no_change": {
+   "value": 0.3900946984799801,
+   "interval_95": [
+    0.1313769416536947,
+    0.6478140137884933
+   ]
+  },
+  "M2b_slope_minus_M1_drug_dose": {
+   "value": 0.022819958094554605,
+   "interval_95": [
+    -0.11391655294507273,
+    0.17583006425755654
+   ]
+  },
+  "M2_drug_dose_composition_minus_M0_no_change": {
+   "value": 0.33604132577025775,
+   "interval_95": [
+    0.052488852323488905,
+    0.6129884979638943
+   ]
+  },
+  "M2b_slope_minus_M0_no_change": {
+   "value": 0.41291465657453463,
+   "interval_95": [
+    0.12079724450826575,
+    0.7045957524836082
+   ]
+  },
+  "decision": "not demonstrated",
+  "decision_reasons": [
+   "95% interval -0.251 to +0.134 pp includes 0"
+  ],
+  "drug_dose_vs_no_change": "drug and dose hurt"
+ },
+ "references": {
+  "replicate_measurement": {
+   "value": 4.450513746841693,
+   "interval_95": [
+    3.9287388930973104,
+    5.043932119642349
+   ],
+   "conditions": 13705,
+   "models_on_same_conditions": {
+    "M0_no_change": 3.9903426313261336,
+    "M1_drug_dose": 4.381058127763061,
+    "M2_drug_dose_composition": 4.326509838529113,
+    "M2b_slope": 4.403581646928865
+   }
+  },
+  "sampling_floor": 1.3463325352057034,
+  "mean_absolute_measured_change": 4.006273110974201
+ },
+ "across_experiments": {
+  "M0_no_change": {
+   "min": 1.5957548669348467,
+   "max": 6.860840900653598,
+   "plates": 14
+  },
+  "M1_drug_dose": {
+   "min": 1.5824209441972472,
+   "max": 6.544812270636384,
+   "plates": 14
+  },
+  "M2_drug_dose_composition": {
+   "min": 1.542143272801841,
+   "max": 6.412299912021228,
+   "plates": 14
+  },
+  "M2b_slope": {
+   "min": 1.516789434357564,
+   "max": 6.480344049572292,
+   "plates": 14
+  }
+ },
+ "secondary": {
+  "plate:plate1": {
+   "conditions": 189,
+   "M0_no_change": 2.735768228285405,
+   "M1_drug_dose": 3.733051545374466,
+   "M2_drug_dose_composition": 3.555849724290296,
+   "M2b_slope": 3.6920026096645238
+  },
+  "plate:plate2": {
+   "conditions": 143,
+   "M0_no_change": 2.3578940335403717,
+   "M1_drug_dose": 2.5535037180521916,
+   "M2_drug_dose_composition": 2.47004131166722,
+   "M2b_slope": 2.4717163552423234
+  },
+  "plate:plate3": {
+   "conditions": 135,
+   "M0_no_change": 6.860840900653598,
+   "M1_drug_dose": 6.544812270636384,
+   "M2_drug_dose_composition": 6.412299912021228,
+   "M2b_slope": 6.480344049572292
+  },
+  "plate:plate4": {
+   "conditions": 48,
+   "M0_no_change": 1.9886152614949255,
+   "M1_drug_dose": 1.985349792329263,
+   "M2_drug_dose_composition": 2.0332675615764466,
+   "M2b_slope": 2.091444720899292
+  },
+  "plate:plate5": {
+   "conditions": 286,
+   "M0_no_change": 3.253641021780504,
+   "M1_drug_dose": 3.9824874558970826,
+   "M2_drug_dose_composition": 3.7633545383217224,
+   "M2b_slope": 3.9425688778597636
+  },
+  "plate:plate6": {
+   "conditions": 4348,
+   "M0_no_change": 4.949194007637368,
+   "M1_drug_dose": 4.860278699951551,
+   "M2_drug_dose_composition": 4.832798920205296,
+   "M2b_slope": 4.825436826604741
+  },
+  "plate:plate7": {
+   "conditions": 639,
+   "M0_no_change": 3.040151601049424,
+   "M1_drug_dose": 3.5081424195237645,
+   "M2_drug_dose_composition": 3.520676695697408,
+   "M2b_slope": 3.643317656465954
+  },
+  "plate:plate8": {
+   "conditions": 618,
+   "M0_no_change": 3.3711869425063203,
+   "M1_drug_dose": 3.878031460254043,
+   "M2_drug_dose_composition": 3.99882521669555,
+   "M2b_slope": 3.9996999434207186
+  },
+  "plate:plate9": {
+   "conditions": 598,
+   "M0_no_change": 4.993773600122983,
+   "M1_drug_dose": 5.735042037773287,
+   "M2_drug_dose_composition": 5.565079459066123,
+   "M2b_slope": 5.915364056157575
+  },
+  "plate:plate10": {
+   "conditions": 139,
+   "M0_no_change": 4.373059109885829,
+   "M1_drug_dose": 4.4724644267785925,
+   "M2_drug_dose_composition": 4.656238329303005,
+   "M2b_slope": 4.457544220948242
+  },
+  "plate:plate11": {
+   "conditions": 47,
+   "M0_no_change": 1.8964395270528065,
+   "M1_drug_dose": 1.959207576409378,
+   "M2_drug_dose_composition": 1.9668694248261551,
+   "M2b_slope": 1.954006202998096
+  },
+  "plate:plate12": {
+   "conditions": 47,
+   "M0_no_change": 1.5957548669348467,
+   "M1_drug_dose": 1.5824209441972472,
+   "M2_drug_dose_composition": 1.542143272801841,
+   "M2b_slope": 1.516789434357564
+  },
+  "plate:plate13": {
+   "conditions": 2280,
+   "M0_no_change": 3.1538420419168673,
+   "M1_drug_dose": 4.13363194252052,
+   "M2_drug_dose_composition": 3.9198593735241345,
+   "M2b_slope": 4.225404786030391
+  },
+  "plate:plate14": {
+   "conditions": 4366,
+   "M0_no_change": 3.5403703048062263,
+   "M1_drug_dose": 3.990503450865911,
+   "M2_drug_dose_composition": 3.9938829773434334,
+   "M2b_slope": 3.9953090827627324
+  },
+  "group:replicate plate pair (6, 14)": {
+   "conditions": 8714,
+   "M2_drug_dose_composition": {
+    "value": 4.408478923047462,
+    "interval_95": [
+     3.800638162143126,
+     5.034163413964002
+    ]
+   },
+   "M1_drug_dose": {
+    "value": 4.420586270822708,
+    "interval_95": [
+     3.8883289256146463,
+     4.991002340585989
+    ]
+   },
+   "M2_minus_M1": {
+    "value": -0.01210734777524683,
+    "interval_95": [
+     -0.23026906768616948,
+     0.20079745127692455
+    ]
+   }
+  },
+  "group:multi-dose set (13 and partners)": {
+   "conditions": 5169,
+   "M2_drug_dose_composition": {
+    "value": 4.220148970890097,
+    "interval_95": [
+     3.621186316753914,
+     4.888629104559691
+    ]
+   },
+   "M1_drug_dose": {
+    "value": 4.354420079019671,
+    "interval_95": [
+     3.730301084850762,
+     5.050539361327306
+    ]
+   },
+   "M2_minus_M1": {
+    "value": -0.13427110812957457,
+    "interval_95": [
+     -0.32657367490256684,
+     0.04032433321077498
+    ]
+   }
+  },
+  "dose:0.05 uM": {
+   "conditions": 2280,
+   "M0_no_change": 3.1481865269129137,
+   "M1_drug_dose": 3.7782000199545287,
+   "M2_drug_dose_composition": 3.6979750447696813,
+   "M2b_slope": 3.8383125968840477,
+   "M2_minus_M1": {
+    "value": -0.08022497518484689,
+    "interval_95": [
+     -0.28145150978746775,
+     0.0863242355578014
+    ]
+   }
+  },
+  "dose:0.5 uM": {
+   "conditions": 1744,
+   "M0_no_change": 3.349626200847867,
+   "M1_drug_dose": 4.055375390097966,
+   "M2_drug_dose_composition": 4.019565288586328,
+   "M2b_slope": 4.099757145360307,
+   "M2_minus_M1": {
+    "value": -0.03581010151163783,
+    "interval_95": [
+     -0.23351388887227756,
+     0.14648302474208563
+    ]
+   }
+  },
+  "dose:5 uM": {
+   "conditions": 9859,
+   "M0_no_change": 4.2577694567962565,
+   "M1_drug_dose": 4.554907961548523,
+   "M2_drug_dose_composition": 4.50196447798653,
+   "M2b_slope": 4.567993758983892,
+   "M2_minus_M1": {
+    "value": -0.05294348356199278,
+    "interval_95": [
+     -0.2767895347507489,
+     0.15911767160549695
+    ]
+   }
+  },
+  "state:S": {
+   "conditions": 13883,
+   "M0_no_change": 2.54690106083337,
+   "M1_drug_dose": 2.7268506991661874,
+   "M2_drug_dose_composition": 2.6585405891772425,
+   "M2b_slope": 2.7421092351855854,
+   "M2_minus_M1": {
+    "value": -0.0683101099889452,
+    "interval_95": [
+     -0.20210058976962034,
+     0.07980676485298248
+    ]
+   }
+  },
+  "state:G2M": {
+   "conditions": 13883,
+   "M0_no_change": 2.7145983714882758,
+   "M1_drug_dose": 3.0243048558882935,
+   "M2_drug_dose_composition": 2.9834994013114557,
+   "M2b_slope": 3.0158230306086766,
+   "M2_minus_M1": {
+    "value": -0.040805454576837596,
+    "interval_95": [
+     -0.12956055800751984,
+     0.02798872524407814
+    ]
+   }
+  }
+ },
+ "scale": {
+  "cells_per_condition": [
+   {
+    "cells_per_condition": 10,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 5.274943761460672,
+     "min": 4.762282948413584,
+     "max": 5.856555410052863
+    },
+    "M2": {
+     "mean": 5.2646247208024,
+     "min": 4.734072613898048,
+     "max": 6.008319222111537
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 460.0,
+     "min": 460.0,
+     "max": 460.0
+    },
+    "training_profiles_per_held_out_plate": {
+     "plate1": 164960.0,
+     "plate2": 165420.0,
+     "plate3": 165500.0,
+     "plate4": 166370.0,
+     "plate5": 163990.0,
+     "plate6": 122890.0,
+     "plate7": 160460.0,
+     "plate8": 160670.0,
+     "plate9": 160870.0,
+     "plate10": 165460.0,
+     "plate11": 166380.0,
+     "plate12": 166380.0,
+     "plate13": 123010.0,
+     "plate14": 123190.0
+    }
+   },
+   {
+    "cells_per_condition": 25,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.61560050746143,
+     "min": 4.388258719802783,
+     "max": 4.89858121185911
+    },
+    "M2": {
+     "mean": 4.550654673446359,
+     "min": 4.327929822516697,
+     "max": 4.81878851098197
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 1150.0,
+     "min": 1150.0,
+     "max": 1150.0
+    },
+    "training_profiles_per_held_out_plate": {
+     "plate1": 412356.0,
+     "plate2": 413504.0,
+     "plate3": 413699.0,
+     "plate4": 415874.0,
+     "plate5": 409927.0,
+     "plate6": 307174.0,
+     "plate7": 401102.0,
+     "plate8": 401624.0,
+     "plate9": 402124.0,
+     "plate10": 413599.0,
+     "plate11": 415899.0,
+     "plate12": 415903.0,
+     "plate13": 307491.0,
+     "plate14": 307936.0
+    }
+   },
+   {
+    "cells_per_condition": 50,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.543450664567898,
+     "min": 4.358889214630377,
+     "max": 4.710256953647935
+    },
+    "M2": {
+     "mean": 4.479929775859667,
+     "min": 4.334024167466382,
+     "max": 4.672378650431556
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 2300.0,
+     "min": 2300.0,
+     "max": 2300.0
+    },
+    "training_profiles_per_held_out_plate": {
+     "plate1": 824345.0,
+     "plate2": 826643.0,
+     "plate3": 827049.0,
+     "plate4": 831385.0,
+     "plate5": 819491.0,
+     "plate6": 613987.0,
+     "plate7": 801860.0,
+     "plate8": 802871.0,
+     "plate9": 803888.0,
+     "plate10": 826854.0,
+     "plate11": 831433.0,
+     "plate12": 831466.0,
+     "plate13": 614630.0,
+     "plate14": 615517.0
+    }
+   },
+   {
+    "cells_per_condition": 100,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.446507387183468,
+     "min": 4.429342106216726,
+     "max": 4.4784223897967195
+    },
+    "M2": {
+     "mean": 4.402731489204368,
+     "min": 4.38609155461835,
+     "max": 4.443743871344685
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 4600.0,
+     "min": 4600.0,
+     "max": 4600.0
+    },
+    "training_profiles_per_held_out_plate": {
+     "plate1": 1647825.0,
+     "plate2": 1652423.0,
+     "plate3": 1653240.0,
+     "plate4": 1661924.0,
+     "plate5": 1638119.0,
+     "plate6": 1227124.0,
+     "plate7": 1602877.0,
+     "plate8": 1604912.0,
+     "plate9": 1606929.0,
+     "plate10": 1652845.0,
+     "plate11": 1662023.0,
+     "plate12": 1662057.0,
+     "plate13": 1228396.0,
+     "plate14": 1230158.0
+    }
+   },
+   {
+    "cells_per_condition": 200,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.420200229962449,
+     "min": 4.346255489954073,
+     "max": 4.4581295696747345
+    },
+    "M2": {
+     "mean": 4.364034874295085,
+     "min": 4.294054459439712,
+     "max": 4.400292598564145
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 9117.12254443405,
+     "min": 9117.12254443405,
+     "max": 9117.12254443405
+    },
+    "training_profiles_per_held_out_plate": {
+     "plate1": 3265714.0,
+     "plate2": 3274319.0,
+     "plate3": 3276262.0,
+     "plate4": 3293325.0,
+     "plate5": 3246513.0,
+     "plate6": 2431962.0,
+     "plate7": 3176351.0,
+     "plate8": 3180128.0,
+     "plate9": 3184392.0,
+     "plate10": 3275282.0,
+     "plate11": 3293623.0,
+     "plate12": 3293607.0,
+     "plate13": 2433570.0,
+     "plate14": 2437647.0
+    }
+   },
+   {
+    "cells_per_condition": 400,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.451257831012166,
+     "min": 4.410226853860282,
+     "max": 4.491567447789059
+    },
+    "M2": {
+     "mean": 4.403309525147139,
+     "min": 4.3726111347531225,
+     "max": 4.447378812146538
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 17796.451886498286,
+     "min": 17796.451886498286,
+     "max": 17796.451886498286
+    },
+    "training_profiles_per_held_out_plate": {
+     "plate1": 6375718.0,
+     "plate2": 6391190.0,
+     "plate3": 6397820.0,
+     "plate4": 6429261.0,
+     "plate5": 6338311.0,
+     "plate6": 4745387.0,
+     "plate7": 6201402.0,
+     "plate8": 6207293.0,
+     "plate9": 6218303.0,
+     "plate10": 6393888.0,
+     "plate11": 6429965.0,
+     "plate12": 6429734.0,
+     "plate13": 4743541.0,
+     "plate14": 4767224.0
+    }
+   },
+   {
+    "cells_per_condition": "all",
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.396367809454181,
+     "min": 4.396367809454181,
+     "max": 4.396367809454181
+    },
+    "M2": {
+     "mean": 4.342314436744458,
+     "min": 4.342314436744458,
+     "max": 4.342314436744458
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 75085.6092298098,
+     "min": 75085.6092298098,
+     "max": 75085.6092298098
+    },
+    "training_profiles_per_held_out_plate": {
+     "plate1": 28002765.0,
+     "plate2": 27744785.0,
+     "plate3": 28166398.0,
+     "plate4": 28122202.0,
+     "plate5": 27757405.0,
+     "plate6": 21104841.0,
+     "plate7": 27582131.0,
+     "plate8": 26457802.0,
+     "plate9": 27359382.0,
+     "plate10": 27949284.0,
+     "plate11": 28113223.0,
+     "plate12": 28100427.0,
+     "plate13": 20284797.0,
+     "plate14": 22190008.0
+    }
+   }
+  ],
+  "independent_conditions": [
+   {
+    "training_lines": 2,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 5.0521265134695685,
+     "min": 5.035331964694483,
+     "max": 5.062988080363252
+    },
+    "M2": {
+     "mean": 5.24264290082695,
+     "min": 5.224638345813428,
+     "max": 5.248309867818963
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 2927.4,
+     "min": 2912.0,
+     "max": 2944.0
+    },
+    "wells_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "plates_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cell_lines_per_prediction": {
+     "mean": 2.0,
+     "min": 2.0,
+     "max": 2.0
+    }
+   },
+   {
+    "training_lines": 4,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.724332305436265,
+     "min": 4.702468096723159,
+     "max": 4.740628668987576
+    },
+    "M2": {
+     "mean": 4.784310952716462,
+     "min": 4.7518306661903855,
+     "max": 4.808301306966465
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 5994.6,
+     "min": 5978.0,
+     "max": 6010.0
+    },
+    "wells_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "plates_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cell_lines_per_prediction": {
+     "mean": 4.0,
+     "min": 4.0,
+     "max": 4.0
+    }
+   },
+   {
+    "training_lines": 8,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.558269046331516,
+     "min": 4.536392357057101,
+     "max": 4.573887010664856
+    },
+    "M2": {
+     "mean": 4.547275378920246,
+     "min": 4.525754452060687,
+     "max": 4.564793662886943
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 12105.8,
+     "min": 12035.0,
+     "max": 12138.0
+    },
+    "wells_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "plates_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cell_lines_per_prediction": {
+     "mean": 8.0,
+     "min": 8.0,
+     "max": 8.0
+    }
+   },
+   {
+    "training_lines": 16,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.457951700643588,
+     "min": 4.445385216584175,
+     "max": 4.469011018841868
+    },
+    "M2": {
+     "mean": 4.41933116758981,
+     "min": 4.410607753905626,
+     "max": 4.430369011843956
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 24324.0,
+     "min": 24269.0,
+     "max": 24363.0
+    },
+    "wells_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "plates_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cell_lines_per_prediction": {
+     "mean": 16.0,
+     "min": 16.0,
+     "max": 16.0
+    }
+   },
+   {
+    "training_lines": 32,
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.410978206291982,
+     "min": 4.404363165640371,
+     "max": 4.4142849611760795
+    },
+    "M2": {
+     "mean": 4.359317077257439,
+     "min": 4.352913994127299,
+     "max": 4.364453925968414
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 48740.0,
+     "min": 48654.0,
+     "max": 48795.0
+    },
+    "wells_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "plates_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cell_lines_per_prediction": {
+     "mean": 32.0,
+     "min": 32.0,
+     "max": 32.0
+    }
+   },
+   {
+    "training_lines": "all",
+    "seeds": 5,
+    "M0": {
+     "mean": 4.006273110974201,
+     "min": 4.006273110974201,
+     "max": 4.006273110974201
+    },
+    "M1": {
+     "mean": 4.396367809454181,
+     "min": 4.396367809454181,
+     "max": 4.396367809454181
+    },
+    "M2": {
+     "mean": 4.342314436744458,
+     "min": 4.342314436744458,
+     "max": 4.342314436744458
+    },
+    "covered": 13883,
+    "profiles_per_prediction": {
+     "mean": 70034.0,
+     "min": 70034.0,
+     "max": 70034.0
+    },
+    "wells_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "plates_per_prediction": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cell_lines_per_prediction": {
+     "mean": 46.0,
+     "min": 46.0,
+     "max": 46.0
+    }
+   }
+  ],
+  "full_training_profiles_per_held_out_plate": {
+   "plate1": 28002765.0,
+   "plate2": 27744785.0,
+   "plate3": 28166398.0,
+   "plate4": 28122202.0,
+   "plate5": 27757405.0,
+   "plate6": 21104841.0,
+   "plate7": 27582131.0,
+   "plate8": 26457802.0,
+   "plate9": 27359382.0,
+   "plate10": 27949284.0,
+   "plate11": 28113223.0,
+   "plate12": 28100427.0,
+   "plate13": 20284797.0,
+   "plate14": 22190008.0
+  }
+ },
+ "controls": {
+  "permuted_baseline": {
+   "M2_minus_M1_mean": -0.06980674187846474,
+   "min": -0.11927682384631666,
+   "max": -0.04566831901592838,
+   "permutations": 20
+  },
+  "planted": {
+   "M1": 1.3870847570635902,
+   "M2": 1.1105334841357242,
+   "M2_minus_M1": {
+    "value": -0.2765512729278665,
+    "interval_95": [
+     -0.4102282856943126,
+     -0.17468056722747427
+    ]
+   }
+  }
+ },
+ "prediction_time_inputs": {
+  "M0_no_change": "nothing",
+  "M1_drug_dose": "the drug and the dose (one of the checkpoint's treatments)",
+  "M2_drug_dose_composition": "the drug and the dose, and the target cell line's cycling fraction in parallel vehicle controls: DMSO wells of the same line profiled by single-cell RNA at the same 24 h endpoint as treated wells (at least 100 cells), scored with the same signature, rule and control genes. In the benchmark these come from the other plates, never the held-out one.",
+  "M2b_slope": "the same as M2",
+  "outcome_reference": "the change is measured against the parallel vehicle controls of the target's own plate and line; they define the outcome and are never a predictor of it",
+  "not_an_input": "no post-treatment expression of the target; no measurement of the target line under the target treatment; no measurement from the held-out plate",
+  "timing": "The vehicle controls are untreated parallel cultures measured at the 24 h endpoint, not a time-zero measurement taken before dosing. They are available without treating the target line."
+ },
+ "control_overlap": {
+  "held_out_targets": {
+   "predictions_checked": 13883,
+   "shared_vehicle_wells": 0,
+   "why": "the target's baseline pools vehicle wells of the other plates; its reference is its own plate's vehicle wells, and a well belongs to one plate"
+  },
+  "training_conditions": {
+   "training_uses": 1127516,
+   "uses_with_shared_wells": 1127516,
+   "share_of_baseline_profiles_from_the_conditions_own_reference_wells": {
+    "mean": 0.07240382223984673,
+    "min": 0.011317081085466273,
+    "max": 0.21849912739965097
+   },
+   "what": "in fitting M2 (and M2b), each training condition's baseline pools the vehicle wells of every plate except the held-out one, including its own plate's vehicle wells, which are also the reference subtracted from its change. The two then share sampling noise. The registered primary keeps this design; the disjoint-control sensitivity analysis removes it."
+  }
+ },
+ "disjoint_control_sensitivity": {
+  "label": "sensitivity analysis: disjoint vehicle wells for predictor and reference (not the registered primary)",
+  "assignments": [
+   {
+    "predictor_wells": "first half of each plate's vehicle wells (sorted by id)",
+    "reference_wells": "the other half",
+    "wells_in_both_roles": 0,
+    "predictor_wells_n": 14,
+    "reference_wells_n": 14,
+    "eligible_conditions": 15825,
+    "covered_conditions": 13752,
+    "treatments_covered": 140,
+    "cell_lines_covered": 48,
+    "M0_no_change": {
+     "value": 4.471237619290282,
+     "interval_95": [
+      3.8964518921958375,
+      5.098638633899259
+     ]
+    },
+    "M1_drug_dose": {
+     "value": 4.761851222750867,
+     "interval_95": [
+      4.2867601687203996,
+      5.250533406976932
+     ]
+    },
+    "M2_drug_dose_composition": {
+     "value": 4.647659486799081,
+     "interval_95": [
+      4.140920232612018,
+      5.1755129769130885
+     ]
+    },
+    "M2b_slope": {
+     "value": 4.726518283873252,
+     "interval_95": [
+      4.243097079317426,
+      5.221616626500496
+     ]
+    },
+    "M2_drug_dose_composition_minus_M1_drug_dose": {
+     "value": -0.11419173595178526,
+     "interval_95": [
+      -0.3316423189463641,
+      0.11636467449040915
+     ]
+    },
+    "M1_drug_dose_minus_M0_no_change": {
+     "value": 0.2906136034605848,
+     "interval_95": [
+      -0.04767235268846962,
+      0.6230755040149194
+     ]
+    },
+    "M2_drug_dose_composition_minus_M0_no_change": {
+     "value": 0.17642186750879943,
+     "interval_95": [
+      -0.19715284328832341,
+      0.5328419256041543
+     ]
+    },
+    "M2b_slope_minus_M1_drug_dose": {
+     "value": -0.03533293887761492,
+     "interval_95": [
+      -0.2243767346888543,
+      0.18475275019382414
+     ]
+    },
+    "reading": "no demonstrated difference between M2 and M1"
+   },
+   {
+    "predictor_wells": "second half of each plate's vehicle wells (sorted by id)",
+    "reference_wells": "the other half",
+    "wells_in_both_roles": 0,
+    "predictor_wells_n": 14,
+    "reference_wells_n": 14,
+    "eligible_conditions": 15994,
+    "covered_conditions": 13842,
+    "treatments_covered": 140,
+    "cell_lines_covered": 48,
+    "M0_no_change": {
+     "value": 4.006468735329038,
+     "interval_95": [
+      3.560506883674831,
+      4.508373564986493
+     ]
+    },
+    "M1_drug_dose": {
+     "value": 4.593796499003933,
+     "interval_95": [
+      4.159903406631156,
+      5.0562803096173194
+     ]
+    },
+    "M2_drug_dose_composition": {
+     "value": 4.580491477470776,
+     "interval_95": [
+      4.0785390394154675,
+      5.1353096044353785
+     ]
+    },
+    "M2b_slope": {
+     "value": 4.649706092192887,
+     "interval_95": [
+      4.183164330276751,
+      5.159739685039754
+     ]
+    },
+    "M2_drug_dose_composition_minus_M1_drug_dose": {
+     "value": -0.013305021533155718,
+     "interval_95": [
+      -0.20226321253620644,
+      0.1696149615466721
+     ]
+    },
+    "M1_drug_dose_minus_M0_no_change": {
+     "value": 0.5873277636748948,
+     "interval_95": [
+      0.34050648863117705,
+      0.8310386307082782
+     ]
+    },
+    "M2_drug_dose_composition_minus_M0_no_change": {
+     "value": 0.5740227421417389,
+     "interval_95": [
+      0.3100885881986298,
+      0.8369895250398995
+     ]
+    },
+    "M2b_slope_minus_M1_drug_dose": {
+     "value": 0.05590959318895555,
+     "interval_95": [
+      -0.06176158057666718,
+      0.1733458613136155
+     ]
+    },
+    "reading": "no demonstrated difference between M2 and M1"
+   }
+  ]
+ },
+ "benchmark_statement": {
+  "strongest_baseline": "M0_no_change",
+  "M2_minus_strongest": {
+   "value": 0.33604132577025775,
+   "interval_95": [
+    0.052488852323488905,
+    0.6129884979638943
+   ]
+  },
+  "reading": "M2 does not beat the strongest baseline (it is worse)",
+  "cells_per_condition": {
+   "smallest": 10,
+   "M2_smallest": 5.2646247208024,
+   "M2_full": 4.342314436744458,
+   "M1_smallest": 5.274943761460672,
+   "M1_full": 4.396367809454181
+  },
+  "independent_conditions": {
+   "fewest_lines": 2,
+   "M2_fewest": 5.24264290082695,
+   "M2_full": 4.342314436744458,
+   "M1_fewest": 5.0521265134695685,
+   "M1_full": 4.396367809454181
+  }
+ },
+ "training_per_prediction": {
+  "conditions": {
+   "median": 46.0,
+   "min": 39,
+   "max": 697
+  },
+  "wells": {
+   "median": 1.0,
+   "min": 1,
+   "max": 15
+  },
+  "plates": {
+   "median": 1.0,
+   "min": 1,
+   "max": 13
+  },
+  "cell_lines": {
+   "median": 46.0,
+   "min": 39,
+   "max": 47
+  },
+  "treated_profiles": {
+   "median": 70034.0,
+   "min": 10155,
+   "max": 1253463
+  }
+ },
+ "phase_agreement_with_provider": {
+  "profiles_compared": 28423994,
+  "not_found_in_obs": 0,
+  "same_phase": 0.8468898142885901,
+  "same_cycling_call": 0.8858333913242453
+ },
+ "frozen_checkpoint": {
+  "path": "experiments/tahoe-cell-state-1/frozen-checkpoint.json",
+  "sha256": "44bc25433e6e321e28be61d61121fd614f0c154f4c40d4a3a18ab49384f6d353"
+ },
+ "example": {
+  "drug": "Abemaciclib",
+  "dose_uM": 0.05,
+  "cell_line": "CVCL_0023",
+  "cell_name": "A549",
+  "source": "https://huggingface.co/datasets/tahoebio/Tahoe-100M/tree/349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+  "experiments": [
+   {
+    "plate": "plate1",
+    "treated_well": "smp_1499",
+    "vehicle_wells": [
+     "smp_1589",
+     "smp_1590"
+    ],
+    "treated": {
+     "n": 1,
+     "G1": 1,
+     "S": 0,
+     "G2M": 0,
+     "Undecided": 0,
+     "hist_s": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hist_g2m": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "vehicle": {
+     "n": 4862,
+     "G1": 3545,
+     "S": 252,
+     "G2M": 1065,
+     "Undecided": 0,
+     "hist_s": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      27,
+      562,
+      1761,
+      1284,
+      662,
+      321,
+      137,
+      54,
+      23,
+      15,
+      6,
+      5,
+      2,
+      2,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hist_g2m": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      35,
+      249,
+      793,
+      1146,
+      828,
+      449,
+      242,
+      163,
+      123,
+      105,
+      95,
+      60,
+      65,
+      59,
+      45,
+      55,
+      69,
+      54,
+      42,
+      43,
+      43,
+      25,
+      30,
+      13,
+      9,
+      12,
+      3,
+      5,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "held_out_prediction": null,
+    "absolute_error_pp": null,
+    "training_status": null
+   },
+   {
+    "plate": "plate13",
+    "treated_well": "smp_2647",
+    "vehicle_wells": [
+     "smp_2669",
+     "smp_2670"
+    ],
+    "treated": {
+     "n": 2451,
+     "G1": 1710,
+     "S": 144,
+     "G2M": 597,
+     "Undecided": 0,
+     "hist_s": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      21,
+      390,
+      767,
+      549,
+      308,
+      208,
+      108,
+      40,
+      31,
+      17,
+      8,
+      1,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hist_g2m": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      49,
+      212,
+      474,
+      513,
+      330,
+      133,
+      97,
+      65,
+      54,
+      53,
+      42,
+      31,
+      41,
+      42,
+      26,
+      33,
+      28,
+      32,
+      33,
+      30,
+      29,
+      23,
+      24,
+      11,
+      15,
+      11,
+      10,
+      7,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "vehicle": {
+     "n": 2627,
+     "G1": 1752,
+     "S": 203,
+     "G2M": 672,
+     "Undecided": 0,
+     "hist_s": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      18,
+      297,
+      817,
+      563,
+      420,
+      211,
+      146,
+      82,
+      28,
+      29,
+      11,
+      3,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hist_g2m": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      30,
+      170,
+      465,
+      516,
+      359,
+      228,
+      125,
+      82,
+      79,
+      62,
+      39,
+      47,
+      43,
+      30,
+      31,
+      31,
+      28,
+      29,
+      28,
+      31,
+      34,
+      26,
+      26,
+      20,
+      17,
+      18,
+      9,
+      6,
+      12,
+      4,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "held_out_prediction": {
+     "measured_delta_pp": -3.075397703632227,
+     "covered": false,
+     "training_conditions": 0,
+     "training_wells": 0,
+     "training_plates": 0,
+     "training_cell_lines": 0,
+     "training_treated_profiles": 0,
+     "target_line_in_training": false,
+     "baseline": 0.26838005147109967,
+     "replicate_delta_pp": null,
+     "M0_no_change": null,
+     "M1_drug_dose": null,
+     "M2_drug_dose_composition": null,
+     "M2b_slope": null
+    },
+    "absolute_error_pp": {
+     "M0_no_change": null,
+     "M1_drug_dose": null,
+     "M2_drug_dose_composition": null,
+     "M2b_slope": null
+    },
+    "training_status": {
+     "compound_and_dose": "not in training",
+     "cell_line": "not in training conditions for this treatment (left out); its baseline comes from parallel vehicle controls on the other plates",
+     "condition": "not in training (its own plate and its own cell line were left out)",
+     "frozen_checkpoint": "the frozen checkpoint was refitted on every selected plate, so the compound, the cell line and this condition are all in its training"
+    }
+   }
+  ],
+  "histogram_edges": [
+   -0.6,
+   -0.55,
+   -0.5,
+   -0.45,
+   -0.4,
+   -0.35,
+   -0.3,
+   -0.25,
+   -0.2,
+   -0.15,
+   -0.1,
+   -0.05,
+   0.0,
+   0.05,
+   0.1,
+   0.15,
+   0.2,
+   0.25,
+   0.3,
+   0.35,
+   0.4,
+   0.45,
+   0.5,
+   0.55,
+   0.6,
+   0.65,
+   0.7,
+   0.75,
+   0.8,
+   0.85,
+   0.9,
+   0.95,
+   1.0,
+   1.05,
+   1.1,
+   1.15,
+   1.2,
+   1.25,
+   1.3,
+   1.35,
+   1.4
+  ],
+  "measured_sha256": "ba87d8026b2d47b648c75f59ce9d17415425735515f04b1dde3a8815e95d87a8",
+  "all_sha256": "3660c3f34c8d0cd94b180dfe20e6be46fa354da10606140f4d4c2ca428118d31"
+ }
+}

@@ -144,6 +144,15 @@ Can an interpretable equation predict the difference between cells better than E
 
 By the plan's rule a new equation improves on scaled E2: cell-effect MAE 0.35589 against 0.39589 (difference −0.03999, 95% interval −0.04811 to −0.03089, all five folds; 0 of 100 shuffled datasets showed a gain). The equations selected add a per-drug gene signature fitted on GDSC2 itself; reshaping the PRISM-fitted terms (dose-shared, dose-smooth or support-weighted multipliers) gained 0.006 at most. A check made after the result shows most of the gain is the contrast between blood-cancer and solid-tumour lines, which the PRISM models never saw: among solid-tumour lines alone the gain is 0.006. This is a within-study development finding. No new candidate was frozen; scaled E2 stays the candidate for an independent test. Details: [docs/equation-search.md](docs/equation-search.md); all 134 formulas: [equation-results.md](experiments/equation-search-1/equation-results.md).
 
+## Within-tissue RNA (development): does RNA order two lines of one tissue?
+
+For two cell lines from the same tissue at the same known drug and dose, does baseline RNA help predict which responds more? E1 (drug, dose and tissue) ties every such pair; E2 adds each line's RNA. On 931,426 same-tissue pairs from GDSC2 8.5 (59 drugs, 462 donor groups), E2 orders 53.2% correctly against 50.0% for E1: +3.2 points, 95% donor-bootstrap interval +2.4 to +4.0. By the rule committed before the comparison, RNA helps. The effect is small. It is 58.2% when the two lines differ at least twofold, and 55.5% at the top dose. Two halves of the same replicate plates agree on 68.4% of pairs, which puts a perfect ordering at about 80%. E2 covers about 15% of the way from a coin toss to that ceiling and is wrong on the published talazoparib pair. This is a development result on labels already read; nothing was fitted. Details: [docs/within-tissue-rna.md](docs/within-tissue-rna.md).
+
+```bash
+python src/within_tissue_rna.py run
+python tests/test_within_tissue_rna.py
+```
+
 ## Experiment workspace (local, research prototype)
 
 `src/workspace.py` serves a page on your own machine where a scientist imports an experiment and inspects it: a drug (SMILES file, single-compound SDF or catalog identifier, drawn in 2D), coded samples with pretreatment expression, a clickable 96- or 384-well plate map, and an optional file of measured outcomes. It shows what was uploaded, what was measured, and what the saved models predict where they have evidence, each value labelled measured or predicted with its unit and source. Every withheld prediction shows the checkpoint, the supported domain and the reason. It binds to `127.0.0.1` only, loads nothing from the internet, and never fits anything. It gives no treatment recommendation. On a fresh clone it runs on a synthetic demonstration checkpoint and says so. Guide, file formats and limits: [docs/workspace.md](docs/workspace.md). Synthetic example files: [examples/workspace/](examples/workspace).
@@ -162,8 +171,64 @@ python src/ctrp_feasibility.py check
 python tests/test_ctrp_feasibility.py
 ```
 
+## Cell-state task 1 (development): Tahoe-100M, 28.4 million single-cell profiles
+
+`src/cell_state.py` asks whether the change in the fraction of cycling cells after a known drug and dose can be predicted from information available before treatment, and whether more data helps. Cycling is an RNA-derived state estimate (Tirosh 2016 signature, Seurat rule).
+
+The data are complete experimental groups from Tahoe-100M at a pinned revision: 381 wells (353 treated, 28 vehicle) on 14 plates, 131 compounds and 186 drug-dose treatments. Of the 28,423,994 QC-passing profiles streamed with no duplicates, 28,377,741 entered a computed change. 24,272,216 were held out by plate, behind 297 treated wells, 48 cell lines, 109 compounds and 140 treatments.
+
+On the same 13,883 held-out conditions, predicting no change was best: 4.01 pp mean absolute error, against 4.40 pp for drug and dose and 4.34 pp for drug, dose and baseline state. **The larger dataset did not beat the strongest baseline**, and the registered decision is "not demonstrated". Using disjoint vehicle wells for predictor and reference, a separately labelled sensitivity analysis, changes nothing. The pre-registered example (Abemaciclib 0.05 µM, A549) measured −3.08 pp in one eligible well and has no held-out model prediction. The frozen checkpoint is reserved for sci-Plex 3, which has not been downloaded.
+
+The workspace's **Cell state** tab shows control and treated distributions, measured and predicted change, and the cells and wells behind them. Details: [docs/cell-state.md](docs/cell-state.md).
+
+```bash
+python src/cell_state.py run
+```
+
+```bash
+python src/cell_state_view.py --drug Abemaciclib --dose 0.05 --line CVCL_0023
+```
+
+```bash
+python tests/test_cell_state.py
+```
+
+## ChEMBL compound index: published evidence, human-cell measurements and QHL support, kept apart
+
+`src/chembl_index.py` builds a local, searchable index of ChEMBL 37 (CC BY-SA 3.0). It holds 2,921,148 molecules and 2,642,607 distinct parent structures. A lookup reports three kinds of evidence separately:
+
+- published target or assay evidence;
+- human-cell measurements, in ChEMBL and in QHL's own releases;
+- QHL prediction support.
+
+Of the 1,719 structures QHL's releases measured, 784 have prediction support. A catalog entry alone never earns a prediction. The coverage intersection lists every combination of the five properties. Details: [docs/chembl-index.md](docs/chembl-index.md).
+
+```bash
+python src/chembl_index.py lookup abemaciclib
+```
+
+## Dataset coverage
+
+`src/coverage_report.py` counts, for each release, what was available, passed QC, entered training and was held out:
+
+- verified compounds;
+- cell lines;
+- known and unknown donors;
+- single-cell profiles;
+- treated wells;
+- conditions;
+- measured values.
+
+Derived pair comparisons and model predictions sit in separate columns. Across releases the report finds 1,677 distinct compound structures, 1,114 cell lines and 1,070 known donors; 22 lines have an unknown donor. CTRP v2 and sci-Plex 3 are reserved, and nothing from them is counted or trained. Details: [docs/dataset-coverage.md](docs/dataset-coverage.md).
+
+```bash
+python src/coverage_report.py
+```
+
 ## Attribution and reuse
 
 The MIT license covers this repository's software and original cell illustration. Source datasets keep their own terms. GSE191092 was deposited by the Medina lab. GEO places no additional restrictions on public data and notes that submitters may retain rights. The viewer links the source for each paired observation. [GEO policy](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)
 
 Open TG-GATEs attribution requested by its archive is “Toxicogenomics Project and Toxicogenomics Informatics Project under CC Attribution-Share Alike 2.1 Japan”. Its archive specifies share-alike for redistributed derivative data. The inventory fetches the sample table from its source. [Open TG-GATEs terms](https://dbarchive.biosciencedbc.jp/en/open-tggates/lic.html)
+
+Tahoe-100M (Tahoe Therapeutics; Zhang et al., bioRxiv 2025, doi:10.1101/2025.02.20.639398) is CC0 and is read at revision `349e2a5`. Only aggregates derived from it are committed. ChEMBL 37 (EMBL-EBI) is CC BY-SA 3.0. Cite Mendez et al., Nucleic Acids Res. 2019;47(D1):D930-D940. ChEMBL IDs are kept, and the committed coverage counts are derived from it under the same licence. [ChEMBL licence](https://chembl.gitbook.io/chembl-interface-documentation/about#data-licensing)
