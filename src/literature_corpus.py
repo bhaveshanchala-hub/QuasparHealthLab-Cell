@@ -726,6 +726,28 @@ CELL_CYCLE_SQL = " or ".join(f"s.description like '%{t}%'" for t in (
     "mitotic arrest", "G0-G1", "G2-M"))
 
 
+_EPMC_FAILS = [0]
+
+
+def fetch_fulltext(pmcid):
+    """JATS XML for one PMCID. Europe PMC fullTextXML first (one short attempt); when it times out or fails, the
+    same PMCID from NCBI PMC efetch (amendment 4). Returns (bytes or None, transport or reason)."""
+    if _EPMC_FAILS[0] < 5:                               # after 5 consecutive failures, go straight to NCBI PMC
+        try:
+            xml = http(f"{EPMC}/{pmcid}/fullTextXML", tries=1, timeout=20)
+            _EPMC_FAILS[0] = 0
+            return xml, "europe_pmc"
+        except Exception:                                # timeout, 404 or connection error: try NCBI PMC
+            _EPMC_FAILS[0] += 1
+    try:
+        xml = http(f"{EUTILS}/efetch.fcgi", data={"db": "pmc", "id": pmcid[3:]}, tries=4, timeout=60)
+    except Exception as e:                               # noqa: BLE001
+        return None, f"both sources failed: {type(e).__name__}"
+    if b"<body" not in xml:
+        return None, "NCBI PMC returned no body (not in the open-access subset)"
+    return xml, "ncbi_pmc"
+
+
 def command_fulltext(args, log=print):
     ids = load_identifiers()
     records = read_corpus()
@@ -739,27 +761,32 @@ def command_fulltext(args, log=print):
         if path.exists():
             status["cached"] += 1
             continue
-        try:
-            xml = http(f"{EPMC}/{pmcid}/fullTextXML", tries=4)
+        xml, via = fetch_fulltext(pmcid)
+        if xml is not None:
             path.write_bytes(gzip.compress(xml))
-            status["fetched"] += 1
-        except urllib.error.HTTPError as e:
-            status[f"http {e.code}"] += 1
-            (FULLTEXT_DIR / f"{pmcid}.missing").write_text(str(e.code))
-        if i % 100 == 0:
+            (FULLTEXT_DIR / f"{pmcid}.via").write_text(via)
+            status[f"fetched ({via})"] += 1
+        else:
+            status["unavailable"] += 1
+            (FULLTEXT_DIR / f"{pmcid}.missing").write_text(via)
+        if i % 50 == 0:
             log(f"  {i:,}/{len(sel):,} {dict(status)}")
         time.sleep(0.15)
     (LOCAL / "fulltext_selection.json").write_text(json.dumps(sel, indent=1))
     for pmcid, s in sel.items():
+        via = FULLTEXT_DIR / f"{pmcid}.via"
         s["status"] = ("fetched" if (FULLTEXT_DIR / f"{pmcid}.xml.gz").exists() else
-                       "unavailable (HTTP " + (FULLTEXT_DIR / f"{pmcid}.missing").read_text() + ")"
+                       "unavailable: " + (FULLTEXT_DIR / f"{pmcid}.missing").read_text()
                        if (FULLTEXT_DIR / f"{pmcid}.missing").exists() else "not fetched")
+        if s["status"] == "fetched":
+            s["via"] = via.read_text() if via.exists() else "europe_pmc"
     eligible_oa = {r["pmcid"] for r in records if r["exclusion"] is None and r["fulltext_accessible"]}
     out = OrderedDict(
         format="qhl-literature-fulltext/1", created_utc=utc_now(), source=f"{EPMC}/<PMCID>/fullTextXML",
         rule=load_plan()["full_text"]["fetched"],
         counts=OrderedDict(eligible_accessible=len(eligible_oa), selected=len(sel),
                            fetched=sum(1 for s in sel.values() if s["status"] == "fetched"),
+                           fetched_via=dict(Counter(s.get("via") for s in sel.values() if s["status"] == "fetched")),
                            unavailable=sum(1 for s in sel.values() if s["status"].startswith("unavailable")),
                            accessible_not_fetched=len(eligible_oa - set(sel)),
                            compounds_with_fetched_text=len({k for s in sel.values() if s["status"] == "fetched"
