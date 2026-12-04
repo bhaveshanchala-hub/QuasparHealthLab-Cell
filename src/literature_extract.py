@@ -1038,7 +1038,7 @@ def source_text(r, corpus_by_key):
     if r["channel"] == "abstract_sentence":
         rec = corpus_by_key.get(r["source_record_key"], {})
         return {"kind": "abstract", "title": rec.get("title"), "text": re.sub(r"<[^>]+>", " ", rec.get("abstract") or ""),
-                "target": r["locator"]}
+                "target": r["locator"], "excerpt": r["quote"]}
     path = lc.FULLTEXT_DIR / f"{r['source_pmcid']}.xml.gz"
     return {"kind": "open-access full text (JATS XML)", "file": str(path), "target": r["locator"],
             "excerpt": r["quote"] if r["channel"] == "fulltext_sentence" else None}
