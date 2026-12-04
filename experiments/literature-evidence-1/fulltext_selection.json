@@ -1,0 +1,5990 @@
+{
+ "format": "qhl-literature-fulltext/1",
+ "created_utc": "2026-12-04T08:01:02+00:00",
+ "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML",
+ "rule": "For each compound, the eligible open-access records ranked by: alias in the title (+2), a cell-cycle term in the title (+1), 'flow cytometry', 'propidium iodide', 'PI staining', 'EdU', 'BrdU' or 'cell cycle distribution' in the abstract (+1), a human cell line from ChEMBL cell_dictionary named in the abstract (+1); ties broken by PMID then Europe PMC id. The top 8 per compound are fetched, plus every open-access ChEMBL-linked document that has a cell-cycle activity of the compound. Fetched XML stays local.",
+ "counts": {
+  "eligible_accessible": 5436,
+  "selected": 542,
+  "fetched": 535,
+  "fetched_via": {
+   "europe_pmc": 52,
+   "ncbi_pmc": 483
+  },
+  "unavailable": 7,
+  "accessible_not_fetched": 4894,
+  "compounds_with_fetched_text": 101
+ },
+ "selected": {
+  "PMC2247239": {
+   "record_key": "PMID:2736205",
+   "compounds": [
+    "SGTNSNPWRIOYBX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC5918407": {
+   "record_key": "PMID:1673676",
+   "compounds": [
+    "SGTNSNPWRIOYBX",
+    "YVPXVXANRNDGTA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC2246558": {
+   "record_key": "PMID:3390371",
+   "compounds": [
+    "SGTNSNPWRIOYBX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC34109": {
+   "record_key": "PMID:11434876",
+   "compounds": [
+    "SGTNSNPWRIOYBX",
+    "VXIMPSPISRVBPZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC6270982": {
+   "record_key": "PMID:25157469",
+   "compounds": [
+    "SGTNSNPWRIOYBX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC1972545": {
+   "record_key": "PMID:1676902",
+   "compounds": [
+    "KKZJGLLVHKMTCM",
+    "SGTNSNPWRIOYBX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC1971566": {
+   "record_key": "PMID:2257227",
+   "compounds": [
+    "SGTNSNPWRIOYBX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC2033680": {
+   "record_key": "PMID:7981063",
+   "compounds": [
+    "SGTNSNPWRIOYBX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC8548027": {
+   "record_key": "PMID:34712051",
+   "compounds": [
+    "MPDGHEJMBKOTSU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC9258276": {
+   "record_key": "PMID:35979263",
+   "compounds": [
+    "MPDGHEJMBKOTSU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC10311615": {
+   "record_key": "PMID:37398884",
+   "compounds": [
+    "MPDGHEJMBKOTSU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC10401664": {
+   "record_key": "PMID:37545635",
+   "compounds": [
+    "MPDGHEJMBKOTSU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC5342136": {
+   "record_key": "PMID:27713126",
+   "compounds": [
+    "MPDGHEJMBKOTSU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC5636985": {
+   "record_key": "PMID:28933787",
+   "compounds": [
+    "MPDGHEJMBKOTSU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC8351798": {
+   "record_key": "PMID:34381358",
+   "compounds": [
+    "MPDGHEJMBKOTSU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC3691151": {
+   "record_key": "PMID:23826195",
+   "compounds": [
+    "MPDGHEJMBKOTSU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC9785144": {
+   "record_key": "PMID:36559078",
+   "compounds": [
+    "MCJGNVYPOGVAJF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC9948165": {
+   "record_key": "PMID:36844596",
+   "compounds": [
+    "MCJGNVYPOGVAJF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC11763687": {
+   "record_key": "PMID:39857977",
+   "compounds": [
+    "MCJGNVYPOGVAJF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC9607644": {
+   "record_key": "PMID:36296513",
+   "compounds": [
+    "MCJGNVYPOGVAJF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC11396667": {
+   "record_key": "PMID:39274892",
+   "compounds": [
+    "MCJGNVYPOGVAJF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC5920819": {
+   "record_key": "PMID:7744703",
+   "compounds": [
+    "MCJGNVYPOGVAJF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC3542813": {
+   "record_key": "PMID:22723289",
+   "compounds": [
+    "MCJGNVYPOGVAJF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC5389188": {
+   "record_key": "PMID:28403890",
+   "compounds": [
+    "MCJGNVYPOGVAJF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC4169866": {
+   "record_key": "PMID:24919854",
+   "compounds": [
+    "UZWDCWONPYILKI"
+   ],
+   "reasons": [
+    "chembl cell-cycle document",
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC7293084": {
+   "record_key": "PMID:32304130",
+   "compounds": [
+    "UZWDCWONPYILKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC7564416": {
+   "record_key": "PMID:32899250",
+   "compounds": [
+    "UZWDCWONPYILKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC7792603": {
+   "record_key": "PMID:33374971",
+   "compounds": [
+    "UZWDCWONPYILKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC8517924": {
+   "record_key": "PMID:34649150",
+   "compounds": [
+    "UZWDCWONPYILKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC8750394": {
+   "record_key": "PMID:35008374",
+   "compounds": [
+    "UZWDCWONPYILKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC10764487": {
+   "record_key": "PMID:38170401",
+   "compounds": [
+    "UZWDCWONPYILKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC11157372": {
+   "record_key": "PMID:38854937",
+   "compounds": [
+    "UZWDCWONPYILKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC9105196": {
+   "record_key": "PMID:35573474",
+   "compounds": [
+    "PEMUGDMSUDYLHU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC10142471": {
+   "record_key": "PMID:37111311",
+   "compounds": [
+    "PEMUGDMSUDYLHU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC10690049": {
+   "record_key": "PMID:37703579",
+   "compounds": [
+    "PEMUGDMSUDYLHU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC10575592": {
+   "record_key": "PMID:37831779",
+   "compounds": [
+    "PEMUGDMSUDYLHU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC11443210": {
+   "record_key": "PMID:38904222",
+   "compounds": [
+    "PEMUGDMSUDYLHU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC7085215": {
+   "record_key": "PMID:32210718",
+   "compounds": [
+    "GFFGJBXGBJISGV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC5706874": {
+   "record_key": "PMID:29212228",
+   "compounds": [
+    "GFFGJBXGBJISGV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC7352165": {
+   "record_key": "PMID:32580317",
+   "compounds": [
+    "GFFGJBXGBJISGV",
+    "OIRDTQYFTABQOQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC2374967": {
+   "record_key": "PMID:18267033",
+   "compounds": [
+    "GFFGJBXGBJISGV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC2865523": {
+   "record_key": "PMID:20463886",
+   "compounds": [
+    "GFFGJBXGBJISGV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC4772803": {
+   "record_key": "PMID:26842067",
+   "compounds": [
+    "GFFGJBXGBJISGV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC6787082": {
+   "record_key": "PMID:31601797",
+   "compounds": [
+    "GFFGJBXGBJISGV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC9333457": {
+   "record_key": "PMID:35910415",
+   "compounds": [
+    "GFFGJBXGBJISGV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC3195956": {
+   "record_key": "PMID:22091434",
+   "compounds": [
+    "OIRDTQYFTABQOQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC3907823": {
+   "record_key": "PMID:24394318",
+   "compounds": [
+    "OIRDTQYFTABQOQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC4768996": {
+   "record_key": "PMID:26847819",
+   "compounds": [
+    "OIRDTQYFTABQOQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC5765320": {
+   "record_key": "PMID:29333122",
+   "compounds": [
+    "OIRDTQYFTABQOQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC7169437": {
+   "record_key": "PMID:32277808",
+   "compounds": [
+    "OIRDTQYFTABQOQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC7784596": {
+   "record_key": "PMID:32907379",
+   "compounds": [
+    "OIRDTQYFTABQOQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC8973965": {
+   "record_key": "PMID:35139773",
+   "compounds": [
+    "OIRDTQYFTABQOQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3242519": {
+   "record_key": "PMID:21970876",
+   "compounds": [
+    "ULXXDDBFHOBEHA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3598209": {
+   "record_key": "PMID:23367880",
+   "compounds": [
+    "ULXXDDBFHOBEHA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4453741": {
+   "record_key": "PMID:25268372",
+   "compounds": [
+    "ULXXDDBFHOBEHA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4724821": {
+   "record_key": "PMID:26545934",
+   "compounds": [
+    "ULXXDDBFHOBEHA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "europe_pmc"
+  },
+  "PMC4821387": {
+   "record_key": "PMID:27099475",
+   "compounds": [
+    "ULXXDDBFHOBEHA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6182255": {
+   "record_key": "PMID:30345256",
+   "compounds": [
+    "ULXXDDBFHOBEHA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6953071": {
+   "record_key": "PMID:31795298",
+   "compounds": [
+    "ULXXDDBFHOBEHA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7594334": {
+   "record_key": "PMID:33115415",
+   "compounds": [
+    "ULXXDDBFHOBEHA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11829888": {
+   "record_key": "PMID:39954036",
+   "compounds": [
+    "DOEOECWDNSEFDN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2010567": {
+   "record_key": "PMID:6893934",
+   "compounds": [
+    "XCPGHVQEEXUHNC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5919418": {
+   "record_key": "PMID:8144400",
+   "compounds": [
+    "XCPGHVQEEXUHNC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6056748": {
+   "record_key": "PMID:30065714",
+   "compounds": [
+    "XCPGHVQEEXUHNC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1977796": {
+   "record_key": "PMID:1503899",
+   "compounds": [
+    "XCPGHVQEEXUHNC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2002410": {
+   "record_key": "PMID:3435703",
+   "compounds": [
+    "XCPGHVQEEXUHNC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10961157": {
+   "record_key": "PMID:38524085",
+   "compounds": [
+    "XCPGHVQEEXUHNC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1977580": {
+   "record_key": "PMID:1348623",
+   "compounds": [
+    "XCPGHVQEEXUHNC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1968516": {
+   "record_key": "PMID:8099806",
+   "compounds": [
+    "XCPGHVQEEXUHNC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3987175": {
+   "record_key": "PMID:24666614",
+   "compounds": [
+    "FIHJKUPKCHIPAT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7692972": {
+   "record_key": "PMID:33121039",
+   "compounds": [
+    "FIHJKUPKCHIPAT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11130610": {
+   "record_key": "PMID:38807670",
+   "compounds": [
+    "FIHJKUPKCHIPAT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3203872": {
+   "record_key": "PMID:22053192",
+   "compounds": [
+    "FIHJKUPKCHIPAT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4741748": {
+   "record_key": "PMID:26426994",
+   "compounds": [
+    "FIHJKUPKCHIPAT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5542234": {
+   "record_key": "PMID:28501857",
+   "compounds": [
+    "FIHJKUPKCHIPAT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6591920": {
+   "record_key": "PMID:31234900",
+   "compounds": [
+    "FIHJKUPKCHIPAT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6781774": {
+   "record_key": "PMID:31611983",
+   "compounds": [
+    "FIHJKUPKCHIPAT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11459350": {
+   "record_key": "PMID:39386241",
+   "compounds": [
+    "MQTOSJVFKKJCRP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2688381": {
+   "record_key": "PMID:19503797",
+   "compounds": [
+    "MQTOSJVFKKJCRP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11120107": {
+   "record_key": "PMID:38786063",
+   "compounds": [
+    "MQTOSJVFKKJCRP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7106621": {
+   "record_key": "PMID:32228495",
+   "compounds": [
+    "MQTOSJVFKKJCRP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9906357": {
+   "record_key": "PMID:33084144",
+   "compounds": [
+    "MQTOSJVFKKJCRP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9477031": {
+   "record_key": "PMID:36157652",
+   "compounds": [
+    "MQTOSJVFKKJCRP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9068334": {
+   "record_key": "PMID:35528169",
+   "compounds": [
+    "IKIIZLYTISPENI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11127689": {
+   "record_key": "PMID:38800664",
+   "compounds": [
+    "IKIIZLYTISPENI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3583557": {
+   "record_key": "PMID:22200845",
+   "compounds": [
+    "IKIIZLYTISPENI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6268256": {
+   "record_key": "PMID:22456615",
+   "compounds": [
+    "IKIIZLYTISPENI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4064963": {
+   "record_key": "PMID:24949843",
+   "compounds": [
+    "IKIIZLYTISPENI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4599184": {
+   "record_key": "PMID:26398706",
+   "compounds": [
+    "IKIIZLYTISPENI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6173175": {
+   "record_key": "PMID:30323558",
+   "compounds": [
+    "IKIIZLYTISPENI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6292092": {
+   "record_key": "PMID:30541517",
+   "compounds": [
+    "IKIIZLYTISPENI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4479738": {
+   "record_key": "PMID:26130998",
+   "compounds": [
+    "IPOKCKJONYRRHP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8762520": {
+   "record_key": "PMID:35046638",
+   "compounds": [
+    "DFOCUWZXJBAUSQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6935307": {
+   "record_key": "PMID:31920333",
+   "compounds": [
+    "DFOCUWZXJBAUSQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9699626": {
+   "record_key": "PMID:36432068",
+   "compounds": [
+    "DFOCUWZXJBAUSQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7369532": {
+   "record_key": "PMID:32728613",
+   "compounds": [
+    "DFOCUWZXJBAUSQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7817266": {
+   "record_key": "PMID:33520087",
+   "compounds": [
+    "DFOCUWZXJBAUSQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10931587": {
+   "record_key": "PMID:38474197",
+   "compounds": [
+    "DFOCUWZXJBAUSQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7377902": {
+   "record_key": "PMID:32658867",
+   "compounds": [
+    "DFOCUWZXJBAUSQ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4439447": {
+   "record_key": "PMID:26019795",
+   "compounds": [
+    "YBHILYKTIRIUTE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2362909": {
+   "record_key": "PMID:10507765",
+   "compounds": [
+    "YBHILYKTIRIUTE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3098825": {
+   "record_key": "PMID:21496227",
+   "compounds": [
+    "YBHILYKTIRIUTE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4013801": {
+   "record_key": "PMID:24766860",
+   "compounds": [
+    "YBHILYKTIRIUTE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6274313": {
+   "record_key": "PMID:26999092",
+   "compounds": [
+    "YBHILYKTIRIUTE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5394514": {
+   "record_key": "PMID:28465635",
+   "compounds": [
+    "YBHILYKTIRIUTE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5478781": {
+   "record_key": "PMID:28656088",
+   "compounds": [
+    "YBHILYKTIRIUTE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5855549": {
+   "record_key": "PMID:29360760",
+   "compounds": [
+    "YBHILYKTIRIUTE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8157063": {
+   "record_key": "PMID:34067673",
+   "compounds": [
+    "YWJXCIXBAKGUKZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9695990": {
+   "record_key": "PMID:36430590",
+   "compounds": [
+    "AQOKCDNYWBIDND"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10622703": {
+   "record_key": "PMID:37730163",
+   "compounds": [
+    "AQOKCDNYWBIDND"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4028881": {
+   "record_key": "PMID:24405696",
+   "compounds": [
+    "COVZYZSDYWQREU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8472455": {
+   "record_key": "PMID:34572051",
+   "compounds": [
+    "COVZYZSDYWQREU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4215652": {
+   "record_key": "PMID:24830694",
+   "compounds": [
+    "COVZYZSDYWQREU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7342723": {
+   "record_key": "PMID:28468095",
+   "compounds": [
+    "COVZYZSDYWQREU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2375375": {
+   "record_key": "PMID:11986785",
+   "compounds": [
+    "COVZYZSDYWQREU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5704397": {
+   "record_key": "PMID:29179771",
+   "compounds": [
+    "COVZYZSDYWQREU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6544432": {
+   "record_key": "PMID:31149899",
+   "compounds": [
+    "COVZYZSDYWQREU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6711970": {
+   "record_key": "PMID:31455775",
+   "compounds": [
+    "COVZYZSDYWQREU"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2150111": {
+   "record_key": "PMID:9528828",
+   "compounds": [
+    "FAKRSMQSSFJEIM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6379397": {
+   "record_key": "PMID:30778109",
+   "compounds": [
+    "FAKRSMQSSFJEIM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10191704": {
+   "record_key": "PMID:37207821",
+   "compounds": [
+    "FAKRSMQSSFJEIM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3949248": {
+   "record_key": "PMID:24614329",
+   "compounds": [
+    "FAKRSMQSSFJEIM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5488511": {
+   "record_key": "PMID:28672912",
+   "compounds": [
+    "FAKRSMQSSFJEIM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7388331": {
+   "record_key": "PMID:32742325",
+   "compounds": [
+    "FAKRSMQSSFJEIM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8083087": {
+   "record_key": "PMID:33877264",
+   "compounds": [
+    "TZFNLOMSOLWIDK"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8579440": {
+   "record_key": "PMID:34803502",
+   "compounds": [
+    "YVPXVXANRNDGTA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8696181": {
+   "record_key": "PMID:34956164",
+   "compounds": [
+    "YVPXVXANRNDGTA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10716385": {
+   "record_key": "PMID:38086844",
+   "compounds": [
+    "YVPXVXANRNDGTA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5762312": {
+   "record_key": "PMID:29340044",
+   "compounds": [
+    "YVPXVXANRNDGTA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6089059": {
+   "record_key": "PMID:30147397",
+   "compounds": [
+    "GHXZTYHSJHQHIJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7032094": {
+   "record_key": "PMID:32104410",
+   "compounds": [
+    "GHXZTYHSJHQHIJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8122689": {
+   "record_key": "PMID:34084295",
+   "compounds": [
+    "GHXZTYHSJHQHIJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6920845": {
+   "record_key": "PMID:31684108",
+   "compounds": [
+    "SCKYRAXSEDYPSA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7049605": {
+   "record_key": "PMID:32140390",
+   "compounds": [
+    "SCKYRAXSEDYPSA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8894728": {
+   "record_key": "PMID:35251970",
+   "compounds": [
+    "SCKYRAXSEDYPSA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8943949": {
+   "record_key": "PMID:35331268",
+   "compounds": [
+    "SCKYRAXSEDYPSA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11544771": {
+   "record_key": "PMID:39513859",
+   "compounds": [
+    "SCKYRAXSEDYPSA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6812875": {
+   "record_key": "EPMC:PMC:PMC6812875",
+   "compounds": [
+    "SCKYRAXSEDYPSA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "unavailable: NCBI PMC returned no body (not in the open-access subset)"
+  },
+  "PMC4995032": {
+   "record_key": "PMID:27551974",
+   "compounds": [
+    "SCKYRAXSEDYPSA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5489648": {
+   "record_key": "PMID:28680535",
+   "compounds": [
+    "SCKYRAXSEDYPSA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9081338": {
+   "record_key": "PMID:35548410",
+   "compounds": [
+    "GJSURZIOUXUGAL"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11224322": {
+   "record_key": "PMID:38965397",
+   "compounds": [
+    "VNFPBHJOKIVQEB"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4043897": {
+   "record_key": "PMID:24892421",
+   "compounds": [
+    "VNFPBHJOKIVQEB"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5921817": {
+   "record_key": "PMID:9617351",
+   "compounds": [
+    "VNFPBHJOKIVQEB"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5358865": {
+   "record_key": "PMID:28280257",
+   "compounds": [
+    "VNFPBHJOKIVQEB"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4988363": {
+   "record_key": "PMID:27523814",
+   "compounds": [
+    "VNFPBHJOKIVQEB"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6131009": {
+   "record_key": "PMID:30092625",
+   "compounds": [
+    "VNFPBHJOKIVQEB"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3858549": {
+   "record_key": "PMID:24091475",
+   "compounds": [
+    "VNFPBHJOKIVQEB"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8000495": {
+   "record_key": "PMID:33805656",
+   "compounds": [
+    "VNFPBHJOKIVQEB"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4405293": {
+   "record_key": "PMID:25945113",
+   "compounds": [
+    "LQOLIRLGBULYKD"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6152592": {
+   "record_key": "EPMC:PMC:PMC6152592",
+   "compounds": [
+    "LQOLIRLGBULYKD"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "unavailable: NCBI PMC returned no body (not in the open-access subset)"
+  },
+  "PMC3792847": {
+   "record_key": "PMID:24109183",
+   "compounds": [
+    "UFULAYFCSOUIOV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1971795": {
+   "record_key": "PMID:1997095",
+   "compounds": [
+    "UFULAYFCSOUIOV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9059148": {
+   "record_key": "PMID:35516728",
+   "compounds": [
+    "UFULAYFCSOUIOV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5286849": {
+   "record_key": "PMID:28143565",
+   "compounds": [
+    "UHDGCWIWMRVCDJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7718665": {
+   "record_key": "PMID:33276759",
+   "compounds": [
+    "DUPWHXBITIZIKZ",
+    "UHDGCWIWMRVCDJ",
+    "XDXDZDZNSLXDNA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9290766": {
+   "record_key": "PMID:35860568",
+   "compounds": [
+    "UHDGCWIWMRVCDJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2033964": {
+   "record_key": "PMID:7577448",
+   "compounds": [
+    "UHDGCWIWMRVCDJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6155342": {
+   "record_key": "PMID:28335578",
+   "compounds": [
+    "UHDGCWIWMRVCDJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5464882": {
+   "record_key": "PMID:28380422",
+   "compounds": [
+    "UHDGCWIWMRVCDJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5399587": {
+   "record_key": "PMID:28435459",
+   "compounds": [
+    "UHDGCWIWMRVCDJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7552348": {
+   "record_key": "PMID:33046037",
+   "compounds": [
+    "UHDGCWIWMRVCDJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4197335": {
+   "record_key": "PMID:25314077",
+   "compounds": [
+    "AOUZPXZGMZUQQS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5926429": {
+   "record_key": "PMID:10965018",
+   "compounds": [
+    "KYQZWONCHDNPDP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6586855": {
+   "record_key": "PMID:31222064",
+   "compounds": [
+    "KYQZWONCHDNPDP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3735187": {
+   "record_key": "PMID:23882013",
+   "compounds": [
+    "DOAKLVKFURWEDJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4697848": {
+   "record_key": "PMID:26719988",
+   "compounds": [
+    "DOAKLVKFURWEDJ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9916914": {
+   "record_key": "PMID:36768603",
+   "compounds": [
+    "JGDXFQORBMPJGR"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7187946": {
+   "record_key": "PMID:32425599",
+   "compounds": [
+    "LPLVUJXQOOQHMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3096629": {
+   "record_key": "PMID:21611183",
+   "compounds": [
+    "LPLVUJXQOOQHMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4200778": {
+   "record_key": "PMID:25162824",
+   "compounds": [
+    "LPLVUJXQOOQHMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10918269": {
+   "record_key": "PMID:38454919",
+   "compounds": [
+    "LPLVUJXQOOQHMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3560665": {
+   "record_key": "PMID:22207106",
+   "compounds": [
+    "LPLVUJXQOOQHMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4589765": {
+   "record_key": "PMID:26483688",
+   "compounds": [
+    "LPLVUJXQOOQHMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9280173": {
+   "record_key": "PMID:35844403",
+   "compounds": [
+    "LPLVUJXQOOQHMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11496679": {
+   "record_key": "PMID:39438689",
+   "compounds": [
+    "LPLVUJXQOOQHMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11725297": {
+   "record_key": "PMID:39807396",
+   "compounds": [
+    "ZDZOTLJHXYCWBA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2033844": {
+   "record_key": "PMID:7779710",
+   "compounds": [
+    "ZDZOTLJHXYCWBA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2362882": {
+   "record_key": "PMID:10574245",
+   "compounds": [
+    "ZDZOTLJHXYCWBA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2363662": {
+   "record_key": "PMID:11384110",
+   "compounds": [
+    "SHGAZHPCJJPHSC",
+    "ZDZOTLJHXYCWBA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5999877": {
+   "record_key": "PMID:22429575",
+   "compounds": [
+    "ZDZOTLJHXYCWBA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3640915": {
+   "record_key": "PMID:23566222",
+   "compounds": [
+    "ZDZOTLJHXYCWBA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4035780": {
+   "record_key": "PMID:23760770",
+   "compounds": [
+    "ZDZOTLJHXYCWBA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4256223": {
+   "record_key": "PMID:25474307",
+   "compounds": [
+    "ZDZOTLJHXYCWBA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8918972": {
+   "record_key": "PMID:35264044",
+   "compounds": [
+    "HEAUOKZIVMZVQL"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5820924": {
+   "record_key": "PMID:29483962",
+   "compounds": [
+    "OVBPIULPVIDEAO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8486119": {
+   "record_key": "PMID:34597348",
+   "compounds": [
+    "OVBPIULPVIDEAO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10199568": {
+   "record_key": "PMID:37210478",
+   "compounds": [
+    "OVBPIULPVIDEAO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11120752": {
+   "record_key": "PMID:38791388",
+   "compounds": [
+    "OVBPIULPVIDEAO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1968841": {
+   "record_key": "PMID:8123474",
+   "compounds": [
+    "OVBPIULPVIDEAO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1968679": {
+   "record_key": "PMID:8297715",
+   "compounds": [
+    "OVBPIULPVIDEAO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6257320": {
+   "record_key": "PMID:20336004",
+   "compounds": [
+    "OVBPIULPVIDEAO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3747471": {
+   "record_key": "PMID:23984356",
+   "compounds": [
+    "OVBPIULPVIDEAO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7953640": {
+   "record_key": "PMID:33712015",
+   "compounds": [
+    "GKDRMWXFWHEQQT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8196568": {
+   "record_key": "PMID:34063946",
+   "compounds": [
+    "GKDRMWXFWHEQQT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9160265": {
+   "record_key": "PMID:35650297",
+   "compounds": [
+    "GKDRMWXFWHEQQT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10855103": {
+   "record_key": "PMID:38338717",
+   "compounds": [
+    "ZZUFCTLCJUWOSV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2289072": {
+   "record_key": "PMID:2071675",
+   "compounds": [
+    "ZZUFCTLCJUWOSV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4308778": {
+   "record_key": "PMID:25657682",
+   "compounds": [
+    "ZZUFCTLCJUWOSV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1906846": {
+   "record_key": "PMID:17509698",
+   "compounds": [
+    "ZZUFCTLCJUWOSV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10025870": {
+   "record_key": "PMID:36575560",
+   "compounds": [
+    "IECPWNUMDGFDKC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8356902": {
+   "record_key": "PMID:34386269",
+   "compounds": [
+    "LNTHITQWFMADLM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6128975": {
+   "record_key": "PMID:30211078",
+   "compounds": [
+    "LNTHITQWFMADLM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7149887": {
+   "record_key": "PMID:32276584",
+   "compounds": [
+    "LNTHITQWFMADLM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8902450": {
+   "record_key": "PMID:34261818",
+   "compounds": [
+    "LNTHITQWFMADLM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9744937": {
+   "record_key": "PMID:36523491",
+   "compounds": [
+    "LNTHITQWFMADLM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10218240": {
+   "record_key": "PMID:37239840",
+   "compounds": [
+    "LNTHITQWFMADLM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10297232": {
+   "record_key": "PMID:37367061",
+   "compounds": [
+    "LNTHITQWFMADLM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6259246": {
+   "record_key": "PMID:21081858",
+   "compounds": [
+    "LNTHITQWFMADLM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3342239": {
+   "record_key": "PMID:22567160",
+   "compounds": [
+    "HEMJJKBWTPKOJG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4414375": {
+   "record_key": "PMID:25889765",
+   "compounds": [
+    "SFNSLLSYNZWZQG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5084664": {
+   "record_key": "PMID:27461445",
+   "compounds": [
+    "SFNSLLSYNZWZQG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11471739": {
+   "record_key": "PMID:39397134",
+   "compounds": [
+    "BLCLNMBMMGCOAS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2375266": {
+   "record_key": "PMID:11870534",
+   "compounds": [
+    "BLCLNMBMMGCOAS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4636319": {
+   "record_key": "PMID:26544558",
+   "compounds": [
+    "HYFHYPWGAURHIV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4805079": {
+   "record_key": "PMID:26935769",
+   "compounds": [
+    "HYFHYPWGAURHIV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6631946": {
+   "record_key": "PMID:31307525",
+   "compounds": [
+    "HYFHYPWGAURHIV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5355052": {
+   "record_key": "PMID:28061447",
+   "compounds": [
+    "HYFHYPWGAURHIV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5514933": {
+   "record_key": "PMID:28410239",
+   "compounds": [
+    "HYFHYPWGAURHIV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5522237": {
+   "record_key": "PMID:28454099",
+   "compounds": [
+    "HYFHYPWGAURHIV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7789651": {
+   "record_key": "PMID:33407698",
+   "compounds": [
+    "HYFHYPWGAURHIV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9448536": {
+   "record_key": "PMID:36081666",
+   "compounds": [
+    "HYFHYPWGAURHIV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3877540": {
+   "record_key": "PMID:24309935",
+   "compounds": [
+    "XDXDZDZNSLXDNA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5926398": {
+   "record_key": "PMID:10874219",
+   "compounds": [
+    "XDXDZDZNSLXDNA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7463220": {
+   "record_key": "PMID:32160736",
+   "compounds": [
+    "XDXDZDZNSLXDNA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2932731": {
+   "record_key": "PMID:20824055",
+   "compounds": [
+    "XDXDZDZNSLXDNA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4508088": {
+   "record_key": "PMID:26203263",
+   "compounds": [
+    "XDXDZDZNSLXDNA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8005808": {
+   "record_key": "PMID:33791218",
+   "compounds": [
+    "XDXDZDZNSLXDNA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8510311": {
+   "record_key": "PMID:34641328",
+   "compounds": [
+    "XDXDZDZNSLXDNA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8434841": {
+   "record_key": "PMID:34548861",
+   "compounds": [
+    "UWKQSNNFCGGAFS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5921360": {
+   "record_key": "PMID:9119752",
+   "compounds": [
+    "UWKQSNNFCGGAFS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "unavailable: NCBI PMC returned no body (not in the open-access subset)"
+  },
+  "PMC3407784": {
+   "record_key": "PMID:22691365",
+   "compounds": [
+    "UWKQSNNFCGGAFS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10308760": {
+   "record_key": "PMID:37386467",
+   "compounds": [
+    "UWKQSNNFCGGAFS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2150393": {
+   "record_key": "PMID:9649129",
+   "compounds": [
+    "UWKQSNNFCGGAFS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2374412": {
+   "record_key": "PMID:10732766",
+   "compounds": [
+    "UWKQSNNFCGGAFS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2360198": {
+   "record_key": "PMID:17164761",
+   "compounds": [
+    "UWKQSNNFCGGAFS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2360188": {
+   "record_key": "PMID:17426706",
+   "compounds": [
+    "IVTVGDXNLFLDRM",
+    "UWKQSNNFCGGAFS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3356335": {
+   "record_key": "PMID:22623962",
+   "compounds": [
+    "QELDJEKNFOQJOY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8296074": {
+   "record_key": "PMID:34306264",
+   "compounds": [
+    "QELDJEKNFOQJOY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2289336": {
+   "record_key": "PMID:1734018",
+   "compounds": [
+    "XUIIKFGFIJCVMT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1968395": {
+   "record_key": "PMID:8353042",
+   "compounds": [
+    "XUIIKFGFIJCVMT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4379003": {
+   "record_key": "PMID:25822259",
+   "compounds": [
+    "XUIIKFGFIJCVMT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5593564": {
+   "record_key": "PMID:28915593",
+   "compounds": [
+    "XUIIKFGFIJCVMT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9410344": {
+   "record_key": "PMID:36005485",
+   "compounds": [
+    "XUIIKFGFIJCVMT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5926732": {
+   "record_key": "PMID:11346460",
+   "compounds": [
+    "XUIIKFGFIJCVMT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3033367": {
+   "record_key": "PMID:21304935",
+   "compounds": [
+    "XUIIKFGFIJCVMT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3958407": {
+   "record_key": "PMID:24642964",
+   "compounds": [
+    "XUIIKFGFIJCVMT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10999085": {
+   "record_key": "PMID:38582910",
+   "compounds": [
+    "NYNZQNWKBKUAII"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10636171": {
+   "record_key": "PMID:37945598",
+   "compounds": [
+    "NYNZQNWKBKUAII"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7108053": {
+   "record_key": "PMID:32323826",
+   "compounds": [
+    "GOTYRUGSSMKFNF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5079402": {
+   "record_key": "PMID:27657380",
+   "compounds": [
+    "GOTYRUGSSMKFNF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4454319": {
+   "record_key": "PMID:25165875",
+   "compounds": [
+    "GOTYRUGSSMKFNF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4806505": {
+   "record_key": "PMID:27009084",
+   "compounds": [
+    "GOTYRUGSSMKFNF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5478233": {
+   "record_key": "PMID:28529032",
+   "compounds": [
+    "GOTYRUGSSMKFNF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5622862": {
+   "record_key": "PMID:28751557",
+   "compounds": [
+    "GOTYRUGSSMKFNF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8866544": {
+   "record_key": "PMID:35197447",
+   "compounds": [
+    "GOTYRUGSSMKFNF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11787432": {
+   "record_key": "PMID:39898009",
+   "compounds": [
+    "GOTYRUGSSMKFNF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8661257": {
+   "record_key": "PMID:34984187",
+   "compounds": [
+    "NNJVILVZKWQKPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6365045": {
+   "record_key": "PMID:30569147",
+   "compounds": [
+    "NNJVILVZKWQKPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6618032": {
+   "record_key": "PMID:31308624",
+   "compounds": [
+    "NNJVILVZKWQKPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9368801": {
+   "record_key": "PMID:35955918",
+   "compounds": [
+    "NNJVILVZKWQKPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11010986": {
+   "record_key": "PMID:38610945",
+   "compounds": [
+    "NNJVILVZKWQKPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3384794": {
+   "record_key": "PMID:22778892",
+   "compounds": [
+    "NNJVILVZKWQKPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7936691": {
+   "record_key": "PMID:33688167",
+   "compounds": [
+    "NNJVILVZKWQKPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9426218": {
+   "record_key": "PMID:36042412",
+   "compounds": [
+    "NNJVILVZKWQKPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2438439": {
+   "record_key": "PMID:18577252",
+   "compounds": [
+    "AGBQKNBQESQNJD"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8400101": {
+   "record_key": "PMID:34443415",
+   "compounds": [
+    "AGBQKNBQESQNJD"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4229972": {
+   "record_key": "PMID:25530759",
+   "compounds": [
+    "AGBQKNBQESQNJD"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7459291": {
+   "record_key": "PMID:32868799",
+   "compounds": [
+    "AGBQKNBQESQNJD"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8291200": {
+   "record_key": "PMID:33321563",
+   "compounds": [
+    "AGBQKNBQESQNJD"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9049077": {
+   "record_key": "PMID:35498295",
+   "compounds": [
+    "AGBQKNBQESQNJD"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10884017": {
+   "record_key": "PMID:38388663",
+   "compounds": [
+    "AGBQKNBQESQNJD"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11390941": {
+   "record_key": "PMID:39261583",
+   "compounds": [
+    "AGBQKNBQESQNJD"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2150200": {
+   "record_key": "PMID:9652751",
+   "compounds": [
+    "YPIQVCUJEKAZCP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2150355": {
+   "record_key": "PMID:9667641",
+   "compounds": [
+    "PSGAAPLEWMOORI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3254840": {
+   "record_key": "PMID:22247798",
+   "compounds": [
+    "PSGAAPLEWMOORI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11612720": {
+   "record_key": "PMID:39628827",
+   "compounds": [
+    "PSGAAPLEWMOORI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1624847": {
+   "record_key": "PMID:17044944",
+   "compounds": [
+    "PSGAAPLEWMOORI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6650946": {
+   "record_key": "PMID:31284427",
+   "compounds": [
+    "PSGAAPLEWMOORI",
+    "VXIMPSPISRVBPZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1971370": {
+   "record_key": "PMID:2139575",
+   "compounds": [
+    "PSGAAPLEWMOORI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5921127": {
+   "record_key": "PMID:8641991",
+   "compounds": [
+    "PSGAAPLEWMOORI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "unavailable: NCBI PMC returned no body (not in the open-access subset)"
+  },
+  "PMC5926610": {
+   "record_key": "PMID:11676860",
+   "compounds": [
+    "PSGAAPLEWMOORI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2363845": {
+   "record_key": "PMID:11286465",
+   "compounds": [
+    "VXIMPSPISRVBPZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5630613": {
+   "record_key": "PMID:28986550",
+   "compounds": [
+    "VXIMPSPISRVBPZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10095539": {
+   "record_key": "PMID:37047801",
+   "compounds": [
+    "VXIMPSPISRVBPZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8215672": {
+   "record_key": "PMID:34164339",
+   "compounds": [
+    "VXIMPSPISRVBPZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1976844": {
+   "record_key": "PMID:6203547",
+   "compounds": [
+    "IMBXEJJVJRTNOW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4475655": {
+   "record_key": "PMID:26124933",
+   "compounds": [
+    "KKZJGLLVHKMTCM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2222779": {
+   "record_key": "PMID:9099966",
+   "compounds": [
+    "KKZJGLLVHKMTCM",
+    "UCFGDBYHRUNTLO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3463540": {
+   "record_key": "PMID:23056370",
+   "compounds": [
+    "KKZJGLLVHKMTCM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4141754": {
+   "record_key": "PMID:25148385",
+   "compounds": [
+    "KKZJGLLVHKMTCM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4274052": {
+   "record_key": "PMID:25531443",
+   "compounds": [
+    "KKZJGLLVHKMTCM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7599695": {
+   "record_key": "PMID:32992645",
+   "compounds": [
+    "KKZJGLLVHKMTCM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5920925": {
+   "record_key": "PMID:7591965",
+   "compounds": [
+    "KKZJGLLVHKMTCM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "unavailable: NCBI PMC returned no body (not in the open-access subset)"
+  },
+  "PMC4133615": {
+   "record_key": "PMID:25098498",
+   "compounds": [
+    "CMWTZPSULFXXJA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4554424": {
+   "record_key": "PMID:26346117",
+   "compounds": [
+    "CMWTZPSULFXXJA"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7414076": {
+   "record_key": "PMID:32792841",
+   "compounds": [
+    "JWNPDZNEKVCWMY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9596964": {
+   "record_key": "PMID:36321135",
+   "compounds": [
+    "JWNPDZNEKVCWMY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11092418": {
+   "record_key": "PMID:38751701",
+   "compounds": [
+    "JWNPDZNEKVCWMY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5063458": {
+   "record_key": "PMID:27599579",
+   "compounds": [
+    "JWNPDZNEKVCWMY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5479850": {
+   "record_key": "PMID:28638122",
+   "compounds": [
+    "JWNPDZNEKVCWMY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9942370": {
+   "record_key": "PMID:36809986",
+   "compounds": [
+    "JWNPDZNEKVCWMY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5992820": {
+   "record_key": "PMID:29880014",
+   "compounds": [
+    "JWNPDZNEKVCWMY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7207167": {
+   "record_key": "PMID:32329582",
+   "compounds": [
+    "JWNPDZNEKVCWMY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3184084": {
+   "record_key": "PMID:21980345",
+   "compounds": [
+    "HYWYRSMBCFDLJT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9215211": {
+   "record_key": "PMID:35756679",
+   "compounds": [
+    "HYWYRSMBCFDLJT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9658812": {
+   "record_key": "PMID:36364312",
+   "compounds": [
+    "HYWYRSMBCFDLJT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9201173": {
+   "record_key": "PMID:35722403",
+   "compounds": [
+    "HYWYRSMBCFDLJT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10576937": {
+   "record_key": "PMID:37846218",
+   "compounds": [
+    "HYWYRSMBCFDLJT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3511420": {
+   "record_key": "PMID:23226423",
+   "compounds": [
+    "SFLSHLFXELFNJZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4090158": {
+   "record_key": "PMID:25007164",
+   "compounds": [
+    "SFLSHLFXELFNJZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4295334": {
+   "record_key": "PMID:25488774",
+   "compounds": [
+    "SFLSHLFXELFNJZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10294430": {
+   "record_key": "PMID:37384250",
+   "compounds": [
+    "SFLSHLFXELFNJZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3230755": {
+   "record_key": "PMID:22105702",
+   "compounds": [
+    "SFLSHLFXELFNJZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3519482": {
+   "record_key": "PMID:23251416",
+   "compounds": [
+    "SFLSHLFXELFNJZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4312521": {
+   "record_key": "PMID:25207878",
+   "compounds": [
+    "SFLSHLFXELFNJZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4982014": {
+   "record_key": "PMID:27515310",
+   "compounds": [
+    "FDLYAMZZIXQODN",
+    "SFLSHLFXELFNJZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4726088": {
+   "record_key": "PMID:26781398",
+   "compounds": [
+    "KVWDHTXUZHCGIO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8919115": {
+   "record_key": "PMID:34964309",
+   "compounds": [
+    "KVWDHTXUZHCGIO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8584852": {
+   "record_key": "PMID:34769286",
+   "compounds": [
+    "KVWDHTXUZHCGIO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9499618": {
+   "record_key": "PMID:36142236",
+   "compounds": [
+    "QUCQEUCGKKTEBI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5732233": {
+   "record_key": "PMID:29312880",
+   "compounds": [
+    "QUCQEUCGKKTEBI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8580881": {
+   "record_key": "PMID:34776976",
+   "compounds": [
+    "QUCQEUCGKKTEBI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8658997": {
+   "record_key": "PMID:34885971",
+   "compounds": [
+    "QUCQEUCGKKTEBI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2362009": {
+   "record_key": "PMID:15812556",
+   "compounds": [
+    "VMZMNAABQBOLAK"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10632222": {
+   "record_key": "PMID:37233978",
+   "compounds": [
+    "VMZMNAABQBOLAK"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8741688": {
+   "record_key": "PMID:34128215",
+   "compounds": [
+    "VMZMNAABQBOLAK"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4459815": {
+   "record_key": "PMID:25834145",
+   "compounds": [
+    "VMZMNAABQBOLAK"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9700983": {
+   "record_key": "PMID:36434592",
+   "compounds": [
+    "XDRYMKDFEDOLFX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2831819": {
+   "record_key": "PMID:20144237",
+   "compounds": [
+    "XDRYMKDFEDOLFX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6985668": {
+   "record_key": "PMID:31721355",
+   "compounds": [
+    "XDRYMKDFEDOLFX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10323113": {
+   "record_key": "PMID:37142416",
+   "compounds": [
+    "XDRYMKDFEDOLFX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2864271": {
+   "record_key": "PMID:20454560",
+   "compounds": [
+    "XDRYMKDFEDOLFX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6283605": {
+   "record_key": "PMID:30475806",
+   "compounds": [
+    "XDRYMKDFEDOLFX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8292159": {
+   "record_key": "PMID:33593467",
+   "compounds": [
+    "XDRYMKDFEDOLFX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3958361": {
+   "record_key": "PMID:24643019",
+   "compounds": [
+    "XDRYMKDFEDOLFX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9868476": {
+   "record_key": "PMID:36699463",
+   "compounds": [
+    "CFCUWKMKBJTWLW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4128730": {
+   "record_key": "PMID:25110883",
+   "compounds": [
+    "CFCUWKMKBJTWLW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4309890": {
+   "record_key": "PMID:25478892",
+   "compounds": [
+    "CFCUWKMKBJTWLW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4741734": {
+   "record_key": "PMID:26439989",
+   "compounds": [
+    "CFCUWKMKBJTWLW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1420802": {
+   "record_key": "PMID:16571899",
+   "compounds": [
+    "CFCUWKMKBJTWLW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3646989": {
+   "record_key": "PMID:23667526",
+   "compounds": [
+    "CFCUWKMKBJTWLW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3907850": {
+   "record_key": "PMID:24434641",
+   "compounds": [
+    "CFCUWKMKBJTWLW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4278204": {
+   "record_key": "PMID:25486109",
+   "compounds": [
+    "CFCUWKMKBJTWLW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9386015": {
+   "record_key": "PMID:35978072",
+   "compounds": [
+    "GBLBJPZSROAGMF"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3245236": {
+   "record_key": "PMID:22216116",
+   "compounds": [
+    "TUZYXOIXSAXUGO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC1969414": {
+   "record_key": "PMID:8198962",
+   "compounds": [
+    "TUZYXOIXSAXUGO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5149701": {
+   "record_key": "PMID:28004006",
+   "compounds": [
+    "TUZYXOIXSAXUGO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10571057": {
+   "record_key": "PMID:37842233",
+   "compounds": [
+    "TUZYXOIXSAXUGO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4515062": {
+   "record_key": "PMID:19602044",
+   "compounds": [
+    "TUZYXOIXSAXUGO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3833963": {
+   "record_key": "PMID:24260365",
+   "compounds": [
+    "TUZYXOIXSAXUGO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4664500": {
+   "record_key": "PMID:26648697",
+   "compounds": [
+    "TUZYXOIXSAXUGO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5940229": {
+   "record_key": "PMID:29738536",
+   "compounds": [
+    "TUZYXOIXSAXUGO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4065258": {
+   "record_key": "PMID:24739647",
+   "compounds": [
+    "LXNHXLLTXMVWPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5870590": {
+   "record_key": "PMID:29238081",
+   "compounds": [
+    "LXNHXLLTXMVWPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6503878": {
+   "record_key": "PMID:30982780",
+   "compounds": [
+    "LXNHXLLTXMVWPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7912177": {
+   "record_key": "PMID:33530619",
+   "compounds": [
+    "LXNHXLLTXMVWPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10970924": {
+   "record_key": "PMID:38541608",
+   "compounds": [
+    "LXNHXLLTXMVWPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3562491": {
+   "record_key": "PMID:22858865",
+   "compounds": [
+    "LXNHXLLTXMVWPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3884961": {
+   "record_key": "PMID:24455688",
+   "compounds": [
+    "LXNHXLLTXMVWPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11416418": {
+   "record_key": "PMID:38615082",
+   "compounds": [
+    "LXNHXLLTXMVWPM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9064077": {
+   "record_key": "PMID:35503759",
+   "compounds": [
+    "DUPWHXBITIZIKZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10741606": {
+   "record_key": "PMID:38137525",
+   "compounds": [
+    "XPPBBJCBDOEXDN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7838684": {
+   "record_key": "PMID:27098147",
+   "compounds": [
+    "IVTVGDXNLFLDRM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9420250": {
+   "record_key": "PMID:36031631",
+   "compounds": [
+    "IVTVGDXNLFLDRM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4741654": {
+   "record_key": "PMID:26396171",
+   "compounds": [
+    "IVTVGDXNLFLDRM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6378748": {
+   "record_key": "PMID:30820189",
+   "compounds": [
+    "IVTVGDXNLFLDRM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9939147": {
+   "record_key": "PMID:35894836",
+   "compounds": [
+    "IVTVGDXNLFLDRM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2610392": {
+   "record_key": "PMID:18557814",
+   "compounds": [
+    "IVTVGDXNLFLDRM",
+    "NOYPYLRCIDNJJB"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6178883": {
+   "record_key": "PMID:30273298",
+   "compounds": [
+    "QFJCIRLUMZQUOT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9062109": {
+   "record_key": "PMID:35517785",
+   "compounds": [
+    "QFJCIRLUMZQUOT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2646065": {
+   "record_key": "PMID:19073772",
+   "compounds": [
+    "QFJCIRLUMZQUOT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3469344": {
+   "record_key": "PMID:22559167",
+   "compounds": [
+    "QFJCIRLUMZQUOT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3606339": {
+   "record_key": "PMID:23533654",
+   "compounds": [
+    "QFJCIRLUMZQUOT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3632488": {
+   "record_key": "PMID:23537100",
+   "compounds": [
+    "CBPNZQVSJQDFBE",
+    "QFJCIRLUMZQUOT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5215596": {
+   "record_key": "PMID:28054657",
+   "compounds": [
+    "QFJCIRLUMZQUOT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6134888": {
+   "record_key": "PMID:30182951",
+   "compounds": [
+    "QFJCIRLUMZQUOT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2708931": {
+   "record_key": "PMID:19402821",
+   "compounds": [
+    "QFJCIRLUMZQUOT"
+   ],
+   "reasons": [
+    "chembl cell-cycle document"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6026866": {
+   "record_key": "PMID:29573334",
+   "compounds": [
+    "FNHKPVJBJVTLMP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6983275": {
+   "record_key": "PMID:32038059",
+   "compounds": [
+    "FNHKPVJBJVTLMP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7327090": {
+   "record_key": "PMID:32670862",
+   "compounds": [
+    "FNHKPVJBJVTLMP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8835935": {
+   "record_key": "PMID:35163589",
+   "compounds": [
+    "FNHKPVJBJVTLMP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9444053": {
+   "record_key": "PMID:36071844",
+   "compounds": [
+    "FNHKPVJBJVTLMP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9688587": {
+   "record_key": "PMID:36429091",
+   "compounds": [
+    "FNHKPVJBJVTLMP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10167251": {
+   "record_key": "PMID:37009796",
+   "compounds": [
+    "FNHKPVJBJVTLMP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11046807": {
+   "record_key": "PMID:38664644",
+   "compounds": [
+    "FNHKPVJBJVTLMP"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4148380": {
+   "record_key": "PMID:25050564",
+   "compounds": [
+    "LUKBXSAWLPMMSZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7524858": {
+   "record_key": "PMID:32737773",
+   "compounds": [
+    "LUKBXSAWLPMMSZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7448441": {
+   "record_key": "PMID:32945472",
+   "compounds": [
+    "LUKBXSAWLPMMSZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3113895": {
+   "record_key": "PMID:21695150",
+   "compounds": [
+    "LUKBXSAWLPMMSZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3181262": {
+   "record_key": "PMID:21980390",
+   "compounds": [
+    "LUKBXSAWLPMMSZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3546968": {
+   "record_key": "PMID:23342161",
+   "compounds": [
+    "LUKBXSAWLPMMSZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3555980": {
+   "record_key": "PMID:23372833",
+   "compounds": [
+    "LUKBXSAWLPMMSZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3635906": {
+   "record_key": "PMID:23522185",
+   "compounds": [
+    "LUKBXSAWLPMMSZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6272518": {
+   "record_key": "PMID:25961160",
+   "compounds": [
+    "SHGAZHPCJJPHSC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2228218": {
+   "record_key": "PMID:9155047",
+   "compounds": [
+    "SHGAZHPCJJPHSC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2151230": {
+   "record_key": "PMID:9460987",
+   "compounds": [
+    "SHGAZHPCJJPHSC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5926114": {
+   "record_key": "PMID:10429659",
+   "compounds": [
+    "SHGAZHPCJJPHSC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5926583": {
+   "record_key": "PMID:11173543",
+   "compounds": [
+    "SHGAZHPCJJPHSC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3693992": {
+   "record_key": "PMID:23656719",
+   "compounds": [
+    "SHGAZHPCJJPHSC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4055670": {
+   "record_key": "PMID:24922062",
+   "compounds": [
+    "SHGAZHPCJJPHSC"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5340031": {
+   "record_key": "PMID:28286417",
+   "compounds": [
+    "RHXHGRAEPCAFML"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8004919": {
+   "record_key": "PMID:33807122",
+   "compounds": [
+    "RHXHGRAEPCAFML"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10344442": {
+   "record_key": "PMID:36729405",
+   "compounds": [
+    "RHXHGRAEPCAFML"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7403155": {
+   "record_key": "PMID:32418994",
+   "compounds": [
+    "RHXHGRAEPCAFML"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7678099": {
+   "record_key": "PMID:33213401",
+   "compounds": [
+    "RHXHGRAEPCAFML"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9894725": {
+   "record_key": "PMID:36744210",
+   "compounds": [
+    "RHXHGRAEPCAFML"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10918094": {
+   "record_key": "PMID:38448600",
+   "compounds": [
+    "RHXHGRAEPCAFML"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11676898": {
+   "record_key": "PMID:39769028",
+   "compounds": [
+    "RHXHGRAEPCAFML"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7757987": {
+   "record_key": "PMID:33680024",
+   "compounds": [
+    "FTALBRSUTCGOEG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5546507": {
+   "record_key": "PMID:28591718",
+   "compounds": [
+    "FTALBRSUTCGOEG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5785745": {
+   "record_key": "PMID:29161243",
+   "compounds": [
+    "FTALBRSUTCGOEG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6921406": {
+   "record_key": "PMID:31789402",
+   "compounds": [
+    "FTALBRSUTCGOEG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7097961": {
+   "record_key": "PMID:32231713",
+   "compounds": [
+    "FTALBRSUTCGOEG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10521904": {
+   "record_key": "PMID:37766843",
+   "compounds": [
+    "FTALBRSUTCGOEG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9629283": {
+   "record_key": "EPMC:PMC:PMC9629283",
+   "compounds": [
+    "FTALBRSUTCGOEG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "unavailable: NCBI PMC returned no body (not in the open-access subset)"
+  },
+  "PMC7207534": {
+   "record_key": "EPMC:PMC:PMC7207534",
+   "compounds": [
+    "FTALBRSUTCGOEG"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "unavailable: NCBI PMC returned no body (not in the open-access subset)"
+  },
+  "PMC4558164": {
+   "record_key": "PMID:26008966",
+   "compounds": [
+    "JZCPYUJPEARBJL"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4358087": {
+   "record_key": "PMID:25606819",
+   "compounds": [
+    "JZCPYUJPEARBJL"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8322322": {
+   "record_key": "PMID:34326318",
+   "compounds": [
+    "JZCPYUJPEARBJL"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9492666": {
+   "record_key": "PMID:36130940",
+   "compounds": [
+    "JZCPYUJPEARBJL"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11056574": {
+   "record_key": "PMID:38686376",
+   "compounds": [
+    "JZCPYUJPEARBJL"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7484481": {
+   "record_key": "PMID:32984047",
+   "compounds": [
+    "NCDNCNXCDXHOMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3915194": {
+   "record_key": "PMID:24451403",
+   "compounds": [
+    "NCDNCNXCDXHOMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2691728": {
+   "record_key": "PMID:19386116",
+   "compounds": [
+    "NCDNCNXCDXHOMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5038480": {
+   "record_key": "PMID:27698818",
+   "compounds": [
+    "NCDNCNXCDXHOMX",
+    "QWAXKHKRTORLEM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7844765": {
+   "record_key": "PMID:28560953",
+   "compounds": [
+    "NCDNCNXCDXHOMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4416809": {
+   "record_key": "PMID:25933118",
+   "compounds": [
+    "NCDNCNXCDXHOMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7357070": {
+   "record_key": "PMID:32604797",
+   "compounds": [
+    "NCDNCNXCDXHOMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7543863": {
+   "record_key": "PMID:32828137",
+   "compounds": [
+    "NCDNCNXCDXHOMX"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8810031": {
+   "record_key": "PMID:34696683",
+   "compounds": [
+    "ZKMNUMMKYBVTFN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10688306": {
+   "record_key": "PMID:38034873",
+   "compounds": [
+    "ZKMNUMMKYBVTFN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8905340": {
+   "record_key": "PMID:35280249",
+   "compounds": [
+    "ZKMNUMMKYBVTFN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6006780": {
+   "record_key": "PMID:29914426",
+   "compounds": [
+    "ZKMNUMMKYBVTFN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6691693": {
+   "record_key": "PMID:31413757",
+   "compounds": [
+    "MEFKEPWMEQBLKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4430266": {
+   "record_key": "PMID:25619880",
+   "compounds": [
+    "MEFKEPWMEQBLKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7464653": {
+   "record_key": "PMID:32784836",
+   "compounds": [
+    "MEFKEPWMEQBLKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9262802": {
+   "record_key": "PMID:35303200",
+   "compounds": [
+    "MEFKEPWMEQBLKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11052366": {
+   "record_key": "PMID:38675528",
+   "compounds": [
+    "MEFKEPWMEQBLKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2148060": {
+   "record_key": "PMID:17915037",
+   "compounds": [
+    "MEFKEPWMEQBLKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5739599": {
+   "record_key": "PMID:29285212",
+   "compounds": [
+    "MEFKEPWMEQBLKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6123894": {
+   "record_key": "PMID:30240645",
+   "compounds": [
+    "MEFKEPWMEQBLKI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3971400": {
+   "record_key": "PMID:24686568",
+   "compounds": [
+    "YGSDEFSMJLZEOE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9130252": {
+   "record_key": "PMID:35610283",
+   "compounds": [
+    "YGSDEFSMJLZEOE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6194599": {
+   "record_key": "PMID:30340520",
+   "compounds": [
+    "YGSDEFSMJLZEOE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6278399": {
+   "record_key": "PMID:30463224",
+   "compounds": [
+    "YGSDEFSMJLZEOE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8921728": {
+   "record_key": "PMID:35400827",
+   "compounds": [
+    "YGSDEFSMJLZEOE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10420076": {
+   "record_key": "PMID:37569878",
+   "compounds": [
+    "YGSDEFSMJLZEOE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10905565": {
+   "record_key": "PMID:38434116",
+   "compounds": [
+    "YGSDEFSMJLZEOE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4556775": {
+   "record_key": "PMID:26319435",
+   "compounds": [
+    "YGSDEFSMJLZEOE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5913223": {
+   "record_key": "PMID:29707241",
+   "compounds": [
+    "DEVSOMFAQLZNKR"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4102938": {
+   "record_key": "PMID:24946002",
+   "compounds": [
+    "DEVSOMFAQLZNKR"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4585873": {
+   "record_key": "PMID:26399741",
+   "compounds": [
+    "DEVSOMFAQLZNKR"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8416554": {
+   "record_key": "PMID:34504648",
+   "compounds": [
+    "DEVSOMFAQLZNKR"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4109950": {
+   "record_key": "PMID:25057921",
+   "compounds": [
+    "DEVSOMFAQLZNKR"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4666032": {
+   "record_key": "PMID:26620414",
+   "compounds": [
+    "DEVSOMFAQLZNKR"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4941336": {
+   "record_key": "PMID:26918731",
+   "compounds": [
+    "DEVSOMFAQLZNKR"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5346685": {
+   "record_key": "PMID:27713151",
+   "compounds": [
+    "DEVSOMFAQLZNKR"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8273215": {
+   "record_key": "PMID:34243014",
+   "compounds": [
+    "INYYVPJSBIVGPH"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11032719": {
+   "record_key": "PMID:38645988",
+   "compounds": [
+    "INYYVPJSBIVGPH"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4123109": {
+   "record_key": "PMID:25077542",
+   "compounds": [
+    "INYYVPJSBIVGPH"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5868396": {
+   "record_key": "PMID:29393484",
+   "compounds": [
+    "INYYVPJSBIVGPH"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5877705": {
+   "record_key": "PMID:29538296",
+   "compounds": [
+    "INYYVPJSBIVGPH"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5952277": {
+   "record_key": "PMID:29756546",
+   "compounds": [
+    "INYYVPJSBIVGPH"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6151895": {
+   "record_key": "PMID:30226618",
+   "compounds": [
+    "INYYVPJSBIVGPH"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8222788": {
+   "record_key": "PMID:34179090",
+   "compounds": [
+    "INYYVPJSBIVGPH"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3728309": {
+   "record_key": "PMID:23935925",
+   "compounds": [
+    "VZZJRYRQSPEMTK"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4196184": {
+   "record_key": "PMID:25216523",
+   "compounds": [
+    "VZZJRYRQSPEMTK"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3551765": {
+   "record_key": "PMID:23349989",
+   "compounds": [
+    "CBPNZQVSJQDFBE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6627393": {
+   "record_key": "PMID:31167517",
+   "compounds": [
+    "CBPNZQVSJQDFBE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7210093": {
+   "record_key": "PMID:32209188",
+   "compounds": [
+    "CBPNZQVSJQDFBE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2944815": {
+   "record_key": "PMID:20828385",
+   "compounds": [
+    "CBPNZQVSJQDFBE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3681499": {
+   "record_key": "PMID:23271044",
+   "compounds": [
+    "CBPNZQVSJQDFBE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5746361": {
+   "record_key": "PMID:29299126",
+   "compounds": [
+    "CBPNZQVSJQDFBE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6140749": {
+   "record_key": "PMID:30254491",
+   "compounds": [
+    "CBPNZQVSJQDFBE"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6889502": {
+   "record_key": "PMID:29921955",
+   "compounds": [
+    "GUGOEEXESWIERI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7033043": {
+   "record_key": "PMID:31740780",
+   "compounds": [
+    "GUGOEEXESWIERI"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10314792": {
+   "record_key": "PMID:37396433",
+   "compounds": [
+    "MGSRCZKZVOBKFT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6202332": {
+   "record_key": "PMID:30361692",
+   "compounds": [
+    "MGSRCZKZVOBKFT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7335897": {
+   "record_key": "PMID:32669835",
+   "compounds": [
+    "MGSRCZKZVOBKFT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8293693": {
+   "record_key": "PMID:34305611",
+   "compounds": [
+    "MGSRCZKZVOBKFT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7322124": {
+   "record_key": "PMID:32613108",
+   "compounds": [
+    "MGSRCZKZVOBKFT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8222331": {
+   "record_key": "PMID:34162964",
+   "compounds": [
+    "MGSRCZKZVOBKFT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7221903": {
+   "record_key": "PMID:32325960",
+   "compounds": [
+    "MGSRCZKZVOBKFT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11849925": {
+   "record_key": "PMID:39477686",
+   "compounds": [
+    "MGSRCZKZVOBKFT"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5363550": {
+   "record_key": "PMID:27732937",
+   "compounds": [
+    "UJLAWZDWDVHWOW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6776186": {
+   "record_key": "PMID:31545408",
+   "compounds": [
+    "UJLAWZDWDVHWOW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5843905": {
+   "record_key": "PMID:28852199",
+   "compounds": [
+    "UJLAWZDWDVHWOW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11468154": {
+   "record_key": "PMID:39394168",
+   "compounds": [
+    "UJLAWZDWDVHWOW"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2361886": {
+   "record_key": "PMID:15700043",
+   "compounds": [
+    "UCFGDBYHRUNTLO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2747574": {
+   "record_key": "PMID:12698201",
+   "compounds": [
+    "UCFGDBYHRUNTLO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4170749": {
+   "record_key": "PMID:25309924",
+   "compounds": [
+    "UCFGDBYHRUNTLO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4393677": {
+   "record_key": "PMID:25870839",
+   "compounds": [
+    "UCFGDBYHRUNTLO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4503845": {
+   "record_key": "PMID:26199910",
+   "compounds": [
+    "UCFGDBYHRUNTLO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5547153": {
+   "record_key": "PMID:28785061",
+   "compounds": [
+    "UCFGDBYHRUNTLO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5955015": {
+   "record_key": "PMID:29785137",
+   "compounds": [
+    "UCFGDBYHRUNTLO"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4931268": {
+   "record_key": "PMID:27364798",
+   "compounds": [
+    "GFNANZIMVAIWHM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8934450": {
+   "record_key": "PMID:35305656",
+   "compounds": [
+    "GFNANZIMVAIWHM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2749862": {
+   "record_key": "PMID:19744340",
+   "compounds": [
+    "GFNANZIMVAIWHM"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8320140": {
+   "record_key": "PMID:34337230",
+   "compounds": [
+    "XEFQLINVKFYRCS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4253440": {
+   "record_key": "PMID:25313139",
+   "compounds": [
+    "XEFQLINVKFYRCS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4853717": {
+   "record_key": "PMID:27137226",
+   "compounds": [
+    "VSQQQLOSPVPRAZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10281482": {
+   "record_key": "PMID:37272203",
+   "compounds": [
+    "VSQQQLOSPVPRAZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5398562": {
+   "record_key": "PMID:28426799",
+   "compounds": [
+    "VSQQQLOSPVPRAZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9926513": {
+   "record_key": "PMID:36734271",
+   "compounds": [
+    "VSQQQLOSPVPRAZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5862589": {
+   "record_key": "PMID:29568368",
+   "compounds": [
+    "VSQQQLOSPVPRAZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10728021": {
+   "record_key": "PMID:37724648",
+   "compounds": [
+    "VSQQQLOSPVPRAZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11219725": {
+   "record_key": "PMID:38956056",
+   "compounds": [
+    "VSQQQLOSPVPRAZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2360204": {
+   "record_key": "PMID:17179993",
+   "compounds": [
+    "VSQQQLOSPVPRAZ"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2033700": {
+   "record_key": "PMID:7981057",
+   "compounds": [
+    "NOYPYLRCIDNJJB"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5119787": {
+   "record_key": "PMID:27875574",
+   "compounds": [
+    "SZMJVTADHFNAIS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6540238": {
+   "record_key": "PMID:31289512",
+   "compounds": [
+    "SZMJVTADHFNAIS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC7962870": {
+   "record_key": "PMID:33738256",
+   "compounds": [
+    "SZMJVTADHFNAIS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8486747": {
+   "record_key": "PMID:34599153",
+   "compounds": [
+    "SZMJVTADHFNAIS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC8799002": {
+   "record_key": "PMID:35117428",
+   "compounds": [
+    "SZMJVTADHFNAIS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9972767": {
+   "record_key": "PMID:36849955",
+   "compounds": [
+    "SZMJVTADHFNAIS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10881688": {
+   "record_key": "PMID:38381215",
+   "compounds": [
+    "SZMJVTADHFNAIS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC11170521": {
+   "record_key": "PMID:38881946",
+   "compounds": [
+    "SZMJVTADHFNAIS"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2074306": {
+   "record_key": "PMID:8546904",
+   "compounds": [
+    "JXLYSJRDGCGARV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5921943": {
+   "record_key": "PMID:9818030",
+   "compounds": [
+    "JXLYSJRDGCGARV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2885362": {
+   "record_key": "PMID:20482847",
+   "compounds": [
+    "JXLYSJRDGCGARV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3161371": {
+   "record_key": "PMID:20682067",
+   "compounds": [
+    "JXLYSJRDGCGARV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3555995": {
+   "record_key": "PMID:23351311",
+   "compounds": [
+    "JXLYSJRDGCGARV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3790769": {
+   "record_key": "PMID:24124473",
+   "compounds": [
+    "JXLYSJRDGCGARV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4214480": {
+   "record_key": "PMID:25364400",
+   "compounds": [
+    "JXLYSJRDGCGARV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4689362": {
+   "record_key": "PMID:26697875",
+   "compounds": [
+    "JXLYSJRDGCGARV"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6214509": {
+   "record_key": "PMID:30388134",
+   "compounds": [
+    "WWOXKWLDMLMYQY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC9489557": {
+   "record_key": "PMID:35503199",
+   "compounds": [
+    "WWOXKWLDMLMYQY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC2193349": {
+   "record_key": "PMID:11067876",
+   "compounds": [
+    "WWOXKWLDMLMYQY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3039863": {
+   "record_key": "PMID:21300914",
+   "compounds": [
+    "WWOXKWLDMLMYQY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC3372279": {
+   "record_key": "PMID:22701784",
+   "compounds": [
+    "WWOXKWLDMLMYQY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4599291": {
+   "record_key": "PMID:26078334",
+   "compounds": [
+    "WWOXKWLDMLMYQY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5058654": {
+   "record_key": "PMID:27083004",
+   "compounds": [
+    "WWOXKWLDMLMYQY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4936702": {
+   "record_key": "PMID:27387666",
+   "compounds": [
+    "WWOXKWLDMLMYQY"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4622093": {
+   "record_key": "PMID:26543375",
+   "compounds": [
+    "FDLYAMZZIXQODN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6393639": {
+   "record_key": "PMID:30740957",
+   "compounds": [
+    "FDLYAMZZIXQODN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10093185": {
+   "record_key": "PMID:37048111",
+   "compounds": [
+    "FDLYAMZZIXQODN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC10777037": {
+   "record_key": "PMID:38213724",
+   "compounds": [
+    "FDLYAMZZIXQODN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4603138": {
+   "record_key": "PMID:25526472",
+   "compounds": [
+    "FDLYAMZZIXQODN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC4705084": {
+   "record_key": "PMID:26770239",
+   "compounds": [
+    "FDLYAMZZIXQODN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC5634505": {
+   "record_key": "PMID:28993682",
+   "compounds": [
+    "FDLYAMZZIXQODN"
+   ],
+   "reasons": [
+    "top-ranked"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  },
+  "PMC6882350": {
+   "record_key": "PMID:31775874",
+   "compounds": [
+    "FDLYAMZZIXQODN"
+   ],
+   "reasons": [
+    "chembl cell-cycle document"
+   ],
+   "status": "fetched",
+   "via": "ncbi_pmc"
+  }
+ }
+}

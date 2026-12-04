@@ -1,0 +1,1622 @@
+{
+ "format": "qhl-literature-extraction/1",
+ "created": "2026-12-04T08:21:33+00:00",
+ "records": 26331,
+ "duplicates_linked": 0,
+ "totals": {
+  "chembl_cell_cycle": {
+   "candidates": 222,
+   "accepted": 158,
+   "rejected": {
+    "UNPARSEABLE": 50,
+    "EXCLUDED_SOURCE": 14
+   },
+   "evidence_type": {
+    "A": 58,
+    "B": 100
+   },
+   "directions": {
+    "1": 85,
+    "-1": 65,
+    "0": 8
+   },
+   "endpoint_class": {
+    "cycling_fraction_dna": 153,
+    "qualitative_cell_cycle": 3,
+    "s_phase_labelling": 2
+   }
+  },
+  "chembl_potency": {
+   "candidates": 16031,
+   "accepted": 2613,
+   "rejected": {
+    "NOT_A_MEASUREMENT": 1157,
+    "NO_CELL_CYCLE_ENDPOINT": 503,
+    "UNPARSEABLE": 816,
+    "EXCLUDED_SOURCE": 10942
+   },
+   "evidence_type": {},
+   "directions": {},
+   "endpoint_class": {
+    "potency": 2613
+   }
+  },
+  "chembl_mechanism": {
+   "candidates": 154,
+   "accepted": 154,
+   "rejected": {},
+   "evidence_type": {
+    "C": 53
+   },
+   "directions": {
+    "-1": 37,
+    "1": 16
+   },
+   "endpoint_class": {
+    "mechanism": 154
+   }
+  },
+  "fulltext_table": {
+   "candidates": 260,
+   "accepted": 13,
+   "rejected": {
+    "NOT_A_MEASUREMENT": 240,
+    "UNPARSEABLE": 2,
+    "COMBINATION": 5
+   },
+   "evidence_type": {
+    "B": 13
+   },
+   "directions": {
+    "-1": 6,
+    "1": 3,
+    "0": 4
+   },
+   "endpoint_class": {
+    "cycling_fraction_dna": 13
+   }
+  },
+  "fulltext_sentence": {
+   "candidates": 1846,
+   "accepted": 369,
+   "rejected": {
+    "NO_CELL_CYCLE_ENDPOINT": 770,
+    "NOT_A_MEASUREMENT": 173,
+    "UNPARSEABLE": 222,
+    "COMBINATION": 299,
+    "DERIVATIVE_OR_FORMULATION": 13
+   },
+   "evidence_type": {
+    "B": 368,
+    "A": 1
+   },
+   "directions": {
+    "0": 17,
+    "-1": 218,
+    "1": 134
+   },
+   "endpoint_class": {
+    "qualitative_cell_cycle": 361,
+    "cycling_fraction_dna": 8
+   }
+  },
+  "abstract_sentence": {
+   "candidates": 7818,
+   "accepted": 1413,
+   "rejected": {
+    "NO_CELL_CYCLE_ENDPOINT": 2538,
+    "COMBINATION": 1116,
+    "UNPARSEABLE": 996,
+    "NOT_A_MEASUREMENT": 1514,
+    "DERIVATIVE_OR_FORMULATION": 241
+   },
+   "evidence_type": {
+    "B": 1413
+   },
+   "directions": {
+    "1": 719,
+    "0": 45,
+    "-1": 649
+   },
+   "endpoint_class": {
+    "qualitative_cell_cycle": 1399,
+    "s_phase_labelling": 12,
+    "cycling_fraction_dna": 2
+   }
+  }
+ },
+ "compounds_with": {
+  "A": 13,
+  "B": 83,
+  "C": 32,
+  "potency": 57,
+  "conflicting_directions": 57,
+  "any_direction": 83
+ },
+ "per_compound": {
+  "SGTNSNPWRIOYBX": {
+   "names": [
+    "(R)-Verapamil (hydrochloride)"
+   ],
+   "A": 3,
+   "B": 15,
+   "C": 0,
+   "potency": 86,
+   "papers_with_direction": 16,
+   "null_records": 3,
+   "conflicting": true
+  },
+  "MPDGHEJMBKOTSU": {
+   "names": [
+    "18\u03b2-Glycyrrhetinic acid"
+   ],
+   "A": 0,
+   "B": 9,
+   "C": 0,
+   "potency": 57,
+   "papers_with_direction": 4,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "MCJGNVYPOGVAJF": {
+   "names": [
+    "8-Hydroxyquinoline"
+   ],
+   "A": 0,
+   "B": 3,
+   "C": 0,
+   "potency": 23,
+   "papers_with_direction": 2,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "UZWDCWONPYILKI": {
+   "names": [
+    "Abemaciclib"
+   ],
+   "A": 20,
+   "B": 43,
+   "C": 2,
+   "potency": 56,
+   "papers_with_direction": 20,
+   "null_records": 7,
+   "conflicting": true
+  },
+  "VGZSUPCWNCWDAN": {
+   "names": [
+    "Acetohexamide"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "PEMUGDMSUDYLHU": {
+   "names": [
+    "Adagrasib"
+   ],
+   "A": 0,
+   "B": 8,
+   "C": 1,
+   "potency": 14,
+   "papers_with_direction": 3,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "GFFGJBXGBJISGV": {
+   "names": [
+    "Adenine"
+   ],
+   "A": 0,
+   "B": 17,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 7,
+   "null_records": 2,
+   "conflicting": true
+  },
+  "OIRDTQYFTABQOQ": {
+   "names": [
+    "Adenosine"
+   ],
+   "A": 0,
+   "B": 24,
+   "C": 0,
+   "potency": 2,
+   "papers_with_direction": 22,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "ULXXDDBFHOBEHA": {
+   "names": [
+    "Afatinib"
+   ],
+   "A": 1,
+   "B": 25,
+   "C": 3,
+   "potency": 60,
+   "papers_with_direction": 15,
+   "null_records": 2,
+   "conflicting": true
+  },
+  "UXOWGYHJODZGMF": {
+   "names": [
+    "Aliskiren"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "POJWUDADGALRAB": {
+   "names": [
+    "Allantoin"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "DOEOECWDNSEFDN": {
+   "names": [
+    "Almonertinib (hydrochloride)",
+    "Almonertinib (mesylate)"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 2,
+   "potency": 2,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "XCPGHVQEEXUHNC": {
+   "names": [
+    "Amsacrine"
+   ],
+   "A": 0,
+   "B": 23,
+   "C": 1,
+   "potency": 103,
+   "papers_with_direction": 19,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "KYLIZBIRMBGUOP": {
+   "names": [
+    "Anethole trithione"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "FIHJKUPKCHIPAT": {
+   "names": [
+    "Artesunate"
+   ],
+   "A": 0,
+   "B": 42,
+   "C": 0,
+   "potency": 49,
+   "papers_with_direction": 31,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "MQTOSJVFKKJCRP": {
+   "names": [
+    "Azithromycin (hydrate)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "IKIIZLYTISPENI": {
+   "names": [
+    "Baicalin"
+   ],
+   "A": 0,
+   "B": 23,
+   "C": 0,
+   "potency": 2,
+   "papers_with_direction": 17,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "IPOKCKJONYRRHP": {
+   "names": [
+    "Balsalazide (sodium hydrate)"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "GKHIVNAUVKXIIY": {
+   "names": [
+    "Belumosudil"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "DFOCUWZXJBAUSQ": {
+   "names": [
+    "Berbamine",
+    "Berbamine (dihydrochloride)"
+   ],
+   "A": 0,
+   "B": 12,
+   "C": 0,
+   "potency": 3,
+   "papers_with_direction": 10,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "YBHILYKTIRIUTE": {
+   "names": [
+    "Berberine (chloride hydrate)"
+   ],
+   "A": 1,
+   "B": 110,
+   "C": 0,
+   "potency": 26,
+   "papers_with_direction": 79,
+   "null_records": 4,
+   "conflicting": true
+  },
+  "YWJXCIXBAKGUKZ": {
+   "names": [
+    "Bergenin"
+   ],
+   "A": 0,
+   "B": 2,
+   "C": 0,
+   "potency": 4,
+   "papers_with_direction": 2,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "AQOKCDNYWBIDND": {
+   "names": [
+    "Bimatoprost"
+   ],
+   "A": 0,
+   "B": 3,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "COVZYZSDYWQREU": {
+   "names": [
+    "Busulfan"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 1,
+   "potency": 3,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "FAKRSMQSSFJEIM": {
+   "names": [
+    "Captopril"
+   ],
+   "A": 0,
+   "B": 4,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 4,
+   "null_records": 2,
+   "conflicting": true
+  },
+  "TZFNLOMSOLWIDK": {
+   "names": [
+    "Carbidopa (monohydrate)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "YVPXVXANRNDGTA": {
+   "names": [
+    "Cepharanthine"
+   ],
+   "A": 0,
+   "B": 8,
+   "C": 0,
+   "potency": 13,
+   "papers_with_direction": 7,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "GHXZTYHSJHQHIJ": {
+   "names": [
+    "Chlorhexidine (diacetate)"
+   ],
+   "A": 0,
+   "B": 4,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 4,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "SCKYRAXSEDYPSA": {
+   "names": [
+    "Ciclopirox"
+   ],
+   "A": 0,
+   "B": 20,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 9,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "GJSURZIOUXUGAL": {
+   "names": [
+    "Clonidine (hydrochloride)"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "VNFPBHJOKIVQEB": {
+   "names": [
+    "Clotrimazole"
+   ],
+   "A": 0,
+   "B": 15,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 7,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "LQOLIRLGBULYKD": {
+   "names": [
+    "Cloxacillin (sodium)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "UFULAYFCSOUIOV": {
+   "names": [
+    "Cysteamine (hydrochloride)"
+   ],
+   "A": 0,
+   "B": 4,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 4,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "UHDGCWIWMRVCDJ": {
+   "names": [
+    "Cytarabine"
+   ],
+   "A": 1,
+   "B": 100,
+   "C": 2,
+   "potency": 108,
+   "papers_with_direction": 84,
+   "null_records": 4,
+   "conflicting": true
+  },
+  "AOUZPXZGMZUQQS": {
+   "names": [
+    "DTP3"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "KYQZWONCHDNPDP": {
+   "names": [
+    "Daidzin"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "DOAKLVKFURWEDJ": {
+   "names": [
+    "Daptomycin"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "JGDXFQORBMPJGR": {
+   "names": [
+    "Darinaparsin"
+   ],
+   "A": 0,
+   "B": 7,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 4,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "GUXHBMASAHGULD": {
+   "names": [
+    "Demeclocycline"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "LPLVUJXQOOQHMX": {
+   "names": [
+    "Diammonium Glycyrrhizinate"
+   ],
+   "A": 0,
+   "B": 15,
+   "C": 0,
+   "potency": 2,
+   "papers_with_direction": 9,
+   "null_records": 2,
+   "conflicting": true
+  },
+  "ZDZOTLJHXYCWBA": {
+   "names": [
+    "Docetaxel"
+   ],
+   "A": 0,
+   "B": 134,
+   "C": 2,
+   "potency": 296,
+   "papers_with_direction": 110,
+   "null_records": 3,
+   "conflicting": true
+  },
+  "HGVDHZBSSITLCT": {
+   "names": [
+    "Edoxaban (tosylate monohydrate)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "HEAUOKZIVMZVQL": {
+   "names": [
+    "Elagolix sodium"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 1,
+   "null_records": 1,
+   "conflicting": false
+  },
+  "BJCJYEYYYGBROF": {
+   "names": [
+    "Flumatinib (mesylate)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 1,
+   "potency": 2,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "CJOFXWAVKWHTFT": {
+   "names": [
+    "Fluvoxamine (maleate)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "OVBPIULPVIDEAO": {
+   "names": [
+    "Folic acid"
+   ],
+   "A": 0,
+   "B": 6,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 6,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "GKDRMWXFWHEQQT": {
+   "names": [
+    "Fostamatinib (disodium hexahydrate)"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "VZCYOOQTPOCHFL": {
+   "names": [
+    "Fumaric acid"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "ZZUFCTLCJUWOSV": {
+   "names": [
+    "Furosemide"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "IECPWNUMDGFDKC": {
+   "names": [
+    "Fusidic acid"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "LNTHITQWFMADLM": {
+   "names": [
+    "Gallic acid",
+    "Gallic acid (hydrate)"
+   ],
+   "A": 0,
+   "B": 23,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 18,
+   "null_records": 3,
+   "conflicting": true
+  },
+  "HEMJJKBWTPKOJG": {
+   "names": [
+    "Gemfibrozil"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "SFNSLLSYNZWZQG": {
+   "names": [
+    "Glasdegib"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 2,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "BLCLNMBMMGCOAS": {
+   "names": [
+    "Goserelin (acetate)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "WFJIVOKAWHGMBH": {
+   "names": [
+    "Hexylresorcinol"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "HYFHYPWGAURHIV": {
+   "names": [
+    "Homoharringtonine"
+   ],
+   "A": 0,
+   "B": 21,
+   "C": 1,
+   "potency": 25,
+   "papers_with_direction": 16,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "ZAVGJDAFCZAWSZ": {
+   "names": [
+    "Hydroxyfasudil"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "XDXDZDZNSLXDNA": {
+   "names": [
+    "Idarubicin (hydrochloride)"
+   ],
+   "A": 0,
+   "B": 5,
+   "C": 1,
+   "potency": 12,
+   "papers_with_direction": 3,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "UWKQSNNFCGGAFS": {
+   "names": [
+    "Irinotecan (hydrochloride)"
+   ],
+   "A": 1,
+   "B": 37,
+   "C": 1,
+   "potency": 202,
+   "papers_with_direction": 34,
+   "null_records": 3,
+   "conflicting": true
+  },
+  "QELDJEKNFOQJOY": {
+   "names": [
+    "Isocorydine"
+   ],
+   "A": 0,
+   "B": 6,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 2,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "ACRHBAYQBXXRTO": {
+   "names": [
+    "Ivabradine (hydrochloride)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "XUIIKFGFIJCVMT": {
+   "names": [
+    "L-Thyroxine (sodium salt pentahydrate)"
+   ],
+   "A": 0,
+   "B": 4,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 4,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "NYNZQNWKBKUAII": {
+   "names": [
+    "Larotrectinib",
+    "Larotrectinib sulfate"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 2,
+   "potency": 5,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "GOTYRUGSSMKFNF": {
+   "names": [
+    "Lenalidomide (hemihydrate)"
+   ],
+   "A": 0,
+   "B": 13,
+   "C": 0,
+   "potency": 7,
+   "papers_with_direction": 10,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "NNJVILVZKWQKPM": {
+   "names": [
+    "Lidocaine (hydrochloride)"
+   ],
+   "A": 0,
+   "B": 17,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 12,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "AGBQKNBQESQNJD": {
+   "names": [
+    "Lipoic acid"
+   ],
+   "A": 3,
+   "B": 10,
+   "C": 0,
+   "potency": 2,
+   "papers_with_direction": 9,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "HOIIHACBCFLJET": {
+   "names": [
+    "Lumateperone (tosylate)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "YPIQVCUJEKAZCP": {
+   "names": [
+    "Malotilate"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "PSGAAPLEWMOORI": {
+   "names": [
+    "Medroxyprogesterone acetate"
+   ],
+   "A": 0,
+   "B": 12,
+   "C": 0,
+   "potency": 4,
+   "papers_with_direction": 10,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "VXIMPSPISRVBPZ": {
+   "names": [
+    "Megestrol"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "IMBXEJJVJRTNOW": {
+   "names": [
+    "Methylprednisolone succinate"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 1,
+   "potency": 0,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "KKZJGLLVHKMTCM": {
+   "names": [
+    "Mitoxantrone (dihydrochloride)"
+   ],
+   "A": 0,
+   "B": 34,
+   "C": 1,
+   "potency": 175,
+   "papers_with_direction": 26,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "CMWTZPSULFXXJA": {
+   "names": [
+    "Naproxen"
+   ],
+   "A": 0,
+   "B": 8,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 4,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "JWNPDZNEKVCWMY": {
+   "names": [
+    "Neratinib (maleate)"
+   ],
+   "A": 0,
+   "B": 6,
+   "C": 6,
+   "potency": 24,
+   "papers_with_direction": 5,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "HYWYRSMBCFDLJT": {
+   "names": [
+    "Nimesulide"
+   ],
+   "A": 0,
+   "B": 4,
+   "C": 0,
+   "potency": 4,
+   "papers_with_direction": 4,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "SFLSHLFXELFNJZ": {
+   "names": [
+    "Norepinephrine (hydrochloride)"
+   ],
+   "A": 0,
+   "B": 11,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 6,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "KVWDHTXUZHCGIO": {
+   "names": [
+    "Olanzapine"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "IPWKIXLWTCNBKN": {
+   "names": [
+    "Ornidazole"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "KHPCIHZXOGHCLY": {
+   "names": [
+    "PF-06260933"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "QUCQEUCGKKTEBI": {
+   "names": [
+    "Palmatine (chloride)"
+   ],
+   "A": 0,
+   "B": 3,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 2,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "VMZMNAABQBOLAK": {
+   "names": [
+    "Pasireotide (acetate)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "NEYNJQRKHLUJRU": {
+   "names": [
+    "Pentagastrin"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "XDRYMKDFEDOLFX": {
+   "names": [
+    "Pentamidine (isethionate)"
+   ],
+   "A": 0,
+   "B": 5,
+   "C": 1,
+   "potency": 18,
+   "papers_with_direction": 5,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "CFCUWKMKBJTWLW": {
+   "names": [
+    "Plicamycin"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "GBLBJPZSROAGMF": {
+   "names": [
+    "Pralsetinib"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 3,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "TUZYXOIXSAXUGO": {
+   "names": [
+    "Pravastatin (sodium)"
+   ],
+   "A": 0,
+   "B": 13,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 11,
+   "null_records": 2,
+   "conflicting": true
+  },
+  "LXNHXLLTXMVWPM": {
+   "names": [
+    "Pyridoxine",
+    "Pyridoxine (hydrochloride)"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "PWZUUYSISTUNDW": {
+   "names": [
+    "Quinestrol"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "DUPWHXBITIZIKZ": {
+   "names": [
+    "Radotinib"
+   ],
+   "A": 0,
+   "B": 5,
+   "C": 1,
+   "potency": 0,
+   "papers_with_direction": 3,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "XPPBBJCBDOEXDN": {
+   "names": [
+    "Ralimetinib dimesylate"
+   ],
+   "A": 0,
+   "B": 2,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 2,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "IVTVGDXNLFLDRM": {
+   "names": [
+    "Raltitrexed"
+   ],
+   "A": 0,
+   "B": 13,
+   "C": 1,
+   "potency": 24,
+   "papers_with_direction": 4,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "QFJCIRLUMZQUOT": {
+   "names": [
+    "Rapamycin"
+   ],
+   "A": 0,
+   "B": 140,
+   "C": 1,
+   "potency": 12,
+   "papers_with_direction": 120,
+   "null_records": 2,
+   "conflicting": true
+  },
+  "FNHKPVJBJVTLMP": {
+   "names": [
+    "Regorafenib"
+   ],
+   "A": 1,
+   "B": 15,
+   "C": 4,
+   "potency": 22,
+   "papers_with_direction": 9,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "AOMXMOCNKJTRQP": {
+   "names": [
+    "Relugolix"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "LUKBXSAWLPMMSZ": {
+   "names": [
+    "Resveratrol"
+   ],
+   "A": 3,
+   "B": 178,
+   "C": 0,
+   "potency": 78,
+   "papers_with_direction": 145,
+   "null_records": 6,
+   "conflicting": true
+  },
+  "SHGAZHPCJJPHSC": {
+   "names": [
+    "Retinoic acid"
+   ],
+   "A": 2,
+   "B": 231,
+   "C": 1,
+   "potency": 30,
+   "papers_with_direction": 190,
+   "null_records": 10,
+   "conflicting": true
+  },
+  "RHXHGRAEPCAFML": {
+   "names": [
+    "Ribociclib"
+   ],
+   "A": 2,
+   "B": 25,
+   "C": 4,
+   "potency": 14,
+   "papers_with_direction": 15,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "FTALBRSUTCGOEG": {
+   "names": [
+    "Riluzole hydrochloride"
+   ],
+   "A": 0,
+   "B": 19,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 6,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "JZCPYUJPEARBJL": {
+   "names": [
+    "Rimonabant",
+    "Rimonabant (Hydrochloride)"
+   ],
+   "A": 0,
+   "B": 5,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 4,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "NCDNCNXCDXHOMX": {
+   "names": [
+    "Ritonavir"
+   ],
+   "A": 0,
+   "B": 10,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 4,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "ZKMNUMMKYBVTFN": {
+   "names": [
+    "Ropivacaine (hydrochloride monohydrate)"
+   ],
+   "A": 0,
+   "B": 12,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 9,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "MEFKEPWMEQBLKI": {
+   "names": [
+    "S-Adenosyl-L-methionine (disulfate tosylate)"
+   ],
+   "A": 0,
+   "B": 18,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 11,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "YGSDEFSMJLZEOE": {
+   "names": [
+    "Salicylic acid",
+    "Sodium Salicylate"
+   ],
+   "A": 0,
+   "B": 5,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 4,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "QWAXKHKRTORLEM": {
+   "names": [
+    "Saquinavir"
+   ],
+   "A": 0,
+   "B": 2,
+   "C": 0,
+   "potency": 4,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "DEVSOMFAQLZNKR": {
+   "names": [
+    "Selinexor"
+   ],
+   "A": 0,
+   "B": 14,
+   "C": 0,
+   "potency": 6,
+   "papers_with_direction": 9,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "INYYVPJSBIVGPH": {
+   "names": [
+    "Sinomenine"
+   ],
+   "A": 0,
+   "B": 9,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 5,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "VZZJRYRQSPEMTK": {
+   "names": [
+    "Sonidegib"
+   ],
+   "A": 0,
+   "B": 4,
+   "C": 0,
+   "potency": 1,
+   "papers_with_direction": 3,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "NHUHCSRWZMLRLA": {
+   "names": [
+    "Sulfisoxazole"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "CBPNZQVSJQDFBE": {
+   "names": [
+    "Temsirolimus"
+   ],
+   "A": 0,
+   "B": 8,
+   "C": 1,
+   "potency": 8,
+   "papers_with_direction": 6,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "GUGOEEXESWIERI": {
+   "names": [
+    "Terfenadine"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "MGSRCZKZVOBKFT": {
+   "names": [
+    "Thymol"
+   ],
+   "A": 0,
+   "B": 9,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 6,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "UJLAWZDWDVHWOW": {
+   "names": [
+    "Tofacitinib",
+    "Tofacitinib (citrate)"
+   ],
+   "A": 0,
+   "B": 5,
+   "C": 0,
+   "potency": 9,
+   "papers_with_direction": 2,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "MIQPIUSUKVNLNT": {
+   "names": [
+    "Tolcapone"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "UCFGDBYHRUNTLO": {
+   "names": [
+    "Topotecan (hydrochloride)"
+   ],
+   "A": 9,
+   "B": 45,
+   "C": 1,
+   "potency": 320,
+   "papers_with_direction": 34,
+   "null_records": 2,
+   "conflicting": true
+  },
+  "GFNANZIMVAIWHM": {
+   "names": [
+    "Triamcinolone"
+   ],
+   "A": 0,
+   "B": 2,
+   "C": 1,
+   "potency": 0,
+   "papers_with_direction": 2,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "XEFQLINVKFYRCS": {
+   "names": [
+    "Triclosan"
+   ],
+   "A": 0,
+   "B": 5,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 3,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "VSQQQLOSPVPRAZ": {
+   "names": [
+    "Trifluridine"
+   ],
+   "A": 0,
+   "B": 7,
+   "C": 1,
+   "potency": 0,
+   "papers_with_direction": 5,
+   "null_records": 0,
+   "conflicting": true
+  },
+  "NOYPYLRCIDNJJB": {
+   "names": [
+    "Trimetrexate"
+   ],
+   "A": 0,
+   "B": 1,
+   "C": 1,
+   "potency": 13,
+   "papers_with_direction": 1,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "SZMJVTADHFNAIS": {
+   "names": [
+    "Tucidinostat"
+   ],
+   "A": 0,
+   "B": 24,
+   "C": 0,
+   "potency": 89,
+   "papers_with_direction": 18,
+   "null_records": 1,
+   "conflicting": true
+  },
+  "DAFYYTQWSAWIGS": {
+   "names": [
+    "Vilanterol"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "JXLYSJRDGCGARV": {
+   "names": [
+    "Vinblastine (sulfate)"
+   ],
+   "A": 0,
+   "B": 101,
+   "C": 1,
+   "potency": 395,
+   "papers_with_direction": 86,
+   "null_records": 2,
+   "conflicting": true
+  },
+  "WWOXKWLDMLMYQY": {
+   "names": [
+    "c-Kit-IN-1"
+   ],
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "potency": 0,
+   "papers_with_direction": 0,
+   "null_records": 0,
+   "conflicting": false
+  },
+  "FDLYAMZZIXQODN": {
+   "names": [
+    "olaparib"
+   ],
+   "A": 12,
+   "B": 62,
+   "C": 1,
+   "potency": 189,
+   "papers_with_direction": 46,
+   "null_records": 1,
+   "conflicting": true
+  }
+ }
+}

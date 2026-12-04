@@ -12,7 +12,8 @@ button,a,input,select{touch-action:manipulation;font:inherit}button:focus-visibl
 .summary{margin:6px 0 16px}.panel{background:white;border:1px solid var(--line);border-radius:18px}.pad{padding:18px 21px}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px;padding:13px 19px;margin-bottom:12px}
 .buttons{display:inline-flex;background:#f3f1f7;padding:3px;border-radius:10px}.buttons button{border:0;color:var(--muted);font-weight:600;font-size:.88rem;background:transparent;cursor:pointer;padding:8px 13px;border-radius:8px}.buttons button[aria-pressed=true]{background:#fff;color:#4c2ba1;box-shadow:0 1px 4px #27203d26}
 .primary{border:0;background:#6440c9;color:#fff;font-weight:650;font-size:.92rem;padding:10px 16px;border-radius:10px;cursor:pointer}.plain{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:.86rem;padding:8px 12px;border-radius:10px;cursor:pointer}.plain:disabled,.primary:disabled{opacity:.5;cursor:not-allowed}
-.fine{font-size:.84rem}.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;vertical-align:middle}.tag.meas{background:#e3f1f3;color:var(--meas)}.tag.pred{background:#ece6fb;color:var(--pred)}.tag.held{background:#f0eef4;color:#5a5a6c}.tag.syn{background:var(--warnbg);color:var(--warn)}.tag.ok{background:#e4f3e7;color:#22622f}
+.fine{font-size:.84rem}.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;vertical-align:middle}.tag.meas{background:#e3f1f3;color:var(--meas)}.tag.pred{background:#ece6fb;color:var(--pred)}.tag.held{background:#f0eef4;color:#5a5a6c}.tag.syn{background:var(--warnbg);color:var(--warn)}.tag.ok{background:#e4f3e7;color:#22622f}.tag.pub{background:#fdeee0;color:#8a4300}.tag.bad{background:#fdecec;color:#8a1f1f}
+.lit-table td{min-width:6rem}.lit-table td.quote{min-width:16rem;max-width:28rem}.lit-table tr[data-influence="influenced this prediction"] td:first-child{border-left:3px solid #8a4300}
 .banner{background:var(--warnbg);border:1px solid #ecd9a4;color:var(--warn);border-radius:12px;padding:9px 14px;margin-bottom:12px;font-weight:600;font-size:.9rem}.alert{background:#fdecec;border:1px solid #f1c3c3;color:#8a1f1f;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:.92rem}.note{background:#f5f3fa;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.9rem;color:var(--ink)}.caution{background:var(--warnbg);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.9rem;color:var(--warn)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.grid2.wide{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}section[hidden]{display:none}
 .upload{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:10px 0}.upload label{display:grid;gap:3px;font-size:.84rem;font-weight:600}.upload input[type=text]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:230px}
@@ -357,6 +358,7 @@ const PHASE_KEYS = ["G1", "S", "G2M", "Undecided"], PHASE_NAMES = {G1: "G1", S: 
 const PHASE_COLOURS = {G1: "#c9c6d6", S: "#2f8f9d", G2M: "#6341c8", Undecided: "#efe9d6"};
 const CS_VEHICLE = "#7a7a8c", CS_TREATED = "#c0392b";
 const pp = v => v === null || v === undefined ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)} pp`;
+const ppd = (v, d) => v === null || v === undefined ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}`;
 const pct = v => v === null || v === undefined ? "—" : `${(100 * v).toFixed(1)}%`;
 const num = v => v === null || v === undefined ? "—" : Number(v).toLocaleString("en-US");
 function svgEl(tag, attrs, ...kids) {
@@ -468,12 +470,90 @@ function renderCellState(v) {
     el("p", {class: "fine", text: v.how_predicted}),
     el("ul", {class: "tight fine", id: "cs-training"}, ...[["Compound and dose", st.compound_and_dose], ["Cell line", st.cell_line], ["This condition", st.condition], ["Frozen checkpoint", st.frozen_checkpoint]].filter(x => x[1]).map(([k, t]) => el("li", {}, el("b", {text: `${k}: `}), t))),
     el("p", {class: "fine", text: `Vehicle: ${v.vehicle_label || "matched DMSO wells"}.`}));
+  body.append(el("section", {id: "cs-lit", "aria-label": "What the literature measured"}, el("h3", {text: "What the literature measured"}), el("p", {class: "fine", text: "Loading published evidence from this machine…"})));
+  loadLiterature(v);
   body.append(el("h3", {text: "Phase composition, vehicle and treated"}), el("div", {class: "keyrow"}, ...PHASE_KEYS.map(k => el("span", {}, el("i", {style: `background:${PHASE_COLOURS[k]}`}), PHASE_NAMES[k]))));
   body.append(el("div", {class: "grid2"}, ...v.experiments.map(e => el("div", {}, el("div", {class: "fine", text: `${e.plate} · treated well ${e.treated_well} · ${num(e.treated && e.treated.n)} treated and ${num(e.vehicle && e.vehicle.n)} vehicle cells`}), phaseBars(e)))));
   const sum = (key, side) => v.experiments.filter(e => e[side]).reduce((acc, e) => acc.map((a, i) => a + e[side][key][i]), new Array(v.histogram_edges.length - 1).fill(0));
   body.append(el("h3", {text: "Score distributions, all plates pooled"}), el("div", {class: "keyrow"}, el("span", {}, el("i", {style: `background:${CS_VEHICLE}`}), "Vehicle (dashed)"), el("span", {}, el("i", {style: `background:${CS_TREATED}`}), "Treated")),
     el("div", {class: "grid2"}, histogram(v.histogram_edges, sum("hist_s", "vehicle"), sum("hist_s", "treated"), "S-phase score (fraction of cells)"), histogram(v.histogram_edges, sum("hist_g2m", "vehicle"), sum("hist_g2m", "treated"), "G2/M score (fraction of cells)")));
   body.append(el("details", {}, el("summary", {text: "Reproduce these numbers"}), el("pre", {text: v.reproduce.join("\n")})));
+}
+let litView = null;
+const linkList = links => (links || []).map((s, i) => [i ? " · " : "", el("a", {href: s.href, rel: "noreferrer", target: "_blank", text: s.label})]).flat();
+const litDose = r => r.dose_uM !== null && r.dose_uM !== undefined ? `${Number(r.dose_uM.toPrecision(3))} µM` : (r.dose_text && r.dose_text.length ? `${r.dose_text.join(", ")} (no single dose)` : "—");
+const litExposure = r => r.exposure_h !== null && r.exposure_h !== undefined ? `${r.exposure_h} h` : (r.exposure_text && r.exposure_text.length ? `${r.exposure_text.join(", ")} (no single time)` : "—");
+function litEffect(r) {
+  if (r.published_measurement) {
+    const parts = Object.keys(r.phase_deltas_pp || {}).map(k => `${k === "G2M" ? "G2/M" : k} ${r.control_value && r.control_value[k] !== undefined ? `${r.control_value[k]}→${r.treated_value[k]}` : ""} (${pp(r.phase_deltas_pp[k])})`);
+    return [el("b", {text: `${pp(r.effect_pp)} in S + G2/M`}), el("div", {class: "fine", text: `${parts.join("; ")}${r.units ? ` · ${r.units}` : ""}${r.effect_rule ? ` · ${r.effect_rule}` : ""}`})];
+  }
+  if (r.sign === null || r.sign === undefined) return [el("span", {class: "withheld", text: "no direction"})];
+  return [r.direction_words || "", r.direction_reason ? el("div", {class: "fine", text: r.direction_reason}) : null];
+}
+async function loadLiterature(v) {
+  const q = new URLSearchParams({drug: v.drug, dose: String(v.dose_uM), line: v.cell_line});
+  const lit = await call(`/api/cell-state/literature?${q}`);
+  const box = $("cs-lit"); if (!box || !lit) return;
+  if (!csView || csView.drug !== v.drug || csView.dose_uM !== v.dose_uM || csView.cell_line !== v.cell_line) return;
+  litView = lit; renderLiterature(lit);
+}
+function renderLiterature(lit) {
+  const box = clear($("cs-lit"));
+  box.append(el("h3", {}, "What the literature measured ", tag("pub", "published"), " ", tag("pred", "literature model, held out")));
+  box.append(el("p", {class: "fine", text: lit.status}));
+  const b = lit.benchmark;
+  if (b && b.available) {
+    const mae = m => b.mae_pp[m] === null || b.mae_pp[m] === undefined ? "—" : `${b.mae_pp[m].toFixed(2)} pp`;
+    box.append(el("div", {class: b.verdict.startsWith("literature helps") ? "note" : "caution", id: "lit-verdict"},
+      el("b", {text: `Benchmark verdict: ${b.verdict}. `}),
+      `Treatment-macro mean absolute error on ${num(b.conditions)} covered held-out conditions: no change ${mae("M0")}, drug and dose ${mae("M1")}, same model without literature ${mae("L0")}, with literature ${mae("L1")}, with evidence swapped between compounds ${mae("L1_swap")}. Literature minus no literature: ${ppd(b.l1_minus_l0.value, 3)} pp (95% interval ${b.l1_minus_l0.interval_95.map(x => ppd(x, 3)).join(" to ")} pp). ${b.repeatability_reading} The published evidence below is shown whatever the verdict.`));
+  } else if (b) box.append(el("div", {class: "caution", text: b.status}));
+  if (lit.corpus && lit.corpus.eligible !== undefined) box.append(el("p", {class: "fine", text: `Corpus frozen at ${lit.corpus.cutoff}, before Tahoe-100M's first public release: ${num(lit.corpus.eligible)} eligible records; Tahoe-derived, reserved-test, review and post-cut-off sources excluded.`}));
+  if (!lit.available) { box.append(el("p", {class: "fine", text: lit.note}), lit.reproduce && lit.reproduce.length ? el("pre", {text: lit.reproduce.join("\n")}) : null); return; }
+  const c = lit.counts;
+  box.append(el("p", {class: "fine", id: "lit-counts"}, el("b", {text: `${lit.names ? lit.names[0] : lit.drug}`}), lit.chembl_link ? [" · ", el("a", {href: lit.chembl_link, rel: "noreferrer", target: "_blank", text: lit.chembl_id})] : "",
+    ` · ${num(c.records)} accepted published record(s): ${num(c.published_measurements)} previously published measurement(s), ${num(c.same_cell_line)} in this cell line; ${num(c.influenced)} influenced the prediction below. Directions: ${num(c.less_cycling)} fewer cells in S or G2/M, ${num(c.more_cycling)} more, ${num(c.no_change)} no change. Against the Tahoe measurement (${pp(lit.tahoe.measured_delta_pp_mean)}; ${lit.tahoe.rule}): ${num(c.agree)} agree, ${num(c.conflict)} conflict.`));
+  if (lit.literature_conflict) box.append(el("div", {class: "caution", id: "lit-conflict", text: lit.literature_conflict}));
+  box.append(el("p", {class: "fine", text: lit.separation}));
+  for (const p of lit.predictions) {
+    const t = p.contributions;
+    const rows = [["Intercept", null, null, t.intercept], ["Drug and dose (training plates)", p.weights.w_m, p.features.m, t.drug_and_dose], ["E_A comparable published measurements", p.weights.w_EA, p.features.E_A, t.comparable_measurements], ["E_B other-context direction", p.weights.w_EB, p.features.E_B, t.other_context], ["E_C mechanism", p.weights.w_EC, p.features.E_C, t.mechanism]];
+    box.append(el("details", {class: "lit-pred", "data-plate": p.plate, open: lit.predictions.length === 1 || p === lit.predictions[0]}, el("summary", {}, `${p.plate} · measured ${pp(p.measured_delta_pp)} · with literature ${ppd(p.predicted_pp.L1, 2)} pp (error ${p.absolute_error_pp.L1 === null ? "—" : p.absolute_error_pp.L1.toFixed(2)} pp) · without ${ppd(p.predicted_pp.L0, 2)} pp (error ${p.absolute_error_pp.L0 === null ? "—" : p.absolute_error_pp.L0.toFixed(2)} pp)${p.covered ? "" : " · outside the benchmark (not covered)"}`),
+      el("table", {class: "lit-terms"}, el("tr", {}, ...["Term", "Fold weight", "Value", "Contribution", "Why"].map(h => el("th", {text: h}))),
+        ...rows.map(([name, w, x, contrib], i) => el("tr", {}, el("td", {text: name}), el("td", {class: "num", text: w === null ? "" : Number(w).toFixed(3)}), el("td", {class: "num", text: i === 0 ? "" : x === null || x === undefined ? "missing → 0" : Number(x).toFixed(3)}), el("td", {class: "num", text: `${ppd(contrib, 2)} pp`}),
+          el("td", {class: "fine", text: i === 2 ? p.reasons.E_A : i === 3 ? p.reasons.E_B : i === 4 ? p.reasons.E_C : i === 1 ? (p.features.m ? "held-out drug-and-dose value from other plates and lines" : "no drug-and-dose value: 0") : "fitted on the training folds"})))),
+      el("p", {class: "fine"}, el("b", {text: "Arithmetic: "}), p.arithmetic, `. Dose activity: ${p.reasons.a_dose}. Swap control (another compound's evidence): ${ppd(p.predicted_pp.L1_swap, 2)} pp.`),
+      p.fallbacks.length ? el("ul", {class: "tight fine lit-fallbacks"}, ...p.fallbacks.map(f => el("li", {}, el("b", {text: `${f.evidence}: `}), `${f.value}. ${f.why || ""}`))) : null));
+  }
+  const filters = [["all", "All published records"], ["influenced", "Influenced this prediction"], ["measurement", "Previously published measurements"], ["same", "Same cell line"], ["agree", "Agree with Tahoe"], ["conflict", "Conflict with Tahoe"]];
+  const pick = el("select", {id: "lit-filter"}, ...filters.map(([k, t]) => el("option", {value: k, text: t})));
+  box.append(el("div", {class: "upload"}, el("label", {}, "Show", pick)));
+  const table = el("table", {id: "lit-table", class: "lit-table"});
+  const draw = () => {
+    clear(table).append(el("tr", {}, ...["Record", "Source", "Cell model", "Dose", "Exposure", "Assay and endpoint", "Control", "Effect", "Replicates or uncertainty", "Where in the source", "This condition", "Agreement with Tahoe", "Influence on the prediction"].map(h => el("th", {text: h}))));
+    const f = pick.value;
+    const shown = lit.records.filter(r => f === "all" || (f === "influenced" && r.influence.status === "influenced this prediction") || (f === "measurement" && r.published_measurement) || (f === "same" && r.same_cell_line) || (f === "agree" && r.agreement_with_tahoe.startsWith("agrees")) || (f === "conflict" && r.agreement_with_tahoe.startsWith("conflicts")));
+    for (const r of shown) table.append(el("tr", {"data-record": r.record_id, "data-type": r.evidence_type || "", "data-influence": r.influence.status},
+      el("td", {}, r.published_measurement ? tag("pub", "Previously published measurement") : el("span", {class: "fine", text: r.label}), el("div", {class: "fine hash", text: r.channel})),
+      el("td", {class: "fine"}, ...linkList(r.source_links), r.links && r.links.length ? el("div", {class: "fine", text: `also in ${r.links.map(x => x.channel).join(", ")} (linked copy)`}) : null),
+      el("td", {class: "fine", text: `${r.cell_model || "—"}${r.cellosaurus_id ? ` (${r.cellosaurus_id})` : ""}${r.tissue ? ` · ${r.tissue}` : ""}${r.cell_context && r.cell_context !== "sentence" ? ` · ${r.cell_context}` : ""}`}),
+      el("td", {class: "fine", text: litDose(r)}), el("td", {class: "fine", text: litExposure(r)}),
+      el("td", {class: "fine", text: `${r.assay || "—"} · ${r.endpoint_words || "—"}`}), el("td", {class: "fine", text: r.control || "—"}),
+      el("td", {class: "fine"}, ...litEffect(r)), el("td", {class: "fine", text: r.replicates || r.uncertainty || "not reported"}),
+      el("td", {class: "fine quote"}, el("div", {text: r.locator || ""}), r.quote ? el("details", {}, el("summary", {text: "passage"}), el("div", {text: r.quote})) : null),
+      el("td", {class: "fine", text: r.matches_condition}),
+      el("td", {class: "fine"}, r.agreement_with_tahoe.startsWith("conflicts") ? tag("bad", "conflicts") : r.agreement_with_tahoe.startsWith("agrees") ? tag("ok", "agrees") : el("span", {text: r.agreement_with_tahoe})),
+      el("td", {class: "fine"}, el("b", {text: r.influence.status}), el("div", {text: r.influence.detail || ""}))));
+    if (!shown.length) table.append(el("tr", {}, el("td", {colspan: 13, class: "withheld", text: "No published record in this view."})));
+  };
+  pick.addEventListener("change", draw); draw();
+  box.append(el("div", {class: "scroll"}, table));
+  const pot = lit.potency;
+  box.append(el("p", {class: "fine", id: "lit-potency"}, el("b", {text: "Potency (viability, not cell-cycle state): "}), pot.n ? `${num(pot.n)} IC50/GI50 value(s) in human cell lines, median ${Number(pot.median_uM.toPrecision(3))} µM; ${pot.role}.` : `no IC50/GI50 in human cell lines, so a(dose) = 0.5 (prespecified fallback); ${pot.role}.`));
+  const rej = Object.entries(lit.rejected || {});
+  if (rej.length) box.append(el("p", {class: "fine", id: "lit-rejected"}, el("b", {text: "Rejected during extraction: "}), rej.map(([k, n]) => `${k} ${num(n)}`).join(" · ")));
+  if (lit.reproduce && lit.reproduce.length) box.append(el("details", {}, el("summary", {text: "Extract the literature for every compound"}), el("pre", {text: lit.reproduce.join("\n")})));
 }
 $("cs-drug").addEventListener("change", () => fillCellState(false));
 $("cs-dose").addEventListener("change", () => fillCellState(false));

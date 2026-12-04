@@ -1,6 +1,8 @@
 duckdb==1.4.1
 numpy==1.26.4
 rdkit==2024.9.6
+# Weighted LAD fits of the literature-evidence benchmark (HiGHS).
+scipy==1.13.1
 pyarrow==17.0.0
 # Streaming the Tahoe-100M release (not needed for the tests).
 requests==2.34.2

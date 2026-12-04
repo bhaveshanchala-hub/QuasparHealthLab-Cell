@@ -40,6 +40,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cell_state_view as csv_view  # noqa: E402
+import literature_view as lit_view  # noqa: E402
 import equation_benchmark as eb  # noqa: E402
 import external_test as xt  # noqa: E402
 import known_drug_bundle as kb  # noqa: E402
@@ -1219,6 +1220,7 @@ class Workspace:
         self.lock = threading.Lock()
         self.session = Session(models, new_session_dir(self.work_dir), blinded)
         self.cell_state = csv_view.CellStateData()   # read-only; never fits a model
+        self.literature = lit_view.LiteratureData()  # read-only; never fits a model or makes a request
 
     def reset(self, blinded=None):
         self.session = Session(self.models, new_session_dir(self.work_dir),
@@ -1308,6 +1310,14 @@ class Handler(BaseHTTPRequestHandler):
                 with workspace.lock:
                     self._json(200, workspace.cell_state.view(pick["drug"], pick["dose"], pick["line"]))
             except csv_view.ViewRefused as error:
+                self._json(404, {"error": str(error)})
+        elif url.path == "/api/cell-state/literature":
+            query = urllib.parse.parse_qs(url.query)
+            pick = {k: (query.get(k) or [""])[0] for k in ("drug", "dose", "line")}
+            try:
+                with workspace.lock:
+                    self._json(200, workspace.literature.view(pick["drug"], pick["dose"], pick["line"]))
+            except lit_view.LiteratureRefused as error:
                 self._json(404, {"error": str(error)})
         elif url.path.startswith("/examples/"):
             name = urllib.parse.unquote(url.path[len("/examples/"):])

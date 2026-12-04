@@ -1,0 +1,128 @@
+{
+ "format": "qhl-plate-repeatability/1",
+ "status": "post hoc and descriptive: computed after the cell-state task 1 benchmark had been read; it explains that result and bounds later models, and changes nothing registered",
+ "created_utc": "2026-12-04T05:31:45+00:00",
+ "source": "local cell-state run (.data-cache/tahoe-cell-state-1); release 349e2a5 of Tahoe-100M",
+ "vehicle_against_vehicle": {
+  "pairs": 650,
+  "plates": 14,
+  "mean_absolute_difference_pp": 2.179424805915653,
+  "sd_pp": 2.860706009147252,
+  "sampling_sd_pp": 2.0882765807086914,
+  "well_to_well_sd_beyond_sampling_pp": 1.9551828030224725,
+  "reading": "two DMSO wells of the same plate and line differ by this much with no drug at all"
+ },
+ "replicate_agreement": {
+  "plates 6 and 14 (designed replicate pair, 5 uM)": {
+   "conditions": 4303,
+   "treatments": 93,
+   "r": 0.6138115510079188,
+   "mean_absolute_replicate_difference_pp": 4.032429870249431,
+   "reproducible_sd_pp": 4.584584138439545,
+   "unreproducible_sd_pp": 3.8563138700230137,
+   "no_change_mae_pp": 4.200627787518013,
+   "ceiling_mae_pp": 2.851358505912563,
+   "room_pp": 1.3492692816054506,
+   "interval_95": {
+    "r": [
+     0.48902740607607337,
+     0.7173023147363559
+    ],
+    "ceiling_mae_pp": [
+     2.6145448318389546,
+     3.1237830136625186
+    ],
+    "room_pp": [
+     1.001953988274001,
+     1.768873240517853
+    ]
+   }
+  },
+  "plate 13 against a partner plate (multi-dose set)": {
+   "conditions": 2201,
+   "treatments": 48,
+   "r": -0.07484306166667487,
+   "mean_absolute_replicate_difference_pp": 5.373523914536029,
+   "reproducible_sd_pp": 0.0,
+   "unreproducible_sd_pp": 5.060567617781908,
+   "no_change_mae_pp": 3.5649814548125525,
+   "ceiling_mae_pp": 3.7996551988365077,
+   "room_pp": -0.23467374402395524,
+   "interval_95": {
+    "r": [
+     -0.1682283905016876,
+     0.012200832997151086
+    ],
+    "ceiling_mae_pp": [
+     3.365023077284672,
+     4.285220033989048
+    ],
+    "room_pp": [
+     -0.4296083705972646,
+     -0.020583431067263694
+    ]
+   }
+  },
+  "every condition measured twice (first two plates)": {
+   "conditions": 6458,
+   "treatments": 140,
+   "r": 0.42759384449501986,
+   "mean_absolute_replicate_difference_pp": 4.4704683771061475,
+   "reproducible_sd_pp": 3.602599491957977,
+   "unreproducible_sd_pp": 4.383309137351617,
+   "no_change_mae_pp": 3.9691932108221097,
+   "ceiling_mae_pp": 3.1610985045317768,
+   "room_pp": 0.808094706290333,
+   "interval_95": {
+    "r": [
+     0.2812424966046772,
+     0.5510015305261915
+    ],
+    "ceiling_mae_pp": [
+     2.9319575095068404,
+     3.4009288469429664
+    ],
+    "room_pp": [
+     0.5358273732127167,
+     1.1304173677834233
+    ]
+   }
+  }
+ },
+ "shared_plate_line_offset": {
+  "groups": 280,
+  "conditions": 14969,
+  "icc": 0.33868004069066426,
+  "between_sd_pp": 3.2647126216045956,
+  "within_sd_pp": 4.562007256890932,
+  "reading": "share of a change's variance common to every treatment of one plate and cell line"
+ },
+ "plates_6_14_offset_removed": {
+  "conditions": 4303,
+  "r": 0.5316317322635522,
+  "mean_absolute_replicate_difference_pp": 3.3139572560807253,
+  "reproducible_sd_pp": 3.513396471967158,
+  "unreproducible_sd_pp": 3.3488175128261544,
+  "no_change_mae_pp": 3.1575048067405858,
+  "ceiling_mae_pp": 2.343321648337045,
+  "room_pp": 0.8141831584035408,
+  "note": "descriptive: the offset uses other treated wells of the same plate, which no before-treatment predictor may use"
+ },
+ "median_change_by_plate_pp": {
+  "plate1": 0.033287243304142705,
+  "plate2": 0.3725101296380984,
+  "plate3": -2.8995877278375675,
+  "plate4": -0.14449276412409617,
+  "plate5": -0.4771185105568454,
+  "plate6": -1.2248091676780968,
+  "plate7": 0.14892435769744972,
+  "plate8": 1.4291432083706064,
+  "plate9": -1.8070150354074221,
+  "plate10": 3.7269092405383173,
+  "plate11": 0.6658465008797576,
+  "plate12": -0.7414586361954745,
+  "plate13": -1.7702552402815264,
+  "plate14": -0.07811454837152419
+ },
+ "ceiling_definition": "ceiling MAE = mean |\u03941 \u2212 \u03942| / \u221a2 over conditions measured on two plates: the error left to a predictor that knew each condition's reproducible change exactly; room = no-change MAE \u2212 ceiling MAE"
+}

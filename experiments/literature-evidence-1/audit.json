@@ -1,0 +1,3138 @@
+{
+ "format": "qhl-literature-audit/2",
+ "blinding": "Auditors are independent agents that receive only the compound, its aliases, the source locator and the source text (the full-text XML section or table, the abstract, or the ChEMBL assay and activity record). They do not see the extracted fields, the accept or reject decision, or the sample's composition.",
+ "verdicts": {
+  "extractor": "the extracted value is wrong",
+  "auditor": "the auditor's value is wrong",
+  "ambiguous": "the source supports both readings",
+  "missing_by_rule": "the extractor left the value missing under the pre-registered rule that values come from the sentence or table row itself; the auditor read it from elsewhere in the source"
+ },
+ "fixes": "amendment-5.json",
+ "first_run": {
+  "records": "records-first-run.jsonl.gz",
+  "records_sha256": "e3a83abd2d28810aa309aaf9e961365675a9a5a35ee6f4744b456a157782c1ef",
+  "scored_utc": "2026-12-04T08:22:20+00:00",
+  "audited": 80,
+  "sample": 80,
+  "records_not_produced": [],
+  "agreement": {
+   "accept": {
+    "n": 80,
+    "agree": 60,
+    "rate": 0.75,
+    "wilson_95": [
+     0.6452,
+     0.8319
+    ]
+   },
+   "endpoint_class": {
+    "n": 28,
+    "agree": 24,
+    "rate": 0.8571,
+    "wilson_95": [
+     0.6851,
+     0.943
+    ]
+   },
+   "direction": {
+    "n": 25,
+    "agree": 22,
+    "rate": 0.88,
+    "wilson_95": [
+     0.7004,
+     0.9583
+    ]
+   },
+   "cell_model": {
+    "n": 23,
+    "agree": 10,
+    "rate": 0.4348,
+    "wilson_95": [
+     0.2563,
+     0.6319
+    ]
+   },
+   "exposure": {
+    "n": 11,
+    "agree": 4,
+    "rate": 0.3636,
+    "wilson_95": [
+     0.1517,
+     0.6462
+    ]
+   },
+   "dose": {
+    "n": 9,
+    "agree": 6,
+    "rate": 0.6667,
+    "wilson_95": [
+     0.3542,
+     0.8794
+    ]
+   },
+   "effect_pp": {
+    "n": 5,
+    "agree": 4,
+    "rate": 0.8,
+    "wilson_95": [
+     0.3755,
+     0.9638
+    ]
+   }
+  },
+  "extractor_error_rate": {
+   "accept": {
+    "n": 80,
+    "extractor_errors": 12,
+    "rate": 0.15,
+    "wilson_95": [
+     0.0879,
+     0.2441
+    ]
+   },
+   "endpoint_class": {
+    "n": 28,
+    "extractor_errors": 0,
+    "rate": 0.0,
+    "wilson_95": [
+     0.0,
+     0.1206
+    ]
+   },
+   "direction": {
+    "n": 25,
+    "extractor_errors": 3,
+    "rate": 0.12,
+    "wilson_95": [
+     0.0417,
+     0.2996
+    ]
+   },
+   "cell_model": {
+    "n": 23,
+    "extractor_errors": 7,
+    "rate": 0.3043,
+    "wilson_95": [
+     0.156,
+     0.5087
+    ]
+   },
+   "exposure": {
+    "n": 11,
+    "extractor_errors": 0,
+    "rate": 0.0,
+    "wilson_95": [
+     0.0,
+     0.2588
+    ]
+   },
+   "dose": {
+    "n": 9,
+    "extractor_errors": 1,
+    "rate": 0.1111,
+    "wilson_95": [
+     0.0199,
+     0.435
+    ]
+   },
+   "effect_pp": {
+    "n": 5,
+    "extractor_errors": 1,
+    "rate": 0.2,
+    "wilson_95": [
+     0.0362,
+     0.6245
+    ]
+   }
+  },
+  "verdicts": {
+   "ambiguous": 10,
+   "missing_by_rule": 16,
+   "extractor": 24,
+   "auditor": 1
+  },
+  "verdicts_by_field": {
+   "accept": {
+    "ambiguous": 7,
+    "extractor": 12,
+    "auditor": 1
+   },
+   "cell_model": {
+    "missing_by_rule": 4,
+    "ambiguous": 2,
+    "extractor": 7
+   },
+   "direction": {
+    "extractor": 3
+   },
+   "dose": {
+    "missing_by_rule": 2,
+    "extractor": 1
+   },
+   "effect_pp": {
+    "extractor": 1
+   },
+   "endpoint_class": {
+    "ambiguous": 1,
+    "missing_by_rule": 3
+   },
+   "exposure": {
+    "missing_by_rule": 7
+   }
+  },
+  "by_group": {
+   "accepted:abstract_sentence": {
+    "accept_n": 19,
+    "accept_agree": 9,
+    "endpoint_class_n": 9,
+    "endpoint_class_agree": 8,
+    "direction_n": 9,
+    "direction_agree": 7,
+    "cell_model_n": 9,
+    "cell_model_agree": 3,
+    "dose_n": 2,
+    "dose_agree": 0
+   },
+   "accepted:chembl_cell_cycle": {
+    "accept_n": 5,
+    "accept_agree": 5,
+    "endpoint_class_n": 5,
+    "endpoint_class_agree": 4,
+    "direction_n": 5,
+    "direction_agree": 5,
+    "cell_model_n": 5,
+    "cell_model_agree": 5,
+    "exposure_n": 4,
+    "exposure_agree": 4,
+    "dose_n": 4,
+    "dose_agree": 4,
+    "effect_pp_n": 4,
+    "effect_pp_agree": 4
+   },
+   "accepted:chembl_mechanism": {
+    "accept_n": 3,
+    "accept_agree": 3,
+    "endpoint_class_n": 3,
+    "endpoint_class_agree": 3,
+    "direction_n": 3,
+    "direction_agree": 3
+   },
+   "accepted:chembl_potency": {
+    "accept_n": 3,
+    "accept_agree": 3,
+    "endpoint_class_n": 3,
+    "endpoint_class_agree": 3,
+    "cell_model_n": 3,
+    "cell_model_agree": 2,
+    "exposure_n": 2,
+    "exposure_agree": 0
+   },
+   "accepted:fulltext_sentence": {
+    "accept_n": 7,
+    "accept_agree": 6,
+    "endpoint_class_n": 6,
+    "endpoint_class_agree": 4,
+    "direction_n": 6,
+    "direction_agree": 6,
+    "cell_model_n": 5,
+    "cell_model_agree": 0,
+    "dose_n": 2,
+    "dose_agree": 1,
+    "exposure_n": 5,
+    "exposure_agree": 0
+   },
+   "accepted:fulltext_table": {
+    "accept_n": 3,
+    "accept_agree": 2,
+    "endpoint_class_n": 2,
+    "endpoint_class_agree": 2,
+    "direction_n": 2,
+    "direction_agree": 1,
+    "cell_model_n": 1,
+    "cell_model_agree": 0,
+    "effect_pp_n": 1,
+    "effect_pp_agree": 0,
+    "dose_n": 1,
+    "dose_agree": 1
+   },
+   "rejected:abstract_sentence": {
+    "accept_n": 23,
+    "accept_agree": 20
+   },
+   "rejected:chembl_cell_cycle": {
+    "accept_n": 3,
+    "accept_agree": 2
+   },
+   "rejected:chembl_potency": {
+    "accept_n": 3,
+    "accept_agree": 2
+   },
+   "rejected:fulltext_sentence": {
+    "accept_n": 7,
+    "accept_agree": 4
+   },
+   "rejected:fulltext_table": {
+    "accept_n": 4,
+    "accept_agree": 4
+   }
+  },
+  "disagreements": [
+   {
+    "audit_id": "AUD001",
+    "field": "endpoint_class",
+    "channel": "chembl_cell_cycle",
+    "accepted": true,
+    "locator": "ChEMBL 37 document CHEMBL5154873, activities 24917573",
+    "source_pmid": "35430559",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "MDA-MB-436",
+     "dose_uM": null,
+     "exposure_h": 48.0,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "olaparib alone, G2/M accumulation (ChEMBL, comment 'Dde')",
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "MDA-MB-436",
+     "dose_uM": null,
+     "exposure_h": 48,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "ChEMBL activity is a qualitative call on a DNA-content (flow cytometry) assay; extractor classes by assay, auditor by result. No effect value, so type B either way."
+   },
+   {
+    "audit_id": "AUD002",
+    "field": "accept",
+    "channel": "chembl_cell_cycle",
+    "accepted": false,
+    "locator": "ChEMBL 37 document CHEMBL3112498, activities 13900290",
+    "source_pmid": "24461294",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "UNPARSEABLE",
+     "direction": null,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "NCI-H460",
+     "dose_uM": null,
+     "exposure_h": 1.0,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "enoxolone alone, sub-G1 accumulation (ChEMBL, dose-dependent)",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "NCI-H460",
+     "dose_uM": null,
+     "exposure_h": 1,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Sub-G1 accumulation only. The audit brief counts sub-G1 as a cell-cycle endpoint; the plan's direction rule does not (sub-G1 is not S or G2/M). Auditor gave no direction, so no feature changes."
+   },
+   {
+    "audit_id": "AUD006",
+    "field": "endpoint_class",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'PARP-1 inhibition in combination with X-irradiation promoted', paragraph 2, sentence 5",
+    "source_pmid": "27515310",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "olaparib single agent increased G2/M (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "SK-N-BE(2c)",
+     "dose_uM": 10,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Phase percentages are in the figure, not the sentence; the extractor classes a sentence without values as qualitative (pre-registered sentence rule)."
+   },
+   {
+    "audit_id": "AUD006",
+    "field": "cell_model",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'PARP-1 inhibition in combination with X-irradiation promoted', paragraph 2, sentence 5",
+    "source_pmid": "27515310",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "olaparib single agent increased G2/M (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "SK-N-BE(2c)",
+     "dose_uM": 10,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "SK-N-BE(2c), 10 uM and 24 h are in the figure legend and methods, not the sentence; pre-registered rule leaves them missing."
+   },
+   {
+    "audit_id": "AUD006",
+    "field": "dose",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'PARP-1 inhibition in combination with X-irradiation promoted', paragraph 2, sentence 5",
+    "source_pmid": "27515310",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "olaparib single agent increased G2/M (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "SK-N-BE(2c)",
+     "dose_uM": 10,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "As above."
+   },
+   {
+    "audit_id": "AUD006",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'PARP-1 inhibition in combination with X-irradiation promoted', paragraph 2, sentence 5",
+    "source_pmid": "27515310",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "olaparib single agent increased G2/M (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "SK-N-BE(2c)",
+     "dose_uM": 10,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "As above."
+   },
+   {
+    "audit_id": "AUD007",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 10",
+    "source_pmid": "30415267",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "NCI-H1650",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "OTHER",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Sentence is about FOLR2 silencing; 'mTOR' was taken as a source-defined abbreviation for rapamycin from 'mammalian target of rapamycin (mTOR)'. Fix 3."
+   },
+   {
+    "audit_id": "AUD008",
+    "field": "cell_model",
+    "channel": "chembl_potency",
+    "accepted": true,
+    "locator": "ChEMBL 37 activity 13952415",
+    "source_pmid": "24561670",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "ADR5000",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "single-agent IC50 = 1200 nM, resazurin cytotoxicity, human cell line",
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "CEM/ADR5000",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Same cell line written 'ADR5000' (ChEMBL cell_dictionary) and 'CEM/ADR5000' (assay description)."
+   },
+   {
+    "audit_id": "AUD012",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 8",
+    "source_pmid": "18248784",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "BGC-823",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "COMBINATION",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'gambogic acid treatment potentiated docetaxel-induced G2/M arrest': the result is the combination. Fix 4."
+   },
+   {
+    "audit_id": "AUD014",
+    "field": "cell_model",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Norepinephrine and CGRP signaling induces tubular cell cycle', paragraph 1, sentence 9",
+    "source_pmid": "25207878",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "Cell line",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "norepinephrine alone induced G2/M arrest in HK-2",
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HK-2",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Generic dictionary name 'Cell line' matched; the source line is HK-2. Fix 5."
+   },
+   {
+    "audit_id": "AUD016",
+    "field": "cell_model",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Figure 1 caption, sentence 1",
+    "source_pmid": "28933787",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HT-1080",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "18beta-GA alone induced G0/G1 arrest (PI flow)",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Caption about 'sarcoma cells'; HT-1080 taken from caption context but HOS cells were also treated. Not fixed: HOS is too short to match safely; residual."
+   },
+   {
+    "audit_id": "AUD016",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Figure 1 caption, sentence 1",
+    "source_pmid": "28933787",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HT-1080",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "18beta-GA alone induced G0/G1 arrest (PI flow)",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "24 h is in the figure panel text, not the sentence."
+   },
+   {
+    "audit_id": "AUD017",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 12",
+    "source_pmid": "37326412",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "LNCaP",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "COMBINATION",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'AR knockdown enhanced DTX-induced ... arrest': genetic perturbation plus drug. Fix 4."
+   },
+   {
+    "audit_id": "AUD020",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 4",
+    "source_pmid": "33074481",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "COMBINATION",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'SIK inhibition augmented the ability of ATRA to induce ... G1 arrest': combination. Fix 4."
+   },
+   {
+    "audit_id": "AUD021",
+    "field": "endpoint_class",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Adenine treatments resulted in cell cycle accumulation at su', paragraph 1, sentence 2",
+    "source_pmid": "32210718",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "adenine alone increased sub-G1 and S, decreased G0/G1 (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Flow cytometry is named in the paragraph, values are in the figure; sentence rule classes it qualitative."
+   },
+   {
+    "audit_id": "AUD021",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Adenine treatments resulted in cell cycle accumulation at su', paragraph 1, sentence 2",
+    "source_pmid": "32210718",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "adenine alone increased sub-G1 and S, decreased G0/G1 (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "24 h is outside the sentence."
+   },
+   {
+    "audit_id": "AUD022",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 7",
+    "source_pmid": "3924406",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HL-60",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "COMBINATION",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'after exposure to Aphidicolin with or without RA': the accumulation is attributed to aphidicolin. Fix 4."
+   },
+   {
+    "audit_id": "AUD026",
+    "field": "cell_model",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 3",
+    "source_pmid": "8741837",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "rapamycin-induced early G1 arrest in yeast (suppressed by altered G1 cyclin mRNA)",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "Saccharomyces cerevisiae",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Saccharomyces cerevisiae (named in the abstract's first sentence); the extractor records no cell model and no species. Non-human records are type B under the plan, so the feature is unchanged."
+   },
+   {
+    "audit_id": "AUD028",
+    "field": "direction",
+    "channel": "fulltext_table",
+    "accepted": true,
+    "locator": "Table 3, row 35: Afatinib",
+    "source_pmid": "21970876",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": 12.6
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "afatinib alone, PI flow phase % in FA6 cells",
+     "direction": -1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "FA6",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": -1.6
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Table gives G0/G1, S and G2/M with a sub-G1 column: minus the G0/G1 change (+12.6) differs from S plus G2/M (-1.6). Fix 1 (S plus G2/M first)."
+   },
+   {
+    "audit_id": "AUD028",
+    "field": "cell_model",
+    "channel": "fulltext_table",
+    "accepted": true,
+    "locator": "Table 3, row 35: Afatinib",
+    "source_pmid": "21970876",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": 12.6
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "afatinib alone, PI flow phase % in FA6 cells",
+     "direction": -1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "FA6",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": -1.6
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "The FA6 line in the table title was not matched (not in the cell dictionary). Residual."
+   },
+   {
+    "audit_id": "AUD028",
+    "field": "effect_pp",
+    "channel": "fulltext_table",
+    "accepted": true,
+    "locator": "Table 3, row 35: Afatinib",
+    "source_pmid": "21970876",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": 12.6
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "afatinib alone, PI flow phase % in FA6 cells",
+     "direction": -1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "FA6",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": -1.6
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "As for direction. Fix 1."
+   },
+   {
+    "audit_id": "AUD029",
+    "field": "exposure",
+    "channel": "chembl_potency",
+    "accepted": true,
+    "locator": "ChEMBL 37 activity 2248076",
+    "source_pmid": "19072542",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "KB",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "single-agent IC50 = 1 nM, human KB cytotoxicity 72 h",
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "KB",
+     "dose_uM": null,
+     "exposure_h": 72,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "ChEMBL potency rows carry no exposure field; the 72 h is in the assay description. Potency exposure is not used by the model."
+   },
+   {
+    "audit_id": "AUD031",
+    "field": "endpoint_class",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 3",
+    "source_pmid": "12578593",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "RA alone, flow cytometry S-phase proportion in HL-60 (transient rise then persistent fall)",
+     "direction": null,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "HL-60",
+     "dose_uM": 1.0,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Flow cytometry is named in another sentence of the abstract."
+   },
+   {
+    "audit_id": "AUD031",
+    "field": "direction",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 3",
+    "source_pmid": "12578593",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "RA alone, flow cytometry S-phase proportion in HL-60 (transient rise then persistent fall)",
+     "direction": null,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "HL-60",
+     "dose_uM": 1.0,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'temporarily increasing peak followed by persistent decrease of S-phase': no single direction; the extractor read +1 because the direction word reached across 'decrease'. Fix 7."
+   },
+   {
+    "audit_id": "AUD031",
+    "field": "cell_model",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 3",
+    "source_pmid": "12578593",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "RA alone, flow cytometry S-phase proportion in HL-60 (transient rise then persistent fall)",
+     "direction": null,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "HL-60",
+     "dose_uM": 1.0,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "HL-60 is the only line in the abstract but was not taken as paragraph context. Residual."
+   },
+   {
+    "audit_id": "AUD031",
+    "field": "dose",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 3",
+    "source_pmid": "12578593",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "RA alone, flow cytometry S-phase proportion in HL-60 (transient rise then persistent fall)",
+     "direction": null,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "HL-60",
+     "dose_uM": 1.0,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'10(-6) mol/L' is not parsed. Residual."
+   },
+   {
+    "audit_id": "AUD033",
+    "field": "accept",
+    "channel": "fulltext_table",
+    "accepted": true,
+    "locator": "Table 6, row 2: 0.1",
+    "source_pmid": "22207106",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": 0.009721,
+     "exposure_h": null,
+     "effect_pp": -2.7
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "COMBINATION",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Table caption: hepatocytes 'treated with 18alpha-GL and TGF-beta1 (8 ng/ml)': co-treatment, and 18alpha-glycyrrhizin is a different stereoisomer. Fixes 3 and 4 (caption rules)."
+   },
+   {
+    "audit_id": "AUD034",
+    "field": "accept",
+    "channel": "fulltext_sentence",
+    "accepted": false,
+    "locator": "Fig. 5 caption, sentence 1",
+    "source_pmid": "33213401",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "MCF7",
+     "dose_uM": 34.518467,
+     "exposure_h": 72.0,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "ribociclib alone (and combo) altered cell cycle; text: Rib alone G1 61->88% (WT), 66->90% (KD)",
+     "direction": -1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 72,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Caption: ribociclib and everolimus 'alone and in combination' for 72 h, values in the text and figure; the caption sentence states no direction itself."
+   },
+   {
+    "audit_id": "AUD035",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 4",
+    "source_pmid": "26162671",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "OTHER: rapamycin not administered; appears only in 'mammalian target of rapamycin'",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'mammalian target of rapamycin (mTOR) signaling pathway was activated': rapamycin was not given. Fix 3."
+   },
+   {
+    "audit_id": "AUD036",
+    "field": "cell_model",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 7",
+    "source_pmid": "38653804",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "B cell",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "KPT-330 alone induces G1 arrest in CTCL cells",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Generic dictionary name 'B cell' matched from the abstract; the source names only 'CTCL cells'. Fix 5."
+   },
+   {
+    "audit_id": "AUD037",
+    "field": "cell_model",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 5",
+    "source_pmid": "23372833",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "NK-92",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "resveratrol alone induces G0/G1 arrest in four NK lines",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'for all four cell lines': NK-92 was taken from the paragraph because the other three lines are not in the dictionary. Fix 8."
+   },
+   {
+    "audit_id": "AUD041",
+    "field": "accept",
+    "channel": "chembl_potency",
+    "accepted": false,
+    "locator": "ChEMBL 37 activity 13217736",
+    "source_pmid": null,
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "EXCLUDED_SOURCE",
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "A4-Fuk",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "single-agent IC50 in human cell line viability assay",
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "A4-Fuk",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "auditor",
+    "adjudication_note": "The ChEMBL document is outside the frozen corpus (no checkable date); auditors could not see eligibility. Correctly excluded."
+   },
+   {
+    "audit_id": "AUD043",
+    "field": "dose",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 3",
+    "source_pmid": "8505360",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HeLa",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "own study: 2 nM vinblastine mitotic block in HeLa",
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HeLa",
+     "dose_uM": 0.002,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "2 nM is stated in another sentence of the abstract."
+   },
+   {
+    "audit_id": "AUD045",
+    "field": "exposure",
+    "channel": "chembl_potency",
+    "accepted": true,
+    "locator": "ChEMBL 37 activity 513875",
+    "source_pmid": "7658436",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "A2780",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "single-agent IC50 growth inhibition, human A2780",
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "A2780",
+     "dose_uM": null,
+     "exposure_h": 96,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Potency exposure is in the assay description; not extracted and not used by the model."
+   },
+   {
+    "audit_id": "AUD046",
+    "field": "accept",
+    "channel": "fulltext_sentence",
+    "accepted": false,
+    "locator": "Results: 'Single-cell analysis allows the quantification of the differ', paragraph 1, sentence 2",
+    "source_pmid": "12698201",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "MCF7",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "topotecan alone blocked G2 cells from entering mitosis (MCF-7 time-lapse)",
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "MCF-7",
+     "dose_uM": null,
+     "exposure_h": 1,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'were prevented from reaching mitosis by topotecan': a G2 block not recognised. Fix 9."
+   },
+   {
+    "audit_id": "AUD047",
+    "field": "accept",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Cell cycle and drug scheduling', paragraph 1, sentence 4",
+    "source_pmid": "33046037",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HL-60",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "COMBINATION",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'Venetoclax did not reduce the fraction of the S phase where ara-C ... exerted its cytotoxicity': the subject is another drug in a co-treatment. Residual (no general rule)."
+   },
+   {
+    "audit_id": "AUD052",
+    "field": "accept",
+    "channel": "fulltext_sentence",
+    "accepted": false,
+    "locator": "Fig. 5 caption, sentence 3",
+    "source_pmid": "34599153",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "Raji",
+     "dose_uM": null,
+     "exposure_h": 48.0,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "chidamide alone arm, flow cytometry cell cycle; G0/G1 arrest",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": 1,
+     "exposure_h": 48,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Caption sentence is about MTT viability with chidamide alone or combined; a later caption sentence names flow cytometry. Extractor rejection follows the sentence rule."
+   },
+   {
+    "audit_id": "AUD053",
+    "field": "cell_model",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Figure 2 caption, sentence 1",
+    "source_pmid": "29360760",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "Huh-7; HepG2",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "berberine G0/G1 arrest by PI flow cytometry",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Two lines named (Huh-7, HepG2): the extractor lists both with no Cellosaurus ID, the auditor records null; same meaning (no single model)."
+   },
+   {
+    "audit_id": "AUD053",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Figure 2 caption, sentence 1",
+    "source_pmid": "29360760",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "Huh-7; HepG2",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "berberine G0/G1 arrest by PI flow cytometry",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "24 h is outside the sentence."
+   },
+   {
+    "audit_id": "AUD056",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 8",
+    "source_pmid": "36436947",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 0,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "MCF7",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "OTHER: rapamycin not tested; P1 is an MLN0128-pomalidomide PROTAC",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Sentence is about compound P1; 'mTOR' taken as an abbreviation for rapamycin. Fix 3."
+   },
+   {
+    "audit_id": "AUD058",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 6",
+    "source_pmid": "8231238",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 6.0,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Sentence splitter joined two sentences; the direction came from p145 antigen levels across phases, not a change in phase fractions. Residual."
+   },
+   {
+    "audit_id": "AUD060",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": false,
+    "locator": "abstract, sentence 7",
+    "source_pmid": "31709624",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "UNPARSEABLE",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "own data: riluzole blocks cell cycle in pancreatic cancer cells",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Auditor accepted a qualitative statement with no direction; the extractor rejected it as unparseable. No feature changes."
+   },
+   {
+    "audit_id": "AUD063",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 6",
+    "source_pmid": "23462849",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Increase of metaphase relative to ana-telophase among mitotic figures: a mitotic sub-phase ratio, not a phase fraction."
+   },
+   {
+    "audit_id": "AUD065",
+    "field": "direction",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 5",
+    "source_pmid": "11451744",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative G1 (pre-S) arrest by rapamycin alone",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "coronary artery smooth muscle cells",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'arrested the cells in vitro before S phase' is a G1 arrest; read as S-phase accumulation. Fix 7."
+   },
+   {
+    "audit_id": "AUD065",
+    "field": "cell_model",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 5",
+    "source_pmid": "11451744",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative G1 (pre-S) arrest by rapamycin alone",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "coronary artery smooth muscle cells",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Primary coronary artery smooth muscle cells (rat and human in the abstract); not a dictionary line."
+   },
+   {
+    "audit_id": "AUD068",
+    "field": "cell_model",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 7",
+    "source_pmid": "31323146",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "Cell line; CAL-27",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative S and G2 arrest by flow cytometry, ATRA alone",
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Generic dictionary name 'Cell line' matched alongside CAL-27; the sentence names CAL27 and DOK. Fix 5."
+   },
+   {
+    "audit_id": "AUD072",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": false,
+    "locator": "abstract, sentence 9",
+    "source_pmid": "26327449",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative cell-cycle slow down, NE alone",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "chondrocytes from OA cartilage",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Auditor accepted with no direction ('slow down'); no feature changes."
+   },
+   {
+    "audit_id": "AUD074",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": false,
+    "locator": "abstract, sentence 5",
+    "source_pmid": "38156429",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "UNPARSEABLE",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative block of cell-cycle progression, RES alone under high glucose",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "human mesangial cell (HMC)",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Auditor accepted with no direction (block of cell-cycle progression, unspecified phase); no feature changes."
+   },
+   {
+    "audit_id": "AUD075",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 5",
+    "source_pmid": "19161984",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "NOT_A_MEASUREMENT",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'support for a model whereby ...': a model statement. Fix 6."
+   },
+   {
+    "audit_id": "AUD077",
+    "field": "cell_model",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Combined treatment with rapamycin and bortezomib inhibits HC', paragraph 2, sentence 2",
+    "source_pmid": "22559167",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HCCLM3; SMMC-7721",
+     "dose_uM": 0.010939,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative G1-S block by flow cytometry, rapamycin alone",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": 0.01094,
+     "exposure_h": 24.0,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Two lines named (HCCLM3, SMMC7721), listed by the extractor, null for the auditor; same meaning."
+   },
+   {
+    "audit_id": "AUD077",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Combined treatment with rapamycin and bortezomib inhibits HC', paragraph 2, sentence 2",
+    "source_pmid": "22559167",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HCCLM3; SMMC-7721",
+     "dose_uM": 0.010939,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative G1-S block by flow cytometry, rapamycin alone",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": 0.01094,
+     "exposure_h": 24.0,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "24 h is outside the sentence."
+   }
+  ]
+ },
+ "after_fixes": {
+  "records": "records.jsonl.gz",
+  "records_sha256": "b42fe2569bf6980fa28fca675a7dff901d2c3917eccbeae8fced45a11876046e",
+  "scored_utc": "2026-12-04T08:22:21+00:00",
+  "audited": 80,
+  "sample": 80,
+  "records_not_produced": [
+   "AUD007",
+   "AUD048",
+   "AUD056"
+  ],
+  "agreement": {
+   "accept": {
+    "n": 80,
+    "agree": 68,
+    "rate": 0.85,
+    "wilson_95": [
+     0.7559,
+     0.9121
+    ]
+   },
+   "endpoint_class": {
+    "n": 27,
+    "agree": 24,
+    "rate": 0.8889,
+    "wilson_95": [
+     0.7194,
+     0.9615
+    ]
+   },
+   "direction": {
+    "n": 24,
+    "agree": 23,
+    "rate": 0.9583,
+    "wilson_95": [
+     0.7976,
+     0.9926
+    ]
+   },
+   "cell_model": {
+    "n": 20,
+    "agree": 11,
+    "rate": 0.55,
+    "wilson_95": [
+     0.3421,
+     0.7418
+    ]
+   },
+   "exposure": {
+    "n": 12,
+    "agree": 4,
+    "rate": 0.3333,
+    "wilson_95": [
+     0.1381,
+     0.6094
+    ]
+   },
+   "dose": {
+    "n": 8,
+    "agree": 6,
+    "rate": 0.75,
+    "wilson_95": [
+     0.4093,
+     0.9285
+    ]
+   },
+   "effect_pp": {
+    "n": 5,
+    "agree": 5,
+    "rate": 1.0,
+    "wilson_95": [
+     0.5655,
+     1.0
+    ]
+   }
+  },
+  "extractor_error_rate": {
+   "accept": {
+    "n": 80,
+    "extractor_errors": 2,
+    "rate": 0.025,
+    "wilson_95": [
+     0.0069,
+     0.0866
+    ]
+   },
+   "endpoint_class": {
+    "n": 27,
+    "extractor_errors": 0,
+    "rate": 0.0,
+    "wilson_95": [
+     0.0,
+     0.1246
+    ]
+   },
+   "direction": {
+    "n": 24,
+    "extractor_errors": 0,
+    "rate": 0.0,
+    "wilson_95": [
+     0.0,
+     0.138
+    ]
+   },
+   "cell_model": {
+    "n": 20,
+    "extractor_errors": 4,
+    "rate": 0.2,
+    "wilson_95": [
+     0.0807,
+     0.416
+    ]
+   },
+   "exposure": {
+    "n": 12,
+    "extractor_errors": 0,
+    "rate": 0.0,
+    "wilson_95": [
+     0.0,
+     0.2425
+    ]
+   },
+   "dose": {
+    "n": 8,
+    "extractor_errors": 0,
+    "rate": 0.0,
+    "wilson_95": [
+     0.0,
+     0.3244
+    ]
+   },
+   "effect_pp": {
+    "n": 5,
+    "extractor_errors": 0,
+    "rate": 0.0,
+    "wilson_95": [
+     0.0,
+     0.4345
+    ]
+   }
+  },
+  "verdicts": {
+   "ambiguous": 12,
+   "missing_by_rule": 16,
+   "extractor": 6,
+   "auditor": 1
+  },
+  "verdicts_by_field": {
+   "accept": {
+    "ambiguous": 9,
+    "auditor": 1,
+    "extractor": 2
+   },
+   "cell_model": {
+    "missing_by_rule": 4,
+    "ambiguous": 1,
+    "extractor": 4
+   },
+   "direction": {
+    "ambiguous": 1
+   },
+   "dose": {
+    "missing_by_rule": 2
+   },
+   "effect_pp": {},
+   "endpoint_class": {
+    "ambiguous": 1,
+    "missing_by_rule": 2
+   },
+   "exposure": {
+    "missing_by_rule": 8
+   }
+  },
+  "by_group": {
+   "accepted:abstract_sentence": {
+    "accept_n": 9,
+    "accept_agree": 7,
+    "endpoint_class_n": 7,
+    "endpoint_class_agree": 7,
+    "direction_n": 7,
+    "direction_agree": 7,
+    "cell_model_n": 5,
+    "cell_model_agree": 3,
+    "dose_n": 1,
+    "dose_agree": 0
+   },
+   "accepted:chembl_cell_cycle": {
+    "accept_n": 5,
+    "accept_agree": 5,
+    "endpoint_class_n": 5,
+    "endpoint_class_agree": 4,
+    "direction_n": 5,
+    "direction_agree": 5,
+    "cell_model_n": 5,
+    "cell_model_agree": 5,
+    "exposure_n": 4,
+    "exposure_agree": 4,
+    "dose_n": 4,
+    "dose_agree": 4,
+    "effect_pp_n": 4,
+    "effect_pp_agree": 4
+   },
+   "accepted:chembl_mechanism": {
+    "accept_n": 3,
+    "accept_agree": 3,
+    "endpoint_class_n": 3,
+    "endpoint_class_agree": 3,
+    "direction_n": 3,
+    "direction_agree": 3
+   },
+   "accepted:chembl_potency": {
+    "accept_n": 3,
+    "accept_agree": 3,
+    "endpoint_class_n": 3,
+    "endpoint_class_agree": 3,
+    "cell_model_n": 3,
+    "cell_model_agree": 2,
+    "exposure_n": 2,
+    "exposure_agree": 0
+   },
+   "accepted:fulltext_sentence": {
+    "accept_n": 8,
+    "accept_agree": 7,
+    "endpoint_class_n": 7,
+    "endpoint_class_agree": 5,
+    "direction_n": 7,
+    "direction_agree": 7,
+    "cell_model_n": 6,
+    "cell_model_agree": 1,
+    "dose_n": 2,
+    "dose_agree": 1,
+    "exposure_n": 6,
+    "exposure_agree": 0
+   },
+   "accepted:fulltext_table": {
+    "accept_n": 2,
+    "accept_agree": 2,
+    "endpoint_class_n": 2,
+    "endpoint_class_agree": 2,
+    "direction_n": 2,
+    "direction_agree": 1,
+    "cell_model_n": 1,
+    "cell_model_agree": 0,
+    "effect_pp_n": 1,
+    "effect_pp_agree": 1,
+    "dose_n": 1,
+    "dose_agree": 1
+   },
+   "rejected:(not produced)": {
+    "accept_n": 3,
+    "accept_agree": 3
+   },
+   "rejected:abstract_sentence": {
+    "accept_n": 30,
+    "accept_agree": 25
+   },
+   "rejected:chembl_cell_cycle": {
+    "accept_n": 3,
+    "accept_agree": 2
+   },
+   "rejected:chembl_potency": {
+    "accept_n": 3,
+    "accept_agree": 2
+   },
+   "rejected:fulltext_sentence": {
+    "accept_n": 6,
+    "accept_agree": 4
+   },
+   "rejected:fulltext_table": {
+    "accept_n": 5,
+    "accept_agree": 5
+   }
+  },
+  "disagreements": [
+   {
+    "audit_id": "AUD001",
+    "field": "endpoint_class",
+    "channel": "chembl_cell_cycle",
+    "accepted": true,
+    "locator": "ChEMBL 37 document CHEMBL5154873, activities 24917573",
+    "source_pmid": "35430559",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "MDA-MB-436",
+     "dose_uM": null,
+     "exposure_h": 48.0,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "olaparib alone, G2/M accumulation (ChEMBL, comment 'Dde')",
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "MDA-MB-436",
+     "dose_uM": null,
+     "exposure_h": 48,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "ChEMBL activity is a qualitative call on a DNA-content (flow cytometry) assay; extractor classes by assay, auditor by result. No effect value, so type B either way."
+   },
+   {
+    "audit_id": "AUD002",
+    "field": "accept",
+    "channel": "chembl_cell_cycle",
+    "accepted": false,
+    "locator": "ChEMBL 37 document CHEMBL3112498, activities 13900290",
+    "source_pmid": "24461294",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "UNPARSEABLE",
+     "direction": null,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "NCI-H460",
+     "dose_uM": null,
+     "exposure_h": 1.0,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "enoxolone alone, sub-G1 accumulation (ChEMBL, dose-dependent)",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "NCI-H460",
+     "dose_uM": null,
+     "exposure_h": 1,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Sub-G1 accumulation only. The audit brief counts sub-G1 as a cell-cycle endpoint; the plan's direction rule does not (sub-G1 is not S or G2/M). Auditor gave no direction, so no feature changes."
+   },
+   {
+    "audit_id": "AUD006",
+    "field": "endpoint_class",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'PARP-1 inhibition in combination with X-irradiation promoted', paragraph 2, sentence 5",
+    "source_pmid": "27515310",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "olaparib single agent increased G2/M (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "SK-N-BE(2c)",
+     "dose_uM": 10,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Phase percentages are in the figure, not the sentence; the extractor classes a sentence without values as qualitative (pre-registered sentence rule)."
+   },
+   {
+    "audit_id": "AUD006",
+    "field": "cell_model",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'PARP-1 inhibition in combination with X-irradiation promoted', paragraph 2, sentence 5",
+    "source_pmid": "27515310",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "olaparib single agent increased G2/M (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "SK-N-BE(2c)",
+     "dose_uM": 10,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "SK-N-BE(2c), 10 uM and 24 h are in the figure legend and methods, not the sentence; pre-registered rule leaves them missing."
+   },
+   {
+    "audit_id": "AUD006",
+    "field": "dose",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'PARP-1 inhibition in combination with X-irradiation promoted', paragraph 2, sentence 5",
+    "source_pmid": "27515310",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "olaparib single agent increased G2/M (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "SK-N-BE(2c)",
+     "dose_uM": 10,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "As above."
+   },
+   {
+    "audit_id": "AUD006",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'PARP-1 inhibition in combination with X-irradiation promoted', paragraph 2, sentence 5",
+    "source_pmid": "27515310",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "olaparib single agent increased G2/M (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "SK-N-BE(2c)",
+     "dose_uM": 10,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "As above."
+   },
+   {
+    "audit_id": "AUD008",
+    "field": "cell_model",
+    "channel": "chembl_potency",
+    "accepted": true,
+    "locator": "ChEMBL 37 activity 13952415",
+    "source_pmid": "24561670",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "ADR5000",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "single-agent IC50 = 1200 nM, resazurin cytotoxicity, human cell line",
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "CEM/ADR5000",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Same cell line written 'ADR5000' (ChEMBL cell_dictionary) and 'CEM/ADR5000' (assay description)."
+   },
+   {
+    "audit_id": "AUD014",
+    "field": "cell_model",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Norepinephrine and CGRP signaling induces tubular cell cycle', paragraph 1, sentence 9",
+    "source_pmid": "25207878",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "norepinephrine alone induced G2/M arrest in HK-2",
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HK-2",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "After fix 5 the generic 'Cell line' is gone, but HK-2 (named in the sentence) is not matched: names under 4 characters are excluded from matching. Residual."
+   },
+   {
+    "audit_id": "AUD016",
+    "field": "cell_model",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Figure 1 caption, sentence 1",
+    "source_pmid": "28933787",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HT-1080",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "18beta-GA alone induced G0/G1 arrest (PI flow)",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Caption about 'sarcoma cells'; HT-1080 taken from caption context but HOS cells were also treated. Not fixed: HOS is too short to match safely; residual."
+   },
+   {
+    "audit_id": "AUD016",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Figure 1 caption, sentence 1",
+    "source_pmid": "28933787",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HT-1080",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "18beta-GA alone induced G0/G1 arrest (PI flow)",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "24 h is in the figure panel text, not the sentence."
+   },
+   {
+    "audit_id": "AUD021",
+    "field": "endpoint_class",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Adenine treatments resulted in cell cycle accumulation at su', paragraph 1, sentence 2",
+    "source_pmid": "32210718",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "adenine alone increased sub-G1 and S, decreased G0/G1 (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Flow cytometry is named in the paragraph, values are in the figure; sentence rule classes it qualitative."
+   },
+   {
+    "audit_id": "AUD021",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Adenine treatments resulted in cell cycle accumulation at su', paragraph 1, sentence 2",
+    "source_pmid": "32210718",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "adenine alone increased sub-G1 and S, decreased G0/G1 (PI flow)",
+     "direction": 1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "24 h is outside the sentence."
+   },
+   {
+    "audit_id": "AUD026",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": false,
+    "locator": "abstract, sentence 3",
+    "source_pmid": "8741837",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "COMBINATION",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "rapamycin-induced early G1 arrest in yeast (suppressed by altered G1 cyclin mRNA)",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "Saccharomyces cerevisiae",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "After fix 4 the sentence ('a G1 cyclin mRNA ... suppresses the rapamycin-induced G1 arrest') is a combination: the result is a genetic suppressor, the rapamycin-alone arrest is presupposed, the construction the auditors rejected in AUD012 and AUD020. The arrest itself is stated in the abstract's first sentence (yeast)."
+   },
+   {
+    "audit_id": "AUD028",
+    "field": "direction",
+    "channel": "fulltext_table",
+    "accepted": true,
+    "locator": "Table 3, row 35: Afatinib",
+    "source_pmid": "21970876",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 0,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": -1.6
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "afatinib alone, PI flow phase % in FA6 cells",
+     "direction": -1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "FA6",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": -1.6
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "After fix 1 the effect is -1.6 pp, as the auditor found; the plan sets a change under 2 pp to direction 0, while the audit brief asked for the sign."
+   },
+   {
+    "audit_id": "AUD028",
+    "field": "cell_model",
+    "channel": "fulltext_table",
+    "accepted": true,
+    "locator": "Table 3, row 35: Afatinib",
+    "source_pmid": "21970876",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 0,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": -1.6
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "afatinib alone, PI flow phase % in FA6 cells",
+     "direction": -1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "FA6",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": -1.6
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "The FA6 line in the table title was not matched (not in the cell dictionary). Residual."
+   },
+   {
+    "audit_id": "AUD029",
+    "field": "exposure",
+    "channel": "chembl_potency",
+    "accepted": true,
+    "locator": "ChEMBL 37 activity 2248076",
+    "source_pmid": "19072542",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "KB",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "single-agent IC50 = 1 nM, human KB cytotoxicity 72 h",
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "KB",
+     "dose_uM": null,
+     "exposure_h": 72,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "ChEMBL potency rows carry no exposure field; the 72 h is in the assay description. Potency exposure is not used by the model."
+   },
+   {
+    "audit_id": "AUD031",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": false,
+    "locator": "abstract, sentence 3",
+    "source_pmid": "12578593",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "UNPARSEABLE",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "RA alone, flow cytometry S-phase proportion in HL-60 (transient rise then persistent fall)",
+     "direction": null,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": "HL-60",
+     "dose_uM": 1.0,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "After fix 7 the transient rise then fall is rejected as unparseable; the auditor accepted it with no direction. No feature changes."
+   },
+   {
+    "audit_id": "AUD034",
+    "field": "accept",
+    "channel": "fulltext_sentence",
+    "accepted": false,
+    "locator": "Fig. 5 caption, sentence 1",
+    "source_pmid": "33213401",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "MCF7",
+     "dose_uM": 34.518467,
+     "exposure_h": 72.0,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "ribociclib alone (and combo) altered cell cycle; text: Rib alone G1 61->88% (WT), 66->90% (KD)",
+     "direction": -1,
+     "endpoint_class": "cycling_fraction_dna",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 72,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Caption: ribociclib and everolimus 'alone and in combination' for 72 h, values in the text and figure; the caption sentence states no direction itself."
+   },
+   {
+    "audit_id": "AUD041",
+    "field": "accept",
+    "channel": "chembl_potency",
+    "accepted": false,
+    "locator": "ChEMBL 37 activity 13217736",
+    "source_pmid": null,
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "EXCLUDED_SOURCE",
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "A4-Fuk",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "single-agent IC50 in human cell line viability assay",
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "A4-Fuk",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "auditor",
+    "adjudication_note": "The ChEMBL document is outside the frozen corpus (no checkable date); auditors could not see eligibility. Correctly excluded."
+   },
+   {
+    "audit_id": "AUD043",
+    "field": "dose",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 3",
+    "source_pmid": "8505360",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HeLa",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "own study: 2 nM vinblastine mitotic block in HeLa",
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HeLa",
+     "dose_uM": 0.002,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "2 nM is stated in another sentence of the abstract."
+   },
+   {
+    "audit_id": "AUD045",
+    "field": "exposure",
+    "channel": "chembl_potency",
+    "accepted": true,
+    "locator": "ChEMBL 37 activity 513875",
+    "source_pmid": "7658436",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "A2780",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "single-agent IC50 growth inhibition, human A2780",
+     "direction": null,
+     "endpoint_class": "potency",
+     "cell_model": "A2780",
+     "dose_uM": null,
+     "exposure_h": 96,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Potency exposure is in the assay description; not extracted and not used by the model."
+   },
+   {
+    "audit_id": "AUD046",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Single-cell analysis allows the quantification of the differ', paragraph 1, sentence 2",
+    "source_pmid": "12698201",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "MCF7",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "topotecan alone blocked G2 cells from entering mitosis (MCF-7 time-lapse)",
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "MCF-7",
+     "dose_uM": null,
+     "exposure_h": 1,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "After fix 9 the record is accepted; the 1 h exposure is stated outside the sentence."
+   },
+   {
+    "audit_id": "AUD047",
+    "field": "accept",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Cell cycle and drug scheduling', paragraph 1, sentence 4",
+    "source_pmid": "33046037",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HL-60",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "COMBINATION",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "'Venetoclax did not reduce the fraction of the S phase where ara-C ... exerted its cytotoxicity': the subject is another drug in a co-treatment. Residual (no general rule)."
+   },
+   {
+    "audit_id": "AUD052",
+    "field": "accept",
+    "channel": "fulltext_sentence",
+    "accepted": false,
+    "locator": "Fig. 5 caption, sentence 3",
+    "source_pmid": "34599153",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "Raji",
+     "dose_uM": null,
+     "exposure_h": 48.0,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "chidamide alone arm, flow cytometry cell cycle; G0/G1 arrest",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": 1,
+     "exposure_h": 48,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Caption sentence is about MTT viability with chidamide alone or combined; a later caption sentence names flow cytometry. Extractor rejection follows the sentence rule."
+   },
+   {
+    "audit_id": "AUD053",
+    "field": "cell_model",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Figure 2 caption, sentence 1",
+    "source_pmid": "29360760",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "Huh-7; HepG2",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "berberine G0/G1 arrest by PI flow cytometry",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Two lines named (Huh-7, HepG2): the extractor lists both with no Cellosaurus ID, the auditor records null; same meaning (no single model)."
+   },
+   {
+    "audit_id": "AUD053",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Figure 2 caption, sentence 1",
+    "source_pmid": "29360760",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "Huh-7; HepG2",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "berberine G0/G1 arrest by PI flow cytometry",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": 24,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "24 h is outside the sentence."
+   },
+   {
+    "audit_id": "AUD058",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 6",
+    "source_pmid": "8231238",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HL-60",
+     "dose_uM": null,
+     "exposure_h": 6.0,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "Sentence splitter joined two sentences; the direction came from p145 antigen levels across phases, not a change in phase fractions. Residual."
+   },
+   {
+    "audit_id": "AUD060",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": false,
+    "locator": "abstract, sentence 7",
+    "source_pmid": "31709624",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "UNPARSEABLE",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "own data: riluzole blocks cell cycle in pancreatic cancer cells",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Auditor accepted a qualitative statement with no direction; the extractor rejected it as unparseable. No feature changes."
+   },
+   {
+    "audit_id": "AUD063",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 6",
+    "source_pmid": "23462849",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": false,
+     "reason": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": null,
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Increase of metaphase relative to ana-telophase among mitotic figures: a mitotic sub-phase ratio, not a phase fraction."
+   },
+   {
+    "audit_id": "AUD065",
+    "field": "cell_model",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 5",
+    "source_pmid": "11451744",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative G1 (pre-S) arrest by rapamycin alone",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "coronary artery smooth muscle cells",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Primary coronary artery smooth muscle cells (rat and human in the abstract); not a dictionary line."
+   },
+   {
+    "audit_id": "AUD068",
+    "field": "cell_model",
+    "channel": "abstract_sentence",
+    "accepted": true,
+    "locator": "abstract, sentence 7",
+    "source_pmid": "31323146",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "CAL-27",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative S and G2 arrest by flow cytometry, ATRA alone",
+     "direction": 1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "extractor",
+    "adjudication_note": "After fix 5 the generic name is gone, but the sentence names CAL27 and DOK; DOK (3 characters) is not matched, so CAL-27 is recorded as the single model. Residual."
+   },
+   {
+    "audit_id": "AUD072",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": false,
+    "locator": "abstract, sentence 9",
+    "source_pmid": "26327449",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "NO_CELL_CYCLE_ENDPOINT",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative cell-cycle slow down, NE alone",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "chondrocytes from OA cartilage",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Auditor accepted with no direction ('slow down'); no feature changes."
+   },
+   {
+    "audit_id": "AUD074",
+    "field": "accept",
+    "channel": "abstract_sentence",
+    "accepted": false,
+    "locator": "abstract, sentence 5",
+    "source_pmid": "38156429",
+    "extracted": {
+     "accepted": false,
+     "rejection_code": "UNPARSEABLE",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative block of cell-cycle progression, RES alone under high glucose",
+     "direction": null,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "human mesangial cell (HMC)",
+     "dose_uM": null,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "adjudication": "ambiguous",
+    "adjudication_note": "Auditor accepted with no direction (block of cell-cycle progression, unspecified phase); no feature changes."
+   },
+   {
+    "audit_id": "AUD077",
+    "field": "cell_model",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Combined treatment with rapamycin and bortezomib inhibits HC', paragraph 2, sentence 2",
+    "source_pmid": "22559167",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HCCLM3; SMMC-7721",
+     "dose_uM": 0.010939,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative G1-S block by flow cytometry, rapamycin alone",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": 0.01094,
+     "exposure_h": 24.0,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "Two lines named (HCCLM3, SMMC7721), listed by the extractor, null for the auditor; same meaning."
+   },
+   {
+    "audit_id": "AUD077",
+    "field": "exposure",
+    "channel": "fulltext_sentence",
+    "accepted": true,
+    "locator": "Results: 'Combined treatment with rapamycin and bortezomib inhibits HC', paragraph 2, sentence 2",
+    "source_pmid": "22559167",
+    "extracted": {
+     "accepted": true,
+     "rejection_code": null,
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": "HCCLM3; SMMC-7721",
+     "dose_uM": 0.010939,
+     "exposure_h": null,
+     "effect_pp": null
+    },
+    "auditor": {
+     "accept": true,
+     "reason": "qualitative G1-S block by flow cytometry, rapamycin alone",
+     "direction": -1,
+     "endpoint_class": "qualitative_cell_cycle",
+     "cell_model": null,
+     "dose_uM": 0.01094,
+     "exposure_h": 24.0,
+     "effect_pp": null
+    },
+    "adjudication": "missing_by_rule",
+    "adjudication_note": "24 h is outside the sentence."
+   }
+  ]
+ }
+}
