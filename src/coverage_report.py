@@ -521,30 +521,51 @@ def tahoe(ident):
             duplicates_removed=prof["duplicates_removed"],
             definition=prof["analyzed_definition"])
         preds = local_cell_state_predictions()
+        recon = res.get("profile_reconciliation") or {}
         if preds is not None:
-            def task_stage(records, definition):
+            def task_stage(records, definition, reconciled=None):
                 ls = {r["cell_line"] for r in records}
                 names = {r["drug"] for r in records}
                 mapped = [depmap_of.get(l) for l in ls if depmap_of.get(l)]
                 k, u = ident.donors(mapped, unmapped=sum(1 for l in ls if not depmap_of.get(l)))
                 vehicle_groups = {(r["plate"], r["cell_line"]): r["n_vehicle"] for r in records}
+                profiles = sum(r["n_treated"] for r in records) + sum(vehicle_groups.values())
+                conditions = len(records)
+                if reconciled:            # the run's own reconciliation: counts must agree, its profile total wins
+                    if reconciled["conditions_well_by_line"] != conditions:
+                        raise ValueError(f"{definition[:40]}: {conditions} conditions here, "
+                                         f"{reconciled['conditions_well_by_line']} in result.json")
+                    profiles = reconciled["profiles"]
                 return stage(compounds_verified=len({conn_of[n] for n in names if n in conn_of}),
                              compounds_listed=len(names), cell_lines=len(ls), donors_known=k, donors_unknown=u,
-                             single_cell_profiles=sum(r["n_treated"] for r in records) + sum(vehicle_groups.values()),
+                             single_cell_profiles=profiles,
                              treated_samples_or_wells=len({r["sample"] for r in records}),
                              conditions=len({(r["drug"], r["dose_uM"], r["cell_line"]) for r in records}),
-                             measured_values=len(records),
+                             measured_values=conditions,
                              treatments=len({(r["drug"], r["dose_uM"]) for r in records}),
                              plates=len({r["plate"] for r in records}),
+                             vehicle_wells=(reconciled or {}).get("vehicle_wells"),
                              definition=definition)
+            covered_at = defaultdict(set)                 # treatment -> (plate, line) of covered predictions
+            for r in preds:
+                if r["covered"]:
+                    covered_at[(r["drug"], r["dose_uM"])].add((r["plate"], r["cell_line"]))
+            trained = [r for r in preds if any(p != r["plate"] and l != r["cell_line"]
+                                               for p, l in covered_at.get((r["drug"], r["dose_uM"]), ()))]
             stages["entered_training"] = task_stage(
-                preds, "every eligible (well, cell line): at least 100 treated and 100 matched vehicle profiles. "
-                       "Leave-one-plate-out, so each trains the folds of the other plates (and other cell lines). "
-                       "measured_values = (well, cell line) changes; conditions = distinct drug, dose, cell line")
+                trained, "eligible (well, cell line) conditions that trained at least one covered held-out prediction "
+                         "(same treatment, another plate, another cell line), with their reference vehicle pools and the "
+                         "vehicle pools that supplied baselines. Leave one plate out, so a condition trains other folds "
+                         "and is held out in its own. measured_values = (well, cell line) changes; conditions = distinct "
+                         "drug, dose, cell line", recon.get("used_for_training"))
+            analyzed = task_stage(preds, prof["analyzed_definition"], recon.get("analyzed"))
+            analyzed["notes"].update(streamed=prof["streamed"], duplicates_removed=prof["duplicates_removed"])
+            stages["analyzed"] = analyzed
             stages["held_out"] = task_stage(
                 [r for r in preds if r["covered"]],
                 "eligible (well, cell line) predicted with its plate and its cell line left out of training, and "
-                "covered (at least five training conditions of the same treatment)")
+                "covered (at least five training conditions of the same treatment), with the reference vehicle pools "
+                "of their own plates", recon.get("held_out"))
         else:
             stages["entered_training"] = stage(
                 treatments=cnt["treatments_eligible"], cell_lines=cnt["cell_lines_eligible"],

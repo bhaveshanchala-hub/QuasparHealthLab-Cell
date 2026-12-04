@@ -100,18 +100,23 @@ def parent_inchikey(smiles: str):
 def qhl_measured(root=ROOT):
     """Compounds measured in human cells in QHL's releases: {connectivity: [(release, source id, name, key)]}."""
     out = defaultdict(list)
-    # PRISM Repurposing secondary 19Q4 (the frozen viability models' training study)
+    # PRISM Repurposing secondary 19Q4: every screen in the treatment file (HTS002, the frozen viability models'
+    # training screen, and the smaller MTS005, MTS006 and MTS010 screens). The dataset coverage report counts
+    # HTS002 alone, so its PRISM compound count is smaller.
     path = root / ".data-cache" / "prism-19q4" / "secondary-screen-replicate-collapsed-treatment-info.csv"
     if path.exists():
-        seen = {}
+        seen, screens = {}, defaultdict(set)
         with open(path, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
+                screens[r["broad_id"]].add(r.get("screen_id") or "")
                 if r["broad_id"] not in seen:
                     seen[r["broad_id"]] = (r["name"], r["smiles"])
+        label = "PRISM Repurposing 19Q4 secondary (" + ", ".join(sorted({x for v in screens.values() for x in v
+                                                                          if x})) + ")"
         for broad, (name, smiles) in seen.items():
             key = parent_inchikey(smiles)
             if key:
-                out[key[:14]].append(("PRISM Repurposing 19Q4 secondary", broad, name, key))
+                out[key[:14]].append((label, broad, f"{name} [{', '.join(sorted(screens[broad]))}]", key))
     # GDSC2 8.5: the release has names only; structures were resolved from PubChem by name and synonyms
     # (experiments/gdsc2-external-test-1/compound-identity.csv). Only single, non-conflicting structures count.
     path = root / "experiments" / "gdsc2-external-test-1" / "compound-identity.csv"
@@ -172,13 +177,31 @@ def qhl_support(root=ROOT):
             if t["conditions"] >= MIN_CELL_STATE_CONDITIONS:      # the plan's coverage rule for a prediction
                 by_drug[t["drug"]].append(t["dose_uM"])
         n_lines = len(frozen.get("cell_lines", ()))
+        verdict = _cell_state_verdict(root)
         for drug, ds in by_drug.items():
             key = parent_inchikey(smiles.get(drug, ""))
             if key:
                 out[key[:14]].append(("cell-state checkpoint 1 (M1, M2; Tahoe-100M-trained)",
                                       f"Tahoe:{drug}; doses (uM): " + ", ".join(f"{d:g}" for d in sorted(ds))
-                                      + f"; cycling-fraction change in the checkpoint's {n_lines} Tahoe-100M lines"))
+                                      + f"; cycling-fraction change in the checkpoint's {n_lines} Tahoe-100M lines"
+                                      + verdict))
     return out
+
+
+def _cell_state_verdict(root=ROOT):
+    """The held-out benchmark next to the support, so support is never read as accuracy."""
+    path = root / "experiments" / "tahoe-cell-state-1" / "result.json"
+    if not path.exists():
+        return ""
+    p = json.loads(path.read_text()).get("primary", {})
+    mae = {m: (p.get(m) or {}).get("value") for m in ("M0_no_change", "M1_drug_dose", "M2_drug_dose_composition")}
+    if None in mae.values():
+        return ""
+    best = min(mae["M0_no_change"], mae["M1_drug_dose"])
+    beats = mae["M2_drug_dose_composition"] < best
+    return (f"; held-out benchmark (development): M2 {mae['M2_drug_dose_composition']:.2f} pp, drug and dose "
+            f"{mae['M1_drug_dose']:.2f} pp, no change {mae['M0_no_change']:.2f} pp mean absolute error; "
+            + ("M2 beats both baselines" if beats else "the models do not beat the no-change baseline"))
 
 
 # --------------------------------------------------------------------------- build
