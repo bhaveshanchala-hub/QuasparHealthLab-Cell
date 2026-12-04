@@ -128,11 +128,25 @@ class Scoring(unittest.TestCase):
 
 class Identifiers(unittest.TestCase):
     def test_barcode_round_trip_and_refusal(self):
-        codes = ["01_001_052-lib_1105", "96_384_007-lib_0042"]
+        codes = ["01_001_052-lib_1105", "96_384_007-lib_0042", "96_384_007-lib_042", "05_010_020-lib_999"]
         got = cs.barcode_codes(pa.array(codes))
         self.assertEqual([cs.barcode_text(c) for c in got], codes)
+        self.assertEqual(len(set(got.tolist())), 4)        # 'lib_042' and 'lib_0042' stay distinct
+        for bad in ("01_001_052-lib_11", "01_001_052-lib_12345", "1_001_052-lib_1105"):
+            with self.assertRaises(ValueError):
+                cs.barcode_codes(pa.array([bad]))
+
+    def test_stream_stops_at_first_failure(self):
+        calls = []
+
+        def boom(path, table):
+            calls.append(path)
+            raise ValueError("bad file")
+        footers = {f"f{i}": {"groups": []} for i in range(50)}
         with self.assertRaises(ValueError):
-            cs.barcode_codes(pa.array(["01_001_052-lib_11"]))
+            cs.stream_files({p: [] for p in footers}, footers, {"s"}, boom, http=object(), workers=2,
+                            log=lambda *a: None)
+        self.assertLess(len(calls), 50)
 
     def test_aggregate_drops_duplicate_cells(self):
         samples = {"s1": {"sample": "s1", "plate": "plate1", "drug": "D", "dose_uM": 1.0, "vehicle": False}}
@@ -144,6 +158,62 @@ class Identifiers(unittest.TestCase):
         self.assertEqual(counts["duplicates_removed"], 1)
         self.assertEqual((rows[0]["n"], rows[0]["S"], rows[0]["G1"]), (2, 1, 1))
         self.assertEqual(sum(rows[0]["hist_s"]), 2)
+
+    def test_aggregate_matches_a_plain_count_in_sorted_order(self):
+        rng = np.random.default_rng(5)
+        names = ["s10", "s2", "s1", "vehicle_b"]
+        samples = {n: {"sample": n, "plate": "plate1", "drug": "D", "dose_uM": 1.0, "vehicle": n.startswith("v")}
+                   for n in names}
+        n = 3000
+        cell = rng.integers(0, 2500, n)                       # many repeated cell IDs
+        smp = rng.choice(names, n)
+        line = rng.choice(["CVCL_B", "CVCL_A", "CVCL_C"], n)
+        # a repeated ID always carries the same well and line, as in the release
+        first_of = {}
+        for i, c in enumerate(cell):
+            first_of.setdefault(c, i)
+        smp = np.array([smp[first_of[c]] for c in cell])
+        line = np.array([line[first_of[c]] for c in cell])
+        phase = rng.integers(0, 4, n).astype(np.int8)
+        phase = np.array([phase[first_of[c]] for c in cell], np.int8)
+        score = rng.normal(0, 0.3, n).astype(np.float32)
+        cells = pa.table({"cell": cell, "sample": pa.array(smp).dictionary_encode(),
+                          "cell_line": pa.array(line).dictionary_encode(), "s_score": score, "g2m_score": score,
+                          "phase": phase})
+        rows, counts = cs.aggregate(cells, samples)
+        seen, want = set(), {}
+        for c, sm, ln, ph in zip(cell, smp, line, phase):
+            if c in seen:
+                continue
+            seen.add(c)
+            want.setdefault((sm, ln), [0, 0, 0, 0])[ph] += 1
+        self.assertEqual([(r["sample"], r["cell_line"]) for r in rows], sorted(want))
+        for r in rows:
+            self.assertEqual([r["G1"], r["S"], r["G2M"], r["Undecided"]], want[(r["sample"], r["cell_line"])])
+        self.assertEqual(counts["unique_profiles"], len(seen))
+        self.assertEqual(counts["duplicates_removed"], n - len(seen))
+
+    def test_phase_agreement_compares_with_the_provider_column(self):
+        import pyarrow.parquet as pq
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            barcodes = ["01_001_001-lib_0001", "01_001_002-lib_0001", "01_001_003-lib_042", "01_001_004-lib_0001"]
+            pq.write_table(pa.table({"sample": ["s1", "s1", "s1", "s2"], "BARCODE_SUB_LIB_ID": barcodes,
+                                     "phase": ["G1", "S", "G2M", "S"], "pass_filter": ["full"] * 4}),
+                           tmp / "obs_metadata.parquet")
+            (tmp / "cells").mkdir()
+            codes = np.asarray(cs.barcode_codes(pa.array(barcodes[:3])))
+            pq.write_table(pa.table({"cell": codes, "sample": ["s1"] * 3, "phase": np.array([0, 2, 2], np.int8)}),
+                           tmp / "cells" / "part-0.parquet")
+            saved = cs.tr.META_DIR
+            cs.tr.META_DIR = tmp
+            try:
+                out = cs.phase_agreement(tmp / "cells")
+            finally:
+                cs.tr.META_DIR = saved
+        self.assertEqual((out["profiles_compared"], out["not_found_in_obs"]), (3, 0))
+        self.assertAlmostEqual(out["same_phase"], 2 / 3)          # G1 = G1, S != G2M, G2M = G2M
+        self.assertAlmostEqual(out["same_cycling_call"], 1.0)
 
 
 class HeldOut(unittest.TestCase):

@@ -29,6 +29,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import subprocess
 import sys
 import threading
@@ -203,7 +204,7 @@ class Scorer:
         starts = np.cumsum(lengths) - lengths
         if n and (np.any(lengths < 1) or np.any(tokens[starts] != MARKER_TOKEN)):
             raise ValueError("a row does not start with the marker token")
-        row = np.repeat(np.arange(n), lengths)
+        row = np.repeat(np.arange(n, dtype=np.int32), lengths)
         keep = np.ones(len(tokens), dtype=bool)
         keep[starts] = False
         return n, row[keep], tokens[keep], counts[keep], lengths - 1
@@ -228,37 +229,55 @@ class Scorer:
                 "s_score": s.astype(np.float32), "g2m_score": g2m.astype(np.float32), "phase": phase}
 
 
+BARCODE_PATTERN = r"^\d\d_\d\d\d_\d\d\d-lib_\d{3,4}$"
+
+
 def barcode_codes(barcodes):
-    """'NN_NNN_NNN-lib_LLLL' -> int64, reversible; refuses any other format."""
+    """'NN_NNN_NNN-lib_LLLL' or '...-lib_LLL' -> int64, reversible; refuses any other format.
+
+    The release writes the sublibrary with four digits on some plates and three on others; the code keeps
+    the width, so 'lib_123' and 'lib_0123' stay distinct identifiers."""
+    import pyarrow as pa
     import pyarrow.compute as pc
-    if not pc.all(pc.match_substring_regex(barcodes, r"^\d\d_\d\d\d_\d\d\d-lib_\d{4}$")).as_py():
+    if len(barcodes) and not pc.all(pc.match_substring_regex(barcodes, BARCODE_PATTERN)).as_py():
         raise ValueError("unexpected cell barcode format")
-    raw = np.frombuffer(b"".join(s.encode() for s in barcodes.to_pylist()), dtype="S1").reshape(-1, 19)
-    d = (raw.view(np.uint8) - 48).astype(np.int64)
-    a = d[:, 0] * 10 + d[:, 1]
-    b = d[:, 3] * 100 + d[:, 4] * 10 + d[:, 5]
-    c = d[:, 7] * 100 + d[:, 8] * 10 + d[:, 9]
-    lib = d[:, 15] * 1000 + d[:, 16] * 100 + d[:, 17] * 10 + d[:, 18]
-    return ((a * 1000 + b) * 1000 + c) * 10000 + lib
+    rounds = pc.cast(pc.replace_substring(pc.utf8_slice_codeunits(barcodes, 0, 10), "_", ""), pa.int64())
+    lib_text = pc.utf8_slice_codeunits(barcodes, 15)
+    lib = pc.cast(lib_text, pa.int64()).to_numpy(zero_copy_only=False)
+    three = (pc.utf8_length(lib_text).to_numpy(zero_copy_only=False) == 3).astype(np.int64)
+    return rounds.to_numpy(zero_copy_only=False).astype(np.int64) * 100000 + three * 10000 + lib
 
 
 def barcode_text(code):
     code = int(code)
-    lib, code = code % 10000, code // 10000
+    field, code = code % 100000, code // 100000
+    lib = field % 10000
     c, code = code % 1000, code // 1000
     b, a = code % 1000, code // 1000
-    return f"{a:02d}_{b:03d}_{c:03d}-lib_{lib:04d}"
+    return f"{a:02d}_{b:03d}_{c:03d}-lib_" + (f"{lib:03d}" if field >= 10000 else f"{lib:04d}")
 
 
 # --------------------------------------------------------------------------- streaming
+
+def _rss_gb():
+    try:
+        return int(Path("/proc/self/statm").read_text().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 1e9
+    except (OSError, ValueError):
+        return float("nan")
+
 
 def _batches(groups, size=6):
     for i in range(0, len(groups), size):
         yield groups[i:i + size]
 
 
-def stream_files(reads, footers, wanted, handle, http=None, workers=6, log=print, done=None):
-    """Fetch the planned row groups of each file, keep rows of wanted wells, pass them to handle(path, table)."""
+def stream_files(reads, footers, wanted, handle, http=None, workers=6, log=print, done=None, per_batch=None,
+                 batch_size=6):
+    """Fetch the planned row groups of each file, keep rows of wanted wells, pass them to handle(path, table).
+
+    With ``per_batch``, each batch of row groups is reduced as soon as it is decoded (for example to per-cell
+    scores), so a file's full expression never sits in memory at once; handle then receives the reduced
+    tables, concatenated."""
     import pyarrow as pa
     import pyarrow.compute as pc
     http = http or tr.Http()
@@ -270,12 +289,13 @@ def stream_files(reads, footers, wanted, handle, http=None, workers=6, log=print
     def one(path):
         rows = 0
         parts = []
-        for batch in _batches(reads[path]):
+        for batch in _batches(reads[path], batch_size):
             table = tr.read_groups(http, path, footers[path], batch)
             table = table.filter(pc.is_in(table.column("sample"), value_set=wanted_arr))
             if table.num_rows:
-                parts.append(table)
                 rows += table.num_rows
+                parts.append(per_batch(table) if per_batch else table)
+            del table
         handle(path, pa.concat_tables(parts) if parts else None)
         with lock:
             progress["files"] += 1
@@ -283,13 +303,18 @@ def stream_files(reads, footers, wanted, handle, http=None, workers=6, log=print
             if progress["files"] % 50 == 0 or progress["files"] == len(todo):
                 el = time.time() - progress["t0"]
                 log(f"  {progress['files']}/{len(todo)} files, {progress['rows']:,} rows, "
-                    f"{http.bytes / 1e9:.1f} GB in {el / 60:.1f} min")
+                    f"{http.bytes / 1e9:.1f} GB in {el / 60:.1f} min, rss {_rss_gb():.1f} GB")
         return rows
 
-    with ThreadPoolExecutor(workers) as pool:
+    pool = ThreadPoolExecutor(workers)
+    try:
         futures = [pool.submit(one, p) for p in todo]
         for f in as_completed(futures):
-            f.result()
+            error = f.exception()
+            if error is not None:              # stop at the first failure; queued files are not read
+                raise error
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
     return progress
 
 
@@ -404,14 +429,15 @@ def command_stream(args, wanted=None, out_dir=CELLS_DIR):
             target.with_suffix(".empty").write_text("")
             return
         tmp = target.with_suffix(".tmp")
-        pq.write_table(score_table(scorer, table), tmp, compression="zstd")
+        pq.write_table(table, tmp, compression="zstd")
         tmp.replace(target)
 
     def done(p):
         stem = out_dir / Path(p).stem
         return stem.with_suffix(".parquet").exists() or stem.with_suffix(".empty").exists()
 
-    stream_files(reads, footers, wanted, handle, workers=args.workers, done=done)
+    stream_files(reads, footers, wanted, handle, workers=args.workers, done=done,
+                 per_batch=lambda t: score_table(scorer, t), batch_size=2)
     return 0
 
 
@@ -434,14 +460,24 @@ def aggregate(cells, samples):
     first = np.ones(len(code), dtype=bool)
     first[order[1:]] = code[order[1:]] != code[order[:-1]]
     duplicates = int((~first).sum())
-    sample = np.asarray(pc.cast(cells.column("sample"), "string").to_pylist(), dtype=object)[first]
-    line = np.asarray(pc.cast(cells.column("cell_line"), "string").to_pylist(), dtype=object)[first]
+    del order
+
+    def codes(column):                      # integer codes and their names, without one Python string per cell
+        d = pc.dictionary_encode(pc.cast(cells.column(column), "string")).combine_chunks()
+        return d.indices.to_numpy(zero_copy_only=False).astype(np.int64)[first], d.dictionary.to_pylist()
+    s_code, s_names = codes("sample")
+    l_code, l_names = codes("cell_line")
     phase = cells.column("phase").to_numpy()[first]
     s = cells.column("s_score").to_numpy()[first]
     g = cells.column("g2m_score").to_numpy()[first]
-    keys = sorted(set(zip(sample.tolist(), line.tolist())))
-    index = {k: i for i, k in enumerate(keys)}
-    idx = np.fromiter((index[k] for k in zip(sample.tolist(), line.tolist())), dtype=np.int64, count=len(sample))
+    combo, idx = np.unique(s_code * len(l_names) + l_code, return_inverse=True)
+    del s_code, l_code
+    unsorted = [(s_names[c // len(l_names)], l_names[c % len(l_names)]) for c in combo.tolist()]
+    by_name = sorted(range(len(unsorted)), key=unsorted.__getitem__)       # (sample, line) in string order
+    rank = np.empty(len(unsorted), dtype=np.int64)
+    rank[by_name] = np.arange(len(unsorted))
+    idx = rank[idx.reshape(-1)]
+    keys = [unsorted[i] for i in by_name]
     counts = np.zeros((len(keys), 4), dtype=np.int64)
     np.add.at(counts, (idx, phase.astype(np.int64)), 1)
     nb = len(HIST_EDGES) - 1
@@ -962,10 +998,12 @@ def phase_agreement(cells_dir=CELLS_DIR):
         t = t.filter(keep)
         if t.num_rows:
             codes.append(barcode_codes(t.column("BARCODE_SUB_LIB_ID").combine_chunks()))
-            phases.append(np.asarray(pc.cast(t.column("phase"), "string").to_pylist(), dtype=object))
-    codes, phases = np.concatenate(codes), np.concatenate(phases)
-    lookup = {"G1": 0, "S": 1, "G2M": 2}
-    theirs = np.array([lookup.get(p, 3) for p in phases], dtype=np.int8)
+            # G1 -> 0, S -> 1, G2M -> 2, anything else -> 3, without materialising Python strings
+            idx = pc.index_in(pc.cast(t.column("phase"), "string"), value_set=pa.array(["G1", "S", "G2M"]))
+            phases.append(pc.fill_null(idx, 3).to_numpy(zero_copy_only=False).astype(np.int8))
+        del t
+    codes, theirs = np.concatenate(codes), np.concatenate(phases)
+    del phases
     order = np.argsort(codes)
     codes, theirs = codes[order], theirs[order]
     mc = mine.column("cell").to_numpy()
