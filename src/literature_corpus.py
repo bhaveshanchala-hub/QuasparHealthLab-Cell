@@ -58,7 +58,7 @@ RESERVED_PMIDS = {"31806696": "RESERVED_SCIPLEX", "23993096": "RESERVED_CTRP", "
                   "26656090": "RESERVED_CTRP"}
 TAHOE_PATTERN = re.compile(r"tahoe[- ]?100m|tahoe therapeutics|vevo therapeutics|2025\.02\.20\.639398", re.I)
 SCIPLEX_PATTERN = re.compile(r"sci-?plex", re.I)
-CTRP_PATTERN = re.compile(r"cancer therapeutics response portal|\bCTRP(v2)?\b")
+CTRP_PATTERN = re.compile(r"(?i:cancer therapeutics response portal)|\bCTRP(?:v2)?\b")
 REVIEW_TYPES = ("review", "systematic review", "meta-analysis", "systematic-review")
 NOT_ORIGINAL_TYPES = ("editorial", "comment", "news", "erratum", "published erratum", "retraction of publication",
                       "retraction notice", "guideline", "practice guideline", "clinical trial protocol",
