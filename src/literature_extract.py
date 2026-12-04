@@ -289,11 +289,12 @@ def from_to_values(sentence):
 
 
 def shift_from_phases(deltas):
-    """S+G2/M shift (pp) from per-phase changes: minus the G0/G1 change, or the S plus G2/M change."""
-    if "G1" in deltas and deltas["G1"] is not None:
-        return -deltas["G1"], "minus the change in G0/G1"
+    """S+G2/M shift (pp) from per-phase changes (plan.json evidence_types A): the S plus G2/M change when both are
+    reported, otherwise minus the G0/G1 change. (Audit fix 1: the first run preferred minus the G0/G1 change.)"""
     if deltas.get("S") is not None and deltas.get("G2M") is not None:
         return deltas["S"] + deltas["G2M"], "change in S plus change in G2/M"
+    if "G1" in deltas and deltas["G1"] is not None:
+        return -deltas["G1"], "minus the change in G0/G1"
     return None, None
 
 
@@ -567,8 +568,14 @@ def parse_table(tw, alias_re, e, cells, mw):
         if code is None and direction is None:
             code = "UNPARSEABLE"
         found = cells.find(ctx) or cells.find(caption)
-        doses = parse_doses(name, mw) or parse_doses(ctx, mw) or (parse_doses(caption, mw) if dose_only is False else [])
-        if not doses and cap_alias:
+        doses = parse_doses(name, mw) or parse_doses(ctx, mw)
+        bare = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*", name)
+        if not doses and bare:
+            # Audit fix 2: a row labelled with a bare number takes that number, with the unit named in the caption or
+            # the header row; never the caption's own dose. No unit -> dose missing.
+            unit = re.search(r"(nM|µM|μM|uM|mM|ng/ml|µg/ml|μg/ml)", caption + " " + " ".join(grid[header_i][1]), re.I)
+            doses = parse_doses(f"{bare.group(1)} {unit.group(1)}", mw) if unit else []
+        elif not doses and not dose_only and cap_alias:
             doses = parse_doses(caption, mw)
         times = parse_times(ctx) or parse_times(caption)
         sds = [v[1] for v in vals.values() if v[1] is not None]

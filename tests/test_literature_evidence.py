@@ -142,6 +142,23 @@ class Tables(unittest.TestCase):
         self.assertEqual(ok["cellosaurus_id"], "CVCL_0023")
         self.assertEqual(combo["rejection_code"], "COMBINATION")
 
+    def test_shift_prefers_s_plus_g2m_and_bare_dose_rows_take_their_own_number(self):
+        # audit fix 1: S + G2/M when both are reported (here sub-G1 makes it differ from minus the G0/G1 change)
+        self.assertEqual(le.shift_from_phases({"G1": -10.0, "S": 2.0, "G2M": 3.0})[0], 5.0)
+        self.assertEqual(le.shift_from_phases({"G1": 8.0})[0], -8.0)
+        # audit fix 2: a bare-number row takes its own number with the caption's unit, never the caption's dose
+        xml = """<table-wrap><label>Table 6</label><caption><p>Docetaxel (nM) for 24 h in A549 cells;
+        cells were seeded at 10 ng/ml insulin.</p></caption><table>
+        <tr><th>Docetaxel</th><th>G0/G1</th><th>S</th><th>G2/M</th></tr>
+        <tr><td>Control</td><td>60</td><td>25</td><td>15</td></tr>
+        <tr><td>0.1</td><td>50</td><td>25</td><td>25</td></tr>
+        <tr><td>1</td><td>30</td><td>20</td><td>50</td></tr></table></table-wrap>"""
+        cells = le.CellMatcher([("A549", "CVCL_0023", "lung")])
+        recs = le.parse_table(ET.fromstring(xml), le.alias_pattern(["Docetaxel"]), {"compound_key": "K"}, cells,
+                              807.9)
+        self.assertEqual([r["dose_uM"] for r in recs], [0.0001, 0.001])
+        self.assertEqual([r["effect_pp"] for r in recs], [10.0, 30.0])
+
     def test_type_a_needs_compatibility(self):
         r = dict(accepted=True, channel="fulltext_table", direction=1, endpoint_class="cycling_fraction_dna",
                  effect_pp=30.0, species="Homo sapiens", exposure_h=24.0, dose_uM=0.01, control_value={"G1": 60})
