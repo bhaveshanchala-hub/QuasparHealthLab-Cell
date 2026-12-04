@@ -6,9 +6,44 @@ in the fraction of cycling cells (S or G2/M, RNA-defined)?
 
 **Status.** Development result on Tahoe-100M only. The literature corpus was
 frozen at a cut-off before Tahoe-100M's first public release, and the weights
-were fitted on training folds only. It has not been tested independently.
+were fitted on training folds only. It has not been tested independently. The
+reserved sci-Plex 3 and CTRP studies stay sealed: they were excluded by
+identifier and title pattern before any text was read.
 
-<!-- RESULTS -->
+**Answer: not demonstrated.** On the 13,883 covered held-out conditions the
+literature model's error is 4.01 pp, against 4.03 pp for the same model without
+literature. The difference is −0.016 pp, with a 95% interval of −0.033 to
++0.001. It is about 2% of the 0.81 pp that perfect knowledge of the
+reproducible effect could gain over no change (the plate-repeatability
+ceiling). The literature model ties no change (4.01 pp) and beats drug and
+dose (4.40 pp). Swapping evidence between compounds with similar publication
+counts does about as well.
+
+The one clear, compound-specific gain is descriptive and secondary. On the
+2,152 conditions with no Tahoe training data for the drug and dose, the
+literature lowers error by 0.16 pp against no change (−0.26 to −0.08). It also
+beats the swap control there (−0.105 pp, −0.201 to −0.027). Almost all of
+that gain comes from the curated mechanism.
+
+Conditions with a directly compatible published measurement do not gain at
+all (+0.026 pp, −0.082 to +0.165). Fitted weights shrink a published
+DNA-content shift about 90-fold (w_EA median 0.011). A published S+G2/M
+accumulation measured by DNA content is not the same quantity as Tahoe's
+RNA-defined cycling fraction. The clearest example is Topotecan in BT-474: published
+DNA-content G2/M arrest led QHL to predict the wrong sign
+([section 4](#4-model-and-benchmark)).
+
+| | |
+|---|---:|
+| Tahoe compounds (unique structures) | 131 (123) |
+| Corpus records / eligible at the 2025-02-19 cut-off | 37,748 / 34,589 |
+| Compounds with eligible records (median per compound) | 123 (87) |
+| Eligible records with an accessible open-access full text / read | 5,436 / 535 |
+| Extraction candidates / accepted | 26,331 / 4,720 |
+| Compounds with a directly compatible measurement (type A) / records | 13 / 59 |
+| Compounds with other-context direction (B) / mapped mechanism (C) | 83 / 32 |
+| Compounds whose published directions conflict | 57 |
+| Blinded audit, accept/reject agreement (first run, after fixes) | 75%, 85% |
 
 Files:
 
@@ -309,7 +344,96 @@ Comparators:
   compound with the nearest publication count, and the weights are refitted;
 - a planted feature, which must be used, and a noise feature, which must not.
 
-<!-- BENCHMARK -->
+### Result
+
+The run reproduced cell-state task 1 exactly: on the covered conditions, no
+change scored 4.01 pp and drug and dose 4.40 pp.
+
+Treatment-macro MAE in pp, with 95% two-way cluster bootstrap intervals for
+the paired differences:
+
+| Population | Conditions | No change | Drug and dose | L0 | L1 | L1 swapped | L1 − L0 | L1 − L1 swapped |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| **covered (primary)** | 13,883 | 4.01 | 4.40 | 4.03 | 4.01 | 4.04 | **−0.016 (−0.033 to +0.001)** | −0.022 (−0.059 to +0.011) |
+| all eligible | 16,035 | 4.04 | 4.33 | 4.05 | 4.00 | 4.04 | −0.044 (−0.071 to −0.018) | −0.042 (−0.077 to −0.010) |
+| covered, directly relevant evidence (E_A present) | 1,207 | 4.66 | 6.06 | 4.83 | 4.85 | 4.88 | +0.026 (−0.082 to +0.165) | −0.031 (−0.218 to +0.146) |
+| covered, published measurement in the same line | 14 | 2.75 | 4.05 | 2.89 | 3.18 | 2.92 | +0.290 (−0.859 to +0.968) | +0.260 (−0.867 to +0.969) |
+| covered, studied drug: a new experiment (any type A record) | 2,006 | 4.14 | 5.15 | 4.26 | 4.26 | 4.30 | +0.003 (−0.064 to +0.088) | −0.034 (−0.147 to +0.077) |
+| covered, drug with no direct studies | 11,877 | 3.98 | 4.27 | 3.99 | 3.97 | 3.99 | −0.020 (−0.035 to −0.004) | −0.020 (−0.056 to +0.014) |
+| uncovered: no Tahoe training data for the drug and dose | 2,152 | 4.13 | 4.13 | 4.09 | 3.96 | 4.07 | −0.129 (−0.223 to −0.054) | −0.105 (−0.201 to −0.027) |
+
+- **Decision (pre-registered): not demonstrated.** The interval of L1 − L0
+  on the covered conditions includes 0.
+- **Per evidence type**, on the covered conditions:
+  - E_A only: −0.001 pp (−0.004 to +0.002);
+  - E_B only: −0.002 pp (−0.005 to +0.002);
+  - E_C only: −0.018 pp (−0.035 to +0.000).
+
+  The mechanism term carries what little there is.
+- **Controls.** A planted feature (the measured change plus noise) lowers
+  error by 2.53 pp (−3.02 to −2.08), so the fit uses real signal when it
+  exists. A pure-noise feature changes nothing (−0.000 pp).
+- **Learned weights**, median over the 665 folds (range):
+
+  | Weight | L1 | L1 swapped |
+  |---|---|---|
+  | intercept | −0.39 pp | −0.39 pp |
+  | w_m, drug and dose | 0.152 (0–0.306) | 0.172 (0–0.342) |
+  | w_EA, per pp of published DNA-content shift | 0.011 (0–0.042) | 0.000 (0–0.008) |
+  | w_EB, per unit of dose-scaled direction | 0.000 (0–0.209); non-zero in 72 folds | 0.000 (0–0) |
+  | w_EC, per unit of dose-scaled direction | 1.28 (0.26–1.66) | 0.70 (0.29–1.75) |
+
+  The swapped mechanism keeps some weight. Most mapped mechanisms point the
+  same way (37 of 53 are −1), so a swapped direction still says "the drug
+  slows cycling, more at active doses". That is why the swap control does
+  nearly as well on the covered conditions.
+- **Against the repeatability ceiling.** On conditions measured twice, no
+  change scores 3.97 pp and a second plate 3.16 pp. At most about 0.81 pp
+  can be gained over no change. The primary gain (0.016 pp) is about 2% of
+  that. The descriptive gain on uncovered conditions (0.16 pp against no
+  change) is about 20%. It is a secondary result among eight populations and
+  needs an independent test.
+
+### Worked example (chosen before any result)
+
+Abemaciclib 0.05 µM in A549 (CVCL_0023), plate 13. Tahoe measured −3.08 pp.
+This condition has no Tahoe drug-and-dose value (fewer than five training
+conditions), so `m` falls back to 0.
+
+| Term | Fold weight | Value | Contribution |
+|---|---:|---:|---:|
+| intercept | | | −0.204 pp |
+| drug and dose `m` | 0.267 | 0 (fallback) | 0.000 |
+| E_A: median of 9 published DNA-content shifts, other lines, within 10-fold of the dose | 0.000 | −18.6 pp | 0.000 |
+| E_B: 20 sources, mean direction −0.77 × a(dose) 0.079 | 0.179 | −0.061 | −0.011 |
+| E_C: CDK4/6 inhibitor (−1) × a(dose) 0.079 | 1.462 | −0.079 | −0.116 |
+| **prediction** | | | **−0.330 pp** |
+
+Here a(dose) = 0.05 / (0.05 + 0.582), where 0.582 µM is the median IC50/GI50
+of 56 human cell-line records. The literature moves the prediction in the
+right direction, but only a little. The error falls from 2.94 pp (L0) to
+2.74 pp; no change errs by 3.08 pp.
+
+Of the 65 published records, 53 point the same way as the prediction
+(fewer cycling cells) and 7 the other way. 20 are previously published
+measurements, none in A549. In this fold E_A has weight 0, so the published
+−18.6 pp contributes nothing.
+
+### Where literature misled QHL
+
+Among covered conditions with E_A present, the largest change in error was
+for Topotecan 0.5 µM in BT-474 (CVCL_0179, breast), plate 8. Tahoe measured −1.29 pp.
+
+The four published DNA-content measurements within 10-fold of the dose (PC-3
+2 µM at 24 h and at 48 h, M21 1.5 µM, A549 0.075 µM) report S+G2/M rising by
++9.7 to +58.8 pp, with a median of +22.2 pp. With w_EA = 0.042, that term
+adds +0.94 pp, and the TOP1-inhibitor mechanism adds +0.79 pp. L1 predicts
++1.00 pp (error 2.28) where L0 predicted −0.79 pp (error 0.49).
+
+Topoisomerase-I inhibitors arrest cells with S/G2 DNA content, which a
+DNA-content assay counts as S or G2/M. Tahoe's RNA-defined state can instead
+see fewer cells expressing the S and G2/M programmes. A published measurement
+is evidence about a different quantity, and the view says so.
 
 ## 5. In the workspace
 

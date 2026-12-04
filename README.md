@@ -193,6 +193,35 @@ python src/cell_state_view.py --drug Abemaciclib --dose 0.05 --line CVCL_0023
 python tests/test_cell_state.py
 ```
 
+## Literature evidence (development): can published experiments improve the cell-state prediction?
+
+`src/literature_corpus.py`, `src/literature_extract.py` and `src/literature_benchmark.py` test one question. For the 131 Tahoe compounds, do previously published experiments improve prediction of the 24-hour change in cycling-cell fraction?
+
+- **Corpus.** Records from PubMed, Europe PMC and ChEMBL 37 documents, frozen at 2025-02-19, before Tahoe-100M's first public release: 37,748 records, 34,589 eligible, every compound covered. Reviews, retractions and Tahoe-derived records are excluded, and the reserved test studies are kept sealed.
+- **Extraction.** Experiments, not summaries: 4,720 accepted records, including 59 directly compatible DNA-content measurements for 13 compounds. A blinded audit of 80 records agreed on accept or reject for 75% at the first run and 85% after logged fixes. Its residual errors are listed.
+- **Result.** The weights are fitted on training folds only and scored on cell-state task 1's held-out conditions and metric. **Improvement is not demonstrated**: −0.016 pp (95% interval −0.033 to +0.001) against the same model without literature, about 2% of the 0.81 pp repeatability room.
+- **Descriptive.** For drug-and-dose pairs with no Tahoe training data, the curated mechanism lowers error by 0.16 pp against no change.
+- **Why published measurements do not help.** Published DNA-content shifts are not the RNA-defined cycling fraction: Topotecan's published G2/M arrest predicted the wrong sign.
+
+The **Cell state** tab's section **What the literature measured** shows, for the chosen condition:
+
+- matching and conflicting studies, with their conditions and original sources;
+- which records influenced the prediction, and by how much.
+
+Details: [docs/literature-evidence.md](docs/literature-evidence.md).
+
+```bash
+python src/literature_benchmark.py run --workers 6
+```
+
+```bash
+python src/literature_view.py --drug Abemaciclib --dose 0.05 --line CVCL_0023
+```
+
+```bash
+python tests/test_literature_evidence.py
+```
+
 ## ChEMBL compound index: published evidence, human-cell measurements and QHL support, kept apart
 
 `src/chembl_index.py` builds a local, searchable index of ChEMBL 37 (CC BY-SA 3.0). It holds 2,921,148 molecules and 2,642,607 distinct parent structures. A lookup reports three kinds of evidence separately:
