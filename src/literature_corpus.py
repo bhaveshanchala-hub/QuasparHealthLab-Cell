@@ -44,6 +44,7 @@ IDENTIFIERS_PATH = EXP_DIR / "identifiers.json"
 CORPUS_PATH = EXP_DIR / "corpus.json"
 LOCAL = ROOT / ".data-cache" / "literature-evidence-1"
 RAW_DIR = LOCAL / "search"
+FULLTEXT_PATH = EXP_DIR / "fulltext_selection.json"
 CORPUS_LOCAL = LOCAL / "corpus.jsonl.gz"
 FULLTEXT_DIR = LOCAL / "fulltext"
 CHECKPOINT = ROOT / "experiments" / "tahoe-cell-state-1" / "frozen-checkpoint.json"
@@ -749,6 +750,22 @@ def command_fulltext(args, log=print):
             log(f"  {i:,}/{len(sel):,} {dict(status)}")
         time.sleep(0.15)
     (LOCAL / "fulltext_selection.json").write_text(json.dumps(sel, indent=1))
+    for pmcid, s in sel.items():
+        s["status"] = ("fetched" if (FULLTEXT_DIR / f"{pmcid}.xml.gz").exists() else
+                       "unavailable (HTTP " + (FULLTEXT_DIR / f"{pmcid}.missing").read_text() + ")"
+                       if (FULLTEXT_DIR / f"{pmcid}.missing").exists() else "not fetched")
+    eligible_oa = {r["pmcid"] for r in records if r["exclusion"] is None and r["fulltext_accessible"]}
+    out = OrderedDict(
+        format="qhl-literature-fulltext/1", created_utc=utc_now(), source=f"{EPMC}/<PMCID>/fullTextXML",
+        rule=load_plan()["full_text"]["fetched"],
+        counts=OrderedDict(eligible_accessible=len(eligible_oa), selected=len(sel),
+                           fetched=sum(1 for s in sel.values() if s["status"] == "fetched"),
+                           unavailable=sum(1 for s in sel.values() if s["status"].startswith("unavailable")),
+                           accessible_not_fetched=len(eligible_oa - set(sel)),
+                           compounds_with_fetched_text=len({k for s in sel.values() if s["status"] == "fetched"
+                                                            for k in s["compounds"]})),
+        selected=sel)
+    FULLTEXT_PATH.write_text(json.dumps(out, indent=1) + "\n")
     log(f"{len(sel):,} full texts selected: {dict(status)}")
     return sel, status
 
