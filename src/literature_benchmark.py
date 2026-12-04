@@ -446,11 +446,12 @@ def command_run(args, log=print):
 # --------------------------------------------------------------------------- examples and local outputs
 
 def record_view(r):
-    keep = ("record_id", "channel", "evidence_type", "source_pmid", "source_pmcid", "source_doi", "chembl_doc_id",
-            "chembl_activity_ids", "locator", "quote", "cell_model", "cellosaurus_id", "tissue", "species", "dose_uM",
-            "dose_text", "exposure_h", "assay", "endpoint_class", "phase_deltas_pp", "treated_value", "control_value",
-            "effect_pp", "effect_rule", "direction", "direction_reason", "uncertainty", "potency_uM", "potency_type",
-            "links")
+    keep = ("record_id", "channel", "evidence_type", "compound_name_in_source", "source_pmid", "source_pmcid",
+            "source_doi", "chembl_doc_id", "chembl_activity_ids", "locator", "quote", "cell_model", "cellosaurus_id",
+            "tissue", "cell_context", "species", "dose_uM", "dose_text", "exposure_h", "exposure_text", "assay",
+            "endpoint_class", "control", "phase_deltas_pp", "treated_value", "control_value", "units", "effect_pp",
+            "effect_rule", "direction", "direction_reason", "replicates", "uncertainty", "potency_uM", "potency_type",
+            "links", "duplicate_of")
     return OrderedDict((k, r.get(k)) for k in keep)
 
 
@@ -485,7 +486,8 @@ def explain(i, C, P, contrib, feats, fold_of, comp, ev, by_id):
                             E_A=f["EA_reason"], E_B=f["EB_reason"], E_C=f["EC_reason"], a_dose=f["a_reason"]),
         contributions=terms,
         arithmetic=" + ".join(f"{v:+.3f}" for v in terms.values()) + f" = {sum(terms.values()):+.3f} pp",
-        evidence_for=for_, evidence_against=against, evidence_neutral=neutral)
+        evidence_for=for_, evidence_against=against, evidence_neutral=neutral,
+        A_ids=f["A_ids"], B_ids=f["B_ids"], C_ids=f["C_ids"])
 
 
 def make_examples(C, P, err, covered, has, feats, contrib, fold_of, comp, ev, records, ids):
