@@ -181,6 +181,34 @@ class IndexTests(unittest.TestCase):
             self.assertIn("doses (uM): 5", detail)
             self.assertIn("2 Tahoe-100M lines", detail)
 
+    def test_fetch_keeps_the_database_only_when_the_archive_checksum_matches(self):
+        import hashlib
+        import io
+        import tarfile
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+            for name, data in (("chembl_37/chembl_37_sqlite/chembl_37.db", b"database"),
+                               ("chembl_37/chembl_37_sqlite/INSTALL", b"notes")):
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        blob = buf.getvalue()
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "chembl_37.db"
+            saved = ci.ARCHIVE_SHA256
+            try:
+                ci.ARCHIVE_SHA256 = hashlib.sha256(blob).hexdigest()
+                ci.fetch(target, url="x", opener=lambda u: io.BytesIO(blob), log=lambda *a: None)
+                self.assertEqual(target.read_bytes(), b"database")
+                target.unlink()
+                ci.ARCHIVE_SHA256 = "0" * 64
+                with self.assertRaises(ValueError):
+                    ci.fetch(target, url="x", opener=lambda u: io.BytesIO(blob), log=lambda *a: None)
+                self.assertFalse(target.exists())
+                self.assertFalse(Path(str(target) + ".part").exists())
+            finally:
+                ci.ARCHIVE_SHA256 = saved
+
     def test_ambiguous_smiles_is_not_a_structure(self):
         self.assertIsNone(ci.parent_inchikey(ASPIRIN + ", " + CAFFEINE))
         self.assertEqual(ci.parent_inchikey(ASPIRIN + ", " + ASPIRIN), self.keys[ASPIRIN])

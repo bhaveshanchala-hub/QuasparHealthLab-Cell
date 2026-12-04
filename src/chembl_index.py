@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """A local, searchable ChEMBL compound index that keeps three kinds of support apart.
 
-    python src/chembl_index.py build              # from the ChEMBL 37 SQLite release (checksum-verified)
+    python src/chembl_index.py fetch              # ChEMBL 37 SQLite release, archive sha256 verified (~30 GB)
+    python src/chembl_index.py build              # the local index (about 0.8 GB)
     python src/chembl_index.py lookup "abemaciclib"
     python src/chembl_index.py lookup CHEMBL3301610
     python src/chembl_index.py lookup "CC(C)n1c(C)nc2cc(F)cc(-c3nc(Nc4ccc(CN5CCN(CC)CC5)cn4)ncc3F)c21"
     python src/chembl_index.py coverage           # the intersection table (aggregate counts only)
+    python src/chembl_index.py refresh-qhl        # after a new QHL checkpoint: rewrite only the QHL tables
 
 For every structure a lookup reports, separately:
 
@@ -472,6 +474,57 @@ def coverage(db=None):
              "QHL training data for the compound.")
 
 
+class _Hashing:
+    """A read-through stream that hashes what it passes on."""
+
+    def __init__(self, raw):
+        self.raw, self.sha, self.bytes = raw, hashlib.sha256(), 0
+
+    def read(self, n=-1):
+        b = self.raw.read(n)
+        self.sha.update(b)
+        self.bytes += len(b)
+        return b
+
+
+def fetch(target=SOURCE_DB, url=None, opener=None, log=print):
+    """Stream the release archive, keep only chembl_37.db, and accept it only if the archive's sha256 matches.
+
+    The 5.8 GB archive is never stored: it is hashed while the database member is extracted to a temporary
+    file, the rest is read to finish the hash, and the file is renamed into place only on a match."""
+    import tarfile
+    import urllib.request
+    url = url or RELEASE_URL + ARCHIVE
+    target = Path(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(str(target) + ".part")
+    with (opener or urllib.request.urlopen)(url) as response:
+        stream = _Hashing(response)
+        found = False
+        with tarfile.open(fileobj=stream, mode="r|gz") as archive:
+            for member in archive:
+                if member.isfile() and Path(member.name).name == target.name:
+                    with archive.extractfile(member) as src, open(tmp, "wb") as dst:
+                        while chunk := src.read(1 << 24):
+                            dst.write(chunk)
+                    found = True
+                    log(f"extracted {member.name} ({member.size:,} bytes)")
+        while stream.read(1 << 24):
+            pass
+    digest = stream.sha.hexdigest()
+    if digest != ARCHIVE_SHA256 or not found:
+        tmp.unlink(missing_ok=True)
+        raise ValueError(f"archive sha256 {digest} (expected {ARCHIVE_SHA256}); database found: {found}")
+    tmp.replace(target)
+    log(f"sha256 {digest} matches; wrote {target}")
+    return target
+
+
+def command_fetch(args):
+    fetch()
+    return 0
+
+
 def command_build(args):
     path = build()
     print(json.dumps({"index": str(path), "bytes": path.stat().st_size}, indent=1))
@@ -494,13 +547,14 @@ def command_coverage(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("fetch", help="download ChEMBL 37 (SQLite), verify the archive sha256, keep the database only")
     sub.add_parser("build")
     s = sub.add_parser("lookup")
     s.add_argument("query")
     sub.add_parser("coverage")
     sub.add_parser("refresh-qhl", help="rewrite only the QHL measured and support tables of the built index")
     args = ap.parse_args(argv)
-    return {"build": command_build, "lookup": command_lookup, "coverage": command_coverage,
+    return {"fetch": command_fetch, "build": command_build, "lookup": command_lookup, "coverage": command_coverage,
             "refresh-qhl": lambda a: (refresh_qhl(), 0)[1]}[args.cmd](args)
 
 
