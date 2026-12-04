@@ -1,0 +1,36 @@
+{
+ "status": "Post-run descriptive: computed after the registered run from its saved predictions; not part of plan.json or amendment 1 and not used by the decision.",
+ "result_sha256": "cbac81d624537db5f63580a391139ba924244a14cae8b2e978c7517d89c11449",
+ "groups": {
+  "held-out parent with a verified direction": {
+   "conditions": 423,
+   "treatments": 9,
+   "compounds": 5,
+   "M0": 3.614936385859572,
+   "DP": 3.8114935479986207,
+   "DPM": 3.6292150529692333,
+   "DPM_minus_DP": {
+    "value": -0.18227849502938692,
+    "interval_95": [
+     -0.5067091392060068,
+     0.139823625702775
+    ]
+   }
+  },
+  "held-out parent without a verified direction": {
+   "conditions": 1451,
+   "treatments": 31,
+   "compounds": 15,
+   "M0": 4.084319932775121,
+   "DP": 4.259906999202401,
+   "DPM": 4.35819478680139,
+   "DPM_minus_DP": {
+    "value": 0.09828778759898878,
+    "interval_95": [
+     0.04848304853763118,
+     0.14773659752012822
+    ]
+   }
+  }
+ }
+}

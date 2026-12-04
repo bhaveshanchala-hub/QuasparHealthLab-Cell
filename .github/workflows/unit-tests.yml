@@ -47,3 +47,4 @@ jobs:
           python tests/test_plate_repeatability.py
           python tests/test_literature_evidence.py
           python tests/test_literature_view.py
+          python tests/test_mechanism_check.py

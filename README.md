@@ -222,6 +222,25 @@ python src/literature_view.py --drug Abemaciclib --dose 0.05 --line CVCL_0023
 python tests/test_literature_evidence.py
 ```
 
+## Mechanism check (development): does a verified mechanism add to dose and potency?
+
+`src/mechanism_check.py` follows up PR 16's descriptive mechanism result on the 2,152 conditions with no drug-and-dose training data. The plan was committed before anything was computed.
+
+- **Verification.** Every ChEMBL 37 mechanism row for the 123 compounds in the task was rechecked against ChEMBL 35, prepared 2024-12-01 and sha256-verified. Of 154 rows, 149 are verified, 3 changed and 2 unverified. Only Topotecan's direction changes: before the cutoff its row named the mitochondrial isoform. 2,413 of 2,613 potency records are verified.
+- **Comparison.** Dose and potency with the verified mechanism against the same model without it: −0.064 pp (95% interval −0.297 to +0.094), resampling compounds and cell lines. Mechanism labels beat shuffled labels (p = 0.014), but one compound, Larotrectinib, supplies 155% of the net gain.
+- **Unknown drugs.** The 1,874 conditions whose parent compound was absent from training show no gain: +0.035 pp (−0.072 to +0.117). Only 5 of their 20 parents carry a verified mechanism.
+- **Decision (registered rule): does not justify an independent test now.** Criteria 1 (size of the gain) and 4 (concentration) fail. sci-Plex 3 and CTRP v2 stay sealed.
+
+Details: [docs/mechanism-check.md](docs/mechanism-check.md).
+
+```bash
+python src/mechanism_check.py run --workers 4
+```
+
+```bash
+python tests/test_mechanism_check.py
+```
+
 ## ChEMBL compound index: published evidence, human-cell measurements and QHL support, kept apart
 
 `src/chembl_index.py` builds a local, searchable index of ChEMBL 37 (CC BY-SA 3.0). It holds 2,921,148 molecules and 2,642,607 distinct parent structures. A lookup reports three kinds of evidence separately:

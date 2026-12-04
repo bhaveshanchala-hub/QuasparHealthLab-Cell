@@ -1,0 +1,83 @@
+{
+ "format": "qhl-mechanism-check-plan/1",
+ "experiment_id": "mechanism-check-1",
+ "status": "Post hoc development follow-up to literature-evidence-1 (draft PR 16). Written and committed before the comparison below was computed, but after PR 16 reported its uncovered-condition secondary result (L1 minus L0 -0.129 pp, 95% interval -0.223 to -0.054). Not an independent test.",
+ "development_only": true,
+ "question": "On the 2,152 Tahoe-100M cell-state conditions that have no drug-and-dose training support, does knowing a compound's mechanism of action, as publicly documented by 2025-02-19, improve held-out prediction of the 24-hour change in cycling-cell fraction beyond what dose and potency already give? And is the gain large and broad enough to justify an independent test?",
+ "preserved": [
+  "experiments/literature-evidence-1/* (PR 16's registered plan, amendments, audit, result.json, result.md, example.json) is read, never written",
+  "experiments/tahoe-cell-state-1/* and its frozen checkpoint are read, never written",
+  "sci-Plex 3 is not downloaded; CTRP v2 outcomes stay unopened; the reserved studies' papers are not read"
+ ],
+ "cutoff": "2025-02-19 (the literature-evidence-1 corpus cutoff)",
+ "mechanism_verification": {
+  "scope": "every ChEMBL 37 drug_mechanism row attached to the 123 compounds in the cell-state task (the rows PR 16 read through identifiers.json), whether or not the prespecified map gives it a direction; mapping by the unchanged mechanism_map of literature-evidence-1/plan.json",
+  "pinned_release": {
+   "release": "ChEMBL 35",
+   "source": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_35/chembl_35_mysql.tar.gz",
+   "integrity": "sha256 must equal the value in that directory's checksums.txt",
+   "date_evidence": "release notes: 'prepared on 01/12/2024'; files dated 2024-12-11 in the EBI FTP listing; the dump inside the archive is timestamped 2024-12-03. All before 2025-02-19.",
+   "reading": "the dump is streamed; only drug_mechanism, mechanism_refs, molecule_dictionary, molecule_hierarchy, target_dictionary, docs and the activities rows behind PR 16's potency records are kept, locally"
+  },
+  "matching": "molecules by ChEMBL molecule ID (the ChEMBL 37 parent and its salt family); targets by ChEMBL target ID; mechanism strings case-insensitive with whitespace collapsed",
+  "status": {
+   "verified": "ChEMBL 35 holds a row for the same molecule family with the same mechanism_of_action, action_type and target",
+   "changed": "ChEMBL 35 holds a row with the same mec_id, or for the same molecule family and target, whose mechanism_of_action or action_type differs. The ChEMBL 35 version and its mapped direction are recorded, with whether the direction differs.",
+   "verified_by_dated_source": "absent from ChEMBL 35, but one of the row's ChEMBL 37 references is a PubMed article or regulatory label dated on or before 2025-02-19 whose title or abstract names the compound and the mechanism's target",
+   "unverified": "absent from ChEMBL 35 and no qualifying dated source",
+   "removed_after_cutoff": "a ChEMBL 35 row for these compounds with no ChEMBL 37 counterpart (recorded, with its mapped direction)"
+  },
+  "verified_mechanism_feature": "Each compound's direction is the mean mapped non-zero direction over its rows documented before the cutoff: verified rows, rows verified by a dated source, and the ChEMBL 35 version of changed rows. A compound with none has direction 0. Sensitivity: verified and dated-source rows only."
+ },
+ "potency_verification": {
+  "rule": "PR 16's accepted IC50/GI50 records (human cell lines, eligible documents) are kept only if their activity_id exists in ChEMBL 35 with the same standard_type, standard_relation, standard_value, standard_units and document. Potency P is the median kept value per compound; no kept value means no potency.",
+  "why": "potency enters both models, so it must also be pre-cutoff, although any leakage there would not favour either model"
+ },
+ "population": {
+  "primary": "the 2,152 eligible conditions with no drug-and-dose value under cell-state task 1's rule (PR 16's 'uncovered' population): 46 treatments, 22 compounds, 48 cell lines",
+  "strata": {
+   "compound held out entirely": "no training condition in the fold carries the target's parent compound at any dose",
+   "known compound": "the target's parent compound has training conditions in the fold under another Tahoe name; split into 'untested dose' (no training condition of the parent at this dose) and 'same dose, other salt name'"
+  }
+ },
+ "holdout": "Cell-state task 1's: for a target on plate p in cell line l, training is every eligible condition on another plate and in another cell line. Models are fitted separately for each of the (plate, line) folds that contain a target.",
+ "features": {
+  "dose": "x_dose = log10(dose / 0.5 uM)",
+  "activity": "a(dose) = dose / (dose + P) with verified potency P; 0.5 when P is missing (PR 16's fallback)",
+  "no_potency": "1 when P is missing, else 0",
+  "mechanism": "E_C = a(dose) x the compound's verified mechanism direction (0 when it has none)"
+ },
+ "models": {
+  "M0": "zero change: predicts 0 pp",
+  "DP": "b + b_a a(dose) + b_d x_dose + b_n no_potency, slopes free in sign",
+  "DPM": "DP + w_C E_C with w_C >= 0 (the map fixes the direction); otherwise identical to DP",
+  "DPM_shuffled": "DPM with the 123 compounds' verified directions permuted across compounds (training and target features permuted together), 500 permutations, seed 20261204",
+  "fit": "weighted least absolute deviations solved exactly with HiGHS, each training condition weighted 1 / (its treatment's training conditions), as in PR 16"
+ },
+ "training_variants": {
+  "standard": "the holdout above",
+  "compound_held_out": "also remove every training condition of the target's parent compound; makes every target a held-out compound (changes only the known-compound stratum)",
+  "class_held_out": "also remove every training compound whose verified mechanism class overlaps the target's; asks whether the gain needs same-class training compounds or transfers through the direction map alone"
+ },
+ "mechanism_classes": "one class per entry of the map, with CDK4 and CDK6 merged (CDK4/6), EGFR, erbB-2 and erbB-4 merged (ERBB), FKBP1A and mTOR merged (mTOR), ABL and Bcr/Abl merged (ABL), FGFR1 and FGFR2 merged (FGFR), retinoic acid and retinoid receptor agonists merged (retinoid), and the three tubulin entries merged (tubulin)",
+ "metric": "treatment-macro mean absolute error in pp (cell-state task 1)",
+ "uncertainty": {
+  "primary": "paired two-way cluster bootstrap resampling compounds and cell lines (doses of one compound share its mechanism, so they are resampled together), 2,000 draws, seed 20261204, 95% percentile interval; models are not refitted within draws",
+  "secondary": "cell-state task 1's treatment x cell line bootstrap, same draws and seed",
+  "shuffle": "one-sided permutation p = (1 + permutations with DPM_shuffled minus DP at or below DPM minus DP) / 501"
+ },
+ "reported": [
+  "conditions, treatments, distinct compounds, mechanism classes, plates and cell lines contributing, overall and for conditions whose compound has a non-zero verified direction",
+  "MAE of M0, DP, DPM; DPM minus DP, DPM minus M0, DP minus M0 with intervals; the shuffled distribution and p",
+  "each compound's, class's and plate's share of the total DPM minus DP gain (treatment-macro contribution / total) and the difference with that compound, class or plate removed",
+  "the gain on conditions with and without a non-zero verified direction",
+  "the two strata, and the compound-held-out and class-held-out training variants",
+  "fitted w_C over folds; the verified-only sensitivity; the result with PR 16's unverified ChEMBL 37 directions for comparison"
+ ],
+ "decision": {
+  "justifies_independent_test": "all of: (1) DPM minus DP <= -0.10 pp (an eighth of the 0.81 pp room between no change and the plate-repeatability ceiling) with the upper end of its primary 95% interval below 0; (2) shuffle p < 0.05; (3) at least 3 mechanism classes with a non-zero verified direction contribute; (4) no single compound, class or plate supplies more than half of the gain, and removing the largest contributor of each kind leaves DPM minus DP below 0; (5) DPM minus DP stays below 0 in the class-held-out variant",
+  "otherwise": "does not justify an independent test now; the report names each failed criterion",
+  "scope": "a positive decision would justify writing a separate preregistered test on data not used here; it would not by itself unseal sci-Plex 3 or CTRP v2"
+ },
+ "data_handling": "Row-level data stay in .data-cache/ (git-ignored): the ChEMBL 35 extract, per-condition predictions and the permutation draws. Committed: this plan, mechanism_verification.json and potency_verification.json (public ChEMBL identifiers and strings), result.json and result.md (aggregates)."
+}
