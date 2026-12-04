@@ -1,0 +1,983 @@
+{
+ "format": "qhl-literature-evidence-result/1",
+ "status": "Development result. Literature features come from a corpus frozen at 2025-02-19 and never from a Tahoe outcome; weights are fitted on training folds only. Not an independent test.",
+ "created_utc": "2026-12-04T08:32:12+00:00",
+ "plan_sha256": "2c4099870bb0a72350ce2792e08fc83985060075c5b14a2577a4a5dea3023af0",
+ "corpus_eligible_sha256": "6dbdfdbe2ca428472bf8ea5b1713baf7d214d61ca4f71557137c4e6603df9063",
+ "question": "For the 131 compounds of QHL's Tahoe cell-state analysis, can previously published experiments improve prediction of the 24-hour change in cycling-cell fraction?",
+ "reproduces_cell_state_task_1": {
+  "M0_covered_mae": 4.006273110974201,
+  "M1_covered_mae": 4.396367809454181,
+  "matches": true
+ },
+ "decision": {
+  "primary": "L1 minus L0 on the covered conditions",
+  "value": -0.016490061143716785,
+  "interval_95": [
+   -0.033487760155228245,
+   0.0008267940535861049
+  ],
+  "verdict": "not demonstrated",
+  "rule": {
+   "helps": "the 95% interval of L1 minus L0 lies below 0",
+   "hurts": "the interval lies above 0",
+   "not_demonstrated": "the interval includes 0",
+   "compound_specific": "if literature helps, it is called compound-specific only when the interval of L1 minus L1_swap also lies below 0"
+  }
+ },
+ "repeatability_ceiling": {
+  "source": "experiments/tahoe-cell-state-1/plate-repeatability.json (post hoc, descriptive)",
+  "conditions_measured_twice": 6458,
+  "no_change_mae_pp": 3.9691932108221097,
+  "ceiling_mae_pp": 3.1610985045317768,
+  "room_pp": 0.808094706290333,
+  "reading": "the most any predictor could gain over no change on twice-measured conditions"
+ },
+ "feature_coverage": {
+  "conditions": 16035,
+  "E_A": 1395,
+  "E_B": 11023,
+  "E_C": 5356,
+  "any": 11771,
+  "same_line_published": 15,
+  "compounds_with_type_A": 13,
+  "compounds_with_B": 83,
+  "compounds_with_C": 32,
+  "compounds_with_potency": 57
+ },
+ "populations": {
+  "covered (primary)": {
+   "conditions": 13883,
+   "treatments": 140,
+   "compounds": 103,
+   "cell_lines": 48,
+   "M0": {
+    "value": 4.006273110974201,
+    "interval_95": [
+     3.500086463076551,
+     4.5462253199774825
+    ]
+   },
+   "M1": {
+    "value": 4.396367809454181,
+    "interval_95": [
+     3.9596596863876026,
+     4.825197479869866
+    ]
+   },
+   "L0": {
+    "value": 4.030991904129609,
+    "interval_95": [
+     3.550928940163934,
+     4.5457271324346715
+    ]
+   },
+   "L1": {
+    "value": 4.014501842985892,
+    "interval_95": [
+     3.535146697170947,
+     4.525752406721121
+    ]
+   },
+   "L1_swap": {
+    "value": 4.036304683313323,
+    "interval_95": [
+     3.553309245431872,
+     4.564162862423984
+    ]
+   },
+   "L1_A_only": {
+    "value": 4.0298613831779075,
+    "interval_95": [
+     3.5514018028926952,
+     4.544181267349955
+    ]
+   },
+   "L1_B_only": {
+    "value": 4.029438372847953,
+    "interval_95": [
+     3.5504420184024315,
+     4.544735480436872
+    ]
+   },
+   "L1_C_only": {
+    "value": 4.013414370540319,
+    "interval_95": [
+     3.5345680451615453,
+     4.523993969616079
+    ]
+   },
+   "L1 minus L0": {
+    "value": -0.016490061143716785,
+    "interval_95": [
+     -0.033487760155228245,
+     0.0008267940535861049
+    ]
+   },
+   "L1 minus M0": {
+    "value": 0.008228732011691529,
+    "interval_95": [
+     -0.07060755156586014,
+     0.08879629982211415
+    ]
+   },
+   "L1 minus M1": {
+    "value": -0.3818659664682886,
+    "interval_95": [
+     -0.5834214276647158,
+     -0.17136192174982026
+    ]
+   },
+   "L1 minus L1_swap": {
+    "value": -0.021802840327430833,
+    "interval_95": [
+     -0.059004191944258474,
+     0.011161576256574332
+    ]
+   },
+   "L0 minus M0": {
+    "value": 0.02471879315540831,
+    "interval_95": [
+     -0.062448042925306736,
+     0.1118811976828413
+    ]
+   },
+   "L0 minus M1": {
+    "value": -0.36537590532457176,
+    "interval_95": [
+     -0.5676417084080809,
+     -0.1589788029523277
+    ]
+   },
+   "L1_A_only minus L0": {
+    "value": -0.0011305209517011548,
+    "interval_95": [
+     -0.003852520798790794,
+     0.0018037899775165105
+    ]
+   },
+   "L1_B_only minus L0": {
+    "value": -0.0015535312816554324,
+    "interval_95": [
+     -0.005179856595628836,
+     0.002408999854317741
+    ]
+   },
+   "L1_C_only minus L0": {
+    "value": -0.017577533589290067,
+    "interval_95": [
+     -0.035083027647752646,
+     0.00011247340033719012
+    ]
+   }
+  },
+  "all eligible": {
+   "conditions": 16035,
+   "treatments": 186,
+   "compounds": 123,
+   "cell_lines": 48,
+   "M0": {
+    "value": 4.035973459550757,
+    "interval_95": [
+     3.5951011936110273,
+     4.5024355035735875
+    ]
+   },
+   "M1": {
+    "value": 4.3295931250733215,
+    "interval_95": [
+     3.94497448624813,
+     4.73812074102826
+    ]
+   },
+   "L0": {
+    "value": 4.045926392197696,
+    "interval_95": [
+     3.6230210874620643,
+     4.492024036353842
+    ]
+   },
+   "L1": {
+    "value": 4.001618357063498,
+    "interval_95": [
+     3.585204748094503,
+     4.449084688764667
+    ]
+   },
+   "L1_swap": {
+    "value": 4.043941183901175,
+    "interval_95": [
+     3.618844168625921,
+     4.490591246681312
+    ]
+   },
+   "L1_A_only": {
+    "value": 4.045071113156787,
+    "interval_95": [
+     3.622615549102227,
+     4.492593123886132
+    ]
+   },
+   "L1_B_only": {
+    "value": 4.0505987761782025,
+    "interval_95": [
+     3.631360438544076,
+     4.495738154051535
+    ]
+   },
+   "L1_C_only": {
+    "value": 3.998245391448165,
+    "interval_95": [
+     3.581638552935692,
+     4.443545880649914
+    ]
+   },
+   "L1 minus L0": {
+    "value": -0.04430803513419695,
+    "interval_95": [
+     -0.07065331580916011,
+     -0.018398967308368267
+    ]
+   },
+   "L1 minus M0": {
+    "value": -0.034355102487257906,
+    "interval_95": [
+     -0.09804943723550191,
+     0.03046866284527401
+    ]
+   },
+   "L1 minus M1": {
+    "value": -0.3279747680098235,
+    "interval_95": [
+     -0.4807956357367229,
+     -0.1674450744318927
+    ]
+   },
+   "L1 minus L1_swap": {
+    "value": -0.04232282683767682,
+    "interval_95": [
+     -0.0767952823133121,
+     -0.009868802516338029
+    ]
+   },
+   "L0 minus M0": {
+    "value": 0.009952932646939042,
+    "interval_95": [
+     -0.054277976176440264,
+     0.07635778823598371
+    ]
+   },
+   "L0 minus M1": {
+    "value": -0.28366673287562655,
+    "interval_95": [
+     -0.43685639895690476,
+     -0.12605399785253155
+    ]
+   },
+   "L1_A_only minus L0": {
+    "value": -0.0008552790409091756,
+    "interval_95": [
+     -0.002834603396097263,
+     0.001326971720968544
+    ]
+   },
+   "L1_B_only minus L0": {
+    "value": 0.004672383980506101,
+    "interval_95": [
+     -0.0014178440659146257,
+     0.012283370447060305
+    ]
+   },
+   "L1_C_only minus L0": {
+    "value": -0.04768100074953154,
+    "interval_95": [
+     -0.07570502073842528,
+     -0.02132599912775358
+    ]
+   }
+  },
+  "covered, directly relevant evidence (E_A present)": {
+   "conditions": 1207,
+   "treatments": 12,
+   "compounds": 9,
+   "cell_lines": 48,
+   "M0": {
+    "value": 4.6594309905341875,
+    "interval_95": [
+     3.7338153358433037,
+     5.620263639686564
+    ]
+   },
+   "M1": {
+    "value": 6.05578676453172
+   },
+   "L0": {
+    "value": 4.826823974124216,
+    "interval_95": [
+     3.7389948657533103,
+     6.060186408290798
+    ]
+   },
+   "L1": {
+    "value": 4.852825889831359,
+    "interval_95": [
+     3.782640819450775,
+     6.0704403985251885
+    ]
+   },
+   "L1_swap": {
+    "value": 4.8840308515017705
+   },
+   "L1 minus L0": {
+    "value": 0.02600191570714461,
+    "interval_95": [
+     -0.08199704605101364,
+     0.16453106944888976
+    ]
+   },
+   "L1 minus M0": {
+    "value": 0.19339489929717166,
+    "interval_95": [
+     -0.11246193736756918,
+     0.5849749413341935
+    ]
+   },
+   "L1 minus M1": {
+    "value": -1.2029608747003604,
+    "interval_95": [
+     -2.2114972735470766,
+     -0.28523412797231673
+    ]
+   },
+   "L1 minus L1_swap": {
+    "value": -0.031204961670412538,
+    "interval_95": [
+     -0.21773724271324976,
+     0.14597326815915287
+    ]
+   }
+  },
+  "covered, published measurement in the same cell line": {
+   "conditions": 14,
+   "treatments": 6,
+   "compounds": 3,
+   "cell_lines": 2,
+   "M0": {
+    "value": 2.745205682669576,
+    "interval_95": [
+     1.4984435813175427,
+     4.999188335242557
+    ]
+   },
+   "M1": {
+    "value": 4.047135893872507
+   },
+   "L0": {
+    "value": 2.8851308870193115,
+    "interval_95": [
+     1.6722309135508844,
+     4.454477668469138
+    ]
+   },
+   "L1": {
+    "value": 3.175535762796841,
+    "interval_95": [
+     1.9567848175697073,
+     4.203478984863197
+    ]
+   },
+   "L1_swap": {
+    "value": 2.9151308714779223
+   },
+   "L1 minus L0": {
+    "value": 0.29040487577752927,
+    "interval_95": [
+     -0.8591726484420448,
+     0.9678019125092049
+    ]
+   },
+   "L1 minus M0": {
+    "value": 0.4303300801272652,
+    "interval_95": [
+     -1.4038833152154635,
+     1.628440439646155
+    ]
+   },
+   "L1 minus M1": {
+    "value": -0.8716001310756658,
+    "interval_95": [
+     -2.0316328739817533,
+     0.19638138752747336
+    ]
+   },
+   "L1 minus L1_swap": {
+    "value": 0.2604048913189188,
+    "interval_95": [
+     -0.8665444349647262,
+     0.9687851531032617
+    ]
+   }
+  },
+  "covered, studied drug (any type A record)": {
+   "conditions": 2006,
+   "treatments": 20,
+   "compounds": 10,
+   "cell_lines": 48,
+   "M0": {
+    "value": 4.139509014139149,
+    "interval_95": [
+     3.4647102645196437,
+     4.859908856952058
+    ]
+   },
+   "M1": {
+    "value": 5.145255220693019
+   },
+   "L0": {
+    "value": 4.258626289713891,
+    "interval_95": [
+     3.52132167796548,
+     5.1184335329691475
+    ]
+   },
+   "L1": {
+    "value": 4.261272069617646,
+    "interval_95": [
+     3.521398531773873,
+     5.104433513207899
+    ]
+   },
+   "L1_swap": {
+    "value": 4.295209463681441
+   },
+   "L1 minus L0": {
+    "value": 0.0026457799037566997,
+    "interval_95": [
+     -0.06398267401691274,
+     0.08752923247120543
+    ]
+   },
+   "L1 minus M0": {
+    "value": 0.12176305547849746,
+    "interval_95": [
+     -0.07066774637760373,
+     0.359559761751242
+    ]
+   },
+   "L1 minus M1": {
+    "value": -0.8839831510753722,
+    "interval_95": [
+     -1.5241458692435799,
+     -0.31381690409771146
+    ]
+   },
+   "L1 minus L1_swap": {
+    "value": -0.03393739406379505,
+    "interval_95": [
+     -0.14716928202431023,
+     0.07666100501030575
+    ]
+   }
+  },
+  "covered, drug with no direct studies": {
+   "conditions": 11877,
+   "treatments": 120,
+   "compounds": 93,
+   "cell_lines": 48,
+   "M0": {
+    "value": 3.9840671271133754,
+    "interval_95": [
+     3.453471329935865,
+     4.573569437404733
+    ]
+   },
+   "M1": {
+    "value": 4.271553240914374
+   },
+   "L0": {
+    "value": 3.9930528398655625,
+    "interval_95": [
+     3.4824183796073775,
+     4.548930909351261
+    ]
+   },
+   "L1": {
+    "value": 3.9733734718805995,
+    "interval_95": [
+     3.4652164440972566,
+     4.5307854456459395
+    ]
+   },
+   "L1_swap": {
+    "value": 3.993153886585303
+   },
+   "L1 minus L0": {
+    "value": -0.01967936798496236,
+    "interval_95": [
+     -0.03513163737832242,
+     -0.004494853754105642
+    ]
+   },
+   "L1 minus M0": {
+    "value": -0.010693655232776126,
+    "interval_95": [
+     -0.09424683999367042,
+     0.0728273455090697
+    ]
+   },
+   "L1 minus M1": {
+    "value": -0.29817976903377463,
+    "interval_95": [
+     -0.4953097313160136,
+     -0.08587274651314679
+    ]
+   },
+   "L1 minus L1_swap": {
+    "value": -0.019780414704703472,
+    "interval_95": [
+     -0.05629025866694715,
+     0.014331695744153933
+    ]
+   }
+  },
+  "uncovered (no Tahoe training data for the drug and dose)": {
+   "conditions": 2152,
+   "treatments": 46,
+   "compounds": 22,
+   "cell_lines": 48,
+   "M0": {
+    "value": 4.126365824783753,
+    "interval_95": [
+     3.456655463187739,
+     4.886577166632608
+    ]
+   },
+   "M1": {
+    "value": 4.126365824783753
+   },
+   "L0": {
+    "value": 4.091379181970133,
+    "interval_95": [
+     3.4183878420188036,
+     4.85016737666674
+    ]
+   },
+   "L1": {
+    "value": 3.9624077477344755,
+    "interval_95": [
+     3.3166934921764875,
+     4.708095699020053
+    ]
+   },
+   "L1_swap": {
+    "value": 4.0671827074294225
+   },
+   "L1 minus L0": {
+    "value": -0.1289714342356583,
+    "interval_95": [
+     -0.22343270746076202,
+     -0.05355851756147781
+    ]
+   },
+   "L1 minus M0": {
+    "value": -0.1639580770492779,
+    "interval_95": [
+     -0.2634211064746448,
+     -0.08152715220935333
+    ]
+   },
+   "L1 minus M1": {
+    "value": -0.1639580770492779,
+    "interval_95": [
+     -0.2634211064746448,
+     -0.08152715220935333
+    ]
+   },
+   "L1 minus L1_swap": {
+    "value": -0.10477495969494723,
+    "interval_95": [
+     -0.20134704904019884,
+     -0.027349906211667115
+    ]
+   }
+  },
+  "all eligible, directly relevant evidence": {
+   "conditions": 1395,
+   "treatments": 16,
+   "compounds": 12,
+   "cell_lines": 48,
+   "M0": {
+    "value": 4.429512794132403,
+    "interval_95": [
+     3.574267109546779,
+     5.332805979466717
+    ]
+   },
+   "M1": {
+    "value": 5.476779624630552
+   },
+   "L0": {
+    "value": 4.545442434418226,
+    "interval_95": [
+     3.5807280021009316,
+     5.6345436860431075
+    ]
+   },
+   "L1": {
+    "value": 4.543635145535316,
+    "interval_95": [
+     3.593861468435257,
+     5.6196376284206115
+    ]
+   },
+   "L1_swap": {
+    "value": 4.594878691352
+   },
+   "L1 minus L0": {
+    "value": -0.001807288882908575,
+    "interval_95": [
+     -0.0926392127569734,
+     0.10657893368341757
+    ]
+   },
+   "L1 minus M0": {
+    "value": 0.11412235140291335,
+    "interval_95": [
+     -0.12361849139966201,
+     0.42233427487140757
+    ]
+   },
+   "L1 minus M1": {
+    "value": -0.9331444790952356,
+    "interval_95": [
+     -1.704082044614683,
+     -0.22369442176063584
+    ]
+   },
+   "L1 minus L1_swap": {
+    "value": -0.051243545816683445,
+    "interval_95": [
+     -0.19025185199792247,
+     0.08643606911355015
+    ]
+   }
+  }
+ },
+ "learned_weights": {
+  "L0": {
+   "intercept": {
+    "median": -0.39007792430845123,
+    "min": -0.7447728863124559,
+    "max": -0.004660878354888182
+   },
+   "w_m": {
+    "median": 0.18021558191755194,
+    "min": 0.0,
+    "max": 0.34616010807984254,
+    "folds_nonzero": 569
+   },
+   "folds": 665
+  },
+  "L1": {
+   "intercept": {
+    "median": -0.39169012301864076,
+    "min": -0.6965108622845227,
+    "max": -0.0618714620406052
+   },
+   "w_m": {
+    "median": 0.1524439651176673,
+    "min": 0.0,
+    "max": 0.3062020315832464,
+    "folds_nonzero": 569
+   },
+   "w_EA": {
+    "median": 0.010812242772737868,
+    "min": 0.0,
+    "max": 0.042337376072957685,
+    "folds_nonzero": 570
+   },
+   "w_EB": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.2088595674120992,
+    "folds_nonzero": 72
+   },
+   "w_EC": {
+    "median": 1.2762388277929557,
+    "min": 0.25757554023069146,
+    "max": 1.6597750128796331,
+    "folds_nonzero": 665
+   },
+   "folds": 665
+  },
+  "L1_swap": {
+   "intercept": {
+    "median": -0.38600501868101633,
+    "min": -0.5549999612376011,
+    "max": -0.011528939170975416
+   },
+   "w_m": {
+    "median": 0.17249337826015945,
+    "min": 0.0,
+    "max": 0.34226357710865635,
+    "folds_nonzero": 569
+   },
+   "w_EA_swap": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.007503318073059978,
+    "folds_nonzero": 324
+   },
+   "w_EB_swap": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "folds_nonzero": 0
+   },
+   "w_EC_swap": {
+    "median": 0.7039212141216699,
+    "min": 0.2890408114689748,
+    "max": 1.7488383581122025,
+    "folds_nonzero": 665
+   },
+   "folds": 665
+  },
+  "L1_A_only": {
+   "intercept": {
+    "median": -0.3885091921162611,
+    "min": -0.7367306500515536,
+    "max": -0.004660878354888182
+   },
+   "w_m": {
+    "median": 0.17922853197394112,
+    "min": 0.0,
+    "max": 0.34616010807984254,
+    "folds_nonzero": 569
+   },
+   "w_EA": {
+    "median": 0.005384428357945153,
+    "min": 0.0,
+    "max": 0.039081263291517725,
+    "folds_nonzero": 563
+   },
+   "folds": 665
+  },
+  "L1_B_only": {
+   "intercept": {
+    "median": -0.34414195380039314,
+    "min": -0.7447728863124559,
+    "max": 0.021673957564493626
+   },
+   "w_m": {
+    "median": 0.17598416216560486,
+    "min": 0.0,
+    "max": 0.3304326473678251,
+    "folds_nonzero": 569
+   },
+   "w_EB": {
+    "median": 0.5401752306692569,
+    "min": 0.0,
+    "max": 0.6845149746273519,
+    "folds_nonzero": 569
+   },
+   "folds": 665
+  },
+  "L1_C_only": {
+   "intercept": {
+    "median": -0.3935272896550851,
+    "min": -0.7001624794256736,
+    "max": -0.06458150509514238
+   },
+   "w_m": {
+    "median": 0.15362696495332545,
+    "min": 0.0,
+    "max": 0.30644605881582315,
+    "folds_nonzero": 569
+   },
+   "w_EC": {
+    "median": 1.2639675895329732,
+    "min": 0.3510323706865134,
+    "max": 1.6597750128796331,
+    "folds_nonzero": 665
+   },
+   "folds": 665
+  },
+  "planted": {
+   "intercept": {
+    "median": -0.0981976060891041,
+    "min": -0.1249709770328229,
+    "max": -0.07682823081323775
+   },
+   "w_m": {
+    "median": 0.03915341156678469,
+    "min": 0.0,
+    "max": 0.053046992547405004,
+    "folds_nonzero": 573
+   },
+   "w_planted": {
+    "median": 0.8763476948210175,
+    "min": 0.8462918582828989,
+    "max": 0.8861258806339731,
+    "folds_nonzero": 665
+   },
+   "folds": 665
+  },
+  "noise": {
+   "intercept": {
+    "median": -0.39093727781694154,
+    "min": -0.7428394849571135,
+    "max": -0.004660878354888182
+   },
+   "w_m": {
+    "median": 0.18014433074637742,
+    "min": 0.0,
+    "max": 0.34616010807984254,
+    "folds_nonzero": 569
+   },
+   "w_noise": {
+    "median": 0.00210345798124189,
+    "min": 0.0,
+    "max": 0.09588148053934425,
+    "folds_nonzero": 363
+   },
+   "folds": 665
+  }
+ },
+ "weights_reading": "Weights are fitted separately for each held-out (plate, cell line) fold; the median and range over folds are shown. w_m multiplies the drug-and-dose value; w_EA converts a published DNA-content shift (pp) into the RNA-defined target (pp); w_EB and w_EC are pp per unit of dose-scaled direction.",
+ "swap_control": {
+  "rule": "Compounds (unique connectivities) are ranked by the number of eligible corpus records, ties broken by connectivity; consecutive ranks are paired (1-2, 3-4, ...; with an odd count the last three rotate). Each compound receives its partner's literature records, potency and mechanism; features are recomputed for the target's dose and line and the weights refitted in the same folds.",
+  "pairs": 61,
+  "partner_examples": {
+   "AOUZPXZGMZUQQS": "GUXHBMASAHGULD",
+   "GUXHBMASAHGULD": "AOUZPXZGMZUQQS",
+   "DOEOECWDNSEFDN": "AOMXMOCNKJTRQP",
+   "AOMXMOCNKJTRQP": "DOEOECWDNSEFDN",
+   "DUPWHXBITIZIKZ": "HOIIHACBCFLJET",
+   "HOIIHACBCFLJET": "DUPWHXBITIZIKZ"
+  }
+ },
+ "planted_control": {
+  "planted_minus_L0": {
+   "value": -2.528150909356684,
+   "interval_95": [
+    -3.0170677134583777,
+    -2.077466000933183
+   ]
+  },
+  "noise_minus_L0": {
+   "value": -9.02223907569458e-05,
+   "interval_95": [
+    -0.0022344890024157313,
+    0.0020150837400939245
+   ]
+  }
+ },
+ "examples": {
+  "worked": {
+   "drug": "Abemaciclib",
+   "dose_uM": 0.05,
+   "cell_line": "CVCL_0023",
+   "plate": "plate13",
+   "measured_delta_pp": -3.075397703632227,
+   "predictions": {
+    "M0": 0.0,
+    "M1": 0.0,
+    "L0": -0.1316200127865621,
+    "L1": -0.3304641604243086,
+    "L1_swap": -0.1587563972914652
+   },
+   "errors": {
+    "M0": 3.075397703632227,
+    "M1": 3.075397703632227,
+    "L0": 2.943777690845665,
+    "L1": 2.7449335432079183,
+    "L1_swap": 2.9166413063407615
+   },
+   "fold_weights": {
+    "b": -0.203832553134646,
+    "w_m": 0.2666892009426623,
+    "w_EA": 0.0,
+    "w_EB": 0.17895775045201456,
+    "w_EC": 1.46238513789362
+   },
+   "features": {
+    "m": 0.0,
+    "E_A": -18.6,
+    "E_B": -0.06111263988259034,
+    "E_C": -0.0791139240506329,
+    "a_dose": 0.0791139240506329
+   },
+   "contributions": {
+    "intercept": -0.203832553134646,
+    "drug_and_dose": 0.0,
+    "comparable_measurements": -0.0,
+    "other_context": -0.010936580557572434,
+    "mechanism": -0.11569502673209017
+   },
+   "arithmetic": "-0.204 + +0.000 + -0.000 + -0.011 + -0.116 = -0.330 pp",
+   "reasons": {
+    "m": "no drug-and-dose value (fewer than 5 training conditions): 0, the no-change fallback",
+    "E_A": "median of 9 directly compatible measurement(s) in other cell lines within 10-fold of the dose",
+    "E_B": "20 source(s) with a direction; mean direction -0.77 x a(dose) 0.08",
+    "E_C": "mechanism direction -1.00 x a(dose) 0.08",
+    "a_dose": "a(dose) = 0.05 / (0.05 + 0.582) from the median IC50/GI50 of 56 records"
+   },
+   "evidence_for": 53,
+   "evidence_against": 7,
+   "why_chosen": "the cell-state task 1 example, chosen before any literature result"
+  },
+  "helped_or_misled": {
+   "drug": "Topotecan (hydrochloride)",
+   "dose_uM": 0.5,
+   "cell_line": "CVCL_0179",
+   "plate": "plate8",
+   "measured_delta_pp": -1.2863136537871356,
+   "predictions": {
+    "M0": 0.0,
+    "M1": -1.954947214571679,
+    "L0": -0.7916836371084659,
+    "L1": 0.9980654625795815,
+    "L1_swap": -0.7640450744426771
+   },
+   "errors": {
+    "M0": 1.2863136537871356,
+    "M1": 0.6686335607845435,
+    "L0": 0.4946300166786697,
+    "L1": 2.284379116366717,
+    "L1_swap": 0.5222685793444585
+   },
+   "fold_weights": {
+    "b": -0.4024778486613243,
+    "w_m": 0.17025864997561896,
+    "w_EA": 0.042337376072957685,
+    "w_EB": 0.023445960659911003,
+    "w_EC": 1.414174470552071
+   },
+   "features": {
+    "m": -1.954947214571679,
+    "E_A": 22.169999999999998,
+    "E_B": 0.38888888888888895,
+    "E_C": 0.5555555555555556,
+    "a_dose": 0.5555555555555556
+   },
+   "contributions": {
+    "intercept": -0.4024778486613243,
+    "drug_and_dose": -0.33284667352657077,
+    "comparable_measurements": 0.9386196275374717,
+    "other_context": 0.009117873589965391,
+    "mechanism": 0.7856524836400395
+   },
+   "arithmetic": "-0.402 + -0.333 + +0.939 + +0.009 + +0.786 = +0.998 pp",
+   "reasons": {
+    "m": "drug-and-dose value from training plates",
+    "E_A": "median of 4 directly compatible measurement(s) in other cell lines within 10-fold of the dose",
+    "E_B": "33 source(s) with a direction; mean direction +0.70 x a(dose) 0.56",
+    "E_C": "mechanism direction +1.00 x a(dose) 0.56",
+    "a_dose": "a(dose) = 0.5 / (0.5 + 0.4) from the median IC50/GI50 of 320 records"
+   },
+   "verdict": "literature misled",
+   "error_change_pp": 1.7897490996880474,
+   "why_chosen": "largest |L1 error - L0 error| among covered conditions with E_A present (plan rule)"
+  }
+ }
+}

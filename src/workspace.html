@@ -358,6 +358,7 @@ const PHASE_KEYS = ["G1", "S", "G2M", "Undecided"], PHASE_NAMES = {G1: "G1", S: 
 const PHASE_COLOURS = {G1: "#c9c6d6", S: "#2f8f9d", G2M: "#6341c8", Undecided: "#efe9d6"};
 const CS_VEHICLE = "#7a7a8c", CS_TREATED = "#c0392b";
 const pp = v => v === null || v === undefined ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)} pp`;
+const ppd = (v, d) => v === null || v === undefined ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}`;
 const pct = v => v === null || v === undefined ? "—" : `${(100 * v).toFixed(1)}%`;
 const num = v => v === null || v === undefined ? "—" : Number(v).toLocaleString("en-US");
 function svgEl(tag, attrs, ...kids) {
@@ -506,7 +507,7 @@ function renderLiterature(lit) {
     const mae = m => b.mae_pp[m] === null || b.mae_pp[m] === undefined ? "—" : `${b.mae_pp[m].toFixed(2)} pp`;
     box.append(el("div", {class: b.verdict.startsWith("literature helps") ? "note" : "caution", id: "lit-verdict"},
       el("b", {text: `Benchmark verdict: ${b.verdict}. `}),
-      `Treatment-macro mean absolute error on ${num(b.conditions)} covered held-out conditions: no change ${mae("M0")}, drug and dose ${mae("M1")}, same model without literature ${mae("L0")}, with literature ${mae("L1")}, with evidence swapped between compounds ${mae("L1_swap")}. Literature minus no literature: ${pp(b.l1_minus_l0.value)} (95% interval ${b.l1_minus_l0.interval_95.map(x => x.toFixed(2)).join(" to ")} pp). ${b.repeatability_reading} The published evidence below is shown whatever the verdict.`));
+      `Treatment-macro mean absolute error on ${num(b.conditions)} covered held-out conditions: no change ${mae("M0")}, drug and dose ${mae("M1")}, same model without literature ${mae("L0")}, with literature ${mae("L1")}, with evidence swapped between compounds ${mae("L1_swap")}. Literature minus no literature: ${ppd(b.l1_minus_l0.value, 3)} pp (95% interval ${b.l1_minus_l0.interval_95.map(x => ppd(x, 3)).join(" to ")} pp). ${b.repeatability_reading} The published evidence below is shown whatever the verdict.`));
   } else if (b) box.append(el("div", {class: "caution", text: b.status}));
   if (lit.corpus && lit.corpus.eligible !== undefined) box.append(el("p", {class: "fine", text: `Corpus frozen at ${lit.corpus.cutoff}, before Tahoe-100M's first public release: ${num(lit.corpus.eligible)} eligible records; Tahoe-derived, reserved-test, review and post-cut-off sources excluded.`}));
   if (!lit.available) { box.append(el("p", {class: "fine", text: lit.note}), lit.reproduce && lit.reproduce.length ? el("pre", {text: lit.reproduce.join("\n")}) : null); return; }
@@ -518,11 +519,11 @@ function renderLiterature(lit) {
   for (const p of lit.predictions) {
     const t = p.contributions;
     const rows = [["Intercept", null, null, t.intercept], ["Drug and dose (training plates)", p.weights.w_m, p.features.m, t.drug_and_dose], ["E_A comparable published measurements", p.weights.w_EA, p.features.E_A, t.comparable_measurements], ["E_B other-context direction", p.weights.w_EB, p.features.E_B, t.other_context], ["E_C mechanism", p.weights.w_EC, p.features.E_C, t.mechanism]];
-    box.append(el("details", {class: "lit-pred", "data-plate": p.plate, open: lit.predictions.length === 1 || p === lit.predictions[0]}, el("summary", {}, `${p.plate} · measured ${pp(p.measured_delta_pp)} · with literature ${pp(p.predicted_pp.L1)} (error ${p.absolute_error_pp.L1 === null ? "—" : p.absolute_error_pp.L1.toFixed(2)} pp) · without ${pp(p.predicted_pp.L0)} (error ${p.absolute_error_pp.L0 === null ? "—" : p.absolute_error_pp.L0.toFixed(2)} pp)${p.covered ? "" : " · outside the benchmark (not covered)"}`),
+    box.append(el("details", {class: "lit-pred", "data-plate": p.plate, open: lit.predictions.length === 1 || p === lit.predictions[0]}, el("summary", {}, `${p.plate} · measured ${pp(p.measured_delta_pp)} · with literature ${ppd(p.predicted_pp.L1, 2)} pp (error ${p.absolute_error_pp.L1 === null ? "—" : p.absolute_error_pp.L1.toFixed(2)} pp) · without ${ppd(p.predicted_pp.L0, 2)} pp (error ${p.absolute_error_pp.L0 === null ? "—" : p.absolute_error_pp.L0.toFixed(2)} pp)${p.covered ? "" : " · outside the benchmark (not covered)"}`),
       el("table", {class: "lit-terms"}, el("tr", {}, ...["Term", "Fold weight", "Value", "Contribution", "Why"].map(h => el("th", {text: h}))),
-        ...rows.map(([name, w, x, contrib], i) => el("tr", {}, el("td", {text: name}), el("td", {class: "num", text: w === null ? "" : Number(w).toFixed(3)}), el("td", {class: "num", text: i === 0 ? "" : x === null || x === undefined ? "missing → 0" : Number(x).toFixed(3)}), el("td", {class: "num", text: pp(contrib)}),
+        ...rows.map(([name, w, x, contrib], i) => el("tr", {}, el("td", {text: name}), el("td", {class: "num", text: w === null ? "" : Number(w).toFixed(3)}), el("td", {class: "num", text: i === 0 ? "" : x === null || x === undefined ? "missing → 0" : Number(x).toFixed(3)}), el("td", {class: "num", text: `${ppd(contrib, 2)} pp`}),
           el("td", {class: "fine", text: i === 2 ? p.reasons.E_A : i === 3 ? p.reasons.E_B : i === 4 ? p.reasons.E_C : i === 1 ? (p.features.m ? "held-out drug-and-dose value from other plates and lines" : "no drug-and-dose value: 0") : "fitted on the training folds"})))),
-      el("p", {class: "fine"}, el("b", {text: "Arithmetic: "}), p.arithmetic, `. Dose activity: ${p.reasons.a_dose}. Swap control (another compound's evidence): ${pp(p.predicted_pp.L1_swap)}.`),
+      el("p", {class: "fine"}, el("b", {text: "Arithmetic: "}), p.arithmetic, `. Dose activity: ${p.reasons.a_dose}. Swap control (another compound's evidence): ${ppd(p.predicted_pp.L1_swap, 2)} pp.`),
       p.fallbacks.length ? el("ul", {class: "tight fine lit-fallbacks"}, ...p.fallbacks.map(f => el("li", {}, el("b", {text: `${f.evidence}: `}), `${f.value}. ${f.why || ""}`))) : null));
   }
   const filters = [["all", "All published records"], ["influenced", "Influenced this prediction"], ["measurement", "Previously published measurements"], ["same", "Same cell line"], ["agree", "Agree with Tahoe"], ["conflict", "Conflict with Tahoe"]];
