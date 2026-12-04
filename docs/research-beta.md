@@ -41,7 +41,8 @@ Then open <http://127.0.0.1:8765/>. Uploads and imports stay in
 | Setup | Compare shows |
 | --- | --- |
 | **As cloned** (no weights, no private cache) | **Cycling:** the committed Tahoe-100M pair (Topotecan, BT-474 vs SW480; see `examples/compare/`), with its held-out predictions, per-well rows, source and literature records. **Viability:** the published pair is shown with its study, links, attribution, exposure note and import step, but no reading. Its predictions read *unavailable*. **Synthetic example:** works, on the SYNTHETIC demonstration checkpoint. |
-| **After importing the GDSC2 archive** | The published pair's measurements, per-plate rows and the literature comparison. Download `GDSC2_public_raw_data_27Oct23.csv.zip` (122,676,850 bytes) from [Sanger](https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_public_raw_data_27Oct23.csv.zip) and choose it on the Compare tab. It is checked by size and SHA-256 (`7bc484eb…3f3fc1bfc6`) and read on this machine only. QHL stores no reading. Credit: Genome Research Limited, under [Sanger's data usage policy](https://depmap.sanger.ac.uk/documentation/data-usage-policy/). |
+| **After importing the GDSC2 archive** | The published pair's measurements, per-plate rows and the literature comparison. Download `GDSC2_public_raw_data_27Oct23.csv.zip` (122,676,850 bytes) from [Sanger](https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_public_raw_data_27Oct23.csv.zip) and choose it on the Compare tab. It is checked by size and SHA-256
+(`7bc484eb0e859d58bfca30f72121cd353b26d35b28d18549464d496f3fc1bfc6`) and read on this machine only. QHL stores no reading. Credit: Genome Research Limited, under [Sanger's data usage policy](https://depmap.sanger.ac.uk/documentation/data-usage-policy/). |
 | **With research weights** | The four frozen viability predictions for the published pair and the synthetic example, next to the measurements. |
 
 ### Research weights
@@ -73,7 +74,7 @@ An upload never fits, refits or tunes a model.
 ## Five-minute walkthrough
 
 Start the page (`python src/workspace.py serve`) and open it. Have the GDSC2
-archive downloaded if you want step 2 with measurements. Times are a guide.
+archive downloaded if you want the published pair's measurements. Times are a guide.
 
 **0:00 · The page.** Compare is the first tab. Five numbered steps run down
 the page: drug, two cell models at one dose, measured and predicted, source,
