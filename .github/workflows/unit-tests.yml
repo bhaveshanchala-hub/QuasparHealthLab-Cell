@@ -44,3 +44,4 @@ jobs:
           python tests/test_cell_state_view.py
           python tests/test_chembl_index.py
           python tests/test_coverage_report.py
+          python tests/test_plate_repeatability.py
