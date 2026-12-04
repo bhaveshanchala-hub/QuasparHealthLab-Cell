@@ -29,14 +29,19 @@ footer{padding-top:8px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
 .walk{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px;background:#fdfcff}.walk>h2{margin-bottom:2px}.q{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.q h3{margin-top:0;font-size:1.05rem}.q .num-badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ece6fb;color:#4c2ba1;font-size:.8rem;margin-right:8px}
 .qgrid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}.lead{color:var(--ink);font-weight:600;font-size:1rem;margin:6px 0 10px}.tag.feat{background:#ece6fb;color:var(--pred)}.wrong{color:#8a1f1f;font-weight:650}.right{color:#22622f;font-weight:650}
 @media(max-width:820px){.qgrid{grid-template-columns:1fr}}
+.cmp-step{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}.cmp-step>h3{margin-top:0;font-size:1.06rem}.cmp-step .num-badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ece6fb;color:#4c2ba1;font-size:.8rem;margin-right:8px}
+.endpoint-box{border:1px solid var(--line);border-left:5px solid var(--meas);border-radius:12px;padding:9px 13px;margin:8px 0;background:#fbfdfd}.endpoint-box[data-endpoint=cycling]{border-left-color:#2f8f9d;background:#f8fbfc}.endpoint-box b.ep{font-size:1rem}.unit{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:#f3f1f7;border-radius:6px;padding:1px 6px}
+.syn-flag{background:repeating-linear-gradient(135deg,#fff3d1 0 14px,#fde4a6 14px 28px);border:2px solid #b97a00;color:#5c3b00;border-radius:12px;padding:10px 14px;font-weight:750;margin:10px 0;letter-spacing:.01em}.syn-flag[hidden]{display:none}
+body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border-radius:6px}td.syn,span.syn-cell{background:repeating-linear-gradient(135deg,#fff3d1 0 7px,#fde9b8 7px 14px)}.tag.syn{border:1px solid #b97a00}
+.cmp-table td,.cmp-table th{min-width:6.5rem}.cmp-table td.reason{min-width:14rem;max-width:30rem;white-space:normal}.cmp-pick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:8px 0}.cmp-pick label{display:grid;gap:3px;font-size:.84rem;font-weight:600}.cmp-pick select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:200px;max-width:100%;background:#fff}
 @media(max-width:820px){.grid2,.grid2.wide,.card{grid-template-columns:1fr}main,header,footer{padding-left:14px;padding-right:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 <header><span class="mark" aria-hidden="true">Q</span><span class="brand">Quaspar Health Lab</span><span> / Experiment workspace</span></header>
 <main>
 <h1>Experiment workspace</h1>
-<p class="summary">Import a drug, your samples and a plate map, then inspect what was measured next to what the saved QHL models predict. Files stay on this machine.</p>
-<div id="synthetic" class="banner" hidden></div>
+<p class="summary">Choose a drug, compare two cell models at the same dose, read the measured response next to any eligible model prediction, then open the source and see what the literature measured. Research beta: files stay on this machine.</p>
+<div id="synthetic" class="syn-flag" role="note" hidden></div>
 <div id="message" class="alert" role="alert" hidden></div>
 <section class="bar panel" aria-label="Session">
 <button id="load-published" class="primary">Load published experiment</button>
@@ -53,10 +58,25 @@ footer{padding-top:8px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
 <div class="steps"><button id="example-missing" class="plain">Load the example with an expression file that lacks required genes</button><button id="example-dna" class="plain">Load the example with a DNA-only file</button></div>
 </details>
 <nav class="bar panel" aria-label="Workspace sections"><span class="buttons" role="group">
-<button id="tab-drug" data-tab="drug" aria-pressed="true">1 · Drug</button><button id="tab-samples" data-tab="samples" aria-pressed="false">2 · Samples</button><button id="tab-plate" data-tab="plate" aria-pressed="false">3 · Plate</button><button id="tab-results" data-tab="results" aria-pressed="false">4 · Results</button><button id="tab-cellstate" data-tab="cellstate" aria-pressed="false">5 · Cell state</button></span>
+<button id="tab-compare" data-tab="compare" aria-pressed="true">Compare</button><button id="tab-drug" data-tab="drug" aria-pressed="false">1 · Drug</button><button id="tab-samples" data-tab="samples" aria-pressed="false">2 · Samples</button><button id="tab-plate" data-tab="plate" aria-pressed="false">3 · Plate</button><button id="tab-results" data-tab="results" aria-pressed="false">4 · Results</button><button id="tab-cellstate" data-tab="cellstate" aria-pressed="false">5 · Cell state</button></span>
 <span id="progress" class="fine"></span></nav>
 
-<section id="panel-drug" class="panel pad">
+<section id="panel-compare" class="panel pad" aria-labelledby="cmp-title">
+<h2 id="cmp-title">Compare two cell models at one dose</h2>
+<p class="fine">Five steps on one page. Viability and RNA-defined cycling fraction are different endpoints: each keeps its own unit and is predicted only by its own models.</p>
+<div id="cmp-flag" class="syn-flag" role="note" hidden></div>
+<div class="cmp-step" id="cmp-step-1"><h3><span class="num-badge">1</span>Choose a drug</h3>
+<div class="cmp-pick"><label>Drug<select id="cmp-drug"></select></label><span id="cmp-load" class="steps"></span></div>
+<div id="cmp-drug-body"></div></div>
+<div class="cmp-step" id="cmp-step-2"><h3><span class="num-badge">2</span>Choose two cell models at the same dose</h3>
+<div class="cmp-pick" id="cmp-pick"></div><div id="cmp-pick-note" class="fine"></div></div>
+<div class="cmp-step" id="cmp-step-3"><h3><span class="num-badge">3</span>Measured response and eligible predictions</h3><div id="cmp-result"></div></div>
+<div class="cmp-step" id="cmp-step-4"><h3><span class="num-badge">4</span>Open the source</h3><div id="cmp-source"></div></div>
+<div class="cmp-step" id="cmp-step-5"><h3><span class="num-badge">5</span>What the literature measured</h3><div id="cmp-lit"></div></div>
+<details class="cmp-step" id="cmp-reproduce"><summary>Reproduce these numbers from the command line</summary><pre id="cmp-commands"></pre></details>
+</section>
+
+<section id="panel-drug" class="panel pad" hidden>
 <h2>Drug</h2><p class="fine">A SMILES file, a single-compound SDF, or a catalog identifier. The structure is compared with the catalog by exact parent InChIKey; nothing is looked up outside this machine.</p>
 <div class="upload"><label>Structure file (.smi, .sdf, .mol)<input id="drug-file" type="file" accept=".smi,.smiles,.txt,.sdf,.mol,.sd"></label>
 <label>Catalog identifier<input id="drug-id" type="text" placeholder="Broad ID, exact name or GDSC drug id" autocomplete="off"></label><button id="drug-id-add" class="plain">Look up</button></div>
@@ -98,7 +118,7 @@ footer{padding-top:8px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
 <footer>Open-source research prototype · QuasparHealthLab. It describes assay response in laboratory samples and gives no treatment recommendation for any patient. Uploads are stored only in this machine's session folder; the page makes no outside request.</footer>
 <script nonce="__NONCE__">
 "use strict";
-let state = null, tab = "drug", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
+let state = null, tab = "compare", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
 const MODELS = ["E0_dose_median", "E1_tissue", "E2_expression", "E2_scaled"];
 const HUES = [258, 27, 135, 330, 212, 52];
 const swatch = (index, depth) => `hsl(${HUES[index % HUES.length]},${62 + 14 * depth}%,${88 - 16 * depth}%)`;
@@ -146,13 +166,17 @@ async function upload(kind, input) {
 }
 function show(name) {
   tab = name;
-  for (const key of ["drug", "samples", "plate", "results", "cellstate"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  for (const key of ["compare", "drug", "samples", "plate", "results", "cellstate"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
   if (name === "cellstate") loadCellState();
+  if (name === "compare") loadCompare();
 }
 
 function renderTop() {
   const m = state.models;
-  $("synthetic").hidden = !m.synthetic; $("synthetic").textContent = m.synthetic ? m.notice + ". This demonstration checkpoint has random weights and was fitted to no data; it only shows how the workspace behaves." : "";
+  const synInputs = !!(state.example && state.example.kind === "synthetic");
+  const flags = [synInputs ? state.example.notice + "." : null, m.synthetic ? m.notice + ". This demonstration checkpoint has random weights and was fitted to no data; it only shows how the workspace behaves." : null].filter(Boolean);
+  $("synthetic").hidden = !flags.length; $("synthetic").textContent = flags.join(" ");
+  document.body.classList.toggle("synthetic-session", synInputs);
   clear($("model-line")).append("Models: " + m.label);
   $("mode-blinded").setAttribute("aria-pressed", String(state.mode.blinded)); $("mode-open").setAttribute("aria-pressed", String(!state.mode.blinded));
   const n = state.conditions.length, predicted = state.conditions.filter(c => MODELS.some(k => c.predicted[k].status === "predicted")).length;
@@ -323,13 +347,14 @@ function importBox(w) {
     el("p", {class: "fine", id: "import-status", "aria-live": "polite"}),
     el("p", {class: "fine", text: w.after_import}));
 }
-async function importArchive(input) {
+async function importArchive(input, stay) {
   const file = input.files[0]; if (!file) return;
-  const status = $("import-status"); if (status) status.textContent = `Checking ${file.name} and extracting the wells… this takes about 10 seconds.`;
+  const status = $(stay ? "cmp-import-status" : "import-status"); if (status) status.textContent = `Checking ${file.name} and extracting the wells… this takes about 10 seconds.`;
   input.disabled = true;
   const next = await call(`/api/published/import?name=${encodeURIComponent(file.name)}`, {method: "POST", body: file, headers: {"Content-Type": "application/zip"}});
   input.disabled = false; input.value = "";
-  if (next) { state = next; render(); show("results"); const q2 = $("q2"); if (q2) q2.scrollIntoView({block: "start"}); }
+  if (next && stay) { state = next; cmpView = null; render(); show("compare"); }
+  else if (next) { state = next; render(); show("results"); const q2 = $("q2"); if (q2) q2.scrollIntoView({block: "start"}); }
   else if ($("import-status")) $("import-status").textContent = "";
 }
 function exposureText(x) {
@@ -467,6 +492,232 @@ function renderResults() {
   const others = members.flatMap(c => (c.measured ? c.measured.other_readouts : []).map(o => ({c, o})));
   if (others.length) box.append(el("h3", {}, "Other measured readouts ", tag("meas", "measured")), el("div", {class: "scroll"}, el("table", {id: "other-readouts"}, el("tr", {}, ...["Sample", "Readout", "Mean", "Unit", "Wells", ""].map(t => el("th", {text: t}))), others.map(({c, o}) => el("tr", {}, el("td", {text: c.sample}), el("td", {text: o.readout_as_uploaded}), el("td", {class: "num", text: String(Number(o.mean.toPrecision(6)))}), el("td", {text: o.unit}), el("td", {class: "num", text: String(o.n_wells)}), el("td", {class: "fine", text: o.note}))))));
 }
+
+// ---- compare: drug → two cell models at one dose → measured and predicted → source → literature ----
+let cmp = {drug: null, endpoint: null, dose: null, a: null, b: null}, cmpOptions = null, cmpView = null, cmpSeq = 0;
+function cmpReset() { cmp = {drug: null, endpoint: null, dose: null, a: null, b: null}; cmpOptions = null; cmpView = null; cmpSeq++; }   // a reply still in flight is for the old session: drop it
+const cmpNum = (endpoint, v) => endpoint === "cycling" ? csPp(v) : fmt(v);
+const cmpUnitShort = endpoint => endpoint === "cycling" ? "pp" : "log2";
+async function loadCompare() {
+  const seq = ++cmpSeq;
+  const o = await call("/api/compare/options"); if (!o || seq !== cmpSeq) return;
+  cmpOptions = o;
+  if (!cmp.drug || !o.drugs.some(d => d.id === cmp.drug)) cmp = {drug: o.default, endpoint: null, dose: null, a: null, b: null};
+  renderCompareChooser(o);
+  await showCompare(seq);
+}
+async function showCompare(seq) {
+  if (seq === undefined) seq = ++cmpSeq;
+  if (!cmp.drug) { renderCompareEmpty(); return; }
+  const q = new URLSearchParams(Object.entries(cmp).filter(([, v]) => v !== null && v !== undefined && v !== ""));
+  const v = await call(`/api/compare/view?${q}`); if (!v || seq !== cmpSeq) return;
+  cmpView = v; Object.assign(cmp, {endpoint: v.selection.endpoint, dose: v.selection.dose, a: v.selection.a, b: v.selection.b});
+  renderCompare(v);
+}
+function cmpSet(changes) { Object.assign(cmp, changes); showCompare(); }
+function renderCompareChooser(o) {
+  const select = clear($("cmp-drug")), mine = o.drugs.filter(d => d.session), tahoe = o.drugs.filter(d => !d.session);
+  const label = d => `${d.label} · ${d.endpoints.map(e => e.endpoint === "cycling" ? "RNA-defined cycling fraction" : "viability").join(" and ")}${d.synthetic ? " · SYNTHETIC example" : ""}${d.comparable ? "" : " · one cell model only"}`;
+  if (mine.length) select.append(el("optgroup", {label: `This session: ${o.session.source}`}, mine.map(d => el("option", {value: d.id, text: label(d)}))));
+  if (tahoe.length) select.append(el("optgroup", {label: `Tahoe-100M: ${o.cell_state.source === "local" ? "this machine's import" : "committed examples"}`}, tahoe.map(d => el("option", {value: d.id, text: label(d)}))));
+  if (cmp.drug) select.value = cmp.drug;
+  const load = clear($("cmp-load"));
+  if (!o.session.published_imported && o.session.kind !== "published") load.append(el("button", {class: "plain", id: "cmp-load-published", text: "Open the published GDSC2 pair (viability)", onclick: () => $("load-published").click()}));
+  if (o.session.kind !== "synthetic") load.append(el("button", {class: "plain", id: "cmp-load-example", text: "Open the SYNTHETIC example", onclick: () => $("load-example").click()}));
+  const flag = $("cmp-flag"); flag.hidden = !o.notices.length; flag.textContent = o.notices.join(" ");
+}
+function renderCompareEmpty() {
+  for (const id of ["cmp-drug-body", "cmp-pick", "cmp-pick-note", "cmp-result", "cmp-source", "cmp-lit", "cmp-commands"]) clear($(id));
+  $("cmp-drug-body").append(el("p", {class: "fine", text: "No drug with a measurement on this machine yet. Open the published GDSC2 pair or the synthetic example above, or upload your own files in tabs 1 to 3."}));
+}
+function cmpEvidenceList(ev, endpoint) {
+  if (endpoint === "cycling") return el("dl", {}, el("dt", {text: "Sample type"}), el("dd", {text: "cancer cell line (Tahoe-100M pool)"}),
+    el("dt", {text: "Held-out prediction"}), el("dd", {text: ev.in_supported_domain ? "yes: this plate and this line were left out of its training" : ev.note || "no"}),
+    ...Object.entries(ev.training_status || {}).map(([k, t]) => [el("dt", {text: k.replace(/_/g, " ")}), el("dd", {class: "fine", text: t})]).flat(),
+    ev.not_eligible && ev.not_eligible.length ? [el("dt", {text: "Not eligible"}), el("dd", {class: "fine", text: ev.not_eligible.map(n => `${n.plate} ${n.treated_well}: ${n.reason}`).join("; ")})] : null);
+  return el("dl", {}, el("dt", {text: "Sample type"}), el("dd", {text: ev.sample_type || "not in the sample metadata"}),
+    el("dt", {text: "Tissue · donor"}), el("dd", {text: `${ev.tissue || "—"} · ${ev.donor_code || "—"}`}),
+    el("dt", {text: "Model domain"}), el("dd", {}, ev.in_supported_domain ? tag("ok", "cell line: supported") : tag("held", "outside the models' evidence"), ev.note ? el("div", {class: "fine", text: ev.note}) : null),
+    el("dt", {text: "Pretreatment RNA"}), el("dd", {text: ev.pretreatment_rna}),
+    el("dt", {text: "Wells"}), el("dd", {class: "fine", text: ev.wells.join(", ") || "—"}));
+}
+function renderCompareDrug(v) {
+  const box = clear($("cmp-drug-body")), de = v.drug_evidence || {};
+  const svg = de.svg ? svgNode(de.svg) : null;
+  const facts = el("dl", {id: "cmp-drug-facts"}, el("dt", {text: "Names"}), el("dd", {text: v.drug.names.join(" · ")}),
+    de.inchikey ? [el("dt", {text: "Parent InChIKey"}), el("dd", {class: "hash", text: de.inchikey})] : null,
+    de.formula ? [el("dt", {text: "Formula · weight"}), el("dd", {text: `${de.formula} · ${de.molecular_weight}`})] : null,
+    de.status_text ? [el("dt", {text: "QHL viability model"}), el("dd", {id: "cmp-model-status", text: de.status_text})] : null,
+    v.selection.endpoint === "cycling" ? [el("dt", {text: "QHL cell-state model"}), el("dd", {text: "Held-out cell-state predictions exist for a condition only when at least five training conditions remain after its plate and its line are left out."})] : null);
+  const ch = de.chembl, lr = de.literature_records;
+  const chembl = !ch ? null : ch.available ? el("div", {class: "note", id: "cmp-chembl"}, el("b", {text: `Published evidence about the compound (${ch.release}, local index). `}),
+      ch.match_count ? `${ch.matches.join(", ")}: ${num(ch.documents)} documents, ${num(ch.target_potency)} published target potencies${ch.mechanisms.length ? `, mechanism: ${ch.mechanisms.join("; ")}` : ""}; ${num(ch.human_cell_line_activities)} activities in ${num(ch.human_cell_lines)} human cell lines. ` : "No ChEMBL compound has this structure: no published target, mechanism or human-cell measurement is indexed for it. ",
+      ...linkList(ch.links), el("div", {class: "fine", text: `${ch.text} ${ch.license}.`}))
+    : el("div", {class: "note", id: "cmp-chembl"}, el("b", {text: "Published evidence about the compound: "}), ch.text, el("pre", {text: ch.commands.join("\n")}));
+  const lit = lr ? el("p", {class: "fine", id: "cmp-lit-by-structure", text: lr.found ? `Frozen literature corpus: ${num(lr.records)} record(s) for this structure, ${num(lr.published_measurements)} previously published measurement(s). ${lr.text}` : lr.text}) : null;
+  box.append(el("div", {class: svg ? "card" : ""}, svg ? el("div", {class: "structure"}, svg) : null, el("div", {}, facts, chembl, lit)));
+}
+function renderComparePick(v) {
+  const box = clear($("cmp-pick")), ch = v.choices;
+  if (ch.endpoints.length > 1) box.append(el("label", {}, "Endpoint", el("span", {class: "buttons", role: "group"}, ch.endpoints.map(e => el("button", {"aria-pressed": String(e.id === v.selection.endpoint), "data-endpoint": e.id, text: e.name, onclick: () => cmpSet({endpoint: e.id, dose: null, a: null, b: null})})))));
+  else box.append(el("label", {}, "Endpoint", el("span", {id: "cmp-endpoint-name", class: "fine", style: "padding:8px 0", text: v.endpoint.name})));
+  box.append(el("label", {}, "Dose", el("select", {id: "cmp-dose", onchange: e => cmpSet({dose: e.target.value, a: null, b: null})}, ch.doses.map(d => el("option", {value: d.id, selected: d.id === v.selection.dose, text: `${d.label} · ${d.cells} cell model(s)${d.supported !== undefined ? `, ${d.supported} with a held-out prediction` : ""}`})))));
+  const pick = (id, key, other) => el("select", {id, onchange: e => cmpSet({[key]: e.target.value})}, ch.cells.map(c => el("option", {value: c.id, selected: c.id === v.selection[key], disabled: c.id === v.selection[other], text: c.label})));
+  box.append(el("label", {}, "Cell model A", pick("cmp-a", "a", "b")), el("label", {}, "Cell model B", pick("cmp-b", "b", "a")),
+    el("button", {class: "plain", id: "cmp-swap", text: "Swap A and B", disabled: !v.ready, onclick: () => cmpSet({a: v.selection.b, b: v.selection.a})}));
+  const note = clear($("cmp-pick-note"));
+  note.append(v.message ? el("div", {class: "caution", text: v.message}) : el("span", {text: `Same drug, same dose: ${v.selection.dose_label}.`}));
+}
+function renderCompareResult(v) {
+  const box = clear($("cmp-result")), ep = v.endpoint, e = v.selection.endpoint, [A, B] = v.cells;
+  box.append(el("div", {class: "endpoint-box", id: "cmp-endpoint", "data-endpoint": e},
+    el("div", {}, "Endpoint: ", el("b", {class: "ep", text: ep.name}), " · measured unit ", el("span", {class: "unit", text: ep.measured_unit})),
+    el("div", {class: "fine", text: ep.what}),
+    el("div", {class: "fine", text: `Assay: ${ep.assay}. Exposure: ${ep.exposure.statement}`})));
+  if (!A || !B) return;
+  const syn = v.synthetic.inputs, synModel = v.synthetic.model;
+  const mcell = (side, role) => { const m = side.measured; const td = el("td", {class: "num" + (syn ? " syn" : ""), "data-role": role, "data-kind": "measured", "data-value": m.value === null || m.value === undefined ? null : String(m.value)}); if (m.value === null || m.value === undefined) td.append(el("span", {class: "fine withheld", text: m.status === "import_needed" ? "not on this machine" : m.status.replace("_", " ")})); else td.append(cmpNum(e, m.value), el("div", {class: "fine", text: e === "cycling" ? `${m.n_plates} plate(s), ${num(m.treated_cells)} cells` : `n=${m.n_wells} well(s)${m.n_plates ? `, ${m.n_plates} plate(s)` : ""}`})); return td; };
+  const head = el("tr", {}, el("th", {text: ""}), el("th", {text: `A · ${A.label}`}), el("th", {text: `B · ${B.label}`}), el("th", {text: `A − B (${cmpUnitShort(e)})`}), el("th", {text: "Status or reason"}));
+  const mText = [A, B].filter(s => s.measured.text).map(s => `${s.id}: ${s.measured.text}`).join(" ");
+  const rows = [el("tr", {"data-row": "measured"}, el("td", {}, `Measured ${e === "cycling" ? "change in cycling fraction" : "viability"} `, tag("meas", "measured"), syn ? [" ", tag("syn", "synthetic")] : null), mcell(A, "A"), mcell(B, "B"),
+    el("td", {class: "num diff", "data-kind": "measured-difference", "data-value": v.difference.measured === null ? null : String(v.difference.measured), text: v.difference.measured === null ? "—" : cmpNum(e, v.difference.measured)}),
+    el("td", {class: "reason fine", text: mText || (e === "cycling" ? "Mean over the eligible treated wells, one per plate; per-plate rows below." : [A.measured.summary ? A.measured.summary.replace(/\.?$/, ".") : "", syn ? "Generated by QHL; no assay was run." : ""].filter(Boolean).join(" "))}))];
+  if (e === "viability" && A.measured.percent_of_vehicle !== undefined && A.measured.percent_of_vehicle !== null && B.measured.percent_of_vehicle !== null && B.measured.percent_of_vehicle !== undefined)
+    rows.push(el("tr", {"data-row": "measured-percent"}, el("td", {}, "Measured, % of same-plate DMSO ", tag("meas", "measured")), el("td", {class: "num", "data-value": String(A.measured.percent_of_vehicle), text: pct(A.measured.percent_of_vehicle)}), el("td", {class: "num", "data-value": String(B.measured.percent_of_vehicle), text: pct(B.measured.percent_of_vehicle)}),
+      el("td", {class: "num diff", "data-kind": "percent-difference", "data-value": String(v.difference.percent_points), text: pp(v.difference.percent_points)}), el("td", {class: "reason fine", text: "The same measurement in the assay's own scale: 100% is the plate's DMSO wells, 0% its blank wells."})));
+  A.predictions.forEach((pa, i) => {
+    const pb = B.predictions[i], d = v.difference.predictions[pa.model];
+    const pcell = (p, role) => p.status === "predicted" || p.status === "reference" ? el("td", {class: "num", "data-role": role, "data-model": p.model, "data-value": String(p.value)}, cmpNum(e, p.value), p.flags && p.flags.length ? el("span", {title: p.flags.join(" · "), text: " ⚑"}) : null) : el("td", {class: "withheld", "data-role": role, "data-model": p.model, "data-status": p.status, text: p.status});
+    const reasons = [...new Set([pa, pb].filter(p => p.status !== "predicted" && p.status !== "reference" && p.reason).map(p => p.reason))];
+    const why = reasons.length ? reasons.map(r => ([pa, pb].filter(p => p.reason === r).length === 2 ? "Both: " : `${(pa.reason === r ? A : B).id}: `) + r).join(" ")
+      : pa.model === "E0_dose_median" ? "Zero by construction: E0 has no cell term. It is not a prediction that the cells respond alike."
+      : pa.model === "E1_tissue" && d === 0 ? "Zero: both samples have the same tissue, and E1's only cell term is tissue."
+      : pa.model === "M0_no_change" ? "Reference: predicts no change for every condition; needs no training."
+      : e === "cycling" ? "Held out: mean over the plates where this condition was covered." : pa.flags && pa.flags.length ? pa.flags.join(" ") : "";
+    rows.push(el("tr", {"data-row": pa.model}, el("td", {}, pa.label + " ", tag(pa.status === "predicted" ? "pred" : "held", pa.status === "predicted" ? (e === "cycling" ? "predicted, held out" : "predicted") : pa.status === "reference" ? "reference, no training" : pa.status), synModel ? [" ", tag("syn", "synthetic model")] : syn && pa.status === "predicted" ? [" ", tag("syn", "synthetic inputs")] : null),
+      pcell(pa, "A"), pcell(pb, "B"), el("td", {class: "num diff", "data-kind": "predicted-difference", "data-model": pa.model, "data-value": d === null || d === undefined ? null : String(d), text: d === null || d === undefined ? "—" : cmpNum(e, d)}), el("td", {class: "reason fine", text: why})));
+  });
+  box.append(el("div", {class: "scroll"}, el("table", {id: "cmp-table", class: "cmp-table"}, head, rows)));
+  box.append(el("p", {class: "fine", id: "cmp-units", text: `Measured: ${ep.measured_unit}. Predicted: ${ep.predicted_unit}. ${ep.models_note}`}));
+  const statuses = [A, B].flatMap(s => s.predictions.map(p => p.status));
+  if (statuses.every(x => x !== "predicted")) box.append(el("div", {class: "caution", id: "cmp-withheld", text: `No model prediction is shown for this pair. ${[...new Set([A, B].flatMap(s => s.predictions.filter(p => p.reason).map(p => p.reason)))].slice(0, 2).join(" ")} The measurements above are shown regardless.`}));
+  for (const c of v.cautions) box.append(el("div", {class: "caution", text: c}));
+  if (A.measured.status === "import_needed") box.append(cmpImportBox());
+  box.append(el("h3", {text: "Per-plate values"}), cmpPlates(v));
+  box.append(el("h3", {text: "What each cell model is"}), el("div", {class: "grid2", id: "cmp-evidence"}, [A, B].map(s => el("div", {class: "note", "data-role": s.role}, el("b", {text: `${s.role} · ${s.label}`}), cmpEvidenceList(s.evidence, e)))));
+}
+function cmpImportBox() {
+  const input = el("input", {id: "cmp-archive", type: "file", accept: ".zip,application/zip"});
+  input.addEventListener("change", () => importArchive(input, true));
+  const info = state.published ? state.published.import : null;
+  return el("div", {class: "note", id: "cmp-import"}, el("b", {text: "Import the official archive to see these measurements. "}),
+    info ? ["Download ", link(info.url, info.file), ` (${info.bytes.toLocaleString("en")} bytes) from Sanger, then choose it here. It is checked by size and SHA-256 and read on this machine only.`] : null,
+    el("div", {class: "upload"}, el("label", {}, "GDSC2 8.5 raw-data archive (.zip)", input)), el("p", {class: "fine", id: "cmp-import-status", "aria-live": "polite"}));
+}
+function cmpPlates(v) {
+  const e = v.selection.endpoint;
+  if (e === "cycling") {
+    const t = el("table", {id: "cmp-plates"}, el("tr", {}, ...["Cell model", "Plate", "Treated well", "Cells (treated / DMSO)", "Cycling, DMSO", "Cycling, treated", "Measured change", "Drug and dose", "Drug, dose and baseline state", "Held out?", "Other plate of this condition"].map(h => el("th", {text: h}))));
+    for (const s of v.cells) for (const p of s.measured.plates) t.append(el("tr", {"data-role": s.role, "data-plate": p.plate}, el("td", {text: `${s.role} · ${s.label}`}), el("td", {text: p.plate}), el("td", {class: "hash", text: p.treated_well}),
+      el("td", {class: "num", text: `${num(p.treated_cells)} / ${num(p.vehicle_cells)}`}), el("td", {class: "num", text: csPct(p.cycling_vehicle)}), el("td", {class: "num", text: csPct(p.cycling_treated)}),
+      el("td", {class: "num diff", "data-value": String(p.measured), text: csPp(p.measured)}), el("td", {class: "num", text: csPp(p.predicted.M1_drug_dose)}), el("td", {class: "num", text: csPp(p.predicted.M2_drug_dose_composition)}), el("td", {class: "fine", text: p.covered ? "yes" : "no"}), el("td", {class: "num", text: csPp(p.replicate)})));
+    return el("div", {class: "scroll"}, t);
+  }
+  const rows = v.source.rows || [];
+  if (rows.length) return el("div", {class: "scroll"}, el("table", {id: "cmp-plates"}, el("tr", {}, ...["Cell model", "Plate", "Well", "Raw reading", "DMSO mean (wells)", "Blank mean (wells)", "% of DMSO", "log2"].map(h => el("th", {text: h}))),
+    rows.map(r => el("tr", {"data-plate": r.plate}, el("td", {text: r.cell}), el("td", {class: "num", text: r.plate}), el("td", {class: "num", text: `${r.well} (POSITION ${r.position})`}), el("td", {class: "num", text: r.reading}), el("td", {class: "num", text: `${r.vehicle_mean.toFixed(0)} (${r.vehicle_wells})`}), el("td", {class: "num", text: `${r.blank_mean.toFixed(0)} (${r.blank_wells})`}), el("td", {class: "num", "data-value": String(r.percent_of_vehicle), text: pct(r.percent_of_vehicle)}), el("td", {class: "num", "data-value": String(r.log2), text: fmt(r.log2)})))));
+  return el("p", {class: "fine", text: `Wells: ${v.cells.map(s => `${s.id}: ${s.evidence.wells.join(", ") || "none"}`).join(" · ")}. Open the Plate tab to click each well and read its value.`});
+}
+function renderCompareSource(v) {
+  const box = clear($("cmp-source")), src = v.source;
+  box.append(el("p", {id: "cmp-dataset"}, el("b", {text: src.dataset}), src.role ? el("span", {class: "fine", text: ` · ${src.role}`}) : null, src.stored ? el("span", {class: "fine", text: ` · stored: ${src.stored}`}) : null));
+  if (src.links.length) box.append(el("p", {id: "cmp-links"}, ...linkList(src.links.map(l => ({href: l.href, label: l.label})))));
+  if (src.archive) box.append(el("p", {class: "fine", id: "cmp-archive-line", text: `Archive ${src.archive.file}, ${src.archive.bytes.toLocaleString("en")} bytes, SHA-256 ${src.archive.sha256}: ${src.archive.imported ? "imported and verified on this machine" : "not imported yet"}.`}));
+  if (src.how_to_find) box.append(el("p", {class: "fine", text: src.how_to_find}));
+  if (v.selection.endpoint === "cycling" && src.rows.length) box.append(el("div", {class: "scroll"}, el("table", {id: "cmp-wells"}, el("tr", {}, ...["Cell model", "Plate", "Treated well", "Same-plate DMSO wells", "Cells (treated / DMSO)"].map(h => el("th", {text: h}))),
+    src.rows.map(r => el("tr", {}, el("td", {text: r.name ? `${r.name} (${r.cell})` : r.cell}), el("td", {text: r.plate}), el("td", {class: "hash", text: r.treated_well}), el("td", {class: "hash", text: r.vehicle_wells.join(", ")}), el("td", {class: "num", text: `${num(r.treated_cells)} / ${num(r.vehicle_cells)}`}))))));
+  if (src.files && src.files.length) box.append(el("ul", {class: "tight fine", id: "cmp-files"}, src.files.map(f => el("li", {}, `${f.role}: ${f.name} `, el("span", {class: "hash", text: `SHA-256 ${f.sha256}`})))));
+  if (src.note) box.append(el("p", {class: "fine", text: src.note}));
+  if (src.attribution) box.append(el("p", {class: "fine", id: "cmp-attribution", text: src.attribution + (src.citation ? ` Cite: ${src.citation}` : "")}));
+  const buttons = el("div", {class: "steps"});
+  if (v.selection.endpoint === "cycling") buttons.append(el("button", {class: "plain", id: "cmp-open-cellstate", text: "Open the cell-state detail for A", onclick: () => openCellState(v.selection.dose, v.selection.a)}), el("button", {class: "plain", text: "… for B", onclick: () => openCellState(v.selection.dose, v.selection.b)}));
+  else if (state.plates.length) buttons.append(el("button", {class: "plain", id: "cmp-open-plate", text: "Show A's wells on the plate", onclick: () => openWell(v.cells[0])}), el("button", {class: "plain", text: "… B's wells", onclick: () => openWell(v.cells[1])}));
+  if (state.published && state.published.imported && v.selection.endpoint === "viability") buttons.append(el("button", {class: "plain", id: "cmp-open-walkthrough", text: "Read the four-question walkthrough", onclick: () => { show("results"); $("published").scrollIntoView({block: "start"}); }}));
+  box.append(buttons);
+}
+function openWell(side) {
+  const first = side && side.evidence.wells[0]; if (!first) return;
+  const [plate, well] = first.split(" "); const index = state.plates.findIndex(p => p.plate === plate);
+  if (index < 0) return; plateIndex = index; selected = `${plate}|${well}`; colour = state.mode.outcomes_loaded ? "measured" : "layout"; renderPlate(); show("plate");
+}
+async function openCellState(dose, line) {
+  show("cellstate"); await loadCellState(); if (!cs) return;
+  const drug = cmpView.drug.names.find(n => cs.conditions.some(c => c.drug === n)) || cmpView.drug.label;
+  const row = cs.conditions.find(c => c.drug === drug && String(c.dose_uM) === String(Number(dose)) && c.cell_line === line);
+  if (row && !row.supported) $("cs-supported").checked = false;
+  fillCellState(false); $("cs-drug").value = drug; fillCellState(false); $("cs-dose").value = String(Number(dose)); fillCellState(false); $("cs-line").value = line; showCellState();
+}
+function cmpEffect(r) {
+  if (r.published_measurement) return [el("b", {text: `${csPp(r.effect_pp)} in S + G2/M`}), el("div", {class: "fine", text: Object.keys(r.phase_deltas_pp || {}).map(k => `${k === "G2M" ? "G2/M" : k} ${r.control_value && r.control_value[k] !== undefined ? `${r.control_value[k]}→${r.treated_value[k]}` : ""} (${csPp(r.phase_deltas_pp[k])})`).join("; ") + (r.units ? ` · ${r.units}` : "")})];
+  return r.sign === null || r.sign === undefined ? [el("span", {class: "withheld", text: "no direction"})] : [r.direction_words || ""];
+}
+function renderCompareLiterature(v) {
+  const box = clear($("cmp-lit")), L = v.literature, [A, B] = v.cells;
+  if (L.kind === "published_association") {
+    const a = L.association;
+    box.append(el("p", {class: "lead", id: "cmp-lit-verdict", text: L.verdict}),
+      el("dl", {}, el("dt", {text: "Association"}), el("dd", {text: `${a.compound} and ${a.gene} ${a.biomarker_measured_as}: ${a.expected_direction}`}), el("dt", {text: "Cell context"}), el("dd", {text: a.cell_context}),
+        el("dt", {text: "What the study measured"}), el("dd", {text: a.evidence}),
+        el("dt", {text: "Source"}), el("dd", {id: "cmp-lit-source"}, ...L.sources.flatMap(s => [s.citation + " ", link(s.links.pubmed, `PMID ${s.pmid}`), " · ", link(s.links.pmc, "full text")]))),
+      el("div", {class: "scroll"}, el("table", {id: "cmp-lit-table"}, el("tr", {}, el("th", {text: "Cell model"}), el("th", {text: `${L.columns.slfn11_affymetrix_log2} (source)`}), el("th", {text: `${L.columns.ic50_nM} (source)`}), el("th", {}, "GDSC2 here, % of DMSO ", tag("meas", "measured"))),
+        L.rows.map(r => { const side = v.cells.find(s => s.id === r.cell); return el("tr", {"data-cell": r.cell}, el("td", {text: r.cell}), el("td", {class: "num", text: r.slfn11_affymetrix_log2.toFixed(2)}), el("td", {class: "num", text: r.ic50_nM.toFixed(2)}), el("td", {class: "num", text: side ? pct(side.measured.percent_of_vehicle) : "—"})); }))),
+      el("p", {class: "fine", text: `Source values: ${L.where}; ${L.assay}. ${L.text}`}),
+      el("ul", {class: "tight fine"}, L.explanation.map(t => el("li", {text: t}))));
+    return;
+  }
+  if (L.kind !== "records") {
+    box.append(el("p", {class: "fine", id: "cmp-lit-none", text: L.text}));
+    if (L.summary && L.summary.found) box.append(el("p", {class: "fine", text: `${num(L.summary.records)} cell-cycle record(s) for this structure in the frozen corpus.`}));
+    if (L.reproduce && L.reproduce.length) box.append(el("pre", {text: L.reproduce.join("\n")}));
+    return;
+  }
+  const c = L.counts;
+  box.append(el("p", {class: "fine", id: "cmp-lit-counts"}, el("b", {text: (L.names || [v.drug.label])[0]}), L.chembl_link ? [" · ", link(L.chembl_link, L.chembl_id)] : null,
+    ` · ${num(c.records)} published record(s), ${num(c.published_measurements)} previously published measurement(s) of cells in S or G2/M. Directions: ${num(c.more_cycling)} more cycling, ${num(c.less_cycling)} fewer, ${num(c.no_change)} no change. Against A's Tahoe measurement ${num(c.agree.A)} agree and ${num(c.conflict.A)} conflict; against B's ${num(c.agree.B)} agree and ${num(c.conflict.B)} conflict. Records in this exact line: A ${num(c.same_line.A)}, B ${num(c.same_line.B)}.`));
+  if (L.mechanism) box.append(el("div", {class: "caution", id: "cmp-mechanism"}, el("b", {text: "Mechanism annotation. "}), L.mechanism.text, el("ul", {class: "tight fine"}, L.mechanism.rows.map(r => el("li", {text: r})))));
+  const filter = el("select", {id: "cmp-lit-filter"}, el("option", {value: "measurement", text: "Previously published measurements"}), el("option", {value: "all", text: "All published records"}));
+  const table = el("table", {id: "cmp-lit-table", class: "lit-table"});
+  const draw = () => {
+    clear(table).append(el("tr", {}, ...["Record", "Source", "Cell model", "Dose", "Exposure", "Assay and endpoint", "Effect", "Replicates or uncertainty", "Where in the source", `Agrees with A (${A.label})?`, `Agrees with B (${B.label})?`].map(h => el("th", {text: h}))));
+    const shown = L.records.filter(r => filter.value === "all" || r.published_measurement);
+    for (const r of shown) table.append(el("tr", {"data-record": r.record_id}, el("td", {}, r.published_measurement ? tag("pub", "published measurement") : el("span", {class: "fine", text: r.label})),
+      el("td", {class: "fine"}, ...linkList(r.source_links)), el("td", {class: "fine", text: `${r.cell_model || "—"}${r.cellosaurus_id ? ` (${r.cellosaurus_id})` : ""}${r.tissue ? ` · ${r.tissue}` : ""}`}),
+      el("td", {class: "fine", text: litDose(r)}), el("td", {class: "fine", text: litExposure(r)}), el("td", {class: "fine", text: `${r.assay || "—"} · ${r.endpoint_words || "—"}`}),
+      el("td", {class: "fine"}, ...cmpEffect(r)), el("td", {class: "fine", text: r.replicates || "not reported"}),
+      el("td", {class: "fine quote"}, el("div", {text: r.locator || ""}), r.quote ? el("details", {}, el("summary", {text: "passage"}), el("div", {text: r.quote})) : null),
+      ...["A", "B"].map(k => { const t = r.per_line[k] && r.per_line[k].agreement || "—"; return el("td", {class: "fine"}, t.startsWith("conflicts") ? tag("bad", "conflicts") : t.startsWith("agrees") ? tag("ok", "agrees") : el("span", {text: t})); })));
+    if (!shown.length) table.append(el("tr", {}, el("td", {colspan: 11, class: "withheld", text: "No record in this view."})));
+  };
+  filter.addEventListener("change", draw); draw();
+  box.append(el("div", {class: "upload"}, el("label", {}, "Show", filter)), el("div", {class: "scroll"}, table));
+  if (L.potency && L.potency.n) box.append(el("p", {class: "fine", text: `Potency (a viability-type measurement, not cell-cycle state): ${num(L.potency.n)} IC50/GI50 value(s) in human cell lines, median ${Number(L.potency.median_uM.toPrecision(3))} µM.`}));
+  const b = L.benchmark;
+  const preds = el("details", {id: "cmp-lit-model"}, el("summary", {text: "Did the literature improve the held-out prediction here?"}),
+    b && b.available ? el("p", {class: "fine", text: `Registered benchmark verdict: ${b.verdict} (literature minus no literature ${ppd(b.l1_minus_l0.value, 3)} pp, 95% interval ${b.l1_minus_l0.interval_95.map(x => ppd(x, 3)).join(" to ")} pp).`}) : null,
+    el("table", {}, el("tr", {}, ...["Cell model", "Plate", "Measured", "With literature", "Without", "Error with", "Error without"].map(h => el("th", {text: h}))),
+      ...["A", "B"].flatMap(k => (L.predictions[k] || []).map(p => el("tr", {}, el("td", {text: k}), el("td", {text: p.plate}), el("td", {class: "num", text: csPp(p.measured)}), el("td", {class: "num", text: csPp(p.with_literature)}), el("td", {class: "num", text: csPp(p.without_literature)}), el("td", {class: "num", text: p.error_with === null ? "—" : `${p.error_with.toFixed(2)} pp`}), el("td", {class: "num", text: p.error_without === null ? "—" : `${p.error_without.toFixed(2)} pp`}))))),
+    el("p", {class: "fine", text: L.separation || ""}));
+  box.append(preds);
+}
+function renderCompare(v) {
+  renderCompareDrug(v); renderComparePick(v); renderCompareResult(v); renderCompareSource(v); renderCompareLiterature(v);
+  clear($("cmp-commands")).append(v.reproduce.join("\n"));
+  const flag = $("cmp-flag"), notes = v.notices || [];
+  flag.hidden = !notes.length; flag.textContent = notes.join(" ");
+  const panel = $("panel-compare");
+  Object.assign(panel.dataset, {drug: v.drug.id, endpoint: v.selection.endpoint, dose: v.selection.dose, a: v.selection.a || "", b: v.selection.b || "", synthetic: String(!!(v.synthetic && v.synthetic.inputs)), measured: v.cells.map(c => c.measured.status).join(" ")});
+}
+$("cmp-drug").addEventListener("change", e => { cmp = {drug: e.target.value, endpoint: null, dose: null, a: null, b: null}; showCompare(); });
 
 function render() { renderTop(); renderDrugs(); renderSamples(); renderPlate(); renderResults(); show(tab); }
 async function loadExamples() {
@@ -685,11 +936,11 @@ $("cs-dose").addEventListener("change", () => fillCellState(false));
 $("cs-line").addEventListener("change", showCellState);
 $("cs-supported").addEventListener("change", () => fillCellState(false));
 document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => show(button.dataset.tab)));
-$("load-example").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; if (await post("/api/example", {variant: "complete"})) show("results"); });
-$("load-published").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; plateIndex = 0; if (await post("/api/published")) { show("results"); $(state.published && !state.published.imported ? "published-import" : "published").scrollIntoView({block: "start"}); } });
+$("load-example").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; cmpReset(); tab = "compare"; if (await post("/api/example", {variant: "complete"})) show("compare"); });
+$("load-published").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; plateIndex = 0; cmpReset(); tab = "compare"; if (await post("/api/published")) show("compare"); });
 $("example-missing").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; if (await post("/api/example", {variant: "missing-genes"})) show("samples"); });
 $("example-dna").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; if (await post("/api/example", {variant: "dna-only"})) show("samples"); });
-$("new-session").addEventListener("click", () => { selected = null; groupId = null; pair = [null, null]; colour = "layout"; post("/api/reset"); });
+$("new-session").addEventListener("click", () => { selected = null; groupId = null; pair = [null, null]; colour = "layout"; cmpReset(); post("/api/reset"); });
 $("mode-blinded").addEventListener("click", () => post("/api/mode", {blinded: true}));
 $("mode-open").addEventListener("click", () => post("/api/mode", {blinded: false}));
 $("drug-file").addEventListener("change", e => upload("drug", e.target));

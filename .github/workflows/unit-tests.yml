@@ -50,3 +50,5 @@ jobs:
           python tests/test_mechanism_check.py
           python tests/test_published_example.py
           python src/published_example.py check
+          python tests/test_compare_view.py
+          python src/compare_example.py check

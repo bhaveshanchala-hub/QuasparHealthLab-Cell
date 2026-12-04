@@ -107,6 +107,11 @@ try {
 
   // --- before import: what a fresh clone shows ------------------------------------------------------
   await page.click("#load-published");
+  await page.waitForFunction(() => (document.querySelector("#panel-compare") || {dataset: {}}).dataset.drug === "talazoparib");
+  check("before import: 'Load published experiment' opens the Compare tab on the published pair, awaiting the archive",
+    (await page.locator("#panel-compare").isVisible()) && (await page.locator("#cmp-archive").count()) === 1 &&
+    (await page.getAttribute("#panel-compare", "data-measured")) === "import_needed import_needed");
+  await tab("results");
   await page.waitForSelector("#published-import");
   const before = await (await page.request.get(base + "/api/state")).json();
   check("before import: the study is shown, with no reading and no result",
