@@ -20,7 +20,11 @@ Files:
   - [`amendment-2.json`](../experiments/literature-evidence-1/amendment-2.json)
     (audit allocation and extraction details, before extraction);
   - [`amendment-3.json`](../experiments/literature-evidence-1/amendment-3.json)
-    (abbreviations and cell-line spellings, before extraction).
+    (abbreviations and cell-line spellings, before extraction);
+  - [`amendment-4.json`](../experiments/literature-evidence-1/amendment-4.json)
+    (full-text transport: NCBI PMC when Europe PMC times out);
+  - [`amendment-5.json`](../experiments/literature-evidence-1/amendment-5.json)
+    (extractor fixes found by the blinded audit, before fitting).
 - Identifiers and aliases:
   [`identifiers.json`](../experiments/literature-evidence-1/identifiers.json).
 - Frozen corpus:
@@ -99,11 +103,22 @@ any text is read.
 
 ### Full texts
 
-Open-access full texts are fetched from Europe PMC as JATS XML for:
+Open-access full texts are fetched as JATS XML for:
 
 - the eight highest-ranked eligible papers per compound (ranked by cell-cycle
   terms, a human cell line and the compound in the title or abstract);
 - every ChEMBL document with a cell-cycle activity of the compound.
+
+Each text is requested from Europe PMC first. If that times out, the same
+PMCID is fetched from NCBI PMC (amendment 4).
+
+| | |
+|---|---:|
+| Selected | 542 |
+| Read: Europe PMC / NCBI PMC | 52 / 483 |
+| Unavailable (no body) | 7 |
+| Compounds with a full text read | 101 |
+| Eligible records with an accessible full text that was not read | 4,894 |
 
 ## 2. Extraction: experiments, not summaries
 
@@ -169,7 +184,90 @@ set how active a dose is, through a(dose) = dose / (dose + median IC50).
 
 ## 3. Blinded extraction audit
 
-<!-- AUDIT -->
+The audit ran after extraction and before any weight was fitted or any
+feature was joined to a Tahoe outcome.
+
+**Sample.** 40 accepted and 40 rejected records were drawn with seed
+20261204, stratified by channel, with potency and mechanism rows included.
+
+**Auditors.** Four independent agents each audited 20 records. They saw
+only:
+
+- the compound and its aliases;
+- the source locator;
+- the source itself: the abstract, the full-text JATS XML, or the ChEMBL
+  activity rows.
+
+They did not see the extracted fields, the accept or reject decision, or
+how the sample was made up.
+
+**Adjudication.** Every disagreement was then checked against the source
+and given one of four verdicts:
+
+| Verdict | Meaning |
+|---|---|
+| extractor | the extracted value is wrong |
+| auditor | the auditor's value is wrong |
+| ambiguous | the source supports both readings |
+| missing by rule | the extractor left the value missing under the pre-registered rule that values come from the sentence or table row itself; the auditor read it from elsewhere in the source |
+
+**Fixes and rescoring.** The systematic extractor bugs were fixed before
+fitting, as the plan allows. The fixes are logged in
+[`amendment-5.json`](../experiments/literature-evidence-1/amendment-5.json).
+The corpus was re-extracted, and the same 80 records were rescored against
+the same blinded answers.
+
+| Field | Compared (first run) | Agreement, first run | Extractor errors, first run | Compared (after fixes) | Agreement, after fixes | Extractor errors, after fixes |
+|---|---:|---|---|---:|---|---|
+| accept or reject | 80 | 60 (75%; 65–83%) | 12 (15%; 9–24%) | 80 | 68 (85%) | 2 (2.5%) |
+| endpoint class | 28 | 24 | 0 | 27 | 24 | 0 |
+| direction | 25 | 22 | 3 (12%; 4–30%) | 24 | 23 | 0 |
+| cell model | 23 | 10 | 7 (30%; 16–51%) | 20 | 11 | 4 |
+| dose | 9 | 6 | 1 | 8 | 6 | 0 |
+| exposure | 11 | 4 | 0 | 12 | 4 | 0 |
+| effect (pp, within 1) | 5 | 4 | 1 | 5 | 5 | 0 |
+
+Ranges are Wilson 95% intervals.
+
+The first-run rates are the honest estimate of extraction error. The fixes
+were designed from this same sample, so the post-fix rates are optimistic.
+
+First-run errors, grouped:
+
+- **Combinations missed** (5): "potentiated docetaxel-induced", "AR
+  knockdown enhanced DTX-induced", "augmented the ability of ATRA",
+  "Aphidicolin with or without RA", and a table of hepatocytes "treated with
+  18α-GL and TGF-β1".
+- **Compound name inside a protein name** (3): "mammalian target of
+  rapamycin (mTOR)" made mTOR an abbreviation for rapamycin.
+- **Direction** (3): a direction word reached across a second one ("a
+  temporarily increasing peak followed by persistent decrease"); "arrested
+  the cells before S phase" was read as S-phase accumulation; a table with a
+  sub-G1 column took minus the G0/G1 change (+12.6 pp) instead of S plus
+  G2/M (−1.6 pp).
+- **Cell model** (7): generic dictionary names ("Cell line", "B cell"); one
+  line taken from the paragraph for a sentence about "all four cell lines";
+  lines missing from the dictionary (FA6, HOS, DOK) or too short to match
+  safely (HK-2).
+- **Model statements and non-phase findings**: "support for a model
+  whereby", and p145 antigen levels across phases.
+- **A missed G2 block**: "prevented from reaching mitosis by topotecan".
+
+Residual errors after the fixes (6):
+
+- four cell-model errors (FA6, HOS, HK-2, DOK);
+- a co-treatment sentence whose subject is another drug;
+- two sentences joined by the sentence splitter.
+
+The 16 "missing by rule" disagreements are values (dose, exposure, cell
+line) stated outside the sentence. They are left missing, not guessed. That
+is why exposure agreement is low and is the main reason few records reach
+type A.
+
+A first version of the hyphenated-prefix rule also removed the compound
+itself (87 S-adenosylmethionine records, trans-resveratrol, "all
+trans-retinoic acid"). It was found on the whole re-extraction and narrowed
+before the rescore. Amendment 5 records this.
 
 ## 4. Model and benchmark
 
@@ -189,7 +287,8 @@ For a held-out condition (compound, dose, cell line, plate):
 
 The weights are fitted separately for each held-out (plate, cell line) fold.
 The fit is a treatment-macro weighted least absolute deviation, with a free
-intercept and non-negative slopes. The `m` values of a fold's training rows are
+intercept and non-negative slopes. It is solved exactly as a linear programme
+with HiGHS (scipy 1.13.1). The `m` values of a fold's training rows are
 themselves computed out of fold.
 
 The benchmark reuses cell-state task 1 exactly:
