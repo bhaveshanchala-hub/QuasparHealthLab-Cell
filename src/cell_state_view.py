@@ -46,8 +46,48 @@ IMPORT_COMMANDS = [
 ]
 
 
+MIN_CELLS = 100           # registered eligibility: profiles per treated (well, line) and per vehicle pool
+MIN_TRAINING = 5          # registered coverage: training conditions behind a held-out prediction
+FROZEN_STATUS = ("the frozen checkpoint was refitted on every selected plate, so the compound, the cell line and "
+                 "this condition are all in its training; a value from it here would be in-sample and is not shown")
+
+
 class ViewRefused(ValueError):
     pass
+
+
+def _status(model, covered, p):
+    if covered:
+        return "held-out prediction"
+    if model == "M0_no_change":
+        return ("no change (0 pp) needs no training; shown for reference, outside the registered benchmark because "
+                "the condition is not covered")
+    n = int(p.get("training_conditions") or 0)
+    return f"withheld: {n} training condition(s) remained (at least {MIN_TRAINING} needed)"
+
+
+def _training_status(p):
+    n = int(p.get("training_conditions") or 0)
+    return OrderedDict(
+        compound_and_dose=(f"in training: {n} conditions of the same drug and dose in "
+                           f"{p.get('training_cell_lines', 0)} other cell lines, {p.get('training_wells', 0)} wells "
+                           f"on {p.get('training_plates', 0)} other plate(s)" if n else
+                           "not in training: no eligible condition of this drug and dose on another plate"),
+        cell_line=("not in the training conditions of its own prediction (left out); its baseline comes from "
+                   "parallel vehicle controls on the other plates" if not p.get("target_line_in_training")
+                   else "IN TRAINING (should not happen)"),
+        condition="not in training (its own plate and its own cell line were left out)",
+        frozen_checkpoint=FROZEN_STATUS)
+
+
+def _combined_status(experiments):
+    status = [e["training_status"] for e in experiments]
+    if len({json.dumps(s, sort_keys=True) for s in status}) == 1:
+        return status[0]
+    return OrderedDict(
+        compound_and_dose="differs by plate; see each treated well: in training when other plates hold eligible "
+                          "conditions of the same drug and dose",
+        cell_line=status[0]["cell_line"], condition=status[0]["condition"], frozen_checkpoint=FROZEN_STATUS)
 
 
 def _cycling(block):
@@ -135,11 +175,17 @@ class CellStateData:
     def _index(self):
         self.vehicle = defaultdict(list)                     # (plate, line) -> vehicle rows
         self.treated = {}                                     # (sample, line) -> row
+        self.treated_rows = defaultdict(list)                 # (drug, dose, line) -> treated rows, eligible or not
+        self.well_cells = defaultdict(int)                    # sample -> profiles across every line (local only)
+        self.well_lines = defaultdict(int)
         for r in self.rows:
             if r["vehicle"]:
                 self.vehicle[(r["plate"], r["cell_line"])].append(r)
             else:
                 self.treated[(r["sample"], r["cell_line"])] = r
+                self.treated_rows[(r["drug"], float(r["dose_uM"]), r["cell_line"])].append(r)
+                self.well_cells[r["sample"]] += int(r["n"])
+                self.well_lines[r["sample"]] += 1
         self.by_condition = defaultdict(list)                 # (drug, dose, line) -> prediction records
         for p in self.preds:
             self.by_condition[(p["drug"], float(p["dose_uM"]), p["cell_line"])].append(p)
@@ -196,22 +242,47 @@ class CellStateData:
             v = _sum_blocks(vrows)
             vehicle_wells = sorted({w for r in vrows for w in (r.get("vehicle_wells") or [r["sample"]])})
             ct, cv = _cycling(t), _cycling(v)
+            covered, measured = bool(p.get("covered")), p.get("measured_delta_pp")
+            predicted = {m: p.get(m) for m in MODELS}
+            if not covered and measured is not None:
+                predicted["M0_no_change"] = 0.0        # needs no training; shown, but outside the benchmark
             experiments.append(OrderedDict(
                 plate=p["plate"], treated_well=p["sample"], vehicle_wells=vehicle_wells,
                 treated={k: t[k] for k in ("n",) + PHASES + ("hist_s", "hist_g2m")} if t else None,
                 vehicle={k: v[k] for k in ("n",) + PHASES + ("hist_s", "hist_g2m")} if v else None,
                 cycling_treated=ct, cycling_vehicle=cv,
-                measured_delta_pp=p.get("measured_delta_pp"),
-                predicted_delta_pp={m: p.get(m) for m in MODELS},
-                absolute_error_pp={m: (abs(p[m] - p["measured_delta_pp"]) if p.get(m) is not None
-                                       and p.get("measured_delta_pp") is not None else None) for m in MODELS},
-                covered=bool(p.get("covered")), training_conditions=p.get("training_conditions"),
+                measured_delta_pp=measured,
+                predicted_delta_pp=predicted,
+                absolute_error_pp={m: (abs(predicted[m] - measured) if predicted[m] is not None
+                                       and measured is not None else None) for m in MODELS},
+                prediction_status={m: _status(m, covered, p) for m in MODELS},
+                covered=covered, training_conditions=p.get("training_conditions"),
                 training=OrderedDict(conditions=p.get("training_conditions"), wells=p.get("training_wells"),
                                      plates=p.get("training_plates"), cell_lines=p.get("training_cell_lines"),
                                      treated_profiles=p.get("training_treated_profiles"),
                                      target_line_in_training=bool(p.get("target_line_in_training"))),
+                training_status=_training_status(p),
                 baseline_cycling_fraction=p.get("baseline"),
                 replicate_delta_pp=p.get("replicate_delta_pp")))
+        used = {e["treated_well"] for e in experiments}
+        not_eligible = []
+        for r in sorted(self.treated_rows.get(key, []), key=lambda q: (q["plate"], q["sample"])):
+            if r["sample"] in used:
+                continue
+            vrows = self.vehicle.get((r["plate"], cell_line), [])
+            v_n = sum(int(x["n"]) for x in vrows)
+            reasons = []
+            if int(r["n"]) < MIN_CELLS:
+                reasons.append(f"{int(r['n'])} treated profile(s) of this line in the well (at least {MIN_CELLS} needed)")
+            if v_n < MIN_CELLS:
+                reasons.append(f"{v_n} vehicle profile(s) of this line on the plate (at least {MIN_CELLS} needed)")
+            not_eligible.append(OrderedDict(
+                plate=r["plate"], treated_well=r["sample"], treated_cells=int(r["n"]),
+                well_profiles_all_lines=self.well_cells.get(r["sample"]) if self.source == "local" else None,
+                well_cell_lines=self.well_lines.get(r["sample"]) if self.source == "local" else None,
+                vehicle_wells=sorted({w for x in vrows for w in (x.get("vehicle_wells") or [x["sample"]])}),
+                vehicle_cells=v_n,
+                reason="; ".join(reasons) or "not an eligible condition"))
         treated_cells = sum(e["treated"]["n"] for e in experiments if e["treated"])
         vehicle_cells = sum(e["vehicle"]["n"] for e in experiments if e["vehicle"])
         measured = [e["measured_delta_pp"] for e in experiments if e["measured_delta_pp"] is not None]
@@ -225,20 +296,17 @@ class CellStateData:
             source=self.source, state_label=STATE_LABEL, histogram_edges=self.edges,
             supported=any(e["covered"] for e in experiments),
             experiments=experiments,
+            not_eligible=not_eligible,
             summary=OrderedDict(
                 treated_wells=len(experiments), plates=len({e["plate"] for e in experiments}),
                 vehicle_wells=len({w for e in experiments for w in e["vehicle_wells"]}),
                 treated_cells=treated_cells, vehicle_cells=vehicle_cells,
+                covered_treated_wells=sum(1 for e in experiments if e["covered"]),
+                not_eligible_treated_wells=len(not_eligible),
                 measured_delta_pp_mean=mean(measured), predicted_delta_pp_mean=predicted,
-                absolute_error_pp_mean=abs_err),
-            training_status=OrderedDict(
-                compound_and_dose="in training for each held-out prediction when it has training conditions: the "
-                                  "same drug and dose in other cell lines on other plates",
-                cell_line="never in the training conditions of its own prediction; its baseline comes from parallel "
-                          "vehicle controls (DMSO wells at the same 24 h endpoint) on the other plates",
-                condition="never in training for its own prediction (its plate and its cell line are left out)",
-                frozen_checkpoint="refitted on every selected plate: compound, cell line and condition are all in "
-                                  "its training"),
+                absolute_error_pp_mean=abs_err,
+                means_over="covered held-out predictions only (the registered benchmark)"),
+            training_status=_combined_status(experiments),
             vehicle_label="parallel vehicle controls: DMSO wells of the same plate and cell line, profiled at the same "
                           "24 h endpoint",
             model_labels=MODEL_LABELS,
@@ -249,3 +317,41 @@ class CellStateData:
             release_link="https://huggingface.co/datasets/tahoebio/Tahoe-100M/tree/"
                          "349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
             reproduce=IMPORT_COMMANDS)
+
+
+def _strip_histograms(obj):
+    if isinstance(obj, dict):
+        return OrderedDict((k, _strip_histograms(v)) for k, v in obj.items()
+                           if k not in ("hist_s", "hist_g2m", "histogram_edges"))
+    if isinstance(obj, list):
+        return [_strip_histograms(x) for x in obj]
+    return obj
+
+
+def main(argv=None):
+    """Print the same JSON the workspace tab receives, from this machine's files only."""
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--drug", help="compound name as in the release, e.g. Abemaciclib")
+    ap.add_argument("--dose", help="dose in µM, e.g. 0.05")
+    ap.add_argument("--line", help="Cellosaurus id, e.g. CVCL_0023 (A549)")
+    ap.add_argument("--options", action="store_true", help="list the eligible conditions instead")
+    ap.add_argument("--histograms", action="store_true", help="include the score histograms")
+    args = ap.parse_args(argv)
+    data = CellStateData()
+    if args.options:
+        out = data.options()
+    else:
+        if not (args.drug and args.dose and args.line):
+            ap.error("give --drug, --dose and --line, or --options")
+        try:
+            out = data.view(args.drug, args.dose, args.line)
+        except ViewRefused as exc:
+            print(json.dumps({"refused": str(exc)}, indent=1))
+            return 2
+    print(json.dumps(out if args.histograms else _strip_histograms(out), indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

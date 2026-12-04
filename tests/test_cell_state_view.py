@@ -46,6 +46,10 @@ def synthetic(directory):
          **block(150, 15, 0)},
         {"sample": "t1", "plate": "plate1", "drug": "X", "dose_uM": 1.0, "vehicle": False, "cell_line": "L2",
          **block(120, 30, 30)},
+        {"sample": "t3", "plate": "plate2", "drug": "X", "dose_uM": 1.0, "vehicle": False, "cell_line": "L1",
+         **block(3, 1, 0)},                                  # too few cells: not an eligible condition
+        {"sample": "t3", "plate": "plate2", "drug": "X", "dose_uM": 1.0, "vehicle": False, "cell_line": "L2",
+         **block(40, 4, 4)},
     ]
     preds = [
         {"sample": "t1", "plate": "plate1", "drug": "X", "dose_uM": 1.0, "cell_line": "L1", "n_treated": 300,
@@ -58,7 +62,7 @@ def synthetic(directory):
          "baseline": 0.5, "replicate_delta_pp": -40.0, "M0_no_change": 0.0, "M1_drug_dose": -28.0,
          "M2_drug_dose_composition": -31.0, "M2b_slope": -30.0},
         {"sample": "t1", "plate": "plate1", "drug": "X", "dose_uM": 1.0, "cell_line": "L2", "n_treated": 120,
-         "n_vehicle": 800, "measured_delta_pp": 0.0, "covered": False, "training_conditions": 2,
+         "n_vehicle": 800, "measured_delta_pp": -6.0, "covered": False, "training_conditions": 2,
          "baseline": None, "replicate_delta_pp": None, "M0_no_change": None, "M1_drug_dose": None,
          "M2_drug_dose_composition": None, "M2b_slope": None},
     ]
@@ -131,7 +135,9 @@ class LocalData(unittest.TestCase):
         self.assertFalse(e1["training"]["target_line_in_training"])
         self.assertAlmostEqual(s["absolute_error_pp_mean"]["M1_drug_dose"], 11.0)
         self.assertIn("parallel vehicle controls", v["vehicle_label"])
-        self.assertIn("never in training", v["training_status"]["condition"])
+        self.assertIn("not in training", v["training_status"]["condition"])
+        self.assertIn("in training: 12 conditions", e1["training_status"]["compound_and_dose"])
+        self.assertEqual(e1["prediction_status"]["M2_drug_dose_composition"], "held-out prediction")
         self.assertEqual(e2["vehicle"]["n"], 200)
         self.assertAlmostEqual(s["predicted_delta_pp_mean"]["M2_drug_dose_composition"], -33.0)
         self.assertAlmostEqual(s["measured_delta_pp_mean"], -40.0)
@@ -143,7 +149,51 @@ class LocalData(unittest.TestCase):
         v = self.data.view("X", 1.0, "L2")
         self.assertFalse(v["supported"])
         self.assertTrue(all(p is None for p in v["summary"]["predicted_delta_pp_mean"].values()))
-        self.assertEqual(v["experiments"][0]["treated"]["n"], 120)
+        e = v["experiments"][0]
+        self.assertEqual(e["treated"]["n"], 120)
+        # no change needs no training: shown with its error, labelled as outside the benchmark
+        self.assertEqual(e["predicted_delta_pp"]["M0_no_change"], 0.0)
+        self.assertAlmostEqual(e["absolute_error_pp"]["M0_no_change"], 6.0)
+        self.assertIn("outside the registered benchmark", e["prediction_status"]["M0_no_change"])
+        for m in ("M1_drug_dose", "M2_drug_dose_composition", "M2b_slope"):
+            self.assertIsNone(e["predicted_delta_pp"][m])
+            self.assertIsNone(e["absolute_error_pp"][m])
+            self.assertIn("withheld: 2 training condition(s)", e["prediction_status"][m])
+        self.assertIn("in training: 2 conditions", e["training_status"]["compound_and_dose"])   # below the five needed
+        self.assertIsNone(v["summary"]["absolute_error_pp_mean"]["M0_no_change"])   # benchmark means: covered only
+
+    def test_treated_wells_that_are_not_eligible_are_listed_with_the_reason(self):
+        v = self.data.view("X", "1", "L1")
+        self.assertEqual(v["summary"]["not_eligible_treated_wells"], 1)
+        (n,) = v["not_eligible"]
+        self.assertEqual((n["plate"], n["treated_well"], n["treated_cells"]), ("plate2", "t3", 3))
+        self.assertEqual((n["well_profiles_all_lines"], n["well_cell_lines"]), (43, 2))
+        self.assertEqual((n["vehicle_wells"], n["vehicle_cells"]), (["v2a"], 200))
+        self.assertIn("3 treated profile(s) of this line in the well (at least 100 needed)", n["reason"])
+        self.assertNotIn("t3", [e["treated_well"] for e in v["experiments"]])
+
+    def test_command_line_prints_the_tab_json(self):
+        import contextlib
+        import io
+        saved = cv.CellStateData.__init__.__defaults__
+        d = Path(self.tmp.name)
+        cv.CellStateData.__init__.__defaults__ = (d / "conditions.json.gz", d / "predictions.json.gz",
+                                                  d / "none.json", d / "result.json")
+        try:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = cv.main(["--drug", "X", "--dose", "1", "--line", "L2"])
+            v = json.loads(out.getvalue())
+            self.assertEqual(code, 0)
+            self.assertEqual(v["experiments"][0]["predicted_delta_pp"]["M0_no_change"], 0.0)
+            self.assertNotIn("hist_s", v["experiments"][0]["treated"])
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = cv.main(["--drug", "X", "--dose", "9", "--line", "L1"])
+            self.assertEqual(code, 2)
+            self.assertIn("refused", json.loads(out.getvalue()))
+        finally:
+            cv.CellStateData.__init__.__defaults__ = saved
 
     def test_ineligible_condition_and_bad_dose_are_refused(self):
         with self.assertRaises(cv.ViewRefused):
