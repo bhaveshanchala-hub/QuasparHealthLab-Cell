@@ -1,0 +1,491 @@
+{
+ "format": "qhl-potency-verification/1",
+ "created_utc": "2026-12-04T16:03:01+00:00",
+ "rule": "PR 16's accepted IC50/GI50 records (human cell lines, eligible documents) are kept only if their activity_id exists in ChEMBL 35 with the same standard_type, standard_relation, standard_value, standard_units and document. Potency P is the median kept value per compound; no kept value means no potency.",
+ "records": 2613,
+ "outcome": {
+  "verified": 2413,
+  "activity absent from ChEMBL 35": 200
+ },
+ "compounds_with_potency_chembl37": 57,
+ "compounds_with_verified_potency": 55,
+ "compounds_whose_median_changed": [
+  "Artesunate",
+  "Lenalidomide (hemihydrate)",
+  "Sinomenine",
+  "Neratinib (maleate)",
+  "Mitoxantrone (dihydrochloride)",
+  "Diammonium Glycyrrhizinate",
+  "Larotrectinib",
+  "Adagrasib",
+  "Rapamycin",
+  "(R)-Verapamil (hydrochloride)",
+  "Retinoic acid",
+  "Tucidinostat",
+  "Afatinib",
+  "Irinotecan (hydrochloride)",
+  "Abemaciclib",
+  "Pentamidine (isethionate)",
+  "Idarubicin (hydrochloride)",
+  "Berberine (chloride hydrate)",
+  "Docetaxel"
+ ],
+ "compounds": {
+  "AGBQKNBQESQNJD": {
+   "name": "Lipoic acid",
+   "records_chembl37": 2,
+   "verified_in_chembl35": 2,
+   "median_uM_chembl37": 15.32,
+   "median_uM_verified": 15.32,
+   "in_uncovered_population": false
+  },
+  "BJCJYEYYYGBROF": {
+   "name": "Flumatinib (mesylate)",
+   "records_chembl37": 2,
+   "verified_in_chembl35": 2,
+   "median_uM_chembl37": 5.004,
+   "median_uM_verified": 5.004,
+   "in_uncovered_population": false
+  },
+  "CBPNZQVSJQDFBE": {
+   "name": "Temsirolimus",
+   "records_chembl37": 8,
+   "verified_in_chembl35": 8,
+   "median_uM_chembl37": 5.695,
+   "median_uM_verified": 5.695,
+   "in_uncovered_population": false
+  },
+  "COVZYZSDYWQREU": {
+   "name": "Busulfan",
+   "records_chembl37": 3,
+   "verified_in_chembl35": 3,
+   "median_uM_chembl37": 25.8,
+   "median_uM_verified": 25.8,
+   "in_uncovered_population": false
+  },
+  "DEVSOMFAQLZNKR": {
+   "name": "Selinexor",
+   "records_chembl37": 6,
+   "verified_in_chembl35": 6,
+   "median_uM_chembl37": 0.034,
+   "median_uM_verified": 0.034,
+   "in_uncovered_population": false
+  },
+  "DFOCUWZXJBAUSQ": {
+   "name": "Berbamine",
+   "records_chembl37": 3,
+   "verified_in_chembl35": 3,
+   "median_uM_chembl37": 8.93,
+   "median_uM_verified": 8.93,
+   "in_uncovered_population": false
+  },
+  "DOEOECWDNSEFDN": {
+   "name": "Almonertinib (hydrochloride)",
+   "records_chembl37": 2,
+   "verified_in_chembl35": 2,
+   "median_uM_chembl37": 0.10507,
+   "median_uM_verified": 0.10507,
+   "in_uncovered_population": false
+  },
+  "FDLYAMZZIXQODN": {
+   "name": "olaparib",
+   "records_chembl37": 189,
+   "verified_in_chembl35": 134,
+   "median_uM_chembl37": 8.48,
+   "median_uM_verified": 8.48,
+   "in_uncovered_population": true
+  },
+  "FIHJKUPKCHIPAT": {
+   "name": "Artesunate",
+   "records_chembl37": 49,
+   "verified_in_chembl35": 44,
+   "median_uM_chembl37": 10.0,
+   "median_uM_verified": 9.23,
+   "in_uncovered_population": false
+  },
+  "FNHKPVJBJVTLMP": {
+   "name": "Regorafenib",
+   "records_chembl37": 22,
+   "verified_in_chembl35": 22,
+   "median_uM_chembl37": 2.27,
+   "median_uM_verified": 2.27,
+   "in_uncovered_population": false
+  },
+  "FTALBRSUTCGOEG": {
+   "name": "Riluzole hydrochloride",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 1,
+   "median_uM_chembl37": 10.0,
+   "median_uM_verified": 10.0,
+   "in_uncovered_population": false
+  },
+  "GKDRMWXFWHEQQT": {
+   "name": "Fostamatinib (disodium hexahydrate)",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 1,
+   "median_uM_chembl37": 0.267,
+   "median_uM_verified": 0.267,
+   "in_uncovered_population": true
+  },
+  "GOTYRUGSSMKFNF": {
+   "name": "Lenalidomide (hemihydrate)",
+   "records_chembl37": 7,
+   "verified_in_chembl35": 4,
+   "median_uM_chembl37": 0.36,
+   "median_uM_verified": 0.075585,
+   "in_uncovered_population": false
+  },
+  "HYFHYPWGAURHIV": {
+   "name": "Homoharringtonine",
+   "records_chembl37": 25,
+   "verified_in_chembl35": 25,
+   "median_uM_chembl37": 0.0218,
+   "median_uM_verified": 0.0218,
+   "in_uncovered_population": false
+  },
+  "HYWYRSMBCFDLJT": {
+   "name": "Nimesulide",
+   "records_chembl37": 4,
+   "verified_in_chembl35": 4,
+   "median_uM_chembl37": 51.510000000000005,
+   "median_uM_verified": 51.510000000000005,
+   "in_uncovered_population": true
+  },
+  "IKIIZLYTISPENI": {
+   "name": "Baicalin",
+   "records_chembl37": 2,
+   "verified_in_chembl35": 2,
+   "median_uM_chembl37": 40.39,
+   "median_uM_verified": 40.39,
+   "in_uncovered_population": false
+  },
+  "INYYVPJSBIVGPH": {
+   "name": "Sinomenine",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 0,
+   "median_uM_chembl37": 37.24,
+   "median_uM_verified": null,
+   "in_uncovered_population": false
+  },
+  "IVTVGDXNLFLDRM": {
+   "name": "Raltitrexed",
+   "records_chembl37": 24,
+   "verified_in_chembl35": 24,
+   "median_uM_chembl37": 0.022,
+   "median_uM_verified": 0.022,
+   "in_uncovered_population": false
+  },
+  "JWNPDZNEKVCWMY": {
+   "name": "Neratinib (maleate)",
+   "records_chembl37": 24,
+   "verified_in_chembl35": 12,
+   "median_uM_chembl37": 0.1245,
+   "median_uM_verified": 0.245755,
+   "in_uncovered_population": false
+  },
+  "JXLYSJRDGCGARV": {
+   "name": "Vinblastine (sulfate)",
+   "records_chembl37": 395,
+   "verified_in_chembl35": 395,
+   "median_uM_chembl37": 0.007,
+   "median_uM_verified": 0.007,
+   "in_uncovered_population": false
+  },
+  "KKZJGLLVHKMTCM": {
+   "name": "Mitoxantrone (dihydrochloride)",
+   "records_chembl37": 175,
+   "verified_in_chembl35": 169,
+   "median_uM_chembl37": 0.072,
+   "median_uM_verified": 0.07,
+   "in_uncovered_population": false
+  },
+  "KYQZWONCHDNPDP": {
+   "name": "Daidzin",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 1,
+   "median_uM_chembl37": 61.2,
+   "median_uM_verified": 61.2,
+   "in_uncovered_population": false
+  },
+  "LNTHITQWFMADLM": {
+   "name": "Gallic acid",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 1,
+   "median_uM_chembl37": 17.4,
+   "median_uM_verified": 17.4,
+   "in_uncovered_population": false
+  },
+  "LPLVUJXQOOQHMX": {
+   "name": "Diammonium Glycyrrhizinate",
+   "records_chembl37": 2,
+   "verified_in_chembl35": 0,
+   "median_uM_chembl37": 73.0,
+   "median_uM_verified": null,
+   "in_uncovered_population": false
+  },
+  "LUKBXSAWLPMMSZ": {
+   "name": "Resveratrol",
+   "records_chembl37": 78,
+   "verified_in_chembl35": 78,
+   "median_uM_chembl37": 35.15,
+   "median_uM_verified": 35.15,
+   "in_uncovered_population": false
+  },
+  "MCJGNVYPOGVAJF": {
+   "name": "8-Hydroxyquinoline",
+   "records_chembl37": 23,
+   "verified_in_chembl35": 23,
+   "median_uM_chembl37": 14.36,
+   "median_uM_verified": 14.36,
+   "in_uncovered_population": false
+  },
+  "MPDGHEJMBKOTSU": {
+   "name": "18\u03b2-Glycyrrhetinic acid",
+   "records_chembl37": 57,
+   "verified_in_chembl35": 57,
+   "median_uM_chembl37": 80.78,
+   "median_uM_verified": 80.78,
+   "in_uncovered_population": false
+  },
+  "NOYPYLRCIDNJJB": {
+   "name": "Trimetrexate",
+   "records_chembl37": 13,
+   "verified_in_chembl35": 13,
+   "median_uM_chembl37": 0.012,
+   "median_uM_verified": 0.012,
+   "in_uncovered_population": false
+  },
+  "NYNZQNWKBKUAII": {
+   "name": "Larotrectinib",
+   "records_chembl37": 5,
+   "verified_in_chembl35": 2,
+   "median_uM_chembl37": 0.0345,
+   "median_uM_verified": 0.0085,
+   "in_uncovered_population": true
+  },
+  "OIRDTQYFTABQOQ": {
+   "name": "Adenosine",
+   "records_chembl37": 2,
+   "verified_in_chembl35": 2,
+   "median_uM_chembl37": 10.35,
+   "median_uM_verified": 10.35,
+   "in_uncovered_population": false
+  },
+  "OVBPIULPVIDEAO": {
+   "name": "Folic acid",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 1,
+   "median_uM_chembl37": 0.5,
+   "median_uM_verified": 0.5,
+   "in_uncovered_population": false
+  },
+  "PEMUGDMSUDYLHU": {
+   "name": "Adagrasib",
+   "records_chembl37": 14,
+   "verified_in_chembl35": 13,
+   "median_uM_chembl37": 0.035,
+   "median_uM_verified": 0.02,
+   "in_uncovered_population": false
+  },
+  "PSGAAPLEWMOORI": {
+   "name": "Medroxyprogesterone acetate",
+   "records_chembl37": 4,
+   "verified_in_chembl35": 4,
+   "median_uM_chembl37": 44.45,
+   "median_uM_verified": 44.45,
+   "in_uncovered_population": false
+  },
+  "QFJCIRLUMZQUOT": {
+   "name": "Rapamycin",
+   "records_chembl37": 12,
+   "verified_in_chembl35": 10,
+   "median_uM_chembl37": 3.3680000000000003,
+   "median_uM_verified": 1.666,
+   "in_uncovered_population": false
+  },
+  "QUCQEUCGKKTEBI": {
+   "name": "Palmatine (chloride)",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 1,
+   "median_uM_chembl37": 83.14,
+   "median_uM_verified": 83.14,
+   "in_uncovered_population": false
+  },
+  "QWAXKHKRTORLEM": {
+   "name": "Saquinavir",
+   "records_chembl37": 4,
+   "verified_in_chembl35": 4,
+   "median_uM_chembl37": 0.015,
+   "median_uM_verified": 0.015,
+   "in_uncovered_population": false
+  },
+  "RHXHGRAEPCAFML": {
+   "name": "Ribociclib",
+   "records_chembl37": 14,
+   "verified_in_chembl35": 14,
+   "median_uM_chembl37": 7.545999999999999,
+   "median_uM_verified": 7.545999999999999,
+   "in_uncovered_population": true
+  },
+  "SCKYRAXSEDYPSA": {
+   "name": "Ciclopirox",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 1,
+   "median_uM_chembl37": 23.47,
+   "median_uM_verified": 23.47,
+   "in_uncovered_population": false
+  },
+  "SGTNSNPWRIOYBX": {
+   "name": "(R)-Verapamil (hydrochloride)",
+   "records_chembl37": 86,
+   "verified_in_chembl35": 68,
+   "median_uM_chembl37": 0.9155,
+   "median_uM_verified": 1.9300000000000002,
+   "in_uncovered_population": false
+  },
+  "SHGAZHPCJJPHSC": {
+   "name": "Retinoic acid",
+   "records_chembl37": 30,
+   "verified_in_chembl35": 29,
+   "median_uM_chembl37": 10.165,
+   "median_uM_verified": 10.33,
+   "in_uncovered_population": false
+  },
+  "SZMJVTADHFNAIS": {
+   "name": "Tucidinostat",
+   "records_chembl37": 89,
+   "verified_in_chembl35": 78,
+   "median_uM_chembl37": 2.082,
+   "median_uM_verified": 2.211,
+   "in_uncovered_population": false
+  },
+  "UCFGDBYHRUNTLO": {
+   "name": "Topotecan (hydrochloride)",
+   "records_chembl37": 320,
+   "verified_in_chembl35": 311,
+   "median_uM_chembl37": 0.4,
+   "median_uM_verified": 0.4,
+   "in_uncovered_population": false
+  },
+  "UHDGCWIWMRVCDJ": {
+   "name": "Cytarabine",
+   "records_chembl37": 108,
+   "verified_in_chembl35": 107,
+   "median_uM_chembl37": 1.0,
+   "median_uM_verified": 1.0,
+   "in_uncovered_population": false
+  },
+  "UJLAWZDWDVHWOW": {
+   "name": "Tofacitinib",
+   "records_chembl37": 9,
+   "verified_in_chembl35": 9,
+   "median_uM_chembl37": 0.8,
+   "median_uM_verified": 0.8,
+   "in_uncovered_population": false
+  },
+  "ULXXDDBFHOBEHA": {
+   "name": "Afatinib",
+   "records_chembl37": 60,
+   "verified_in_chembl35": 53,
+   "median_uM_chembl37": 0.91,
+   "median_uM_verified": 0.92,
+   "in_uncovered_population": false
+  },
+  "UWKQSNNFCGGAFS": {
+   "name": "Irinotecan (hydrochloride)",
+   "records_chembl37": 202,
+   "verified_in_chembl35": 175,
+   "median_uM_chembl37": 4.59,
+   "median_uM_verified": 5.15,
+   "in_uncovered_population": false
+  },
+  "UZWDCWONPYILKI": {
+   "name": "Abemaciclib",
+   "records_chembl37": 56,
+   "verified_in_chembl35": 53,
+   "median_uM_chembl37": 0.5820000000000001,
+   "median_uM_verified": 0.624,
+   "in_uncovered_population": true
+  },
+  "VNFPBHJOKIVQEB": {
+   "name": "Clotrimazole",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 1,
+   "median_uM_chembl37": 5.1,
+   "median_uM_verified": 5.1,
+   "in_uncovered_population": false
+  },
+  "VZZJRYRQSPEMTK": {
+   "name": "Sonidegib",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 1,
+   "median_uM_chembl37": 10.67,
+   "median_uM_verified": 10.67,
+   "in_uncovered_population": true
+  },
+  "XCPGHVQEEXUHNC": {
+   "name": "Amsacrine",
+   "records_chembl37": 103,
+   "verified_in_chembl35": 103,
+   "median_uM_chembl37": 0.61,
+   "median_uM_verified": 0.61,
+   "in_uncovered_population": false
+  },
+  "XDRYMKDFEDOLFX": {
+   "name": "Pentamidine (isethionate)",
+   "records_chembl37": 18,
+   "verified_in_chembl35": 17,
+   "median_uM_chembl37": 11.2,
+   "median_uM_verified": 10.2,
+   "in_uncovered_population": false
+  },
+  "XDXDZDZNSLXDNA": {
+   "name": "Idarubicin (hydrochloride)",
+   "records_chembl37": 12,
+   "verified_in_chembl35": 9,
+   "median_uM_chembl37": 0.065,
+   "median_uM_verified": 0.089,
+   "in_uncovered_population": false
+  },
+  "XPPBBJCBDOEXDN": {
+   "name": "Ralimetinib dimesylate",
+   "records_chembl37": 1,
+   "verified_in_chembl35": 1,
+   "median_uM_chembl37": 0.87,
+   "median_uM_verified": 0.87,
+   "in_uncovered_population": true
+  },
+  "YBHILYKTIRIUTE": {
+   "name": "Berberine (chloride hydrate)",
+   "records_chembl37": 26,
+   "verified_in_chembl35": 24,
+   "median_uM_chembl37": 16.515,
+   "median_uM_verified": 16.36,
+   "in_uncovered_population": false
+  },
+  "YVPXVXANRNDGTA": {
+   "name": "Cepharanthine",
+   "records_chembl37": 13,
+   "verified_in_chembl35": 13,
+   "median_uM_chembl37": 5.3,
+   "median_uM_verified": 5.3,
+   "in_uncovered_population": false
+  },
+  "YWJXCIXBAKGUKZ": {
+   "name": "Bergenin",
+   "records_chembl37": 4,
+   "verified_in_chembl35": 4,
+   "median_uM_chembl37": 55.92,
+   "median_uM_verified": 55.92,
+   "in_uncovered_population": false
+  },
+  "ZDZOTLJHXYCWBA": {
+   "name": "Docetaxel",
+   "records_chembl37": 296,
+   "verified_in_chembl35": 269,
+   "median_uM_chembl37": 0.0083,
+   "median_uM_verified": 0.008,
+   "in_uncovered_population": false
+  }
+ }
+}

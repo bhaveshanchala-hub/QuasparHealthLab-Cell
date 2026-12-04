@@ -1,0 +1,6919 @@
+{
+ "format": "qhl-mechanism-verification/1",
+ "created_utc": "2026-12-04T16:03:01+00:00",
+ "cutoff": "2025-02-19",
+ "plan_sha256": "897fe486e352daa27a68d4c9e4cd1072dac31268d15743b1abe307a41a95389c",
+ "pinned_release": {
+  "release": "ChEMBL 35",
+  "archive": "chembl_35_mysql.tar.gz",
+  "archive_sha256": "263a5c2dad163dc64d99fe3febd5b89b2641645ff49089c8b279887c22cbca8b",
+  "source": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_35/",
+  "dump_member": {
+   "name": "chembl_35/chembl_35_mysql/chembl_35_mysql.dmp",
+   "size": 17201150545,
+   "mtime_utc": "2024-12-03T23:56:11.721728+00:00"
+  },
+  "version_table": {
+   "name": "ChEMBL_35",
+   "creation_date": "2024-12-01 00:00:00",
+   "comments": "ChEMBL Release 35 (https://www.ebi.ac.uk/chembl)"
+  },
+  "release_notes": "prepared on 01/12/2024 (chembl_35_release_notes.txt)",
+  "ftp_file_dates": "2024-12-11 (EBI FTP directory listing)"
+ },
+ "compared_with": "ChEMBL 37 (the release PR 16 read)",
+ "mapping": "literature-evidence-1 plan.json evidence_types.mechanism_map, unchanged",
+ "summary": {
+  "compounds": 123,
+  "compounds_in_uncovered_population": 22,
+  "chembl37_rows": 154,
+  "verified": 149,
+  "changed": 3,
+  "verified_by_dated_source": 0,
+  "unverified": 2,
+  "removed_after_cutoff": 0,
+  "rows_with_nonzero_direction": {
+   "verified": 51,
+   "changed": 1,
+   "verified_by_dated_source": 0,
+   "unverified": 1
+  },
+  "changed_rows_whose_direction_differs": [
+   [
+    "Topotecan (hydrochloride)",
+    1742
+   ]
+  ],
+  "compounds_with_nonzero_verified_direction": 31,
+  "compounds_with_nonzero_chembl37_direction": 32,
+  "compounds_whose_direction_differs": [
+   "Topotecan (hydrochloride)"
+  ]
+ },
+ "compounds": [
+  {
+   "compound_key": "ACRHBAYQBXXRTO",
+   "name": "Ivabradine (hydrochloride)",
+   "chembl_id": "CHEMBL471737",
+   "family": [
+    "CHEMBL2145077",
+    "CHEMBL471737"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 2313,
+     "molecule": "CHEMBL2145077",
+     "mechanism_of_action": "Potassium/sodium hyperpolarization-activated cyclic nucleotide-gated channel 4 blocker",
+     "action_type": "BLOCKER",
+     "target": "CHEMBL1250417",
+     "target_name": "Potassium/sodium hyperpolarization-activated cyclic nucleotide-gated channel 4",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2313,
+      "molecule": "CHEMBL2145077",
+      "mechanism_of_action": "Potassium/sodium hyperpolarization-activated cyclic nucleotide-gated channel 4 blocker",
+      "action_type": "BLOCKER",
+      "target": "CHEMBL1250417",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "20713549",
+       "url": "http://europepmc.org/abstract/MED/20713549"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=92018a65-38f6-45f7-91d4-a34921b81d0d",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=92018a65-38f6-45f7-91d4-a34921b81d0d"
+      }
+     ]
+    },
+    {
+     "mec_id": 7273,
+     "molecule": "CHEMBL471737",
+     "mechanism_of_action": "Potassium/sodium hyperpolarization-activated cyclic nucleotide-gated channel 4 blocker",
+     "action_type": "BLOCKER",
+     "target": "CHEMBL1250417",
+     "target_name": "Potassium/sodium hyperpolarization-activated cyclic nucleotide-gated channel 4",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7273,
+      "molecule": "CHEMBL471737",
+      "mechanism_of_action": "Potassium/sodium hyperpolarization-activated cyclic nucleotide-gated channel 4 blocker",
+      "action_type": "BLOCKER",
+      "target": "CHEMBL1250417",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=92018a65-38f6-45f7-91d4-a34921b81d0d",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=92018a65-38f6-45f7-91d4-a34921b81d0d"
+      },
+      {
+       "type": "PubMed",
+       "id": "20713549",
+       "url": "http://europepmc.org/abstract/MED/20713549"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "AGBQKNBQESQNJD",
+   "name": "Lipoic acid",
+   "chembl_id": "CHEMBL33864",
+   "family": [
+    "CHEMBL33864"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "AOMXMOCNKJTRQP",
+   "name": "Relugolix",
+   "chembl_id": "CHEMBL1800159",
+   "family": [
+    "CHEMBL1800159"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 5010,
+     "molecule": "CHEMBL1800159",
+     "mechanism_of_action": "Gonadotropin-releasing hormone receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL1855",
+     "target_name": "Gonadotropin-releasing hormone receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5010,
+      "molecule": "CHEMBL1800159",
+      "mechanism_of_action": "Gonadotropin-releasing hormone receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL1855",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "24333551",
+       "url": "http://europepmc.org/abstract/MED/24333551"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "AOUZPXZGMZUQQS",
+   "name": "DTP3",
+   "chembl_id": null,
+   "family": [],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "AQOKCDNYWBIDND",
+   "name": "Bimatoprost",
+   "chembl_id": "CHEMBL1200963",
+   "family": [
+    "CHEMBL1200963"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 645,
+     "molecule": "CHEMBL1200963",
+     "mechanism_of_action": "Prostanoid FP receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL1987",
+     "target_name": "Prostaglandin F2-alpha receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 645,
+      "molecule": "CHEMBL1200963",
+      "mechanism_of_action": "Prostanoid FP receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL1987",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "KEGG",
+       "id": "D02724",
+       "url": "http://www.kegg.jp/dbget-bin/www_bget?dr:D02724"
+      },
+      {
+       "type": "PubMed",
+       "id": "11740958",
+       "url": "http://europepmc.org/abstract/MED/11740958"
+      },
+      {
+       "type": "PubMed",
+       "id": "12222762",
+       "url": "http://europepmc.org/abstract/MED/12222762"
+      },
+      {
+       "type": "PubMed",
+       "id": "14733708",
+       "url": "http://europepmc.org/abstract/MED/14733708"
+      },
+      {
+       "type": "PubMed",
+       "id": "19627411",
+       "url": "http://europepmc.org/abstract/MED/19627411"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "BJCJYEYYYGBROF",
+   "name": "Flumatinib (mesylate)",
+   "chembl_id": "CHEMBL3545413",
+   "family": [
+    "CHEMBL3545413",
+    "CHEMBL3901539"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "ABL"
+   ],
+   "rows": [
+    {
+     "mec_id": 5284,
+     "molecule": "CHEMBL3545413",
+     "mechanism_of_action": "Tyrosine-protein kinase ABL inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1862",
+     "target_name": "Tyrosine-protein kinase ABL1",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5284,
+      "molecule": "CHEMBL3545413",
+      "mechanism_of_action": "Tyrosine-protein kinase ABL inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1862",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "18928591",
+       "url": "http://europepmc.org/abstract/MED/18928591"
+      },
+      {
+       "type": "PubMed",
+       "id": "20703259",
+       "url": "http://europepmc.org/abstract/MED/20703259"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "BLCLNMBMMGCOAS",
+   "name": "Goserelin (acetate)",
+   "chembl_id": "CHEMBL1201247",
+   "family": [
+    "CHEMBL1200501",
+    "CHEMBL1201247",
+    "CHEMBL2133738"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 260,
+     "molecule": "CHEMBL1200501",
+     "mechanism_of_action": "Gonadotropin-releasing hormone receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL1855",
+     "target_name": "Gonadotropin-releasing hormone receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 260,
+      "molecule": "CHEMBL1200501",
+      "mechanism_of_action": "Gonadotropin-releasing hormone receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL1855",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=4ff62a5a-77ba-4bf5-0497-95ccca842315#section-12",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=4ff62a5a-77ba-4bf5-0497-95ccca842315#section-12"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "CBPNZQVSJQDFBE",
+   "name": "Temsirolimus",
+   "chembl_id": "CHEMBL1201182",
+   "family": [
+    "CHEMBL1201182"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "mTOR"
+   ],
+   "rows": [
+    {
+     "mec_id": 382,
+     "molecule": "CHEMBL1201182",
+     "mechanism_of_action": "FK506-binding protein 1A inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1902",
+     "target_name": "Peptidyl-prolyl cis-trans isomerase FKBP1A",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 382,
+      "molecule": "CHEMBL1201182",
+      "mechanism_of_action": "FK506-binding protein 1A inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1902",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=95b7dc92-2180-42f1-8699-3c28f609e674#section-13",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=95b7dc92-2180-42f1-8699-3c28f609e674#section-13"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "CFCUWKMKBJTWLW",
+   "name": "Plicamycin",
+   "chembl_id": "CHEMBL509846",
+   "family": [
+    "CHEMBL1881779",
+    "CHEMBL509846"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "CJOFXWAVKWHTFT",
+   "name": "Fluvoxamine (maleate)",
+   "chembl_id": "CHEMBL814",
+   "family": [
+    "CHEMBL1409",
+    "CHEMBL814"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 398,
+     "molecule": "CHEMBL1409",
+     "mechanism_of_action": "Serotonin transporter inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL228",
+     "target_name": "Sodium-dependent serotonin transporter",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 398,
+      "molecule": "CHEMBL1409",
+      "mechanism_of_action": "Serotonin transporter inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL228",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2012/021519s003lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2012/021519s003lbl.pdf"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Fluvoxamine",
+       "url": "http://en.wikipedia.org/wiki/Fluvoxamine"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "CMWTZPSULFXXJA",
+   "name": "Naproxen",
+   "chembl_id": "CHEMBL154",
+   "family": [
+    "CHEMBL1200806",
+    "CHEMBL12952",
+    "CHEMBL154",
+    "CHEMBL1903819"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1173,
+     "molecule": "CHEMBL154",
+     "mechanism_of_action": "Cyclooxygenase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2094253",
+     "target_name": "Cyclooxygenase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1173,
+      "molecule": "CHEMBL154",
+      "mechanism_of_action": "Cyclooxygenase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2094253",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "17521299",
+       "url": "http://europepmc.org/abstract/MED/17521299"
+      },
+      {
+       "type": "PubMed",
+       "id": "17604186",
+       "url": "http://europepmc.org/abstract/MED/17604186"
+      },
+      {
+       "type": "PubMed",
+       "id": "17607546",
+       "url": "http://europepmc.org/abstract/MED/17607546"
+      },
+      {
+       "type": "PubMed",
+       "id": "17612049",
+       "url": "http://europepmc.org/abstract/MED/17612049"
+      }
+     ]
+    },
+    {
+     "mec_id": 1174,
+     "molecule": "CHEMBL1200806",
+     "mechanism_of_action": "Cyclooxygenase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2094253",
+     "target_name": "Cyclooxygenase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1174,
+      "molecule": "CHEMBL1200806",
+      "mechanism_of_action": "Cyclooxygenase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2094253",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "17521299",
+       "url": "http://europepmc.org/abstract/MED/17521299"
+      },
+      {
+       "type": "PubMed",
+       "id": "17604186",
+       "url": "http://europepmc.org/abstract/MED/17604186"
+      },
+      {
+       "type": "PubMed",
+       "id": "17607546",
+       "url": "http://europepmc.org/abstract/MED/17607546"
+      },
+      {
+       "type": "PubMed",
+       "id": "17612049",
+       "url": "http://europepmc.org/abstract/MED/17612049"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "COVZYZSDYWQREU",
+   "name": "Busulfan",
+   "chembl_id": "CHEMBL820",
+   "family": [
+    "CHEMBL820"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "DNA"
+   ],
+   "rows": [
+    {
+     "mec_id": 1851,
+     "molecule": "CHEMBL820",
+     "mechanism_of_action": "DNA inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2311221",
+     "target_name": "DNA",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1851,
+      "molecule": "CHEMBL820",
+      "mechanism_of_action": "DNA inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2311221",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=03dc50f9-c7bd-4c0c-8bbb-c1216ec90c95",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=03dc50f9-c7bd-4c0c-8bbb-c1216ec90c95"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "DAFYYTQWSAWIGS",
+   "name": "Vilanterol",
+   "chembl_id": "CHEMBL1198857",
+   "family": [
+    "CHEMBL1084172",
+    "CHEMBL1084647",
+    "CHEMBL1198857"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1337,
+     "molecule": "CHEMBL1084172",
+     "mechanism_of_action": "Beta-2 adrenergic receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL210",
+     "target_name": "Beta-2 adrenergic receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1337,
+      "molecule": "CHEMBL1084172",
+      "mechanism_of_action": "Beta-2 adrenergic receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL210",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2013/204275s000lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2013/204275s000lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "DEVSOMFAQLZNKR",
+   "name": "Selinexor",
+   "chembl_id": "CHEMBL3545185",
+   "family": [
+    "CHEMBL3545185"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 5815,
+     "molecule": "CHEMBL3545185",
+     "mechanism_of_action": "Exportin-1 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL5661",
+     "target_name": "Exportin-1",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5815,
+      "molecule": "CHEMBL3545185",
+      "mechanism_of_action": "Exportin-1 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL5661",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "27893412",
+       "url": "http://europepmc.org/abstract/MED/27893412"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "DFOCUWZXJBAUSQ",
+   "name": "Berbamine",
+   "chembl_id": "CHEMBL504323",
+   "family": [
+    "CHEMBL1198334",
+    "CHEMBL3142494",
+    "CHEMBL504323",
+    "CHEMBL601534"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "DOAKLVKFURWEDJ",
+   "name": "Daptomycin",
+   "chembl_id": "CHEMBL387675",
+   "family": [
+    "CHEMBL387675",
+    "CHEMBL404822"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1811,
+     "molecule": "CHEMBL387675",
+     "mechanism_of_action": "Cell membrane inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2364031",
+     "target_name": "Cell membrane",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1811,
+      "molecule": "CHEMBL387675",
+      "mechanism_of_action": "Cell membrane inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2364031",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=a7975871-46a6-4e9b-a8b5-38bfcb465f0e#S12.4",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a7975871-46a6-4e9b-a8b5-38bfcb465f0e#S12.4"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Daptomycin#Mechanism_of_action",
+       "url": "http://en.wikipedia.org/wiki/Daptomycin#Mechanism_of_action"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "DOEOECWDNSEFDN",
+   "name": "Almonertinib (hydrochloride)",
+   "chembl_id": "CHEMBL4761468",
+   "family": [
+    "CHEMBL4761468",
+    "CHEMBL5095491"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "ERBB"
+   ],
+   "rows": [
+    {
+     "mec_id": 8143,
+     "molecule": "CHEMBL4761468",
+     "mechanism_of_action": "Epidermal growth factor receptor erbB1 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL203",
+     "target_name": "Epidermal growth factor receptor",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 8143,
+      "molecule": "CHEMBL4761468",
+      "mechanism_of_action": "Epidermal growth factor receptor erbB1 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL203",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "33656275",
+       "url": "http://europepmc.org/abstract/MED/33656275"
+      },
+      {
+       "type": "PubMed",
+       "id": "32916310",
+       "url": "http://europepmc.org/abstract/MED/32916310"
+      }
+     ]
+    },
+    {
+     "mec_id": 8387,
+     "molecule": "CHEMBL4761468",
+     "mechanism_of_action": "Epidermal growth factor receptor erbB1 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL203",
+     "target_name": "Epidermal growth factor receptor",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 8387,
+      "molecule": "CHEMBL4761468",
+      "mechanism_of_action": "Epidermal growth factor receptor erbB1 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL203",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "33656275",
+       "url": "http://europepmc.org/abstract/MED/33656275"
+      },
+      {
+       "type": "PubMed",
+       "id": "32916310",
+       "url": "http://europepmc.org/abstract/MED/32916310"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "DUPWHXBITIZIKZ",
+   "name": "Radotinib",
+   "chembl_id": "CHEMBL4297524",
+   "family": [
+    "CHEMBL4297524"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "ABL"
+   ],
+   "rows": [
+    {
+     "mec_id": 7940,
+     "molecule": "CHEMBL4297524",
+     "mechanism_of_action": "Bcr/Abl fusion protein inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2096618",
+     "target_name": "Bcr/Abl fusion protein",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7940,
+      "molecule": "CHEMBL4297524",
+      "mechanism_of_action": "Bcr/Abl fusion protein inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2096618",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "29051802",
+       "url": "http://europepmc.org/abstract/MED/29051802"
+      },
+      {
+       "type": "PubMed",
+       "id": "24705186",
+       "url": "http://europepmc.org/abstract/MED/24705186"
+      },
+      {
+       "type": "PubMed",
+       "id": "25676420",
+       "url": "http://europepmc.org/abstract/MED/25676420"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "FAKRSMQSSFJEIM",
+   "name": "Captopril",
+   "chembl_id": "CHEMBL1560",
+   "family": [
+    "CHEMBL1560",
+    "CHEMBL27686"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 114,
+     "molecule": "CHEMBL1560",
+     "mechanism_of_action": "Angiotensin-converting enzyme inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1808",
+     "target_name": "Angiotensin-converting enzyme",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 114,
+      "molecule": "CHEMBL1560",
+      "mechanism_of_action": "Angiotensin-converting enzyme inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1808",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2015/018343s086lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2015/018343s086lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "FDLYAMZZIXQODN",
+   "name": "olaparib",
+   "chembl_id": "CHEMBL521686",
+   "family": [
+    "CHEMBL521686"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "PARP"
+   ],
+   "rows": [
+    {
+     "mec_id": 2320,
+     "molecule": "CHEMBL521686",
+     "mechanism_of_action": "PARP 1, 2 and 3 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3390820",
+     "target_name": "PARP 1, 2 and 3",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2320,
+      "molecule": "CHEMBL521686",
+      "mechanism_of_action": "PARP 1, 2 and 3 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3390820",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2014/206162lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2014/206162lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "FIHJKUPKCHIPAT",
+   "name": "Artesunate",
+   "chembl_id": "CHEMBL361497",
+   "family": [
+    "CHEMBL1967249",
+    "CHEMBL207675",
+    "CHEMBL361497"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 2202,
+     "molecule": "CHEMBL361497",
+     "mechanism_of_action": "Unknown",
+     "action_type": null,
+     "target": null,
+     "target_name": null,
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2202,
+      "molecule": "CHEMBL361497",
+      "mechanism_of_action": "Unknown",
+      "action_type": null,
+      "target": null,
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2020/213036s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/213036s000lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "FNHKPVJBJVTLMP",
+   "name": "Regorafenib",
+   "chembl_id": "CHEMBL1946170",
+   "family": [
+    "CHEMBL1946170"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "ABL",
+    "FGFR",
+    "RET"
+   ],
+   "rows": [
+    {
+     "mec_id": 303,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Tyrosine-protein kinase ABL inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1862",
+     "target_name": "Tyrosine-protein kinase ABL1",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 303,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Tyrosine-protein kinase ABL inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1862",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 387,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Serine/threonine-protein kinase RAF inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1906",
+     "target_name": "RAF proto-oncogene serine/threonine-protein kinase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 387,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Serine/threonine-protein kinase RAF inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1906",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 448,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Stem cell growth factor receptor inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1936",
+     "target_name": "Mast/stem cell growth factor receptor Kit",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 448,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Stem cell growth factor receptor inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1936",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 951,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Fibroblast growth factor receptor 1 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3650",
+     "target_name": "Fibroblast growth factor receptor 1",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 951,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Fibroblast growth factor receptor 1 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3650",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 962,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "MAP kinase p38 beta inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3961",
+     "target_name": "Mitogen-activated protein kinase 11",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 962,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "MAP kinase p38 beta inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3961",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 970,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Fibroblast growth factor receptor 2 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL4142",
+     "target_name": "Fibroblast growth factor receptor 2",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 970,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Fibroblast growth factor receptor 2 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL4142",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 972,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Tyrosine-protein kinase FRK inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL4223",
+     "target_name": "Tyrosine-protein kinase FRK",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 972,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Tyrosine-protein kinase FRK inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL4223",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 991,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Discoidin domain-containing receptor 2 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL5122",
+     "target_name": "Discoidin domain-containing receptor 2",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 991,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Discoidin domain-containing receptor 2 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL5122",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 993,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Serine/threonine-protein kinase B-raf inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL5145",
+     "target_name": "Serine/threonine-protein kinase B-raf",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 993,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Serine/threonine-protein kinase B-raf inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL5145",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 1033,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Tyrosine-protein kinase TIE-2 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL4128",
+     "target_name": "Angiopoietin-1 receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1033,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Tyrosine-protein kinase TIE-2 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL4128",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 1117,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Platelet-derived growth factor receptor inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2095189",
+     "target_name": "Platelet-derived growth factor receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1117,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Platelet-derived growth factor receptor inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2095189",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 1268,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Vascular endothelial growth factor receptor inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2095227",
+     "target_name": "Vascular endothelial growth factor receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1268,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Vascular endothelial growth factor receptor inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2095227",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 1516,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Tyrosine-protein kinase receptor RET inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2041",
+     "target_name": "Proto-oncogene tyrosine-protein kinase receptor Ret",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1516,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Tyrosine-protein kinase receptor RET inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2041",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "REGORAFENIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=REGORAFENIB"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 8645,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Ephrin type-A receptor 2 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2068",
+     "target_name": "Ephrin type-A receptor 2",
+     "direction": 0,
+     "status": "changed",
+     "chembl35": {
+      "mec_id": 8645,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Ephrin type-A receptor 2",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2068",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 8646,
+     "molecule": "CHEMBL1946170",
+     "mechanism_of_action": "Nerve growth factor receptor Trk-A inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2815",
+     "target_name": "High affinity nerve growth factor receptor",
+     "direction": 0,
+     "status": "changed",
+     "chembl35": {
+      "mec_id": 8646,
+      "molecule": "CHEMBL1946170",
+      "mechanism_of_action": "Nerve growth factor receptor Trk-A",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2815",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2012/203085lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203085lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "FTALBRSUTCGOEG",
+   "name": "Riluzole hydrochloride",
+   "chembl_id": "CHEMBL744",
+   "family": [
+    "CHEMBL1531817",
+    "CHEMBL744"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1956,
+     "molecule": "CHEMBL744",
+     "mechanism_of_action": "Sodium channel alpha subunit blocker",
+     "action_type": "BLOCKER",
+     "target": "CHEMBL2331043",
+     "target_name": "Sodium channel alpha subunit",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1956,
+      "molecule": "CHEMBL744",
+      "mechanism_of_action": "Sodium channel alpha subunit blocker",
+      "action_type": "BLOCKER",
+      "target": "CHEMBL2331043",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "9262334",
+       "url": "http://europepmc.org/abstract/MED/9262334"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=e49d207d-8e32-4183-94ba-cd264f124090#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e49d207d-8e32-4183-94ba-cd264f124090#nlm34090-1"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "GBLBJPZSROAGMF",
+   "name": "Pralsetinib",
+   "chembl_id": "CHEMBL4582651",
+   "family": [
+    "CHEMBL4582651"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "RET"
+   ],
+   "rows": [
+    {
+     "mec_id": 7700,
+     "molecule": "CHEMBL4582651",
+     "mechanism_of_action": "Tyrosine-protein kinase receptor RET inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2041",
+     "target_name": "Proto-oncogene tyrosine-protein kinase receptor Ret",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7700,
+      "molecule": "CHEMBL4582651",
+      "mechanism_of_action": "Tyrosine-protein kinase receptor RET inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2041",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2020/213721s000lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2020/213721s000lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 7736,
+     "molecule": "CHEMBL4582651",
+     "mechanism_of_action": "Coiled-coil domain-containing protein 6/Tyrosine-protein kinase receptor RET inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3430904",
+     "target_name": "Coiled-coil domain-containing protein 6/Tyrosine-protein kinase receptor RET",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7736,
+      "molecule": "CHEMBL4582651",
+      "mechanism_of_action": "Coiled-coil domain-containing protein 6/Tyrosine-protein kinase receptor RET inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3430904",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2020/213721s000lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2020/213721s000lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 7737,
+     "molecule": "CHEMBL4582651",
+     "mechanism_of_action": "Kinesin-1 heavy chain/ Tyrosine-protein kinase receptor RET inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3430888",
+     "target_name": "Kinesin-1 heavy chain/ Tyrosine-protein kinase receptor RET",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7737,
+      "molecule": "CHEMBL4582651",
+      "mechanism_of_action": "Kinesin-1 heavy chain/ Tyrosine-protein kinase receptor RET inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3430888",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2020/213721s000lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2020/213721s000lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "GFFGJBXGBJISGV",
+   "name": "Adenine",
+   "chembl_id": "CHEMBL226345",
+   "family": [
+    "CHEMBL1597282",
+    "CHEMBL226345",
+    "CHEMBL539503"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "GFNANZIMVAIWHM",
+   "name": "Triamcinolone",
+   "chembl_id": "CHEMBL1451",
+   "family": [
+    "CHEMBL1451"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "glucocorticoid"
+   ],
+   "rows": [
+    {
+     "mec_id": 791,
+     "molecule": "CHEMBL1451",
+     "mechanism_of_action": "Glucocorticoid receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2034",
+     "target_name": "Glucocorticoid receptor",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 791,
+      "molecule": "CHEMBL1451",
+      "mechanism_of_action": "Glucocorticoid receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2034",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "15976447",
+       "url": "http://europepmc.org/abstract/MED/15976447"
+      },
+      {
+       "type": "PubMed",
+       "id": "16507850",
+       "url": "http://europepmc.org/abstract/MED/16507850"
+      },
+      {
+       "type": "PubMed",
+       "id": "19744340",
+       "url": "http://europepmc.org/abstract/MED/19744340"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "GHXZTYHSJHQHIJ",
+   "name": "Chlorhexidine (diacetate)",
+   "chembl_id": "CHEMBL790",
+   "family": [
+    "CHEMBL1330113",
+    "CHEMBL1484251",
+    "CHEMBL1628",
+    "CHEMBL2106050",
+    "CHEMBL4297088",
+    "CHEMBL486819",
+    "CHEMBL790"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1812,
+     "molecule": "CHEMBL4297088",
+     "mechanism_of_action": "Cell membrane inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2364031",
+     "target_name": "Cell membrane",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1812,
+      "molecule": "CHEMBL4297088",
+      "mechanism_of_action": "Cell membrane inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2364031",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "1335944",
+       "url": "http://europepmc.org/abstract/MED/1335944"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Chlorhexidine_gluconate",
+       "url": "http://en.wikipedia.org/wiki/Chlorhexidine_gluconate"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "GJSURZIOUXUGAL",
+   "name": "Clonidine (hydrochloride)",
+   "chembl_id": "CHEMBL134",
+   "family": [
+    "CHEMBL134",
+    "CHEMBL1705"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1142,
+     "molecule": "CHEMBL1705",
+     "mechanism_of_action": "Adrenergic receptor alpha-2 agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2095158",
+     "target_name": "Adrenergic receptor alpha-2",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1142,
+      "molecule": "CHEMBL1705",
+      "mechanism_of_action": "Adrenergic receptor alpha-2 agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2095158",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=f6798f73-b5a6-434b-a627-aa102b123dd5#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f6798f73-b5a6-434b-a627-aa102b123dd5#nlm34090-1"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Clonidine#Mechanism_of_action",
+       "url": "http://en.wikipedia.org/wiki/Clonidine#Mechanism_of_action"
+      }
+     ]
+    },
+    {
+     "mec_id": 1145,
+     "molecule": "CHEMBL134",
+     "mechanism_of_action": "Adrenergic receptor alpha-2 agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2095158",
+     "target_name": "Adrenergic receptor alpha-2",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1145,
+      "molecule": "CHEMBL134",
+      "mechanism_of_action": "Adrenergic receptor alpha-2 agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2095158",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=f6798f73-b5a6-434b-a627-aa102b123dd5#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f6798f73-b5a6-434b-a627-aa102b123dd5#nlm34090-1"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Clonidine#Mechanism_of_action",
+       "url": "http://en.wikipedia.org/wiki/Clonidine#Mechanism_of_action"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "GKDRMWXFWHEQQT",
+   "name": "Fostamatinib (disodium hexahydrate)",
+   "chembl_id": "CHEMBL2103830",
+   "family": [
+    "CHEMBL2103830",
+    "CHEMBL3989516"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 5323,
+     "molecule": "CHEMBL2103830",
+     "mechanism_of_action": "Tyrosine-protein kinase SYK inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2599",
+     "target_name": "Tyrosine-protein kinase SYK",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5323,
+      "molecule": "CHEMBL2103830",
+      "mechanism_of_action": "Tyrosine-protein kinase SYK inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2599",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "19965662",
+       "url": "http://europepmc.org/abstract/MED/19965662"
+      }
+     ]
+    },
+    {
+     "mec_id": 7349,
+     "molecule": "CHEMBL3989516",
+     "mechanism_of_action": "Tyrosine-protein kinase SYK inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2599",
+     "target_name": "Tyrosine-protein kinase SYK",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7349,
+      "molecule": "CHEMBL3989516",
+      "mechanism_of_action": "Tyrosine-protein kinase SYK inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2599",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2018/209299lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/209299lbl.pdf"
+      },
+      {
+       "type": "PubMed",
+       "id": "28967793",
+       "url": "http://europepmc.org/abstract/MED/28967793"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "GKHIVNAUVKXIIY",
+   "name": "Belumosudil",
+   "chembl_id": "CHEMBL2005186",
+   "family": [
+    "CHEMBL2005186",
+    "CHEMBL4802130"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 8779,
+     "molecule": "CHEMBL2005186",
+     "mechanism_of_action": "Rho-associated protein kinase 2 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2973",
+     "target_name": "Rho-associated protein kinase 2",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 8779,
+      "molecule": "CHEMBL2005186",
+      "mechanism_of_action": "Rho-associated protein kinase 2 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2973",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2021/214783s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/214783s000lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 8780,
+     "molecule": "CHEMBL4802130",
+     "mechanism_of_action": "Rho-associated protein kinase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2111459",
+     "target_name": "Rho-associated protein kinase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 8780,
+      "molecule": "CHEMBL4802130",
+      "mechanism_of_action": "Rho-associated protein kinase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2111459",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2021/214783s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/214783s000lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "GOTYRUGSSMKFNF",
+   "name": "Lenalidomide (hemihydrate)",
+   "chembl_id": "CHEMBL848",
+   "family": [
+    "CHEMBL6068337",
+    "CHEMBL848"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 5876,
+     "molecule": "CHEMBL848",
+     "mechanism_of_action": "CRL4(CRBN) E3 ubiquitin ligase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3833061",
+     "target_name": "CRL4(CRBN) E3 ubiquitin ligase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5876,
+      "molecule": "CHEMBL848",
+      "mechanism_of_action": "CRL4(CRBN) E3 ubiquitin ligase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3833061",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "25043012",
+       "url": "http://europepmc.org/abstract/MED/25043012"
+      },
+      {
+       "type": "PubMed",
+       "id": "22552008",
+       "url": "http://europepmc.org/abstract/MED/22552008"
+      }
+     ]
+    },
+    {
+     "mec_id": 10034,
+     "molecule": "CHEMBL6068337",
+     "mechanism_of_action": "CRL4(CRBN) E3 ubiquitin ligase modulator",
+     "action_type": "MODULATOR",
+     "target": "CHEMBL3833061",
+     "target_name": "CRL4(CRBN) E3 ubiquitin ligase",
+     "direction": 0,
+     "status": "unverified",
+     "chembl35": null,
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "EMA",
+       "id": "https://www.ema.europa.eu/en/medicines/human/EPAR/lenalidomide-krka-dd-novo-mesto",
+       "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/lenalidomide-krka-dd-novo-mesto"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "GUGOEEXESWIERI",
+   "name": "Terfenadine",
+   "chembl_id": "CHEMBL17157",
+   "family": [
+    "CHEMBL17157"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 6308,
+     "molecule": "CHEMBL17157",
+     "mechanism_of_action": "Histamine H1 receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL231",
+     "target_name": "Histamine H1 receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 6308,
+      "molecule": "CHEMBL17157",
+      "mechanism_of_action": "Histamine H1 receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL231",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "6120713",
+       "url": "http://europepmc.org/abstract/MED/6120713"
+      },
+      {
+       "type": "PubMed",
+       "id": "6144348",
+       "url": "http://europepmc.org/abstract/MED/6144348"
+      },
+      {
+       "type": "PubMed",
+       "id": "9733666",
+       "url": "http://europepmc.org/abstract/MED/9733666"
+      },
+      {
+       "type": "PubMed",
+       "id": "22436",
+       "url": "http://europepmc.org/abstract/MED/22436"
+      },
+      {
+       "type": "PubMed",
+       "id": "27203",
+       "url": "http://europepmc.org/abstract/MED/27203"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "GUXHBMASAHGULD",
+   "name": "Demeclocycline",
+   "chembl_id": "CHEMBL416157",
+   "family": [
+    "CHEMBL416157",
+    "CHEMBL4583882"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "HEAUOKZIVMZVQL",
+   "name": "Elagolix sodium",
+   "chembl_id": "CHEMBL1208155",
+   "family": [
+    "CHEMBL1208155",
+    "CHEMBL502182"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 5343,
+     "molecule": "CHEMBL1208155",
+     "mechanism_of_action": "Gonadotropin-releasing hormone receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL1855",
+     "target_name": "Gonadotropin-releasing hormone receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5343,
+      "molecule": "CHEMBL1208155",
+      "mechanism_of_action": "Gonadotropin-releasing hormone receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL1855",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "19006286",
+       "url": "http://europepmc.org/abstract/MED/19006286"
+      }
+     ]
+    },
+    {
+     "mec_id": 7403,
+     "molecule": "CHEMBL502182",
+     "mechanism_of_action": "Gonadotropin-releasing hormone receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL1855",
+     "target_name": "Gonadotropin-releasing hormone receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7403,
+      "molecule": "CHEMBL502182",
+      "mechanism_of_action": "Gonadotropin-releasing hormone receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL1855",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2018/210450s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/210450s000lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "HEMJJKBWTPKOJG",
+   "name": "Gemfibrozil",
+   "chembl_id": "CHEMBL457",
+   "family": [
+    "CHEMBL457"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 432,
+     "molecule": "CHEMBL457",
+     "mechanism_of_action": "Peroxisome proliferator-activated receptor alpha agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL239",
+     "target_name": "Peroxisome proliferator-activated receptor alpha",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 432,
+      "molecule": "CHEMBL457",
+      "mechanism_of_action": "Peroxisome proliferator-activated receptor alpha agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL239",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=16a775ec-47e7-491f-8c48-319ce43dcd3b",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=16a775ec-47e7-491f-8c48-319ce43dcd3b"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Fibrates",
+       "url": "http://en.wikipedia.org/wiki/Fibrates"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Gemfibrozil",
+       "url": "http://en.wikipedia.org/wiki/Gemfibrozil"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "HGVDHZBSSITLCT",
+   "name": "Edoxaban (tosylate monohydrate)",
+   "chembl_id": "CHEMBL1269025",
+   "family": [
+    "CHEMBL1269025",
+    "CHEMBL2105682",
+    "CHEMBL3542264"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 2318,
+     "molecule": "CHEMBL2105682",
+     "mechanism_of_action": "Coagulation factor X inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL244",
+     "target_name": "Coagulation factor X",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2318,
+      "molecule": "CHEMBL2105682",
+      "mechanism_of_action": "Coagulation factor X inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL244",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2015/206316lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2015/206316lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "HOIIHACBCFLJET",
+   "name": "Lumateperone (tosylate)",
+   "chembl_id": "CHEMBL3306803",
+   "family": [
+    "CHEMBL3233142",
+    "CHEMBL3306803"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 5438,
+     "molecule": "CHEMBL3306803",
+     "mechanism_of_action": "Serotonin 2a (5-HT2a) receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL224",
+     "target_name": "5-hydroxytryptamine receptor 2A",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5438,
+      "molecule": "CHEMBL3306803",
+      "mechanism_of_action": "Serotonin 2a (5-HT2a) receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL224",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "24559051",
+       "url": "http://europepmc.org/abstract/MED/24559051"
+      },
+      {
+       "type": "PubMed",
+       "id": "25120104",
+       "url": "http://europepmc.org/abstract/MED/25120104"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2019/209500s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/209500s000lbl.pdf"
+      },
+      {
+       "type": "FDA",
+       "id": "nda/2019/209500Orig1s000MultidisciplineR.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/209500Orig1s000MultidisciplineR.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 5439,
+     "molecule": "CHEMBL3306803",
+     "mechanism_of_action": "Dopamine D2 receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL217",
+     "target_name": "D(2) dopamine receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5439,
+      "molecule": "CHEMBL3306803",
+      "mechanism_of_action": "Dopamine D2 receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL217",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "24559051",
+       "url": "http://europepmc.org/abstract/MED/24559051"
+      },
+      {
+       "type": "PubMed",
+       "id": "25120104",
+       "url": "http://europepmc.org/abstract/MED/25120104"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2019/209500s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/209500s000lbl.pdf"
+      },
+      {
+       "type": "FDA",
+       "id": "nda/2019/209500Orig1s000MultidisciplineR.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/209500Orig1s000MultidisciplineR.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 5440,
+     "molecule": "CHEMBL3306803",
+     "mechanism_of_action": "Serotonin transporter inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL228",
+     "target_name": "Sodium-dependent serotonin transporter",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5440,
+      "molecule": "CHEMBL3306803",
+      "mechanism_of_action": "Serotonin transporter inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL228",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "24559051",
+       "url": "http://europepmc.org/abstract/MED/24559051"
+      },
+      {
+       "type": "PubMed",
+       "id": "25120104",
+       "url": "http://europepmc.org/abstract/MED/25120104"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "HYFHYPWGAURHIV",
+   "name": "Homoharringtonine",
+   "chembl_id": "CHEMBL46286",
+   "family": [
+    "CHEMBL175858",
+    "CHEMBL46286"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "protein synthesis"
+   ],
+   "rows": [
+    {
+     "mec_id": 2216,
+     "molecule": "CHEMBL46286",
+     "mechanism_of_action": "Protein synthesis inhibitor",
+     "action_type": null,
+     "target": null,
+     "target_name": null,
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2216,
+      "molecule": "CHEMBL46286",
+      "mechanism_of_action": "Protein synthesis inhibitor",
+      "action_type": null,
+      "target": null,
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2012/203585lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203585lbl.pdf"
+      },
+      {
+       "type": "Expert",
+       "id": "BOSUTINIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=BOSUTINIB"
+      },
+      {
+       "type": "PubMed",
+       "id": "22289991",
+       "url": "http://europepmc.org/abstract/MED/22289991"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "HYWYRSMBCFDLJT",
+   "name": "Nimesulide",
+   "chembl_id": "CHEMBL56367",
+   "family": [
+    "CHEMBL56367"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "IECPWNUMDGFDKC",
+   "name": "Fusidic acid",
+   "chembl_id": "CHEMBL374975",
+   "family": [
+    "CHEMBL1256987",
+    "CHEMBL374975"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 9065,
+     "molecule": "CHEMBL374975",
+     "mechanism_of_action": "Elongation factor G inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL4665583",
+     "target_name": "Elongation factor G",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 9065,
+      "molecule": "CHEMBL374975",
+      "mechanism_of_action": "Elongation factor G inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL4665583",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "26729758",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/26729758/"
+      }
+     ]
+    },
+    {
+     "mec_id": 9075,
+     "molecule": "CHEMBL1256987",
+     "mechanism_of_action": "Elongation factor G inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL4665583",
+     "target_name": "Elongation factor G",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 9075,
+      "molecule": "CHEMBL1256987",
+      "mechanism_of_action": "Elongation factor G inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL4665583",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "26729758",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/26729758/"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "IKIIZLYTISPENI",
+   "name": "Baicalin",
+   "chembl_id": "CHEMBL485818",
+   "family": [
+    "CHEMBL1447301",
+    "CHEMBL485818"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "IMBXEJJVJRTNOW",
+   "name": "Methylprednisolone succinate",
+   "chembl_id": "CHEMBL1201265",
+   "family": [
+    "CHEMBL1201081",
+    "CHEMBL1201265"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "glucocorticoid"
+   ],
+   "rows": [
+    {
+     "mec_id": 781,
+     "molecule": "CHEMBL1201081",
+     "mechanism_of_action": "Glucocorticoid receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2034",
+     "target_name": "Glucocorticoid receptor",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 781,
+      "molecule": "CHEMBL1201081",
+      "mechanism_of_action": "Glucocorticoid receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2034",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2014/011856s123lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2014/011856s123lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "INYYVPJSBIVGPH",
+   "name": "Sinomenine",
+   "chembl_id": "CHEMBL248095",
+   "family": [
+    "CHEMBL1708061",
+    "CHEMBL1740706",
+    "CHEMBL2133664",
+    "CHEMBL248095"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "IPOKCKJONYRRHP",
+   "name": "Balsalazide (sodium hydrate)",
+   "chembl_id": "CHEMBL1201346",
+   "family": [
+    "CHEMBL1200760",
+    "CHEMBL1201346",
+    "CHEMBL1208641"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 268,
+     "molecule": "CHEMBL1200760",
+     "mechanism_of_action": "Arachidonate 5-lipoxygenase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL215",
+     "target_name": "Polyunsaturated fatty acid 5-lipoxygenase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 268,
+      "molecule": "CHEMBL1200760",
+      "mechanism_of_action": "Arachidonate 5-lipoxygenase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL215",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "1359745",
+       "url": "http://europepmc.org/abstract/MED/1359745"
+      },
+      {
+       "type": "PubMed",
+       "id": "19743890",
+       "url": "http://europepmc.org/abstract/MED/19743890"
+      }
+     ]
+    },
+    {
+     "mec_id": 425,
+     "molecule": "CHEMBL1200760",
+     "mechanism_of_action": "Peroxisome proliferator-activated receptor gamma agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL235",
+     "target_name": "Peroxisome proliferator-activated receptor gamma",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 425,
+      "molecule": "CHEMBL1200760",
+      "mechanism_of_action": "Peroxisome proliferator-activated receptor gamma agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL235",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "18077625",
+       "url": "http://europepmc.org/abstract/MED/18077625"
+      },
+      {
+       "type": "PubMed",
+       "id": "19708827",
+       "url": "http://europepmc.org/abstract/MED/19708827"
+      },
+      {
+       "type": "PubMed",
+       "id": "20151072",
+       "url": "http://europepmc.org/abstract/MED/20151072"
+      }
+     ]
+    },
+    {
+     "mec_id": 1191,
+     "molecule": "CHEMBL1200760",
+     "mechanism_of_action": "Cyclooxygenase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2094253",
+     "target_name": "Cyclooxygenase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1191,
+      "molecule": "CHEMBL1200760",
+      "mechanism_of_action": "Cyclooxygenase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2094253",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "12950415",
+       "url": "http://europepmc.org/abstract/MED/12950415"
+      },
+      {
+       "type": "PubMed",
+       "id": "17981262",
+       "url": "http://europepmc.org/abstract/MED/17981262"
+      },
+      {
+       "type": "PubMed",
+       "id": "19743890",
+       "url": "http://europepmc.org/abstract/MED/19743890"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "IPWKIXLWTCNBKN",
+   "name": "Ornidazole",
+   "chembl_id": "CHEMBL1449676",
+   "family": [
+    "CHEMBL1449676"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 9394,
+     "molecule": "CHEMBL1449676",
+     "mechanism_of_action": "Produces reactive intermediates",
+     "action_type": null,
+     "target": null,
+     "target_name": null,
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 9394,
+      "molecule": "CHEMBL1449676",
+      "mechanism_of_action": "Produces reactive intermediates",
+      "action_type": null,
+      "target": null,
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "27647935",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/27647935/"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "IVTVGDXNLFLDRM",
+   "name": "Raltitrexed",
+   "chembl_id": "CHEMBL225071",
+   "family": [
+    "CHEMBL140144",
+    "CHEMBL225071"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "thymidylate synthase"
+   ],
+   "rows": [
+    {
+     "mec_id": 5908,
+     "molecule": "CHEMBL225071",
+     "mechanism_of_action": "Thymidylate synthase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1952",
+     "target_name": "Thymidylate synthase",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5908,
+      "molecule": "CHEMBL225071",
+      "mechanism_of_action": "Thymidylate synthase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1952",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "12056700",
+       "url": "http://europepmc.org/abstract/MED/12056700"
+      },
+      {
+       "type": "PubMed",
+       "id": "9579851",
+       "url": "http://europepmc.org/abstract/MED/9579851"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "JGDXFQORBMPJGR",
+   "name": "Darinaparsin",
+   "chembl_id": "CHEMBL3247378",
+   "family": [
+    "CHEMBL3247378"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 9392,
+     "molecule": "CHEMBL3247378",
+     "mechanism_of_action": "Unknown",
+     "action_type": null,
+     "target": null,
+     "target_name": null,
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 9392,
+      "molecule": "CHEMBL3247378",
+      "mechanism_of_action": "Unknown",
+      "action_type": null,
+      "target": null,
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "33051668",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/33051668/"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "JWNPDZNEKVCWMY",
+   "name": "Neratinib (maleate)",
+   "chembl_id": "CHEMBL180022",
+   "family": [
+    "CHEMBL180022",
+    "CHEMBL3989921"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "ERBB"
+   ],
+   "rows": [
+    {
+     "mec_id": 5285,
+     "molecule": "CHEMBL180022",
+     "mechanism_of_action": "Epidermal growth factor receptor erbB1 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL203",
+     "target_name": "Epidermal growth factor receptor",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5285,
+      "molecule": "CHEMBL180022",
+      "mechanism_of_action": "Epidermal growth factor receptor erbB1 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL203",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "26089701",
+       "url": "http://europepmc.org/abstract/MED/26089701"
+      },
+      {
+       "type": "PubMed",
+       "id": "15715478",
+       "url": "http://europepmc.org/abstract/MED/15715478"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2017/208051s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/208051s000lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 5286,
+     "molecule": "CHEMBL180022",
+     "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-2 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1824",
+     "target_name": "Receptor tyrosine-protein kinase erbB-2",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5286,
+      "molecule": "CHEMBL180022",
+      "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-2 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1824",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "26089701",
+       "url": "http://europepmc.org/abstract/MED/26089701"
+      },
+      {
+       "type": "PubMed",
+       "id": "15715478",
+       "url": "http://europepmc.org/abstract/MED/15715478"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2017/208051s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/208051s000lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 7420,
+     "molecule": "CHEMBL180022",
+     "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-4 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3009",
+     "target_name": "Receptor tyrosine-protein kinase erbB-4",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7420,
+      "molecule": "CHEMBL180022",
+      "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-4 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3009",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2017/208051s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/208051s000lbl.pdf"
+      },
+      {
+       "type": "PubMed",
+       "id": "15715478",
+       "url": "http://europepmc.org/abstract/MED/15715478"
+      },
+      {
+       "type": "PubMed",
+       "id": "26089701",
+       "url": "http://europepmc.org/abstract/MED/26089701"
+      }
+     ]
+    },
+    {
+     "mec_id": 7421,
+     "molecule": "CHEMBL3989921",
+     "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-2 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1824",
+     "target_name": "Receptor tyrosine-protein kinase erbB-2",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7421,
+      "molecule": "CHEMBL3989921",
+      "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-2 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1824",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2017/208051s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/208051s000lbl.pdf"
+      },
+      {
+       "type": "PubMed",
+       "id": "15715478",
+       "url": "http://europepmc.org/abstract/MED/15715478"
+      },
+      {
+       "type": "PubMed",
+       "id": "26089701",
+       "url": "http://europepmc.org/abstract/MED/26089701"
+      }
+     ]
+    },
+    {
+     "mec_id": 7422,
+     "molecule": "CHEMBL3989921",
+     "mechanism_of_action": "Epidermal growth factor receptor erbB1 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL203",
+     "target_name": "Epidermal growth factor receptor",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7422,
+      "molecule": "CHEMBL3989921",
+      "mechanism_of_action": "Epidermal growth factor receptor erbB1 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL203",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2017/208051s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/208051s000lbl.pdf"
+      },
+      {
+       "type": "PubMed",
+       "id": "15715478",
+       "url": "http://europepmc.org/abstract/MED/15715478"
+      },
+      {
+       "type": "PubMed",
+       "id": "26089701",
+       "url": "http://europepmc.org/abstract/MED/26089701"
+      }
+     ]
+    },
+    {
+     "mec_id": 7423,
+     "molecule": "CHEMBL3989921",
+     "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-4 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3009",
+     "target_name": "Receptor tyrosine-protein kinase erbB-4",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7423,
+      "molecule": "CHEMBL3989921",
+      "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-4 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3009",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2017/208051s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/208051s000lbl.pdf"
+      },
+      {
+       "type": "PubMed",
+       "id": "15715478",
+       "url": "http://europepmc.org/abstract/MED/15715478"
+      },
+      {
+       "type": "PubMed",
+       "id": "26089701",
+       "url": "http://europepmc.org/abstract/MED/26089701"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "JXLYSJRDGCGARV",
+   "name": "Vinblastine (sulfate)",
+   "chembl_id": "CHEMBL159",
+   "family": [
+    "CHEMBL159",
+    "CHEMBL378544",
+    "CHEMBL4788494"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "tubulin"
+   ],
+   "rows": [
+    {
+     "mec_id": 1110,
+     "molecule": "CHEMBL378544",
+     "mechanism_of_action": "Tubulin inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2095182",
+     "target_name": "Tubulin",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1110,
+      "molecule": "CHEMBL378544",
+      "mechanism_of_action": "Tubulin inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2095182",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=f073b58e-56d6-4c8d-a2ce-b37719402d77",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f073b58e-56d6-4c8d-a2ce-b37719402d77"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Microtubules",
+       "url": "http://en.wikipedia.org/wiki/Microtubules"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "JZCPYUJPEARBJL",
+   "name": "Rimonabant",
+   "chembl_id": "CHEMBL111",
+   "family": [
+    "CHEMBL111",
+    "CHEMBL558598"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 6296,
+     "molecule": "CHEMBL111",
+     "mechanism_of_action": "Cannabinoid CB1 receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL218",
+     "target_name": "Cannabinoid receptor 1",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 6296,
+      "molecule": "CHEMBL111",
+      "mechanism_of_action": "Cannabinoid CB1 receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL218",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "16503766",
+       "url": "http://europepmc.org/abstract/MED/16503766"
+      },
+      {
+       "type": "PubMed",
+       "id": "17462824",
+       "url": "http://europepmc.org/abstract/MED/17462824"
+      },
+      {
+       "type": "PubMed",
+       "id": "19578688",
+       "url": "http://europepmc.org/abstract/MED/19578688"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "KHPCIHZXOGHCLY",
+   "name": "PF-06260933",
+   "chembl_id": "CHEMBL3754515",
+   "family": [
+    "CHEMBL3754515"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "KKZJGLLVHKMTCM",
+   "name": "Mitoxantrone (dihydrochloride)",
+   "chembl_id": "CHEMBL58",
+   "family": [
+    "CHEMBL1200827",
+    "CHEMBL1417019",
+    "CHEMBL58"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "DNA"
+   ],
+   "rows": [
+    {
+     "mec_id": 103,
+     "molecule": "CHEMBL1417019",
+     "mechanism_of_action": "DNA topoisomerase II alpha inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1806",
+     "target_name": "DNA topoisomerase 2-alpha",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 103,
+      "molecule": "CHEMBL1417019",
+      "mechanism_of_action": "DNA topoisomerase II alpha inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1806",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=4d0f0f1a-31af-40fa-9c64-e90891fa6ce4",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=4d0f0f1a-31af-40fa-9c64-e90891fa6ce4"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Type_II_topoisomerase",
+       "url": "http://en.wikipedia.org/wiki/Type_II_topoisomerase"
+      }
+     ]
+    },
+    {
+     "mec_id": 1886,
+     "molecule": "CHEMBL1417019",
+     "mechanism_of_action": "DNA inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2311221",
+     "target_name": "DNA",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1886,
+      "molecule": "CHEMBL1417019",
+      "mechanism_of_action": "DNA inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2311221",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=4d0f0f1a-31af-40fa-9c64-e90891fa6ce4",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=4d0f0f1a-31af-40fa-9c64-e90891fa6ce4"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "KVWDHTXUZHCGIO",
+   "name": "Olanzapine",
+   "chembl_id": "CHEMBL715",
+   "family": [
+    "CHEMBL3989694",
+    "CHEMBL715"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 594,
+     "molecule": "CHEMBL715",
+     "mechanism_of_action": "Serotonin 2a (5-HT2a) receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL224",
+     "target_name": "5-hydroxytryptamine receptor 2A",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 594,
+      "molecule": "CHEMBL715",
+      "mechanism_of_action": "Serotonin 2a (5-HT2a) receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL224",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2015/020592s064,021086s042,021253s049lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2015/020592s064,021086s042,021253s049lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 595,
+     "molecule": "CHEMBL3989694",
+     "mechanism_of_action": "Serotonin 2a (5-HT2a) receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL224",
+     "target_name": "5-hydroxytryptamine receptor 2A",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 595,
+      "molecule": "CHEMBL3989694",
+      "mechanism_of_action": "Serotonin 2a (5-HT2a) receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL224",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2012/022173s008s010s014lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2012/022173s008s010s014lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 620,
+     "molecule": "CHEMBL715",
+     "mechanism_of_action": "Serotonin 2c (5-HT2c) receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL225",
+     "target_name": "5-hydroxytryptamine receptor 2C",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 620,
+      "molecule": "CHEMBL715",
+      "mechanism_of_action": "Serotonin 2c (5-HT2c) receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL225",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2015/020592s064,021086s042,021253s049lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2015/020592s064,021086s042,021253s049lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 621,
+     "molecule": "CHEMBL3989694",
+     "mechanism_of_action": "Serotonin 2c (5-HT2c) receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL225",
+     "target_name": "5-hydroxytryptamine receptor 2C",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 621,
+      "molecule": "CHEMBL3989694",
+      "mechanism_of_action": "Serotonin 2c (5-HT2c) receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL225",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2012/022173s008s010s014lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2012/022173s008s010s014lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 2008,
+     "molecule": "CHEMBL3989694",
+     "mechanism_of_action": "D2-like dopamine receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL2331075",
+     "target_name": "D2-like dopamine receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2008,
+      "molecule": "CHEMBL3989694",
+      "mechanism_of_action": "D2-like dopamine receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL2331075",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2012/022173s008s010s014lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2012/022173s008s010s014lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 2023,
+     "molecule": "CHEMBL715",
+     "mechanism_of_action": "D2-like dopamine receptor antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL2331075",
+     "target_name": "D2-like dopamine receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2023,
+      "molecule": "CHEMBL715",
+      "mechanism_of_action": "D2-like dopamine receptor antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL2331075",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2015/020592s064,021086s042,021253s049lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2015/020592s064,021086s042,021253s049lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "KYLIZBIRMBGUOP",
+   "name": "Anethole trithione",
+   "chembl_id": "CHEMBL178862",
+   "family": [
+    "CHEMBL178862"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "KYQZWONCHDNPDP",
+   "name": "Daidzin",
+   "chembl_id": "CHEMBL486422",
+   "family": [
+    "CHEMBL115316",
+    "CHEMBL486422"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "LNTHITQWFMADLM",
+   "name": "Gallic acid",
+   "chembl_id": "CHEMBL288114",
+   "family": [
+    "CHEMBL288114",
+    "CHEMBL3634562"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "LPLVUJXQOOQHMX",
+   "name": "Diammonium Glycyrrhizinate",
+   "chembl_id": "CHEMBL441687",
+   "family": [
+    "CHEMBL1923952",
+    "CHEMBL3188637",
+    "CHEMBL3561931",
+    "CHEMBL441687",
+    "CHEMBL4436500",
+    "CHEMBL4536688"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "LQOLIRLGBULYKD",
+   "name": "Cloxacillin (sodium)",
+   "chembl_id": "CHEMBL891",
+   "family": [
+    "CHEMBL1200388",
+    "CHEMBL1521922",
+    "CHEMBL1623166",
+    "CHEMBL262636",
+    "CHEMBL3989531",
+    "CHEMBL891"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1425,
+     "molecule": "CHEMBL1200388",
+     "mechanism_of_action": "Penicillin-binding protein inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2363021",
+     "target_name": "Penicillin-binding protein",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1425,
+      "molecule": "CHEMBL1200388",
+      "mechanism_of_action": "Penicillin-binding protein inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2363021",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "ISBN",
+       "id": "0-86577-843-4 PP. 270",
+       "url": "http://www.isbnsearch.org/isbn/0865778434"
+      },
+      {
+       "type": "PubMed",
+       "id": "15631796",
+       "url": "http://europepmc.org/abstract/MED/15631796"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Cloxacillin",
+       "url": "http://en.wikipedia.org/wiki/Cloxacillin"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "DD-transpeptidase",
+       "url": "http://en.wikipedia.org/wiki/DD-transpeptidase"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "LUKBXSAWLPMMSZ",
+   "name": "Resveratrol",
+   "chembl_id": "CHEMBL165",
+   "family": [
+    "CHEMBL165",
+    "CHEMBL2019155"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "LXNHXLLTXMVWPM",
+   "name": "Pyridoxine",
+   "chembl_id": "CHEMBL1364",
+   "family": [
+    "CHEMBL1200756",
+    "CHEMBL1364"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 8259,
+     "molecule": "CHEMBL1200756",
+     "mechanism_of_action": "Supplement",
+     "action_type": null,
+     "target": null,
+     "target_name": null,
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 8259,
+      "molecule": "CHEMBL1200756",
+      "mechanism_of_action": "Supplement",
+      "action_type": null,
+      "target": null,
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=cca3c335-f43c-4053-b757-5ec48cf103c5",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=cca3c335-f43c-4053-b757-5ec48cf103c5"
+      },
+      {
+       "type": "BNF",
+       "id": "https://bnf.nice.org.uk/drug/pyridoxine-hydrochloride.html",
+       "url": "https://bnf.nice.org.uk/drug/pyridoxine-hydrochloride.html"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=a56d11c0-b033-4201-85ff-fc710506481a",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a56d11c0-b033-4201-85ff-fc710506481a"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "MCJGNVYPOGVAJF",
+   "name": "8-Hydroxyquinoline",
+   "chembl_id": "CHEMBL310555",
+   "family": [
+    "CHEMBL1366480",
+    "CHEMBL1697698",
+    "CHEMBL310555",
+    "CHEMBL3186026",
+    "CHEMBL3251402",
+    "CHEMBL451260"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "MEFKEPWMEQBLKI",
+   "name": "S-Adenosyl-L-methionine (disulfate tosylate)",
+   "chembl_id": "CHEMBL1088977",
+   "family": [
+    "CHEMBL1088977",
+    "CHEMBL3560400"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "MGSRCZKZVOBKFT",
+   "name": "Thymol",
+   "chembl_id": "CHEMBL29411",
+   "family": [
+    "CHEMBL29411"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "MIQPIUSUKVNLNT",
+   "name": "Tolcapone",
+   "chembl_id": "CHEMBL1324",
+   "family": [
+    "CHEMBL1324"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 735,
+     "molecule": "CHEMBL1324",
+     "mechanism_of_action": "Catechol O-methyltransferase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2023",
+     "target_name": "Catechol O-methyltransferase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 735,
+      "molecule": "CHEMBL1324",
+      "mechanism_of_action": "Catechol O-methyltransferase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2023",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=a0e47a9d-78e7-4523-983a-aa259f221736#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a0e47a9d-78e7-4523-983a-aa259f221736#nlm34090-1"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "MPDGHEJMBKOTSU",
+   "name": "18\u03b2-Glycyrrhetinic acid",
+   "chembl_id": "CHEMBL230006",
+   "family": [
+    "CHEMBL1863561",
+    "CHEMBL230006"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "MQTOSJVFKKJCRP",
+   "name": "Azithromycin (hydrate)",
+   "chembl_id": "CHEMBL529",
+   "family": [
+    "CHEMBL1200502",
+    "CHEMBL529"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1788,
+     "molecule": "CHEMBL529",
+     "mechanism_of_action": "Bacterial 70S ribosome inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2363135",
+     "target_name": "Bacterial 70S ribosome",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1788,
+      "molecule": "CHEMBL529",
+      "mechanism_of_action": "Bacterial 70S ribosome inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2363135",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "12623020",
+       "url": "http://europepmc.org/abstract/MED/12623020"
+      },
+      {
+       "type": "PubMed",
+       "id": "15851032",
+       "url": "http://europepmc.org/abstract/MED/15851032"
+      },
+      {
+       "type": "PubMed",
+       "id": "19071138",
+       "url": "http://europepmc.org/abstract/MED/19071138"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "NCDNCNXCDXHOMX",
+   "name": "Ritonavir",
+   "chembl_id": "CHEMBL163",
+   "family": [
+    "CHEMBL163"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1491,
+     "molecule": "CHEMBL163",
+     "mechanism_of_action": "Human immunodeficiency virus type 1 protease inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL243",
+     "target_name": "Human immunodeficiency virus type 1 protease",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1491,
+      "molecule": "CHEMBL163",
+      "mechanism_of_action": "Human immunodeficiency virus type 1 protease inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL243",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=13b059c6-0c6c-49a5-b985-a4b05caf9ac9",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=13b059c6-0c6c-49a5-b985-a4b05caf9ac9"
+      }
+     ]
+    },
+    {
+     "mec_id": 8613,
+     "molecule": "CHEMBL163",
+     "mechanism_of_action": "Cytochrome P450 3A inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2364675",
+     "target_name": "Cytochrome P450 3A",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 8613,
+      "molecule": "CHEMBL163",
+      "mechanism_of_action": "Cytochrome P450 3A inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2364675",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2000/21226lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2000/21226lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "NEYNJQRKHLUJRU",
+   "name": "Pentagastrin",
+   "chembl_id": "CHEMBL1328",
+   "family": [
+    "CHEMBL1328",
+    "CHEMBL14055"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "NHUHCSRWZMLRLA",
+   "name": "Sulfisoxazole",
+   "chembl_id": "CHEMBL453",
+   "family": [
+    "CHEMBL1200321",
+    "CHEMBL453"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1654,
+     "molecule": "CHEMBL1200321",
+     "mechanism_of_action": "Bacterial dihydropteroate synthase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2364668",
+     "target_name": "Dihydropteroate synthase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1654,
+      "molecule": "CHEMBL1200321",
+      "mechanism_of_action": "Bacterial dihydropteroate synthase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2364668",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "7486915",
+       "url": "http://europepmc.org/abstract/MED/7486915"
+      }
+     ]
+    },
+    {
+     "mec_id": 1658,
+     "molecule": "CHEMBL453",
+     "mechanism_of_action": "Bacterial dihydropteroate synthase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2364668",
+     "target_name": "Dihydropteroate synthase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1658,
+      "molecule": "CHEMBL453",
+      "mechanism_of_action": "Bacterial dihydropteroate synthase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2364668",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "7486915",
+       "url": "http://europepmc.org/abstract/MED/7486915"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "NNJVILVZKWQKPM",
+   "name": "Lidocaine (hydrochloride)",
+   "chembl_id": "CHEMBL79",
+   "family": [
+    "CHEMBL1200409",
+    "CHEMBL3278065",
+    "CHEMBL541521",
+    "CHEMBL79"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1992,
+     "molecule": "CHEMBL79",
+     "mechanism_of_action": "Sodium channel alpha subunit blocker",
+     "action_type": "BLOCKER",
+     "target": "CHEMBL2331043",
+     "target_name": "Sodium channel alpha subunit",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1992,
+      "molecule": "CHEMBL79",
+      "mechanism_of_action": "Sodium channel alpha subunit blocker",
+      "action_type": "BLOCKER",
+      "target": "CHEMBL2331043",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "19088384",
+       "url": "http://europepmc.org/abstract/MED/19088384"
+      },
+      {
+       "type": "PubMed",
+       "id": "20585544",
+       "url": "http://europepmc.org/abstract/MED/20585544"
+      }
+     ]
+    },
+    {
+     "mec_id": 1993,
+     "molecule": "CHEMBL1200409",
+     "mechanism_of_action": "Sodium channel alpha subunit blocker",
+     "action_type": "BLOCKER",
+     "target": "CHEMBL2331043",
+     "target_name": "Sodium channel alpha subunit",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1993,
+      "molecule": "CHEMBL1200409",
+      "mechanism_of_action": "Sodium channel alpha subunit blocker",
+      "action_type": "BLOCKER",
+      "target": "CHEMBL2331043",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "19088384",
+       "url": "http://europepmc.org/abstract/MED/19088384"
+      },
+      {
+       "type": "PubMed",
+       "id": "20585544",
+       "url": "http://europepmc.org/abstract/MED/20585544"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "NOYPYLRCIDNJJB",
+   "name": "Trimetrexate",
+   "chembl_id": "CHEMBL119",
+   "family": [
+    "CHEMBL119",
+    "CHEMBL2218878",
+    "CHEMBL2358886",
+    "CHEMBL3392303"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "DHFR"
+   ],
+   "rows": [
+    {
+     "mec_id": 1488,
+     "molecule": "CHEMBL2218878",
+     "mechanism_of_action": "Dihydrofolate reductase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1926",
+     "target_name": "Dihydrofolate reductase",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1488,
+      "molecule": "CHEMBL2218878",
+      "mechanism_of_action": "Dihydrofolate reductase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1926",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=ad0f8925-f817-4460-aa6b-172a043a440b",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=ad0f8925-f817-4460-aa6b-172a043a440b"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "NYNZQNWKBKUAII",
+   "name": "Larotrectinib",
+   "chembl_id": "CHEMBL3889654",
+   "family": [
+    "CHEMBL3889654",
+    "CHEMBL3989939"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "TRK"
+   ],
+   "rows": [
+    {
+     "mec_id": 4261,
+     "molecule": "CHEMBL3889654",
+     "mechanism_of_action": "Neurotrophic tyrosine kinase receptor inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3559684",
+     "target_name": "Neurotrophic tyrosine kinase receptor",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 4261,
+      "molecule": "CHEMBL3889654",
+      "mechanism_of_action": "Neurotrophic tyrosine kinase receptor inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3559684",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "26216294",
+       "url": "http://europepmc.org/abstract/MED/26216294"
+      },
+      {
+       "type": "Other",
+       "id": "http://www.arraybiopharma.com/discovery-collaborations/selected-collaborations/loxo-oncology/",
+       "url": "http://www.arraybiopharma.com/discovery-collaborations/selected-collaborations/loxo-oncology/"
+      }
+     ]
+    },
+    {
+     "mec_id": 7386,
+     "molecule": "CHEMBL3989939",
+     "mechanism_of_action": "Neurotrophic tyrosine kinase receptor inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3559684",
+     "target_name": "Neurotrophic tyrosine kinase receptor",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7386,
+      "molecule": "CHEMBL3989939",
+      "mechanism_of_action": "Neurotrophic tyrosine kinase receptor inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3559684",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2018/211710s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/211710s000lbl.pdf"
+      },
+      {
+       "type": "PubMed",
+       "id": "28578312",
+       "url": "http://europepmc.org/abstract/MED/28578312"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "OIRDTQYFTABQOQ",
+   "name": "Adenosine",
+   "chembl_id": "CHEMBL477",
+   "family": [
+    "CHEMBL11909",
+    "CHEMBL477"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1215,
+     "molecule": "CHEMBL477",
+     "mechanism_of_action": "Adenosine receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2111329",
+     "target_name": "Adenosine receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1215,
+      "molecule": "CHEMBL477",
+      "mechanism_of_action": "Adenosine receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2111329",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2011/019937s026lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2011/019937s026lbl.pdf"
+      },
+      {
+       "type": "ISBN",
+       "id": "9780702034718 PP. 204",
+       "url": "http://www.isbnsearch.org/isbn/9780702034718"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "OVBPIULPVIDEAO",
+   "name": "Folic acid",
+   "chembl_id": "CHEMBL1622",
+   "family": [
+    "CHEMBL1622",
+    "CHEMBL2107429",
+    "CHEMBL277040"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "PEMUGDMSUDYLHU",
+   "name": "Adagrasib",
+   "chembl_id": "CHEMBL4594350",
+   "family": [
+    "CHEMBL4594350"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "KRAS"
+   ],
+   "rows": [
+    {
+     "mec_id": 8840,
+     "molecule": "CHEMBL4594350",
+     "mechanism_of_action": "GTPase KRas inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2189121",
+     "target_name": "GTPase KRas",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 8840,
+      "molecule": "CHEMBL4594350",
+      "mechanism_of_action": "GTPase KRas inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2189121",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "31658955",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/31658955/"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "POJWUDADGALRAB",
+   "name": "Allantoin",
+   "chembl_id": "CHEMBL593429",
+   "family": [
+    "CHEMBL593429"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "PSGAAPLEWMOORI",
+   "name": "Medroxyprogesterone acetate",
+   "chembl_id": "CHEMBL717",
+   "family": [
+    "CHEMBL717"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1014,
+     "molecule": "CHEMBL717",
+     "mechanism_of_action": "Progesterone receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL208",
+     "target_name": "Progesterone receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1014,
+      "molecule": "CHEMBL717",
+      "mechanism_of_action": "Progesterone receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL208",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=199cf13e-0859-4a73-9b45-e700d0cd1049#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=199cf13e-0859-4a73-9b45-e700d0cd1049#nlm34090-1"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "PWZUUYSISTUNDW",
+   "name": "Quinestrol",
+   "chembl_id": "CHEMBL1201165",
+   "family": [
+    "CHEMBL1201165"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1074,
+     "molecule": "CHEMBL1201165",
+     "mechanism_of_action": "Estrogen receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2093866",
+     "target_name": "Estrogen receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1074,
+      "molecule": "CHEMBL1201165",
+      "mechanism_of_action": "Estrogen receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2093866",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "452871",
+       "url": "http://europepmc.org/abstract/MED/452871"
+      },
+      {
+       "type": "PubMed",
+       "id": "22284225",
+       "url": "http://europepmc.org/abstract/MED/22284225"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "QELDJEKNFOQJOY",
+   "name": "Isocorydine",
+   "chembl_id": "CHEMBL489525",
+   "family": [
+    "CHEMBL2165400",
+    "CHEMBL4296916",
+    "CHEMBL489525"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "QFJCIRLUMZQUOT",
+   "name": "Rapamycin",
+   "chembl_id": "CHEMBL413",
+   "family": [
+    "CHEMBL3560003",
+    "CHEMBL413"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "mTOR"
+   ],
+   "rows": [
+    {
+     "mec_id": 383,
+     "molecule": "CHEMBL413",
+     "mechanism_of_action": "FK506-binding protein 1A inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1902",
+     "target_name": "Peptidyl-prolyl cis-trans isomerase FKBP1A",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 383,
+      "molecule": "CHEMBL413",
+      "mechanism_of_action": "FK506-binding protein 1A inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1902",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=3275b824-3f82-4151-2ab2-0036a9ba0acc#section-14",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=3275b824-3f82-4151-2ab2-0036a9ba0acc#section-14"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "QUCQEUCGKKTEBI",
+   "name": "Palmatine (chloride)",
+   "chembl_id": "CHEMBL206106",
+   "family": [
+    "CHEMBL1270849",
+    "CHEMBL206106",
+    "CHEMBL2163795",
+    "CHEMBL274189",
+    "CHEMBL510114"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "QWAXKHKRTORLEM",
+   "name": "Saquinavir",
+   "chembl_id": "CHEMBL114",
+   "family": [
+    "CHEMBL114",
+    "CHEMBL282042"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1490,
+     "molecule": "CHEMBL282042",
+     "mechanism_of_action": "Human immunodeficiency virus type 1 protease inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL243",
+     "target_name": "Human immunodeficiency virus type 1 protease",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1490,
+      "molecule": "CHEMBL282042",
+      "mechanism_of_action": "Human immunodeficiency virus type 1 protease inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL243",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=c00d1607-ac36-457b-a34b-75ad74f9cf0a",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c00d1607-ac36-457b-a34b-75ad74f9cf0a"
+      }
+     ]
+    },
+    {
+     "mec_id": 1495,
+     "molecule": "CHEMBL114",
+     "mechanism_of_action": "Human immunodeficiency virus type 1 protease inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL243",
+     "target_name": "Human immunodeficiency virus type 1 protease",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1495,
+      "molecule": "CHEMBL114",
+      "mechanism_of_action": "Human immunodeficiency virus type 1 protease inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL243",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=c00d1607-ac36-457b-a34b-75ad74f9cf0a",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c00d1607-ac36-457b-a34b-75ad74f9cf0a"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "RHXHGRAEPCAFML",
+   "name": "Ribociclib",
+   "chembl_id": "CHEMBL3545110",
+   "family": [
+    "CHEMBL3545110",
+    "CHEMBL3707266",
+    "CHEMBL4468983"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "CDK4/6"
+   ],
+   "rows": [
+    {
+     "mec_id": 5296,
+     "molecule": "CHEMBL3545110",
+     "mechanism_of_action": "Cyclin-dependent kinase 4 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL331",
+     "target_name": "Cyclin-dependent kinase 4",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5296,
+      "molecule": "CHEMBL3545110",
+      "mechanism_of_action": "Cyclin-dependent kinase 4 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL331",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Other",
+       "id": "http://mct.aacrjournals.org/content/12/11_Supplement/PR02",
+       "url": "http://mct.aacrjournals.org/content/12/11_Supplement/PR02"
+      },
+      {
+       "type": "PubMed",
+       "id": "24045179",
+       "url": "http://europepmc.org/abstract/MED/24045179"
+      }
+     ]
+    },
+    {
+     "mec_id": 5297,
+     "molecule": "CHEMBL3545110",
+     "mechanism_of_action": "Cyclin-dependent kinase 6 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2508",
+     "target_name": "Cyclin-dependent kinase 6",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 5297,
+      "molecule": "CHEMBL3545110",
+      "mechanism_of_action": "Cyclin-dependent kinase 6 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2508",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Other",
+       "id": "http://mct.aacrjournals.org/content/12/11_Supplement/PR02",
+       "url": "http://mct.aacrjournals.org/content/12/11_Supplement/PR02"
+      },
+      {
+       "type": "PubMed",
+       "id": "24045179",
+       "url": "http://europepmc.org/abstract/MED/24045179"
+      }
+     ]
+    },
+    {
+     "mec_id": 6161,
+     "molecule": "CHEMBL3707266",
+     "mechanism_of_action": "Cyclin-dependent kinase 4 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL331",
+     "target_name": "Cyclin-dependent kinase 4",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 6161,
+      "molecule": "CHEMBL3707266",
+      "mechanism_of_action": "Cyclin-dependent kinase 4 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL331",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "24045179",
+       "url": "http://europepmc.org/abstract/MED/24045179"
+      },
+      {
+       "type": "Other",
+       "id": "http://mct.aacrjournals.org/content/12/11_Supplement/PR02",
+       "url": "http://mct.aacrjournals.org/content/12/11_Supplement/PR02"
+      }
+     ]
+    },
+    {
+     "mec_id": 6162,
+     "molecule": "CHEMBL3707266",
+     "mechanism_of_action": "Cyclin-dependent kinase 6 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2508",
+     "target_name": "Cyclin-dependent kinase 6",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 6162,
+      "molecule": "CHEMBL3707266",
+      "mechanism_of_action": "Cyclin-dependent kinase 6 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2508",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "24045179",
+       "url": "http://europepmc.org/abstract/MED/24045179"
+      },
+      {
+       "type": "Other",
+       "id": "http://mct.aacrjournals.org/content/12/11_Supplement/PR02",
+       "url": "http://mct.aacrjournals.org/content/12/11_Supplement/PR02"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "SCKYRAXSEDYPSA",
+   "name": "Ciclopirox",
+   "chembl_id": "CHEMBL1413",
+   "family": [
+    "CHEMBL1413",
+    "CHEMBL242580"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 2200,
+     "molecule": "CHEMBL1413",
+     "mechanism_of_action": "Iron chelating agent",
+     "action_type": "CHELATING AGENT",
+     "target": "CHEMBL2363058",
+     "target_name": "Iron",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2200,
+      "molecule": "CHEMBL1413",
+      "mechanism_of_action": "Iron chelating agent",
+      "action_type": "CHELATING AGENT",
+      "target": "CHEMBL2363058",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "20964457",
+       "url": "http://europepmc.org/abstract/MED/20964457"
+      },
+      {
+       "type": "PubMed",
+       "id": "23416050",
+       "url": "http://europepmc.org/abstract/MED/23416050"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Ciclopirox#cite_note-pmid12760852-4",
+       "url": "http://en.wikipedia.org/wiki/Ciclopirox#cite_note-pmid12760852-4"
+      }
+     ]
+    },
+    {
+     "mec_id": 2224,
+     "molecule": "CHEMBL1413",
+     "mechanism_of_action": "Aluminium chelating agent",
+     "action_type": "CHELATING AGENT",
+     "target": "CHEMBL2366381",
+     "target_name": "Aluminium",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2224,
+      "molecule": "CHEMBL1413",
+      "mechanism_of_action": "Aluminium chelating agent",
+      "action_type": "CHELATING AGENT",
+      "target": "CHEMBL2366381",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "20964457",
+       "url": "http://europepmc.org/abstract/MED/20964457"
+      },
+      {
+       "type": "PubMed",
+       "id": "23416050",
+       "url": "http://europepmc.org/abstract/MED/23416050"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Ciclopirox#cite_note-pmid12760852-4",
+       "url": "http://en.wikipedia.org/wiki/Ciclopirox#cite_note-pmid12760852-4"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "SFLSHLFXELFNJZ",
+   "name": "Norepinephrine (hydrochloride)",
+   "chembl_id": "CHEMBL1437",
+   "family": [
+    "CHEMBL1356607",
+    "CHEMBL1434513",
+    "CHEMBL1437",
+    "CHEMBL1734806",
+    "CHEMBL2062273",
+    "CHEMBL2130595",
+    "CHEMBL2311152",
+    "CHEMBL3248963",
+    "CHEMBL3273169",
+    "CHEMBL432",
+    "CHEMBL5087452"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 2001,
+     "molecule": "CHEMBL1434513",
+     "mechanism_of_action": "Adrenergic receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2331074",
+     "target_name": "Adrenergic receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2001,
+      "molecule": "CHEMBL1434513",
+      "mechanism_of_action": "Adrenergic receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2331074",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=8c9dc6eb-e53a-4cc0-92c3-7a53d268cf93",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8c9dc6eb-e53a-4cc0-92c3-7a53d268cf93"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "SFNSLLSYNZWZQG",
+   "name": "Glasdegib",
+   "chembl_id": "CHEMBL2043437",
+   "family": [
+    "CHEMBL2043437",
+    "CHEMBL2043440",
+    "CHEMBL4297534"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "smoothened"
+   ],
+   "rows": [
+    {
+     "mec_id": 4887,
+     "molecule": "CHEMBL2043437",
+     "mechanism_of_action": "Smoothened homolog antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL5971",
+     "target_name": "Protein smoothened",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 4887,
+      "molecule": "CHEMBL2043437",
+      "mechanism_of_action": "Smoothened homolog antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL5971",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Other",
+       "id": "http://www.pfizer.com/research/science_and_technology/product_pipeline",
+       "url": "http://www.pfizer.com/research/science_and_technology/product_pipeline"
+      }
+     ]
+    },
+    {
+     "mec_id": 7351,
+     "molecule": "CHEMBL4297534",
+     "mechanism_of_action": "Smoothened homolog antagonist",
+     "action_type": "ANTAGONIST",
+     "target": "CHEMBL5971",
+     "target_name": "Protein smoothened",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 7351,
+      "molecule": "CHEMBL4297534",
+      "mechanism_of_action": "Smoothened homolog antagonist",
+      "action_type": "ANTAGONIST",
+      "target": "CHEMBL5971",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2018/210656s000lbl.pdf",
+       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/210656s000lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "SGTNSNPWRIOYBX",
+   "name": "(R)-Verapamil (hydrochloride)",
+   "chembl_id": "CHEMBL6966",
+   "family": [
+    "CHEMBL1280",
+    "CHEMBL1707604",
+    "CHEMBL483787",
+    "CHEMBL6966"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1275,
+     "molecule": "CHEMBL1280",
+     "mechanism_of_action": "Voltage-gated L-type calcium channel blocker",
+     "action_type": "BLOCKER",
+     "target": "CHEMBL2095229",
+     "target_name": "Voltage-gated L-type calcium channel",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1275,
+      "molecule": "CHEMBL1280",
+      "mechanism_of_action": "Voltage-gated L-type calcium channel blocker",
+      "action_type": "BLOCKER",
+      "target": "CHEMBL2095229",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "FDA",
+       "id": "label/2011/018817s027lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2011/018817s027lbl.pdf"
+      },
+      {
+       "type": "ISBN",
+       "id": "9780702034718 PP. 256",
+       "url": "http://www.isbnsearch.org/isbn/9780702034718"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "SHGAZHPCJJPHSC",
+   "name": "Retinoic acid",
+   "chembl_id": "CHEMBL38",
+   "family": [
+    "CHEMBL1235644",
+    "CHEMBL2051965",
+    "CHEMBL38"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "retinoid"
+   ],
+   "rows": [
+    {
+     "mec_id": 1575,
+     "molecule": "CHEMBL38",
+     "mechanism_of_action": "Retinoic acid receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2363069",
+     "target_name": "Retinoic acid receptor",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1575,
+      "molecule": "CHEMBL38",
+      "mechanism_of_action": "Retinoic acid receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2363069",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=b6b45969-a64a-4ce3-b3b6-157d2568a301",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b6b45969-a64a-4ce3-b3b6-157d2568a301"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "SZMJVTADHFNAIS",
+   "name": "Tucidinostat",
+   "chembl_id": "CHEMBL3621988",
+   "family": [
+    "CHEMBL3621988"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "TUZYXOIXSAXUGO",
+   "name": "Pravastatin (sodium)",
+   "chembl_id": "CHEMBL1144",
+   "family": [
+    "CHEMBL1144",
+    "CHEMBL1317360",
+    "CHEMBL1617336",
+    "CHEMBL690"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1057,
+     "molecule": "CHEMBL690",
+     "mechanism_of_action": "HMG-CoA reductase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL402",
+     "target_name": "3-hydroxy-3-methylglutaryl-coenzyme A reductase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1057,
+      "molecule": "CHEMBL690",
+      "mechanism_of_action": "HMG-CoA reductase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL402",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=897ad8b7-921d-eb02-a61c-3419e662a2da",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=897ad8b7-921d-eb02-a61c-3419e662a2da"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "TZFNLOMSOLWIDK",
+   "name": "Carbidopa (monohydrate)",
+   "chembl_id": "CHEMBL1201236",
+   "family": [
+    "CHEMBL1179357",
+    "CHEMBL1200748",
+    "CHEMBL1201236",
+    "CHEMBL71946"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 234,
+     "molecule": "CHEMBL1200748",
+     "mechanism_of_action": "DOPA decarboxylase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1843",
+     "target_name": "Aromatic-L-amino-acid decarboxylase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 234,
+      "molecule": "CHEMBL1200748",
+      "mechanism_of_action": "DOPA decarboxylase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1843",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "11106255",
+       "url": "http://europepmc.org/abstract/MED/11106255"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=ff8e105b-7415-42d4-bbb2-b36cfb8945a5#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=ff8e105b-7415-42d4-bbb2-b36cfb8945a5#nlm34090-1"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "UCFGDBYHRUNTLO",
+   "name": "Topotecan (hydrochloride)",
+   "chembl_id": "CHEMBL84",
+   "family": [
+    "CHEMBL1607",
+    "CHEMBL84"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1742,
+     "molecule": "CHEMBL1607",
+     "mechanism_of_action": "DNA topoisomerase I inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1781",
+     "target_name": "DNA topoisomerase 1",
+     "direction": 1,
+     "status": "changed",
+     "chembl35": {
+      "mec_id": 1742,
+      "molecule": "CHEMBL1607",
+      "mechanism_of_action": "DNA topoisomerase I, mitochondrial inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2362989",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=140399d0-4b28-4100-b792-3d1aa3c3e29c#section-14",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=140399d0-4b28-4100-b792-3d1aa3c3e29c#section-14"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "UFULAYFCSOUIOV",
+   "name": "Cysteamine (hydrochloride)",
+   "chembl_id": "CHEMBL602",
+   "family": [
+    "CHEMBL1200577",
+    "CHEMBL1256137",
+    "CHEMBL2062263",
+    "CHEMBL3763421",
+    "CHEMBL602"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1822,
+     "molecule": "CHEMBL1200577",
+     "mechanism_of_action": "Cystine reducing agent",
+     "action_type": "REDUCING AGENT",
+     "target": "CHEMBL2364039",
+     "target_name": "Cystine",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1822,
+      "molecule": "CHEMBL2062263",
+      "mechanism_of_action": "Cystine reducing agent",
+      "action_type": "REDUCING AGENT",
+      "target": "CHEMBL2364039",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=f495b76d-96c6-48e5-8fa3-30a4336628eb#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f495b76d-96c6-48e5-8fa3-30a4336628eb#nlm34090-1"
+      }
+     ]
+    },
+    {
+     "mec_id": 1823,
+     "molecule": "CHEMBL1256137",
+     "mechanism_of_action": "Cystine reducing agent",
+     "action_type": "REDUCING AGENT",
+     "target": "CHEMBL2364039",
+     "target_name": "Cystine",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1823,
+      "molecule": "CHEMBL1256137",
+      "mechanism_of_action": "Cystine reducing agent",
+      "action_type": "REDUCING AGENT",
+      "target": "CHEMBL2364039",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=b98ee838-ed23-42a9-93b5-72579e490fba#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b98ee838-ed23-42a9-93b5-72579e490fba#nlm34090-1"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "UHDGCWIWMRVCDJ",
+   "name": "Cytarabine",
+   "chembl_id": "CHEMBL803",
+   "family": [
+    "CHEMBL1256472",
+    "CHEMBL1978548",
+    "CHEMBL78",
+    "CHEMBL803"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "DNA",
+    "DNA polymerase"
+   ],
+   "rows": [
+    {
+     "mec_id": 1883,
+     "molecule": "CHEMBL803",
+     "mechanism_of_action": "DNA inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2311221",
+     "target_name": "DNA",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1883,
+      "molecule": "CHEMBL803",
+      "mechanism_of_action": "DNA inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2311221",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=1315f89d-f530-4dff-98e5-27d51617d4a1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=1315f89d-f530-4dff-98e5-27d51617d4a1"
+      }
+     ]
+    },
+    {
+     "mec_id": 1893,
+     "molecule": "CHEMBL803",
+     "mechanism_of_action": "RNA inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2311222",
+     "target_name": "RNA",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1893,
+      "molecule": "CHEMBL803",
+      "mechanism_of_action": "RNA inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2311222",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=1315f89d-f530-4dff-98e5-27d51617d4a1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=1315f89d-f530-4dff-98e5-27d51617d4a1"
+      }
+     ]
+    },
+    {
+     "mec_id": 1916,
+     "molecule": "CHEMBL803",
+     "mechanism_of_action": "DNA polymerase (alpha/delta/epsilon) inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2363042",
+     "target_name": "DNA polymerase (alpha/delta/epsilon)",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1916,
+      "molecule": "CHEMBL803",
+      "mechanism_of_action": "DNA polymerase (alpha/delta/epsilon) inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2363042",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=1315f89d-f530-4dff-98e5-27d51617d4a1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=1315f89d-f530-4dff-98e5-27d51617d4a1"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "UJLAWZDWDVHWOW",
+   "name": "Tofacitinib",
+   "chembl_id": "CHEMBL221959",
+   "family": [
+    "CHEMBL2103743",
+    "CHEMBL221959",
+    "CHEMBL234085"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1565,
+     "molecule": "CHEMBL2103743",
+     "mechanism_of_action": "Janus Kinase (JAK) inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2363062",
+     "target_name": "Janus Kinase (JAK)",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1565,
+      "molecule": "CHEMBL2103743",
+      "mechanism_of_action": "Janus Kinase (JAK) inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2363062",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Expert",
+       "id": "TOFACITINIB",
+       "url": "http://chembl.blogspot.co.uk/search?q=TOFACITINIB"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "ULXXDDBFHOBEHA",
+   "name": "Afatinib",
+   "chembl_id": "CHEMBL1173655",
+   "family": [
+    "CHEMBL1173655",
+    "CHEMBL2105712",
+    "CHEMBL2132902"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "ERBB"
+   ],
+   "rows": [
+    {
+     "mec_id": 2234,
+     "molecule": "CHEMBL2105712",
+     "mechanism_of_action": "Epidermal growth factor receptor erbB1 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL203",
+     "target_name": "Epidermal growth factor receptor",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2234,
+      "molecule": "CHEMBL2105712",
+      "mechanism_of_action": "Epidermal growth factor receptor erbB1 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL203",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "fd638e5e-8032-e7ca-0179-95e96ab5d387",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=fd638e5e-8032-e7ca-0179-95e96ab5d387"
+      }
+     ]
+    },
+    {
+     "mec_id": 2257,
+     "molecule": "CHEMBL2105712",
+     "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-2 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1824",
+     "target_name": "Receptor tyrosine-protein kinase erbB-2",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2257,
+      "molecule": "CHEMBL2105712",
+      "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-2 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1824",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "fd638e5e-8032-e7ca-0179-95e96ab5d387",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=fd638e5e-8032-e7ca-0179-95e96ab5d387"
+      }
+     ]
+    },
+    {
+     "mec_id": 2258,
+     "molecule": "CHEMBL2105712",
+     "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-4 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL3009",
+     "target_name": "Receptor tyrosine-protein kinase erbB-4",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2258,
+      "molecule": "CHEMBL2105712",
+      "mechanism_of_action": "Receptor protein-tyrosine kinase erbB-4 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL3009",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "fd638e5e-8032-e7ca-0179-95e96ab5d387",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=fd638e5e-8032-e7ca-0179-95e96ab5d387"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "UWKQSNNFCGGAFS",
+   "name": "Irinotecan (hydrochloride)",
+   "chembl_id": "CHEMBL481",
+   "family": [
+    "CHEMBL10456",
+    "CHEMBL1200512",
+    "CHEMBL3989514",
+    "CHEMBL481",
+    "CHEMBL541887"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "TOP1"
+   ],
+   "rows": [
+    {
+     "mec_id": 54,
+     "molecule": "CHEMBL3989514",
+     "mechanism_of_action": "DNA topoisomerase I inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1781",
+     "target_name": "DNA topoisomerase 1",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 54,
+      "molecule": "CHEMBL3989514",
+      "mechanism_of_action": "DNA topoisomerase I inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1781",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=80f3b79c-a399-45b3-b755-8535457719af",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=80f3b79c-a399-45b3-b755-8535457719af"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "UXOWGYHJODZGMF",
+   "name": "Aliskiren",
+   "chembl_id": "CHEMBL1639",
+   "family": [
+    "CHEMBL1639",
+    "CHEMBL1667",
+    "CHEMBL3508698",
+    "CHEMBL3545059",
+    "CHEMBL559358"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 640,
+     "molecule": "CHEMBL3545059",
+     "mechanism_of_action": "Renin inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL286",
+     "target_name": "Renin",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 640,
+      "molecule": "CHEMBL3545059",
+      "mechanism_of_action": "Renin inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL286",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=833c7a0b-5f64-4363-94d5-9a179049113a",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=833c7a0b-5f64-4363-94d5-9a179049113a"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "UZWDCWONPYILKI",
+   "name": "Abemaciclib",
+   "chembl_id": "CHEMBL3301610",
+   "family": [
+    "CHEMBL3301610",
+    "CHEMBL4290012",
+    "CHEMBL4474565",
+    "CHEMBL4534140",
+    "CHEMBL4560869"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": -1.0,
+   "direction_verified": -1.0,
+   "direction_verified_strict": -1.0,
+   "classes_verified": [
+    "CDK4/6"
+   ],
+   "rows": [
+    {
+     "mec_id": 4758,
+     "molecule": "CHEMBL3301610",
+     "mechanism_of_action": "Cyclin-dependent kinase 4 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL331",
+     "target_name": "Cyclin-dependent kinase 4",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 4758,
+      "molecule": "CHEMBL3301610",
+      "mechanism_of_action": "Cyclin-dependent kinase 4 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL331",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "24919854",
+       "url": "http://europepmc.org/abstract/MED/24919854"
+      }
+     ]
+    },
+    {
+     "mec_id": 4759,
+     "molecule": "CHEMBL3301610",
+     "mechanism_of_action": "Cyclin-dependent kinase 6 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2508",
+     "target_name": "Cyclin-dependent kinase 6",
+     "direction": -1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 4759,
+      "molecule": "CHEMBL3301610",
+      "mechanism_of_action": "Cyclin-dependent kinase 6 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2508",
+      "direction": -1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "24919854",
+       "url": "http://europepmc.org/abstract/MED/24919854"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "VGZSUPCWNCWDAN",
+   "name": "Acetohexamide",
+   "chembl_id": "CHEMBL1589",
+   "family": [
+    "CHEMBL1589"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1250,
+     "molecule": "CHEMBL1589",
+     "mechanism_of_action": "Sulfonylurea receptor 1, Kir6.2 blocker",
+     "action_type": "BLOCKER",
+     "target": "CHEMBL2096972",
+     "target_name": "Sulfonylurea receptor 1, Kir6.2",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1250,
+      "molecule": "CHEMBL1589",
+      "mechanism_of_action": "Sulfonylurea receptor 1, Kir6.2 blocker",
+      "action_type": "BLOCKER",
+      "target": "CHEMBL2096972",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "10194514",
+       "url": "http://europepmc.org/abstract/MED/10194514"
+      },
+      {
+       "type": "PubMed",
+       "id": "22260657",
+       "url": "http://europepmc.org/abstract/MED/22260657"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Acetohexamide",
+       "url": "http://en.wikipedia.org/wiki/Acetohexamide"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "VMZMNAABQBOLAK",
+   "name": "Pasireotide (acetate)",
+   "chembl_id": "CHEMBL3349607",
+   "family": [
+    "CHEMBL3349607",
+    "CHEMBL5314380",
+    "CHEMBL5314382",
+    "CHEMBL5316227"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 66,
+     "molecule": "CHEMBL5314380",
+     "mechanism_of_action": "Somatostatin receptor 5 agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL1792",
+     "target_name": "Somatostatin receptor type 5",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 66,
+      "molecule": "CHEMBL5314380",
+      "mechanism_of_action": "Somatostatin receptor 5 agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL1792",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "11980628",
+       "url": "http://europepmc.org/abstract/MED/11980628"
+      },
+      {
+       "type": "PubMed",
+       "id": "22397653",
+       "url": "http://europepmc.org/abstract/MED/22397653"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=442f0d9d-5c7d-4b81-b329-d71be8cf2be2",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=442f0d9d-5c7d-4b81-b329-d71be8cf2be2"
+      }
+     ]
+    },
+    {
+     "mec_id": 94,
+     "molecule": "CHEMBL5314380",
+     "mechanism_of_action": "Somatostatin receptor 2 agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL1804",
+     "target_name": "Somatostatin receptor type 2",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 94,
+      "molecule": "CHEMBL5314380",
+      "mechanism_of_action": "Somatostatin receptor 2 agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL1804",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "11980628",
+       "url": "http://europepmc.org/abstract/MED/11980628"
+      },
+      {
+       "type": "PubMed",
+       "id": "22397653",
+       "url": "http://europepmc.org/abstract/MED/22397653"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=442f0d9d-5c7d-4b81-b329-d71be8cf2be2",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=442f0d9d-5c7d-4b81-b329-d71be8cf2be2"
+      }
+     ]
+    },
+    {
+     "mec_id": 419,
+     "molecule": "CHEMBL5314380",
+     "mechanism_of_action": "Somatostatin receptor 1 agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL1917",
+     "target_name": "Somatostatin receptor type 1",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 419,
+      "molecule": "CHEMBL5314380",
+      "mechanism_of_action": "Somatostatin receptor 1 agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL1917",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "11980628",
+       "url": "http://europepmc.org/abstract/MED/11980628"
+      },
+      {
+       "type": "PubMed",
+       "id": "22397653",
+       "url": "http://europepmc.org/abstract/MED/22397653"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=442f0d9d-5c7d-4b81-b329-d71be8cf2be2",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=442f0d9d-5c7d-4b81-b329-d71be8cf2be2"
+      }
+     ]
+    },
+    {
+     "mec_id": 754,
+     "molecule": "CHEMBL5314380",
+     "mechanism_of_action": "Somatostatin receptor 3 agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2028",
+     "target_name": "Somatostatin receptor type 3",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 754,
+      "molecule": "CHEMBL5314380",
+      "mechanism_of_action": "Somatostatin receptor 3 agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2028",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "11980628",
+       "url": "http://europepmc.org/abstract/MED/11980628"
+      },
+      {
+       "type": "PubMed",
+       "id": "22397653",
+       "url": "http://europepmc.org/abstract/MED/22397653"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=442f0d9d-5c7d-4b81-b329-d71be8cf2be2",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=442f0d9d-5c7d-4b81-b329-d71be8cf2be2"
+      }
+     ]
+    },
+    {
+     "mec_id": 2395,
+     "molecule": "CHEMBL5314382",
+     "mechanism_of_action": "Somatostatin receptor 3 agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2028",
+     "target_name": "Somatostatin receptor type 3",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2395,
+      "molecule": "CHEMBL5314382",
+      "mechanism_of_action": "Somatostatin receptor 3 agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2028",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "11980628",
+       "url": "http://europepmc.org/abstract/MED/11980628"
+      },
+      {
+       "type": "PubMed",
+       "id": "22397653",
+       "url": "http://europepmc.org/abstract/MED/22397653"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=5504116c-d531-4d47-b160-41c6671d52aa",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5504116c-d531-4d47-b160-41c6671d52aa"
+      }
+     ]
+    },
+    {
+     "mec_id": 2396,
+     "molecule": "CHEMBL5314382",
+     "mechanism_of_action": "Somatostatin receptor 5 agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL1792",
+     "target_name": "Somatostatin receptor type 5",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2396,
+      "molecule": "CHEMBL5314382",
+      "mechanism_of_action": "Somatostatin receptor 5 agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL1792",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "11980628",
+       "url": "http://europepmc.org/abstract/MED/11980628"
+      },
+      {
+       "type": "PubMed",
+       "id": "22397653",
+       "url": "http://europepmc.org/abstract/MED/22397653"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=5504116c-d531-4d47-b160-41c6671d52aa",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5504116c-d531-4d47-b160-41c6671d52aa"
+      }
+     ]
+    },
+    {
+     "mec_id": 2397,
+     "molecule": "CHEMBL5314382",
+     "mechanism_of_action": "Somatostatin receptor 2 agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL1804",
+     "target_name": "Somatostatin receptor type 2",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2397,
+      "molecule": "CHEMBL5314382",
+      "mechanism_of_action": "Somatostatin receptor 2 agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL1804",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "11980628",
+       "url": "http://europepmc.org/abstract/MED/11980628"
+      },
+      {
+       "type": "PubMed",
+       "id": "22397653",
+       "url": "http://europepmc.org/abstract/MED/22397653"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=5504116c-d531-4d47-b160-41c6671d52aa",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5504116c-d531-4d47-b160-41c6671d52aa"
+      }
+     ]
+    },
+    {
+     "mec_id": 2398,
+     "molecule": "CHEMBL5314382",
+     "mechanism_of_action": "Somatostatin receptor 1 agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL1917",
+     "target_name": "Somatostatin receptor type 1",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2398,
+      "molecule": "CHEMBL5314382",
+      "mechanism_of_action": "Somatostatin receptor 1 agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL1917",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "11980628",
+       "url": "http://europepmc.org/abstract/MED/11980628"
+      },
+      {
+       "type": "PubMed",
+       "id": "22397653",
+       "url": "http://europepmc.org/abstract/MED/22397653"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=5504116c-d531-4d47-b160-41c6671d52aa",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5504116c-d531-4d47-b160-41c6671d52aa"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "VNFPBHJOKIVQEB",
+   "name": "Clotrimazole",
+   "chembl_id": "CHEMBL104",
+   "family": [
+    "CHEMBL104"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1442,
+     "molecule": "CHEMBL104",
+     "mechanism_of_action": "Cytochrome P450 51 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1780",
+     "target_name": "Lanosterol 14-alpha demethylase",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1442,
+      "molecule": "CHEMBL104",
+      "mechanism_of_action": "Cytochrome P450 51 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1780",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "1929324",
+       "url": "http://europepmc.org/abstract/MED/1929324"
+      },
+      {
+       "type": "PubMed",
+       "id": "9326581",
+       "url": "http://europepmc.org/abstract/MED/9326581"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "VSQQQLOSPVPRAZ",
+   "name": "Trifluridine",
+   "chembl_id": "CHEMBL1129",
+   "family": [
+    "CHEMBL1129",
+    "CHEMBL284025"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "DNA"
+   ],
+   "rows": [
+    {
+     "mec_id": 1930,
+     "molecule": "CHEMBL1129",
+     "mechanism_of_action": "DNA inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2366042",
+     "target_name": "DNA",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1930,
+      "molecule": "CHEMBL1129",
+      "mechanism_of_action": "DNA inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2366042",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "ISBN",
+       "id": "0-86577-843-4 PP. 284",
+       "url": "http://www.isbnsearch.org/isbn/0865778434"
+      },
+      {
+       "type": "PubMed",
+       "id": "1377898",
+       "url": "http://europepmc.org/abstract/MED/1377898"
+      },
+      {
+       "type": "PubMed",
+       "id": "6436227",
+       "url": "http://europepmc.org/abstract/MED/6436227"
+      },
+      {
+       "type": "PubMed",
+       "id": "8032338",
+       "url": "http://europepmc.org/abstract/MED/8032338"
+      },
+      {
+       "type": "PubMed",
+       "id": "18600528",
+       "url": "http://europepmc.org/abstract/MED/18600528"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Trifluridine",
+       "url": "http://en.wikipedia.org/wiki/Trifluridine"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "VXIMPSPISRVBPZ",
+   "name": "Megestrol",
+   "chembl_id": "CHEMBL4071215",
+   "family": [
+    "CHEMBL4071215"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "VZCYOOQTPOCHFL",
+   "name": "Fumaric acid",
+   "chembl_id": "CHEMBL503160",
+   "family": [
+    "CHEMBL503160"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "VZZJRYRQSPEMTK",
+   "name": "Sonidegib",
+   "chembl_id": "CHEMBL2105737",
+   "family": [
+    "CHEMBL2105737",
+    "CHEMBL2141738",
+    "CHEMBL3137317"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 2400,
+     "molecule": "CHEMBL3137317",
+     "mechanism_of_action": "Smoothened homolog inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL5971",
+     "target_name": "Protein smoothened",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 2400,
+      "molecule": "CHEMBL3137317",
+      "mechanism_of_action": "Smoothened homolog inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL5971",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=77bd079b-7168-454a-ac38-963f8ba34324",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=77bd079b-7168-454a-ac38-963f8ba34324"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "WFJIVOKAWHGMBH",
+   "name": "Hexylresorcinol",
+   "chembl_id": "CHEMBL443605",
+   "family": [
+    "CHEMBL443605"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "WWOXKWLDMLMYQY",
+   "name": "c-Kit-IN-1",
+   "chembl_id": "CHEMBL4303619",
+   "family": [
+    "CHEMBL4303619"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "XCPGHVQEEXUHNC",
+   "name": "Amsacrine",
+   "chembl_id": "CHEMBL43",
+   "family": [
+    "CHEMBL1256655",
+    "CHEMBL3229103",
+    "CHEMBL43",
+    "CHEMBL540070"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "TOP2"
+   ],
+   "rows": [
+    {
+     "mec_id": 6455,
+     "molecule": "CHEMBL43",
+     "mechanism_of_action": "DNA topoisomerase II inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2094255",
+     "target_name": "DNA topoisomerase II",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 6455,
+      "molecule": "CHEMBL43",
+      "mechanism_of_action": "DNA topoisomerase II inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2094255",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "23922861",
+       "url": "http://europepmc.org/abstract/MED/23922861"
+      },
+      {
+       "type": "PubMed",
+       "id": "1317259",
+       "url": "http://europepmc.org/abstract/MED/1317259"
+      },
+      {
+       "type": "PubMed",
+       "id": "15148258",
+       "url": "http://europepmc.org/abstract/MED/15148258"
+      },
+      {
+       "type": "PubMed",
+       "id": "7971998",
+       "url": "http://europepmc.org/abstract/MED/7971998"
+      },
+      {
+       "type": "PubMed",
+       "id": "22304499",
+       "url": "http://europepmc.org/abstract/MED/22304499"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "XDRYMKDFEDOLFX",
+   "name": "Pentamidine (isethionate)",
+   "chembl_id": "CHEMBL55",
+   "family": [
+    "CHEMBL361506",
+    "CHEMBL494163",
+    "CHEMBL543544",
+    "CHEMBL55",
+    "CHEMBL935"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "DNA"
+   ],
+   "rows": [
+    {
+     "mec_id": 1935,
+     "molecule": "CHEMBL361506",
+     "mechanism_of_action": "DNA inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2366046",
+     "target_name": "DNA",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1935,
+      "molecule": "CHEMBL361506",
+      "mechanism_of_action": "DNA inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2366046",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "23375541",
+       "url": "http://europepmc.org/abstract/MED/23375541"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=e2ad9d3c-b6c3-4f70-87e0-722a8ff94ccb#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e2ad9d3c-b6c3-4f70-87e0-722a8ff94ccb#nlm34090-1"
+      }
+     ]
+    },
+    {
+     "mec_id": 1936,
+     "molecule": "CHEMBL361506",
+     "mechanism_of_action": "Kinetoplast DNA inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2366047",
+     "target_name": "Kinetoplast DNA",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1936,
+      "molecule": "CHEMBL361506",
+      "mechanism_of_action": "Kinetoplast DNA inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2366047",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "23375541",
+       "url": "http://europepmc.org/abstract/MED/23375541"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=e2ad9d3c-b6c3-4f70-87e0-722a8ff94ccb#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e2ad9d3c-b6c3-4f70-87e0-722a8ff94ccb#nlm34090-1"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "XDXDZDZNSLXDNA",
+   "name": "Idarubicin (hydrochloride)",
+   "chembl_id": "CHEMBL1117",
+   "family": [
+    "CHEMBL1117",
+    "CHEMBL1200976",
+    "CHEMBL1974170"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "DNA"
+   ],
+   "rows": [
+    {
+     "mec_id": 105,
+     "molecule": "CHEMBL1200976",
+     "mechanism_of_action": "DNA topoisomerase II alpha inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1806",
+     "target_name": "DNA topoisomerase 2-alpha",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 105,
+      "molecule": "CHEMBL1200976",
+      "mechanism_of_action": "DNA topoisomerase II alpha inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1806",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=0a5a6d93-cc1e-4d7f-8da1-446c134503b3",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0a5a6d93-cc1e-4d7f-8da1-446c134503b3"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Type_II_topoisomerase",
+       "url": "http://en.wikipedia.org/wiki/Type_II_topoisomerase"
+      }
+     ]
+    },
+    {
+     "mec_id": 1889,
+     "molecule": "CHEMBL1200976",
+     "mechanism_of_action": "DNA inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2311221",
+     "target_name": "DNA",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1889,
+      "molecule": "CHEMBL1200976",
+      "mechanism_of_action": "DNA inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2311221",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DailyMed",
+       "id": "setid=0a5a6d93-cc1e-4d7f-8da1-446c134503b3",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0a5a6d93-cc1e-4d7f-8da1-446c134503b3"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Type_II_topoisomerase",
+       "url": "http://en.wikipedia.org/wiki/Type_II_topoisomerase"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "XEFQLINVKFYRCS",
+   "name": "Triclosan",
+   "chembl_id": "CHEMBL849",
+   "family": [
+    "CHEMBL849"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1400,
+     "molecule": "CHEMBL849",
+     "mechanism_of_action": "Bacterial enoyl-[acyl-carrier-protein] reductase inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2364678",
+     "target_name": "Enoyl-[acyl-carrier-protein] reductase [NADH] FabI",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1400,
+      "molecule": "CHEMBL849",
+      "mechanism_of_action": "Bacterial enoyl-[acyl-carrier-protein] reductase inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2364678",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "10196195",
+       "url": "http://europepmc.org/abstract/MED/10196195"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "XPPBBJCBDOEXDN",
+   "name": "Ralimetinib dimesylate",
+   "chembl_id": "CHEMBL2364626",
+   "family": [
+    "CHEMBL2364626",
+    "CHEMBL2364627"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 4755,
+     "molecule": "CHEMBL2364626",
+     "mechanism_of_action": "MAP kinase p38 alpha inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL260",
+     "target_name": "Mitogen-activated protein kinase 14",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 4755,
+      "molecule": "CHEMBL2364626",
+      "mechanism_of_action": "MAP kinase p38 alpha inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL260",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "24356814",
+       "url": "http://europepmc.org/abstract/MED/24356814"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "XUIIKFGFIJCVMT",
+   "name": "L-Thyroxine (sodium salt pentahydrate)",
+   "chembl_id": "CHEMBL1624",
+   "family": [
+    "CHEMBL1624",
+    "CHEMBL2103741",
+    "CHEMBL3989492",
+    "CHEMBL3989736"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1304,
+     "molecule": "CHEMBL2103741",
+     "mechanism_of_action": "Thyroid hormone receptor agonist",
+     "action_type": "AGONIST",
+     "target": "CHEMBL2111462",
+     "target_name": "Thyroid hormone receptor",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1304,
+      "molecule": "CHEMBL2103741",
+      "mechanism_of_action": "Thyroid hormone receptor agonist",
+      "action_type": "AGONIST",
+      "target": "CHEMBL2111462",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Wikipedia",
+       "id": "Thyroid_hormone",
+       "url": "http://en.wikipedia.org/wiki/Thyroid_hormone"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Thyroid_hormone_receptor",
+       "url": "http://en.wikipedia.org/wiki/Thyroid_hormone_receptor"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2011/021402s020lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2011/021402s020lbl.pdf"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "YBHILYKTIRIUTE",
+   "name": "Berberine (chloride hydrate)",
+   "chembl_id": "CHEMBL295124",
+   "family": [
+    "CHEMBL12089",
+    "CHEMBL1985435",
+    "CHEMBL295124",
+    "CHEMBL492613"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "YGSDEFSMJLZEOE",
+   "name": "Salicylic acid",
+   "chembl_id": "CHEMBL424",
+   "family": [
+    "CHEMBL3137698",
+    "CHEMBL424"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "YPIQVCUJEKAZCP",
+   "name": "Malotilate",
+   "chembl_id": "CHEMBL1697754",
+   "family": [
+    "CHEMBL1697754"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "YVPXVXANRNDGTA",
+   "name": "Cepharanthine",
+   "chembl_id": "CHEMBL449782",
+   "family": [
+    "CHEMBL1473842",
+    "CHEMBL449782",
+    "CHEMBL475273"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "YWJXCIXBAKGUKZ",
+   "name": "Bergenin",
+   "chembl_id": "CHEMBL273019",
+   "family": [
+    "CHEMBL1402585",
+    "CHEMBL1619590",
+    "CHEMBL273019",
+    "CHEMBL3181911"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "ZAVGJDAFCZAWSZ",
+   "name": "Hydroxyfasudil",
+   "chembl_id": "CHEMBL1233300",
+   "family": [
+    "CHEMBL1233300",
+    "CHEMBL5712067"
+   ],
+   "in_uncovered_population": true,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "ZDZOTLJHXYCWBA",
+   "name": "Docetaxel",
+   "chembl_id": "CHEMBL92",
+   "family": [
+    "CHEMBL3545252",
+    "CHEMBL92"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 1.0,
+   "direction_verified": 1.0,
+   "direction_verified_strict": 1.0,
+   "classes_verified": [
+    "tubulin"
+   ],
+   "rows": [
+    {
+     "mec_id": 1103,
+     "molecule": "CHEMBL3545252",
+     "mechanism_of_action": "Tubulin inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL2095182",
+     "target_name": "Tubulin",
+     "direction": 1,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1103,
+      "molecule": "CHEMBL3545252",
+      "mechanism_of_action": "Tubulin inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL2095182",
+      "direction": 1
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "Wikipedia",
+       "id": "Microtubule",
+       "url": "http://en.wikipedia.org/wiki/Microtubule"
+      },
+      {
+       "type": "FDA",
+       "id": "label/2014/201195s006lbl.pdf",
+       "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2014/201195s006lbl.pdf"
+      }
+     ]
+    },
+    {
+     "mec_id": 9960,
+     "molecule": "CHEMBL92",
+     "mechanism_of_action": "Tubulin stabiliser",
+     "action_type": "STABILISER",
+     "target": "CHEMBL2095182",
+     "target_name": "Tubulin",
+     "direction": 1,
+     "status": "unverified",
+     "chembl35": null,
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "EMA",
+       "id": "https://www.ema.europa.eu/en/medicines/human/EPAR/docetaxel-kabi",
+       "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/docetaxel-kabi"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "ZKMNUMMKYBVTFN",
+   "name": "Ropivacaine (hydrochloride monohydrate)",
+   "chembl_id": "CHEMBL1077896",
+   "family": [
+    "CHEMBL1077896",
+    "CHEMBL1889140"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 1951,
+     "molecule": "CHEMBL1889140",
+     "mechanism_of_action": "Sodium channel alpha subunit blocker",
+     "action_type": "BLOCKER",
+     "target": "CHEMBL2331043",
+     "target_name": "Sodium channel alpha subunit",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 1951,
+      "molecule": "CHEMBL1889140",
+      "mechanism_of_action": "Sodium channel alpha subunit blocker",
+      "action_type": "BLOCKER",
+      "target": "CHEMBL2331043",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "PubMed",
+       "id": "8799190",
+       "url": "http://europepmc.org/abstract/MED/8799190"
+      },
+      {
+       "type": "PubMed",
+       "id": "15635807",
+       "url": "http://europepmc.org/abstract/MED/15635807"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=c6613708-c1f7-4f5c-91a3-ebbc1d7905c6#nlm34090-1",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c6613708-c1f7-4f5c-91a3-ebbc1d7905c6#nlm34090-1"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  },
+  {
+   "compound_key": "ZZUFCTLCJUWOSV",
+   "name": "Furosemide",
+   "chembl_id": "CHEMBL35",
+   "family": [
+    "CHEMBL1788133",
+    "CHEMBL35"
+   ],
+   "in_uncovered_population": false,
+   "direction_chembl37": 0.0,
+   "direction_verified": 0.0,
+   "direction_verified_strict": 0.0,
+   "classes_verified": [],
+   "rows": [
+    {
+     "mec_id": 340,
+     "molecule": "CHEMBL35",
+     "mechanism_of_action": "Sodium-(potassium)-chloride cotransporter 2 inhibitor",
+     "action_type": "INHIBITOR",
+     "target": "CHEMBL1874",
+     "target_name": "Solute carrier family 12 member 1",
+     "direction": 0,
+     "status": "verified",
+     "chembl35": {
+      "mec_id": 340,
+      "molecule": "CHEMBL35",
+      "mechanism_of_action": "Sodium-(potassium)-chloride cotransporter 2 inhibitor",
+      "action_type": "INHIBITOR",
+      "target": "CHEMBL1874",
+      "direction": 0
+     },
+     "dated_source": null,
+     "chembl37_refs": [
+      {
+       "type": "DOI",
+       "id": "10.1056/NEJMra0907219",
+       "url": "http://www.nejm.org/doi/full/10.1056/NEJMra0907219"
+      },
+      {
+       "type": "DailyMed",
+       "id": "setid=c794c95a-654e-48fe-9596-201fc122ff75",
+       "url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c794c95a-654e-48fe-9596-201fc122ff75"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Furosemide",
+       "url": "http://en.wikipedia.org/wiki/Furosemide"
+      },
+      {
+       "type": "Wikipedia",
+       "id": "Loop_diuretic",
+       "url": "http://en.wikipedia.org/wiki/Loop_diuretic"
+      }
+     ]
+    }
+   ],
+   "removed_after_cutoff": []
+  }
+ ]
+}
