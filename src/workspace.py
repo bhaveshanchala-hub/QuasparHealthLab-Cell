@@ -4,6 +4,7 @@
     python src/workspace.py serve                 http://127.0.0.1:8765, this machine only
     python src/workspace.py example --out DIR     write the example files for the loaded checkpoint
     python src/workspace.py predict --drug F --samples F --expression F --plate F [--outcomes F] --out DIR
+    python src/workspace.py published --out DIR [--archive ZIP]   the published GDSC2 experiment, as the page shows it
     python src/workspace.py models                which checkpoint is loaded
 
 The page (``src/workspace.html``) and the ``predict`` command go through the
@@ -13,6 +14,14 @@ fitted, refitted or tuned by an upload. The frozen E0, E1 and E2 checkpoints
 under ``.data-cache/checkpoints`` are used when present. Without them (a fresh
 clone, CI) a tiny SYNTHETIC demonstration checkpoint is built from a fixed
 seed: random weights, fitted to nothing, labelled as such everywhere.
+
+"Load published experiment" opens a public GDSC2 experiment
+(``examples/published``). The repository holds its layout but no reading: the
+user selects the official GDSC2 8.5 archive, which is checked by SHA-256 and
+from which the experiment's wells are extracted into the local work folder
+(``published_example.import_archive``). It never uses the synthetic
+demonstration: without the frozen checkpoints its predictions read
+"unavailable" and the measurements stay visible.
 
 Uploads and session files stay under ``.data-cache/workspace`` (gitignored).
 The server binds to loopback, refuses any other Host, and never makes an
@@ -54,6 +63,19 @@ FROZEN_VERSION = "qhl-hts002-equation-candidate-0.3.0-{equation}"
 CANDIDATE_PATH = ROOT / "experiments" / "gdsc2-e2-scale-dev-1" / "candidate.json"
 GDSC_IDENTITY = ROOT / "experiments" / "gdsc2-external-test-1" / "compound-identity.csv"
 EXAMPLE_DIR = ROOT / "examples" / "workspace"
+PUBLISHED_DIR = ROOT / "examples" / "published" / "gdsc2-talazoparib-sclc-1"
+RULE_WORKSPACE, RULE_REGISTERED = "workspace", "gdsc2-registered"
+MEASUREMENT_RULES = {
+    RULE_WORKSPACE: ("Raw readouts are normalized as log2((value − blank) / (vehicle − blank)) with the median of the "
+                     "same sample's vehicle wells and the median of the blank wells on the same plate; replicate "
+                     "wells are averaged on the log2 scale."),
+    RULE_REGISTERED: ("The source's own rule (QHL's registered GDSC2 rule): viability = (reading − mean of the "
+                      "plate's blank wells) / (mean of the plate's DMSO wells − mean of its blank wells), at least "
+                      "10 of each; log2 of that, floored at 2^−10; the median of a plate's wells, then the median "
+                      "across plates."),
+}
+UNAVAILABLE_REASON = ("Research weights are not installed on this machine, so QHL makes no prediction here. The "
+                      "synthetic demonstration model is never used in its place.")
 
 E0, E1, E2, SCALED = "E0_dose_median", "E1_tissue", "E2_expression", "E2_scaled"
 CHECKPOINT_MODELS = (E0, E1, E2)
@@ -84,6 +106,7 @@ DEMO_NOTICE = "SYNTHETIC demonstration model: numbers are not predictions"
 DEMO_SEED = 20261203
 EXAMPLE_SEED = 1904
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 256 * 1024 * 1024      # the official GDSC2 8.5 raw-data archive is 122,676,850 bytes
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
 RECORD_FORMAT = "qhl-workspace-prediction-record/1"
 SEAL_FORMAT = "qhl-workspace-seal/1"
@@ -365,6 +388,44 @@ def load_models(prefer="auto", work_dir=WORK_DIR, checkpoint_root=CHECKPOINT_ROO
     return ModelSet("synthetic-demo", paths, demo_identity())
 
 
+class UnavailableModels:
+    """No checkpoint: every prediction is ``unavailable``. Used for real data when the frozen weights are absent."""
+
+    kind = "unavailable"
+    synthetic = False
+
+    def __init__(self):
+        self.paths, self.manifests, self.doses = {}, {}, {}
+        self.compounds = {eq: {} for eq in CHECKPOINT_MODELS}
+        self.identity, self.levels, self.shared_entrez, self.header_of_symbol = {}, [], set(), {}
+        self.scaled = None
+
+    def checkpoint_id(self, model):
+        return None
+
+    def files(self):
+        return {}
+
+    def by_inchikey(self, key):
+        return []
+
+    def resolve_identifier(self, text):
+        return [], None
+
+    def support(self, compound_id):
+        return {}
+
+    def required_genes(self, compound_id):
+        return []
+
+    def describe(self):
+        return {"kind": self.kind, "synthetic": False, "notice": None,
+                "label": "Research weights not installed: predictions unavailable", "checkpoints": [],
+                "scaled_e2": None, "n_catalog_compounds": 0, "lineages": [], "supported_domain": SUPPORTED_DOMAIN,
+                "predicted_unit": PREDICTED_UNIT, "dose_tolerance_fold": eb.DOSE_MATCH_FACTOR,
+                "training_assay": "PRISM Repurposing secondary screen (HTS002), five-day pooled viability"}
+
+
 # ---------------------------------------------------------------------------
 # One experiment
 # ---------------------------------------------------------------------------
@@ -413,6 +474,11 @@ class Session:
         self.log = []
         self._cache = None
         self._counter = 0
+        self.measurement_rule = RULE_WORKSPACE
+        self.published = None               # the published-experiment record, when one is loaded
+        self.published_receipt = None       # the local import receipt, once the archive has been imported
+        self.published_work_dir = None
+        self._published_view = None
         self._note(f"Session started. Models: {models.describe()['label']}.")
 
     # -- bookkeeping ---------------------------------------------------------
@@ -447,7 +513,9 @@ class Session:
 
     # -- drug ----------------------------------------------------------------
     def _drug_record(self, label, structure, matches, how):
-        if matches and len(matches) == 1:
+        if self.models.kind == "unavailable" and structure and structure.get("readable"):
+            status = "weights_unavailable"
+        elif matches and len(matches) == 1:
             status = "matched"
         elif matches:
             status = "ambiguous"
@@ -718,6 +786,10 @@ class Session:
                              compound_id=record["matches"][0] if len(record["matches"]) == 1 else None,
                              compound_status=record["status"], dose_code=None, tested_concentration_uM=None,
                              predicted={}, measured=None)
+            if models.kind == "unavailable":
+                for eq in CHECKPOINT_MODELS:
+                    condition["predicted"][eq] = self._unavailable(eq)
+                continue
             general = None
             if record["status"] == "ambiguous":
                 general = ("no_single_model", f"the structure matches {len(record['matches'])} catalog entries "
@@ -805,6 +877,10 @@ class Session:
                        "symbols_renamed": renamed}
         return self._cache
 
+    def _unavailable(self, model):
+        return {"status": "unavailable", "reason_code": "weights_not_installed", "reason": UNAVAILABLE_REASON,
+                "checkpoint": None, "supported_domain": SUPPORTED_DOMAIN, "label": "unavailable"}
+
     def _withheld(self, model, code, text):
         return {"status": "withheld", "reason_code": code, "reason": text[0].upper() + text[1:] + ".",
                 "checkpoint": self.models.checkpoint_id(model), "supported_domain": SUPPORTED_DOMAIN,
@@ -829,7 +905,9 @@ class Session:
                            "evaluated domain.")
             for condition in members:
                 e2 = condition["predicted"].get(E2, {})
-                if scaled is None:
+                if self.models.kind == "unavailable":
+                    out = self._unavailable(SCALED)
+                elif scaled is None:
                     out = self._withheld(SCALED, "no_candidate", "the frozen scaled-E2 candidate file is absent")
                 elif e2.get("status") != "predicted":
                     why = (e2.get("reason") or "No E2 prediction.").rstrip(".")
@@ -875,6 +953,8 @@ class Session:
         """Attach measurements. Viability is normalized to the same plate's vehicle wells; nothing else is compared."""
         if self.outcomes is None or self.plate is None:
             return
+        if self.measurement_rule == RULE_REGISTERED:
+            return self._measure_registered(conditions)
         by_well = defaultdict(list)
         for row in self.outcomes["rows"]:
             by_well[(row["plate"], row["well"])].append(row)
@@ -949,6 +1029,82 @@ class Session:
                                     "note": "a different measurement from viability: shown, never compared with "
                                             "a viability prediction"} for k, v in sorted(others.items())]}
 
+    def _measure_registered(self, conditions, min_wells=10, floor_log2=-10):
+        """The GDSC2 rule registered for external test 1: plate means of DMSO and blank wells, median of medians."""
+        raw = {(m["plate"], m["well"]): m for m in self.outcomes["rows"]
+               if m["readout"] == "viability" and m["unit_kind"] == "raw"}
+        wells = {(w["plate"], w["well"]): w for p in self.plate["plates"] for w in p["wells"]}
+        controls = {}
+        for plate in self.plate["plates"]:
+            blank = [raw[k]["value"] for k, w in wells.items() if w["plate"] == plate["plate"]
+                     and w["control"] == "blank" and k in raw and raw[k]["value"] is not None]
+            for sample in {w["sample"] for w in plate["wells"] if w["control"] == "vehicle"}:
+                vehicle = [raw[k]["value"] for k, w in wells.items() if w["plate"] == plate["plate"]
+                           and w["control"] == "vehicle" and w["sample"] == sample and k in raw
+                           and raw[k]["value"] is not None]
+                entry = {"plate": plate["plate"], "sample": sample, "n_vehicle": len(vehicle), "n_blank": len(blank),
+                         "vehicle_mean": float(np.mean(vehicle)) if vehicle else None,
+                         "blank_mean": float(np.mean(blank)) if blank else None, "problem": None}
+                if len(vehicle) < min_wells or len(blank) < min_wells:
+                    entry["problem"] = f"fewer than {min_wells} DMSO or blank wells on the plate"
+                elif not entry["vehicle_mean"] > entry["blank_mean"]:
+                    entry["problem"] = "the DMSO mean is not above the blank mean"
+                controls[(plate["plate"], sample)] = entry
+
+        def normalized(key, m):
+            well = wells.get(key)
+            if m["value"] is None:
+                return None, None, "the value is not a number"
+            if m["unit_kind"] != "raw" or well is None:
+                return None, None, "only raw readings are normalized by this rule"
+            if well["control"]:
+                return None, None, f"{well['control']} control well"
+            c = controls.get((well["plate"], well["sample"]))
+            if c is None or c["problem"]:
+                return None, None, (c or {}).get("problem") or "no DMSO wells for this sample on this plate"
+            fraction = (m["value"] - c["blank_mean"]) / (c["vehicle_mean"] - c["blank_mean"])
+            return fraction, math.log2(max(fraction, 2.0 ** floor_log2)), (
+                f"(reading − blank mean) / (DMSO mean − blank mean); DMSO mean of {c['n_vehicle']} wells "
+                f"{c['vehicle_mean']:.1f}, blank mean of {c['n_blank']} wells {c['blank_mean']:.1f}")
+
+        self._well_measurements = {}
+        for key, m in raw.items():
+            fraction, value, method = normalized(key, m)
+            self._well_measurements[key] = [{
+                "readout": m["readout"], "readout_as_uploaded": m["readout_as_uploaded"], "value": m["value"],
+                "value_as_uploaded": m["value_as_uploaded"], "unit": m["unit"], "label": "measured",
+                "source": self.outcomes["file"]["name"], "log2_vs_vehicle": value,
+                "percent_of_vehicle": None if fraction is None else 100.0 * fraction,
+                "method": method if value is not None else method}]
+        for condition in conditions:
+            per_plate = defaultdict(list)
+            for key in condition["wells"]:
+                key = tuple(key)
+                entry = self._well_measurements.get(key, [None])[0]
+                if entry and entry["log2_vs_vehicle"] is not None:
+                    per_plate[key[0]].append((key[1], entry))
+            plates = []
+            for plate, items in per_plate.items():
+                c = controls[(plate, condition["sample"])]
+                plate_value = float(np.median([e["log2_vs_vehicle"] for _w, e in items]))
+                plates.append({"plate": plate, "log2": plate_value, "percent_of_vehicle": 100.0 * 2.0 ** plate_value,
+                               "wells": [{"well": w, "reading": e["value"], "percent_of_vehicle": e["percent_of_vehicle"],
+                                          "log2": e["log2_vs_vehicle"]} for w, e in items],
+                               "n_vehicle": c["n_vehicle"], "vehicle_mean": c["vehicle_mean"],
+                               "n_blank": c["n_blank"], "blank_mean": c["blank_mean"]})
+            viability = None
+            if plates:
+                value = float(np.median([p["log2"] for p in plates]))
+                viability = {"value": value, "percent_of_vehicle": 100.0 * 2.0 ** value,
+                             "n_wells": sum(len(p["wells"]) for p in plates), "n_plates": len(plates),
+                             "unit": MEASURED_UNIT, "unit_as_uploaded": sorted({self._well_measurements[(p["plate"], w["well"])][0]["unit"] for p in plates for w in p["wells"]}),
+                             "method": [MEASUREMENT_RULES[RULE_REGISTERED]], "plates": plates,
+                             "summary": "median of the wells within a plate, then the median across plates"}
+            condition["measured"] = {
+                "label": "measured", "source": self.outcomes["file"]["name"], "viability": viability,
+                "viability_note": None if viability else "no usable well under the source's rule",
+                "other_readouts": []}
+
     # -- what the page shows --------------------------------------------------
     def state(self):
         computed = self.compute()
@@ -995,7 +1151,7 @@ class Session:
                 wells.append({**well, "condition_id": condition_of.get(key),
                               "measurements": measurements.get(key, []) if self.outcomes else None})
             plates.append({**plate, "wells": wells})
-        return {
+        out = {
             "format": STATE_FORMAT, "models": self.models.describe(), "mode": {
                 "blinded": self.blinded, "sealed": self.seal is not None,
                 "seal_current": self.seal is not None and self.sealed_inputs == self.inputs_digest(),
@@ -1012,8 +1168,30 @@ class Session:
             "plates": plates, "conditions": computed["conditions"], "groups": computed["groups"],
             "model_labels": MODEL_LABELS, "model_formulas": MODEL_FORMULAS,
             "measured_unit": MEASURED_UNIT, "predicted_unit": PREDICTED_UNIT,
-            "log": self.log, "session_directory": str(self.directory),
+            "measurement_rule": {"id": self.measurement_rule, "text": MEASUREMENT_RULES[self.measurement_rule]},
+            "log": self.log, "session_directory": str(self.directory), "published": None,
         }
+        if self.published is not None:
+            if self._published_view is None:
+                import published_example as pe
+                self._published_view = (
+                    pe.walkthrough(self.published, out, self._contributions(), self.published_receipt)
+                    if self.published_receipt is not None else pe.preview(self.published, self.published_work_dir))
+            out["published"] = self._published_view
+        return out
+
+    def _contributions(self):
+        """Per-gene terms of the E2 difference of the published pair (frozen weights and expression needed)."""
+        if self.models.kind != "frozen":
+            return None
+        import published_example as pe
+        a, b = (c["name"] for c in self.published["cells"])
+        conditions = {c["sample"]: c for c in self.compute()["conditions"]}
+        if any(conditions.get(s, {}).get("predicted", {}).get(E2, {}).get("status") != "predicted" for s in (a, b)):
+            return None
+        frame, _headers, _renamed = self._frame()
+        return pe.e2_pair_contributions(self.models.paths[E2], self.published["compound"]["prism_broad_id"],
+                                        frame, a, b, conditions[a]["tested_concentration_uM"])
 
     def _identifier_note(self, expression):
         kind = expression["gene_id_format"]
@@ -1204,6 +1382,62 @@ def load_example(session, directory, variant="complete"):
     return session
 
 
+def published_files(directory=None):
+    """The committed files of the published experiment, for download. None of them holds a reading."""
+    import published_example as pe
+    experiment = pe.load_experiment(directory or PUBLISHED_DIR)
+    return [{"name": e["name"], "about": e["about"]} for e in experiment["files"].values()] + [
+        {"name": pe.EXPERIMENT_FILE, "about": "Record: source links, checksums, plate metadata, rule and the "
+                                              "registered per-cell results (no readings)"}]
+
+
+def load_published(models, session_dir, directory=None, work_dir=None):
+    """A session with the published GDSC2 experiment. Never the synthetic model; never blinded (the data are public).
+
+    Until the official archive has been imported on this machine the session holds the drug, the two cell lines
+    and the plate layout, and shows the study and the import step. Once the local extract is there (and hashes to
+    the recorded digest) its readings are loaded as the outcomes.
+    """
+    import published_example as pe
+    directory = Path(directory or PUBLISHED_DIR)
+    work_dir = Path(work_dir or WORK_DIR)
+    experiment = pe.load_experiment(directory)
+    use = models if models.kind == "frozen" else UnavailableModels()
+    session = Session(use, session_dir, blinded=False)
+    session.measurement_rule = RULE_REGISTERED
+    session.published = experiment
+    session.published_work_dir = work_dir
+    files = experiment["files"]
+    session.add_drug_file((directory / files["drug"]["name"]).read_bytes(), files["drug"]["name"])
+    session.set_samples((directory / files["samples"]["name"]).read_bytes(), files["samples"]["name"])
+    if use.kind == "frozen":
+        genes = use.required_genes(experiment["compound"]["prism_broad_id"])
+        local = pe.local_expression_csv(experiment, Path(session_dir) / "depmap-24q4-expression.csv", genes)
+        if local is not None:
+            session.set_expression(local.read_bytes(), "depmap-24q4-expression.csv")
+            local.unlink()
+        else:
+            session._note("No local DepMap 24Q4 expression for these cell lines: E2 and scaled E2 are withheld.")
+    session.set_plate((directory / files["plate"]["name"]).read_bytes(), files["plate"]["name"])
+    extract = pe.local_extract(experiment, work_dir)
+    if extract is None:
+        session._note(f"Published experiment {experiment['experiment_id']} opened: {experiment['title']}. No "
+                      "reading is stored in QHL; import the official GDSC2 8.5 archive to see the measurements.")
+        return session
+    session.set_outcomes(extract["path"].read_bytes(), pe.EXTRACT_FILE)
+    session.published_receipt = extract["receipt"] or {"extract_sha256": experiment["extract"]["sha256"]}
+    session._note(f"Published experiment {experiment['experiment_id']} loaded from the local extract of the official "
+                  "archive. Outcomes were public before any prediction here, so this session is not blinded.")
+    return session
+
+
+def import_published_archive(models, archive, session_dir, work_dir=None, directory=None, sha256=None, name=None):
+    """Check and extract the official archive on this machine, then open the published experiment with it."""
+    import published_example as pe
+    pe.import_archive(archive, work_dir or WORK_DIR, directory or PUBLISHED_DIR, sha256=sha256, name=name)
+    return load_published(models, session_dir, directory, work_dir)
+
+
 # ---------------------------------------------------------------------------
 # Local server
 # ---------------------------------------------------------------------------
@@ -1297,9 +1531,18 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/api/examples":
             with workspace.lock:
                 directory = example_dir(workspace.models, workspace.work_dir)
+            published = [{**f, "href": f"/published/{f['name']}",
+                          "bytes": (PUBLISHED_DIR / f["name"]).stat().st_size} for f in published_files()]
             self._json(200, {"files": [{"name": n, "about": a, "href": f"/examples/{n}",
                                         "bytes": (directory / n).stat().st_size} for n, a in EXAMPLE_FILES.items()],
-                             "synthetic_values": True})
+                             "synthetic_values": True, "published": published})
+        elif url.path.startswith("/published/"):
+            name = urllib.parse.unquote(url.path[len("/published/"):])
+            if name not in {f["name"] for f in published_files()}:
+                self._json(404, {"error": "No such published file"})
+                return
+            self._send(200, (PUBLISHED_DIR / name).read_bytes(), "application/octet-stream",
+                       [("Content-Disposition", f'attachment; filename="{name}"')])
         elif url.path == "/api/cell-state/options":
             with workspace.lock:
                 self._json(200, workspace.cell_state.options())
@@ -1331,12 +1574,61 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._json(404, {"error": "Not found"})
 
+    def _receive_archive(self, folder):
+        """Stream the request body to a file in the local work folder, hashing it on the way. Nothing else."""
+        import hashlib
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0:
+            raise WorkspaceRefused("No file was received")
+        if length > MAX_ARCHIVE_BYTES:
+            self.close_connection = True
+            raise WorkspaceRefused(f"The file is larger than {MAX_ARCHIVE_BYTES // (1024 * 1024)} MB; the official "
+                                   "GDSC2 8.5 archive is 117 MB")
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"incoming-{secrets.token_hex(6)}.zip"
+        digest, remaining = hashlib.sha256(), length
+        with open(path, "wb") as handle:
+            while remaining:
+                block = self.rfile.read(min(remaining, 1 << 20))
+                if not block:
+                    break
+                handle.write(block)
+                digest.update(block)
+                remaining -= len(block)
+        if remaining:
+            path.unlink(missing_ok=True)
+            raise WorkspaceRefused("The file arrived incomplete")
+        return path, digest.hexdigest()
+
+    def _import_published(self, workspace, query):
+        name = (query.get("name") or ["archive.zip"])[0]
+        path = None
+        try:
+            path, digest = self._receive_archive(workspace.work_dir / "published" / "incoming")
+            session_dir = new_session_dir(workspace.work_dir)
+            session = import_published_archive(workspace.models, path, session_dir, workspace.work_dir,
+                                               sha256=digest, name=Path(name).name)
+            with workspace.lock:
+                workspace.session = session
+                self._json(200, workspace.session.state())
+        except (WorkspaceRefused, ValueError) as error:
+            import published_example as pe
+            with workspace.lock:
+                self._json(409 if isinstance(error, (WorkspaceRefused, pe.ImportRefused)) else 400,
+                           {"error": str(error), "state": workspace.session.state()})
+        finally:
+            if path is not None:
+                path.unlink(missing_ok=True)
+
     def do_POST(self):  # noqa: N802
         if not self._allowed(True):
             return
         workspace = self.server.workspace
         url = urllib.parse.urlsplit(self.path)
         query = urllib.parse.parse_qs(url.query)
+        if url.path == "/api/published/import":
+            self._import_published(workspace, query)
+            return
         try:
             data = self._body()
             with workspace.lock:
@@ -1363,11 +1655,14 @@ class Handler(BaseHTTPRequestHandler):
                     elif url.path == "/api/gene-key":
                         session.set_gene_key(payload.get("gene_key"))
                     elif url.path == "/api/reset":
-                        workspace.reset(session.blinded)
+                        workspace.reset(None if session.published else session.blinded)
                     elif url.path == "/api/example":
-                        fresh = workspace.reset(session.blinded)
+                        fresh = workspace.reset(None if session.published else session.blinded)
                         load_example(fresh, example_dir(workspace.models, workspace.work_dir),
                                      payload.get("variant") or "complete")
+                    elif url.path == "/api/published":
+                        workspace.session = load_published(workspace.models, new_session_dir(workspace.work_dir),
+                                                           work_dir=workspace.work_dir)
                     else:
                         self._json(404, {"error": "Not found"})
                         return
@@ -1433,6 +1728,9 @@ def main(argv=None):
     p.add_argument("--open-mode", action="store_true", help="start with blinded mode off")
     p = sub.add_parser("example", help="write the example files for the loaded checkpoint")
     p.add_argument("--out", required=True)
+    p = sub.add_parser("published", help="the published GDSC2 experiment, computed as the page shows it")
+    p.add_argument("--out", required=True)
+    p.add_argument("--archive", help="the official GDSC2 8.5 raw-data archive, to import first (checked by SHA-256)")
     p = sub.add_parser("predict", help="the page's computation, from the command line")
     p.add_argument("--drug", action="append", default=[], help="SMILES/SDF file or catalog identifier; repeatable")
     p.add_argument("--samples")
@@ -1460,6 +1758,31 @@ def main(argv=None):
             return 0
         if args.command == "example":
             result = write_example(models, args.out)
+        elif args.command == "published":
+            if args.archive:
+                session = import_published_archive(models, args.archive, Path(args.out), args.work_dir)
+            else:
+                session = load_published(models, Path(args.out), work_dir=args.work_dir)
+            state = session.state()
+            rows = prediction_rows(session.compute())
+            (Path(args.out) / "state.json").write_text(json.dumps(state, indent=1, allow_nan=False), encoding="utf-8")
+            (Path(args.out) / "walkthrough.json").write_text(json.dumps(state["published"], indent=1, allow_nan=False),
+                                                             encoding="utf-8")
+            write_predictions_csv(rows, Path(args.out) / "predictions.csv")
+            if not state["published"]["imported"]:
+                print(json.dumps({"out": str(args.out), "imported": False,
+                                  "import": state["published"]["import"]["steps"],
+                                  "files": ["state.json", "walkthrough.json", "predictions.csv"]}, indent=2))
+                return 0
+            q2, q3 = state["published"]["q2"], state["published"]["q3"]
+            result = {"out": str(args.out), "models": state["models"]["label"],
+                      "measured": {q2[k]["name"]: {"log2": q2[k]["measured"]["value"],
+                                                   "percent_of_vehicle": q2[k]["measured"]["percent_of_vehicle"]}
+                                   for k in ("a", "b")},
+                      "A_minus_B": q2["difference"], "sentence": q2["sentence"], "statements": q3["statements"],
+                      "predictions": [{k: p.get(k) for k in ("model", "status", "a", "b", "difference", "ordering")}
+                                      for p in q3["predictions"]],
+                      "files": ["state.json", "walkthrough.json", "predictions.csv"]}
         elif args.command == "models":
             result = models.describe()
         else:
@@ -1476,6 +1799,12 @@ def main(argv=None):
                       "sealed": state["seal"]["prediction_record_sha256"] if state["seal"] else None,
                       "files": ["state.json", "predictions.csv"]}
     except (WorkspaceRefused, wi.IntakeError, kb.BundleError, eb.InferenceRefused) as error:
+        print(f"Refused: {error}", file=sys.stderr)
+        return 2
+    except ValueError as error:
+        import published_example as pe
+        if not isinstance(error, pe.ImportRefused):
+            raise
         print(f"Refused: {error}", file=sys.stderr)
         return 2
     print(json.dumps(result, indent=2))

@@ -155,11 +155,20 @@ python tests/test_within_tissue_rna.py
 
 ## Experiment workspace (local, research prototype)
 
-`src/workspace.py` serves a page on your own machine where a scientist imports an experiment and inspects it: a drug (SMILES file, single-compound SDF or catalog identifier, drawn in 2D), coded samples with pretreatment expression, a clickable 96- or 384-well plate map, and an optional file of measured outcomes. It shows what was uploaded, what was measured, and what the saved models predict where they have evidence, each value labelled measured or predicted with its unit and source. Every withheld prediction shows the checkpoint, the supported domain and the reason. It binds to `127.0.0.1` only, loads nothing from the internet, and never fits anything. It gives no treatment recommendation. On a fresh clone it runs on a synthetic demonstration checkpoint and says so. Guide, file formats and limits: [docs/workspace.md](docs/workspace.md). Synthetic example files: [examples/workspace/](examples/workspace).
+`src/workspace.py` serves a page on your own machine where a scientist imports an experiment and inspects it: a drug (SMILES file, single-compound SDF or catalog identifier, drawn in 2D), coded samples with pretreatment expression, a clickable 96-, 384- or 1536-well plate map, and an optional file of measured outcomes. It shows what was uploaded, what was measured, and what the saved models predict where they have evidence, each value labelled measured or predicted with its unit and source. Every withheld prediction shows the checkpoint, the supported domain and the reason. It binds to `127.0.0.1` only, loads nothing from the internet, and never fits anything. It gives no treatment recommendation. On a fresh clone it runs on a synthetic demonstration checkpoint and says so. Guide, file formats and limits: [docs/workspace.md](docs/workspace.md). Synthetic example files: [examples/workspace/](examples/workspace).
 
 ```bash
 python src/workspace.py serve
 python tests/test_workspace.py
+```
+
+### Published experiment: talazoparib in two small cell lung cancer lines
+
+**Load published experiment** opens a public GDSC2 release 8.5 study and answers four questions on the Results tab: what was tested, what happened, what QHL predicted, and what might explain the difference. QHL stores no reading: a fresh clone shows the study, its sources and an import button, and each user imports Sanger's official raw-data archive, which is checked by size and SHA-256 before the 775 wells are extracted on that machine. Credit: Genome Research Limited, under [Sanger's data usage policy](https://depmap.sanger.ac.uk/documentation/data-usage-policy/). At 10 nM talazoparib, NCI-H146 wells gave 74.1% of the CellTiter-Glo signal of their own plates' DMSO wells and NCI-H1105 wells gave 92.8%: the signal was 18.8 percentage points lower for NCI-H146 (+0.326 log2, NCI-H1105 minus NCI-H146). These plates record four days from treatment to readout. Sanger’s general GDSC2 protocol specifies 72 hours after dosing. The exact exposure for these plates is unresolved ([data dictionary](https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC_Raw_Data_Description.pdf), [Sanger protocol](https://depmap.sanger.ac.uk/documentation/datasets/drug-sensitivity/#GDSC2)). E2 predicted the opposite order (a lower value for NCI-H1105), so its ordering of this pair is wrong; E1 gives both lines the same value because they share the same tissue. The published SLFN11 association also expects the opposite order, so it does not explain this pair, and SLFN11 is not among E2's genes. The plates overlap, so the measured difference is small next to plate-to-plate spread. The example was chosen by a committed rule before any of its outcomes or predictions were read. Without the research weights the predictions read *unavailable* and the measurements stay. Every imported well and the signed difference are checked against the archive, QHL's saved labels and the command line. Details and a three-minute script: [docs/published-walkthrough.md](docs/published-walkthrough.md).
+
+```bash
+python src/published_example.py check
+python tests/test_published_example.py
 ```
 
 ## CTRPv2 feasibility (metadata only: not established)

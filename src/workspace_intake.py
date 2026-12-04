@@ -396,27 +396,43 @@ def parse_expression(path, name=None, sample_codes=()):
 # ---------------------------------------------------------------------------
 PLATE_REQUIRED = ("plate", "well", "sample", "compound", "concentration", "unit", "exposure", "control",
                   "replicate")
+PLATE_OPTIONAL = ("notes",)          # free text about the well, e.g. where it is in a source file
 OUTCOME_REQUIRED = ("plate", "well", "value", "readout", "unit")
-_WELL = re.compile(r"^([A-Pa-p])\s*0*(\d{1,2})$")
+_WELL = re.compile(r"^([A-Za-z]{1,2})\s*0*(\d{1,2})$")
 _CONTROL_WORDS = {
     "vehicle": {"vehicle", "dmso", "negative", "nc", "neg", "solvent", "vehicle control", "negative control"},
     "blank": {"blank", "media", "medium", "empty", "background", "no cells", "media only", "b"},
     "positive": {"positive", "pc", "pos", "positive control", "kill", "kill control"},
 }
 _TREATED_WORDS = {"", "no", "none", "false", "0", "treated", "sample", "test", "compound"}
-FORMATS = {96: (8, 12), 384: (16, 24)}
+FORMATS = {96: (8, 12), 384: (16, 24), 1536: (32, 48)}
+
+
+def row_name(index):
+    """Row letters of a plate: A-Z, then AA-AF on a 1536-well plate (32 rows)."""
+    return chr(ord("A") + index) if index < 26 else "A" + chr(ord("A") + index - 26)
 
 
 def parse_well(text):
-    """``(row index, column index, canonical name)`` such as ``(1, 2, "B03")``, or ``None``."""
+    """``(row index, column index, canonical name)`` such as ``(1, 2, "B03")``, or ``None``.
+
+    Rows A-P and columns 1-24 cover 96- and 384-well plates; a 1536-well plate
+    adds rows Q-Z and AA-AF and columns up to 48.
+    """
     found = _WELL.match(str(text).strip())
     if not found:
         return None
-    row = ord(found.group(1).upper()) - ord("A")
-    column = int(found.group(2)) - 1
-    if column < 0 or column >= 24:
+    letters = found.group(1).upper()
+    if len(letters) == 1:
+        row = ord(letters) - ord("A")
+    elif letters[0] == "A" and "A" <= letters[1] <= "F":
+        row = 26 + ord(letters[1]) - ord("A")
+    else:
         return None
-    return row, column, f"{chr(ord('A') + row)}{column + 1:02d}"
+    column = int(found.group(2)) - 1
+    if column < 0 or column >= 48:
+        return None
+    return row, column, f"{row_name(row)}{column + 1:02d}"
 
 
 def canonical_control(text):
@@ -446,7 +462,7 @@ def parse_exposure(text):
 
 def parse_plate_map(path):
     """Plate map: one line per well. Outcome columns are refused (they belong in the outcomes file)."""
-    rows = read_strict(path, PLATE_REQUIRED, (), "The plate map")
+    rows = read_strict(path, PLATE_REQUIRED, PLATE_OPTIONAL, "The plate map")
     if not rows:
         raise IntakeError("The plate map has no rows")
     plates, seen = {}, set()
@@ -455,7 +471,8 @@ def parse_plate_map(path):
             raise IntakeError(f"Plate map line {number} has no plate")
         well = parse_well(row["well"])
         if well is None:
-            raise IntakeError(f"Plate map line {number}: '{row['well']}' is not a well of a 96- or 384-well plate")
+            raise IntakeError(f"Plate map line {number}: '{row['well']}' is not a well of a 96-, 384- or 1536-well "
+                              "plate")
         r, c, canonical = well
         if (row["plate"], canonical) in seen:
             raise IntakeError(f"Plate map repeats well {canonical} on plate {row['plate']}")
@@ -480,10 +497,12 @@ def parse_plate_map(path):
             "plate": row["plate"], "well": canonical, "row": r, "column": c, "sample": row["sample"],
             "compound": row["compound"], "concentration": row["concentration"], "unit": row["unit"],
             "concentration_uM": micromolar, "exposure_h": exposure, "exposure_as_uploaded": row["exposure"],
-            "control": control, "replicate": row["replicate"], "problems": problems})
+            "control": control, "replicate": row["replicate"], "notes": row.get("notes") or "",
+            "problems": problems})
     out = []
     for plate, wells in plates.items():
-        size = 384 if any(w["row"] >= 8 or w["column"] >= 12 for w in wells) else 96
+        size = 1536 if any(w["row"] >= 16 or w["column"] >= 24 for w in wells) else \
+            384 if any(w["row"] >= 8 or w["column"] >= 12 for w in wells) else 96
         n_rows, n_columns = FORMATS[size]
         out.append({"plate": plate, "format": size, "rows": n_rows, "columns": n_columns,
                     "wells": sorted(wells, key=lambda w: (w["row"], w["column"]))})
