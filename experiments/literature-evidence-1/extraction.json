@@ -1,7 +1,7 @@
 {
  "format": "qhl-literature-extraction/1",
- "created": "2026-12-04T08:02:44+00:00",
- "records": 26598,
+ "created": "2026-12-04T08:21:33+00:00",
+ "records": 26331,
  "duplicates_linked": 0,
  "totals": {
   "chembl_cell_cycle": {
@@ -16,9 +16,9 @@
     "B": 100
    },
    "directions": {
-    "1": 84,
+    "1": 85,
     "-1": 65,
-    "0": 9
+    "0": 8
    },
    "endpoint_class": {
     "cycling_fraction_dna": 153,
@@ -58,69 +58,69 @@
   },
   "fulltext_table": {
    "candidates": 260,
-   "accepted": 15,
+   "accepted": 13,
    "rejected": {
     "NOT_A_MEASUREMENT": 240,
     "UNPARSEABLE": 2,
-    "COMBINATION": 3
+    "COMBINATION": 5
    },
    "evidence_type": {
-    "B": 15
+    "B": 13
    },
    "directions": {
-    "1": 9,
-    "0": 4,
-    "-1": 2
+    "-1": 6,
+    "1": 3,
+    "0": 4
    },
    "endpoint_class": {
-    "cycling_fraction_dna": 15
+    "cycling_fraction_dna": 13
    }
   },
   "fulltext_sentence": {
    "candidates": 1846,
-   "accepted": 372,
+   "accepted": 369,
    "rejected": {
-    "NO_CELL_CYCLE_ENDPOINT": 814,
-    "NOT_A_MEASUREMENT": 181,
-    "UNPARSEABLE": 247,
-    "COMBINATION": 219,
+    "NO_CELL_CYCLE_ENDPOINT": 770,
+    "NOT_A_MEASUREMENT": 173,
+    "UNPARSEABLE": 222,
+    "COMBINATION": 299,
     "DERIVATIVE_OR_FORMULATION": 13
    },
    "evidence_type": {
-    "B": 371,
+    "B": 368,
     "A": 1
    },
    "directions": {
-    "0": 19,
-    "-1": 221,
-    "1": 132
+    "0": 17,
+    "-1": 218,
+    "1": 134
    },
    "endpoint_class": {
-    "qualitative_cell_cycle": 364,
+    "qualitative_cell_cycle": 361,
     "cycling_fraction_dna": 8
    }
   },
   "abstract_sentence": {
-   "candidates": 8085,
-   "accepted": 1543,
+   "candidates": 7818,
+   "accepted": 1413,
    "rejected": {
-    "NO_CELL_CYCLE_ENDPOINT": 2919,
-    "NOT_A_MEASUREMENT": 1409,
-    "COMBINATION": 809,
-    "UNPARSEABLE": 1171,
-    "DERIVATIVE_OR_FORMULATION": 234
+    "NO_CELL_CYCLE_ENDPOINT": 2538,
+    "COMBINATION": 1116,
+    "UNPARSEABLE": 996,
+    "NOT_A_MEASUREMENT": 1514,
+    "DERIVATIVE_OR_FORMULATION": 241
    },
    "evidence_type": {
-    "B": 1543
+    "B": 1413
    },
    "directions": {
-    "1": 788,
-    "-1": 704,
-    "0": 51
+    "1": 719,
+    "0": 45,
+    "-1": 649
    },
    "endpoint_class": {
-    "qualitative_cell_cycle": 1528,
-    "s_phase_labelling": 13,
+    "qualitative_cell_cycle": 1399,
+    "s_phase_labelling": 12,
     "cycling_fraction_dna": 2
    }
   }
@@ -130,7 +130,7 @@
   "B": 83,
   "C": 32,
   "potency": 57,
-  "conflicting_directions": 58,
+  "conflicting_directions": 57,
   "any_direction": 83
  },
  "per_compound": {
@@ -175,11 +175,11 @@
     "Abemaciclib"
    ],
    "A": 20,
-   "B": 44,
+   "B": 43,
    "C": 2,
    "potency": 56,
-   "papers_with_direction": 21,
-   "null_records": 6,
+   "papers_with_direction": 20,
+   "null_records": 7,
    "conflicting": true
   },
   "VGZSUPCWNCWDAN": {
@@ -223,7 +223,7 @@
     "Adenosine"
    ],
    "A": 0,
-   "B": 25,
+   "B": 24,
    "C": 0,
    "potency": 2,
    "papers_with_direction": 22,
@@ -308,7 +308,7 @@
     "Artesunate"
    ],
    "A": 0,
-   "B": 43,
+   "B": 42,
    "C": 0,
    "potency": 49,
    "papers_with_direction": 31,
@@ -384,7 +384,7 @@
    "B": 110,
    "C": 0,
    "potency": 26,
-   "papers_with_direction": 77,
+   "papers_with_direction": 79,
    "null_records": 4,
    "conflicting": true
   },
@@ -501,12 +501,12 @@
     "Clotrimazole"
    ],
    "A": 0,
-   "B": 17,
+   "B": 15,
    "C": 0,
    "potency": 1,
-   "papers_with_direction": 8,
+   "papers_with_direction": 7,
    "null_records": 0,
-   "conflicting": true
+   "conflicting": false
   },
   "LQOLIRLGBULYKD": {
    "names": [
@@ -537,10 +537,10 @@
     "Cytarabine"
    ],
    "A": 1,
-   "B": 108,
+   "B": 100,
    "C": 2,
    "potency": 108,
-   "papers_with_direction": 92,
+   "papers_with_direction": 84,
    "null_records": 4,
    "conflicting": true
   },
@@ -585,7 +585,7 @@
     "Darinaparsin"
    ],
    "A": 0,
-   "B": 6,
+   "B": 7,
    "C": 0,
    "potency": 0,
    "papers_with_direction": 4,
@@ -609,7 +609,7 @@
     "Diammonium Glycyrrhizinate"
    ],
    "A": 0,
-   "B": 17,
+   "B": 15,
    "C": 0,
    "potency": 2,
    "papers_with_direction": 9,
@@ -621,10 +621,10 @@
     "Docetaxel"
    ],
    "A": 0,
-   "B": 153,
+   "B": 134,
    "C": 2,
    "potency": 296,
-   "papers_with_direction": 125,
+   "papers_with_direction": 110,
    "null_records": 3,
    "conflicting": true
   },
@@ -681,10 +681,10 @@
     "Folic acid"
    ],
    "A": 0,
-   "B": 7,
+   "B": 6,
    "C": 0,
    "potency": 1,
-   "papers_with_direction": 7,
+   "papers_with_direction": 6,
    "null_records": 0,
    "conflicting": true
   },
@@ -742,10 +742,10 @@
     "Gallic acid (hydrate)"
    ],
    "A": 0,
-   "B": 25,
+   "B": 23,
    "C": 0,
    "potency": 1,
-   "papers_with_direction": 19,
+   "papers_with_direction": 18,
    "null_records": 3,
    "conflicting": true
   },
@@ -802,7 +802,7 @@
     "Homoharringtonine"
    ],
    "A": 0,
-   "B": 24,
+   "B": 21,
    "C": 1,
    "potency": 25,
    "papers_with_direction": 16,
@@ -838,10 +838,10 @@
     "Irinotecan (hydrochloride)"
    ],
    "A": 1,
-   "B": 40,
+   "B": 37,
    "C": 1,
    "potency": 202,
-   "papers_with_direction": 36,
+   "papers_with_direction": 34,
    "null_records": 3,
    "conflicting": true
   },
@@ -850,7 +850,7 @@
     "Isocorydine"
    ],
    "A": 0,
-   "B": 7,
+   "B": 6,
    "C": 0,
    "potency": 0,
    "papers_with_direction": 2,
@@ -959,10 +959,10 @@
     "Medroxyprogesterone acetate"
    ],
    "A": 0,
-   "B": 13,
+   "B": 12,
    "C": 0,
    "potency": 4,
-   "papers_with_direction": 11,
+   "papers_with_direction": 10,
    "null_records": 1,
    "conflicting": true
   },
@@ -998,7 +998,7 @@
    "B": 34,
    "C": 1,
    "potency": 175,
-   "papers_with_direction": 27,
+   "papers_with_direction": 26,
    "null_records": 0,
    "conflicting": true
   },
@@ -1091,7 +1091,7 @@
     "Palmatine (chloride)"
    ],
    "A": 0,
-   "B": 5,
+   "B": 3,
    "C": 0,
    "potency": 1,
    "papers_with_direction": 2,
@@ -1127,11 +1127,11 @@
     "Pentamidine (isethionate)"
    ],
    "A": 0,
-   "B": 6,
+   "B": 5,
    "C": 1,
    "potency": 18,
    "papers_with_direction": 5,
-   "null_records": 1,
+   "null_records": 0,
    "conflicting": true
   },
   "CFCUWKMKBJTWLW": {
@@ -1163,10 +1163,10 @@
     "Pravastatin (sodium)"
    ],
    "A": 0,
-   "B": 12,
+   "B": 13,
    "C": 0,
    "potency": 0,
-   "papers_with_direction": 10,
+   "papers_with_direction": 11,
    "null_records": 2,
    "conflicting": true
   },
@@ -1224,7 +1224,7 @@
     "Raltitrexed"
    ],
    "A": 0,
-   "B": 12,
+   "B": 13,
    "C": 1,
    "potency": 24,
    "papers_with_direction": 4,
@@ -1236,11 +1236,11 @@
     "Rapamycin"
    ],
    "A": 0,
-   "B": 191,
+   "B": 140,
    "C": 1,
    "potency": 12,
-   "papers_with_direction": 165,
-   "null_records": 5,
+   "papers_with_direction": 120,
+   "null_records": 2,
    "conflicting": true
   },
   "FNHKPVJBJVTLMP": {
@@ -1272,10 +1272,10 @@
     "Resveratrol"
    ],
    "A": 3,
-   "B": 186,
+   "B": 178,
    "C": 0,
    "potency": 78,
-   "papers_with_direction": 151,
+   "papers_with_direction": 145,
    "null_records": 6,
    "conflicting": true
   },
@@ -1284,11 +1284,11 @@
     "Retinoic acid"
    ],
    "A": 2,
-   "B": 250,
+   "B": 231,
    "C": 1,
    "potency": 30,
-   "papers_with_direction": 203,
-   "null_records": 14,
+   "papers_with_direction": 190,
+   "null_records": 10,
    "conflicting": true
   },
   "RHXHGRAEPCAFML": {
@@ -1296,10 +1296,10 @@
     "Ribociclib"
    ],
    "A": 2,
-   "B": 28,
+   "B": 25,
    "C": 4,
    "potency": 14,
-   "papers_with_direction": 18,
+   "papers_with_direction": 15,
    "null_records": 0,
    "conflicting": true
   },
@@ -1321,10 +1321,10 @@
     "Rimonabant (Hydrochloride)"
    ],
    "A": 0,
-   "B": 4,
+   "B": 5,
    "C": 0,
    "potency": 0,
-   "papers_with_direction": 3,
+   "papers_with_direction": 4,
    "null_records": 0,
    "conflicting": true
   },
@@ -1357,10 +1357,10 @@
     "S-Adenosyl-L-methionine (disulfate tosylate)"
    ],
    "A": 0,
-   "B": 21,
+   "B": 18,
    "C": 0,
    "potency": 0,
-   "papers_with_direction": 14,
+   "papers_with_direction": 11,
    "null_records": 1,
    "conflicting": true
   },
@@ -1394,12 +1394,12 @@
     "Selinexor"
    ],
    "A": 0,
-   "B": 16,
+   "B": 14,
    "C": 0,
    "potency": 6,
-   "papers_with_direction": 10,
-   "null_records": 2,
-   "conflicting": false
+   "papers_with_direction": 9,
+   "null_records": 1,
+   "conflicting": true
   },
   "INYYVPJSBIVGPH": {
    "names": [
@@ -1447,7 +1447,7 @@
    "potency": 8,
    "papers_with_direction": 6,
    "null_records": 0,
-   "conflicting": true
+   "conflicting": false
   },
   "GUGOEEXESWIERI": {
    "names": [
@@ -1503,10 +1503,10 @@
     "Topotecan (hydrochloride)"
    ],
    "A": 9,
-   "B": 43,
+   "B": 45,
    "C": 1,
    "potency": 320,
-   "papers_with_direction": 35,
+   "papers_with_direction": 34,
    "null_records": 2,
    "conflicting": true
   },
@@ -1587,10 +1587,10 @@
     "Vinblastine (sulfate)"
    ],
    "A": 0,
-   "B": 103,
+   "B": 101,
    "C": 1,
    "potency": 395,
-   "papers_with_direction": 88,
+   "papers_with_direction": 86,
    "null_records": 2,
    "conflicting": true
   },
@@ -1611,11 +1611,11 @@
     "olaparib"
    ],
    "A": 12,
-   "B": 67,
+   "B": 62,
    "C": 1,
    "potency": 189,
-   "papers_with_direction": 51,
-   "null_records": 2,
+   "papers_with_direction": 46,
+   "null_records": 1,
    "conflicting": true
   }
  }

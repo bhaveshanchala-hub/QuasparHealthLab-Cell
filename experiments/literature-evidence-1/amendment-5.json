@@ -1,0 +1,78 @@
+{
+  "format": "qhl-literature-evidence-amendment/1",
+  "amends": "src/literature_extract.py extraction rules, under plan.json audit.fixes",
+  "status": "Written after the blinded audit's first-run scoring and adjudication, before any weight was fitted and before any literature feature was joined to a Tahoe outcome. The auditors' answers were not changed.",
+  "plan_rule": "A systematic extractor bug found by the audit may be fixed before fitting; the fix is logged and the audit is rescored on the same sample, and both scores are reported.",
+  "first_run": {
+    "records_sha256": "e3a83abd2d28810aa309aaf9e961365675a9a5a35ee6f4744b456a157782c1ef",
+    "accept_agreement": "60 of 80",
+    "disagreements": 51,
+    "adjudicated_extractor_errors": 24
+  },
+  "fixes": [
+    {
+      "id": 1,
+      "found_in": ["AUD028"],
+      "bug": "A table with G0/G1, S, G2/M and sub-G1 columns took minus the G0/G1 change (+12.6 pp) instead of the S plus G2/M change (-1.6 pp); with a sub-G1 column the two differ.",
+      "change": "The shift is the S change plus the G2/M change when both are reported, otherwise minus the G0/G1 change (the plan's order for type A)."
+    },
+    {
+      "id": 2,
+      "found_in": ["AUD033"],
+      "bug": "A table row labelled with a bare number took the caption's dose (8 ng/ml of a co-treatment).",
+      "change": "A bare-number row takes its own number with the unit named in the caption or header; with no unit the dose stays missing."
+    },
+    {
+      "id": 3,
+      "found_in": ["AUD007", "AUD035", "AUD056", "AUD033"],
+      "bug": "'mammalian target of rapamycin (mTOR)' matched rapamycin, and mTOR became a source-defined abbreviation for rapamycin; '18α-GL' matched a glycyrrhizin alias although it is another stereoisomer.",
+      "change": "An alias preceded by 'target(s) of', 'target-of-' or 'FKBP12-' names a protein and the sentence is rejected (NOT_A_MEASUREMENT); no abbreviation is defined from such a match. An alias preceded by a cis prefix ('13-cis-', '9-cis-') names another isomer (DERIVATIVE_OR_FORMULATION), in sentences and in table captions.",
+      "narrowed_before_rescore": "The first version rejected an alias after any hyphenated prefix. Checked on the whole re-extraction (prompted by AUD031 dropping out of the rescore), it rejected the compound itself: 87 S-adenosylmethionine records, trans-resveratrol, 'all trans-retinoic acid', alpha-lipoic acid, L-thyroxine and a dose written '10(-6)M-ara-C'. It was narrowed to the protein names and cis isomers above before the rescore reported in audit.json. The 18α-GL table (AUD033) is caught by fix 4's caption rule."
+    },
+    {
+      "id": 4,
+      "found_in": ["AUD012", "AUD017", "AUD020", "AUD022", "AUD033"],
+      "bug": "Another agent or a genetic perturbation modifying the compound's effect was not recognised as a combination: 'potentiated docetaxel-induced', 'knockdown enhanced DTX-induced', 'augmented the ability of ATRA', 'Aphidicolin with or without RA', a table caption 'treated with 18α-GL and TGF-β1'.",
+      "change": "COMBINATION when: the sentence says 'with or without', knockdown, knockout, silencing, overexpression, siRNA or shRNA; a modifying verb (potentiate, augment, enhance, attenuate, sensitise, abrogate, reverse, rescue, abolish, exacerbate, amplify, antagonise, counteract, impair, diminish, prevent, block, inhibit, suppress, reduce) acts on '<compound>-induced/-mediated' or on 'the ability/effect of <compound>'; or '<compound>-induced ... was <modified> by'. A table row that relies on the caption to name the treatment is a combination when the caption names a co-treatment ('<compound> and <Agent>', 'with <Agent> and <compound>', or a combination word without 'alone')."
+    },
+    {
+      "id": 5,
+      "found_in": ["AUD014", "AUD036", "AUD068"],
+      "bug": "Cell dictionary entries made only of generic words ('Cell line', 'B cell') matched as cell models.",
+      "change": "A dictionary name whose words are all generic (cell, line, B, T, NK, tumour, cancer, normal, human, primary, stem, epithelial, ...) is not used for matching."
+    },
+    {
+      "id": 6,
+      "found_in": ["AUD075"],
+      "bug": "'The results provide support for a model whereby ...' was accepted as a measurement.",
+      "change": "'model whereby', 'model in which', 'we propose' and 'support for a/the model/hypothesis' mark a sentence as background or hedged (NOT_A_MEASUREMENT)."
+    },
+    {
+      "id": 7,
+      "found_in": ["AUD031", "AUD065"],
+      "bug": "A direction word could reach across a second direction word to a phase ('temporarily increasing peak followed by persistent decrease of S-phase' read +1; 'decreased viability and increased the cells in G2/M' could read -1); 'arrested the cells ... before S phase' read as S-phase accumulation.",
+      "change": "Every direction word is tried in turn, and the words between it and the phase may not contain another direction word. 'before/prior to S phase' is a G1 arrest. 'transient(ly)/temporar(il)y ... followed by' gives no direction (UNPARSEABLE)."
+    },
+    {
+      "id": 8,
+      "found_in": ["AUD037"],
+      "bug": "A sentence about 'all four cell lines' took the only dictionary line in its paragraph (NK-92).",
+      "change": "A sentence that says 'cell lines' or 'both ... cells' takes no single cell model from its paragraph."
+    },
+    {
+      "id": 9,
+      "found_in": ["AUD046"],
+      "bug": "'were prevented from reaching mitosis by topotecan' (a G2 block) was rejected as having no direction.",
+      "change": "'prevented/blocked/inhibited/stopped from reaching/entering/progressing into mitosis' is a G2/M block (+1)."
+    }
+  ],
+  "not_fixed": [
+    {"audit_id": "AUD016", "error": "caption about 'sarcoma cells' took HT-1080 from context although HOS was also treated; HOS is too short a name to match safely"},
+    {"audit_id": "AUD028", "error": "the FA6 line is not in the cell dictionary"},
+    {"audit_id": "AUD031", "error": "HL-60 not taken from the abstract; '10(-6) mol/L' not parsed"},
+    {"audit_id": "AUD047", "error": "another drug (venetoclax) is the subject of a co-treatment sentence; no general rule"},
+    {"audit_id": "AUD058", "error": "two sentences joined by the splitter; antigen levels across phases read as a phase change"}
+  ],
+  "rescoring": "The same 80 audited records (same record IDs and the same blinded answers) are scored against the re-extracted records. An audited record the fixed extractor no longer produces (its sentence is no longer a candidate) is scored as a rejection. Both scores, every disagreement and its adjudication are reported in audit.json; disagreements that a fix changes are adjudicated again against the source.",
+  "unchanged": "The frozen corpus, the full texts read, the audit sample and answers, the evidence types, the features, the model, the folds, the comparators and the benchmark metric."
+}

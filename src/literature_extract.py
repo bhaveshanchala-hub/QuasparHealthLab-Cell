@@ -53,6 +53,7 @@ PHASE_TERM = re.compile(rf"{SUBG1}|{G1}|{S}|{G2M}|cell[- ]cycle|phase distributi
 UP = r"(?:arrest\w*|accumulat\w*|block\w*|halt\w*|stall\w*|delay\w*|enrich\w*|increas\w*|elevat\w*|rise|rose|raised|higher|more|gain\w*|trap\w*|stuck)"
 DOWN = r"(?:decreas\w*|reduc\w*|lower\w*|diminish\w*|declin\w*|deplet\w*|fewer|loss|lost|drop\w*|fell|fall\w*)"
 GAP = r"(?:[\w%().,±/-]+\s+){0,8}?"
+GAP_NODIR = rf"(?:(?!(?:{UP}|{DOWN})\b)[\w%().,±/-]+\s+){{0,8}}?"
 NULL_PAT = re.compile(r"(?:did not|does not|do not|didn't|failed to|without|no|not|neither|nor)\s+(?:\w+\s+){0,4}?"
                       r"(?:affect|alter|change|influence|induce|modif|perturb|effect|impact|shift|disturb)\w*\s+"
                       r"(?:\w+\s+){0,5}?(?:cell[- ]cycle|phase distribution|cell[- ]cycle distribution|"
@@ -61,15 +62,36 @@ ENTRY_BLOCK = re.compile(r"(?:inhibit\w*|block\w*|prevent\w*|suppress\w*|impair\
                          r"(?:G1\s*/\s*S\s+transition|G1-S\s+transition|S[- ]phase\s+entry|entry\s+into\s+S[- ]?phase|"
                          r"G1\s+progression|G1\s*-?\s*to\s*-?\s*S)", re.I)
 MITOSIS_BLOCK = re.compile(r"(?:inhibit\w*|block\w*|prevent\w*)\s+(?:the\s+)?(?:entry\s+into\s+mitosis|mitotic\s+entry|"
-                           r"G2\s*/\s*M\s+transition)", re.I)
+                           r"G2\s*/\s*M\s+transition)|"
+                           # audit fix 9: "were prevented from reaching mitosis"
+                           r"(?:inhibit\w*|block\w*|prevent\w*|stopp?\w*)\s+from\s+(?:reaching|entering|progressing\s+"
+                           r"(?:in)?to)\s+mitosis", re.I)
+# audit fix 7: a transient change followed by the opposite change gives no direction
+TRANSIENT = re.compile(r"\b(?:transient\w*|temporar\w*)\b[^.;]*\bfollowed by\b", re.I)
+PRE_S = re.compile(r"\b(?:before|prior to)\s+(?:the\s+)?(?:entry\s+into\s+)?(?:the\s+)?$", re.I)
 HEDGE = re.compile(r"\b(?:has|have|had) been (?:reported|shown|demonstrated|described|found|suggested)|"
                    r"\bprevious(?:ly)?\s+(?:report|stud|show|demonstrat|describ|found)|\bis known to\b|\bare known to\b|"
                    r"\b(?:was|were) reported\b|\breported to\b|\bknown to\b|\bmay\b|\bmight\b|\bhypothes|"
                    r"\bwe (?:aimed|sought|asked|investigated whether|examined whether|tested whether|wondered)|"
                    r"\bto (?:investigate|determine|examine|evaluate|explore|assess|test whether|clarify)\b|"
-                   r"\bet al\b|\bsuch as\b|\bincluding\b", re.I)
+                   r"\bet al\b|\bsuch as\b|\bincluding\b|"
+                   # audit fix 6: model and proposal statements
+                   r"\bmodel (?:whereby|in which)\b|\bwe propose\b|\bsupport for (?:a|the) (?:model|hypothesis)\b", re.I)
 COMBO = re.compile(r"\bcombin\w*|\btogether with\b|\bco-?treat\w*|\bco-?administ\w*|\bco-?incubat\w*|\bplus\b|"
-                   r"\bsynerg\w*|\s\+\s*[A-Za-z]|\bin the presence of\b|\bpre-?treat\w*", re.I)
+                   r"\bsynerg\w*|\s\+\s*[A-Za-z]|\bin the presence of\b|\bpre-?treat\w*|"
+                   # audit fix 4: with or without another agent; a genetic perturbation alongside the compound
+                   r"\bwith or without\b|\bknock-?down\b|\bknock-?out\b|\bsilenc\w*|\boverexpress\w*|\bsi-?RNAs?\b|"
+                   r"\bsh-?RNAs?\b", re.I)
+# audit fix 4: another agent modifies the compound's effect ("X potentiated docetaxel-induced arrest", "augmented the
+# ability of ATRA to", "DTX-induced arrest was attenuated by ...")
+MOD_VERB = (r"(?:potentiat|augment|enhanc|attenuat|sensiti[sz]|abrogat|revers|rescu|abolish|exacerbat|amplif|"
+            r"antagoni[sz]|counteract|impair|diminish|prevent|block|inhibit|suppress|reduc)\w*")
+# audit fix 3: "mammalian target of rapamycin", "target-of-rapamycin" and "FKBP12-rapamycin" name proteins, not the
+# compound; a cis prefix ("13-cis-retinoic acid", "9-cis-RA") names another isomer. (A first version rejected any
+# hyphenated prefix; it also rejected the compound itself, e.g. S-adenosylmethionine, trans-resveratrol, and was
+# narrowed before the rescore: amendment-5.json.)
+COLLISION_BEFORE = re.compile(r"(?:\btargets?\s+of\s+|\btargets?-of-|\bFKBP\d*-)$", re.I)
+ISOMER_PREFIX = re.compile(r"(?<![A-Za-z])(?:\d+-)?cis-$", re.I)
 ALONE = re.compile(r"\balone\b|single[- ]agent|monotherap|by itself|\bindividual(?:ly)?\b", re.I)
 DERIV = re.compile(r"derivativ|\banalog(?:ue)?s?\b|conjugat|hybrid|nanoparticl|nano-?(?:formulat|carrier|particle|drug)|"
                    r"liposom|-loaded\b|\bloaded\b|micell|metabolite|prodrug|encapsulat|\bcomplex(?:es)? of\b|"
@@ -101,6 +123,12 @@ MASS_UNIT = {"ng/ml": 1e-3, "µg/ml": 1.0, "μg/ml": 1.0, "ug/ml": 1.0, "mg/ml":
 GENERIC_CELL_WORDS = {"astrocyte", "erythrocyte", "fibroblast", "hepatocyte", "keratinocyte", "lymphocyte", "macrophage",
                       "melanocyte", "monocyte", "myoblast", "neutrophil", "osteoclast", "platelet", "nsclc", "ovcar",
                       "kelly", "becker", "toledo", "pfeiffer", "manca", "mino", "granta", "nakajima", "farage"}
+# audit fix 5: dictionary names made only of generic words ("Cell line", "B cell") are not cell models
+GENERIC_CELL_TOKENS = {"cell", "cells", "line", "lines", "b", "t", "nk", "tumor", "tumour", "cancer", "normal", "human",
+                       "primary", "stem", "epithelial", "culture", "cultured", "clone", "type", "wild", "wt", "control",
+                       "parental", "resistant", "sensitive", "mixed", "unknown", "other", "derived"}
+# audit fix 8: a sentence about several cell lines takes no single line from its paragraph
+MULTI_CELL = re.compile(r"\bcell[- ]lines\b|\bboth\s+(?:\w+\s+){0,2}?cells\b", re.I)
 CONTROL_ROW = re.compile(r"\b(?:control|ctrl|cont|DMSO|vehicle|untreated|mock|NC|blank|none|0\s*(?:µM|μM|uM|nM))\b|^\s*-\s*$|"
                          r"^\s*0\s*$", re.I)
 
@@ -151,6 +179,8 @@ class CellMatcher:
             n = name.strip()
             letters = re.sub(r"[^A-Za-z]", "", n)
             if re.fullmatch(r"[\d\s.-]+", n) or n.lower() in GENERIC_CELL_WORDS:
+                continue
+            if all(t.lower() in GENERIC_CELL_TOKENS for t in re.split(r"[^A-Za-z0-9]+", n) if t):
                 continue
             mixed = len(letters) == 4 and re.search(r"[a-z]", n) and re.search(r"[A-Z]", n)
             if not ((re.search(r"\d", n) and len(re.sub(r"[^A-Za-z0-9]", "", n)) >= 4) or len(letters) >= 5 or mixed):
@@ -240,9 +270,19 @@ def phase_direction_hits(sentence):
             if ph_name == "S" and not re.match(r"S[- ]?phase|S\b", m.group("ph")):
                 continue
             hits.append((ph_name, -1 if re.fullmatch(DOWN, m.group("w"), re.I) else 1, m.start()))
-        for m in re.finditer(rf"(?P<w>{UP}|{DOWN})\s+{GAP}(?:in|at|of|into|to|within)\s+(?:the\s+)?"
-                             rf"(?:\w+\s+){{0,2}}?(?P<ph>{ph})(?:\s*(?:phase|-phase))?", sentence, re.I):
+        # Audit fix 7: each direction word is tried in turn (overlapping), and the words between it and the phase may
+        # not hold another direction word, so "decreased viability and increased the cells in G2/M" reads +1 for G2/M.
+        tail = re.compile(rf"(?P<w>{UP}|{DOWN})\s+{GAP_NODIR}(?:in|at|of|into|to|within|before|prior to)\s+"
+                          rf"(?:the\s+)?(?:(?!{UP}\b|{DOWN}\b)\w+\s+){{0,2}}?(?P<ph>{ph})(?:\s*(?:phase|-phase))?", re.I)
+        for wm in re.finditer(rf"\b(?:{UP}|{DOWN})", sentence, re.I):
+            m = tail.match(sentence, wm.start())
+            if not m:
+                continue
             ph_text = m.group("ph")
+            if ph_name == "S" and PRE_S.search(sentence[m.start():m.start("ph")]):
+                # "arrested the cells before S phase" is a G1 arrest
+                hits.append(("G1", -1 if re.fullmatch(DOWN, m.group("w"), re.I) else 1, m.start()))
+                continue
             if ph_name == "S" and not re.fullmatch(r"S[- ]?phase|S", ph_text.strip(), re.I):
                 continue
             if ph_name == "S" and ph_text.strip() == "S" and not re.match(r"\s*(?:phase|-phase|and|/|,)",
@@ -256,6 +296,8 @@ def direction_of(sentence):
     """Direction of the change in the S+G2/M fraction stated by a sentence: (+1, -1, 0 or None, reason)."""
     if NULL_PAT.search(sentence):
         return 0, "explicit no effect on the cell cycle"
+    if TRANSIENT.search(sentence):
+        return None, "transient change followed by another"
     signs = set()
     for ph, sense, _ in phase_direction_hits(sentence):
         if ph == "subG1":
@@ -317,8 +359,19 @@ def judge_sentence(sentence, alias_re, aliases_in, paragraph=None, from_fulltext
     if not m:
         return False, "NOT_A_MEASUREMENT", None, "alias not in sentence"
     for mm in alias_re.finditer(sentence):
-        if COLLISION_AFTER.search(sentence[mm.end():mm.end() + 25]):
+        if COLLISION_AFTER.search(sentence[mm.end():mm.end() + 25]) or \
+                COLLISION_BEFORE.search(sentence[max(0, mm.start() - 25):mm.start()]):
             return False, "NOT_A_MEASUREMENT", None, f"'{mm.group(0)}' is part of another entity name"
+        if ISOMER_PREFIX.search(sentence[max(0, mm.start() - 10):mm.start()]):
+            return False, "DERIVATIVE_OR_FORMULATION", None, f"'{mm.group(0)}' has a prefix naming another isomer"
+    alias_alt = alias_re.pattern
+    if re.search(rf"{MOD_VERB}\s+(?:the\s+)?(?:ability|capacity|effects?|potency|action|activity)\s+of\s+{alias_alt}",
+                 sentence, re.I) or \
+            re.search(rf"{MOD_VERB}\s+(?:\S+\s+){{0,2}}?{alias_alt}[- ](?:induced|mediated|triggered|caused|evoked)",
+                      sentence, re.I) or \
+            re.search(rf"{alias_alt}[- ](?:induced|mediated|triggered|caused|evoked)\b[^.;]{{0,120}}?\b(?:was|were|is|are)"
+                      rf"\s+(?:\w+\s+)?{MOD_VERB}\s+by\b", sentence, re.I):
+        return False, "COMBINATION", None, "another agent modifies the compound's effect"
     if re.search(r"\([^()]*,[^()]*\)", sentence):
         for par in re.finditer(r"\(([^()]*)\)", sentence):
             if alias_re.search(par.group(1)) and par.group(1).count(",") >= 1:
@@ -334,7 +387,8 @@ def judge_sentence(sentence, alias_re, aliases_in, paragraph=None, from_fulltext
         return False, "NOT_A_MEASUREMENT", None, "cites other work without a figure or table of this study"
     d, reason = direction_of(sentence)
     if d is None:
-        code = "UNPARSEABLE" if reason in ("conflicting directions in one sentence",) or \
+        code = "UNPARSEABLE" if reason in ("conflicting directions in one sentence",
+                                           "transient change followed by another") or \
             re.search(r"arrest|accumulat|distribution|block", sentence, re.I) else "NO_CELL_CYCLE_ENDPOINT"
         if reason == "sub-G1 or apoptosis only":
             code = "NO_CELL_CYCLE_ENDPOINT"
@@ -342,10 +396,11 @@ def judge_sentence(sentence, alias_re, aliases_in, paragraph=None, from_fulltext
     return True, None, d, reason
 
 
-def sentence_record(e, channel, src, locator, sentence, paragraph, cells, mw, accepted, code, direction, reason):
+def sentence_record(e, channel, src, locator, sentence, paragraph, cells, mw, accepted, code, direction, reason,
+                    alias_re=None):
     found = cells.find(sentence)
     context = "sentence"
-    if not found and paragraph:
+    if not found and paragraph and not MULTI_CELL.search(sentence):
         pf = cells.find(paragraph)
         if len(pf) == 1:
             found, context = pf, "paragraph context"
@@ -366,7 +421,8 @@ def sentence_record(e, channel, src, locator, sentence, paragraph, cells, mw, ac
     cell = found[0] if len(found) == 1 else None
     return OrderedDict(
         record_id=rid(channel, src.get("record_key"), locator, e["compound_key"]), compound_key=e["compound_key"],
-        compound_name_in_source=alias_hit(sentence, e), channel=channel,
+        compound_name_in_source=(alias_re.search(sentence).group(0) if alias_re and alias_re.search(sentence)
+                                 else alias_hit(sentence, e)), channel=channel,
         source_pmid=src.get("pmid"), source_pmcid=src.get("pmcid"), source_doi=src.get("doi"),
         source_record_key=src.get("record_key"), chembl_doc_id=src.get("chembl_doc_id"), chembl_activity_ids=[],
         locator=locator, quote=sentence[:400],
@@ -400,6 +456,9 @@ def local_abbreviations(text, aliases):
     for a in aliases:
         for m in re.finditer(rf"(?<![A-Za-z0-9]){re.escape(a)}\s*\(([A-Za-z][A-Za-z0-9-]{{1,9}})[;,)]", text or "", re.I):
             ab = m.group(1)
+            before = (text or "")[max(0, m.start() - 25):m.start()]
+            if COLLISION_BEFORE.search(before) or ISOMER_PREFIX.search(before[-10:]):
+                continue      # audit fix 3: "mammalian target of rapamycin (mTOR)" defines mTOR, not rapamycin
             if ab.lower() != a.lower() and re.search(r"[A-Z]", ab) and not ABBR_STOP.match(ab):
                 out.add(ab)
     return sorted(out)
@@ -539,6 +598,18 @@ def parse_table(tw, alias_re, e, cells, mw):
         out.append((i, name, ctx, vals, last_control))
     recs = []
     cap_alias = bool(alias_re.search(caption))
+    # Audit fixes 3 and 4 for rows that rely on the caption to name the treatment: the caption's compound carries a
+    # prefix naming another molecule ("18α-GL"), or is given with another agent ("treated with X and TGF-β1").
+    cap_code = None
+    if cap_alias:
+        m0 = alias_re.search(caption)
+        if ISOMER_PREFIX.search(caption[max(0, m0.start() - 10):m0.start()]) or \
+                COLLISION_BEFORE.search(caption[max(0, m0.start() - 25):m0.start()]):
+            cap_code = "DERIVATIVE_OR_FORMULATION"
+        elif (COMBO.search(caption) and not ALONE.search(caption)) or \
+                re.search(rf"{alias_re.pattern}\s*(?:\([^)]*\)\s*)?(?:and|with|\+)\s+(?!(?:DMSO|PBS|Control|Vehicle|Untreated)\b)(?:[A-Z]|\d+[A-Za-z])", caption) or \
+                re.search(rf"(?:with|and)\s+[A-Z][\w-]*(?:\s*\([^)]*\))?\s+and\s+{alias_re.pattern}", caption):
+            cap_code = "COMBINATION"
     for i, name, ctx, vals, ctl in out:
         named = bool(alias_re.search(name))
         dose_only = bool(re.fullmatch(r"\s*[\d.,]+\s*(?:nM|µM|μM|uM|mM|ng/ml|µg/ml|μg/ml)?\s*(?:,?\s*\d+\s*h)?\s*",
@@ -555,6 +626,8 @@ def parse_table(tw, alias_re, e, cells, mw):
             code = "COMBINATION"
         elif DERIV.search(name):
             code = "DERIVATIVE_OR_FORMULATION"
+        elif not named and cap_code:
+            code = cap_code
         elif ctl is None:
             code = "UNPARSEABLE"
         deltas = {}
@@ -615,14 +688,14 @@ def fulltext_records(xml_bytes, src, entries, cells, mws):
             for si, s in candidate_sentences(ptext, are):
                 acc, code, d, reason = judge_sentence(s, are, al, ptext, from_fulltext=True)
                 out.append(sentence_record(e, "fulltext_sentence", src, f"Results: '{title[:60]}', paragraph {pi + 1}, "
-                                           f"sentence {si + 1}", s, ptext, cells, mw, acc, code, d, reason))
+                                           f"sentence {si + 1}", s, ptext, cells, mw, acc, code, d, reason, are))
         for kind, label, cap in caps:
             for si, s in candidate_sentences(cap, are):
                 acc, code, d, reason = judge_sentence(s, are, al, cap, from_fulltext=True)
                 if not acc and code == "NOT_A_MEASUREMENT" and reason.startswith("cites other work"):
                     acc, code, d, reason = judge_sentence(s.replace(CITATION, ""), are, al, cap)
                 out.append(sentence_record(e, "fulltext_sentence", src, f"{label} caption, sentence {si + 1}", s, cap,
-                                           cells, mw, acc, code, d, reason))
+                                           cells, mw, acc, code, d, reason, are))
         for tw in root.iter("table-wrap"):
             for r in parse_table(tw, are, e, cells, mw):
                 rec = OrderedDict(
@@ -916,7 +989,7 @@ def command_extract(args, log=print):
             for si, s in candidate_sentences(text, are):
                 acc, code, d, reason = judge_sentence(s, are, al, text)
                 records.append(sentence_record(e, "abstract_sentence", rec, f"abstract, sentence {si + 1}", s, text,
-                                               cells, mws.get(key), acc, code, d, reason))
+                                               cells, mws.get(key), acc, code, d, reason, are))
                 n_abs += 1
     log(f"{n_abs:,} abstract candidate sentences")
     sel = json.loads((lc.LOCAL / "fulltext_selection.json").read_text())
@@ -1083,7 +1156,7 @@ def wilson(k, n, z=1.96):
     d = 1 + z * z / n
     c = p + z * z / (2 * n)
     h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-    return [round((c - h) / d, 4), round((c + h) / d, 4)]
+    return [max(0.0, round((c - h) / d, 4)), min(1.0, round((c + h) / d, 4))]
 
 
 def compare(rec, ans):
@@ -1109,25 +1182,46 @@ def compare(rec, ans):
     return out
 
 
+VERDICTS = ("extractor", "auditor", "ambiguous", "missing_by_rule")
+
+
+def not_a_candidate(rid_):
+    """Stand-in for an audited record that the fixed extractor no longer produces (its sentence is no longer a
+    candidate): scored as a rejection."""
+    return dict(record_id=rid_, accepted=False, rejection_code="NOT_A_CANDIDATE", channel="(not produced)",
+                locator=None, source_pmid=None, direction=None, endpoint_class=None, cell_model=None, dose_uM=None,
+                exposure_h=None, effect_pp=None)
+
+
 def command_audit_score(args, log=print):
-    records = {r["record_id"]: r for r in read_records()}
+    """Score the blinded answers against one set of extraction records (the first run or the run after fixes).
+    Verdicts after adjudication against the source: extractor (the extracted value is wrong), auditor (the auditor's
+    value is wrong), ambiguous (the source supports both), missing_by_rule (the extractor left a value missing under
+    the pre-registered rule that values come from the sentence or row itself, while the auditor read it from
+    elsewhere in the source)."""
+    records_path = Path(getattr(args, "records", None) or RECORDS_PATH)
+    records = {r["record_id"]: r for r in read_records(records_path)}
     key = {k["audit_id"]: k["record_id"] for k in json.loads(AUDIT_KEY.read_text())}
     answers = {}
     for p in sorted(AUDIT_DIR.glob("answers-*.json")):
         for a in json.loads(p.read_text()):
             answers[a["audit_id"]] = a
     adjud = {}
-    adj_path = AUDIT_DIR / "adjudication.json"
+    adj_path = Path(getattr(args, "adjudication", None) or (AUDIT_DIR / "adjudication.json"))
     if adj_path.exists():
         adjud = {a["audit_id"]: a for a in json.loads(adj_path.read_text())}
     fields = Counter()
     agree = Counter()
     disagreements = []
     by_group = defaultdict(Counter)
+    missing = []
     for aid, rid_ in key.items():
         if aid not in answers:
             continue
-        rec = records[rid_]
+        rec = records.get(rid_)
+        if rec is None:
+            missing.append(aid)
+            rec = not_a_candidate(rid_)
         cmp_ = compare(rec, answers[aid])
         grp = ("accepted" if rec["accepted"] else "rejected", rec["channel"])
         for f, ok in cmp_.items():
@@ -1136,7 +1230,7 @@ def command_audit_score(args, log=print):
             by_group[grp][f + "_n"] += 1
             by_group[grp][f + "_agree"] += ok
             if not ok:
-                adj = adjud.get(aid, {}).get(f)
+                adj = adjud.get(aid, {})
                 disagreements.append(OrderedDict(
                     audit_id=aid, field=f, channel=rec["channel"], accepted=rec["accepted"], locator=rec["locator"],
                     source_pmid=rec["source_pmid"], extracted={"accepted": rec["accepted"],
@@ -1148,18 +1242,43 @@ def command_audit_score(args, log=print):
                                                                "effect_pp": rec.get("effect_pp")},
                     auditor={k: answers[aid].get(k) for k in ("accept", "reason", "direction", "endpoint_class",
                                                               "cell_model", "dose_uM", "exposure_h", "effect_pp")},
-                    adjudication=adj))
+                    adjudication=adj.get(f), adjudication_note=(adj.get("notes") or {}).get(f)))
+    verdicts = Counter(d["adjudication"] or "not adjudicated" for d in disagreements)
+    by_field = defaultdict(Counter)
+    for d in disagreements:
+        by_field[d["field"]][d["adjudication"] or "not adjudicated"] += 1
+    # Extractor error rate per field: disagreements adjudicated as extractor errors over items compared.
+    errors = OrderedDict((f, {"n": fields[f], "extractor_errors": by_field[f]["extractor"],
+                              "rate": round(by_field[f]["extractor"] / fields[f], 4),
+                              "wilson_95": wilson(by_field[f]["extractor"], fields[f])}) for f in fields)
     res = OrderedDict(
-        format="qhl-literature-audit/1", scored_utc=lc.utc_now(), audited=len([a for a in key if a in answers]),
-        sample=len(key), blinding=lc.load_plan()["audit"]["blinding"],
+        records=records_path.name, records_sha256=hashlib.sha256(records_path.read_bytes()).hexdigest(),
+        scored_utc=lc.utc_now(), audited=len([a for a in key if a in answers]), sample=len(key),
+        records_not_produced=missing,
         agreement=OrderedDict((f, {"n": fields[f], "agree": agree[f], "rate": round(agree[f] / fields[f], 4),
                                    "wilson_95": wilson(agree[f], fields[f])}) for f in fields),
+        extractor_error_rate=errors,
+        verdicts=dict(verdicts), verdicts_by_field={f: dict(v) for f, v in sorted(by_field.items())},
         by_group={f"{g[0]}:{g[1]}": dict(v) for g, v in sorted(by_group.items())},
-        extractor_errors_after_adjudication=sum(1 for d in disagreements if (d["adjudication"] or "") == "extractor"),
-        auditor_errors_after_adjudication=sum(1 for d in disagreements if (d["adjudication"] or "") == "auditor"),
-        ambiguous_after_adjudication=sum(1 for d in disagreements if (d["adjudication"] or "") == "ambiguous"),
         disagreements=disagreements)
     return res
+
+
+def write_audit(stage, res, path=AUDIT_PATH):
+    """audit.json holds both stages: the first run (as extracted) and the rescore after the logged fixes."""
+    doc = json.loads(path.read_text()) if path.exists() else OrderedDict()
+    doc = OrderedDict(doc)
+    doc["format"] = "qhl-literature-audit/2"
+    doc["blinding"] = lc.load_plan()["audit"]["blinding"]
+    doc["verdicts"] = {"extractor": "the extracted value is wrong", "auditor": "the auditor's value is wrong",
+                       "ambiguous": "the source supports both readings",
+                       "missing_by_rule": "the extractor left the value missing under the pre-registered rule that "
+                                          "values come from the sentence or table row itself; the auditor read it "
+                                          "from elsewhere in the source"}
+    doc["fixes"] = "amendment-5.json"
+    doc[stage] = res
+    path.write_text(json.dumps(doc, indent=1) + "\n")
+    return doc
 
 
 def main(argv=None):
@@ -1168,6 +1287,9 @@ def main(argv=None):
     sub.add_parser("extract")
     sub.add_parser("audit-sample")
     s = sub.add_parser("audit-score")
+    s.add_argument("--stage", choices=("first_run", "after_fixes"), default="after_fixes")
+    s.add_argument("--records", help="extraction records to score (default: the current records)")
+    s.add_argument("--adjudication", help="adjudication file (default: audit/adjudication.json)")
     s.add_argument("--out", default=str(AUDIT_PATH))
     args = ap.parse_args(argv)
     if args.cmd == "extract":
@@ -1176,8 +1298,8 @@ def main(argv=None):
         command_audit_sample(args)
     elif args.cmd == "audit-score":
         res = command_audit_score(args)
-        Path(args.out).write_text(json.dumps(res, indent=1) + "\n")
-        print(json.dumps(res["agreement"], indent=1))
+        write_audit(args.stage, res, Path(args.out))
+        print(json.dumps({"agreement": res["agreement"], "verdicts": res["verdicts"]}, indent=1))
 
 
 if __name__ == "__main__":

@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import gzip
-import itertools
 import json
 import math
 import sys
@@ -163,38 +162,22 @@ def swap_partners(counts):
 
 # --------------------------------------------------------------------------- fitting
 
-def irls_lad(Z, y, w, iters=150, tol=1e-9):
-    sw = np.sqrt(w)
-    beta = np.linalg.lstsq(Z * sw[:, None], y * sw, rcond=None)[0]
-    prev = np.inf
-    for _ in range(iters):
-        r = y - Z @ beta
-        obj = float(np.sum(w * np.abs(r)))
-        if prev - obj < tol * max(1.0, obj):
-            break
-        prev = obj
-        ww = w / np.maximum(np.abs(r), 1e-6)
-        A = (Z * ww[:, None]).T @ Z
-        beta = np.linalg.solve(A + 1e-10 * np.eye(len(A)), (Z * ww[:, None]).T @ y)
-    return beta, float(np.sum(w * np.abs(y - Z @ beta)))
-
-
 def nonneg_lad(X, y, w):
-    """Weighted least absolute deviations, free intercept, non-negative slopes: the best sign-feasible support."""
-    k = X.shape[1]
-    live = [i for i in range(k) if np.any(X[:, i] != 0)]
-    best = None
-    for r in range(len(live) + 1):
-        for S in itertools.combinations(live, r):
-            Z = np.column_stack([np.ones(len(y))] + [X[:, i] for i in S])
-            beta, obj = irls_lad(Z, y, w)
-            if np.any(beta[1:] < -1e-9):
-                continue
-            if best is None or obj < best[2] - 1e-9:
-                coef = np.zeros(k)
-                coef[list(S)] = np.maximum(beta[1:], 0)
-                best = (float(beta[0]), coef, obj)
-    return best[0], best[1]
+    """Weighted least absolute deviations with a free intercept and non-negative slopes, solved exactly as a linear
+    programme with HiGHS (plan.json models.fit): minimise sum w_i (u_i + v_i) subject to b + X beta + u - v = y,
+    beta >= 0, u, v >= 0. A feature that is zero in every training row gets weight 0."""
+    from scipy import sparse
+    from scipy.optimize import linprog
+    n, k = X.shape
+    A = sparse.hstack([sparse.csr_matrix(np.ones((n, 1))), sparse.csr_matrix(X), sparse.identity(n, format="csr"),
+                       -sparse.identity(n, format="csr")]).tocsc()
+    c = np.concatenate([[0.0], np.zeros(k), w, w])
+    live = [bool(np.any(X[:, j] != 0)) for j in range(k)]
+    bounds = [(None, None)] + [(0, None) if ok else (0, 0) for ok in live] + [(0, None)] * (2 * n)
+    res = linprog(c, A_eq=A, b_eq=y, bounds=bounds, method="highs-ipm")
+    if res.status != 0:
+        raise RuntimeError(f"HiGHS did not solve the LAD fit: {res.message}")
+    return float(res.x[0]), np.maximum(res.x[1:k + 1], 0.0)
 
 
 class Folds:

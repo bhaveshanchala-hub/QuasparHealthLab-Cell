@@ -159,6 +159,65 @@ class Tables(unittest.TestCase):
         self.assertEqual([r["dose_uM"] for r in recs], [0.0001, 0.001])
         self.assertEqual([r["effect_pp"] for r in recs], [10.0, 30.0])
 
+    def test_audit_fixes_on_sentences(self):
+        def judge(aliases, s):
+            are, _ = le.doc_alias_pattern(aliases, s)
+            return le.judge_sentence(s, are, aliases, s)
+        # fix 3: a protein named after the compound, and abbreviations it defines
+        self.assertEqual(judge(["rapamycin"], "The mammalian target of rapamycin pathway caused G1 arrest.")[1],
+                         "NOT_A_MEASUREMENT")
+        self.assertEqual(le.local_abbreviations("mammalian target of rapamycin (mTOR) signalling", ["rapamycin"]), [])
+        self.assertEqual(le.local_abbreviations("abemaciclib (Abe) was added", ["abemaciclib"]), ["Abe"])
+        self.assertEqual(judge(["rapamycin"], "The target-of-rapamycin pathway caused G1 arrest.")[1], "NOT_A_MEASUREMENT")
+        self.assertEqual(judge(["retinoic acid"], "13-cis-retinoic acid induced G1 arrest.")[1],
+                         "DERIVATIVE_OR_FORMULATION")
+        # ... but a prefix that names the compound itself is kept
+        for s in ("All trans-retinoic acid induced G1 arrest.", "S-adenosylmethionine induced G1 arrest."):
+            self.assertTrue(judge(["retinoic acid", "adenosylmethionine"], s)[0], s)
+        # fix 4: another agent or a genetic perturbation modifies the compound's effect
+        for s in ("Gambogic acid potentiated docetaxel-induced G2/M arrest.",
+                  "SIK inhibition augmented the ability of docetaxel to induce G2/M arrest.",
+                  "Docetaxel-induced G2/M arrest was attenuated by FEN1 overexpression.",
+                  "Cells accumulate in G1 after exposure to aphidicolin with or without docetaxel."):
+            self.assertEqual(judge(["docetaxel"], s)[1], "COMBINATION", s)
+        # fix 6: a model statement is not a measurement
+        self.assertEqual(judge(["vinblastine"], "This supports a model whereby vinblastine causes mitotic arrest.")[1],
+                         "NOT_A_MEASUREMENT")
+        # fix 7: the direction word governs the nearest phase; "before S phase" is G1; transient then opposite is none
+        self.assertEqual(judge(["olaparib"], "Olaparib decreased cell viability and increased the percentage of "
+                                             "cells in G2/M phase.")[2], 1)
+        self.assertEqual(judge(["rapamycin"], "Rapamycin arrested the cells in vitro before S phase.")[2], -1)
+        self.assertIsNone(judge(["tretinoin"], "With tretinoin, S-phase cells showed a temporarily increasing peak "
+                                               "followed by persistent decrease of S-phase proportion.")[2])
+        # fix 9: prevented from reaching mitosis is a G2 block
+        self.assertEqual(judge(["topotecan"], "G2 cells were prevented from reaching mitosis by topotecan.")[2], 1)
+        # the single-agent sentence is still accepted
+        self.assertEqual(judge(["abemaciclib"], "Abemaciclib induced G1 arrest in MCF7 cells.")[:3], (True, None, -1))
+
+    def test_audit_fixes_on_cells_and_tables(self):
+        # fix 5: generic dictionary names are not cell models
+        cm = le.CellMatcher([("Cell line", None, None), ("B cell", None, None), ("CAL-27", "CVCL_1107", "oral"),
+                             ("NK-92", "CVCL_2142", "blood")])
+        self.assertEqual([c[0] for c in cm.find("Cell line; CAL-27 and B cell")], ["CAL-27"])
+        # fix 8: a sentence about several lines takes no single line from its paragraph
+        e = {"compound_key": "K", "aliases": [{"alias": "resveratrol"}]}
+        para = "We studied the NK cell lines KHYG-1, NKL and NK-92. Resveratrol induced G0/G1 arrest in all cell lines."
+        r = le.sentence_record(e, "abstract_sentence", {}, "loc", "Resveratrol induced G0/G1 arrest in all cell lines.",
+                               para, cm, None, True, None, -1, "stated")
+        self.assertIsNone(r["cell_model"])
+        r = le.sentence_record(e, "abstract_sentence", {}, "loc", "Resveratrol induced G0/G1 arrest.", para, cm, None,
+                               True, None, -1, "stated")
+        self.assertEqual((r["cell_model"], r["cell_context"]), ("NK-92", "paragraph context"))
+        # fixes 3 and 4 for rows that rely on the caption: co-treatment named in the caption
+        xml = """<table-wrap><label>Table 6</label><caption><p>DNA content of A549 cells after treatment with
+        Docetaxel and TGF-β1 (8 ng/ml).</p></caption><table>
+        <tr><th>Dose (nM)</th><th>G0/G1</th><th>S</th><th>G2/M</th></tr>
+        <tr><td>0</td><td>60</td><td>25</td><td>15</td></tr>
+        <tr><td>1</td><td>30</td><td>20</td><td>50</td></tr></table></table-wrap>"""
+        recs = le.parse_table(ET.fromstring(xml), le.alias_pattern(["Docetaxel"]), {"compound_key": "K"},
+                              le.CellMatcher([("A549", "CVCL_0023", "lung")]), 807.9)
+        self.assertEqual([(r["accepted"], r["rejection_code"]) for r in recs], [(False, "COMBINATION")])
+
     def test_type_a_needs_compatibility(self):
         r = dict(accepted=True, channel="fulltext_table", direction=1, endpoint_class="cycling_fraction_dna",
                  effect_pp=30.0, species="Homo sapiens", exposure_h=24.0, dose_uM=0.01, control_value={"G1": 60})
