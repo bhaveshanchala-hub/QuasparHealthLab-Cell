@@ -940,24 +940,60 @@ def command_run(args, log=print):
     comp_name = {k: (mc[k]["name"]) for k in keys}
     by_comp, tot = shares(diff, unc, C.t, np.array([comp_name[k] for k in ck], dtype=object))
     by_class, _ = shares(diff, unc, C.t, cls_of)
-    by_plate, _ = shares(diff, unc, C.t, np.array([C.plates[p] for p in C.p], dtype=object))
+    plate_name = np.array([C.plates[p] for p in C.p], dtype=object)
+    by_plate, _ = shares(diff, unc, C.t, plate_name)
+    # amendment 1: one row per plate, and the plate-concentration note
+    plate_rows = OrderedDict()
+    for P in sorted(set(plate_name[unc].tolist())):
+        m = unc & (plate_name == P)
+        ks = {ck[i] for i in np.where(m)[0]}
+        plate_rows[P] = OrderedDict(
+            conditions=int(m.sum()), compounds=len(ks),
+            compounds_with_verified_direction=sum(1 for k in ks if mc[k]["direction_verified"]),
+            DP_mae_pp=bootC.point(err[dp], m), DPM_mae_pp=bootC.point(err[dpm], m),
+            DPM_minus_DP_pp=bootC.summary(diff, m), share_of_total_gain=by_plate[P]["share_of_gain"])
+    per_plate = OrderedDict(
+        rows=plate_rows,
+        both_plates_improved=bool(all(v["DPM_minus_DP_pp"]["value"] < 0 for v in plate_rows.values())),
+        note=json.loads((EXP / "amendment-1.json").read_text())["added"]["plate_concentration_note"])
+    # amendment 1: the unknown-drug population and the held-out parents that carry a verified direction
+    ho = unc & (stratum == "compound held out entirely")
+    ho_keys = sorted({ck[i] for i in np.where(ho)[0]}, key=lambda k: comp_name[k].lower())
+    unknown_drug = OrderedDict(
+        population="uncovered, compound held out entirely",
+        held_out_parent_compounds=len(ho_keys),
+        held_out_parents_with_verified_direction=sum(1 for k in ho_keys if mc[k]["direction_verified"]),
+        parents_with_verified_direction=[OrderedDict(name=comp_name[k], direction=mc[k]["direction_verified"],
+                                                     classes=list(classes[k]),
+                                                     conditions=int(np.sum(ho & (ci == keys.index(k)))))
+                                         for k in ho_keys if mc[k]["direction_verified"]],
+        parents_without=[comp_name[k] for k in ho_keys if not mc[k]["direction_verified"]])
     # shuffled labels
     rng = np.random.default_rng(SEED)
     perms = [rng.permutation(ncomp) for _ in range(args.permutations)]
     _G["EC_perm"] = [F["a"] * dirs["verified"][pm][ci] for pm in perms]
     _G["std_jobs"] = [(j[1], j[2]) for j in jobs if j[0][0] == "standard" and j[0][1] == "verified"]
-    perm_vals = np.full(args.permutations, np.nan)
+    perm_pop = {name: np.full(args.permutations, np.nan) for name, mask in pops.items() if mask.any()}
     log(f"{args.permutations} shuffled-label permutations x {len(_G['std_jobs'])} folds")
     with ctx.Pool(args.workers) as pool:
         for n, (p, preds) in enumerate(pool.imap_unordered(_perm_job, range(args.permutations))):
             pr = np.full(N, np.nan)
             for tg, v in preds:
                 pr[tg] = v
-            perm_vals[p] = cs_point(np.abs(pr - C.delta) - err[dp], unc, C.t)
+            d_perm = np.abs(pr - C.delta) - err[dp]
+            for name in perm_pop:
+                perm_pop[name][p] = cs_point(d_perm, pops[name], C.t)
             if n % 25 == 0:
                 log(f"  {n}/{args.permutations} permutations")
+    perm_vals = perm_pop["uncovered (all 2,152)"]
     obs = cs_point(diff, unc, C.t)
     p_perm = (1 + int(np.sum(perm_vals <= obs + 1e-15))) / (1 + len(perm_vals))
+    for name, vals in perm_pop.items():
+        o = cs_point(diff, pops[name], C.t)
+        res_pops[name]["shuffled_labels"] = OrderedDict(
+            observed_DPM_minus_DP=o, shuffled_mean=float(np.mean(vals)),
+            shuffled_95_range=[float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))],
+            p_one_sided=(1 + int(np.sum(vals <= o + 1e-15))) / (1 + len(vals)))
     shuffled = OrderedDict(
         permutations=len(perm_vals), rule=plan["models"]["DPM_shuffled"],
         observed_DPM_minus_DP=obs, shuffled_mean=float(np.mean(perm_vals)),
@@ -998,14 +1034,15 @@ def command_run(args, log=print):
     result = OrderedDict(
         format="qhl-mechanism-check-result/1", status=STATUS, created_utc=lc.utc_now(),
         plan_sha256=lc.sha256_text(PLAN_PATH.read_text()),
+        amendment_1_sha256=lc.sha256_text((EXP / "amendment-1.json").read_text()),
         mechanism_verification_sha256=lc.sha256_text(MECH_PATH.read_text()),
         potency_verification_sha256=lc.sha256_text(POT_PATH.read_text()),
         question=plan["question"],
         verification=OrderedDict(mechanism=mech["summary"], potency=OrderedDict(
             (k, pot[k]) for k in ("records", "outcome", "compounds_with_potency_chembl37",
                                   "compounds_with_verified_potency", "compounds_whose_median_changed"))),
-        decision=decision, populations=res_pops, training_variants=variants, sensitivity=sens,
-        shuffled_labels=shuffled,
+        decision=decision, populations=res_pops, per_plate=per_plate, unknown_drug_goal=unknown_drug,
+        training_variants=variants, sensitivity=sens, shuffled_labels=shuffled,
         influence=OrderedDict(total_gain_pp=tot, by_compound=by_comp, by_mechanism_class=by_class, by_plate=by_plate,
                               reading="share_of_gain: the group's part of the treatment-macro DPM minus DP difference "
                                       "(negative = it worked against the gain); difference_without: DPM minus DP "
@@ -1074,6 +1111,52 @@ def markdown(r):
     L.append(f"\nShuffled mechanism labels ({s['permutations']} permutations): DPM - DP {s['observed_DPM_minus_DP']:+.3f} "
              f"observed vs {s['shuffled_mean']:+.3f} mean shuffled (95% range {s['shuffled_95_range'][0]:+.3f} to "
              f"{s['shuffled_95_range'][1]:+.3f}); one-sided p = {s['p_one_sided']:.3f}.\n")
+    L.append("Shuffled labels within each population (same permutations; descriptive, amendment 1):\n")
+    L.append("| Population | Observed DPM - DP | Shuffled mean | Shuffled 95% range | p |")
+    L.append("|---|---|---|---|---|")
+    for name, e in r["populations"].items():
+        sl = e.get("shuffled_labels")
+        if sl:
+            L.append(f"| {name} | {sl['observed_DPM_minus_DP']:+.3f} | {sl['shuffled_mean']:+.3f} | "
+                     f"{sl['shuffled_95_range'][0]:+.3f} to {sl['shuffled_95_range'][1]:+.3f} | {sl['p_one_sided']:.3f} |")
+    u = r["unknown_drug_goal"]
+    e = r["populations"].get("uncovered, " + "compound held out entirely", {})
+    L.append("\n## Unknown drugs: the conditions whose parent compound was absent from training\n")
+    if e.get("counts"):
+        c = e["counts"]
+        L.append(f"{c['conditions']:,} conditions, {u['held_out_parent_compounds']} held-out parent compounds, "
+                 f"{len(c['plates'])} plate(s), {c['cell_lines']} cell lines. Of the held-out parents, "
+                 f"**{u['held_out_parents_with_verified_direction']}** carry a non-zero verified mechanism direction"
+                 + (": " + "; ".join(f"{p['name']} ({', '.join(p['classes']) or 'no class'}, direction "
+                                     f"{p['direction']:+g}, {p['conditions']} conditions)"
+                                     for p in u["parents_with_verified_direction"]) if u["parents_with_verified_direction"]
+                    else "") + ".\n")
+        L.append(f"- M0 {e['M0']['value']:.3f}; DP {e['DP']['value']:.3f}; DPM {e['DPM:verified']['value']:.3f} pp")
+        L.append(f"- DPM - DP {_iv(e['DPM minus DP']['primary_compound_x_line'])} (compounds x lines); "
+                 f"{_iv(e['DPM minus DP']['secondary_treatment_x_line'])} (treatments x lines)")
+        L.append(f"- DPM - M0 {_iv(e['DPM minus M0']['primary_compound_x_line'])}; "
+                 f"DP - M0 {_iv(e['DP minus M0']['primary_compound_x_line'])}")
+        sl = e.get("shuffled_labels")
+        if sl:
+            L.append(f"- shuffled labels: p = {sl['p_one_sided']:.3f}")
+        L.append("")
+    L.append("Known parent compounds are reported apart: 'known compound: untested dose' (known parent, new dose) and "
+             "'known compound: same dose under another Tahoe name' (known parent, same dose) in the table above.\n")
+    pp = r["per_plate"]
+    L.append("## One row per plate\n")
+    L.append("| Plate | Conditions | Compounds | With verified direction | DP MAE | DPM MAE | DPM - DP (pp) | "
+             "Share of total gain (unrounded) |")
+    L.append("|---|---|---|---|---|---|---|---|")
+    for P, row in pp["rows"].items():
+        sh = row["share_of_total_gain"]
+        L.append(f"| {P} | {row['conditions']:,} | {row['compounds']} | {row['compounds_with_verified_direction']} | "
+                 f"{row['DP_mae_pp']:.3f} | {row['DPM_mae_pp']:.3f} | {_iv(row['DPM_minus_DP_pp'])} | "
+                 f"{'—' if sh is None else repr(sh)} |")
+    c4 = r["decision"]["criteria"]["4_no_single_compound_class_or_plate_supplies_over_half"]
+    L.append(f"\n{pp['note']}\n")
+    L.append(f"- Both plates improved separately: **{'yes' if pp['both_plates_improved'] else 'no'}**")
+    L.append(f"- Criterion 4 (no compound, class or plate over half of the gain): "
+             f"**{'pass' if c4['passed'] else 'fail'}**\n")
     L.append("## Where the gain comes from\n")
     for kind in ("by_compound", "by_mechanism_class", "by_plate"):
         L.append(f"**{kind.replace('_', ' ')}**\n")

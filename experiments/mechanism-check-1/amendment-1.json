@@ -1,0 +1,17 @@
+{
+ "format": "qhl-mechanism-check-amendment/1",
+ "amendment": 1,
+ "kind": "reporting additions only",
+ "timing": "Requested after plan.json was committed and while the ChEMBL 35 extract was being read; committed before mechanism_verification.json, potency_verification.json or any DP / DPM comparison was computed.",
+ "unchanged": [
+  "populations, folds, features, models, fit, training variants, bootstraps and the 500 shuffled-label permutations",
+  "all five decision criteria and the verdict rule in plan.json decision"
+ ],
+ "added": {
+  "per_plate_table": "One row per plate among the 2,152 uncovered conditions: conditions, distinct compounds, compounds with a non-zero verified mechanism direction, treatment-macro MAE of DP and of DPM on that plate, the signed DPM minus DP difference in pp (with the primary compound x line interval), and the plate's unrounded share of the total gain.",
+  "plate_concentration_note": "With two plates the shares of the total gain sum to 1, so the larger share is at least one half whenever both plates gain; criterion 4's 'no plate supplies more than half' can then pass only on an exact 50/50 split, and if one plate worsens the other supplies more than all of the gain. Whether both plates improved is reported separately from whether criterion 4 passed.",
+  "unknown_drug_population": "The 1,874 conditions whose parent compound has no training condition in the fold ('compound held out entirely') get their own result block: counts, M0, DP, DPM, DPM minus DP with both bootstraps, and the shuffled-label comparison restricted to these conditions (same 500 permutations), with the number and names of the distinct held-out parent compounds that have a non-zero verified mechanism direction.",
+  "known_parent_strata": "The 184 known-parent / new-dose conditions ('known compound: untested dose') and the 94 known-parent / same-dose conditions ('known compound: same dose under another Tahoe name') are shown as separate rows, each with the restricted shuffled-label comparison."
+ },
+ "reading": "These rows are descriptive. They do not enter the decision, which is made by plan.json's five criteria exactly as committed."
+}
