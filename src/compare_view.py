@@ -52,7 +52,9 @@ ENDPOINTS = OrderedDict(
 SYNTHETIC_INPUTS = ("SYNTHETIC EXAMPLE: QHL generated these measurements, samples and expression values to show the "
                     "file formats. They come from no experiment and describe no real cell.")
 SYNTHETIC_MODEL = ("SYNTHETIC MODEL: the demonstration checkpoint has random weights and was fitted to no data. Its "
-                   "numbers are not predictions.")
+                   "numbers are not predictions. It is used only for viability predictions on uploads and the "
+                   "synthetic example; measurements, the published GDSC2 experiment and the Tahoe-100M cell-state "
+                   "predictions do not use it.")
 CHEMBL_COMMANDS = ["python src/chembl_index.py fetch", "python src/chembl_index.py build"]
 
 
@@ -349,7 +351,9 @@ def _viability(state, literature, entry, block, dose, a, b, chembl):
             in_supported_domain=meta.get("model_evidence") == "supported",
             note=meta.get("model_evidence_note"),
             tissue_seen_in_training=meta.get("tissue_seen_in_training"),
-            pretreatment_rna=("uploaded" if meta.get("has_expression") else
+            pretreatment_rna=(("DepMap 24Q4, from this machine's local copy" if state.get("published") else "uploaded")
+                              if meta.get("has_expression") else
+                              "DepMap 24Q4 not on this machine" if state.get("published") else
                               "DNA variant file only" if (state.get("expression") or {}).get("kind") == "dna" else
                               "none for this sample"),
             wells=[f"{p} {w}" for p, w in c.get("wells", [])])
@@ -380,6 +384,11 @@ def _viability(state, literature, entry, block, dose, a, b, chembl):
                         "response.")
     if published and published.get("imported"):
         cautions.append(published["q2"].get("signal_note") or "")
+    if published and ready and any(p.get("reason_code") == "missing_expression"
+                                   for s in side for p in s["predictions"]):
+        cautions.append("E2 and scaled E2 are withheld for this pair because the public DepMap 24Q4 expression "
+                        "(.data-cache/depmap-24q4, OmicsExpressionProteinCodingGenesTPMLogp1) is not on this "
+                        "machine. E0 and E1 need no expression. See docs/research-beta.md, 'Research weights'.")
     return OrderedDict(
         endpoint=endpoint, synthetic=OrderedDict(inputs=kind == "synthetic",
                                                  model=bool(state["models"].get("synthetic"))),
@@ -464,6 +473,9 @@ def _drug_evidence(record, literature, chembl):
     status_text = {
         "matched": "A frozen viability model exists for this exact structure.",
         "weights_unavailable": "Research weights are not installed, so the structure is not matched to a model.",
+        "structures_unavailable": ("Research weights are installed, but the public PRISM 19Q4 treatment table that "
+                                   "matches their compounds to structures is not on this machine "
+                                   "(python src/prism_loader.py load)."),
         "no_model": ("No QHL model for this structure: each drug has its own coefficients, so nothing here predicts "
                      "an unseen molecule."),
         "ambiguous": "The structure equals more than one catalog entry; no single model applies.",

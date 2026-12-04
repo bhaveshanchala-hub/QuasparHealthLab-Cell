@@ -174,10 +174,10 @@ function show(name) {
 function renderTop() {
   const m = state.models;
   const synInputs = !!(state.example && state.example.kind === "synthetic");
-  const flags = [synInputs ? state.example.notice + "." : null, m.synthetic ? m.notice + ". This demonstration checkpoint has random weights and was fitted to no data; it only shows how the workspace behaves." : null].filter(Boolean);
+  const flags = [synInputs ? state.example.notice + "." : null, m.synthetic ? m.notice + ". This demonstration checkpoint has random weights and was fitted to no data; it only shows how the workspace behaves. It is used only for viability predictions on uploads and the synthetic example: measurements, the published GDSC2 experiment and the Tahoe-100M cell-state predictions do not use it." : null].filter(Boolean);
   $("synthetic").hidden = !flags.length; $("synthetic").textContent = flags.join(" ");
   document.body.classList.toggle("synthetic-session", synInputs);
-  clear($("model-line")).append("Models: " + m.label);
+  clear($("model-line")).append("Models: " + m.label, m.structures_missing ? el("div", {class: "caution", id: "structures-missing", text: m.structures_missing}) : "");
   $("mode-blinded").setAttribute("aria-pressed", String(state.mode.blinded)); $("mode-open").setAttribute("aria-pressed", String(!state.mode.blinded));
   const n = state.conditions.length, predicted = state.conditions.filter(c => MODELS.some(k => c.predicted[k].status === "predicted")).length;
   $("progress").textContent = `${state.drugs.length} drug(s) · ${state.samples.length} sample(s) · ${state.plates.reduce((a, p) => a + p.wells.length, 0)} well(s) · ${n} condition(s), ${predicted} with a prediction` + (state.mode.outcomes_loaded ? " · outcomes loaded" : "");
@@ -215,6 +215,7 @@ function renderDrugs() {
     else if (drug.status === "ambiguous") info.append(el("div", {class: "caution", text: "The structure equals more than one catalog entry. Name one of them in the plate map to get predictions."}));
     else if (drug.status === "several_compounds") info.append(el("div", {class: "note", text: "The first compound is drawn for inspection only. Nothing is matched or predicted until the file holds one compound."}));
     else if (drug.status === "not_in_catalog") info.append(el("div", {class: "note", text: "This identifier is not in the loaded checkpoint's catalog. No model is available for it."}));
+    else if (drug.status === "structures_unavailable") info.append(el("div", {class: "caution", text: "Research weights are installed, but the public PRISM 19Q4 treatment table that matches their compounds to structures is not on this machine. Run python src/prism_loader.py load, then restart the workspace. The structure and the measurements are shown."}));
     else if (drug.status === "weights_unavailable") info.append(el("div", {class: "note", text: "Research weights are not installed on this machine, so no structure is matched to a model and nothing is predicted. The structure and the measurements are real and shown."}));
     else info.append(el("div", {class: "note", text: "No QHL model for this structure: each drug has its own coefficients, so nothing here predicts an unseen molecule. The structure and anything measured for it are still shown."}));
     if (drug.kind === "file") info.append(el("details", {}, el("summary", {class: "fine", text: "What was uploaded"}), el("pre", {text: drug.text + (drug.truncated ? "\n…" : "")})));
@@ -594,13 +595,13 @@ function renderCompareResult(v) {
       : pa.model === "E1_tissue" && d === 0 ? "Zero: both samples have the same tissue, and E1's only cell term is tissue."
       : pa.model === "M0_no_change" ? "Reference: predicts no change for every condition; needs no training."
       : e === "cycling" ? "Held out: mean over the plates where this condition was covered." : pa.flags && pa.flags.length ? pa.flags.join(" ") : "";
-    rows.push(el("tr", {"data-row": pa.model}, el("td", {}, pa.label + " ", tag(pa.status === "predicted" ? "pred" : "held", pa.status === "predicted" ? (e === "cycling" ? "predicted, held out" : "predicted") : pa.status === "reference" ? "reference, no training" : pa.status), synModel ? [" ", tag("syn", "synthetic model")] : syn && pa.status === "predicted" ? [" ", tag("syn", "synthetic inputs")] : null),
+    rows.push(el("tr", {"data-row": pa.model}, el("td", {}, pa.label + " ", tag(pa.status === "predicted" ? "pred" : "held", pa.status === "predicted" ? (e === "cycling" ? "predicted, held out" : "predicted") : pa.status === "reference" ? "reference, no training" : pa.status), synModel && pa.status === "predicted" ? [" ", tag("syn", "synthetic model")] : syn && pa.status === "predicted" ? [" ", tag("syn", "synthetic inputs")] : null),
       pcell(pa, "A"), pcell(pb, "B"), el("td", {class: "num diff", "data-kind": "predicted-difference", "data-model": pa.model, "data-value": d === null || d === undefined ? null : String(d), text: d === null || d === undefined ? "—" : cmpNum(e, d)}), el("td", {class: "reason fine", text: why})));
   });
   box.append(el("div", {class: "scroll"}, el("table", {id: "cmp-table", class: "cmp-table"}, head, rows)));
   box.append(el("p", {class: "fine", id: "cmp-units", text: `Measured: ${ep.measured_unit}. Predicted: ${ep.predicted_unit}. ${ep.models_note}`}));
   const statuses = [A, B].flatMap(s => s.predictions.map(p => p.status));
-  if (statuses.every(x => x !== "predicted")) box.append(el("div", {class: "caution", id: "cmp-withheld", text: `No model prediction is shown for this pair. ${[...new Set([A, B].flatMap(s => s.predictions.filter(p => p.reason).map(p => p.reason)))].slice(0, 2).join(" ")} The measurements above are shown regardless.`}));
+  if (statuses.every(x => x !== "predicted")) box.append(el("div", {class: "caution", id: "cmp-withheld", text: `No model prediction is shown for this pair. ${[...new Set([A, B].flatMap(s => s.predictions.filter(p => p.reason && p.model !== "E2_scaled").map(p => p.reason)))].slice(0, 2).join(" ")} The measurements above are shown regardless.`}));
   for (const c of v.cautions) box.append(el("div", {class: "caution", text: c}));
   if (A.measured.status === "import_needed") box.append(cmpImportBox());
   box.append(el("h3", {text: "Per-plate values"}), cmpPlates(v));

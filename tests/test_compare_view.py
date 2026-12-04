@@ -7,7 +7,6 @@ pointed at empty paths so that a machine with the Tahoe import or the literature
 
 from __future__ import annotations
 
-import gzip
 import http.client
 import json
 import os
@@ -16,6 +15,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import unittest.mock
 import urllib.parse
 from pathlib import Path
 
@@ -210,6 +210,44 @@ class SyntheticExample(unittest.TestCase):
         v = cv.view(self.state, self.cs, self.lit, "cmpd a", a="pt-01")       # any case
         self.assertEqual(v["selection"]["a"], "PT-01")
         self.assertNotEqual(v["selection"]["b"], "PT-01")
+
+
+class ResearchWeightsWithoutStructures(unittest.TestCase):
+    """Weights installed, PRISM treatment table absent: say so; never cache that state."""
+
+    def checkpoint(self, root):
+        e2 = root / "E2"
+        e2.mkdir(parents=True)
+        (e2 / "manifest.json").write_text(json.dumps({"compounds": [{"broad_id": "BRD-T0001"}],
+                                                      "arrays_sha256": "ab" * 32}))
+        return {ws.E2: e2}
+
+    def test_an_identity_without_the_treatment_table_is_not_cached_and_a_stale_one_is_rebuilt(self):
+        root = Path(tempfile.mkdtemp(dir=TMP.name))
+        paths, work, table = self.checkpoint(root), root / "work", root / "treatment-info.csv"
+        absent = ws.frozen_identity(paths, work, treatments=table)
+        self.assertEqual(absent["BRD-T0001"]["structure_status"], "treatment_table_absent")
+        self.assertEqual(list(work.glob("identity-*.json")), [])
+        # a cache written by an earlier version without the table must not outlive the table's arrival
+        work.mkdir(parents=True, exist_ok=True)
+        (work / f"identity-{'ab' * 8}.json").write_text(json.dumps(absent))
+        table.write_text("broad_id,screen_id,name,moa,target,smiles\nBRD-T0001,HTS002,ethanol,none,,CCO\n")
+        rebuilt = ws.frozen_identity(paths, work, treatments=table)
+        self.assertEqual(rebuilt["BRD-T0001"]["structure_status"], "resolved")
+        self.assertEqual(json.loads((work / f"identity-{'ab' * 8}.json").read_text()), rebuilt)
+
+    def test_an_unmatched_structure_says_the_table_is_missing_rather_than_that_no_model_exists(self):
+        cs, lit = fresh_views()
+        with unittest.mock.patch.object(MODELS, "structures_missing", True):
+            state = session("synthetic").state()
+        v = cv.view(state, cs, lit, "cmpd x")
+        self.assertEqual(v["drug_evidence"]["status"], "structures_unavailable")
+        self.assertIn("PRISM 19Q4 treatment table", v["drug_evidence"]["status_text"])
+        for side in v["cells"]:
+            for p in side["predictions"]:
+                self.assertEqual(p["status"], "withheld")
+                self.assertIn("python src/prism_loader.py load", p["reason"])
+                self.assertNotIn("No QHL model for this structure", p["reason"])
 
 
 class Routes(unittest.TestCase):

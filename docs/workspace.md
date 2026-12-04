@@ -17,7 +17,12 @@ predictions.*
 python src/workspace.py serve
 ```
 
-Then open `http://127.0.0.1:8765/` and press **Load published experiment**
+Then open `http://127.0.0.1:8765/`. The first tab, **Compare**, holds the
+research beta's one path. Choose a drug, then two cell models at one dose.
+Read the measured response beside each eligible prediction, then the source,
+then the literature. See [research-beta.md](research-beta.md) and the section
+[Compare](#compare-two-cell-models-at-one-dose) below. Or press
+**Load published experiment**
 (a public GDSC2 study, walked through as four questions once you import
 Sanger's official archive on this machine; see
 [published-walkthrough.md](published-walkthrough.md)) or **Load synthetic
@@ -34,6 +39,7 @@ and before the command `--models auto|frozen|synthetic-demo` and
 | --- | --- |
 | Frozen checkpoints present | E0, E1 and E2 from `.data-cache/checkpoints/qhl-hts002-equation-candidate-0.3.0-*` (fitted on PRISM HTS002; local, not in Git), and scaled E2 with the multiplier in `experiments/gdsc2-e2-scale-dev-1/candidate.json` (a development candidate, not confirmed). |
 | Fresh clone, CI | A tiny **SYNTHETIC demonstration checkpoint**: random weights from a fixed seed, fitted to no data. The page says so in a banner. It exists to show how the workspace behaves. |
+| Frozen checkpoints, no PRISM 19Q4 treatment table | The checkpoints cannot be matched to structures. Each prediction is withheld with that reason and the command that fetches the table (`python src/prism_loader.py load`), and the synthetic example is refused with the same reason. No identity is cached until the table is there. |
 | Published experiment | The frozen checkpoints when present. Otherwise **no model**: every prediction reads *unavailable* and the real measurements stay on screen. The synthetic checkpoint is never used for real data. |
 
 An upload never fits, refits or tunes anything. The workspace only calls
@@ -44,6 +50,42 @@ PRISM five-day pooled assay. Your assay may differ, so compare differences
 between cells rather than absolute values.
 
 ## The tabs
+
+### Compare: two cell models at one dose
+
+The first tab is five steps on one page.
+
+1. **Drug.** The list holds this session's drugs (viability) and the Tahoe-100M
+   drugs on this machine (RNA-defined cycling fraction). The drug's structure,
+   its match to a QHL model, the local ChEMBL 37 evidence (if that index is
+   built) and any literature records are shown.
+2. **Two cell models at one dose.** Choose the endpoint (if the drug has
+   both), the dose, and cell models A and B. A requested cell model that is
+   not there is refused, never replaced.
+3. **Measured and predicted.** An endpoint box names the endpoint, its unit,
+   the assay and the exposure. One table holds the measured value of each
+   cell, A − B, and each model of that endpoint with its status or the
+   reason it is withheld. Below the table come the per-plate rows and what
+   each cell model is (sample type, tissue, domain, RNA, wells). Cautions are
+   added for:
+   - plates that disagree by more than three times the vehicle-to-vehicle
+     difference;
+   - lines pooled in one well;
+   - samples of different types.
+4. **Source.** The dataset, its links, the archive check, every well behind
+   the numbers, attribution, and buttons to the Plate or Cell state tab.
+5. **Literature.** For the published pair: the published association, its
+   source values and this measurement. For a Tahoe drug: the frozen corpus's
+   records by direction and cell model, with potency kept apart and the
+   ChEMBL mechanism check.
+
+Viability models are never shown on a cycling measurement, and cell-state
+models never on a viability measurement. A synthetic session is flagged on the
+tab, on every measured cell and on every prediction row.
+
+From the command line: `python src/workspace.py compare [--load none|synthetic|published] [--archive FILE] [--options] [--drug D] [--endpoint viability|cycling] [--dose X] [--a A] [--b B]`
+prints the same JSON as the page.
+
 
 ### 1. Drug
 
