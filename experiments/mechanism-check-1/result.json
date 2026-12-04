@@ -1,0 +1,1216 @@
+{
+ "format": "qhl-mechanism-check-result/1",
+ "status": "Development evidence (post hoc follow-up to PR 16). Conditions, folds and metric are cell-state task 1's; mechanism and potency are restricted to what ChEMBL 35 (prepared 2024-12-01) documented. Not an independent test.",
+ "created_utc": "2026-12-04T16:29:38+00:00",
+ "plan_sha256": "897fe486e352daa27a68d4c9e4cd1072dac31268d15743b1abe307a41a95389c",
+ "amendment_1_sha256": "d52c5bcdf6c53b8fd8354ed92d1ed7b59f921840b4485cf01c1ed4cf0951537c",
+ "mechanism_verification_sha256": "00a1f260ddd7e7c4542273ecb26ffabc324f8815334126613ef69fe50cf22bac",
+ "potency_verification_sha256": "e64ab13c5bbea15ca76507f0d66ecbb5349a59375c5eff97e6b6de1243359dde",
+ "question": "On the 2,152 Tahoe-100M cell-state conditions that have no drug-and-dose training support, does knowing a compound's mechanism of action, as publicly documented by 2025-02-19, improve held-out prediction of the 24-hour change in cycling-cell fraction beyond what dose and potency already give? And is the gain large and broad enough to justify an independent test?",
+ "verification": {
+  "mechanism": {
+   "compounds": 123,
+   "compounds_in_uncovered_population": 22,
+   "chembl37_rows": 154,
+   "verified": 149,
+   "changed": 3,
+   "verified_by_dated_source": 0,
+   "unverified": 2,
+   "removed_after_cutoff": 0,
+   "rows_with_nonzero_direction": {
+    "verified": 51,
+    "changed": 1,
+    "verified_by_dated_source": 0,
+    "unverified": 1
+   },
+   "changed_rows_whose_direction_differs": [
+    [
+     "Topotecan (hydrochloride)",
+     1742
+    ]
+   ],
+   "compounds_with_nonzero_verified_direction": 31,
+   "compounds_with_nonzero_chembl37_direction": 32,
+   "compounds_whose_direction_differs": [
+    "Topotecan (hydrochloride)"
+   ]
+  },
+  "potency": {
+   "records": 2613,
+   "outcome": {
+    "verified": 2413,
+    "activity absent from ChEMBL 35": 200
+   },
+   "compounds_with_potency_chembl37": 57,
+   "compounds_with_verified_potency": 55,
+   "compounds_whose_median_changed": [
+    "Artesunate",
+    "Lenalidomide (hemihydrate)",
+    "Sinomenine",
+    "Neratinib (maleate)",
+    "Mitoxantrone (dihydrochloride)",
+    "Diammonium Glycyrrhizinate",
+    "Larotrectinib",
+    "Adagrasib",
+    "Rapamycin",
+    "(R)-Verapamil (hydrochloride)",
+    "Retinoic acid",
+    "Tucidinostat",
+    "Afatinib",
+    "Irinotecan (hydrochloride)",
+    "Abemaciclib",
+    "Pentamidine (isethionate)",
+    "Idarubicin (hydrochloride)",
+    "Berberine (chloride hydrate)",
+    "Docetaxel"
+   ]
+  }
+ },
+ "decision": {
+  "verdict": "does not justify an independent test now",
+  "failed": [
+   "1_gain_at_least_0.10_pp_and_interval_below_0",
+   "4_no_single_compound_class_or_plate_supplies_over_half"
+  ],
+  "criteria": {
+   "1_gain_at_least_0.10_pp_and_interval_below_0": {
+    "passed": false,
+    "value": -0.06368065431710775,
+    "interval_95": [
+     -0.2970407111142032,
+     0.09426573646627345
+    ]
+   },
+   "2_beats_shuffled_labels_p_below_0.05": {
+    "passed": true,
+    "p": 0.013972055888223553
+   },
+   "3_at_least_3_mechanism_classes": {
+    "passed": true,
+    "classes": 5
+   },
+   "4_no_single_compound_class_or_plate_supplies_over_half": {
+    "passed": false,
+    "largest_compound": {
+     "name": "Larotrectinib",
+     "share_of_gain": 1.5453419647117355,
+     "contribution_pp": -0.09840838745652816,
+     "difference_without": 0.03715059824217068,
+     "conditions": 139
+    },
+    "largest_class": {
+     "name": "TRK",
+     "share_of_gain": 1.5453419647117355,
+     "contribution_pp": -0.09840838745652816,
+     "difference_without": 0.03715059824217068,
+     "conditions": 139
+    },
+    "largest_plate": {
+     "name": "plate13",
+     "share_of_gain": 1.0003145625261152,
+     "contribution_pp": -0.06370068586459442,
+     "difference_without": 0.0009214511843882398,
+     "conditions": 2104
+    }
+   },
+   "5_gain_survives_class_held_out_training": {
+    "passed": true,
+    "value": -0.07997941669293804
+   }
+  },
+  "rule": {
+   "justifies_independent_test": "all of: (1) DPM minus DP <= -0.10 pp (an eighth of the 0.81 pp room between no change and the plate-repeatability ceiling) with the upper end of its primary 95% interval below 0; (2) shuffle p < 0.05; (3) at least 3 mechanism classes with a non-zero verified direction contribute; (4) no single compound, class or plate supplies more than half of the gain, and removing the largest contributor of each kind leaves DPM minus DP below 0; (5) DPM minus DP stays below 0 in the class-held-out variant",
+   "otherwise": "does not justify an independent test now; the report names each failed criterion",
+   "scope": "a positive decision would justify writing a separate preregistered test on data not used here; it would not by itself unseal sci-Plex 3 or CTRP v2"
+  }
+ },
+ "populations": {
+  "uncovered (all 2,152)": {
+   "counts": {
+    "conditions": 2152,
+    "treatments": 46,
+    "compounds": 22,
+    "compounds_with_nonzero_verified_direction": 6,
+    "mechanism_classes": 5,
+    "classes": [
+     "CDK4/6",
+     "PARP",
+     "TRK",
+     "glucocorticoid",
+     "smoothened"
+    ],
+    "plates": [
+     "plate13",
+     "plate6"
+    ],
+    "cell_lines": 48
+   },
+   "M0": {
+    "value": 4.126365824783753,
+    "interval_95": [
+     3.2999336640873405,
+     5.182388032249865
+    ]
+   },
+   "DP": {
+    "value": 4.2883820888331,
+    "interval_95": [
+     3.451083235839056,
+     5.3475293927256375
+    ]
+   },
+   "DPM:verified": {
+    "value": 4.224701434515992,
+    "interval_95": [
+     3.4593727070272013,
+     5.145659227115274
+    ]
+   },
+   "DPM minus DP": {
+    "primary_compound_x_line": {
+     "value": -0.06368065431710775,
+     "interval_95": [
+      -0.2970407111142032,
+      0.09426573646627345
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": -0.06368065431710775,
+     "interval_95": [
+      -0.20425277554607668,
+      0.05237131490351183
+     ]
+    }
+   },
+   "DPM minus M0": {
+    "primary_compound_x_line": {
+     "value": 0.09833560973223938,
+     "interval_95": [
+      -0.1649264778256204,
+      0.3216800747145529
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": 0.09833560973223938,
+     "interval_95": [
+      -0.11009146063702754,
+      0.29419504218139564
+     ]
+    }
+   },
+   "DP minus M0": {
+    "primary_compound_x_line": {
+     "value": 0.1620162640493471,
+     "interval_95": [
+      0.07164551979605482,
+      0.2640688458227338
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": 0.1620162640493471,
+     "interval_95": [
+      0.036457020564472274,
+      0.2819061788286356
+     ]
+    }
+   },
+   "shuffled_labels": {
+    "observed_DPM_minus_DP": -0.06368065431710775,
+    "shuffled_mean": 0.006364948679593,
+    "shuffled_95_range": [
+     -0.04521597399138479,
+     0.09251295357116342
+    ],
+    "p_one_sided": 0.013972055888223553
+   }
+  },
+  "uncovered, compound has a non-zero verified direction": {
+   "counts": {
+    "conditions": 562,
+    "treatments": 12,
+    "compounds": 6,
+    "compounds_with_nonzero_verified_direction": 6,
+    "mechanism_classes": 5,
+    "classes": [
+     "CDK4/6",
+     "PARP",
+     "TRK",
+     "glucocorticoid",
+     "smoothened"
+    ],
+    "plates": [
+     "plate13"
+    ],
+    "cell_lines": 47
+   },
+   "M0": {
+    "value": 4.651003134396789,
+    "interval_95": [
+     2.819070246990956,
+     7.022721779364882
+    ]
+   },
+   "DP": {
+    "value": 4.799609945728625,
+    "interval_95": [
+     2.9176889065321263,
+     7.156501367646324
+    ]
+   },
+   "DPM:verified": {
+    "value": 4.2856689225398945,
+    "interval_95": [
+     2.81150267967485,
+     6.129887987899012
+    ]
+   },
+   "DPM minus DP": {
+    "primary_compound_x_line": {
+     "value": -0.5139410231887315,
+     "interval_95": [
+      -1.1244327744748475,
+      0.05361986125986307
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": -0.5139410231887315,
+     "interval_95": [
+      -0.936798970621853,
+      -0.140451861333318
+     ]
+    }
+   },
+   "DPM minus M0": {
+    "primary_compound_x_line": {
+     "value": -0.3653342118568946,
+     "interval_95": [
+      -1.0136386828829649,
+      0.314877330954914
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": -0.3653342118568946,
+     "interval_95": [
+      -0.8836658454182623,
+      0.10418586051257231
+     ]
+    }
+   },
+   "DP minus M0": {
+    "primary_compound_x_line": {
+     "value": 0.14860681133183687,
+     "interval_95": [
+      0.004836806210564515,
+      0.43810902994487555
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": 0.14860681133183687,
+     "interval_95": [
+      -0.11132333390749721,
+      0.398376298380855
+     ]
+    }
+   },
+   "shuffled_labels": {
+    "observed_DPM_minus_DP": -0.5139410231887315,
+    "shuffled_mean": 0.0105540415401087,
+    "shuffled_95_range": [
+     -0.12340630583004807,
+     0.19642836857915463
+    ],
+    "p_one_sided": 0.001996007984031936
+   }
+  },
+  "uncovered, compound has no verified direction": {
+   "counts": {
+    "conditions": 1590,
+    "treatments": 34,
+    "compounds": 16,
+    "compounds_with_nonzero_verified_direction": 0,
+    "mechanism_classes": 0,
+    "classes": [],
+    "plates": [
+     "plate13",
+     "plate6"
+    ],
+    "cell_lines": 48
+   },
+   "M0": {
+    "value": 3.9411997155085636,
+    "interval_95": [
+     3.1276841336900967,
+     5.04035320005573
+    ]
+   },
+   "DP": {
+    "value": 4.107948727575855,
+    "interval_95": [
+     3.2927524118612186,
+     5.179883793018067
+    ]
+   },
+   "DPM:verified": {
+    "value": 4.203183497566379,
+    "interval_95": [
+     3.391542179829752,
+     5.2558927735664875
+    ]
+   },
+   "DPM minus DP": {
+    "primary_compound_x_line": {
+     "value": 0.09523476999052416,
+     "interval_95": [
+      0.04898337922470472,
+      0.14179574410391155
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": 0.09523476999052416,
+     "interval_95": [
+      0.04951909159773595,
+      0.14171615183861658
+     ]
+    }
+   },
+   "DPM minus M0": {
+    "primary_compound_x_line": {
+     "value": 0.2619837820578161,
+     "interval_95": [
+      0.11944148725091971,
+      0.4295290506020986
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": 0.2619837820578161,
+     "interval_95": [
+      0.07891450914423834,
+      0.45007646512540767
+     ]
+    }
+   },
+   "DP minus M0": {
+    "primary_compound_x_line": {
+     "value": 0.1667490120672919,
+     "interval_95": [
+      0.06346817123043785,
+      0.28881669504094615
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": 0.1667490120672919,
+     "interval_95": [
+      0.026256979609023692,
+      0.3122122957637783
+     ]
+    }
+   },
+   "shuffled_labels": {
+    "observed_DPM_minus_DP": 0.09523476999052416,
+    "shuffled_mean": 0.004886445317058048,
+    "shuffled_95_range": [
+     -0.04362972828112929,
+     0.07750449075457723
+    ],
+    "p_one_sided": 0.9840319361277445
+   }
+  },
+  "uncovered, compound held out entirely": {
+   "counts": {
+    "conditions": 1874,
+    "treatments": 40,
+    "compounds": 20,
+    "compounds_with_nonzero_verified_direction": 5,
+    "mechanism_classes": 4,
+    "classes": [
+     "CDK4/6",
+     "PARP",
+     "glucocorticoid",
+     "smoothened"
+    ],
+    "plates": [
+     "plate13",
+     "plate6"
+    ],
+    "cell_lines": 48
+   },
+   "M0": {
+    "value": 3.9787086347191227,
+    "interval_95": [
+     3.2424635038913334,
+     4.939750184861165
+    ]
+   },
+   "DP": {
+    "value": 4.159013972681549,
+    "interval_95": [
+     3.3984880462014857,
+     5.100081053320528
+    ]
+   },
+   "DPM:verified": {
+    "value": 4.194174346689154,
+    "interval_95": [
+     3.442835636265174,
+     5.1222059656864625
+    ]
+   },
+   "DPM minus DP": {
+    "primary_compound_x_line": {
+     "value": 0.03516037400760423,
+     "interval_95": [
+      -0.07159979577972607,
+      0.11673128400645479
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": 0.03516037400760423,
+     "interval_95": [
+      -0.04000986968760147,
+      0.10547003295950287
+     ]
+    }
+   },
+   "DPM minus M0": {
+    "primary_compound_x_line": {
+     "value": 0.2154657119700314,
+     "interval_95": [
+      0.06416449405653807,
+      0.379141987629
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": 0.2154657119700314,
+     "interval_95": [
+      0.04160724581994825,
+      0.38763947574135493
+     ]
+    }
+   },
+   "DP minus M0": {
+    "primary_compound_x_line": {
+     "value": 0.18030533796242715,
+     "interval_95": [
+      0.07916245328942284,
+      0.2976538506535207
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": 0.18030533796242715,
+     "interval_95": [
+      0.049473239762188134,
+      0.31165517994267533
+     ]
+    }
+   },
+   "shuffled_labels": {
+    "observed_DPM_minus_DP": 0.03516037400760423,
+    "shuffled_mean": 0.005543824801332079,
+    "shuffled_95_range": [
+     -0.03454210025738747,
+     0.07780288176956737
+    ],
+    "p_one_sided": 0.9161676646706587
+   }
+  },
+  "uncovered, known compound: untested dose": {
+   "counts": {
+    "conditions": 184,
+    "treatments": 4,
+    "compounds": 2,
+    "compounds_with_nonzero_verified_direction": 1,
+    "mechanism_classes": 1,
+    "classes": [
+     "TRK"
+    ],
+    "plates": [
+     "plate13"
+    ],
+    "cell_lines": 47
+   },
+   "M0": {
+    "value": 5.338088673035109,
+    "interval_95": [
+     2.264030837380765,
+     8.95361018745395
+    ]
+   },
+   "DP": {
+    "value": 5.549853499656578,
+    "interval_95": [
+     2.357329026507501,
+     9.262841922585435
+    ]
+   },
+   "DPM:verified": {
+    "value": 4.831836378224124,
+    "interval_95": [
+     2.4376247749143936,
+     7.705130480037425
+    ]
+   },
+   "DPM minus DP": {
+    "primary_compound_x_line": {
+     "value": -0.7180171214324536,
+     "interval_95": [
+      -1.6112235860434596,
+      0.13090429729347125
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": -0.7180171214324536,
+     "interval_95": [
+      -1.624592781826141,
+      0.11788228883484649
+     ]
+    }
+   },
+   "DPM minus M0": {
+    "primary_compound_x_line": {
+     "value": -0.5062522948109847,
+     "interval_95": [
+      -1.2993636244062152,
+      0.3247130812460438
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": -0.5062522948109847,
+     "interval_95": [
+      -1.5953877114647537,
+      0.27814281528128254
+     ]
+    }
+   },
+   "DP minus M0": {
+    "primary_compound_x_line": {
+     "value": 0.21176482662146878,
+     "interval_95": [
+      0.020635538422797202,
+      0.31788128229529683
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": 0.21176482662146878,
+     "interval_95": [
+      -0.03336337548438478,
+      0.6451857041967591
+     ]
+    }
+   },
+   "shuffled_labels": {
+    "observed_DPM_minus_DP": -0.7180171214324536,
+    "shuffled_mean": 0.01198305411218708,
+    "shuffled_95_range": [
+     -0.2614782974671065,
+     0.42026566582414493
+    ],
+    "p_one_sided": 0.003992015968063872
+   }
+  },
+  "uncovered, known compound: same dose under another Tahoe name": {
+   "counts": {
+    "conditions": 94,
+    "treatments": 2,
+    "compounds": 2,
+    "compounds_with_nonzero_verified_direction": 1,
+    "mechanism_classes": 1,
+    "classes": [
+     "TRK"
+    ],
+    "plates": [
+     "plate13"
+    ],
+    "cell_lines": 47
+   },
+   "M0": {
+    "value": 4.656063929573642,
+    "interval_95": [
+     2.0125633210702802,
+     7.71819222896491
+    ]
+   },
+   "DP": {
+    "value": 4.352801590217144,
+    "interval_95": [
+     2.0462900338623373,
+     7.0618772741523195
+    ]
+   },
+   "DPM:verified": {
+    "value": 3.6209733036364886,
+    "interval_95": [
+     2.0466231230245437,
+     5.534534797997109
+    ]
+   },
+   "DPM minus DP": {
+    "primary_compound_x_line": {
+     "value": -0.7318282865806559,
+     "interval_95": [
+      -1.7430829135875519,
+      0.0037280853241698437
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": -0.7318282865806559,
+     "interval_95": [
+      -1.7116111172127477,
+      0.003912852725786302
+     ]
+    }
+   },
+   "DPM minus M0": {
+    "primary_compound_x_line": {
+     "value": -1.0350906259371528,
+     "interval_95": [
+      -2.423987370136239,
+      0.08727773995663105
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": -1.0350906259371528,
+     "interval_95": [
+      -2.392633555521553,
+      0.09438313912210679
+     ]
+    }
+   },
+   "DP minus M0": {
+    "primary_compound_x_line": {
+     "value": -0.303262339356497,
+     "interval_95": [
+      -0.6837434887758255,
+      0.08441111899394818
+     ]
+    },
+    "secondary_treatment_x_line": {
+     "value": -0.303262339356497,
+     "interval_95": [
+      -0.6828602389025237,
+      0.09057850574905438
+     ]
+    }
+   },
+   "shuffled_labels": {
+    "observed_DPM_minus_DP": -0.7318282865806559,
+    "shuffled_mean": 0.011551215379623276,
+    "shuffled_95_range": [
+     -0.2417418471475531,
+     0.3863226042493959
+    ],
+    "p_one_sided": 0.001996007984031936
+   }
+  }
+ },
+ "per_plate": {
+  "rows": {
+   "plate13": {
+    "conditions": 2104,
+    "compounds": 21,
+    "compounds_with_verified_direction": 6,
+    "DP_mae_pp": 4.297261249683148,
+    "DPM_mae_pp": 4.232144993021563,
+    "DPM_minus_DP_pp": {
+     "value": -0.06511625666158544,
+     "interval_95": [
+      -0.3062307631031855,
+      0.09549388210971466
+     ]
+    },
+    "share_of_total_gain": 1.0003145625261152
+   },
+   "plate6": {
+    "conditions": 48,
+    "compounds": 1,
+    "compounds_with_verified_direction": 0,
+    "DP_mae_pp": 3.8888198505809375,
+    "DPM_mae_pp": 3.889741301765325,
+    "DPM_minus_DP_pp": {
+     "value": 0.0009214511843882398,
+     "interval_95": [
+      -0.0004737387096739096,
+      0.0022434599073407253
+     ]
+    },
+    "share_of_total_gain": -0.00031456252611586946
+   }
+  },
+  "both_plates_improved": false,
+  "note": "With two plates the shares of the total gain sum to 1, so the larger share is at least one half whenever both plates gain; criterion 4's 'no plate supplies more than half' can then pass only on an exact 50/50 split, and if one plate worsens the other supplies more than all of the gain. Whether both plates improved is reported separately from whether criterion 4 passed."
+ },
+ "unknown_drug_goal": {
+  "population": "uncovered, compound held out entirely",
+  "held_out_parent_compounds": 20,
+  "held_out_parents_with_verified_direction": 5,
+  "parents_with_verified_direction": [
+   {
+    "name": "Abemaciclib",
+    "direction": -1.0,
+    "classes": [
+     "CDK4/6"
+    ],
+    "conditions": 47
+   },
+   {
+    "name": "Glasdegib",
+    "direction": -1.0,
+    "classes": [
+     "smoothened"
+    ],
+    "conditions": 141
+   },
+   {
+    "name": "Methylprednisolone succinate",
+    "direction": -1.0,
+    "classes": [
+     "glucocorticoid"
+    ],
+    "conditions": 47
+   },
+   {
+    "name": "olaparib",
+    "direction": 1.0,
+    "classes": [
+     "PARP"
+    ],
+    "conditions": 47
+   },
+   {
+    "name": "Ribociclib",
+    "direction": -1.0,
+    "classes": [
+     "CDK4/6"
+    ],
+    "conditions": 141
+   }
+  ],
+  "parents_without": [
+   "c-Kit-IN-1",
+   "Carbidopa (monohydrate)",
+   "Daptomycin",
+   "DTP3",
+   "Edoxaban (tosylate monohydrate)",
+   "Fostamatinib (disodium hexahydrate)",
+   "Hydroxyfasudil",
+   "Ivabradine (hydrochloride)",
+   "L-Thyroxine (sodium salt pentahydrate)",
+   "Nimesulide",
+   "Ornidazole",
+   "PF-06260933",
+   "Plicamycin",
+   "Ralimetinib dimesylate",
+   "Sonidegib"
+  ]
+ },
+ "training_variants": {
+  "compound_held_out": {
+   "uncovered (all 2,152)": {
+    "DP": {
+     "value": 4.285777437012276,
+     "interval_95": [
+      3.450282873606129,
+      5.343767658482389
+     ]
+    },
+    "DPM": {
+     "value": 4.205635741354407,
+     "interval_95": [
+      3.4420642648589457,
+      5.119600121596959
+     ]
+    },
+    "DPM minus DP": {
+     "primary_compound_x_line": {
+      "value": -0.08014169565786819,
+      "interval_95": [
+       -0.3445698459910997,
+       0.09421284103748799
+      ]
+     },
+     "secondary_treatment_x_line": {
+      "value": -0.08014169565786819,
+      "interval_95": [
+       -0.23916181310558698,
+       0.049017157992625696
+      ]
+     }
+    }
+   },
+   "uncovered, compound has a non-zero verified direction": {
+    "DP": {
+     "value": 4.788470851266909,
+     "interval_95": [
+      2.9176889065321263,
+      7.126819892666725
+     ]
+    },
+    "DPM": {
+     "value": 4.21166265761779,
+     "interval_95": [
+      2.81150267967485,
+      5.964224988202129
+     ]
+    },
+    "DPM minus DP": {
+     "primary_compound_x_line": {
+      "value": -0.5768081936491185,
+      "interval_95": [
+       -1.2993671482310756,
+       0.05361986125986307
+      ]
+     },
+     "secondary_treatment_x_line": {
+      "value": -0.5768081936491185,
+      "interval_95": [
+       -1.0584547213780067,
+       -0.15354971879401114
+      ]
+     }
+    }
+   },
+   "refitted_targets": 278
+  },
+  "class_held_out": {
+   "uncovered (all 2,152)": {
+    "DP": {
+     "value": 4.285734790733251,
+     "interval_95": [
+      3.450542125008631,
+      5.3435080919378635
+     ]
+    },
+    "DPM": {
+     "value": 4.2057553740403115,
+     "interval_95": [
+      3.441475079767045,
+      5.119830745869273
+     ]
+    },
+    "DPM minus DP": {
+     "primary_compound_x_line": {
+      "value": -0.07997941669293804,
+      "interval_95": [
+       -0.34437848125421683,
+       0.09426573646627345
+      ]
+     },
+     "secondary_treatment_x_line": {
+      "value": -0.07997941669293804,
+      "interval_95": [
+       -0.23923329687177733,
+       0.04893750653041197
+      ]
+     }
+    }
+   },
+   "uncovered, compound has a non-zero verified direction": {
+    "DP": {
+     "value": 4.789461969679205,
+     "interval_95": [
+      2.919314115913304,
+      7.12712133514323
+     ]
+    },
+    "DPM": {
+     "value": 4.213042357383124,
+     "interval_95": [
+      2.81221282219314,
+      5.964608162259489
+     ]
+    },
+    "DPM minus DP": {
+     "primary_compound_x_line": {
+      "value": -0.5764196122960811,
+      "interval_95": [
+       -1.2993217834775186,
+       0.05364307468888304
+      ]
+     },
+     "secondary_treatment_x_line": {
+      "value": -0.5764196122960811,
+      "interval_95": [
+       -1.057975278098027,
+       -0.15319784676313333
+      ]
+     }
+    }
+   },
+   "refitted_targets": 562
+  }
+ },
+ "sensitivity": {
+  "verified_rows_only": {
+   "primary_compound_x_line": {
+    "value": -0.06368065431710775,
+    "interval_95": [
+     -0.2970407111142032,
+     0.09426573646627345
+    ]
+   },
+   "secondary_treatment_x_line": {
+    "value": -0.06368065431710775,
+    "interval_95": [
+     -0.20425277554607668,
+     0.05237131490351183
+    ]
+   }
+  },
+  "pr16_chembl37_directions_unverified": {
+   "primary_compound_x_line": {
+    "value": -0.07717940799023984,
+    "interval_95": [
+     -0.34005101134283044,
+     0.09784835057753588
+    ]
+   },
+   "secondary_treatment_x_line": {
+    "value": -0.07717940799023984,
+    "interval_95": [
+     -0.2347753457246183,
+     0.05065747741921485
+    ]
+   }
+  }
+ },
+ "shuffled_labels": {
+  "permutations": 500,
+  "rule": "DPM with the 123 compounds' verified directions permuted across compounds (training and target features permuted together), 500 permutations, seed 20261204",
+  "observed_DPM_minus_DP": -0.06368065431710775,
+  "shuffled_mean": 0.006364948679593,
+  "shuffled_95_range": [
+   -0.04521597399138479,
+   0.09251295357116342
+  ],
+  "shuffled_min": -0.1469301103790845,
+  "p_one_sided": 0.013972055888223553
+ },
+ "influence": {
+  "total_gain_pp": -0.06368065431710776,
+  "by_compound": {
+   "Larotrectinib": {
+    "share_of_gain": 1.5453419647117355,
+    "contribution_pp": -0.09840838745652816,
+    "difference_without": 0.03715059824217068,
+    "conditions": 139
+   },
+   "Glasdegib": {
+    "share_of_gain": 0.5080532866432363,
+    "contribution_pp": -0.032353165721398396,
+    "difference_without": -0.033513127334944895,
+    "conditions": 141
+   },
+   "Methylprednisolone succinate": {
+    "share_of_gain": 0.19524491417724338,
+    "contribution_pp": -0.012433323886894406,
+    "difference_without": -0.05238615999532919,
+    "conditions": 47
+   },
+   "Daptomycin": {
+    "share_of_gain": 0.07709757635204982,
+    "contribution_pp": -0.004909624108361706,
+    "difference_without": -0.06287133464191438,
+    "conditions": 140
+   },
+   "c-Kit-IN-1": {
+    "share_of_gain": 0.0099181704396014,
+    "contribution_pp": -0.0006315955832224134,
+    "difference_without": -0.06445014892797168,
+    "conditions": 47
+   },
+   "L-Thyroxine (sodium salt pentahydrate)": {
+    "share_of_gain": -0.00031456252611586946,
+    "contribution_pp": 2.0031547486700864e-05,
+    "difference_without": -0.06511625666158544,
+    "conditions": 48
+   },
+   "Abemaciclib": {
+    "share_of_gain": -0.022377864388112213,
+    "contribution_pp": 0.00142503704645449,
+    "difference_without": -0.06655248450497472,
+    "conditions": 47
+   },
+   "Ribociclib": {
+    "share_of_gain": -0.030616116402973185,
+    "contribution_pp": 0.0019496543251900681,
+    "difference_without": -0.07020916738478372,
+    "conditions": 141
+   },
+   "Nimesulide": {
+    "share_of_gain": -0.037070991188491983,
+    "contribution_pp": 0.002360704975066906,
+    "difference_without": -0.07064889598697754,
+    "conditions": 139
+   },
+   "Ralimetinib dimesylate": {
+    "share_of_gain": -0.043959201395395,
+    "contribution_pp": 0.0027993507081162695,
+    "difference_without": -0.06795733847022901,
+    "conditions": 47
+   },
+   "Rimonabant": {
+    "share_of_gain": -0.06522380959302806,
+    "contribution_pp": 0.004153494871938477,
+    "difference_without": -0.07256676424874713,
+    "conditions": 139
+   },
+   "Plicamycin": {
+    "share_of_gain": -0.082373785211479,
+    "contribution_pp": 0.005245616540843878,
+    "difference_without": -0.07373508045269245,
+    "conditions": 140
+   },
+   "Sonidegib": {
+    "share_of_gain": -0.08523635160101625,
+    "contribution_pp": 0.00542790664155577,
+    "difference_without": -0.07064430675774494,
+    "conditions": 47
+   },
+   "PF-06260933": {
+    "share_of_gain": -0.08962468263522667,
+    "contribution_pp": 0.00570735843317436,
+    "difference_without": -0.07092996858917727,
+    "conditions": 47
+   },
+   "olaparib": {
+    "share_of_gain": -0.09027254019603315,
+    "contribution_pp": 0.005748614426550802,
+    "difference_without": -0.07097214138240653,
+    "conditions": 47
+   },
+   "Fostamatinib (disodium hexahydrate)": {
+    "share_of_gain": -0.09127162224648108,
+    "contribution_pp": 0.005812236625239804,
+    "difference_without": -0.07434123217088345,
+    "conditions": 141
+   },
+   "Ivabradine (hydrochloride)": {
+    "share_of_gain": -0.10406204806731936,
+    "contribution_pp": 0.006626739310505216,
+    "difference_without": -0.0752125606248883,
+    "conditions": 139
+   },
+   "Hydroxyfasudil": {
+    "share_of_gain": -0.10829522686483994,
+    "contribution_pp": 0.0068963109061726344,
+    "difference_without": -0.07214534222824218,
+    "conditions": 47
+   },
+   "Carbidopa (monohydrate)": {
+    "share_of_gain": -0.11214443502865078,
+    "contribution_pp": 0.00714143100064686,
+    "difference_without": -0.07576316103759795,
+    "conditions": 141
+   },
+   "DTP3": {
+    "share_of_gain": -0.11283615560415494,
+    "contribution_pp": 0.007185480219499572,
+    "difference_without": -0.0724409375263097,
+    "conditions": 47
+   },
+   "Edoxaban (tosylate monohydrate)": {
+    "share_of_gain": -0.12826047932518098,
+    "contribution_pp": 0.008167711246453397,
+    "difference_without": -0.07686104223078635,
+    "conditions": 140
+   },
+   "Ornidazole": {
+    "share_of_gain": -0.13171604004936815,
+    "contribution_pp": 0.008387763614402135,
+    "difference_without": -0.07709644708952221,
+    "conditions": 141
+   }
+  },
+  "by_mechanism_class": {
+   "TRK": {
+    "share_of_gain": 1.5453419647117355,
+    "contribution_pp": -0.09840838745652816,
+    "difference_without": 0.03715059824217068,
+    "conditions": 139
+   },
+   "smoothened": {
+    "share_of_gain": 0.5080532866432363,
+    "contribution_pp": -0.032353165721398396,
+    "difference_without": -0.033513127334944895,
+    "conditions": 141
+   },
+   "glucocorticoid": {
+    "share_of_gain": 0.19524491417724338,
+    "contribution_pp": -0.012433323886894406,
+    "difference_without": -0.05238615999532919,
+    "conditions": 47
+   },
+   "CDK4/6": {
+    "share_of_gain": -0.052993980791085395,
+    "contribution_pp": 0.003374691371644558,
+    "difference_without": -0.07344156908768108,
+    "conditions": 188
+   },
+   "PARP": {
+    "share_of_gain": -0.09027254019603315,
+    "contribution_pp": 0.005748614426550802,
+    "difference_without": -0.07097214138240653,
+    "conditions": 47
+   },
+   "none": {
+    "share_of_gain": -1.1053736445450968,
+    "contribution_pp": 0.07039091694951786,
+    "difference_without": -0.5139410231887315,
+    "conditions": 1590
+   }
+  },
+  "by_plate": {
+   "plate13": {
+    "share_of_gain": 1.0003145625261152,
+    "contribution_pp": -0.06370068586459442,
+    "difference_without": 0.0009214511843882398,
+    "conditions": 2104
+   },
+   "plate6": {
+    "share_of_gain": -0.00031456252611586946,
+    "contribution_pp": 2.0031547486700864e-05,
+    "difference_without": -0.06511625666158544,
+    "conditions": 48
+   }
+  },
+  "reading": "share_of_gain: the group's part of the treatment-macro DPM minus DP difference (negative = it worked against the gain); difference_without: DPM minus DP with the group's conditions removed (no refit)"
+ },
+ "mechanism_weight_w_C": {
+  "standard:DPM:verified": {
+   "median": 2.1640413176092794,
+   "min": 1.9640172965934184,
+   "max": 2.2498185910073167,
+   "fits": 95,
+   "fits_nonzero": 95
+  },
+  "standard:DPM:verified_strict": {
+   "median": 2.1640413176092794,
+   "min": 1.9640172965934184,
+   "max": 2.2498185910073167,
+   "fits": 95,
+   "fits_nonzero": 95
+  },
+  "standard:DPM:chembl37": {
+   "median": 2.1495239623971534,
+   "min": 2.0328795492433613,
+   "max": 2.4996855552036203,
+   "fits": 95,
+   "fits_nonzero": 95
+  },
+  "class_held_out:DPM:verified": {
+   "median": 2.0983177239843074,
+   "min": 1.9317410878413788,
+   "max": 2.455682019871086,
+   "fits": 282,
+   "fits_nonzero": 282
+  },
+  "compound_held_out:DPM:verified": {
+   "median": 2.187887420311929,
+   "min": 1.9541763328092265,
+   "max": 2.455682019871086,
+   "fits": 94,
+   "fits_nonzero": 94
+  }
+ },
+ "folds": 95,
+ "fits": 661
+}

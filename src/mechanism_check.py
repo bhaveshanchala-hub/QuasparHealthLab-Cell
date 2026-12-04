@@ -1184,16 +1184,60 @@ def markdown(r):
     return "\n".join(L) + "\n"
 
 
+POSTHOC_PATH = EXP / "posthoc-held-out-split.json"
+
+
+def command_held_out_split(args, log=print):
+    """Post-run, descriptive (not in plan.json or amendment 1): the 1,874 held-out-parent conditions split by
+    whether the parent carries a verified mechanism direction, from the registered run's local predictions."""
+    ids, comp, C, covered, keys = task_compounds()
+    mech = json.loads(MECH_PATH.read_text())
+    has_dir = {c["compound_key"]: bool(c["direction_verified"]) for c in mech["compounds"]}
+    with gzip.open(LOCAL / "predictions.json.gz", "rt") as fh:
+        rows = json.load(fh)
+    N = len(C.delta)
+    dp, dpm, held = np.full(N, np.nan), np.full(N, np.nan), np.zeros(N, bool)
+    for r in rows:
+        dp[r["i"]], dpm[r["i"]] = r["standard:DP"], r["standard:DPM:verified"]
+        held[r["i"]] = r["stratum"] == "compound held out entirely"
+    unc = ~covered
+    ck = [comp[C.treatments[t][0]] for t in C.t]
+    kidx = {k: j for j, k in enumerate(keys)}
+    ci = np.array([kidx[k] for k in ck])
+    g = np.array([ci[np.where(C.t == tt)[0][0]] for tt in range(len(C.treatments))])
+    boot = ClusterBoot(C.t, g, C.l, unc, N_BOOT, SEED)
+    d = np.where(unc, np.abs(dpm - C.delta) - np.abs(dp - C.delta), 0.0)
+    hd = np.array([has_dir[k] for k in ck])
+    out = OrderedDict(
+        status="Post-run descriptive: computed after the registered run from its saved predictions; not part of "
+               "plan.json or amendment 1 and not used by the decision.",
+        result_sha256=lc.sha256_text(RESULT_PATH.read_text()), groups=OrderedDict())
+    for label, m in (("held-out parent with a verified direction", unc & held & hd),
+                     ("held-out parent without a verified direction", unc & held & ~hd)):
+        out["groups"][label] = OrderedDict(
+            conditions=int(m.sum()), treatments=len(set(C.t[m].tolist())), compounds=len({ck[i] for i in np.where(m)[0]}),
+            M0=boot.point(np.abs(C.delta), m), DP=boot.point(np.abs(dp - C.delta), m),
+            DPM=boot.point(np.abs(dpm - C.delta), m), DPM_minus_DP=boot.summary(d, m))
+    POSTHOC_PATH.write_text(json.dumps(out, indent=1, default=float) + "\n")
+    for k, v in out["groups"].items():
+        s = v["DPM_minus_DP"]
+        log(f"{k}: {v['conditions']} conditions, {v['compounds']} compounds; DPM - DP {s['value']:+.3f} "
+            f"({s['interval_95'][0]:+.3f} to {s['interval_95'][1]:+.3f})")
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("extract")
     sub.add_parser("verify")
+    sub.add_parser("held-out-split")
     r = sub.add_parser("run")
     r.add_argument("--workers", type=int, default=4)
     r.add_argument("--permutations", type=int, default=N_PERM)
     args = ap.parse_args(argv)
-    {"extract": command_extract, "verify": command_verify, "run": command_run}[args.cmd](args)
+    {"extract": command_extract, "verify": command_verify, "run": command_run,
+     "held-out-split": command_held_out_split}[args.cmd](args)
 
 
 if __name__ == "__main__":
