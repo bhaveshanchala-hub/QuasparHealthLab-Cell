@@ -532,13 +532,16 @@ def command_freeze(args, log=print):
     need_epmc = [r["pmid"] for r in records.values() if r.get("pmid") and not r.get("epmc_id")]
     cache = LOCAL / "epmc_by_pmid.json.gz"
     got = json.loads(gzip.decompress(cache.read_bytes())) if cache.exists() else {}
-    todo = [p for p in need_epmc if p not in got]
+    todo = sorted(set(p for p in need_epmc if p not in got), key=int)
     if todo:
         log(f"fetching {len(todo):,} Europe PMC records by PMID")
-        got.update(epmc_by_pmid(todo))
-        for p in todo:
+    for i in range(0, len(todo), 2000):              # checkpointed: an interrupted freeze resumes here
+        block = todo[i:i + 2000]
+        got.update(epmc_by_pmid(block))
+        for p in block:
             got.setdefault(p, None)
         cache.write_bytes(gzip.compress(json.dumps(got).encode()))
+        log(f"  Europe PMC by PMID {i + len(block):,}/{len(todo):,}")
     for k, rec in records.items():
         r = got.get(rec.get("pmid")) if rec.get("pmid") and not rec.get("epmc_id") else None
         if r:
@@ -568,11 +571,13 @@ def command_freeze(args, log=print):
                 merge(rec, from_epmc(r))
     pm_cache = LOCAL / "pubmed_summaries.json.gz"
     summ = json.loads(gzip.decompress(pm_cache.read_bytes())) if pm_cache.exists() else {}
-    todo = [r["pmid"] for r in records.values() if r.get("pmid") and r["pmid"] not in summ]
+    todo = sorted(set(r["pmid"] for r in records.values() if r.get("pmid") and r["pmid"] not in summ), key=int)
     if todo:
         log(f"fetching {len(todo):,} PubMed summaries")
-        summ.update(pubmed_summaries(todo, log=log))
+    for i in range(0, len(todo), 3000):              # checkpointed
+        summ.update(pubmed_summaries(todo[i:i + 3000], log=None))
         pm_cache.write_bytes(gzip.compress(json.dumps(summ).encode()))
+        log(f"  PubMed summaries {min(i + 3000, len(todo)):,}/{len(todo):,}")
     for rec in records.values():
         s = summ.get(rec.get("pmid")) if rec.get("pmid") else None
         if s:
