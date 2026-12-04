@@ -328,6 +328,7 @@ def _prepare(plan, log=print):
 
 def command_select(args):
     plan = load_plan()
+    tr.fetch_metadata()                  # pinned revision, sha256-checked; files already present are only checked
     samples = tr.sample_table()
     chosen = select_wells(samples)
     qc = tr.qc_counts()
@@ -1206,6 +1207,7 @@ def example_wells(samples):
 def command_example(args):
     """Stream only the example's wells from the pinned release and reproduce its measured numbers."""
     plan = load_plan()
+    tr.fetch_metadata()
     samples = tr.sample_table()
     wells = example_wells(samples)
     command_stream(args, wanted=wells, out_dir=EXAMPLE_LOCAL)
