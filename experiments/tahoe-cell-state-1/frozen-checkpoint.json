@@ -1,0 +1,1566 @@
+{
+ "format": "qhl-cell-state-checkpoint/1",
+ "experiment_id": "qhl-tahoe-cell-state-1",
+ "revision": "349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+ "state": "cycling (S or G2/M), Tirosh 2016 signature, Seurat rule",
+ "models": {
+  "M1": "predicted delta = M1_mean_delta_pp",
+  "M2": "predicted delta = M2_r_pp_per_unit_fraction x baseline_cycling_fraction"
+ },
+ "treatments": [
+  {
+   "drug": "(R)-Verapamil (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -2.8378403193253665,
+   "M2_r_pp_per_unit_fraction": -7.839299580161588
+  },
+  {
+   "drug": "18\u03b2-Glycyrrhetinic acid",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": -1.6728039333911235,
+   "M2_r_pp_per_unit_fraction": -5.151527098274591
+  },
+  {
+   "drug": "8-Hydroxyquinoline",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": 0.6087997217381581,
+   "M2_r_pp_per_unit_fraction": 1.839964205931125
+  },
+  {
+   "drug": "Abemaciclib",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -2.79514768758464,
+   "M2_r_pp_per_unit_fraction": -5.526781184543857
+  },
+  {
+   "drug": "Acetohexamide",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -0.35264000310981714,
+   "M2_r_pp_per_unit_fraction": -1.7945770281665934
+  },
+  {
+   "drug": "Adagrasib",
+   "dose_uM": 0.05,
+   "conditions": 750,
+   "M1_mean_delta_pp": -0.18466009475507486,
+   "M2_r_pp_per_unit_fraction": -0.6392168977856555
+  },
+  {
+   "drug": "Adenine",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -1.5037748629938055,
+   "M2_r_pp_per_unit_fraction": -3.3424162333868987
+  },
+  {
+   "drug": "Adenosine",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -2.967496399818123,
+   "M2_r_pp_per_unit_fraction": -7.172670434323085
+  },
+  {
+   "drug": "Afatinib",
+   "dose_uM": 0.05,
+   "conditions": 139,
+   "M1_mean_delta_pp": 0.08697789832089965,
+   "M2_r_pp_per_unit_fraction": -0.663926551814809
+  },
+  {
+   "drug": "Afatinib",
+   "dose_uM": 0.5,
+   "conditions": 141,
+   "M1_mean_delta_pp": 0.20881190316878714,
+   "M2_r_pp_per_unit_fraction": 0.05770586716000226
+  },
+  {
+   "drug": "Afatinib",
+   "dose_uM": 5.0,
+   "conditions": 138,
+   "M1_mean_delta_pp": -4.7949120313588836,
+   "M2_r_pp_per_unit_fraction": -13.003344406936606
+  },
+  {
+   "drug": "Aliskiren",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -0.045631128258424455,
+   "M2_r_pp_per_unit_fraction": -0.4135278640411338
+  },
+  {
+   "drug": "Allantoin",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": 1.2380481688956795,
+   "M2_r_pp_per_unit_fraction": 3.3086289773198865
+  },
+  {
+   "drug": "Almonertinib (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": -3.1284432354698075,
+   "M2_r_pp_per_unit_fraction": -8.314625655568848
+  },
+  {
+   "drug": "Almonertinib (mesylate)",
+   "dose_uM": 0.05,
+   "conditions": 93,
+   "M1_mean_delta_pp": -1.5251738270567532,
+   "M2_r_pp_per_unit_fraction": -4.078876637125618
+  },
+  {
+   "drug": "Almonertinib (mesylate)",
+   "dose_uM": 0.5,
+   "conditions": 95,
+   "M1_mean_delta_pp": -1.0027790603941806,
+   "M2_r_pp_per_unit_fraction": -3.162088916555349
+  },
+  {
+   "drug": "Almonertinib (mesylate)",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": -1.5263842436619828,
+   "M2_r_pp_per_unit_fraction": -4.571075705346704
+  },
+  {
+   "drug": "Amsacrine",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": -3.982385797623665,
+   "M2_r_pp_per_unit_fraction": -8.334835396869298
+  },
+  {
+   "drug": "Anethole trithione",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -3.403652954543349,
+   "M2_r_pp_per_unit_fraction": -9.029841786100036
+  },
+  {
+   "drug": "Artesunate",
+   "dose_uM": 5.0,
+   "conditions": 96,
+   "M1_mean_delta_pp": -6.053774389756228,
+   "M2_r_pp_per_unit_fraction": -16.10191344341418
+  },
+  {
+   "drug": "Azithromycin (hydrate)",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": -0.17230026697706774,
+   "M2_r_pp_per_unit_fraction": -1.3966541876699348
+  },
+  {
+   "drug": "Baicalin",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -2.7289523862730856,
+   "M2_r_pp_per_unit_fraction": -7.219067415434269
+  },
+  {
+   "drug": "Balsalazide (sodium hydrate)",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -0.8816122966582253,
+   "M2_r_pp_per_unit_fraction": -2.413757451849457
+  },
+  {
+   "drug": "Belumosudil",
+   "dose_uM": 0.05,
+   "conditions": 93,
+   "M1_mean_delta_pp": -0.04920042451834078,
+   "M2_r_pp_per_unit_fraction": -0.9821399722195904
+  },
+  {
+   "drug": "Belumosudil",
+   "dose_uM": 0.5,
+   "conditions": 95,
+   "M1_mean_delta_pp": 1.4585324629454215,
+   "M2_r_pp_per_unit_fraction": 1.8862791374381516
+  },
+  {
+   "drug": "Belumosudil",
+   "dose_uM": 5.0,
+   "conditions": 91,
+   "M1_mean_delta_pp": 1.4603313393919823,
+   "M2_r_pp_per_unit_fraction": 0.2713616712255159
+  },
+  {
+   "drug": "Berbamine",
+   "dose_uM": 0.5,
+   "conditions": 95,
+   "M1_mean_delta_pp": -3.74600176563175,
+   "M2_r_pp_per_unit_fraction": -8.651767273059146
+  },
+  {
+   "drug": "Berbamine",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -1.0641819845347658,
+   "M2_r_pp_per_unit_fraction": -2.628180081103211
+  },
+  {
+   "drug": "Berbamine (dihydrochloride)",
+   "dose_uM": 0.05,
+   "conditions": 92,
+   "M1_mean_delta_pp": -1.89231132066096,
+   "M2_r_pp_per_unit_fraction": -4.5377896893169565
+  },
+  {
+   "drug": "Berbamine (dihydrochloride)",
+   "dose_uM": 0.5,
+   "conditions": 95,
+   "M1_mean_delta_pp": -0.10255379533117165,
+   "M2_r_pp_per_unit_fraction": -0.37520789175121577
+  },
+  {
+   "drug": "Berbamine (dihydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": -2.9934721701479488,
+   "M2_r_pp_per_unit_fraction": -6.86351778184553
+  },
+  {
+   "drug": "Berberine (chloride hydrate)",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -0.43712668951202954,
+   "M2_r_pp_per_unit_fraction": -0.8992172291297524
+  },
+  {
+   "drug": "Bergenin",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -2.6673758600523887,
+   "M2_r_pp_per_unit_fraction": -7.13340366202443
+  },
+  {
+   "drug": "Bimatoprost",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -1.0256542688746166,
+   "M2_r_pp_per_unit_fraction": -3.09249969647087
+  },
+  {
+   "drug": "Busulfan",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": 2.251552084106122,
+   "M2_r_pp_per_unit_fraction": 5.106978492369875
+  },
+  {
+   "drug": "Captopril",
+   "dose_uM": 0.05,
+   "conditions": 91,
+   "M1_mean_delta_pp": 2.512623123845463,
+   "M2_r_pp_per_unit_fraction": 5.223204991388459
+  },
+  {
+   "drug": "Carbidopa (monohydrate)",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -3.2949849680565397,
+   "M2_r_pp_per_unit_fraction": -7.478940567910782
+  },
+  {
+   "drug": "Carbidopa (monohydrate)",
+   "dose_uM": 0.5,
+   "conditions": 47,
+   "M1_mean_delta_pp": -0.6522771393053194,
+   "M2_r_pp_per_unit_fraction": -2.0016405548507428
+  },
+  {
+   "drug": "Carbidopa (monohydrate)",
+   "dose_uM": 5.0,
+   "conditions": 47,
+   "M1_mean_delta_pp": -1.497554879653188,
+   "M2_r_pp_per_unit_fraction": -4.3891089873041205
+  },
+  {
+   "drug": "Cepharanthine",
+   "dose_uM": 5.0,
+   "conditions": 91,
+   "M1_mean_delta_pp": -5.470637566436408,
+   "M2_r_pp_per_unit_fraction": -13.910099842570565
+  },
+  {
+   "drug": "Chlorhexidine (diacetate)",
+   "dose_uM": 0.5,
+   "conditions": 95,
+   "M1_mean_delta_pp": -3.922079278243018,
+   "M2_r_pp_per_unit_fraction": -9.468501701818768
+  },
+  {
+   "drug": "Chlorhexidine (diacetate)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -3.2709519444179636,
+   "M2_r_pp_per_unit_fraction": -9.123221812541578
+  },
+  {
+   "drug": "Ciclopirox",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -1.6357534464261985,
+   "M2_r_pp_per_unit_fraction": -5.006201994652194
+  },
+  {
+   "drug": "Clonidine (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -2.24975494582559,
+   "M2_r_pp_per_unit_fraction": -5.738436821147158
+  },
+  {
+   "drug": "Clotrimazole",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -4.142394005281118,
+   "M2_r_pp_per_unit_fraction": -10.658816178210266
+  },
+  {
+   "drug": "Cloxacillin (sodium)",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -1.5649200592104484,
+   "M2_r_pp_per_unit_fraction": -4.650758305376918
+  },
+  {
+   "drug": "Cysteamine (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": 0.04738927960912644,
+   "M2_r_pp_per_unit_fraction": 0.08012798493782838
+  },
+  {
+   "drug": "Cytarabine",
+   "dose_uM": 0.05,
+   "conditions": 94,
+   "M1_mean_delta_pp": -0.10721119227149803,
+   "M2_r_pp_per_unit_fraction": -0.809230269008173
+  },
+  {
+   "drug": "Cytarabine",
+   "dose_uM": 0.5,
+   "conditions": 95,
+   "M1_mean_delta_pp": 1.4505270239462136,
+   "M2_r_pp_per_unit_fraction": 3.289907827069142
+  },
+  {
+   "drug": "Cytarabine",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": -2.679759113748017,
+   "M2_r_pp_per_unit_fraction": -5.858191392663774
+  },
+  {
+   "drug": "DTP3",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -5.827381983647483,
+   "M2_r_pp_per_unit_fraction": -13.968889722697158
+  },
+  {
+   "drug": "Daidzin",
+   "dose_uM": 0.05,
+   "conditions": 92,
+   "M1_mean_delta_pp": -1.9220956578108268,
+   "M2_r_pp_per_unit_fraction": -4.771645995301638
+  },
+  {
+   "drug": "Daidzin",
+   "dose_uM": 0.5,
+   "conditions": 95,
+   "M1_mean_delta_pp": 0.20214454878066654,
+   "M2_r_pp_per_unit_fraction": -0.052703829590580134
+  },
+  {
+   "drug": "Daidzin",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": -4.121121694719874,
+   "M2_r_pp_per_unit_fraction": -10.575891168983134
+  },
+  {
+   "drug": "Daptomycin",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": 4.533976280587764,
+   "M2_r_pp_per_unit_fraction": 9.930645116789497
+  },
+  {
+   "drug": "Daptomycin",
+   "dose_uM": 0.5,
+   "conditions": 46,
+   "M1_mean_delta_pp": 6.244264929512879,
+   "M2_r_pp_per_unit_fraction": 14.270443090450518
+  },
+  {
+   "drug": "Daptomycin",
+   "dose_uM": 5.0,
+   "conditions": 47,
+   "M1_mean_delta_pp": 1.9992391658943711,
+   "M2_r_pp_per_unit_fraction": 4.259452390993274
+  },
+  {
+   "drug": "Darinaparsin",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": 4.760052136636231,
+   "M2_r_pp_per_unit_fraction": 10.838154017848803
+  },
+  {
+   "drug": "Demeclocycline",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -0.2467082653047861,
+   "M2_r_pp_per_unit_fraction": -0.5357039173893152
+  },
+  {
+   "drug": "Diammonium Glycyrrhizinate",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -0.22614026833697903,
+   "M2_r_pp_per_unit_fraction": -1.3323487642040177
+  },
+  {
+   "drug": "Docetaxel",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": 1.79104195968745,
+   "M2_r_pp_per_unit_fraction": 4.866874121362729
+  },
+  {
+   "drug": "Edoxaban (tosylate monohydrate)",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -3.148594796026498,
+   "M2_r_pp_per_unit_fraction": -7.407437837419783
+  },
+  {
+   "drug": "Edoxaban (tosylate monohydrate)",
+   "dose_uM": 0.5,
+   "conditions": 46,
+   "M1_mean_delta_pp": -2.201734997614206,
+   "M2_r_pp_per_unit_fraction": -5.90213464000419
+  },
+  {
+   "drug": "Edoxaban (tosylate monohydrate)",
+   "dose_uM": 5.0,
+   "conditions": 47,
+   "M1_mean_delta_pp": -2.929637893673946,
+   "M2_r_pp_per_unit_fraction": -7.864789127100231
+  },
+  {
+   "drug": "Elagolix sodium",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -1.3898331212426482,
+   "M2_r_pp_per_unit_fraction": -3.6324941952935768
+  },
+  {
+   "drug": "Flumatinib (mesylate)",
+   "dose_uM": 0.05,
+   "conditions": 94,
+   "M1_mean_delta_pp": 0.25046927298880345,
+   "M2_r_pp_per_unit_fraction": 0.07836549626316577
+  },
+  {
+   "drug": "Flumatinib (mesylate)",
+   "dose_uM": 0.5,
+   "conditions": 94,
+   "M1_mean_delta_pp": 1.5458113078247493,
+   "M2_r_pp_per_unit_fraction": 2.334669231749285
+  },
+  {
+   "drug": "Flumatinib (mesylate)",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": 0.6020063903802136,
+   "M2_r_pp_per_unit_fraction": 0.10546370410323666
+  },
+  {
+   "drug": "Fluvoxamine (maleate)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -3.392804960144863,
+   "M2_r_pp_per_unit_fraction": -9.543611519466062
+  },
+  {
+   "drug": "Folic acid",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -1.7812457446970045,
+   "M2_r_pp_per_unit_fraction": -4.221242244561987
+  },
+  {
+   "drug": "Fostamatinib (disodium hexahydrate)",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -3.8136904709997705,
+   "M2_r_pp_per_unit_fraction": -8.742951164150277
+  },
+  {
+   "drug": "Fostamatinib (disodium hexahydrate)",
+   "dose_uM": 0.5,
+   "conditions": 47,
+   "M1_mean_delta_pp": -1.0479307154447632,
+   "M2_r_pp_per_unit_fraction": -3.0155495871399394
+  },
+  {
+   "drug": "Fostamatinib (disodium hexahydrate)",
+   "dose_uM": 5.0,
+   "conditions": 47,
+   "M1_mean_delta_pp": -2.486997899740409,
+   "M2_r_pp_per_unit_fraction": -6.416000999970646
+  },
+  {
+   "drug": "Fumaric acid",
+   "dose_uM": 0.05,
+   "conditions": 92,
+   "M1_mean_delta_pp": -1.6634712138460572,
+   "M2_r_pp_per_unit_fraction": -4.459725659760684
+  },
+  {
+   "drug": "Fumaric acid",
+   "dose_uM": 0.5,
+   "conditions": 95,
+   "M1_mean_delta_pp": -0.9870987713193171,
+   "M2_r_pp_per_unit_fraction": -3.1067913576532344
+  },
+  {
+   "drug": "Fumaric acid",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -2.245624753826667,
+   "M2_r_pp_per_unit_fraction": -5.542777819059115
+  },
+  {
+   "drug": "Furosemide",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -0.7200762824301503,
+   "M2_r_pp_per_unit_fraction": -1.1680066363735142
+  },
+  {
+   "drug": "Fusidic acid",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -2.301978293920048,
+   "M2_r_pp_per_unit_fraction": -6.288218487882203
+  },
+  {
+   "drug": "Gallic acid",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -1.9141410964439032,
+   "M2_r_pp_per_unit_fraction": -4.619592099839904
+  },
+  {
+   "drug": "Gallic acid (hydrate)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -0.46505790453523865,
+   "M2_r_pp_per_unit_fraction": -1.839296177890568
+  },
+  {
+   "drug": "Gemfibrozil",
+   "dose_uM": 5.0,
+   "conditions": 96,
+   "M1_mean_delta_pp": 0.4242715764825487,
+   "M2_r_pp_per_unit_fraction": 0.2730625066132117
+  },
+  {
+   "drug": "Glasdegib",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -3.890992066365542,
+   "M2_r_pp_per_unit_fraction": -8.479765820401273
+  },
+  {
+   "drug": "Glasdegib",
+   "dose_uM": 0.5,
+   "conditions": 47,
+   "M1_mean_delta_pp": -2.923201520528925,
+   "M2_r_pp_per_unit_fraction": -6.595485174885189
+  },
+  {
+   "drug": "Glasdegib",
+   "dose_uM": 5.0,
+   "conditions": 47,
+   "M1_mean_delta_pp": -2.7437346805215483,
+   "M2_r_pp_per_unit_fraction": -6.899790894256077
+  },
+  {
+   "drug": "Goserelin (acetate)",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -3.685606791373927,
+   "M2_r_pp_per_unit_fraction": -9.832515014566017
+  },
+  {
+   "drug": "Hexylresorcinol",
+   "dose_uM": 5.0,
+   "conditions": 96,
+   "M1_mean_delta_pp": -3.098242672979398,
+   "M2_r_pp_per_unit_fraction": -8.201407791954077
+  },
+  {
+   "drug": "Homoharringtonine",
+   "dose_uM": 5.0,
+   "conditions": 87,
+   "M1_mean_delta_pp": 6.826777384255959,
+   "M2_r_pp_per_unit_fraction": 10.080110854361276
+  },
+  {
+   "drug": "Hydroxyfasudil",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -7.074633945082774,
+   "M2_r_pp_per_unit_fraction": -17.46195653392408
+  },
+  {
+   "drug": "Idarubicin (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 88,
+   "M1_mean_delta_pp": 14.35894590663932,
+   "M2_r_pp_per_unit_fraction": 28.706089578277073
+  },
+  {
+   "drug": "Irinotecan (hydrochloride)",
+   "dose_uM": 0.05,
+   "conditions": 92,
+   "M1_mean_delta_pp": -2.208316668778208,
+   "M2_r_pp_per_unit_fraction": -6.08248525790214
+  },
+  {
+   "drug": "Irinotecan (hydrochloride)",
+   "dose_uM": 0.5,
+   "conditions": 95,
+   "M1_mean_delta_pp": -0.04221758144170954,
+   "M2_r_pp_per_unit_fraction": -1.6644312813580884
+  },
+  {
+   "drug": "Irinotecan (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 91,
+   "M1_mean_delta_pp": 2.1061587205031445,
+   "M2_r_pp_per_unit_fraction": 4.053868269964045
+  },
+  {
+   "drug": "Isocorydine",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -2.230390346217124,
+   "M2_r_pp_per_unit_fraction": -6.463620859726307
+  },
+  {
+   "drug": "Ivabradine (hydrochloride)",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -3.5178003684767014,
+   "M2_r_pp_per_unit_fraction": -8.680522162408817
+  },
+  {
+   "drug": "Ivabradine (hydrochloride)",
+   "dose_uM": 0.5,
+   "conditions": 45,
+   "M1_mean_delta_pp": -0.3278470734729676,
+   "M2_r_pp_per_unit_fraction": -0.1842639059293313
+  },
+  {
+   "drug": "Ivabradine (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 47,
+   "M1_mean_delta_pp": -2.8286128886590407,
+   "M2_r_pp_per_unit_fraction": -6.948672639087243
+  },
+  {
+   "drug": "L-Thyroxine (sodium salt pentahydrate)",
+   "dose_uM": 5.0,
+   "conditions": 48,
+   "M1_mean_delta_pp": -1.7159650390766534,
+   "M2_r_pp_per_unit_fraction": -4.548271482770855
+  },
+  {
+   "drug": "Larotrectinib",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": -0.6173773843661435,
+   "M2_r_pp_per_unit_fraction": -2.084339902642219
+  },
+  {
+   "drug": "Larotrectinib sulfate",
+   "dose_uM": 0.05,
+   "conditions": 46,
+   "M1_mean_delta_pp": -7.60310414500515,
+   "M2_r_pp_per_unit_fraction": -18.616913642544212
+  },
+  {
+   "drug": "Larotrectinib sulfate",
+   "dose_uM": 0.5,
+   "conditions": 46,
+   "M1_mean_delta_pp": -8.668615241813688,
+   "M2_r_pp_per_unit_fraction": -20.868770341822124
+  },
+  {
+   "drug": "Larotrectinib sulfate",
+   "dose_uM": 5.0,
+   "conditions": 47,
+   "M1_mean_delta_pp": -6.5821066226638605,
+   "M2_r_pp_per_unit_fraction": -17.037569002068686
+  },
+  {
+   "drug": "Lenalidomide (hemihydrate)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -0.5826803988487459,
+   "M2_r_pp_per_unit_fraction": -2.2072725348307025
+  },
+  {
+   "drug": "Lidocaine (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 91,
+   "M1_mean_delta_pp": 2.6966988293911016,
+   "M2_r_pp_per_unit_fraction": 6.238426785139974
+  },
+  {
+   "drug": "Lipoic acid",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -2.5823565314121155,
+   "M2_r_pp_per_unit_fraction": -6.200511256769366
+  },
+  {
+   "drug": "Lumateperone (tosylate)",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -1.5831211206601044,
+   "M2_r_pp_per_unit_fraction": -4.147116307077311
+  },
+  {
+   "drug": "Malotilate",
+   "dose_uM": 0.05,
+   "conditions": 93,
+   "M1_mean_delta_pp": 3.004188023224736,
+   "M2_r_pp_per_unit_fraction": 5.74986107207457
+  },
+  {
+   "drug": "Medroxyprogesterone acetate",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": 0.8891303652840544,
+   "M2_r_pp_per_unit_fraction": 1.8448459731608773
+  },
+  {
+   "drug": "Megestrol",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -2.987662120863011,
+   "M2_r_pp_per_unit_fraction": -8.325209147503259
+  },
+  {
+   "drug": "Methylprednisolone succinate",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -2.9851324197556335,
+   "M2_r_pp_per_unit_fraction": -6.734968448859588
+  },
+  {
+   "drug": "Mitoxantrone (dihydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 89,
+   "M1_mean_delta_pp": 2.5771810356220337,
+   "M2_r_pp_per_unit_fraction": 6.484800880092956
+  },
+  {
+   "drug": "Naproxen",
+   "dose_uM": 0.05,
+   "conditions": 92,
+   "M1_mean_delta_pp": 0.07456244560034303,
+   "M2_r_pp_per_unit_fraction": -0.06258778259886064
+  },
+  {
+   "drug": "Naproxen",
+   "dose_uM": 0.5,
+   "conditions": 94,
+   "M1_mean_delta_pp": 1.7249408198899125,
+   "M2_r_pp_per_unit_fraction": 3.3680490648165207
+  },
+  {
+   "drug": "Naproxen",
+   "dose_uM": 5.0,
+   "conditions": 91,
+   "M1_mean_delta_pp": -0.6987964293176333,
+   "M2_r_pp_per_unit_fraction": -2.1459900907196343
+  },
+  {
+   "drug": "Neratinib (maleate)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -6.565269074297331,
+   "M2_r_pp_per_unit_fraction": -16.828253790775225
+  },
+  {
+   "drug": "Nimesulide",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": 0.2679472176065651,
+   "M2_r_pp_per_unit_fraction": 0.9099041024243653
+  },
+  {
+   "drug": "Nimesulide",
+   "dose_uM": 0.5,
+   "conditions": 47,
+   "M1_mean_delta_pp": -1.6079406588180567,
+   "M2_r_pp_per_unit_fraction": -4.925685105067101
+  },
+  {
+   "drug": "Nimesulide",
+   "dose_uM": 5.0,
+   "conditions": 45,
+   "M1_mean_delta_pp": 1.6866514234373173,
+   "M2_r_pp_per_unit_fraction": 3.3046986571895514
+  },
+  {
+   "drug": "Norepinephrine (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -0.05829289900549221,
+   "M2_r_pp_per_unit_fraction": -0.4487945507658442
+  },
+  {
+   "drug": "Olanzapine",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -1.9005814510578676,
+   "M2_r_pp_per_unit_fraction": -5.105851443372898
+  },
+  {
+   "drug": "Ornidazole",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -3.6272010350891435,
+   "M2_r_pp_per_unit_fraction": -8.396549553069917
+  },
+  {
+   "drug": "Ornidazole",
+   "dose_uM": 0.5,
+   "conditions": 47,
+   "M1_mean_delta_pp": -3.100879089388393,
+   "M2_r_pp_per_unit_fraction": -7.762520294883605
+  },
+  {
+   "drug": "Ornidazole",
+   "dose_uM": 5.0,
+   "conditions": 47,
+   "M1_mean_delta_pp": -4.062216398075595,
+   "M2_r_pp_per_unit_fraction": -9.844021169759358
+  },
+  {
+   "drug": "PF-06260933",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -3.278417315777995,
+   "M2_r_pp_per_unit_fraction": -7.47415189249612
+  },
+  {
+   "drug": "Palmatine (chloride)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -1.397190063900342,
+   "M2_r_pp_per_unit_fraction": -3.8901425841095207
+  },
+  {
+   "drug": "Pasireotide (acetate)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -0.21582516607662106,
+   "M2_r_pp_per_unit_fraction": -1.32985054112842
+  },
+  {
+   "drug": "Pentagastrin",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -2.04725928785076,
+   "M2_r_pp_per_unit_fraction": -5.374434373232407
+  },
+  {
+   "drug": "Pentamidine (isethionate)",
+   "dose_uM": 0.5,
+   "conditions": 93,
+   "M1_mean_delta_pp": -0.1376620422941963,
+   "M2_r_pp_per_unit_fraction": -0.8818741364630122
+  },
+  {
+   "drug": "Pentamidine (isethionate)",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -2.308085263649911,
+   "M2_r_pp_per_unit_fraction": -5.962556296488166
+  },
+  {
+   "drug": "Plicamycin",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -1.9716189795401768,
+   "M2_r_pp_per_unit_fraction": -4.624708508652168
+  },
+  {
+   "drug": "Plicamycin",
+   "dose_uM": 0.5,
+   "conditions": 47,
+   "M1_mean_delta_pp": -0.1911588139371724,
+   "M2_r_pp_per_unit_fraction": -0.8104884248684797
+  },
+  {
+   "drug": "Plicamycin",
+   "dose_uM": 5.0,
+   "conditions": 46,
+   "M1_mean_delta_pp": 0.5574445124603111,
+   "M2_r_pp_per_unit_fraction": -0.01961126327081163
+  },
+  {
+   "drug": "Pralsetinib",
+   "dose_uM": 0.05,
+   "conditions": 95,
+   "M1_mean_delta_pp": -1.8986743825345107,
+   "M2_r_pp_per_unit_fraction": -4.867824555885416
+  },
+  {
+   "drug": "Pravastatin (sodium)",
+   "dose_uM": 0.05,
+   "conditions": 92,
+   "M1_mean_delta_pp": 0.14215378617663926,
+   "M2_r_pp_per_unit_fraction": 0.2054506133693259
+  },
+  {
+   "drug": "Pravastatin (sodium)",
+   "dose_uM": 0.5,
+   "conditions": 94,
+   "M1_mean_delta_pp": 0.4142701732743837,
+   "M2_r_pp_per_unit_fraction": 0.30354638738784817
+  },
+  {
+   "drug": "Pravastatin (sodium)",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -0.3147837062076781,
+   "M2_r_pp_per_unit_fraction": -1.3795538999839099
+  },
+  {
+   "drug": "Pyridoxine",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -1.3890870438072096,
+   "M2_r_pp_per_unit_fraction": -3.6902587687057684
+  },
+  {
+   "drug": "Pyridoxine (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": 0.621324531925358,
+   "M2_r_pp_per_unit_fraction": 2.0277757415475226
+  },
+  {
+   "drug": "Quinestrol",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -1.4045049285508542,
+   "M2_r_pp_per_unit_fraction": -3.7349890756466215
+  },
+  {
+   "drug": "Radotinib",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": 1.4451491994294456,
+   "M2_r_pp_per_unit_fraction": 1.6356351329512544
+  },
+  {
+   "drug": "Ralimetinib dimesylate",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -1.6803796739239198,
+   "M2_r_pp_per_unit_fraction": -5.233033776685926
+  },
+  {
+   "drug": "Raltitrexed",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": 1.9617199396155351,
+   "M2_r_pp_per_unit_fraction": 4.330577255271025
+  },
+  {
+   "drug": "Rapamycin",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -7.079883384529777,
+   "M2_r_pp_per_unit_fraction": -18.997394279867194
+  },
+  {
+   "drug": "Regorafenib",
+   "dose_uM": 0.05,
+   "conditions": 94,
+   "M1_mean_delta_pp": -2.2093197820269572,
+   "M2_r_pp_per_unit_fraction": -5.378895556580759
+  },
+  {
+   "drug": "Regorafenib",
+   "dose_uM": 0.5,
+   "conditions": 95,
+   "M1_mean_delta_pp": -1.681277054347551,
+   "M2_r_pp_per_unit_fraction": -4.794716420688538
+  },
+  {
+   "drug": "Regorafenib",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": -1.6005570494986197,
+   "M2_r_pp_per_unit_fraction": -5.128235482041902
+  },
+  {
+   "drug": "Relugolix",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -0.6822941328533247,
+   "M2_r_pp_per_unit_fraction": -1.7478497885817885
+  },
+  {
+   "drug": "Resveratrol",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -0.7562358130422693,
+   "M2_r_pp_per_unit_fraction": -3.043321816733674
+  },
+  {
+   "drug": "Retinoic acid",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -2.871593978697386,
+   "M2_r_pp_per_unit_fraction": -7.8537701820379215
+  },
+  {
+   "drug": "Ribociclib",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -0.8557449129166845,
+   "M2_r_pp_per_unit_fraction": -2.625840198738115
+  },
+  {
+   "drug": "Ribociclib",
+   "dose_uM": 0.5,
+   "conditions": 47,
+   "M1_mean_delta_pp": -0.8661607233429052,
+   "M2_r_pp_per_unit_fraction": -2.4698480089864736
+  },
+  {
+   "drug": "Ribociclib",
+   "dose_uM": 5.0,
+   "conditions": 47,
+   "M1_mean_delta_pp": -1.2530270747604972,
+   "M2_r_pp_per_unit_fraction": -4.223877319885348
+  },
+  {
+   "drug": "Riluzole hydrochloride",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -0.8395371432000307,
+   "M2_r_pp_per_unit_fraction": -2.3728781909607704
+  },
+  {
+   "drug": "Rimonabant",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -2.9715151158448103,
+   "M2_r_pp_per_unit_fraction": -7.667661003716889
+  },
+  {
+   "drug": "Rimonabant (Hydrochloride)",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": 0.08040396646502379,
+   "M2_r_pp_per_unit_fraction": -0.12819485581163353
+  },
+  {
+   "drug": "Rimonabant (Hydrochloride)",
+   "dose_uM": 0.5,
+   "conditions": 45,
+   "M1_mean_delta_pp": -1.5502725336936243,
+   "M2_r_pp_per_unit_fraction": -3.90678419640298
+  },
+  {
+   "drug": "Rimonabant (Hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 47,
+   "M1_mean_delta_pp": -0.3274809622058449,
+   "M2_r_pp_per_unit_fraction": -1.5799449988200398
+  },
+  {
+   "drug": "Ritonavir",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": 0.17297931862688642,
+   "M2_r_pp_per_unit_fraction": 0.05696992025030399
+  },
+  {
+   "drug": "Ropivacaine (hydrochloride monohydrate)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": 0.5357314896054621,
+   "M2_r_pp_per_unit_fraction": 1.2039925459020535
+  },
+  {
+   "drug": "S-Adenosyl-L-methionine (disulfate tosylate)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -1.9542387814665383,
+   "M2_r_pp_per_unit_fraction": -5.737434252756168
+  },
+  {
+   "drug": "Salicylic acid",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -2.021719488722222,
+   "M2_r_pp_per_unit_fraction": -5.542455023621455
+  },
+  {
+   "drug": "Saquinavir",
+   "dose_uM": 5.0,
+   "conditions": 91,
+   "M1_mean_delta_pp": -1.122246997481165,
+   "M2_r_pp_per_unit_fraction": -3.1866118170003697
+  },
+  {
+   "drug": "Selinexor",
+   "dose_uM": 5.0,
+   "conditions": 88,
+   "M1_mean_delta_pp": -11.249841240095988,
+   "M2_r_pp_per_unit_fraction": -27.556858822094995
+  },
+  {
+   "drug": "Sinomenine",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -2.666986321000853,
+   "M2_r_pp_per_unit_fraction": -7.394903249901056
+  },
+  {
+   "drug": "Sodium Salicylate",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -1.18371786983264,
+   "M2_r_pp_per_unit_fraction": -3.6375972313097673
+  },
+  {
+   "drug": "Sonidegib",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -5.95195418156058,
+   "M2_r_pp_per_unit_fraction": -14.107412018664604
+  },
+  {
+   "drug": "Sulfisoxazole",
+   "dose_uM": 0.5,
+   "conditions": 92,
+   "M1_mean_delta_pp": -1.166789807457297,
+   "M2_r_pp_per_unit_fraction": -3.499651991524175
+  },
+  {
+   "drug": "Sulfisoxazole",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -1.9577593787945797,
+   "M2_r_pp_per_unit_fraction": -5.686007642722586
+  },
+  {
+   "drug": "Temsirolimus",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -4.370784553483831,
+   "M2_r_pp_per_unit_fraction": -12.17715168949291
+  },
+  {
+   "drug": "Terfenadine",
+   "dose_uM": 0.5,
+   "conditions": 92,
+   "M1_mean_delta_pp": -2.621756449188806,
+   "M2_r_pp_per_unit_fraction": -6.790492492322615
+  },
+  {
+   "drug": "Terfenadine",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -4.516197038279229,
+   "M2_r_pp_per_unit_fraction": -12.235088919283356
+  },
+  {
+   "drug": "Thymol",
+   "dose_uM": 5.0,
+   "conditions": 92,
+   "M1_mean_delta_pp": 1.757462562189432,
+   "M2_r_pp_per_unit_fraction": 4.486200352807059
+  },
+  {
+   "drug": "Tofacitinib",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": 0.8706993481741949,
+   "M2_r_pp_per_unit_fraction": 0.7977742866739583
+  },
+  {
+   "drug": "Tofacitinib (citrate)",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -2.083114917734519,
+   "M2_r_pp_per_unit_fraction": -6.297256001205205
+  },
+  {
+   "drug": "Tolcapone",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -2.40479871435581,
+   "M2_r_pp_per_unit_fraction": -6.878557487631876
+  },
+  {
+   "drug": "Topotecan (hydrochloride)",
+   "dose_uM": 0.05,
+   "conditions": 92,
+   "M1_mean_delta_pp": -0.5065719276727448,
+   "M2_r_pp_per_unit_fraction": -1.146058929277596
+  },
+  {
+   "drug": "Topotecan (hydrochloride)",
+   "dose_uM": 0.5,
+   "conditions": 94,
+   "M1_mean_delta_pp": 2.01991267894403,
+   "M2_r_pp_per_unit_fraction": 6.087093875163759
+  },
+  {
+   "drug": "Topotecan (hydrochloride)",
+   "dose_uM": 5.0,
+   "conditions": 89,
+   "M1_mean_delta_pp": 3.4885195035667227,
+   "M2_r_pp_per_unit_fraction": 7.76108016227973
+  },
+  {
+   "drug": "Triamcinolone",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -4.145854503690311,
+   "M2_r_pp_per_unit_fraction": -11.701465767836329
+  },
+  {
+   "drug": "Triclosan",
+   "dose_uM": 5.0,
+   "conditions": 95,
+   "M1_mean_delta_pp": -1.4924141640166961,
+   "M2_r_pp_per_unit_fraction": -4.1849998074229715
+  },
+  {
+   "drug": "Trifluridine",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": 4.639713366480142,
+   "M2_r_pp_per_unit_fraction": 11.203356164637471
+  },
+  {
+   "drug": "Trimetrexate",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": 0.7044353975359107,
+   "M2_r_pp_per_unit_fraction": 0.24185474958190814
+  },
+  {
+   "drug": "Tucidinostat",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -3.879187727132189,
+   "M2_r_pp_per_unit_fraction": -10.404367902284555
+  },
+  {
+   "drug": "Vilanterol",
+   "dose_uM": 5.0,
+   "conditions": 94,
+   "M1_mean_delta_pp": -0.6831200296367115,
+   "M2_r_pp_per_unit_fraction": -2.2620232909248448
+  },
+  {
+   "drug": "Vinblastine (sulfate)",
+   "dose_uM": 5.0,
+   "conditions": 93,
+   "M1_mean_delta_pp": -2.382503053389586,
+   "M2_r_pp_per_unit_fraction": -7.68833656033218
+  },
+  {
+   "drug": "c-Kit-IN-1",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": 3.69854139750249,
+   "M2_r_pp_per_unit_fraction": 7.2385163483748975
+  },
+  {
+   "drug": "olaparib",
+   "dose_uM": 0.05,
+   "conditions": 47,
+   "M1_mean_delta_pp": -5.4013644287879465,
+   "M2_r_pp_per_unit_fraction": -13.392562042532935
+  }
+ ],
+ "cell_lines": [
+  {
+   "cell_line": "CVCL_0023",
+   "baseline_cycling_fraction": 0.27120645214933065,
+   "vehicle_profiles": 60135
+  },
+  {
+   "cell_line": "CVCL_0028",
+   "baseline_cycling_fraction": 0.6016112643344462,
+   "vehicle_profiles": 13778
+  },
+  {
+   "cell_line": "CVCL_0069",
+   "baseline_cycling_fraction": 0.3842033311943755,
+   "vehicle_profiles": 35843
+  },
+  {
+   "cell_line": "CVCL_0099",
+   "baseline_cycling_fraction": 0.32647718773373224,
+   "vehicle_profiles": 29414
+  },
+  {
+   "cell_line": "CVCL_0131",
+   "baseline_cycling_fraction": 0.3508955303204776,
+   "vehicle_profiles": 56447
+  },
+  {
+   "cell_line": "CVCL_0152",
+   "baseline_cycling_fraction": 0.12286264516505534,
+   "vehicle_profiles": 51407
+  },
+  {
+   "cell_line": "CVCL_0179",
+   "baseline_cycling_fraction": 0.3682156793189074,
+   "vehicle_profiles": 31009
+  },
+  {
+   "cell_line": "CVCL_0218",
+   "baseline_cycling_fraction": 0.19222328686675116,
+   "vehicle_profiles": 32353
+  },
+  {
+   "cell_line": "CVCL_0292",
+   "baseline_cycling_fraction": 0.4821601621002555,
+   "vehicle_profiles": 34053
+  },
+  {
+   "cell_line": "CVCL_0293",
+   "baseline_cycling_fraction": 0.7387223234498371,
+   "vehicle_profiles": 54333
+  },
+  {
+   "cell_line": "CVCL_0320",
+   "baseline_cycling_fraction": 0.2906512106345941,
+   "vehicle_profiles": 50552
+  },
+  {
+   "cell_line": "CVCL_0332",
+   "baseline_cycling_fraction": 0.19977919405831285,
+   "vehicle_profiles": 39854
+  },
+  {
+   "cell_line": "CVCL_0334",
+   "baseline_cycling_fraction": 0.2658599326111373,
+   "vehicle_profiles": 55202
+  },
+  {
+   "cell_line": "CVCL_0359",
+   "baseline_cycling_fraction": 0.7581282446535197,
+   "vehicle_profiles": 56439
+  },
+  {
+   "cell_line": "CVCL_0366",
+   "baseline_cycling_fraction": 0.21625954405890824,
+   "vehicle_profiles": 36803
+  },
+  {
+   "cell_line": "CVCL_0371",
+   "baseline_cycling_fraction": 0.4661109934743691,
+   "vehicle_profiles": 51949
+  },
+  {
+   "cell_line": "CVCL_0397",
+   "baseline_cycling_fraction": 0.3317633488729754,
+   "vehicle_profiles": 41614
+  },
+  {
+   "cell_line": "CVCL_0399",
+   "baseline_cycling_fraction": 0.27157873011660993,
+   "vehicle_profiles": 67833
+  },
+  {
+   "cell_line": "CVCL_0428",
+   "baseline_cycling_fraction": 0.36166929748328397,
+   "vehicle_profiles": 56383
+  },
+  {
+   "cell_line": "CVCL_0459",
+   "baseline_cycling_fraction": 0.2502433812180933,
+   "vehicle_profiles": 126345
+  },
+  {
+   "cell_line": "CVCL_0480",
+   "baseline_cycling_fraction": 0.4282220052698433,
+   "vehicle_profiles": 95259
+  },
+  {
+   "cell_line": "CVCL_0504",
+   "baseline_cycling_fraction": 0.4672342146876034,
+   "vehicle_profiles": 54386
+  },
+  {
+   "cell_line": "CVCL_0546",
+   "baseline_cycling_fraction": 0.546227661897374,
+   "vehicle_profiles": 139224
+  },
+  {
+   "cell_line": "CVCL_1055",
+   "baseline_cycling_fraction": 0.5748976422419878,
+   "vehicle_profiles": 35415
+  },
+  {
+   "cell_line": "CVCL_1056",
+   "baseline_cycling_fraction": 0.4792057997112563,
+   "vehicle_profiles": 64417
+  },
+  {
+   "cell_line": "CVCL_1094",
+   "baseline_cycling_fraction": 0.6375090096583538,
+   "vehicle_profiles": 34685
+  },
+  {
+   "cell_line": "CVCL_1097",
+   "baseline_cycling_fraction": 0.24815244610028706,
+   "vehicle_profiles": 49119
+  },
+  {
+   "cell_line": "CVCL_1098",
+   "baseline_cycling_fraction": 0.09395441713144667,
+   "vehicle_profiles": 29046
+  },
+  {
+   "cell_line": "CVCL_1119",
+   "baseline_cycling_fraction": 0.23582398686935793,
+   "vehicle_profiles": 51178
+  },
+  {
+   "cell_line": "CVCL_1125",
+   "baseline_cycling_fraction": 0.2239058739638114,
+   "vehicle_profiles": 11219
+  },
+  {
+   "cell_line": "CVCL_1239",
+   "baseline_cycling_fraction": 0.3444417016374558,
+   "vehicle_profiles": 24306
+  },
+  {
+   "cell_line": "CVCL_1285",
+   "baseline_cycling_fraction": 0.40476727075075236,
+   "vehicle_profiles": 75431
+  },
+  {
+   "cell_line": "CVCL_1381",
+   "baseline_cycling_fraction": 0.31474240372327233,
+   "vehicle_profiles": 52427
+  },
+  {
+   "cell_line": "CVCL_1478",
+   "baseline_cycling_fraction": 0.14502741801267416,
+   "vehicle_profiles": 46867
+  },
+  {
+   "cell_line": "CVCL_1495",
+   "baseline_cycling_fraction": 0.12229376633072042,
+   "vehicle_profiles": 42864
+  },
+  {
+   "cell_line": "CVCL_1517",
+   "baseline_cycling_fraction": 0.3382251678430022,
+   "vehicle_profiles": 46472
+  },
+  {
+   "cell_line": "CVCL_1531",
+   "baseline_cycling_fraction": 0.24098360655737705,
+   "vehicle_profiles": 610
+  },
+  {
+   "cell_line": "CVCL_1547",
+   "baseline_cycling_fraction": 0.48063457079229516,
+   "vehicle_profiles": 43557
+  },
+  {
+   "cell_line": "CVCL_1550",
+   "baseline_cycling_fraction": 0.3722591872248951,
+   "vehicle_profiles": 48845
+  },
+  {
+   "cell_line": "CVCL_1571",
+   "baseline_cycling_fraction": 0.27246376811594203,
+   "vehicle_profiles": 345
+  },
+  {
+   "cell_line": "CVCL_1577",
+   "baseline_cycling_fraction": 0.5508421709295072,
+   "vehicle_profiles": 3206
+  },
+  {
+   "cell_line": "CVCL_1635",
+   "baseline_cycling_fraction": 0.3487342278656601,
+   "vehicle_profiles": 37487
+  },
+  {
+   "cell_line": "CVCL_1666",
+   "baseline_cycling_fraction": 0.2480061182126079,
+   "vehicle_profiles": 36612
+  },
+  {
+   "cell_line": "CVCL_1693",
+   "baseline_cycling_fraction": 0.670208962339107,
+   "vehicle_profiles": 50344
+  },
+  {
+   "cell_line": "CVCL_1715",
+   "baseline_cycling_fraction": 0.2590657652120467,
+   "vehicle_profiles": 3254
+  },
+  {
+   "cell_line": "CVCL_1716",
+   "baseline_cycling_fraction": 0.39271255060728744,
+   "vehicle_profiles": 4940
+  },
+  {
+   "cell_line": "CVCL_1717",
+   "baseline_cycling_fraction": 0.42347126436781607,
+   "vehicle_profiles": 43500
+  },
+  {
+   "cell_line": "CVCL_1724",
+   "baseline_cycling_fraction": 0.49247014792372124,
+   "vehicle_profiles": 22444
+  },
+  {
+   "cell_line": "CVCL_1731",
+   "baseline_cycling_fraction": 0.2765912842954849,
+   "vehicle_profiles": 38161
+  },
+  {
+   "cell_line": "CVCL_C466",
+   "baseline_cycling_fraction": 0.17506507027589796,
+   "vehicle_profiles": 38420
+  }
+ ]
+}
