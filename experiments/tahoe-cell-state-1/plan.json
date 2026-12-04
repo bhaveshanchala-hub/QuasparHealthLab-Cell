@@ -1,0 +1,128 @@
+{
+  "format": "qhl-cell-state-plan/1",
+  "experiment_id": "qhl-tahoe-cell-state-1",
+  "status": "Committed before any cell-state outcome was computed. At that point only Tahoe-100M metadata had been read: sample, drug, cell-line and gene tables, the per-cell obs table's plate, sample, cell line, QC flag and cell name, and the parquet footers of the expression files. One exception, disclosed: while the obs table's schema was inspected, the provider's own phase counts for its first row group (1,048,576 cells of plate 10, all wells pooled) were printed (G1 734,251; G2M 270,477; S 43,848). No well-level or condition-level state, and no change against vehicle, was seen.",
+  "question": "When a known drug is given at a known dose, can the change in the fraction of cycling cells in each cell line be predicted from information available before treatment, and does adding more profiled cells or more independent conditions make that prediction better?",
+  "estimand": "For each treated well and cell line: the percentage of profiled cells in S or G2/M phase minus the same percentage in the matched vehicle cells (same plate, same cell line). This is an RNA-derived state estimate, not a measured cell-cycle phase.",
+  "data": {
+    "study": "Tahoe-100M (Tahoe Therapeutics; Zhang et al., bioRxiv 2025, doi:10.1101/2025.02.20.639398)",
+    "release": "https://huggingface.co/datasets/tahoebio/Tahoe-100M/tree/349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+    "revision": "349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+    "license": "CC0 1.0 Universal",
+    "files": {
+      "sample_metadata.parquet": "33167f0ce28cff8357c503cda67d1c7fea200bff6918ee1de3c4f3549175b9d3",
+      "drug_metadata.parquet": "7a04c7a6611e74c92253163b994ff0a47191928ee7511f1c2ca508cee0e79f28",
+      "cell_line_metadata.parquet": "67641f5bdd3fb077978ff1fec4d0d617490674bcd42850515ae3997194c29d4d",
+      "gene_metadata.parquet": "d6104d1ca570d94832be0d27ffe8b7e4e54cfd366c9080239219f9c406eb751c",
+      "obs_metadata.parquet": "e51b24f3666f5f433c59ff01dd6fa33934627091455e89d929f2c1ddc87401fe",
+      "expression": "data/train-*-of-03388.parquet at the revision (3,388 files, 95,624,334 rows); each file's sha256 is the Hub's LFS record, listed locally in shards.json"
+    },
+    "design_facts_from_metadata": "14 plates x 96 wells; each well pools the same 50 cell lines; 2 DMSO_TF vehicle wells per plate; 379 drugs at 0.05, 0.5 and 5 uM; plates 6 and 14 carry the same 93 drugs at 5 uM; plate 13 repeats treatments from other plates at all three doses; Adagrasib 0.05 uM is on every plate.",
+    "qc": "A profile is QC-passing when obs_metadata.pass_filter is 'full'. The expression table at this revision holds exactly the 95,624,334 such profiles; every streamed profile is checked against obs_metadata."
+  },
+  "selection": {
+    "rule": [
+      "Group A, the replicate plate pair: every well of plate6 and plate14.",
+      "Group B, the multi-dose replicate set: every well of plate13, and on every other plate every well whose treatment (drug and dose) is also tested on plate13.",
+      "Vehicle: every DMSO_TF well on each plate that contributes a selected well.",
+      "Profiles: every QC-passing profile in a selected well, deduplicated by BARCODE_SUB_LIB_ID (the cell identifier, unique per cell and sublibrary)."
+    ],
+    "why": "Complete experimental groups: whole wells with their plate's shared vehicle controls, and treatments repeated on independent plates, so that a whole plate can be held out. Not the first rows of the files.",
+    "expected_from_metadata": {
+      "wells": 381, "treated_wells": 353, "vehicle_wells": 28, "plates": 14, "treatments": 186, "drugs": 131,
+      "doses_uM": [0.05, 0.5, 5.0], "treatments_on_two_or_more_selected_wells": 150,
+      "qc_passing_profiles": 28423994
+    },
+    "streaming": "Only the parquet row groups whose sample range can hold a selected well are fetched (HTTP range requests), decoded in memory and reduced to per-cell scores; no expression matrix is stored."
+  },
+  "state": {
+    "signature": {
+      "source": "Tirosh et al., Science 2016;352:189-196, doi:10.1126/science.aad0501 (43 S-phase and 54 G2/M genes), as distributed in Seurat (cc.genes.updated.2019; https://satijalab.org/seurat/reference/cc.genes.updated.2019)",
+      "s_genes": ["MCM5", "PCNA", "TYMS", "FEN1", "MCM2", "MCM4", "RRM1", "UNG", "GINS2", "MCM6", "CDCA7", "DTL", "PRIM1", "UHRF1", "CENPU", "HELLS", "RFC2", "RPA2", "NASP", "RAD51AP1", "GMNN", "WDR76", "SLBP", "CCNE2", "UBR7", "POLD3", "MSH2", "ATAD2", "RAD51", "RRM2", "CDC45", "CDC6", "EXO1", "TIPIN", "DSCC1", "BLM", "CASP8AP2", "USP1", "CLSPN", "POLA1", "CHAF1B", "BRIP1", "E2F8"],
+      "g2m_genes": ["HMGB2", "CDK1", "NUSAP1", "UBE2C", "BIRC5", "TPX2", "TOP2A", "NDC80", "CKS2", "NUF2", "CKS1B", "MKI67", "TMPO", "CENPF", "TACC3", "PIMREG", "SMC4", "CCNB2", "CKAP2L", "CKAP2", "AURKB", "BUB1", "KIF11", "ANP32E", "TUBB4B", "GTSE1", "KIF20B", "HJURP", "CDCA3", "JPT1", "CDC20", "TTK", "CDC25C", "KIF2C", "RANGAP1", "NCAPD2", "DLGAP5", "CDCA2", "CDCA8", "ECT2", "KIF23", "HMMR", "AURKA", "PSRC1", "ANLN", "LBR", "CKAP5", "CENPE", "CTCF", "NEK2", "G2E3", "GAS2L3", "CBX5", "CENPA"],
+      "renamed_from_2016": {"MLF1IP": "CENPU", "FAM64A": "PIMREG", "HN1": "JPT1"},
+      "gene_mapping": "gene symbol to Tahoe token through gene_metadata.parquet; all 97 map to one token each"
+    },
+    "normalization": "Per cell: x = ln(1 + 10,000 x count / total), total = the cell's summed raw counts over all genes, ignoring the first (marker) entry of each row (Seurat LogNormalize).",
+    "score": "For each set: mean x over the set's genes minus mean x over its control genes (Seurat AddModuleScore). Control genes: all genes ranked by their mean x over every vehicle (DMSO_TF) profile in the selection, cut into 24 bins of equal size (ties broken by token id); for each signature gene, 43 genes drawn without replacement from its bin (numpy default_rng(20261204), S genes first then G2/M genes, in the order listed); the union of the draws for a set is its control set. The control gene list is written to the result.",
+    "phase": "G1 when both scores are below 0; otherwise S if the S score is larger, G2M if the G2/M score is larger, Undecided if they are equal (Seurat CellCycleScoring).",
+    "cycling": "phase S or G2M. Undecided counts as not cycling and stays in the denominator.",
+    "fraction": "cycling fraction of a (well, cell line) = cycling profiles / profiled cells. Vehicle fraction of a (plate, cell line) = pooled over that plate's DMSO_TF wells.",
+    "change": "delta = 100 x (treated fraction - matched vehicle fraction), in percentage points (pp)."
+  },
+  "eligibility": {
+    "minimum_cells": "a treated (well, cell line) needs at least 100 profiled cells and its matched vehicle (plate, cell line) at least 100",
+    "minimum_training_conditions": "a held-out condition is covered by the drug-and-dose models when at least 5 eligible training conditions of the same treatment exist on other plates and in other cell lines"
+  },
+  "inputs_and_outcomes": {
+    "prediction_inputs": [
+      "drug identity and dose",
+      "the cell line's baseline composition: its cycling fraction in the vehicle wells of the training plates only (pooled; at least 100 cells)",
+      "the measured changes of OTHER cell lines given the same treatment on OTHER plates"
+    ],
+    "outcome_side_only": "post-treatment expression of the held-out well, and the held-out plate's vehicle cells (they define the target change only)",
+    "never_used": "any measurement of the held-out plate as an input; any measurement of the target cell line under the target treatment"
+  },
+  "holdout": {
+    "unit": "the plate. One plate is one experiment: its wells share its two vehicle wells, seeding and processing. Replicate wells of a treatment on one plate, and all sublibraries of a well, stay together.",
+    "scheme": "Leave one plate out over the selected plates. Every eligible treated condition on the held-out plate is predicted from the other plates, with its own cell line also removed from the training conditions.",
+    "coverage": "covered held-out conditions / eligible held-out treated conditions, reported overall and per plate. The primary comparison uses the covered conditions, which are the same for every model."
+  },
+  "models": {
+    "M0_no_change": "predicted delta = 0",
+    "M1_drug_dose": "predicted delta = mean delta of the training conditions of the same treatment",
+    "M2_drug_dose_composition": "predicted delta = r x b, with b the target line's baseline cycling fraction (0 to 1) and r = sum(b_i x delta_i) / sum(b_i^2) over the same training conditions (b_i: each training line's baseline). The drug-and-dose model that also uses baseline composition; one fitted number per treatment, like M1.",
+    "M2b_slope (secondary)": "predicted delta = mean delta_i + s x (b - mean b_i), s the least-squares slope of delta_i on b_i over the same training conditions (0 when the b_i do not vary)",
+    "references_not_models": {
+      "replicate_measurement": "the same treatment and cell line measured on another plate (mean over its other wells): the error when the condition itself was measured in an independent experiment",
+      "sampling_floor": "mean over covered conditions of sqrt(2/pi) x 100 x sqrt(p_t(1-p_t)/n_t + p_v(1-p_v)/n_v): the expected error of a perfect predictor from finite cells alone"
+    }
+  },
+  "primary": {
+    "metric": "mean absolute error in pp over covered held-out conditions, averaged first within each treatment and then over treatments (each treatment counts once)",
+    "comparisons": ["M2 minus M1 (does baseline composition help?)", "M1 minus M0 (does knowing the drug and dose help?)"],
+    "uncertainty": {"method": "paired two-way cluster bootstrap: treatments and cell lines resampled independently with replacement; a condition's weight is the product of its treatment's and its line's draw counts; the same draws for every model", "draws": 2000, "seed": 20261204, "interval": "95% percentile"},
+    "decision": {
+      "helps": "the 95% interval of M2 minus M1 lies below 0",
+      "hurts": "the interval lies above 0",
+      "not_demonstrated": "the interval includes 0",
+      "insufficient_evidence": "fewer than 30 treatments or fewer than 20 cell lines with covered conditions"
+    },
+    "multiplicity": "One primary comparison (M2 vs M1). M1 vs M0, M2b and every subset below are descriptive."
+  },
+  "scale": {
+    "held_out_conditions": "the covered conditions above; targets always use all their cells",
+    "cells_per_condition": "every training condition's treated and vehicle cycling counts, and every baseline, recomputed from k cells drawn without replacement per (well, cell line) and per (plate, cell line) vehicle pool (hypergeometric draw from its counts), k in 10, 25, 50, 100, 200, 400 and all; conditions with fewer than k cells keep all; 5 seeds (20261204 + seed index)",
+    "independent_conditions": "for each held-out condition, only n randomly chosen training cell lines of the same treatment (all their wells and cells), n in 2, 4, 8, 16, 32 and all; 5 seeds",
+    "report": "MAE of M1 and M2 at each point with the bootstrap interval of the full-data primary, the number of training profiles and training conditions behind each point, and the change from adding cells versus adding conditions at matched numbers of training profiles where both curves reach them",
+    "smaller_vs_million": "the full training set of every held-out plate holds more than one million profiles; the same held-out conditions are scored with the smaller training sets above"
+  },
+  "secondary_descriptive": {
+    "by_group": "replicate plate pair (plates 6 and 14) and multi-dose set (plate 13 and its partner wells)",
+    "by_plate": "MAE of each model on each held-out plate: the spread across experiments",
+    "by_dose": "0.05, 0.5 and 5 uM",
+    "s_and_g2m": "the same models for the S fraction and the G2/M fraction separately",
+    "phase_agreement": "share of streamed profiles whose phase here equals the provider's phase column in obs_metadata (an implementation check, read only after the run)"
+  },
+  "controls": {
+    "permuted_baseline": "M2 with the baselines permuted among cell lines (20 permutations): its gain over M1, if any, should vanish",
+    "planted": "targets replaced by r_t x b + binomial sampling noise from the real cell counts, with r_t each treatment's M2 coefficient: M2 should then beat M1"
+  },
+  "example": {
+    "chosen_before_outcomes": "Abemaciclib (CDK4/6 inhibitor) at 0.05 uM in A549 (lung adenocarcinoma, RB1 intact, CDKN2A deleted): wells smp_1499 (plate1) and smp_2647 (plate13), with the DMSO_TF wells of plates 1 and 13. The only CDK4/6 inhibitor dose tested on two plates. Shown whatever its result.",
+    "why": "a mechanism with a known cell-cycle effect (G1 arrest), measured in two independent experiments"
+  },
+  "frozen_test": {
+    "checkpoint": "After this development run, M1 and M2 are refitted on every selected plate and frozen (treatment means, M2 coefficients, line baselines); its sha256 is committed.",
+    "reserved_study": "sci-Plex 3 (Srivatsan et al., Science 2020;367:45-51, doi:10.1126/science.aax6234; GEO GSE139944): A549, K562 and MCF7 with 188 compounds at four doses and vehicle. Independent laboratory and platform. Not downloaded or opened.",
+    "rule_fixed_now": "The frozen checkpoint will be applied once, to conditions whose drug matches a frozen treatment by standard InChIKey connectivity (first block) and whose dose is within twofold of a frozen dose, in A549 (the overlapping cell line); the same signature, rule and metric. A partner cohort with matched vehicle wells can replace it under the same rule.",
+    "not_used_here": "CTRP v2 (reserved confirmation study) and the frozen viability checkpoints are not read or changed."
+  },
+  "access": "Read-only access to the pinned release. Per-cell scores and per-condition counts stay in .data-cache/tahoe-cell-state-1 (not in Git); only aggregates, the control gene list and the frozen checkpoint are committed. No viability model is refitted.",
+  "limits": [
+    "The cycling fraction is an RNA-derived estimate; it is not a DNA-content or EdU measurement.",
+    "Tahoe-100M pools 50 cell lines per well and assigns cells to lines by genotype; misassigned cells add noise.",
+    "Exposure is the release's single time point; the result does not extend to other times.",
+    "This is a development analysis on one study. A frozen test on an independent study is required before any claim of generalization."
+  ]
+}

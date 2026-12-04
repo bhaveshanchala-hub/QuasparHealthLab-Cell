@@ -1,5 +1,8 @@
 duckdb==1.4.1
 numpy==1.26.4
 rdkit==2024.9.6
+pyarrow==17.0.0
+# Streaming the Tahoe-100M release (not needed for the tests).
+requests==2.34.2
 # The recorded pilot used the CPU build torch==2.15.0+cpu.
 torch==2.15.0

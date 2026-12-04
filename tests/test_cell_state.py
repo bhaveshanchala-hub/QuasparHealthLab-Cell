@@ -1,0 +1,273 @@
+"""Checks for cell-state task 1 (src/cell_state.py, src/tahoe_release.py) on synthetic data only.
+
+Nothing is downloaded. The checks show that the selection follows the plan;
+that a cell's S and G2/M scores, its phase and the marker-entry removal follow
+Seurat's rule; that control genes come from equal-size expression bins and are
+reproducible; that cell identifiers round-trip and duplicates are dropped; that
+a held-out prediction never uses its own plate or its own cell line; that the
+bootstrap weights a condition by its treatment's and its line's draw counts;
+that the decision follows the interval; that fewer cells per condition is a
+hypergeometric draw from the real counts; and that partial row-group reads
+return exactly the rows a full read returns.
+"""
+
+import io
+import json
+import math
+import sys
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+import cell_state as cs  # noqa: E402
+import tahoe_release as tr  # noqa: E402
+
+PLAN = cs.load_plan()
+
+
+def list_arrays(cells):
+    """cells: list of {token: count}; adds the marker entry first, as the release does."""
+    genes = [[cs.MARKER_TOKEN] + list(c) for c in cells]
+    expr = [[-2.0] + [float(v) for v in c.values()] for c in cells]
+    return pa.array(genes, pa.list_(pa.int64())), pa.array(expr, pa.list_(pa.float32()))
+
+
+class Plan(unittest.TestCase):
+    def test_plan_fixes_signature_rule_coverage_metric_and_decision(self):
+        sig = PLAN["state"]["signature"]
+        self.assertEqual((len(sig["s_genes"]), len(sig["g2m_genes"])), (43, 54))
+        self.assertEqual(len(set(sig["s_genes"]) | set(sig["g2m_genes"])), 97)
+        self.assertIn("100 profiled cells", PLAN["eligibility"]["minimum_cells"])
+        self.assertIn("at least 5", PLAN["eligibility"]["minimum_training_conditions"])
+        self.assertEqual((PLAN["primary"]["uncertainty"]["draws"], PLAN["primary"]["uncertainty"]["seed"]),
+                         (2000, cs.SEED))
+        self.assertIn("below 0", PLAN["primary"]["decision"]["helps"])
+        self.assertEqual(PLAN["data"]["revision"], tr.REVISION)
+        self.assertIn("Not downloaded or opened", PLAN["frozen_test"]["reserved_study"])
+        self.assertIn("post-treatment expression", PLAN["inputs_and_outcomes"]["outcome_side_only"])
+
+
+class Selection(unittest.TestCase):
+    def samples(self):
+        s = {}
+        k = 0
+        for p in (1, 2, 6, 13, 14):
+            for d, c in (("DMSO_TF", 0.0), ("DMSO_TF", 0.0), (f"X{p}", 5.0), ("Shared", 0.5)):
+                k += 1
+                s[f"smp_{k}"] = {"sample": f"smp_{k}", "plate": f"plate{p}", "drug": d, "dose_uM": c,
+                                 "vehicle": d == "DMSO_TF"}
+        s["smp_99"] = {"sample": "smp_99", "plate": "plate2", "drug": "Other", "dose_uM": 0.5, "vehicle": False}
+        return s
+
+    def test_complete_plates_partner_wells_and_their_vehicles(self):
+        s = self.samples()
+        chosen = cs.select_wells(s)
+        by_plate = Counter(s[n]["plate"] for n in chosen)
+        self.assertEqual(by_plate["plate6"], 4)
+        self.assertEqual(by_plate["plate14"], 4)
+        self.assertEqual(by_plate["plate13"], 4)
+        # plate1 and plate2: the treatment shared with plate13, plus both vehicle wells; X1, X2, Other are not
+        self.assertEqual(by_plate["plate1"], 3)
+        self.assertEqual(by_plate["plate2"], 3)
+        self.assertNotIn("smp_99", chosen)
+        self.assertEqual(Counter(chosen.values())["vehicle"], 10)
+
+
+class Scoring(unittest.TestCase):
+    def setUp(self):
+        self.sig = {"S": [10, 11], "G2M": [20, 21]}
+        self.ctl = {"S": [30, 31], "G2M": [40]}
+        self.scorer = cs.Scorer(self.sig, self.ctl, vocab=100)
+
+    def test_scores_follow_lognormalize_and_module_score(self):
+        cells = [{10: 3, 11: 1, 30: 1, 20: 1, 99: 15}, {20: 6, 21: 2, 40: 1, 99: 11}, {99: 10}]
+        genes, expr = list_arrays(cells)
+        out = self.scorer.score(genes, expr)
+        for i, c in enumerate(cells):
+            total = sum(c.values())
+            x = {t: math.log1p(1e4 * v / total) for t, v in c.items()}
+            mean = lambda toks: sum(x.get(t, 0.0) for t in toks) / len(toks)  # noqa: E731
+            self.assertAlmostEqual(out["s_score"][i], mean([10, 11]) - mean([30, 31]), places=5)
+            self.assertAlmostEqual(out["g2m_score"][i], mean([20, 21]) - mean([40]), places=5)
+            self.assertEqual(out["total"][i], total)
+            self.assertEqual(out["n_genes"][i], len(c))
+        self.assertEqual(out["phase"].tolist()[:2], [1, 2])     # S wins in cell 0, G2M in cell 1
+        self.assertEqual(out["phase"][2], 3)                     # both scores 0: equal, Undecided
+
+    def test_both_negative_is_g1_and_a_missing_marker_is_refused(self):
+        genes, expr = list_arrays([{30: 5, 31: 5, 40: 5, 99: 1}])
+        self.assertEqual(self.scorer.score(genes, expr)["phase"].tolist(), [0])
+        bad_g = pa.array([[10, 11]], pa.list_(pa.int64()))
+        bad_e = pa.array([[1.0, 1.0]], pa.list_(pa.float32()))
+        with self.assertRaises(ValueError):
+            self.scorer.score(bad_g, bad_e)
+
+    def test_control_genes_come_from_equal_bins_and_are_reproducible(self):
+        universe = np.arange(3, 3 + 240, dtype=np.int64)
+        mean_x = np.zeros(400)
+        mean_x[universe] = np.linspace(0, 5, len(universe))
+        sig = {"S": [100, 200], "G2M": [150]}
+        a, settings = cs.control_genes(mean_x, universe, sig, seed=5, nbin=24, ctrl=4)
+        b, _ = cs.control_genes(mean_x, universe, sig, seed=5, nbin=24, ctrl=4)
+        self.assertEqual(a, b)
+        rank = {t: i for i, t in enumerate(universe.tolist())}
+        bin_of = lambda t: (rank[t] * 24) // len(universe)  # noqa: E731
+        for name in ("S", "G2M"):
+            allowed = {bin_of(t) for t in sig[name]}
+            self.assertTrue(all(bin_of(t) in allowed for t in a[name]))
+        self.assertLessEqual(len(a["S"]), 8)
+        self.assertEqual(settings["bins"], 24)
+
+
+class Identifiers(unittest.TestCase):
+    def test_barcode_round_trip_and_refusal(self):
+        codes = ["01_001_052-lib_1105", "96_384_007-lib_0042"]
+        got = cs.barcode_codes(pa.array(codes))
+        self.assertEqual([cs.barcode_text(c) for c in got], codes)
+        with self.assertRaises(ValueError):
+            cs.barcode_codes(pa.array(["01_001_052-lib_11"]))
+
+    def test_aggregate_drops_duplicate_cells(self):
+        samples = {"s1": {"sample": "s1", "plate": "plate1", "drug": "D", "dose_uM": 1.0, "vehicle": False}}
+        cells = pa.table({"cell": [5, 5, 6], "sample": ["s1"] * 3, "cell_line": ["L"] * 3,
+                          "s_score": np.array([0.2, 0.2, -0.1], np.float32),
+                          "g2m_score": np.array([0.1, 0.1, -0.2], np.float32),
+                          "phase": np.array([1, 1, 0], np.int8)})
+        rows, counts = cs.aggregate(cells, samples)
+        self.assertEqual(counts["duplicates_removed"], 1)
+        self.assertEqual((rows[0]["n"], rows[0]["S"], rows[0]["G1"]), (2, 1, 1))
+        self.assertEqual(sum(rows[0]["hist_s"]), 2)
+
+
+class HeldOut(unittest.TestCase):
+    def test_prediction_never_uses_its_plate_or_its_line(self):
+        rows = cs.synthetic_rows("composition", seed=3, plates=3, treatments=6, lines=8)
+        C = cs.Conditions(rows)
+        base, _ = C.baselines()
+        preds, ntrain = cs.predict(C, C.delta, base)
+        for i in range(0, len(C.delta), 7):
+            pool = (C.t == C.t[i]) & (C.p != C.p[i]) & (C.l != C.l[i])
+            if pool.sum() >= cs.MIN_TRAIN:
+                self.assertAlmostEqual(preds["M1_drug_dose"][i], C.delta[pool].mean(), places=9)
+                b = base[C.p[i], C.l[pool]]
+                r = (b * C.delta[pool]).sum() / (b * b).sum()
+                self.assertAlmostEqual(preds["M2_drug_dose_composition"][i], r * base[C.p[i], C.l[i]], places=9)
+                self.assertEqual(ntrain[i], pool.sum())
+            self.assertEqual(preds["M0_no_change"][i], 0.0)
+        # changing the held-out plate's own measurements leaves its predictions unchanged
+        bumped = C.delta.copy()
+        bumped[C.p == 0] += 50
+        again, _ = cs.predict(C, bumped, base)
+        same = C.p == 0
+        np.testing.assert_allclose(again["M1_drug_dose"][same], preds["M1_drug_dose"][same])
+
+    def test_baseline_excludes_the_held_out_plate(self):
+        rows = cs.synthetic_rows("none", seed=4, plates=3, treatments=3, lines=4)
+        C = cs.Conditions(rows)
+        b, n = C.baselines()
+        for p in range(len(C.plates)):
+            other = [q for q in range(len(C.plates)) if q != p]
+            np.testing.assert_allclose(b[p], C.veh_k[other].sum(0) / C.veh_n[other].sum(0))
+
+    def test_too_few_training_conditions_is_not_covered(self):
+        rows = cs.synthetic_rows("none", seed=5, plates=2, treatments=2, lines=4)
+        C = cs.Conditions(rows)
+        base, _ = C.baselines()
+        preds, ntrain = cs.predict(C, C.delta, base)
+        self.assertTrue(np.all(ntrain <= 3))
+        self.assertTrue(np.all(np.isnan(preds["M1_drug_dose"])))
+
+
+class Decision(unittest.TestCase):
+    def test_composition_helps_additive_does_not_and_too_few_is_insufficient(self):
+        helps = cs.analyze(cs.synthetic_rows("composition", seed=1), PLAN, n_boot=200, log=None,
+                           scale=False, controls=False)["primary"]
+        self.assertEqual(helps["decision"], "baseline composition helps")
+        add = cs.analyze(cs.synthetic_rows("additive", seed=1), PLAN, n_boot=200, log=None,
+                         scale=False, controls=False)["primary"]
+        self.assertNotEqual(add["decision"], "baseline composition helps")
+        few = cs.analyze(cs.synthetic_rows("composition", seed=1, treatments=10, lines=12), PLAN, n_boot=100,
+                         log=None, scale=False, controls=False)["primary"]
+        self.assertEqual(few["decision"], "insufficient evidence")
+
+    def test_bootstrap_weights_treatment_and_line_draws(self):
+        t = np.array([0, 0, 1, 1])
+        l = np.array([0, 1, 0, 1])
+        e = np.array([1.0, 3.0, 5.0, 7.0])
+        boot = cs.Boot(t, l, 2, 2, draws=1, seed=0)
+        boot.wt = np.array([[2, 0]])
+        boot.wl = np.array([[0, 2]])
+        self.assertAlmostEqual(boot.draws(e)[0], 3.0)           # treatment 0 only, line 1 only
+        self.assertAlmostEqual(boot.point(e), (2.0 + 6.0) / 2)
+
+    def test_scale_and_controls_run_and_full_cells_equal_the_primary(self):
+        r = cs.analyze(cs.synthetic_rows("composition", seed=2, plates=3, treatments=30, lines=20), PLAN,
+                       n_boot=50, log=None)
+        full = [x for x in r["scale"]["cells_per_condition"] if x["cells_per_condition"] == "all"][0]
+        self.assertAlmostEqual(full["M1"]["mean"], r["primary"]["M1_drug_dose"]["value"], places=9)
+        k10 = r["scale"]["cells_per_condition"][0]
+        self.assertGreater(k10["M1"]["mean"], full["M1"]["mean"])
+        lines_all = [x for x in r["scale"]["independent_conditions"] if x["training_lines"] == "all"][0]
+        self.assertAlmostEqual(lines_all["M1"]["mean"], r["primary"]["M1_drug_dose"]["value"], places=9)
+        self.assertLess(r["controls"]["planted"]["M2_minus_M1"]["value"], 0)
+        self.assertIn("permuted_baseline", r["controls"])
+
+    def test_resampling_draws_from_the_real_counts(self):
+        rows = cs.synthetic_rows("none", seed=6, plates=2, treatments=6, lines=6)
+        C = cs.Conditions(rows)
+        rng = np.random.default_rng(0)
+        d, vn, vk, used = cs.resample_training(C, 10 ** 9, rng)
+        np.testing.assert_allclose(d, C.delta)                   # k above every count keeps all cells
+        d, vn, vk, used = cs.resample_training(C, 10, rng)
+        self.assertEqual(used, 10 * len(C.delta))
+        self.assertTrue(np.all(vk <= vn))
+
+
+class PartialReads(unittest.TestCase):
+    def test_row_groups_by_sample_range_and_sparse_reads_match_a_full_read(self):
+        n = 3000
+        samples = [f"smp_{1000 + i // 400}" for i in range(n)]
+        table = pa.table({
+            "genes": pa.array([[1, 5 + i % 7] for i in range(n)], pa.list_(pa.int64())),
+            "expressions": pa.array([[-2.0, 1.0 + i % 3] for i in range(n)], pa.list_(pa.float32())),
+            "drug": ["x"] * n, "sample": samples,
+            "BARCODE_SUB_LIB_ID": [f"01_{i % 1000:03d}_{i // 1000:03d}-lib_0001" for i in range(n)],
+            "cell_line_id": ["CVCL_0001"] * n, "plate": ["plate6"] * n})
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "f.parquet"
+            pq.write_table(table, path, row_group_size=500)
+            data = path.read_bytes()
+
+            class FakeHttp:
+                calls = 0
+
+                def get(self, p, start=None, end=None):
+                    FakeHttp.calls += 1
+                    return data if start is None else data[start:end]
+
+            footer = tr.parse_footer(data[-262144:], len(data))
+            self.assertEqual(footer["rows"], n)
+            reads = tr.plan_reads({"f": footer}, {"smp_1003"})
+            self.assertEqual(reads["f"], [2, 3])                 # rows 1200-1599 live in groups 2 and 3
+            got = tr.read_groups(FakeHttp(), "f", footer, reads["f"])
+            want = pq.ParquetFile(path).read_row_groups([2, 3], columns=list(tr.NEEDED_COLUMNS))
+            self.assertTrue(got.equals(want))
+
+
+class ObsCheck(unittest.TestCase):
+    def test_streamed_counts_must_equal_obs(self):
+        rows = [{"sample": "s1", "cell_line": "A", "n": 10}, {"sample": "s1", "cell_line": "B", "n": 4}]
+        self.assertEqual(cs.verify_against_obs(rows, {"s1": {"A": 10, "B": 4}})["mismatched"], 0)
+        bad = cs.verify_against_obs(rows, {"s1": {"A": 10, "B": 5, "C": 2}})
+        self.assertEqual((bad["mismatched"], bad["missing"]), (1, 1))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
