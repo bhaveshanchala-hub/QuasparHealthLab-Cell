@@ -1,0 +1,127 @@
+# blind-reveal-1: two evaluations on MIX-Seq, locked before one reveal
+
+This study is registered separately from
+[blind-comparison-1](blind-comparison.md). That study's conversion from
+expression to cycling fraction failed twice, and the result is recorded as
+final (`experiments/blind-comparison-1/conversion-final.json`). Nothing here
+changes its records. Research use only. Nothing here is a treatment
+recommendation.
+
+**State.** Registered: the plan, the gene score and the carried-forward QHL
+predictions were committed and pushed before any expression was read for this
+study. MIX-Seq outcomes are sealed. No MIX-Seq expression matrix has been
+fetched or read, CellGemma has not been run, and no GPU has been rented.
+
+## The cases
+
+The same 318 MIX-Seq cases as blind-comparison-1: 11 drugs, 99 cell lines from
+98 donors, 24-hour exposure, one dose per drug. The case list's sha256 is in
+the plan. Each system gets only what exists before treatment: the drug name and
+structure, the dose, the 24-hour exposure, and the line's untreated DepMap 24Q4
+profile.
+
+## Evaluation 1: the QHL model we already have, on cycling fraction
+
+- **Model.** cycle-response-1, unchanged. Its locked predictions and
+  abstentions are copied byte for byte into
+  `experiments/blind-reveal-1/cycling/` (sha256 `0cd22a48…`). There are 246
+  answers and 72 abstentions: 32 for the drug, 31 for the cells and 9 for the
+  dose.
+- **Outcome.** 100 × (treated cycling fraction − same-experiment DMSO cycling
+  fraction), in percentage points (pp), by the frozen tahoe-cell-state-1 rule
+  on MIX-Seq counts. A case measured in more than one experiment takes the
+  mean of its experiments.
+- **Compared with** zero change.
+- **Reported.** Average absolute error on the cases QHL answered, for QHL and
+  for zero change on the same cases, with their paired difference. Each error
+  is a case mean and a mean of per-drug means, with a 95% interval from a
+  two-way cluster bootstrap over drugs and cell lines (2,000 draws). Also the
+  share within the already specified 10 pp tolerance, the fraction of the 318
+  cases answered, zero change on all 318, and each QHL stratum, with
+  **new_scaffold_and_new_donor (216 cases)** shown separately.
+
+## Evaluation 2: one gene-expression question for both systems
+
+**Endpoint.** The 24-hour treated-minus-vehicle change in one fixed cell-cycle
+score. It is frozen in `experiments/blind-reveal-1/gene-score.json` from gene
+lists alone:
+
+| | |
+| --- | --- |
+| Universe U | 17,613 genes: the CellGemma tahoe decoder genes with exactly one Tahoe-100M token and exactly one MIX-Seq row. A signature gene renamed since 2016 may match its old symbol. |
+| Cycle genes | 94 (S 41 of 43, G2/M 53 of 54) |
+| Control genes | 2,950 of the frozen tahoe-cell-state-1 controls (S 1,414 of 1,717, G2/M 1,767 of 2,049), minus cycle genes |
+| Normalization | x = log1p(1,543 × v / Σ_U v): the decoder's own scale |
+| Score | mean x over the cycle genes − mean x over the control genes |
+| Change | (score of treated − score of vehicle) × 100, in **score points** |
+
+A measured arm is the pseudobulk of a cell line's QC-passing cells. For
+CellGemma, the decoded prediction and the DepMap-based baseline are both
+mapped to U (expm1, restrict, renormalize) and scored the same way.
+
+The coverage thresholds below were set knowing the approximate gene-list
+coverage from blind-comparison-1's metadata. No expression value was known
+when they were set.
+
+**Predictors.**
+
+| Name | What it is |
+| --- | --- |
+| `qhl-cycle-score-1` | A separately named QHL predictor of the score change. It is trained on the same 28,302 Tahoe-100M development rows that trained cycle-response-1 (1,000 wells, 290 drugs, 29 cell lines); only the endpoint differs. Five candidates (zero change, dose mean, structure + dose, structure + expression, gradient boosting) run out of fold over the 5 × 5 scaffold and donor folds. The lowest out-of-fold treatment-macro error is selected and refitted on every row. Abstention follows cycle-response's rule with its own thresholds. |
+| CellGemma | `google/cellgemma-e4b`, pinned, tahoe decoder. Uses the same locked prompts (sha256 `bf94587d…`), three samples per case, and answers when at least two finish. Training overlap with MIX-Seq is **unknown** for 295 cases (23 have familiar components). |
+| Reference only | The score change of the decoder's mean shift alone (no generation), on CPU |
+| Zero change | 0 everywhere |
+
+**Feasibility, decided before any prediction is locked.** Signature genes ≥ 90%
+and control genes ≥ 80% present in U. The split-half reliability of the
+Tahoe-100M development score change must be ≥ 0.80. The projected MIX-Seq
+counting noise, at each case's cell counts, must be at most half the Tahoe
+signal SD. If any criterion fails, evaluation 2 is dropped, CellGemma is not
+run, and evaluation 1 is revealed alone.
+
+**Reported.** Average absolute error in score points on each model's own
+answered cases and on the cases both QHL and CellGemma answered, with paired
+differences and bootstrap intervals. Also the fraction answered and each
+stratum. No tolerance is set: none was specified for this unit.
+
+## Ordering two cell lines
+
+Pairs are cell lines given the same drug at the same dose in the same MIX-Seq
+experiment. A pair "responds differently" when its measured difference is at
+least twice its standard error. For cycling, that is the counting standard
+error. For the gene score, it comes from a per-cell bootstrap of each arm's
+pseudobulk (200 draws). Each model gets correct, wrong, tied and not answered
+counts. Ties are predictions within 0.01 pp or 0.001 points. QHL's locked
+cycling predictions are one value per dose, so all of its cycling pairs are
+ties, and that is reported as it is.
+
+## Order of work
+
+| Step | Command | Reads |
+| --- | --- | --- |
+| Register | `python src/blind_reveal.py register` | gene lists, the locked blind-comparison-1 files |
+| Stream | `python src/blind_reveal.py stream` | Tahoe-100M development wells (refuses unless the plan is pushed) |
+| Develop | `python src/blind_reveal.py develop` | the streamed development parts |
+| Predict | `python src/blind_reveal.py predict` | the frozen checkpoint, DepMap profiles, the decoder files |
+| CellGemma | `src/cellgemma_run.py` on a rented GPU, **only after approval** | the locked prompts and pinned weights |
+| Import | `python src/blind_reveal.py cellgemma-import generations.jsonl` | the generated text |
+| Lock | `python src/blind_reveal.py lock` | every prediction file |
+| Reveal, once | `python src/blind_reveal.py reveal` | **MIX-Seq expression, for the first time** |
+
+`reveal` opens matrices only through `blind_mixseq.open_matrix` with this
+study's lock, which refuses until the lock is complete. It also refuses unless
+the lock is pushed and unchanged, and it runs once. The cycling and
+gene-score results go to separate files and tables:
+`result-cycling.json` and `result-cycling-table.csv`, and
+`result-gene-score.json` and `result-gene-score-table.csv`. Each table has one
+row per case with drug, dose, cell line, each eligible prediction, the
+measured value and the absolute error.
+
+## Tests
+
+`python tests/test_blind_reveal.py` runs on synthetic data only. It covers the
+gene universe with aliases and duplicates, the score's invariance to library
+size, the Tahoe reducer against a direct pseudobulk, halves and vehicle pools,
+the feasibility criteria, both evaluations with ties and abstentions, the
+MIX-Seq arm measurement and its bootstrap, the sealing, and the consistency of
+the committed records.

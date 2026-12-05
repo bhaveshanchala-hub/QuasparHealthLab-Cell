@@ -106,6 +106,16 @@ class Reducer(unittest.TestCase):
             self.assertEqual(tot[gi], sum(sum(v for t, v in kept_cells[j][2].items() if t != 99) for j in members))
             want = [sum(kept_cells[j][2][10 + 1 + keep[q]] for j in members) for q in range(len(keep))]
             self.assertTrue(np.allclose(counts[gi], want))
+        with tempfile.TemporaryDirectory() as d:                # the in-memory totals give the same sums
+            acc = br.Accumulator(groups, len(keep), Path(d) / "agg.npz")
+            acc.add("file-a", part)
+            acc.add("file-a", part)                             # a file is added once
+            acc.add("file-b", None)
+            acc.save()
+            again = br.Accumulator(groups, len(keep), Path(d) / "agg.npz")
+            self.assertEqual(again.done, {"file-a", "file-b"})
+            for x, y in zip((again.cells, again.cycling, again.total, again.counts), (n, k, tot, counts)):
+                self.assertTrue(np.allclose(x, y))
 
     def test_rows_take_halves_and_the_same_plate_vehicle(self):
         gs = tiny_score()

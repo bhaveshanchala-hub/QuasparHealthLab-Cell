@@ -417,6 +417,54 @@ def make_reducer(token_u, slot, n_keep, lines, scorer):
     return reduce
 
 
+class Accumulator:
+    """Running sums per (well, line, half), kept in memory and saved with the list of files already added, so a
+    restarted stream resumes exactly (a file is either wholly in a saved total or re-read). No per-file parts are
+    kept: they would need about 15 GB."""
+
+    def __init__(self, groups, n_keep, path):
+        import threading
+        self.where = {g: i for i, g in enumerate(groups)}
+        self.n_keep, self.path, self.lock = n_keep, Path(path), threading.Lock()
+        if self.path.exists():
+            z = np.load(self.path)
+            if z["counts"].shape != (len(groups), n_keep):
+                raise SystemExit(f"{self.path.name} was made for other groups")
+            self.cells, self.cycling, self.total, self.counts = (z[k].copy() for k in ("cells", "cycling", "total",
+                                                                                         "counts"))
+            self.done = set(z["done"].tolist())
+        else:
+            self.cells, self.cycling, self.total = (np.zeros(len(groups)) for _ in range(3))
+            self.counts = np.zeros((len(groups), n_keep))
+            self.done = set()
+
+    def add(self, name, table):
+        with self.lock:
+            if name in self.done:
+                return
+            if table is not None and table.num_rows:
+                key = zip(table.column("sample").to_pylist(), table.column("cell_line").to_pylist(),
+                          table.column("half").to_pylist())
+                gid = np.array([self.where.get(k, -1) for k in key], dtype=np.int64)
+                ok = gid >= 0
+                for arr, col in ((self.cells, "cells"), (self.cycling, "cycling"), (self.total, "total")):
+                    np.add.at(arr, gid[ok], table.column(col).to_numpy()[ok])
+                idx_col, val_col = table.column("idx").combine_chunks(), table.column("val").combine_chunks()
+                rep = np.repeat(gid, np.diff(idx_col.offsets.to_numpy()))
+                idx = idx_col.flatten().to_numpy().astype(np.int64)
+                val = val_col.flatten().to_numpy().astype(np.float64)
+                m = rep >= 0
+                np.add.at(self.counts.reshape(-1), rep[m] * self.n_keep + idx[m], val[m])
+            self.done.add(name)
+
+    def save(self):
+        with self.lock:
+            tmp = self.path.with_name(self.path.stem + ".tmp.npz")
+            np.savez(tmp, cells=self.cells, cycling=self.cycling, total=self.total, counts=self.counts,
+                     done=np.array(sorted(self.done)))
+            tmp.replace(self.path)
+
+
 def command_stream(args):
     import pyarrow.parquet as pq
     import cell_state as cs
@@ -442,26 +490,37 @@ def command_stream(args):
     print(f"wells {len(treated)} treated + {len(vehicle)} vehicle, lines {len(lines)}, files {len(reads)}, "
           f"row groups {sum(map(len, reads.values()))}", flush=True)
     reduce = make_reducer(token_u, slot, len(keep), lines, scorer)
-    PARTS.mkdir(parents=True, exist_ok=True)
+    acc = Accumulator(stream_groups(treated, vehicle, lines), len(keep), AGG)
+    for f in sorted(PARTS.glob("*.parquet")) if PARTS.exists() else []:   # parts written before the accumulator
+        acc.add(f.stem, pq.read_table(f))
+    for f in sorted(PARTS.glob("*.empty")) if PARTS.exists() else []:
+        acc.add(f.stem, None)
+    acc.save()
+    if PARTS.exists():
+        shutil.rmtree(PARTS)
+    print(f"resuming with {len(acc.done)} files already added", flush=True)
+    import time
+    last = [time.time()]
 
     def handle(path, table):
-        target = PARTS / (Path(path).stem + ".parquet")
-        if table is None:
-            target.with_suffix(".empty").write_text("")
-            return
-        tmp = target.with_suffix(".tmp")
-        pq.write_table(table, tmp, compression="zstd")
-        tmp.replace(target)
+        acc.add(Path(path).stem, table)
+        if time.time() - last[0] > 600:
+            last[0] = time.time()
+            acc.save()
 
-    def done(p):
-        stem = PARTS / Path(p).stem
-        return stem.with_suffix(".parquet").exists() or stem.with_suffix(".empty").exists()
-
-    progress = cs.stream_files(reads, footers, wanted, handle, workers=args.workers, done=done, per_batch=reduce,
-                               batch_size=2)
-    write_json(LOCAL / "stream-complete.json", {"utc": utc_now(), "files": len(reads),
-                                                "rows": int(progress["rows"]) if progress else None})
+    progress = cs.stream_files(reads, footers, wanted, handle, workers=args.workers,
+                               done=lambda p: Path(p).stem in acc.done, per_batch=reduce, batch_size=2)
+    acc.save()
+    missing = [p for p in reads if Path(p).stem not in acc.done]
+    if missing:
+        raise SystemExit(f"{len(missing)} files were not added")
+    write_json(LOCAL / "stream-complete.json", {"utc": utc_now(), "files": len(reads), "files_added": len(acc.done),
+                                                "rows_this_run": int(progress["rows"]) if progress else None})
     return 0
+
+
+def stream_groups(treated, vehicle, lines):
+    return [(s, c, h) for s in treated + vehicle for c in lines for h in (0, 1)]
 
 
 # --------------------------------------------------------------------------- development
@@ -658,13 +717,11 @@ def command_develop(args):
     gs = read_json(GENES)
     keep, cyc, ctl = kept(gs)
     treated, vehicle, lines, samples = stream_wells()
-    groups = [(s, c, h) for s in treated + vehicle for c in lines for h in (0, 1)]
-    if AGG.exists():
-        z = np.load(AGG)
-        cells, cycling, total, counts = z["cells"], z["cycling"], z["total"], z["counts"]
-    else:
-        cells, cycling, total, counts = aggregate(PARTS, groups, len(keep))
-        np.savez(AGG, cells=cells, cycling=cycling, total=total, counts=counts)
+    groups = stream_groups(treated, vehicle, lines)
+    acc = Accumulator(groups, len(keep), AGG)
+    if len(acc.done) != read_json(LOCAL / "stream-complete.json")["files"]:
+        raise SystemExit("the saved totals do not cover every planned file")
+    cells, cycling, total, counts = acc.cells, acc.cycling, acc.total, acc.counts
     where = {g: i for i, g in enumerate(groups) if cells[i] > 0}
     rows, skipped = score_rows(development_rows(), samples, cells, cycling, total, counts, where, cyc, ctl)
     panel = bc.load_panel()
