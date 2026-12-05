@@ -25,16 +25,63 @@ placed beside a cycling measurement, and a cell-state model is never placed
 beside a viability measurement. The cycling fraction is an RNA-derived state
 estimate, not a direct cell-cycle measurement and not viability.
 
-## Launch
+## Install and launch
 
-From a clone, with Python 3.12 and the packages in `requirements.txt`:
+You need Git and Python 3.12. The workspace and Compare need only three
+packages, listed in `requirements-workspace.txt`: numpy, rdkit and duckdb.
+That is about 80 MB to download and 280 MB installed. The full
+`requirements.txt` is for model training and data imports. On Linux it pulls
+the CUDA build of PyTorch: about 3.2 GB to download and 5.7 GB installed, none
+of which the workspace imports.
+
+The commands call the environment's own Python, so there is no activation
+step, and PowerShell needs no change to its script policy.
+
+**macOS and Linux (Terminal):**
 
 ```bash
-python src/workspace.py serve
+git clone --branch claude/qhl-research-beta https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell.git
+cd QuasparHealthLab-Cell
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-workspace.txt
+.venv/bin/python src/workspace.py serve
 ```
 
-Then open <http://127.0.0.1:8765/>. Uploads and imports stay in
-`.data-cache/workspace/` on this machine.
+**Windows (PowerShell):**
+
+```powershell
+git clone --branch claude/qhl-research-beta https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell.git
+cd QuasparHealthLab-Cell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-workspace.txt
+.\.venv\Scripts\python.exe src\workspace.py serve
+```
+
+Then open <http://127.0.0.1:8765/>. Compare opens on the real Topotecan
+comparison. Stop the server with Ctrl+C. Next time, run only the last command
+from the `QuasparHealthLab-Cell` folder. Uploads and imports stay in
+`.data-cache/workspace/` on this machine. Drop `--branch …` once the beta is
+merged.
+
+- **No `python3.12` (macOS) or `py` (Windows)?** Install Python 3.12 from
+  <https://www.python.org/downloads/>. The Windows installer includes `py`.
+- **Check an install:** `.venv/bin/python tests/install_check.py --fresh`
+  (Windows: `.\.venv\Scripts\python.exe tests\install_check.py --fresh`). It
+  starts the server, opens the comparison, and checks the cell models, dose,
+  unit, values, predictions and source link.
+
+**Which platforms were tested:**
+
+- **Linux (x86-64, Python 3.12.3):** by hand, from a clean clone and an empty
+  virtual environment, with the page checked in Chromium
+  (`tests/research_beta.mjs`).
+- **macOS (Apple silicon) and Windows:** the commands above run unchanged in
+  CI on GitHub's `macos-latest` and `windows-latest` runners
+  (`.github/workflows/install-check.yml`), followed by
+  `tests/install_check.py --fresh`, which checks the comparison over HTTP.
+
+No person has yet run them on a Mac or a Windows laptop, and no browser was
+opened on those two platforms.
 
 ## What you see, by setup
 
@@ -185,8 +232,15 @@ with an independent source:
 - the registered values in `examples/published/`.
 
 The test also fails on any page error or any request to another host. With
-the research weights present, it checks the frozen predictions as well. The
-unit tests are `python tests/test_compare_view.py`.
+the research weights present, it checks the frozen predictions as well. At
+1280 px it checks that every literature record shows its assay, exposure,
+finding and source in labelled fields, at a readable size and without
+sideways scrolling. The unit tests are `python tests/test_compare_view.py`.
+
+`tests/install_check.py --fresh` needs only the standard library and the
+minimal install. CI runs it on Linux, macOS and Windows after the documented
+install commands (`.github/workflows/install-check.yml`), and on Linux with
+the unit tests.
 
 The committed pair `examples/compare/tahoe-topotecan-bt474-sw480.json` holds
 aggregates only: cells per RNA-derived phase and score histograms per well. A

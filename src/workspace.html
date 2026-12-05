@@ -13,7 +13,9 @@ button,a,input,select{touch-action:manipulation;font:inherit}button:focus-visibl
 .buttons{display:inline-flex;background:#f3f1f7;padding:3px;border-radius:10px}.buttons button{border:0;color:var(--muted);font-weight:600;font-size:.88rem;background:transparent;cursor:pointer;padding:8px 13px;border-radius:8px}.buttons button[aria-pressed=true]{background:#fff;color:#4c2ba1;box-shadow:0 1px 4px #27203d26}
 .primary{border:0;background:#6440c9;color:#fff;font-weight:650;font-size:.92rem;padding:10px 16px;border-radius:10px;cursor:pointer}.plain{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:.86rem;padding:8px 12px;border-radius:10px;cursor:pointer}.plain:disabled,.primary:disabled{opacity:.5;cursor:not-allowed}
 .fine{font-size:.84rem}.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;vertical-align:middle}.tag.meas{background:#e3f1f3;color:var(--meas)}.tag.pred{background:#ece6fb;color:var(--pred)}.tag.held{background:#f0eef4;color:#5a5a6c}.tag.syn{background:var(--warnbg);color:var(--warn)}.tag.ok{background:#e4f3e7;color:#22622f}.tag.pub{background:#fdeee0;color:#8a4300}.tag.bad{background:#fdecec;color:#8a1f1f}
-.lit-table td{min-width:6rem}.lit-table td.quote{min-width:16rem;max-width:28rem}.lit-table tr[data-influence="influenced this prediction"] td:first-child{border-left:3px solid #8a4300}
+.lit-records{display:grid;gap:10px;margin:8px 0}.lit-rec{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}.lit-rec[data-influence="influenced this prediction"]{border-left:4px solid #8a4300}
+.lit-rec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}.lit-finding{font-size:1rem;font-weight:700;color:var(--ink)}.lit-agree{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.82rem;color:var(--muted)}
+.lit-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:8px 22px;margin:0}.lit-fields>div{min-width:0}.lit-fields>div.wide{grid-column:1/-1}.lit-fields dt{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.lit-fields dd{margin:1px 0 0;font-size:.9rem;color:var(--ink);overflow-wrap:anywhere}.lit-fields dd .fine{color:var(--muted)}.lit-fields details{margin-top:3px}.lit-fields details div{font-size:.84rem;color:var(--muted);margin-top:3px}
 .banner{background:var(--warnbg);border:1px solid #ecd9a4;color:var(--warn);border-radius:12px;padding:9px 14px;margin-bottom:12px;font-weight:600;font-size:.9rem}.alert{background:#fdecec;border:1px solid #f1c3c3;color:#8a1f1f;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:.92rem}.note{background:#f5f3fa;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.9rem;color:var(--ink)}.caution{background:var(--warnbg);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.9rem;color:var(--warn)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.grid2.wide{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}section[hidden]{display:none}
 .upload{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:10px 0}.upload label{display:grid;gap:3px;font-size:.84rem;font-weight:600}.upload input[type=text]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:230px}
@@ -658,10 +660,6 @@ async function openCellState(dose, line) {
   if (row && !row.supported) $("cs-supported").checked = false;
   fillCellState(false); $("cs-drug").value = drug; fillCellState(false); $("cs-dose").value = String(Number(dose)); fillCellState(false); $("cs-line").value = line; showCellState();
 }
-function cmpEffect(r) {
-  if (r.published_measurement) return [el("b", {text: `${csPp(r.effect_pp)} in S + G2/M`}), el("div", {class: "fine", text: Object.keys(r.phase_deltas_pp || {}).map(k => `${k === "G2M" ? "G2/M" : k} ${r.control_value && r.control_value[k] !== undefined ? `${r.control_value[k]}→${r.treated_value[k]}` : ""} (${csPp(r.phase_deltas_pp[k])})`).join("; ") + (r.units ? ` · ${r.units}` : "")})];
-  return r.sign === null || r.sign === undefined ? [el("span", {class: "withheld", text: "no direction"})] : [r.direction_words || ""];
-}
 function renderCompareLiterature(v) {
   const box = clear($("cmp-lit")), L = v.literature, [A, B] = v.cells;
   if (L.kind === "published_association") {
@@ -687,20 +685,19 @@ function renderCompareLiterature(v) {
     ` · ${num(c.records)} published record(s), ${num(c.published_measurements)} previously published measurement(s) of cells in S or G2/M. Directions: ${num(c.more_cycling)} more cycling, ${num(c.less_cycling)} fewer, ${num(c.no_change)} no change. Against A's Tahoe measurement ${num(c.agree.A)} agree and ${num(c.conflict.A)} conflict; against B's ${num(c.agree.B)} agree and ${num(c.conflict.B)} conflict. Records in this exact line: A ${num(c.same_line.A)}, B ${num(c.same_line.B)}.`));
   if (L.mechanism) box.append(el("div", {class: "caution", id: "cmp-mechanism"}, el("b", {text: "Mechanism annotation. "}), L.mechanism.text, el("ul", {class: "tight fine"}, L.mechanism.rows.map(r => el("li", {text: r})))));
   const filter = el("select", {id: "cmp-lit-filter"}, el("option", {value: "measurement", text: "Previously published measurements"}), el("option", {value: "all", text: "All published records"}));
-  const table = el("table", {id: "cmp-lit-table", class: "lit-table"});
+  const list = el("div", {id: "cmp-lit-records", class: "lit-records"});
   const draw = () => {
-    clear(table).append(el("tr", {}, ...["Record", "Source", "Cell model", "Dose", "Exposure", "Assay and endpoint", "Effect", "Replicates or uncertainty", "Where in the source", `Agrees with A (${A.label})?`, `Agrees with B (${B.label})?`].map(h => el("th", {text: h}))));
     const shown = L.records.filter(r => filter.value === "all" || r.published_measurement);
-    for (const r of shown) table.append(el("tr", {"data-record": r.record_id}, el("td", {}, r.published_measurement ? tag("pub", "published measurement") : el("span", {class: "fine", text: r.label})),
-      el("td", {class: "fine"}, ...linkList(r.source_links)), el("td", {class: "fine", text: `${r.cell_model || "—"}${r.cellosaurus_id ? ` (${r.cellosaurus_id})` : ""}${r.tissue ? ` · ${r.tissue}` : ""}`}),
-      el("td", {class: "fine", text: litDose(r)}), el("td", {class: "fine", text: litExposure(r)}), el("td", {class: "fine", text: `${r.assay || "—"} · ${r.endpoint_words || "—"}`}),
-      el("td", {class: "fine"}, ...cmpEffect(r)), el("td", {class: "fine", text: r.replicates || "not reported"}),
-      el("td", {class: "fine quote"}, el("div", {text: r.locator || ""}), r.quote ? el("details", {}, el("summary", {text: "passage"}), el("div", {text: r.quote})) : null),
-      ...["A", "B"].map(k => { const t = r.per_line[k] && r.per_line[k].agreement || "—"; return el("td", {class: "fine"}, t.startsWith("conflicts") ? tag("bad", "conflicts") : t.startsWith("agrees") ? tag("ok", "agrees") : el("span", {text: t})); })));
-    if (!shown.length) table.append(el("tr", {}, el("td", {colspan: 11, class: "withheld", text: "No record in this view."})));
+    clear(list).append(...shown.map(r => {
+      const cond = ["A", "B"].map(k => r.per_line[k] && r.per_line[k].matches_condition).filter(Boolean);
+      return litCard(r, {
+        agree: [["A", A], ["B", B]].map(([k, side]) => [`${k} · ${side.label}`, r.per_line[k] && r.per_line[k].agreement || "—"]),
+        fields: cond.length ? [["Against this comparison", cond[0] === cond[1] ? cond[0] : `A: ${cond[0]}; B: ${cond[1]}`, true]] : []});
+    }));
+    if (!shown.length) list.append(el("p", {class: "withheld", text: "No record in this view."}));
   };
   filter.addEventListener("change", draw); draw();
-  box.append(el("div", {class: "upload"}, el("label", {}, "Show", filter)), el("div", {class: "scroll"}, table));
+  box.append(el("div", {class: "upload"}, el("label", {}, "Show", filter)), list);
   if (L.potency && L.potency.n) box.append(el("p", {class: "fine", text: `Potency (a viability-type measurement, not cell-cycle state): ${num(L.potency.n)} IC50/GI50 value(s) in human cell lines, median ${Number(L.potency.median_uM.toPrecision(3))} µM.`}));
   const b = L.benchmark;
   const preds = el("details", {id: "cmp-lit-model"}, el("summary", {text: "Did the literature improve the held-out prediction here?"}),
@@ -860,13 +857,37 @@ let litView = null;
 const linkList = links => (links || []).map((s, i) => [i ? " · " : "", el("a", {href: s.href, rel: "noreferrer", target: "_blank", text: s.label})]).flat();
 const litDose = r => r.dose_uM !== null && r.dose_uM !== undefined ? `${Number(r.dose_uM.toPrecision(3))} µM` : (r.dose_text && r.dose_text.length ? `${r.dose_text.join(", ")} (no single dose)` : "—");
 const litExposure = r => r.exposure_h !== null && r.exposure_h !== undefined ? `${r.exposure_h} h` : (r.exposure_text && r.exposure_text.length ? `${r.exposure_text.join(", ")} (no single time)` : "—");
-function litEffect(r) {
+// One published record as a card: the finding first, then labelled fields (assay, cell model, dose,
+// exposure, replicates, source), so each stays readable at laptop width instead of an 11-column table.
+function litFindingParts(r) {
   if (r.published_measurement) {
-    const parts = Object.keys(r.phase_deltas_pp || {}).map(k => `${k === "G2M" ? "G2/M" : k} ${r.control_value && r.control_value[k] !== undefined ? `${r.control_value[k]}→${r.treated_value[k]}` : ""} (${csPp(r.phase_deltas_pp[k])})`);
-    return [el("b", {text: `${csPp(r.effect_pp)} in S + G2/M`}), el("div", {class: "fine", text: `${parts.join("; ")}${r.units ? ` · ${r.units}` : ""}${r.effect_rule ? ` · ${r.effect_rule}` : ""}`})];
+    const parts = Object.keys(r.phase_deltas_pp || {}).map(k => `${k === "G2M" ? "G2/M" : k} ${r.control_value && r.control_value[k] !== undefined ? `${r.control_value[k]} → ${r.treated_value[k]} ` : ""}(${csPp(r.phase_deltas_pp[k])})`);
+    return [`${csPp(r.effect_pp)} in S + G2/M${r.direction_words ? ` · ${r.direction_words}` : ""}`,
+      [parts.join("; "), r.units ? `control → treated, ${r.units}` : "", r.effect_rule || ""].filter(Boolean).join(" · ")];
   }
-  if (r.sign === null || r.sign === undefined) return [el("span", {class: "withheld", text: "no direction"})];
-  return [r.direction_words || "", r.direction_reason ? el("div", {class: "fine", text: r.direction_reason}) : null];
+  if (r.sign === null || r.sign === undefined) return ["No direction stated", r.direction_reason || ""];
+  return [r.direction_words ? r.direction_words.charAt(0).toUpperCase() + r.direction_words.slice(1) : "—", r.direction_reason || ""];
+}
+const agreeTag = t => t.startsWith("conflicts") ? tag("bad", "conflicts") : t.startsWith("agrees") ? tag("ok", "agrees") : el("span", {text: t});
+function litCard(r, o) {
+  const [head, detail] = litFindingParts(r);
+  const field = (label, value, wide) => el("div", {class: wide ? "wide" : null}, el("dt", {text: label}), el("dd", {}, value));
+  const cell = `${r.cell_model || "not stated"}${r.cellosaurus_id ? ` (${r.cellosaurus_id})` : ""}${r.tissue ? ` · ${r.tissue}` : ""}${r.cell_context && r.cell_context !== "sentence" ? ` · ${r.cell_context}` : ""}`;
+  const assay = r.assay ? `${r.assay} — ${r.endpoint_words || "endpoint not stated"}` : (r.endpoint_words || "not stated");
+  const source = [...linkList(r.source_links), r.locator ? el("div", {class: "fine", text: `Where in the source: ${r.locator}`}) : null,
+    o.linked ? el("div", {class: "fine", text: o.linked}) : null, o.channel ? el("div", {class: "fine hash", text: o.channel}) : null,
+    r.quote ? el("details", {}, el("summary", {class: "fine", text: "Passage"}), el("div", {text: r.quote})) : null];
+  return el("article", {class: "lit-rec", "data-record": r.record_id, ...(o.attrs || {})},
+    el("div", {class: "lit-rec-head"}, r.published_measurement ? tag("pub", "Previously published measurement") : el("span", {class: "fine", text: r.label}),
+      el("span", {class: "lit-finding", text: head}),
+      el("span", {class: "lit-agree"}, (o.agree || []).map(([who, t]) => el("span", {}, `${who}: `, agreeTag(t))))),
+    el("dl", {class: "lit-fields"},
+      field("Assay and endpoint", assay, true),
+      field("Cell model", cell), field("Dose", litDose(r)), field("Exposure", litExposure(r)),
+      field("Replicates or uncertainty", r.replicates || r.uncertainty || "not reported"),
+      (o.fields || []).map(([label, value, wide]) => field(label, value, wide)),
+      detail ? field("Finding in detail", detail, true) : null,
+      field("Source", source, true)));
 }
 async function loadLiterature(v) {
   const q = new URLSearchParams({drug: v.drug, dose: String(v.dose_uM), line: v.cell_line});
@@ -906,26 +927,19 @@ function renderLiterature(lit) {
   const filters = [["all", "All published records"], ["influenced", "Influenced this prediction"], ["measurement", "Previously published measurements"], ["same", "Same cell line"], ["agree", "Agree with Tahoe"], ["conflict", "Conflict with Tahoe"]];
   const pick = el("select", {id: "lit-filter"}, ...filters.map(([k, t]) => el("option", {value: k, text: t})));
   box.append(el("div", {class: "upload"}, el("label", {}, "Show", pick)));
-  const table = el("table", {id: "lit-table", class: "lit-table"});
+  const list = el("div", {id: "lit-records", class: "lit-records"});
   const draw = () => {
-    clear(table).append(el("tr", {}, ...["Record", "Source", "Cell model", "Dose", "Exposure", "Assay and endpoint", "Control", "Effect", "Replicates or uncertainty", "Where in the source", "This condition", "Agreement with Tahoe", "Influence on the prediction"].map(h => el("th", {text: h}))));
     const f = pick.value;
     const shown = lit.records.filter(r => f === "all" || (f === "influenced" && r.influence.status === "influenced this prediction") || (f === "measurement" && r.published_measurement) || (f === "same" && r.same_cell_line) || (f === "agree" && r.agreement_with_tahoe.startsWith("agrees")) || (f === "conflict" && r.agreement_with_tahoe.startsWith("conflicts")));
-    for (const r of shown) table.append(el("tr", {"data-record": r.record_id, "data-type": r.evidence_type || "", "data-influence": r.influence.status},
-      el("td", {}, r.published_measurement ? tag("pub", "Previously published measurement") : el("span", {class: "fine", text: r.label}), el("div", {class: "fine hash", text: r.channel})),
-      el("td", {class: "fine"}, ...linkList(r.source_links), r.links && r.links.length ? el("div", {class: "fine", text: `also in ${r.links.map(x => x.channel).join(", ")} (linked copy)`}) : null),
-      el("td", {class: "fine", text: `${r.cell_model || "—"}${r.cellosaurus_id ? ` (${r.cellosaurus_id})` : ""}${r.tissue ? ` · ${r.tissue}` : ""}${r.cell_context && r.cell_context !== "sentence" ? ` · ${r.cell_context}` : ""}`}),
-      el("td", {class: "fine", text: litDose(r)}), el("td", {class: "fine", text: litExposure(r)}),
-      el("td", {class: "fine", text: `${r.assay || "—"} · ${r.endpoint_words || "—"}`}), el("td", {class: "fine", text: r.control || "—"}),
-      el("td", {class: "fine"}, ...litEffect(r)), el("td", {class: "fine", text: r.replicates || r.uncertainty || "not reported"}),
-      el("td", {class: "fine quote"}, el("div", {text: r.locator || ""}), r.quote ? el("details", {}, el("summary", {text: "passage"}), el("div", {text: r.quote})) : null),
-      el("td", {class: "fine", text: r.matches_condition}),
-      el("td", {class: "fine"}, r.agreement_with_tahoe.startsWith("conflicts") ? tag("bad", "conflicts") : r.agreement_with_tahoe.startsWith("agrees") ? tag("ok", "agrees") : el("span", {text: r.agreement_with_tahoe})),
-      el("td", {class: "fine"}, el("b", {text: r.influence.status}), el("div", {text: r.influence.detail || ""}))));
-    if (!shown.length) table.append(el("tr", {}, el("td", {colspan: 13, class: "withheld", text: "No published record in this view."})));
+    clear(list).append(...shown.map(r => litCard(r, {
+      attrs: {"data-type": r.evidence_type || "", "data-influence": r.influence.status},
+      agree: [["Tahoe", r.agreement_with_tahoe]],
+      fields: [["Control", r.control || "—"], ["Against this condition", r.matches_condition || "—", true], ["Influence on the prediction", [el("b", {text: r.influence.status}), r.influence.detail ? el("div", {class: "fine", text: r.influence.detail}) : null], true]],
+      channel: r.channel, linked: r.links && r.links.length ? `also in ${r.links.map(x => x.channel).join(", ")} (linked copy)` : ""})));
+    if (!shown.length) list.append(el("p", {class: "withheld", text: "No published record in this view."}));
   };
   pick.addEventListener("change", draw); draw();
-  box.append(el("div", {class: "scroll"}, table));
+  box.append(list);
   const pot = lit.potency;
   box.append(el("p", {class: "fine", id: "lit-potency"}, el("b", {text: "Potency (viability, not cell-cycle state): "}), pot.n ? `${num(pot.n)} IC50/GI50 value(s) in human cell lines, median ${Number(pot.median_uM.toPrecision(3))} µM; ${pot.role}.` : `no IC50/GI50 in human cell lines, so a(dose) = 0.5 (prespecified fallback); ${pot.role}.`));
   const rej = Object.entries(lit.rejected || {});

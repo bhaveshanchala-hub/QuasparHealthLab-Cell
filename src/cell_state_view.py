@@ -142,19 +142,19 @@ class CellStateData:
         if self._loaded:
             return
         self.rows, self.preds, self.edges, self.names = [], [], None, {}
-        self.result = json.loads(self.paths["result"].read_text()) if self.paths["result"].exists() else None
+        self.result = json.loads(self.paths["result"].read_text(encoding="utf-8")) if self.paths["result"].exists() else None
         if self.paths["conditions"].exists() and self.paths["predictions"].exists():
-            with gzip.open(self.paths["conditions"], "rt") as f:
+            with gzip.open(self.paths["conditions"], "rt", encoding="utf-8") as f:
                 self.rows = json.load(f)["rows"]
-            with gzip.open(self.paths["predictions"], "rt") as f:
+            with gzip.open(self.paths["predictions"], "rt", encoding="utf-8") as f:
                 self.preds = json.load(f)
             self.source = "local"
             self.names = _cell_names()
             if self.paths["example"].exists():
-                self.edges = json.loads(self.paths["example"].read_text()).get("histogram_edges")
+                self.edges = json.loads(self.paths["example"].read_text(encoding="utf-8")).get("histogram_edges")
         elif self.paths["example"].exists() or self._compare_examples():
             if self.paths["example"].exists():
-                self._from_example(json.loads(self.paths["example"].read_text()))
+                self._from_example(json.loads(self.paths["example"].read_text(encoding="utf-8")))
                 self.examples.append(_relative(self.paths["example"]))
             self._add_compare_examples()
             self.source = "example"
@@ -192,7 +192,7 @@ class CellStateData:
             return []
         out = []
         for path in sorted(self.compare_dir.glob("*.json")):
-            ex = json.loads(path.read_text())
+            ex = json.loads(path.read_text(encoding="utf-8"))
             if ex.get("endpoint") == "cycling":
                 out.append((path, ex))
         return out

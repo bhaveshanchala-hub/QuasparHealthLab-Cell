@@ -72,11 +72,11 @@ def recompute(example):
 
 
 def build(cell_dir=CELL_DIR, lit_dir=LIT_DIR, out_path=OUT_PATH):
-    lit_example = json.loads(LIT_EXAMPLE.read_text())["helped_or_misled"]
+    lit_example = json.loads(LIT_EXAMPLE.read_text(encoding="utf-8"))["helped_or_misled"]
     assert (lit_example["drug"], float(lit_example["dose_uM"]), lit_example["cell_line"]) == (DRUG, DOSE, LINE_A)
-    with gzip.open(cell_dir / "conditions.json.gz", "rt") as f:
+    with gzip.open(cell_dir / "conditions.json.gz", "rt", encoding="utf-8") as f:
         rows = json.load(f)["rows"]
-    with gzip.open(cell_dir / "predictions.json.gz", "rt") as f:
+    with gzip.open(cell_dir / "predictions.json.gz", "rt", encoding="utf-8") as f:
         preds = json.load(f)
     at = [p for p in preds if p["drug"] == DRUG and float(p["dose_uM"]) == DOSE]
     by_line = {}
@@ -101,9 +101,9 @@ def build(cell_dir=CELL_DIR, lit_dir=LIT_DIR, out_path=OUT_PATH):
                                  rows=sorted(treated, key=lambda r: (r["plate"], r["sample"]))
                                  + sorted(vehicle, key=lambda r: (r["plate"], r["sample"])),
                                  predictions=ps))
-    with gzip.open(lit_dir / "evidence-index.json.gz", "rt") as f:
+    with gzip.open(lit_dir / "evidence-index.json.gz", "rt", encoding="utf-8") as f:
         index = json.load(f)
-    with gzip.open(lit_dir / "predictions.json.gz", "rt") as f:
+    with gzip.open(lit_dir / "predictions.json.gz", "rt", encoding="utf-8") as f:
         lit_preds = [p for p in json.load(f) if p["drug"] == DRUG and float(p["dose_uM"]) == DOSE
                      and p["cell_line"] in (LINE_A, line_b)]
     key = lit_example["compound_key"]
@@ -116,7 +116,7 @@ def build(cell_dir=CELL_DIR, lit_dir=LIT_DIR, out_path=OUT_PATH):
         what=("Aggregates only: cells per RNA-derived phase and S and G2/M score histograms per well, the same-plate "
               "DMSO wells, the held-out cell-state predictions, and the compound's literature records. No "
               "single-cell profile."),
-        histogram_edges=json.loads(CELL_EXAMPLE.read_text())["histogram_edges"],
+        histogram_edges=json.loads(CELL_EXAMPLE.read_text(encoding="utf-8"))["histogram_edges"],
         lines=lines,
         literature=OrderedDict(compound_key=key, entry=index[key], predictions=sorted(
             lit_preds, key=lambda p: (p["cell_line"] != LINE_A, p["plate"]))),
@@ -125,12 +125,12 @@ def build(cell_dir=CELL_DIR, lit_dir=LIT_DIR, out_path=OUT_PATH):
         assert check["recomputed"] is not None and abs(check["recomputed"] - check["stored"]) < 1e-9, check
     example["sha256"] = OrderedDict(lines=_digest(example["lines"]), literature=_digest(example["literature"]))
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(example, indent=1) + "\n")
+    out_path.write_text(json.dumps(example, indent=1) + "\n", encoding="utf-8")
     return example
 
 
 def check(path=OUT_PATH, cell_dir=CELL_DIR):
-    example = json.loads(Path(path).read_text())
+    example = json.loads(Path(path).read_text(encoding="utf-8"))
     problems = []
     if example.get("format") != FORMAT:
         problems.append(f"format is {example.get('format')}")
@@ -143,7 +143,7 @@ def check(path=OUT_PATH, cell_dir=CELL_DIR):
             problems.append(f"{r['cell_line']} {r['plate']}: stored {r['stored']} recomputed {r['recomputed']}")
     against_local = None
     if (cell_dir / "predictions.json.gz").exists():
-        with gzip.open(cell_dir / "predictions.json.gz", "rt") as f:
+        with gzip.open(cell_dir / "predictions.json.gz", "rt", encoding="utf-8") as f:
             local = {(p["sample"], p["cell_line"]): p for p in json.load(f)
                      if p["drug"] == example["drug"] and float(p["dose_uM"]) == example["dose_uM"]}
         stored = [(p["sample"], line["cell_line"], p) for line in example["lines"] for p in line["predictions"]]

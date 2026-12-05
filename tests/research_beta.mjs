@@ -150,10 +150,45 @@ try {
     (await text("#cmp-dataset")).includes("Tahoe-100M") &&
     (await page.$$eval("#cmp-source a", ns => ns.map(n => n.href))).some(h => h.includes("349e2a55f5538a3e73b32a06c6bdd8e9e87011e8")) &&
     (await page.locator("#cmp-wells tr").count()) >= 5);
-  const litRows = await page.locator("#cmp-lit-table tr").count();
+  // What a researcher reads on screen, checked against the committed example file read here directly (not
+  // through Python): the two cell models, the dose, the unit, and each prediction as the mean of the
+  // per-plate predictions recorded in the file.
+  const example = JSON.parse(fs.readFileSync(path.join(ROOT, "examples", "compare", "tahoe-topotecan-bt474-sw480.json"), "utf8"));
+  const pickText = async sel => page.$eval(sel, s => s.options[s.selectedIndex].textContent);
+  let recOk = true; const recDetail = [];
+  for (const [i, role] of [[0, "A"], [1, "B"]]) {
+    const line = example.lines[i];
+    for (const m of CELL_STATE.slice(1)) {
+      const recorded = line.predictions.map(p => p[m]).reduce((a, b) => a + b, 0) / line.predictions.length;
+      const s = await value(`#cmp-table tr[data-row="${m}"] td[data-role="${role}"]`);
+      recOk = recOk && close(s, recorded);
+      if (m === "M1_drug_dose") recDetail.push(`${line.cell_name} M1 ${fmtPp(s)}`);
+    }
+  }
+  check("cycling: on screen, BT-474 and SW480 at 0.5 µM, in pp, with the predictions recorded in the committed example",
+    (await pickText("#cmp-a")).includes("BT-474") && (await pickText("#cmp-b")).includes("SW480") && (await pickText("#cmp-dose")).startsWith("0.5 µM") &&
+    (await cellText("measured", "A")).includes("pp") && (await cellText("measured", "B")).includes("pp") && recOk &&
+    (await page.$$eval("#cmp-source a", (ns, rel) => ns.some(n => n.href === rel), example.release)),
+    recDetail.join(", ") + `; source ${example.release.split("/tree/")[1].slice(0, 7)}`);
+  const litCards = await page.locator("#cmp-lit-records .lit-rec").count();
   check("cycling literature: the measured records for the compound are listed with their source",
-    litRows > 1 && (await text("#cmp-lit-counts")).length > 0 && (await page.$$eval("#cmp-lit a", ns => ns.some(n => /pubmed|doi\.org|ebi\.ac\.uk/.test(n.href)))),
-    `${litRows - 1} rows`);
+    litCards > 0 && (await text("#cmp-lit-counts")).length > 0 && (await page.$$eval("#cmp-lit a", ns => ns.some(n => /pubmed|doi\.org|ebi\.ac\.uk/.test(n.href)))),
+    `${litCards} records`);
+  // Laptop width (this page is 1280 px wide): every record keeps the assay, exposure, finding and source in
+  // their own labelled fields, at a readable size, with no sideways scrolling.
+  const readable = await page.$$eval("#cmp-lit-records .lit-rec", cards => cards.map(card => {
+    const field = label => [...card.querySelectorAll(".lit-fields > div")].find(d => d.querySelector("dt").textContent === label);
+    const box = n => n ? n.getBoundingClientRect() : null;
+    const parts = { assay: field("Assay and endpoint"), exposure: field("Exposure"), source: field("Source"), finding: card.querySelector(".lit-finding") };
+    return Object.fromEntries(Object.entries(parts).map(([k, n]) => [k, n ? { w: box(n).width, right: box(n).right,
+      px: parseFloat(getComputedStyle(n.querySelector("dd") || n).fontSize), text: (n.querySelector("dd") || n).textContent.trim() } : null]));
+  }));
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  const badCards = readable.filter(c => Object.values(c).some(f => !f || !f.text || f.px < 13 || f.right > 1280) ||
+    c.assay.w < 600 || c.source.w < 600 || c.exposure.w < 150);
+  check("cycling literature at 1280 px: assay, exposure, finding and source are each readable in every record",
+    readable.length === litCards && badCards.length === 0 && wide,
+    `${readable.length} records; first: ${readable[0] ? `${readable[0].finding.text} | ${readable[0].exposure.text}` : "none"}`);
   check("cycling: the mechanism annotation change between ChEMBL releases is stated", (await text("#cmp-mechanism")).includes("ChEMBL 35"));
   await shot("1-cycling");
 

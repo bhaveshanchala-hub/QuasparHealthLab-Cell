@@ -165,7 +165,7 @@ class LiteratureData:
 
     def _read(self, key):
         p = self.paths[key]
-        return json.loads(p.read_text()) if p.exists() else None
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
     def _load(self):
         if self._loaded:
@@ -173,14 +173,14 @@ class LiteratureData:
         self.index, self.preds = {}, defaultdict(list)
         self.result, self.corpus, self.audit = self._read("result"), self._read("corpus"), self._read("audit")
         if self.paths["index"].exists() and self.paths["predictions"].exists():
-            with gzip.open(self.paths["index"], "rt") as f:
+            with gzip.open(self.paths["index"], "rt", encoding="utf-8") as f:
                 self.index = json.load(f)
-            with gzip.open(self.paths["predictions"], "rt") as f:
+            with gzip.open(self.paths["predictions"], "rt", encoding="utf-8") as f:
                 for p in json.load(f):
                     self.preds[(p["drug"], float(p["dose_uM"]), p["cell_line"])].append(p)
             self.source = "local"
         elif self.paths["example"].exists():
-            self._from_example(json.loads(self.paths["example"].read_text()))
+            self._from_example(json.loads(self.paths["example"].read_text(encoding="utf-8")))
             self._add_compare_examples()
             self.source = "example"
         else:
@@ -192,7 +192,7 @@ class LiteratureData:
         if self.compare_dir is None or not self.compare_dir.is_dir():
             return
         for path in sorted(self.compare_dir.glob("*.json")):
-            lit = json.loads(path.read_text()).get("literature")
+            lit = json.loads(path.read_text(encoding="utf-8")).get("literature")
             if not lit:
                 continue
             self.index[lit["compound_key"]] = lit["entry"]

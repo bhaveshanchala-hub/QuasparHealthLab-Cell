@@ -177,12 +177,17 @@ endpoints, units and models and are never put on one axis.
   sample, the measurements stay and each withheld prediction gives its reason.
 - **Synthetic example:** flagged SYNTHETIC on every measured value.
 
-Launch command, setups and a five-minute walkthrough:
-[docs/research-beta.md](docs/research-beta.md).
+Install and launch commands for macOS and Linux (`bash`) and Windows
+(PowerShell), setups and a five-minute walkthrough:
+[docs/research-beta.md](docs/research-beta.md). The workspace needs only
+`requirements-workspace.txt` (numpy, rdkit, duckdb). The full
+`requirements.txt` is for training and pulls PyTorch.
 
 ```bash
-python src/workspace.py serve
-python tests/test_compare_view.py
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-workspace.txt
+.venv/bin/python src/workspace.py serve
+.venv/bin/python tests/install_check.py --fresh
 node tests/research_beta.mjs --archive PATH/TO/GDSC2_public_raw_data_27Oct23.csv.zip
 ```
 

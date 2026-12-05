@@ -28,8 +28,10 @@ Sanger's official archive on this machine; see
 [published-walkthrough.md](published-walkthrough.md)) or **Load synthetic
 example** (made-up values that show every feature, run in blinded order).
 
-It needs Python 3.12 with `numpy`, `rdkit` and `duckdb` (the versions the unit
-tests use). Options: `--port N`, `--open-mode` (start with blinded mode off),
+It needs Python 3.12 with `numpy`, `rdkit` and `duckdb`, pinned in
+`requirements-workspace.txt` (`python -m pip install -r
+requirements-workspace.txt`). The install commands for each platform are in
+[research-beta.md](research-beta.md#install-and-launch). Options: `--port N`, `--open-mode` (start with blinded mode off),
 and before the command `--models auto|frozen|synthetic-demo` and
 `--work-dir DIR`.
 

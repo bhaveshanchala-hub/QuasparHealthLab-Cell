@@ -52,3 +52,4 @@ jobs:
           python src/published_example.py check
           python tests/test_compare_view.py
           python src/compare_example.py check
+          python tests/install_check.py --fresh
