@@ -466,6 +466,25 @@ class Records(unittest.TestCase):
             rows = br.TABLE["cycling"].read_text().splitlines()
             self.assertEqual(len(rows), 319)
 
+    def test_post_hoc_record_is_descriptive_and_names_the_result(self):
+        import blind_reveal_posthoc as ph
+        rows = [{"experiment": "1", "line": "A", "pt": 0.5, "pv": 1.0},
+                {"experiment": "1", "line": "B", "pt": 0.9, "pv": 0.8},
+                {"experiment": "3", "line": "A", "pt": 0.2, "pv": 0.6},
+                {"experiment": "1", "line": "A", "pt": 0.7, "pv": 1.0}]       # same vehicle arm, another drug
+        d = ph.describe(rows, np.array([0.2, 0.4]))
+        self.assertEqual(d["case_experiments"], 4)
+        self.assertEqual(d["mixseq_vehicle_arms"]["arms"], 3)                 # a shared vehicle arm counts once
+        self.assertEqual(d["mixseq_vehicle_arms"]["exactly_1"], 1)
+        self.assertEqual(d["share_of_case_experiments_with_an_increase"], 0.25)
+        self.assertEqual(d["tahoe_vehicle_lines"]["max"], 0.4)
+        out = ROOT / ph.OUT
+        if out.exists():
+            rec = json.loads(out.read_text())
+            self.assertIn("post hoc", rec["status"])
+            self.assertEqual(rec["lock_sha256"], br.sha256_file(br.LOCK))
+            self.assertEqual(rec["result_sha256"], br.sha256_file(br.RESULT["cycling"]))
+
 
 if __name__ == "__main__":
     unittest.main()

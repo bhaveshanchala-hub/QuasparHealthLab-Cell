@@ -7,21 +7,77 @@ final (`experiments/blind-comparison-1/conversion-final.json`). Nothing here
 changes its records. Research use only. Nothing here is a treatment
 recommendation.
 
-**State.** The shared gene-score endpoint **failed its registered feasibility
-check** (one of four criteria; see "Development result and feasibility"), so
-evaluation 2 is dropped as the plan requires and CellGemma is not run. The
-study owner chose to reveal evaluation 1 alone, as registered. The
-implementation changes for that path are described below and in
-`experiments/blind-reveal-1/addendum-1.json`, written before the lock. Not yet
-locked or revealed: no MIX-Seq expression matrix has been fetched or read, and
-no GPU has been rented.
+**State.** Locked, opened and revealed once, for evaluation 1 only. The
+shared gene-score endpoint **failed its registered feasibility check** (one of
+four criteria; see "Development result and feasibility"), so evaluation 2 was
+dropped as the plan requires and CellGemma was not run. No GPU was rented.
+
+## Result of the reveal (evaluation 1, cycling fraction)
+
+Lock sha256 `4f98e810…` (commit `028157c`), opening receipt sha256
+`6b85c368…` (commit `e06885c`), one start, no interruption. Records:
+`result-cycling.json`, `result-cycling-table.csv`, `reveal-attempts.jsonl`.
+
+**QHL did not beat zero change.** Errors are in percentage points (pp); lower
+is better.
+
+| Cases | Answered | QHL error | Zero-change error | QHL − zero (95% interval) | QHL within 10 pp | Zero within 10 pp |
+| --- | --- | --- | --- | --- | --- | --- |
+| All 318 | 246 (77.4%) | 18.97 | 18.86 | +0.11 (−0.22 to +0.29) | 50.0% (123) | 50.0% (123) |
+| New scaffold and new donor, 216 | 164 (75.9%) | 21.54 | 21.46 | +0.09 (−0.31 to +0.31) | 43.9% (72) | 43.9% (72) |
+| Mixed, 99 | 79 (79.8%) | 13.50 | 13.36 | +0.14 (−0.42 to +0.35) | 62.0% (49) | 62.0% (49) |
+| Familiar components, 3 | 3 | 21.92 | 21.80 | +0.12 (−0.53 to +0.44) | 2 of 3 | 2 of 3 |
+
+Both errors are on the cases QHL answered. The intervals for each error alone
+are wide (QHL 9.70 to 28.78, zero change 9.65 to 28.63 on the 246), because
+drugs differ a great deal. Per-drug means give the same picture (18.75 against
+18.76). QHL's answers are one small constant per dose (−1.02 to +0.60 pp),
+while the measured changes had a median of −6.6 pp and a mean absolute size of
+16.8 pp. QHL was closer than zero on 86 cases and farther on 160. Two cases
+crossed the 10 pp tolerance, one in each direction.
+
+**The 72 abstentions**, scored with zero change only:
+
+| Reason | Cases | Drugs | Mean measured change | Zero-change error | Within 10 pp |
+| --- | --- | --- | --- | --- | --- |
+| Drug unlike any training drug | 32 | AZD5991 | +0.98 | 2.76 | 31 |
+| Cell profile unlike any training line | 31 | 9 drugs | −13.52 | 14.73 | 20 |
+| Dose outside the trained range | 9 | Everolimus, 10 µM | −17.02 | 17.02 | 3 |
+| All abstained | 72 | | | 9.70 | 54 (75.0%) |
+
+Zero change on all 318 cases: 16.79 pp, 55.7% within 10 pp. Of the 216 cases
+with a new scaffold and a new donor, 52 were abstained: 32 for the drug and 20
+for the cells.
+
+**Ordering two cell lines.** 5,503 pairs share a drug, dose and experiment;
+2,074 respond differently. QHL ordered none of them: it gives one value per
+dose, so every pair it answered is a tie.
+
+| | Correct | Wrong | Tied | Not answered |
+| --- | --- | --- | --- | --- |
+| QHL, pairs that respond differently (2,074) | 0 | 0 | 1,717 | 357 |
+| QHL, all pairs (5,503) | 0 | 0 | 4,063 | 1,440 |
+| Zero change, pairs that respond differently | 0 | 0 | 2,074 | 0 |
+
+**Post hoc, not registered: the scale of the measurement**
+(`posthoc-1.json`, `python src/blind_reveal_posthoc.py`). The frozen cycling
+rule calls a median of 90% of MIX-Seq vehicle cells cycling (middle half 77%
+to 96%; 12 of 118 vehicle arms at exactly 100%). In the Tahoe-100M lines it
+was built on, the median is 34% and the highest is 76%. The platforms and
+protocols differ, and the rule's thresholds were set on Tahoe-100M. An arm
+near 100% can only go down: 19% of measured changes are increases. So the
+size of the MIX-Seq changes is not on the scale the model was trained on.
+This does not change the registered comparison. It means the result shows
+that the locked predictions do not transfer to this measurement, and it
+cannot separate a model failure from a mismatch in the measurement rule.
 
 ## Implementation changes before the lock (addendum 1)
 
 The cases, QHL's carried-forward predictions and abstentions, the zero-change
 comparison, the outcome, the metrics, the 10 pp tolerance, the strata, the
 bootstrap and the ordering rule are exactly as registered. What changed is
-how the reveal runs:
+how the reveal runs. The changes were written to
+`experiments/blind-reveal-1/addendum-1.json` before the lock:
 
 - **Cycling only.** With evaluation 2 dropped, the reveal computes no gene
   score: no universe mapping, pseudobulk or per-cell bootstrap is made, and
