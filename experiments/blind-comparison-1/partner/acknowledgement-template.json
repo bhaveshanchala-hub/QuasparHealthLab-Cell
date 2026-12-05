@@ -1,0 +1,20 @@
+{
+ "format": "qhl-blind-acknowledgement/1",
+ "experiment_id": "blind-comparison-1",
+ "statement": "I received the files listed below before releasing any outcome of the listed cases to Quaspar Health Lab, and I have not shared outcomes of these cases with the model developers.",
+ "received_utc": "YYYY-MM-DDTHH:MM:SSZ",
+ "cases_sha256": "<sha256 of the eligible case list>",
+ "lock_sha256": "<sha256 of lock.json>",
+ "prediction_files": {
+  "predictions-qhl.json": "<sha256>",
+  "predictions-cellgemma.json": "<sha256>",
+  "predictions-cellgemma-reference-only.json": "<sha256>",
+  "predictions-zero-change.json": "<sha256>"
+ },
+ "prior_exposure": {
+  "deposited_publicly": "yes | no | unknown",
+  "shared_with_a_model_developer": "yes | no | unknown",
+  "notes": ""
+ },
+ "data_holder": {"organisation": "", "role": "", "signed_by": "", "signed_utc": ""}
+}

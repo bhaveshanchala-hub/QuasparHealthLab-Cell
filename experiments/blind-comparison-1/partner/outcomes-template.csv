@@ -1,0 +1,4 @@
+case_row,experiment,cells_treated,cycling_cells_treated,cells_vehicle,cycling_cells_vehicle
+SYN-0001,EXP-A,212,61,198,117
+SYN-0002,EXP-A,87,49,104,60
+SYN-0003,EXP-B,143,47,160,93

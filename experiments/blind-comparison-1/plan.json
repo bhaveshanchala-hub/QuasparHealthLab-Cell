@@ -79,5 +79,13 @@
   "CellGemma is given a bulk pretreatment profile, not the single-cell control it was trained with, and its output passes through a conversion with its own error.",
   "50 to 150 cells per line: the counting error of a measured change is large (up to 10 pp).",
   "One study, 11 drugs at one dose each, 24 hours."
+ ],
+ "amendments": [
+  {
+   "utc": "2026-12-05",
+   "when": "Before the conversion was fitted, before any prediction was locked and before any MIX-Seq expression value was fetched. Made from MIX-Seq's gene list (genes.tsv) alone.",
+   "what": "Gene matching to MIX-Seq, made exact. MIX-Seq uses a 2014-era gene annotation, so a signature gene is matched under its current symbol or, failing that, under its 2016 name as listed in tahoe-cell-state-1's plan ('renamed_from_2016'). Control genes are matched by current symbol only. A symbol that appears more than once in genes.tsv is not used. From the gene list this gives S 41 of 43, G2/M 53 of 54, S controls 1,454 of 1,717 and G2/M controls 1,796 of 2,049.",
+   "changes_nothing_else": true
+  }
  ]
 }

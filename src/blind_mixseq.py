@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import io
 import json
 import zipfile
 from pathlib import Path
@@ -198,4 +197,4 @@ def open_matrix(dest: Path, archive: str, lock_path: Path):
     stem = [i.filename for i in z.infolist() if i.filename.endswith("/matrix.mtx")][0].rsplit("/", 1)[0]
     barcodes = z.read(f"{stem}/barcodes.tsv").decode().split()
     genes = [line.split("\t") for line in z.read(f"{stem}/genes.tsv").decode().splitlines()]
-    return barcodes, genes, io.TextIOWrapper(z.open(f"{stem}/matrix.mtx"), encoding="ascii")
+    return barcodes, genes, z.read(f"{stem}/matrix.mtx")
