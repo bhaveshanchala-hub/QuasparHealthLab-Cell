@@ -1331,6 +1331,19 @@ def fit_final(X, K, family, setting):
         m = cm.KronRidge(setting["lambda"]).fit(train, r, X.M)
         out["alpha"] = m.alpha
         return out
+    if family == "gbm_structure_expression":
+        # the fitted trees are stored as a pickle inside the checkpoint; reading them needs scikit-learn
+        import pickle
+        from sklearn.ensemble import HistGradientBoostingRegressor
+        f, t, c = gbm_features(X, np.arange(len(X.treatments)), np.arange(len(X.lines)))
+        obs = X.M[t, c]
+        varying = f[obs].std(0) > 0
+        model = HistGradientBoostingRegressor(max_iter=200, learning_rate=0.06, min_samples_leaf=20,
+                                              early_stopping=False, random_state=0, **setting)
+        model.fit(f[obs][:, varying], X.Y[t, c][obs])
+        out["varying"] = varying
+        out["pickle"] = np.frombuffer(pickle.dumps(model, protocol=4), dtype=np.uint8)
+        return out
     raise ValueError(f"{family} cannot be frozen in this checkpoint format")
 
 
@@ -1345,6 +1358,7 @@ class Predictor:
         if self.meta["format"] != CHECKPOINT_FORMAT:
             raise ValueError("not a cycle-response checkpoint")
         self.models = self.meta["models"]
+        self._trees = {}
 
     def cell_features(self, values_by_gene):
         """Standardised panel values -> (expression components, pathway activities, coverage)."""
@@ -1368,12 +1382,21 @@ class Predictor:
         spec = self.models[name]
         family, setting = spec["family"], spec["setting"]
         self.key = f"{name}/"
+        dose = np.asarray(dose, dtype=np.float64)
         n, m = len(dose), len(pcs)
         if family == "no_change":
             return np.zeros((n, m))
         base = self.base(np.asarray(dose, dtype=np.float64))[:, None]
         if family == "dose_mean":
             return np.repeat(base, m, 1)
+        if family == "gbm_structure_expression":
+            import pickle
+            if name not in self._trees:
+                self._trees[name] = pickle.loads(self.z[self.key + "pickle"].tobytes())
+            t, c = (a.ravel() for a in np.meshgrid(np.arange(n), np.arange(m), indexing="ij"))
+            f = np.hstack([np.asarray(fp)[t].astype(np.float32), np.log10(dose[t])[:, None].astype(np.float32),
+                           np.asarray(pcs)[c].astype(np.float32)])
+            return self._trees[name].predict(f[:, self.z[self.key + "varying"]]).reshape(n, m)
         kt = cm.tanimoto(fp, self.z["train_fp"]) * cm.dose_kernel(dose, self.z["train_dose"])
         if family == "structure_dose" or family.startswith("single_pathway:"):
             g0 = kt @ self.z[self.key + "u"]
@@ -1766,7 +1789,14 @@ def predict_one(smiles, dose_uM, exposure_h, expression, checkpoint=None, neares
     if blocking:
         return out
     dose = np.array([float(dose_uM)])
-    value = {m: float(P.predict(m, fp, dose, pcs, act)[0, 0]) for m in P.models}
+    value, unavailable = {}, {}
+    for m in P.models:
+        try:
+            value[m] = float(P.predict(m, fp, dose, pcs, act)[0, 0])
+        except ImportError:                                  # a comparison model that needs scikit-learn
+            if m == meta["selected"]:
+                raise
+            unavailable[m] = "needs scikit-learn, which is not installed here"
     level = min(meta["conformal_by_dose"], key=lambda d: abs(math.log10(float(d)) - math.log10(dose[0])))
     conf = meta["conformal_by_dose"][level]
     sel = meta["selected"]
@@ -1776,7 +1806,7 @@ def predict_one(smiles, dose_uM, exposure_h, expression, checkpoint=None, neares
         "interval_80_pp": [round(value[sel] - conf["half_width_80_pp"], 2), round(value[sel] + conf["half_width_80_pp"], 2)],
         "interval_95_pp": [round(value[sel] - conf["half_width_95_pp"], 2), round(value[sel] + conf["half_width_95_pp"], 2)],
         "interval_source": f"split conformal from development folds at {level} µM (n = {conf['n']})",
-        "by_model_pp": {m: round(v, 2) for m, v in value.items()}}
+        "by_model_pp": {m: round(v, 2) for m, v in value.items()}, "models_not_computed": unavailable}
     # closest measured experiments: nearest training drugs at the nearest dose, in the nearest training lines
     t_drug = np.array([t[0] for t in meta["train_treatments"]])
     t_dose = np.array([t[1] for t in meta["train_treatments"]])
