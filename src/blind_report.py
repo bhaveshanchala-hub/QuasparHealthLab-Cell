@@ -182,6 +182,7 @@ def predictions_section(panel, lock):
             out += [f"**Reference-only control.** The same conversion applied to CellGemma's reference prediction "
                     f"alone (no generation): {len(values)} cases, from {pp(min(values), signed=True)} to "
                     f"{pp(max(values), signed=True)} pp, mean {pp(sum(values) / len(values), signed=True)} pp.", ""]
+    out += check2_section()
     inputs = read("cellgemma-inputs.json")
     cg = read("predictions-cellgemma.json")
     if inputs:
@@ -224,6 +225,45 @@ def lock_section(lock):
     return out + [table(["Locked item", "sha256"], rows)]
 
 
+def check2_section():
+    """Conversion check 2: separately versioned, within Tahoe-100M."""
+    plan, res = read("conversion-check-2/plan.json"), read("conversion-check-2/result.json")
+    if not plan:
+        return []
+    d, c = plan["disclosure"], plan["conversion"]["coefficients"]
+    out = ["**Conversion check 2 (separately versioned; check 1 above is preserved unchanged).** A three-number "
+           f"conversion, {pp(c['intercept_pp'], 3, True)} pp {pp(c['slope_s_pp_per_unit'], 1, True)} × dS "
+           f"{pp(c['slope_g2m_pp_per_unit'], 1, True)} × dG, fitted only on check 1's 2,378 inspected rows and "
+           f"committed with the well rule and scoring rule before any fresh well was read. It is scored once on "
+           f"{d['new_treated_wells']} previously unused development treated wells ({d['wells_per_plate']} per plate; "
+           f"{d['new_drugs']} drugs and {d['new_scaffold_groups']} scaffold groups new to check 1). **Within-Tahoe "
+           f"only:** all {d['plates_shared_with_check_1']} plates, the same {d['cell_lines_eligible']} cell lines "
+           f"({d['donors_eligible']} donors) and the same {d['vehicle_wells_shared_with_check_1']} vehicle wells are "
+           "shared with check 1. Pass rule unchanged: Pearson ≥ 0.80 and error ≤ half the zero-change error on the "
+           "fresh rows.", ""]
+    if not res:
+        return out + ["Not scored yet.", ""]
+    cov = res["covered"]
+
+    def v(rec, signed=False, digits=2):
+        return f"{pp(rec['value'], digits, signed)} ({pp(rec['ci95'][0], digits, signed)} to {pp(rec['ci95'][1], digits, signed)})"
+
+    out += [f"Scored once, {res['scored_utc']}: {res['rows']:,} fresh rows from {cov['treated_wells']} wells, "
+            f"{cov['drugs']} drugs, {cov['scaffold_groups']} scaffold groups, {cov['cell_lines']} cell lines.", "",
+            table(["Measure (fresh rows)", "Value (95% interval)", "Criterion", ""],
+                  [["Conversion MAE, pp", v(res["conversion_mae_pp"]), f"≤ {pp(res['allowed_mae_pp'])} pp",
+                    "passes" if res["mae_passes"] else "**misses**"],
+                   ["Zero-change MAE, pp", v(res["zero_change_mae_pp"]), "", ""],
+                   ["Ratio (conversion ÷ zero change)", v(res["ratio_conversion_to_zero_change"], digits=3), "≤ 0.5",
+                    ""],
+                   ["Pearson", v(res["pearson"], digits=3), "≥ 0.80",
+                    "passes" if res["pearson_passes"] else "**misses**"]], right=(1,)), "",
+            f"**{'Passed' if res['passed'] else 'Missed'}.** Counting floor on these rows "
+            f"{pp(res['counting_floor_mae_pp'])} pp; {share(res['bootstrap_share_passing_both'])} of bootstrap draws "
+            f"pass both criteria. {res['consequence']}", ""]
+    return out
+
+
 def missing_section(lock, result):
     """What stands between the present state and the table of numbers."""
     if result:
@@ -233,9 +273,17 @@ def missing_section(lock, result):
     if conv is None:
         items.append("The conversion's development check has not been run.")
     elif not conv["passed"]:
-        items.append("**A conversion that passes a development check.** The pre-registered one failed, so the plan "
-                     "gives CellGemma no cycling-fraction prediction. Changing the conversion or its pass bar is a "
-                     "change to the pre-registration; it has not been made.")
+        res2 = read("conversion-check-2/result.json")
+        if res2 and res2["passed"]:
+            pass
+        elif res2:
+            items.append("**A conversion that passes a development check.** Check 1 failed, and the separately "
+                         "versioned check 2 also missed on fresh Tahoe wells, so CellGemma has no cycling-fraction "
+                         "prediction to score.")
+        else:
+            items.append("**A conversion that passes a development check.** The pre-registered one failed, so the "
+                         "plan gives CellGemma no cycling-fraction prediction. Check 2 (a separately versioned "
+                         "three-number conversion) is frozen and not yet scored.")
     if not cg:
         items.append("**CellGemma's generations.** They need a rented GPU; none has been rented.")
     if lock and not lock["complete"]:

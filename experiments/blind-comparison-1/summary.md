@@ -92,6 +92,10 @@ Pass needs out-of-fold Pearson ≥ 0.8 and out-of-fold MAE ≤ 0.5 × the zero-c
 
 The variant in the second row was looked at after the failure, on the rows it would be judged on. It is shown to size the gap, not as a passing conversion: it also misses the pre-registered bar.
 
+**Conversion check 2 (separately versioned; check 1 above is preserved unchanged).** A three-number conversion, -0.535 pp +332.4 × dS +121.2 × dG, fitted only on check 1's 2,378 inspected rows and committed with the well rule and scoring rule before any fresh well was read. It is scored once on 84 previously unused development treated wells (6 per plate; 84 drugs and 78 scaffold groups new to check 1). **Within-Tahoe only:** all 14 plates, the same 29 cell lines (29 donors) and the same 28 vehicle wells are shared with check 1. Pass rule unchanged: Pearson ≥ 0.80 and error ≤ half the zero-change error on the fresh rows.
+
+Not scored yet.
+
 **CellGemma.** `google/cellgemma-e4b` at revision `6212145e0131d3744171739ea5232afc6aaa7c76`, decoder `tahoe`. Weights, decoder, reference shift and tokenizer are pinned by sha256 in `cellgemma-inputs.json`. 318 prompts, sha256 `bf94587de64477cd1dd274bd47b91a6c10cec89f7834d2ea1ca9422d6159d731`, 4,165 tokens each (median).
 
 **Not run.** CellGemma has 7.7 billion parameters (15.5 GB of weights); it does not fit the 4-CPU, 15 GB machine this work runs on, and needs a rented GPU. No GPU has been rented. Without a conversion that passed, running it would not yield a scorable prediction, so there is nothing to rent a GPU for yet.
@@ -120,7 +124,7 @@ First locked 2026-12-05T14:47:57Z; updated 2026-12-05T14:47:57Z. **Not complete*
 
 ## What is missing
 
-1. **A conversion that passes a development check.** The pre-registered one failed, so the plan gives CellGemma no cycling-fraction prediction. Changing the conversion or its pass bar is a change to the pre-registration; it has not been made.
+1. **A conversion that passes a development check.** The pre-registered one failed, so the plan gives CellGemma no cycling-fraction prediction. Check 2 (a separately versioned three-number conversion) is frozen and not yet scored.
 2. **CellGemma's generations.** They need a rented GPU; none has been rented.
 3. **A complete lock.** It holds QHL's and zero change's predictions; CellGemma's and the reference-only control's are missing.
 4. **The measured changes.** No MIX-Seq expression matrix has been fetched. The scorer reads them once, after the lock is complete, so there is no table of measured values or errors yet.

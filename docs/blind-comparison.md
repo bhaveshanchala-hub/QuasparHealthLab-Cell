@@ -94,6 +94,44 @@ pre-registration (a revised conversion, a pass bar that accounts for counting
 noise, and a check on development wells not yet used) is a decision for the
 study owner; it has not been made here, and the lock would record it.
 
+## Conversion check 2: within Tahoe, separately versioned
+
+Check 1 and its records (`conversion.json`, `conversion-diagnostics.json`,
+`lock.json`) are kept as they are. Check 2 lives in
+`experiments/blind-comparison-1/conversion-check-2/` and in
+`src/blind_conversion_check2.py`, so the scorer file hashed in the lock is
+not changed.
+
+- **Conversion:** three numbers (intercept, a slope on the S score change, a
+  slope on the G2/M score change), fitted by least squares on the 2,378
+  development rows check 1 already inspected, and on nothing else. This form
+  was picked after check 1 failed, which is why it is checked on rows not
+  yet seen.
+- **Fresh wells, chosen from metadata:** per plate, in a fixed hash order,
+  the first 6 development treated wells that check 1 did not use, whose drug
+  and scaffold group check 1 did not use, with no drug twice. That gives 84
+  wells, 84 drugs and 78 scaffold groups, none shared with check 1. Doses:
+  27 at 0.05 µM, 24 at 0.5 µM, 33 at 5 µM.
+- **What is shared, and why this is only a within-Tahoe check:** all 14
+  plates, the same 29 development cell lines (29 donors) and the same 28
+  vehicle wells. The vehicle pools' cycling fractions were already inspected
+  in check 1, and every fresh row on a plate and line shares that pool.
+  Passing says the conversion carries to new drugs in the same experiment,
+  not to a new study, assay or cell population.
+- **Order:** coefficients, well list, code and scoring rule were committed
+  and pushed before any fresh well was streamed. The stream refuses to start
+  otherwise, and the scorer runs once.
+- **Rule, unchanged from check 1:** Pearson ≥ 0.80 and mean absolute error
+  ≤ half the zero-change error, on the point estimates over all fresh rows.
+  Both errors, their ratio and the correlation are reported with 95%
+  intervals from a two-way cluster bootstrap over drugs and cell lines.
+- **Consequence:** if it misses, the result is recorded, no conversion is
+  used and MIX-Seq stays sealed. If it passes, an eight-case GPU timing run
+  is proposed for approval; nothing is rented without it, and MIX-Seq stays
+  sealed until the lock is complete.
+
+The result is in the summary.
+
 ## Scoring, fixed before unblinding
 
 - **Table**: one row per case with drug, dose, cell line, both predictions,
