@@ -7,14 +7,42 @@ final (`experiments/blind-comparison-1/conversion-final.json`). Nothing here
 changes its records. Research use only. Nothing here is a treatment
 recommendation.
 
-**State.** The development step is done and **the shared gene-score endpoint
-failed its registered feasibility check** (one of four criteria; see
-"Development result and feasibility" below). Under the plan, evaluation 2 is
-dropped and CellGemma is not run. Nothing is locked yet and nothing is
-revealed: whether to reveal evaluation 1 alone or register an amendment first
-is the study owner's decision. MIX-Seq outcomes are sealed. No MIX-Seq
-expression matrix has been fetched or read, CellGemma has not been run, and no
-GPU has been rented.
+**State.** The shared gene-score endpoint **failed its registered feasibility
+check** (one of four criteria; see "Development result and feasibility"), so
+evaluation 2 is dropped as the plan requires and CellGemma is not run. The
+study owner chose to reveal evaluation 1 alone, as registered. The
+implementation changes for that path are described below and in
+`experiments/blind-reveal-1/addendum-1.json`, written before the lock. Not yet
+locked or revealed: no MIX-Seq expression matrix has been fetched or read, and
+no GPU has been rented.
+
+## Implementation changes before the lock (addendum 1)
+
+The cases, QHL's carried-forward predictions and abstentions, the zero-change
+comparison, the outcome, the metrics, the 10 pp tolerance, the strata, the
+bootstrap and the ordering rule are exactly as registered. What changed is
+how the reveal runs:
+
+- **Cycling only.** With evaluation 2 dropped, the reveal computes no gene
+  score: no universe mapping, pseudobulk or per-cell bootstrap is made, and
+  only `result-cycling.json` and `result-cycling-table.csv` are written.
+- **Opening receipt.** `python src/blind_reveal.py open` writes
+  `opening.json` once (exclusive create, flushed to disk). It holds the
+  sha256 of the pushed lock, the commit that holds it, the evaluation opened
+  and the one dropped. It is committed and pushed. `reveal` reads nothing
+  unless the lock and the receipt are both pushed and the receipt names the
+  current lock.
+- **Recovery.** If a run stops after the receipt and before a result exists,
+  `reveal` can be started again. The receipt is never rewritten. Every start
+  and the completion are appended to `reveal-attempts.jsonl`, and the result
+  records the receipt's sha256, its original time and the number of
+  interrupted starts. Once a result exists, `reveal` refuses.
+- **Atomic results, untouched lock.** Each table and result is written to a
+  temporary file and renamed, the result last. `lock.json` is not edited
+  after the reveal, so its sha256 stays the one the receipt and result name.
+- **Lock contents.** The lock lists the evaluation it covers, and the sha256
+  of the addendum, the feasibility record and the dropped evaluation's
+  development and checkpoint records.
 
 ## Development result and feasibility
 
@@ -157,16 +185,16 @@ ties, and that is reported as it is.
 | CellGemma | `src/cellgemma_run.py` on a rented GPU, **only after approval** | the locked prompts and pinned weights |
 | Import | `python src/blind_reveal.py cellgemma-import generations.jsonl` | the generated text |
 | Lock | `python src/blind_reveal.py lock` | every prediction file |
+| Open | `python src/blind_reveal.py open` | the pushed lock; writes the receipt once |
 | Reveal, once | `python src/blind_reveal.py reveal` | **MIX-Seq expression, for the first time** |
 
 `reveal` opens matrices only through `blind_mixseq.open_matrix` with this
 study's lock, which refuses until the lock is complete. It also refuses unless
-the lock is pushed and unchanged, and it runs once. The cycling and
-gene-score results go to separate files and tables:
-`result-cycling.json` and `result-cycling-table.csv`, and
-`result-gene-score.json` and `result-gene-score-table.csv`. Each table has one
-row per case with drug, dose, cell line, each eligible prediction, the
-measured value and the absolute error.
+the lock and the opening receipt are pushed and unchanged, and it refuses
+once a result exists. The cycling result goes to `result-cycling.json` and
+`result-cycling-table.csv`: one row per case with drug, dose, cell line, the
+prediction or the abstention reason, the measured value and the absolute
+error. Had evaluation 2 run, its result would have gone to separate files.
 
 ## Tests
 
@@ -174,5 +202,6 @@ measured value and the absolute error.
 gene universe with aliases and duplicates, the score's invariance to library
 size, the Tahoe reducer against a direct pseudobulk, halves and vehicle pools,
 the feasibility criteria, both evaluations with ties and abstentions, the
-MIX-Seq arm measurement and its bootstrap, the sealing, and the consistency of
-the committed records.
+MIX-Seq arm measurement and its bootstrap, the cycling-only path, the
+write-once receipt, an interrupted run and its recovery, the sealing, and the
+consistency of the committed records.

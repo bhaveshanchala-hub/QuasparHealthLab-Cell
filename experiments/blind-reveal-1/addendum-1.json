@@ -1,0 +1,48 @@
+{
+ "format": "qhl-blind-reveal-addendum/1",
+ "study": "blind-reveal-1",
+ "made_utc": "2026-12-05T20:39:00Z",
+ "status": "written and committed before the lock; no MIX-Seq expression matrix has been fetched or read",
+ "decision": {
+  "evaluation_2": "dropped, as the registered feasibility rule requires: the projected MIX-Seq counting SD is 1.42 times the Tahoe-100M signal SD (bar 0.50); the other three criteria pass. See gene-score/feasibility.json.",
+  "evaluation_1": "revealed alone, as registered: QHL's carried-forward cycling predictions and abstentions against the measured 24-hour change in cycling fraction and against zero change",
+  "decided_by": "the study owner, after the feasibility result and before the lock",
+  "cellgemma": "not run; no GPU is rented"
+ },
+ "unchanged": [
+  "the 318 cases and their sha256",
+  "QHL's carried-forward predictions and abstentions (byte identical, sha256 in the plan)",
+  "the zero-change comparison",
+  "the outcome definition, the metrics, the 10 pp tolerance, the strata, the bootstrap (draws and seed)",
+  "the ordering rule, its tie width and its counting standard error",
+  "the decision rules of the plan"
+ ],
+ "implementation_changes": [
+  {
+   "change": "cycling-only measurement",
+   "what": "when evaluation 2 is dropped, reveal computes no gene score: arm_measure and measure run without the gene-score definition, no universe mapping, pseudobulk or per-cell bootstrap is made, and only result-cycling.json and result-cycling-table.csv are written",
+   "why": "a dropped endpoint must not be computed at the reveal"
+  },
+  {
+   "change": "opening receipt",
+   "what": "a new command, open, writes experiments/blind-reveal-1/opening.json once (exclusive create, flushed to disk) with the sha256 of the pushed lock, the commit that holds it, the evaluations opened and the ones dropped. It is committed and pushed. reveal refuses to read any outcome unless the lock and the receipt are both committed and pushed and the receipt names the current lock",
+   "why": "a durable record that outcomes were opened, made before the first read"
+  },
+  {
+   "change": "recovery after an interruption",
+   "what": "if a run stops after the receipt and before a result exists, reveal may be started again. The receipt is never rewritten. Every start and the completion are appended to reveal-attempts.jsonl, and the result records the receipt's sha256, its original time, and the number of interrupted starts. Once a result file exists, reveal refuses",
+   "why": "a download or machine failure must not erase or re-date the opening record"
+  },
+  {
+   "change": "result files written atomically; the lock is not edited after the reveal",
+   "what": "each table and result is written to a temporary file and renamed, the result last. lock.json is no longer updated with a reveal time, so its sha256 stays the one the receipt and the result name",
+   "why": "no half-written result can be mistaken for a finished one, and the lock digest stays verifiable"
+  },
+  {
+   "change": "lock contents",
+   "what": "the lock lists the evaluations it covers (cycling only), the sha256 of this addendum, of the feasibility record and of the dropped evaluation's development and checkpoint records",
+   "why": "the lock names every record the reveal depends on"
+  }
+ ],
+ "tests": "tests/test_blind_reveal.py: the cycling-only path computes no gene score; the receipt cannot be written twice; an interrupted synthetic run resumes with the receipt byte-identical; a second reveal is refused; a receipt naming another lock is refused"
+}

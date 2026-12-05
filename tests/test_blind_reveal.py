@@ -271,6 +271,116 @@ class Development(unittest.TestCase):
             self.assertTrue(any(r.startswith("dose") for r in out["withheld_reasons"]))
 
 
+def synthetic_arm(seed, n_cycling, n_resting, lines=("ACH-0", "ACH-1")):
+    """A tiny 10x-style arm: cycling cells express the signature genes, resting cells do not."""
+    plan = json.loads((ROOT / "experiments" / "tahoe-cell-state-1" / "plan.json").read_text())
+    rec = json.loads((ROOT / "experiments" / "tahoe-cell-state-1" / "control-genes.json").read_text())
+    sig, controls = plan["state"]["signature"], rec["control_symbols"]
+    cyc = set(sig["s_genes"]) | set(sig["g2m_genes"])
+    symbols = sorted(cyc | set(controls["S"][:300]) | set(controls["G2M"][:300]))
+    rng = np.random.default_rng(seed)
+    is_sig = np.array([s in cyc for s in symbols])
+    cells, entries, barcodes = [], [], []
+    k = 0
+    for line, (nc, nr) in zip(lines, zip(n_cycling, n_resting)):
+        for cycling in [True] * nc + [False] * nr:
+            counts = rng.poisson(np.where(is_sig, 6.0 if cycling else 0.02, 1.0))
+            counts[0] = max(counts[0], 1)
+            barcodes.append(f"CELL{k:05d}-1")
+            cells.append((barcodes[-1], line))
+            entries += [(g + 1, k + 1, int(v)) for g, v in enumerate(counts) if v]
+            k += 1
+    text = "%%MatrixMarket matrix coordinate integer general\n%\n" + f"{len(symbols)} {k} {len(entries)}\n"
+    return barcodes, symbols, (text + "".join(f"{g} {c} {v}\n" for g, c, v in entries)).encode(), cells
+
+
+class CyclingOnly(unittest.TestCase):
+    def test_without_a_gene_score_definition_only_cells_and_cycling_are_measured(self):
+        barcodes, symbols, data, cells = synthetic_arm(4, n_cycling=(10, 40), n_resting=(50, 20))
+        out, coverage = br.arm_measure(barcodes, symbols, data, cells)
+        self.assertEqual(out, {"ACH-0": {"cells": 60, "cycling": 10}, "ACH-1": {"cells": 60, "cycling": 40}})
+        self.assertEqual(coverage["S"][0], coverage["S"][1])
+
+
+class OpeningReceipt(unittest.TestCase):
+    """The reveal on synthetic archives: a write-once receipt, an interrupted run, and its recovery."""
+
+    def setUp(self):
+        import blind_mixseq as mx
+        self.mx = mx
+        self.tmp = tempfile.TemporaryDirectory()
+        d = Path(self.tmp.name)
+        self.saved = (br.OPENING, br.ATTEMPTS, dict(br.RESULT), dict(br.TABLE), mx.ARMS, mx.arm_cells)
+        br.OPENING, br.ATTEMPTS = d / "opening.json", d / "reveal-attempts.jsonl"
+        br.RESULT = {k: d / f"result-{k}.json" for k in self.saved[2]}
+        br.TABLE = {k: d / f"table-{k}.csv" for k in self.saved[3]}
+        self.arms = {"T1.zip": synthetic_arm(11, n_cycling=(10, 40), n_resting=(50, 20)),
+                     "V1.zip": synthetic_arm(12, n_cycling=(36, 36), n_resting=(24, 24))}
+        mx.ARMS = (("1", "D1", "T1.zip", "V1.zip"),)
+        mx.arm_cells = lambda dest, experiment, archive, treated: [(b, "NAME", a) for b, a in self.arms[archive][3]]
+        cases = [{"case_id": f"D1|{j}", "drug": "D1", "dose_uM": 1.0, "cell_line": f"L{j}", "depmap_model": f"ACH-{j}",
+                  "experiments": ["1"], "at_least_100_cells": False, "qhl_stratum": "new_scaffold_and_new_donor",
+                  "cellgemma_stratum": "unknown"} for j in range(2)]
+        self.panel = {"cases": cases}
+        self.files = {"cycling": {"qhl": pred_file(self.panel, [0.5, None], "prediction_pp"),
+                                  "zero_change": pred_file(self.panel, [0.0, 0.0], "prediction_pp")}}
+
+    def tearDown(self):
+        br.OPENING, br.ATTEMPTS, br.RESULT, br.TABLE, self.mx.ARMS, self.mx.arm_cells = self.saved
+        self.tmp.cleanup()
+
+    def opener(self, fail_on=None):
+        def read(archive):
+            if archive == fail_on:
+                raise ConnectionError("the download stopped")
+            a = self.arms[archive]
+            return a[0], [["ENSG", s] for s in a[1]], a[2]
+        return read
+
+    def test_reveal_needs_a_receipt_for_this_lock(self):
+        with self.assertRaisesRegex(SystemExit, "no opening receipt"):
+            br.reveal(self.panel, self.files, "lock-a", opener=self.opener())
+        br.write_opening("lock-a", "commit-a", ["cycling"], ["gene_score"])
+        with self.assertRaisesRegex(SystemExit, "another lock"):
+            br.reveal(self.panel, self.files, "lock-b", opener=self.opener())
+        self.assertFalse(br.ATTEMPTS.exists())                      # nothing was read
+
+    def test_an_interrupted_run_resumes_under_the_original_receipt(self):
+        br.write_opening("lock-a", "commit-a", ["cycling"], ["gene_score"])
+        original = br.OPENING.read_bytes()
+        with self.assertRaisesRegex(SystemExit, "preserved"):       # the receipt is written once
+            br.write_opening("lock-a", "commit-b", ["cycling"], ["gene_score"])
+        with self.assertRaises(FileExistsError):
+            br.write_once(br.OPENING, b"{}")
+        with self.assertRaises(ConnectionError):                    # the treated arm is read, the vehicle fails
+            br.reveal(self.panel, self.files, "lock-a", opener=self.opener(fail_on="V1.zip"), log=lambda *_: None)
+        self.assertEqual(br.OPENING.read_bytes(), original)
+        self.assertFalse(any(p.exists() for p in br.RESULT.values()))
+        self.assertFalse(any(p.exists() for p in br.TABLE.values()))
+        with self.assertRaisesRegex(SystemExit, "preserved"):       # recovery cannot re-date the opening
+            br.write_opening("lock-a", "commit-a", ["cycling"], ["gene_score"])
+        out = br.reveal(self.panel, self.files, "lock-a", opener=self.opener(), log=lambda *_: None)
+        self.assertEqual(br.OPENING.read_bytes(), original)
+        res = out["cycling"]
+        self.assertEqual(res["opening"]["sha256"], br.sha256_file(br.OPENING))
+        self.assertEqual(res["opening"]["opened_utc"], json.loads(original)["opened_utc"])
+        self.assertEqual((res["opening"]["starts"], res["opening"]["interrupted_starts"]), (2, 1))
+        log = [json.loads(x) for x in br.ATTEMPTS.read_text().splitlines()]
+        self.assertEqual([(a["event"], a.get("kind")) for a in log],
+                         [("start", "first"), ("start", "resumed after an interrupted run"), ("complete", None)])
+        self.assertEqual(list(out), ["cycling"])                    # the dropped score is not computed or written
+        self.assertFalse(br.RESULT["gene_score"].exists())
+        self.assertAlmostEqual(res["measured"]["mean_abs_change"],
+                               round((abs(100 * (10 / 60 - 36 / 60)) + abs(100 * (40 / 60 - 36 / 60))) / 2, 4))
+        self.assertEqual(res["all_cases"]["answered_share"]["qhl"], 0.5)
+        table = br.TABLE["cycling"].read_text().splitlines()
+        self.assertEqual(len(table), 3)
+        self.assertNotIn("gene_score", table[0])
+        with self.assertRaisesRegex(SystemExit, "runs once"):
+            br.reveal(self.panel, self.files, "lock-a", opener=self.opener())
+        self.assertEqual(br.OPENING.read_bytes(), original)
+
+
 class Measurement(unittest.TestCase):
     def test_arm_score_matches_direct_pseudobulk_and_has_a_bootstrap_error(self):
         gs = tiny_score()
@@ -328,6 +438,33 @@ class Records(unittest.TestCase):
         self.assertEqual(len(gs["genes"]), gs["sizes"]["universe"])
         self.assertFalse(set(gs["cycle_index"]) & set(gs["control_index"]))
         self.assertEqual(plan["cases"]["eligible"], 318)
+
+    def test_lock_receipt_and_result_name_each_other(self):
+        if not br.LOCK.exists():
+            self.skipTest("not locked yet")
+        lock = json.loads(br.LOCK.read_text())
+        feas = json.loads(br.FEASIBILITY.read_text())
+        self.assertEqual(lock["entries"]["feasibility_sha256"], br.sha256_file(br.FEASIBILITY))
+        self.assertEqual(lock["entries"]["addenda_sha256"],
+                         {p.name: br.sha256_file(p) for p in sorted(br.EXP.glob("addendum-*.json"))})
+        if not feas["feasible"]:                                   # evaluation 2 dropped: cycling files only
+            self.assertEqual(lock["entries"]["evaluations"], ["cycling"])
+            self.assertEqual(sorted(lock["predictions"]), ["cycling/qhl", "cycling/zero_change"])
+            self.assertFalse(any(p.exists() for p in br.SCORE_PRED.values()))
+            self.assertFalse(br.RESULT["gene_score"].exists())
+        for name, (src, dst) in br.CARRIED.items():
+            self.assertEqual(lock["predictions"][f"cycling/{name}"]["sha256"], br.sha256_file(dst))
+        if br.OPENING.exists():
+            opening = json.loads(br.OPENING.read_text())
+            self.assertEqual(opening["lock_sha256"], br.sha256_file(br.LOCK))   # the lock is not edited afterwards
+            self.assertEqual(opening["endpoints"], lock["entries"]["evaluations"])
+        if br.RESULT["cycling"].exists():
+            res = json.loads(br.RESULT["cycling"].read_text())
+            self.assertEqual(res["lock_sha256"], br.sha256_file(br.LOCK))
+            self.assertEqual(res["opening"]["sha256"], br.sha256_file(br.OPENING))
+            self.assertEqual(res["all_cases"]["cases"], 318)
+            rows = br.TABLE["cycling"].read_text().splitlines()
+            self.assertEqual(len(rows), 319)
 
 
 if __name__ == "__main__":

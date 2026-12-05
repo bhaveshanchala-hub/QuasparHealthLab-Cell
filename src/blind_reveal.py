@@ -7,6 +7,7 @@
     python src/blind_reveal.py predict         # qhl-cycle-score-1, zero change, CellGemma reference only (CPU)
     python src/blind_reveal.py cellgemma-import FILE   # generations made on a GPU -> gene-score predictions
     python src/blind_reveal.py lock            # hash every prediction, abstention, version and scoring rule
+    python src/blind_reveal.py open            # write-once opening receipt naming the pushed lock
     python src/blind_reveal.py reveal          # reads MIX-Seq expression for the first time; runs once
 
 Evaluation 1 (cycling fraction). QHL's existing model, cycle-response-1, unchanged: its locked predictions and
@@ -953,11 +954,17 @@ def command_lock(args):
                           feasibility_sha256=sha256_file(FEASIBILITY), feasible=feas["feasible"],
                           cycle_response_1_checkpoint_sha256=cr.read_json(cr.CHECKPOINT_RECORD)["sha256"],
                           tolerance_pp=TOLERANCE_PP, ties=TIE)
-    if feas["feasible"]:
+    entries["evaluations"] = ["cycling", "gene_score"] if feas["feasible"] else ["cycling"]
+    entries["addenda_sha256"] = OrderedDict((p.name, sha256_file(p)) for p in sorted(EXP.glob("addendum-*.json")))
+    if DEVELOPMENT.exists():
         entries["development_sha256"] = sha256_file(DEVELOPMENT)
         entries["qhl_cycle_score_1_checkpoint_sha256"] = read_json(CHECKPOINT_RECORD)["sha256"]
+    if feas["feasible"]:
         entries["cellgemma"] = read_json(bc.PROMPTS_RECORD)["pins"]
         entries["cellgemma_prompts_sha256"] = read_json(bc.PROMPTS_RECORD)["prompts"]["sha256"]
+    else:
+        entries["evaluation_2"] = ("dropped by the registered feasibility rule: no gene-score prediction is locked, "
+                                   "CellGemma is not run, and reveal computes no gene score")
     entries["scoring_rule_sha256"] = OrderedDict((f, sha256_file(ROOT / f)) for f in SCORER_FILES)
     preds = OrderedDict()
     for name, path in required_files().items():
@@ -992,14 +999,25 @@ def command_lock(args):
 
 # --------------------------------------------------------------------------- reveal (reads MIX-Seq once)
 
-def arm_measure(barcodes, symbols, data, cells, gs, seed=SEED, draws=CELL_DRAWS):
-    """Per cell line of one arm: cells, cycling cells, the score of its pseudobulk and that score's bootstrap SE."""
-    from scipy import sparse
+def arm_measure(barcodes, symbols, data, cells, gs=None, seed=SEED, draws=CELL_DRAWS):
+    """Per cell line of one arm: cells and cycling cells; with ``gs``, also the score of its pseudobulk and that
+    score's bootstrap SE. Without ``gs`` (evaluation 2 dropped) no gene score is computed at all."""
     g, c, v, n_genes, n_cells = bc.parse_matrix(data)
     if n_cells != len(barcodes) or n_genes != len(symbols):
         raise SystemExit("matrix.mtx does not match barcodes.tsv or genes.tsv")
     sets, coverage = bc.mixseq_sets(symbols)
     phase, _ = bc.cell_phases(g, c, v, n_cells, sets)
+    if gs is None:
+        where = {b: i for i, b in enumerate(barcodes)}
+        missing = [b for b, _ in cells if b not in where]
+        if missing:
+            raise SystemExit(f"{len(missing)} classified barcodes are not in barcodes.tsv")
+        by_line = defaultdict(list)
+        for b, a in cells:
+            by_line[a].append(where[b])
+        return {a: {"cells": len(idx), "cycling": int(((phase[idx] == 1) | (phase[idx] == 2)).sum())}
+                for a, idx in sorted(by_line.items())}, coverage
+    from scipy import sparse
     row_of = defaultdict(list)
     for i, s in enumerate(symbols):
         row_of[s.upper()].append(i)
@@ -1038,8 +1056,9 @@ def arm_measure(barcodes, symbols, data, cells, gs, seed=SEED, draws=CELL_DRAWS)
     return out, coverage
 
 
-def measure(panel, gs, log=print, opener=None):
-    """Every case's two measured changes. Reads expression; only through an opener that checks this lock."""
+def measure(panel, gs=None, log=print, opener=None):
+    """Every case's measured change in cycling fraction and, with ``gs``, in the gene score. Reads expression;
+    only through an opener that checks this lock."""
     import blind_mixseq as mx
     opener = opener or (lambda archive: mx.open_matrix(bc.MIXSEQ, archive, LOCK))
     arms, coverage = {}, None
@@ -1062,11 +1081,13 @@ def measure(panel, gs, log=print, opener=None):
             t_arch, v_arch = archive_of[(e, c["drug"])]
             t, v = arm(e, t_arch, True)[c["depmap_model"]], arm(e, v_arch, False)[c["depmap_model"]]
             pt, pv = t["cycling"] / t["cells"], v["cycling"] / v["cells"]
-            rows.append({"experiment": e, "n_treated": t["cells"], "n_vehicle": v["cells"],
-                         "cycling": {"value": 100 * (pt - pv),
-                                     "var": 1e4 * (pt * (1 - pt) / t["cells"] + pv * (1 - pv) / v["cells"])},
-                         "gene_score": {"value": POINTS * (t["score"] - v["score"]),
-                                        "var": POINTS ** 2 * (t["score_se"] ** 2 + v["score_se"] ** 2)}})
+            row = {"experiment": e, "n_treated": t["cells"], "n_vehicle": v["cells"],
+                   "cycling": {"value": 100 * (pt - pv),
+                               "var": 1e4 * (pt * (1 - pt) / t["cells"] + pv * (1 - pv) / v["cells"])}}
+            if gs is not None:
+                row["gene_score"] = {"value": POINTS * (t["score"] - v["score"]),
+                                     "var": POINTS ** 2 * (t["score_se"] ** 2 + v["score_se"] ** 2)}
+            rows.append(row)
         measured[c["case_id"]] = rows
     return measured, coverage
 
@@ -1227,44 +1248,158 @@ def evaluate(panel, measured, files, endpoint):
     return res, table
 
 
-def command_reveal(args):
-    if any(p.exists() for p in RESULT.values()):
-        raise SystemExit("the reveal has happened; it runs once")
+OPENING = EXP / "opening.json"
+ATTEMPTS = EXP / "reveal-attempts.jsonl"
+
+
+def write_once(path, data: bytes):
+    """Create ``path`` with ``data`` and flush it to disk; fails if the file exists. Never overwrites."""
+    import os
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
+    d = os.open(Path(path).parent, os.O_RDONLY)
+    try:
+        os.fsync(d)
+    finally:
+        os.close(d)
+
+
+def append_durable(path, obj):
+    import os
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(obj, ensure_ascii=False) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+def replace_atomic(path, data: bytes):
+    import os
+    tmp = Path(path).with_name(Path(path).name + ".tmp")
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def write_opening(lock_sha256, lock_commit, endpoints, dropped):
+    """The opening receipt: written once, before the first outcome read, naming the pushed lock it opens under."""
+    record = OrderedDict(
+        format="qhl-blind-reveal-opening/1", study=STUDY, opened_utc=utc_now(), lock_sha256=lock_sha256,
+        lock_commit=lock_commit, endpoints=list(endpoints), dropped=list(dropped),
+        statement="Written once, immediately before the first MIX-Seq expression read of this study. It is never "
+                  "rewritten: a run that is interrupted after this point resumes under this same record, and every "
+                  "start is appended to reveal-attempts.jsonl.")
+    try:
+        write_once(OPENING, (json.dumps(record, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+    except FileExistsError:
+        old = read_json(OPENING)
+        raise SystemExit(f"opening.json exists (opened {old['opened_utc']}); it is preserved, not rewritten")
+    return record
+
+
+def verify_lock():
+    """The complete lock, checked against every file it names. Returns (lock, panel, {endpoint: {model: file}})."""
     lock = read_json(LOCK) if LOCK.exists() else {}
     if not lock.get("complete"):
         raise SystemExit("outcomes are sealed: the lock is not complete (missing: "
                          + ", ".join(lock.get("missing", ["lock.json"])) + ")")
-    if not committed_and_pushed([LOCK]):
-        raise SystemExit("the complete lock must be committed and pushed before the reveal")
     panel = bc.load_panel()
     e = lock["entries"]
-    if (panel["cases_sha256"] != e["cases_sha256"] or sha256_file(PLAN) != e["plan_sha256"]
-            or sha256_file(GENES) != e["gene_score_sha256"]):
-        raise SystemExit("the case list, plan or gene score changed after the lock")
-    changed = [f for f, d in e["scoring_rule_sha256"].items() if sha256_file(ROOT / f) != d]
+    now = OrderedDict(cases_sha256=panel["cases_sha256"], panel_sha256=sha256_file(bc.PANEL_PATH),
+                      plan_sha256=sha256_file(PLAN), gene_score_sha256=sha256_file(GENES),
+                      feasibility_sha256=sha256_file(FEASIBILITY),
+                      addenda_sha256=OrderedDict((p.name, sha256_file(p)) for p in sorted(EXP.glob("addendum-*.json"))))
+    changed = [k for k, v in now.items() if e.get(k) != v]
+    changed += [f for f, d in e["scoring_rule_sha256"].items() if sha256_file(ROOT / f) != d]
     if changed:
-        raise SystemExit("the scorer changed after the lock: " + ", ".join(changed))
+        raise SystemExit("changed after the lock: " + ", ".join(changed))
+    if set(required_files()) != set(lock["predictions"]):
+        raise SystemExit("the lock does not name exactly the required prediction files")
     files = defaultdict(OrderedDict)
     for name, path in required_files().items():
         if sha256_file(path) != lock["predictions"][name]["sha256"]:
             raise SystemExit(f"{path.name} changed after the lock")
         endpoint, model = name.split("/")
         files[endpoint][model] = read_json(path)
-    gs = read_json(GENES)
-    measured, coverage = measure(panel, gs)
-    for endpoint, recs in files.items():
-        res, table = evaluate(panel, measured, recs, endpoint)
-        res["lock_sha256"] = sha256_file(LOCK)
+    if sorted(files) != sorted(e["evaluations"]):
+        raise SystemExit("the locked evaluations do not match the prediction files")
+    return lock, panel, files
+
+
+def git_head():
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def command_open(args):
+    """Write the opening receipt. It is then committed and pushed; reveal refuses until it is."""
+    if any(p.exists() for p in RESULT.values()):
+        raise SystemExit("the reveal has happened; it runs once")
+    lock, _, files = verify_lock()
+    if not committed_and_pushed([LOCK]):
+        raise SystemExit("the complete lock must be committed and pushed before the opening receipt is written")
+    record = write_opening(sha256_file(LOCK), git_head(), sorted(files),
+                           [] if lock["entries"]["feasible"] else ["gene_score"])
+    print(json.dumps(record, indent=1))
+    print("commit and push opening.json, then run reveal")
+    return 0
+
+
+def reveal(panel, files, lock_sha256, gs=None, opener=None, log=print):
+    """Read the outcomes and write each evaluation's result. Requires the opening receipt; safe to run again after
+    an interruption (the receipt is kept as it is and the new start is logged); refuses once a result exists."""
+    if any(p.exists() for p in RESULT.values()):
+        raise SystemExit("the reveal has happened; it runs once")
+    if not OPENING.exists():
+        raise SystemExit("no opening receipt: run open, then commit and push opening.json")
+    opening = read_json(OPENING)
+    if opening["lock_sha256"] != lock_sha256:
+        raise SystemExit("the opening receipt names another lock; nothing is read")
+    if sorted(opening["endpoints"]) != sorted(files):
+        raise SystemExit("the opening receipt names other evaluations; nothing is read")
+    opening_sha = sha256_file(OPENING)
+    earlier = [json.loads(x) for x in ATTEMPTS.read_text(encoding="utf-8").splitlines()] if ATTEMPTS.exists() else []
+    starts = [a for a in earlier if a["event"] == "start"]
+    append_durable(ATTEMPTS, OrderedDict(event="start", attempt=len(starts) + 1, utc=utc_now(),
+                                         kind="first" if not starts else "resumed after an interrupted run",
+                                         opening_sha256=opening_sha, lock_sha256=lock_sha256))
+    measured, coverage = measure(panel, gs if "gene_score" in files else None, log=log, opener=opener)
+    done = utc_now()
+    for endpoint in sorted(files):
+        res, table = evaluate(panel, measured, files[endpoint], endpoint)
+        res["revealed_utc"] = done
+        res["lock_sha256"] = lock_sha256
+        res["opening"] = OrderedDict(sha256=opening_sha, opened_utc=opening["opened_utc"],
+                                     lock_commit=opening["lock_commit"], starts=len(starts) + 1,
+                                     interrupted_starts=len(starts))
         res["signature_gene_coverage_in_mixseq"] = coverage
-        write_json(RESULT[endpoint], res)
-        with TABLE[endpoint].open("w", encoding="utf-8", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(table[0]))
-            w.writeheader()
-            w.writerows(table)
-        print(json.dumps({endpoint: {k: res[k] for k in ("measured", "all_cases")}}, indent=1)[:4000])
-    lock["revealed_utc"] = utc_now()
-    lock["outcomes"] = "read once by reveal"
-    write_json(LOCK, lock)
+        import io
+        buf = io.StringIO(newline="")
+        w = csv.DictWriter(buf, fieldnames=list(table[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(table)
+        replace_atomic(TABLE[endpoint], buf.getvalue().encode("utf-8"))
+        replace_atomic(RESULT[endpoint], (json.dumps(res, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+    append_durable(ATTEMPTS, OrderedDict(event="complete", attempt=len(starts) + 1, utc=done,
+                                         opening_sha256=opening_sha))
+    return {e: read_json(RESULT[e]) for e in sorted(files)}
+
+
+def command_reveal(args):
+    if any(p.exists() for p in RESULT.values()):
+        raise SystemExit("the reveal has happened; it runs once")
+    lock, panel, files = verify_lock()
+    if not OPENING.exists():
+        raise SystemExit("no opening receipt: run open, then commit and push opening.json")
+    if not committed_and_pushed([LOCK, OPENING]):
+        raise SystemExit("the lock and the opening receipt must be committed and pushed before any outcome is read")
+    gs = read_json(GENES) if "gene_score" in files else None
+    results = reveal(panel, files, sha256_file(LOCK), gs)
+    for endpoint, res in results.items():
+        print(json.dumps({endpoint: {k: res[k] for k in ("measured", "all_cases", "opening")}}, indent=1)[:6000])
     return 0
 
 
@@ -1279,11 +1414,12 @@ def main(argv=None):
     p = sub.add_parser("cellgemma-import", help="generations made on a GPU -> gene-score predictions")
     p.add_argument("file")
     sub.add_parser("lock", help="hash predictions, versions and scoring rule")
-    sub.add_parser("reveal", help="read MIX-Seq once; refuses until the lock is complete and pushed")
+    sub.add_parser("open", help="write the opening receipt (once), tied to the pushed lock")
+    sub.add_parser("reveal", help="read MIX-Seq once; refuses until the lock and the opening receipt are pushed")
     args = parser.parse_args(argv)
     return {"register": command_register, "stream": command_stream, "develop": command_develop,
             "predict": command_predict, "cellgemma-import": command_cellgemma_import, "lock": command_lock,
-            "reveal": command_reveal}[args.command](args)
+            "open": command_open, "reveal": command_reveal}[args.command](args)
 
 
 if __name__ == "__main__":
