@@ -88,7 +88,7 @@ only for drug and cell pairs outside training.
 | Drugs / scaffold groups | 290 / 226 |
 | Cell lines = donors | 29 |
 | Wells / plates / studies | 1,000 / 14 / 1 |
-| Profile-level encoder: unique profiles that took an optimiser step | 17,197,948 (1,220 of 3,388 files, 97.8 min on 4 CPUs) |
+| Profile-level encoder: unique profiles that took an optimiser step | 47,760,451 (all 3,388 files, 95,624,334 rows read, 3.96 h on 4 CPUs) |
 | Inherited weights | none; 28,423,994 profiles reuse cell-cycle scores from `tahoe-cell-state-1` |
 | Imaging, counted apart | 803,853 JUMP well profiles of 112,117 compounds; imaged cells not counted |
 
@@ -286,8 +286,10 @@ time it was written); compare the numbers, not the digest. The GPU benchmark of 
   same culture that was treated.
 - Scaffold and donor grouping do not remove every similarity: related
   chemotypes and lines of the same tissue remain on both sides.
-- The profile-level encoder covered 17.2 million profiles, not the whole
-  release, and the encoder arm used its 3.6-million-profile checkpoint.
+- The encoder arm of the comparison used the profile-level encoder's
+  3.6-million-profile checkpoint. The encoder later finished the whole
+  release (47.8 million profiles), after the reserved test was scored; that
+  checkpoint has not been evaluated in any comparison.
 
 ## What this suggests next
 

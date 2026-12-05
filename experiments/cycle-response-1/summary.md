@@ -4,7 +4,7 @@ Written by `python src/cycle_summary.py` from the JSON files in this folder. Per
 
 ## Three answers
 
-1. **How much did QHL train on?** The response model was fitted on 28,302 well-by-line rows aggregated from 48,650,595 unique RNA profiles (47,201,247 treated, 1,449,348 vehicle): 290 drugs, 226 scaffold groups, 29 cell lines from 29 donors, 1,000 wells, 14 plates, 1 study. Separately, the profile-level encoder took optimiser steps on 17,197,948 unique profiles, each counted once. The two counts overlap and are not added. Imaging, counted apart: 803,853 JUMP well profiles of 112,117 compounds; imaged cells were not counted.
+1. **How much did QHL train on?** The response model was fitted on 28,302 well-by-line rows aggregated from 48,650,595 unique RNA profiles (47,201,247 treated, 1,449,348 vehicle): 290 drugs, 226 scaffold groups, 29 cell lines from 29 donors, 1,000 wells, 14 plates, 1 study. Separately, the profile-level encoder took optimiser steps on 47,760,451 unique profiles, each counted once. The two counts overlap and are not added. Imaging, counted apart: 803,853 JUMP well profiles of 112,117 compounds; imaged cells were not counted.
 2. **Which pattern replicated?** None. No pathway passed the pre-registered gate. The largest development gain was HALLMARK_HYPOXIA: +0.037 (-0.023 to +0.095) pp over structure and dose, positive in 5 of 5 scaffold folds and 5 of 5 donor folds, but below the 0.055 pp that the best of 50 shuffled gene sets reaches in 1 of 20 shuffles.
 3. **How much did it improve prediction for an unfamiliar drug and cell line over the strongest baseline?** It did not. Nothing beat the strongest baseline in development, so the baseline (dose mean (drug-blind, cell-blind)) is the frozen model. On the reserved test (3,811 conditions, 84 drugs, 16 cell lines, all unseen) its error is 4.19 (3.59 to 4.84) pp against 4.21 (3.62 to 4.85) pp for predicting no change: a difference of -0.023 (-0.083 to +0.032) pp.
 
@@ -20,7 +20,7 @@ The reserved test is within-study: same laboratory, plates and assay as training
 | Duplicated identifiers across the two scoring runs | 0 |
 | Of those, scored by the earlier experiment (inherited scores, no inherited weights) | 28,423,994 |
 | Unique profiles behind the response model's training rows | 48,650,595 |
-| Unique profiles the profile-level encoder took an optimiser step on | 17,197,948 |
+| Unique profiles the profile-level encoder took an optimiser step on | 47,760,451 |
 
 | Block | Rows | Conditions | Drugs | Scaffold groups | Cell lines | Donors | Wells | Plates | Treated profiles |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -36,10 +36,12 @@ The reserved test is within-study: same laboratory, plates and assay as training
 | 1 | 926,600 | 4.3 min | 2.6 min | 1.6 min | 13,043,688 | 1.38 GB |
 | 2 (resumed) | 2,696,842 | 18.5 min | 9.9 min | 8.6 min | 8,732,236 | 1.48 GB |
 | 3 (resumed) | 13,574,506 | 75.0 min | 42.1 min | 32.8 min | 10,852,879 | 1.57 GB |
+| 4 (resumed) | 24,975,141 | 114.2 min | 70.4 min | 43.5 min | 13,125,146 | 1.59 GB |
+| 5 (resumed) | 5,587,362 | 25.6 min | 16.0 min | 9.5 min | 13,073,784 | 1.59 GB |
 
-Total: 1220 files, 34,433,779 rows read, 17,197,948 unique profiles trained, 350,778 held out, 18,008 optimiser steps, 1.63 h wall. Held-out masked loss 0.3664 after the first file, 0.2801 at the end (predicting zero: 0.43842). Checkpoint sha256 `cacbbfb44726e67a544bd31d11498f9dfe144963d8766642124ab9792734f852`.
+Total: 3388 files, 95,624,334 rows read, 47,760,451 unique profiles trained, 974,803 held out, 49,996 optimiser steps, 3.96 h wall. Held-out masked loss 0.3664 after the first file, 0.25259 at the end (predicting zero: 0.45445). Checkpoint sha256 `836b32e0baa61844bf364cd72e02bef10d543e2f751212f8a0d2b91aebc1f9a3`.
 
-Segment 1 ran alone and is the clean CPU rate. Segments 2 and 3 shared the 4 CPUs with the development comparisons, and segment 3 ran at low priority, so their rates are lower bounds. The single-cell encoder arm of the comparison used the checkpoint after 256 files (3,623,442 unique profiles, sha256 e8ddd5159b6dec16e103c6994345cb2ff6ae27d6b5c6a2a4ded3b75679a48131), saved before any model was selected; training beyond it was not used by the response model.
+Segment 1 ran alone and is the clean CPU rate. Segments 2 and 3 shared the 4 CPUs with the development comparisons, and segment 3 ran at low priority, so their rates are lower bounds. Segments 4 and 5 ran at low priority with nothing else running. The run covers every expression file of the pinned release. The single-cell encoder arm of the comparison used the checkpoint after 256 files (3,623,442 unique profiles, sha256 e8ddd5159b6dec16e103c6994345cb2ff6ae27d6b5c6a2a4ded3b75679a48131), saved before any model was selected; training beyond it was not used by the response model, and segments 4 and 5 ran after the reserved test was scored. The full-release checkpoint has not been evaluated in any comparison.
 
 ## Development comparisons (identical rows, both sides held out)
 

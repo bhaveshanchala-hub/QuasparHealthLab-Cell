@@ -107,8 +107,11 @@ optimiser threads), first 64 files of the order, nothing else running:
 Derived from those: one loader thread decodes about 2,700 rows per second,
 the optimiser handles about 9,570 profiles per second on two CPU threads, and
 the download ran at 25 MB/s. Data loading, not the optimiser, set the pace.
-Every later segment of the run (which shared the machine with other jobs) is
-in the profile-level table of
+The run then resumed four times and finished the whole release on the same
+4 vCPUs: 3,388 files, 47,760,451 unique profiles trained, 3.96 hours of wall
+time, 343.5 GB downloaded. The two segments that ran with nothing else on the
+machine measured 13.1 million unique profiles per hour, the same as the first.
+Every segment is in the profile-level table of
 [`experiments/cycle-response-1/summary.md`](../experiments/cycle-response-1/summary.md).
 The container has no metered price, so the CPU pilot has a measured time and
 no measured dollar cost.

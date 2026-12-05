@@ -1,27 +1,27 @@
 {
  "format": "qhl-cycle-pretrain-report/1",
  "experiment_id": "cycle-response-1",
- "made_utc": "2026-12-05T07:22:33Z",
+ "made_utc": "2026-12-05T09:43:00Z",
  "modality": "single-cell RNA profiles",
  "study": "Tahoe-100M",
  "revision": "349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
- "files_trained": 1220,
- "rows_read": 34433779,
- "unique_profiles_trained": 17197948,
- "profile_passes": 17197948,
- "validation_profiles_held_out": 350778,
- "identifier_sum_mod_2_64": "11175699079309147397",
- "optimiser_steps": 18008,
+ "files_trained": 3388,
+ "rows_read": 95624334,
+ "unique_profiles_trained": 47760451,
+ "profile_passes": 47760451,
+ "validation_profiles_held_out": 974803,
+ "identifier_sum_mod_2_64": "12174171613017846597",
+ "optimiser_steps": 49996,
  "seconds": {
-  "wall": 5870.3,
-  "optimiser": 2579.5,
-  "loader_wait": 3275.6,
-  "loader_thread": 14287.3,
-  "checkpoint": 14.7
+  "wall": 14259.1,
+  "optimiser": 5758.1,
+  "loader_wait": 8459.1,
+  "loader_thread": 35004.7,
+  "checkpoint": 40.5
  },
  "parameters": 2165824,
- "checkpoint_sha256": "cacbbfb44726e67a544bd31d11498f9dfe144963d8766642124ab9792734f852",
- "checkpoint_bytes": 26143029,
+ "checkpoint_sha256": "836b32e0baa61844bf364cd72e02bef10d543e2f751212f8a0d2b91aebc1f9a3",
+ "checkpoint_bytes": 26385077,
  "loss_first": {
   "files": 1,
   "unique_profiles": 13909,
@@ -30,11 +30,11 @@
   "validation_zero_prediction_loss": 0.43693
  },
  "loss_last": {
-  "files": 1220,
-  "unique_profiles": 17197948,
-  "train_loss": 0.27418,
-  "validation_loss": 0.2801,
-  "validation_zero_prediction_loss": 0.43842
+  "files": 3388,
+  "unique_profiles": 47760451,
+  "train_loss": 0.25496,
+  "validation_loss": 0.25259,
+  "validation_zero_prediction_loss": 0.45445
  },
  "segments": [
   {
@@ -90,7 +90,43 @@
    "unique_profiles_per_hour": 10852879,
    "peak_host_memory_gb": 1.57,
    "peak_gpu_memory_gb": null
+  },
+  {
+   "started_utc": "2026-12-05T07:23:00Z",
+   "resumed": true,
+   "device": "cpu",
+   "device_name": "4 CPU threads",
+   "torch": "2.15.0+cpu",
+   "loader_workers": 4,
+   "stopped": "time limit reached",
+   "unique_profiles": 24975141,
+   "wall_seconds": 6850.2,
+   "optimiser_seconds": 2607.2,
+   "loader_wait_seconds": 4221.6,
+   "loader_thread_seconds": 16954.4,
+   "bytes_downloaded": 179072261263,
+   "unique_profiles_per_hour": 13125146,
+   "peak_host_memory_gb": 1.59,
+   "peak_gpu_memory_gb": null
+  },
+  {
+   "started_utc": "2026-12-05T09:17:22Z",
+   "resumed": true,
+   "device": "cpu",
+   "device_name": "4 CPU threads",
+   "torch": "2.15.0+cpu",
+   "loader_workers": 4,
+   "stopped": "all requested files trained",
+   "unique_profiles": 5587362,
+   "wall_seconds": 1538.5,
+   "optimiser_seconds": 571.4,
+   "loader_wait_seconds": 961.9,
+   "loader_thread_seconds": 3763.0,
+   "bytes_downloaded": 40336695936,
+   "unique_profiles_per_hour": 13073784,
+   "peak_host_memory_gb": 1.59,
+   "peak_gpu_memory_gb": null
   }
  ],
- "note": "Segment 1 ran alone and is the clean CPU rate. Segments 2 and 3 shared the 4 CPUs with the development comparisons, and segment 3 ran at low priority, so their rates are lower bounds. The single-cell encoder arm of the comparison used the checkpoint after 256 files (3,623,442 unique profiles, sha256 e8ddd5159b6dec16e103c6994345cb2ff6ae27d6b5c6a2a4ded3b75679a48131), saved before any model was selected; training beyond it was not used by the response model."
+ "note": "Segment 1 ran alone and is the clean CPU rate. Segments 2 and 3 shared the 4 CPUs with the development comparisons, and segment 3 ran at low priority, so their rates are lower bounds. Segments 4 and 5 ran at low priority with nothing else running. The run covers every expression file of the pinned release. The single-cell encoder arm of the comparison used the checkpoint after 256 files (3,623,442 unique profiles, sha256 e8ddd5159b6dec16e103c6994345cb2ff6ae27d6b5c6a2a4ded3b75679a48131), saved before any model was selected; training beyond it was not used by the response model, and segments 4 and 5 ran after the reserved test was scored. The full-release checkpoint has not been evaluated in any comparison."
 }
