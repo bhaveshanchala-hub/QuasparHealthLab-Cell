@@ -67,6 +67,6 @@
   "development_fit_macro_mae_pp": 4.1908,
   "predictions_finite": true
  },
- "reserved_test_opened": false,
+ "reserved_test_opened": true,
  "where": "The checkpoint stays on the machine that made it (.data-cache/cycle-response-1/checkpoint/). It holds aggregated Tahoe-100M outcomes and model arrays, no cell-level data."
 }
