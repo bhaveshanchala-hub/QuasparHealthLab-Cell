@@ -71,8 +71,16 @@ pip install -r requirements-pretrain.txt
 ```
 
 ```bash
+python src/cycle_pretrain.py train --device cuda --shards 2 --workers 16 --out runs/smoke
+```
+
+```bash
 python src/cycle_pretrain.py train --device cuda --shards 1024 --hours 1 --workers 16 --usd-per-hour PRICE --out runs/gpu-benchmark
 ```
+
+The first command is a two-file smoke test (about 56,000 rows, 190 MB): the
+trainer's GPU path could not be executed where it was written, so check that
+it finishes and prints a report before starting the timed run.
 
 The run stops when the 1,024 files are done or the hour is up, whichever comes
 first, and writes `runs/gpu-benchmark/report.json` and `checkpoint.pt`. Running
