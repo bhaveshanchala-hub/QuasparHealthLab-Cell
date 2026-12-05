@@ -45,10 +45,10 @@ jobs:
           echo "second launch (the same install, started again):"
           .venv/bin/python tests/install_check.py --fresh
       - name: Launch timing by stage (diagnostic)
+        if: runner.os != 'Windows'
         shell: bash
         run: |
-          py=.venv/bin/python; [ -x "$py" ] || py=.venv/Scripts/python.exe
-          "$py" - <<'PY'
+          .venv/bin/python - <<'PY'
           import socket, sys, tempfile, time
           sys.path.insert(0, "src")
           def timed(label, f):
