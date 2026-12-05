@@ -1,0 +1,2 @@
+{"event": "start", "attempt": 1, "utc": "2026-12-05T20:44:53Z", "kind": "first", "opening_sha256": "6b85c368932517a586dc9e4e0108d7b434d7c84b081f0a6d845bd107692a09b8", "lock_sha256": "4f98e810179cf9841af6014fe83a3e7b21fefc4b9bbd13c8a383a603e21d0152"}
+{"event": "complete", "attempt": 1, "utc": "2026-12-05T20:48:06Z", "opening_sha256": "6b85c368932517a586dc9e4e0108d7b434d7c84b081f0a6d845bd107692a09b8"}

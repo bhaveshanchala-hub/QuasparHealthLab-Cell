@@ -1,0 +1,723 @@
+{
+ "format": "qhl-blind-reveal-result/1",
+ "study": "blind-reveal-1",
+ "endpoint": "cycling",
+ "unit": "percentage points",
+ "tolerance": 10.0,
+ "revealed_utc": "2026-12-05T20:48:06Z",
+ "measured": {
+  "mean_abs_change": 16.7859,
+  "sd": 20.5755,
+  "measurement_floor": 3.7197,
+  "p5_p50_p95": [
+   -59.288,
+   -6.63,
+   5.512
+  ]
+ },
+ "all_cases": {
+  "cases": 318,
+  "drugs": 11,
+  "cell_lines": 99,
+  "answered_share": {
+   "qhl": 0.7736,
+   "zero_change": 1.0
+  },
+  "own_answered": {
+   "qhl": {
+    "cases": 246,
+    "mae": 18.9668,
+    "within_tolerance_share": 0.5
+   },
+   "zero_change": {
+    "cases": 318,
+    "mae": 16.7859,
+    "within_tolerance_share": 0.5566
+   }
+  },
+  "same_cases": {
+   "definition": "answered by qhl",
+   "cases": 246,
+   "qhl": {
+    "mae": {
+     "mean": 18.9668,
+     "ci95": [
+      9.6973,
+      28.7751
+     ]
+    },
+    "drug_macro_mae": 18.7466,
+    "within_tolerance_share": 0.5
+   },
+   "zero_change": {
+    "mae": {
+     "mean": 18.8611,
+     "ci95": [
+      9.6498,
+      28.6323
+     ]
+    },
+    "drug_macro_mae": 18.7562,
+    "within_tolerance_share": 0.5
+   }
+  },
+  "paired_difference_in_mae": {
+   "qhl_minus_zero_change": {
+    "mean": 0.1057,
+    "ci95": [
+     -0.2157,
+     0.2946
+    ]
+   }
+  }
+ },
+ "subsets": {
+  "QHL mixed": {
+   "cases": 99,
+   "drugs": 7,
+   "cell_lines": 82,
+   "answered_share": {
+    "qhl": 0.798,
+    "zero_change": 1.0
+   },
+   "own_answered": {
+    "qhl": {
+     "cases": 79,
+     "mae": 13.5048,
+     "within_tolerance_share": 0.6203
+    },
+    "zero_change": {
+     "cases": 99,
+     "mae": 13.5826,
+     "within_tolerance_share": 0.6162
+    }
+   },
+   "same_cases": {
+    "definition": "answered by qhl",
+    "cases": 79,
+    "qhl": {
+     "mae": {
+      "mean": 13.5048,
+      "ci95": [
+       6.5604,
+       29.6391
+      ]
+     },
+     "drug_macro_mae": 15.1777,
+     "within_tolerance_share": 0.6203
+    },
+    "zero_change": {
+     "mae": {
+      "mean": 13.3625,
+      "ci95": [
+       6.2865,
+       29.9992
+      ]
+     },
+     "drug_macro_mae": 15.1884,
+     "within_tolerance_share": 0.6203
+    }
+   },
+   "paired_difference_in_mae": {
+    "qhl_minus_zero_change": {
+     "mean": 0.1423,
+     "ci95": [
+      -0.4164,
+      0.3542
+     ]
+    }
+   }
+  },
+  "QHL new_pairing_of_familiar_components": {
+   "cases": 3,
+   "drugs": 2,
+   "cell_lines": 3,
+   "answered_share": {
+    "qhl": 1.0,
+    "zero_change": 1.0
+   },
+   "own_answered": {
+    "qhl": {
+     "cases": 3,
+     "mae": 21.9201,
+     "within_tolerance_share": 0.6667
+    },
+    "zero_change": {
+     "cases": 3,
+     "mae": 21.8034,
+     "within_tolerance_share": 0.6667
+    }
+   },
+   "same_cases": {
+    "definition": "answered by qhl",
+    "cases": 3,
+    "qhl": {
+     "mae": {
+      "mean": 21.9201,
+      "ci95": [
+       3.1878,
+       58.5807
+      ]
+     },
+     "drug_macro_mae": 31.0853,
+     "within_tolerance_share": 0.6667
+    },
+    "zero_change": {
+     "mae": {
+      "mean": 21.8034,
+      "ci95": [
+       2.7478,
+       59.1107
+      ]
+     },
+     "drug_macro_mae": 31.1303,
+     "within_tolerance_share": 0.6667
+    }
+   },
+   "paired_difference_in_mae": {
+    "qhl_minus_zero_change": {
+     "mean": 0.1167,
+     "ci95": [
+      -0.53,
+      0.44
+     ]
+    }
+   }
+  },
+  "QHL new_scaffold_and_new_donor": {
+   "cases": 216,
+   "drugs": 7,
+   "cell_lines": 95,
+   "answered_share": {
+    "qhl": 0.7593,
+    "zero_change": 1.0
+   },
+   "own_answered": {
+    "qhl": {
+     "cases": 164,
+     "mae": 21.5439,
+     "within_tolerance_share": 0.439
+    },
+    "zero_change": {
+     "cases": 216,
+     "mae": 18.1844,
+     "within_tolerance_share": 0.5278
+    }
+   },
+   "same_cases": {
+    "definition": "answered by qhl",
+    "cases": 164,
+    "qhl": {
+     "mae": {
+      "mean": 21.5439,
+      "ci95": [
+       9.2429,
+       31.0838
+      ]
+     },
+     "drug_macro_mae": 20.6288,
+     "within_tolerance_share": 0.439
+    },
+    "zero_change": {
+     "mae": {
+      "mean": 21.456,
+      "ci95": [
+       9.2491,
+       31.0438
+      ]
+     },
+     "drug_macro_mae": 20.6386,
+     "within_tolerance_share": 0.439
+    }
+   },
+   "paired_difference_in_mae": {
+    "qhl_minus_zero_change": {
+     "mean": 0.0879,
+     "ci95": [
+      -0.3075,
+      0.3119
+     ]
+    }
+   }
+  },
+  "at least 100 cells in every arm": {
+   "cases": 76,
+   "drugs": 7,
+   "cell_lines": 33,
+   "answered_share": {
+    "qhl": 0.8684,
+    "zero_change": 1.0
+   },
+   "own_answered": {
+    "qhl": {
+     "cases": 66,
+     "mae": 16.9819,
+     "within_tolerance_share": 0.6061
+    },
+    "zero_change": {
+     "cases": 76,
+     "mae": 15.8397,
+     "within_tolerance_share": 0.6316
+    }
+   },
+   "same_cases": {
+    "definition": "answered by qhl",
+    "cases": 66,
+    "qhl": {
+     "mae": {
+      "mean": 16.9819,
+      "ci95": [
+       4.6989,
+       31.5031
+      ]
+     },
+     "drug_macro_mae": 17.2531,
+     "within_tolerance_share": 0.6061
+    },
+    "zero_change": {
+     "mae": {
+      "mean": 16.8041,
+      "ci95": [
+       4.6524,
+       31.2425
+      ]
+     },
+     "drug_macro_mae": 17.3182,
+     "within_tolerance_share": 0.6061
+    }
+   },
+   "paired_difference_in_mae": {
+    "qhl_minus_zero_change": {
+     "mean": 0.1778,
+     "ci95": [
+      -0.203,
+      0.3781
+     ]
+    }
+   }
+  }
+ },
+ "by_drug": {
+  "AZD5991": {
+   "cases": 32,
+   "dose_uM": 2.0,
+   "measured_mean": 0.9829,
+   "measured_sd": 4.3301,
+   "qhl": {
+    "answered": 0,
+    "mae": null
+   },
+   "zero_change": {
+    "answered": 32,
+    "mae": 2.755
+   }
+  },
+  "Afatinib": {
+   "cases": 17,
+   "dose_uM": 0.5,
+   "measured_mean": -3.3644,
+   "measured_sd": 7.4033,
+   "qhl": {
+    "answered": 13,
+    "mae": 5.5406
+   },
+   "zero_change": {
+    "answered": 17,
+    "mae": 4.8416
+   }
+  },
+  "Bortezomib": {
+   "cases": 16,
+   "dose_uM": 2.5,
+   "measured_mean": -32.374,
+   "measured_sd": 18.6439,
+   "qhl": {
+    "answered": 13,
+    "mae": 30.7998
+   },
+   "zero_change": {
+    "answered": 16,
+    "mae": 32.374
+   }
+  },
+  "Dabrafenib": {
+   "cases": 52,
+   "dose_uM": 0.1,
+   "measured_mean": -8.0061,
+   "measured_sd": 12.6297,
+   "qhl": {
+    "answered": 48,
+    "mae": 9.9955
+   },
+   "zero_change": {
+    "answered": 52,
+    "mae": 9.1711
+   }
+  },
+  "Everolimus": {
+   "cases": 9,
+   "dose_uM": 10.0,
+   "measured_mean": -17.0237,
+   "measured_sd": 12.9488,
+   "qhl": {
+    "answered": 0,
+    "mae": null
+   },
+   "zero_change": {
+    "answered": 9,
+    "mae": 17.0237
+   }
+  },
+  "Idasanutlin": {
+   "cases": 23,
+   "dose_uM": 2.5,
+   "measured_mean": -15.6894,
+   "measured_sd": 24.1514,
+   "qhl": {
+    "answered": 19,
+    "mae": 18.9549
+   },
+   "zero_change": {
+    "answered": 23,
+    "mae": 16.472
+   }
+  },
+  "JQ1": {
+   "cases": 23,
+   "dose_uM": 2.5,
+   "measured_mean": -32.0242,
+   "measured_sd": 23.231,
+   "qhl": {
+    "answered": 21,
+    "mae": 31.2581
+   },
+   "zero_change": {
+    "answered": 23,
+    "mae": 32.0242
+   }
+  },
+  "Navitoclax": {
+   "cases": 49,
+   "dose_uM": 5.0,
+   "measured_mean": -0.0701,
+   "measured_sd": 6.7701,
+   "qhl": {
+    "answered": 45,
+    "mae": 4.945
+   },
+   "zero_change": {
+    "answered": 49,
+    "mae": 4.7759
+   }
+  },
+  "Prexasertib": {
+   "cases": 14,
+   "dose_uM": 1.0,
+   "measured_mean": -15.6325,
+   "measured_sd": 15.4045,
+   "qhl": {
+    "answered": 13,
+    "mae": 18.3841
+   },
+   "zero_change": {
+    "answered": 14,
+    "mae": 16.9845
+   }
+  },
+  "Taselisib": {
+   "cases": 7,
+   "dose_uM": 1.0,
+   "measured_mean": -16.8773,
+   "measured_sd": 11.8575,
+   "qhl": {
+    "answered": 6,
+    "mae": 17.5105
+   },
+   "zero_change": {
+    "answered": 7,
+    "mae": 16.8773
+   }
+  },
+  "Trametinib": {
+   "cases": 76,
+   "dose_uM": 0.1,
+   "measured_mean": -29.6781,
+   "measured_sd": 20.9836,
+   "qhl": {
+    "answered": 68,
+    "mae": 31.3307
+   },
+   "zero_change": {
+    "answered": 76,
+    "mae": 30.4472
+   }
+  }
+ },
+ "pairs": {
+  "pairs": 5503,
+  "responding_differently": 2074,
+  "rule": "same drug, same dose, same experiment; responds differently when the absolute measured difference is at least twice its standard error",
+  "primary": {
+   "qhl": {
+    "correct": 0,
+    "wrong": 0,
+    "tied": 1717,
+    "not_answered": 357,
+    "accuracy_ties_not_correct": 0.0,
+    "accuracy_excluding_ties": null
+   },
+   "zero_change": {
+    "correct": 0,
+    "wrong": 0,
+    "tied": 2074,
+    "not_answered": 0,
+    "accuracy_ties_not_correct": 0.0,
+    "accuracy_excluding_ties": null
+   }
+  },
+  "all_pairs": {
+   "qhl": {
+    "correct": 0,
+    "wrong": 0,
+    "tied": 4063,
+    "not_answered": 1440,
+    "accuracy_ties_not_correct": 0.0,
+    "accuracy_excluding_ties": null
+   },
+   "zero_change": {
+    "correct": 0,
+    "wrong": 0,
+    "tied": 5503,
+    "not_answered": 0,
+    "accuracy_ties_not_correct": 0.0,
+    "accuracy_excluding_ties": null
+   }
+  },
+  "by_drug": {
+   "AZD5991": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 0,
+     "not_answered": 34,
+     "accuracy_ties_not_correct": null,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 34,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   },
+   "Afatinib": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 17,
+     "not_answered": 10,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 27,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   },
+   "Bortezomib": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 45,
+     "not_answered": 26,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 71,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   },
+   "Dabrafenib": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 394,
+     "not_answered": 35,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 429,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   },
+   "Everolimus": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 0,
+     "not_answered": 18,
+     "accuracy_ties_not_correct": null,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 18,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   },
+   "Idasanutlin": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 94,
+     "not_answered": 26,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 120,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   },
+   "JQ1": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 136,
+     "not_answered": 29,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 165,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   },
+   "Navitoclax": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 179,
+     "not_answered": 11,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 190,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   },
+   "Prexasertib": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 47,
+     "not_answered": 9,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 56,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   },
+   "Taselisib": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 7,
+     "not_answered": 2,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 9,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   },
+   "Trametinib": {
+    "qhl": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 798,
+     "not_answered": 157,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    },
+    "zero_change": {
+     "correct": 0,
+     "wrong": 0,
+     "tied": 955,
+     "not_answered": 0,
+     "accuracy_ties_not_correct": 0.0,
+     "accuracy_excluding_ties": null
+    }
+   }
+  }
+ },
+ "lock_sha256": "4f98e810179cf9841af6014fe83a3e7b21fefc4b9bbd13c8a383a603e21d0152",
+ "opening": {
+  "sha256": "6b85c368932517a586dc9e4e0108d7b434d7c84b081f0a6d845bd107692a09b8",
+  "opened_utc": "2026-12-05T20:44:43Z",
+  "lock_commit": "028157c48ba23abcf956d2d4c3c4b28d04c61332",
+  "starts": 1,
+  "interrupted_starts": 0
+ },
+ "signature_gene_coverage_in_mixseq": {
+  "S": [
+   41,
+   43
+  ],
+  "G2M": [
+   53,
+   54
+  ],
+  "S_control": [
+   1454,
+   1717
+  ],
+  "G2M_control": [
+   1796,
+   2049
+  ]
+ }
+}
