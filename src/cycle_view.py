@@ -21,8 +21,8 @@ EXP_DIR = ROOT / "experiments" / "cycle-response-1"
 RESEARCH = ROOT / ".data-cache" / "cycle-response-1" / "checkpoint" / "cycle-response-1.npz"
 SYNTHETIC_DIR = "cycle-response-synthetic"
 MAX_BYTES = 8 * 1024 * 1024
-REBUILD = ["python src/cycle_response.py stream", "python src/cycle_response.py build",
-           "python src/cycle_response.py develop --stage families gbm scan shuffled compact report curves",
+REBUILD = ["python src/cell_state.py run", "python src/cycle_response.py stream", "python src/cycle_response.py build",
+           "python src/cycle_response.py develop --stage families scan shuffled gbm compact report",
            "python src/cycle_response.py freeze-model", "python src/cycle_response.py test"]
 
 _lock = threading.Lock()

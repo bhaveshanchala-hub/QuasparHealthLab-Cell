@@ -288,6 +288,18 @@ class SyntheticModel(unittest.TestCase):
             self.assertTrue(any(r.startswith("drug") for r in out["withheld_reasons"]))
             self.assertFalse(out["prediction"]["shown"])
 
+    def test_a_file_that_is_not_a_cell_profile_is_withheld(self):
+        # raw TPM entered as log2(TPM+1), and a constant column: neither is a cell's profile
+        raw = {g: 2.0 ** v - 1.0 for g, v in self.expression.items()}
+        flat = {g: 12.0 for g in self.expression}
+        for name, profile in (("raw", raw), ("flat", flat)):
+            out = cr.predict_one("CCOc1ccccc1", 0.5, 24, profile, checkpoint=self.path)
+            self.assertTrue(out["withheld"], name)
+            self.assertTrue(any("deviates from the reference" in r for r in out["withheld_reasons"]), name)
+            self.assertFalse(out["prediction"]["shown"], name)
+        ok = cr.predict_one("CCOc1ccccc1", 0.5, 24, self.expression, checkpoint=self.path)
+        self.assertFalse(any("deviates from the reference" in r for r in ok["withheld_reasons"]))
+
     def test_expression_table_parsing(self):
         got = cr.parse_expression("gene,value\nTP53,3.5\n\"MYC\",0\n", "log2tpm1")
         self.assertEqual(got, {"TP53": 3.5, "MYC": 0.0})

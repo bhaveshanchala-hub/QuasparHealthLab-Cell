@@ -95,7 +95,11 @@ of your own.
    structure cannot be read, the exposure is not 24 h, the dose is outside
    0.05 to 5 µM, fewer than 80% of the panel genes are in the file, or the
    structure or the cells are further from the training data than the
-   thresholds fixed at the freeze. The file is parsed in memory and is not
+   thresholds fixed at the freeze. A file that does not look like one
+   sample's log2(TPM+1) profile (raw TPM with the wrong units box, a constant
+   column) is withheld too. With the current checkpoint the selected model is
+   the dose mean, so the number depends on the dose only and the page says
+   so. The file is parsed in memory and is not
    written to disk; nothing is retrained. The checkpoint is not in the
    repository: without it the step says so and lists the commands that
    rebuild it. Details: [cycle-response.md](cycle-response.md).

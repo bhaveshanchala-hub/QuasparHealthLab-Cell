@@ -162,6 +162,8 @@ One path through the local workspace, all on its first tab, **Compare**:
 3. Read the measured response beside each eligible model prediction.
 4. Open the source.
 5. See what the literature measured.
+6. Predict for your own drug structure and untreated expression file
+   (`cycle-response-1`, below; needs its rebuilt checkpoint).
 
 Viability (log2 of viability over the same plate's vehicle, with the four
 frozen viability models) and RNA-defined cycling fraction (percentage points,
@@ -238,6 +240,25 @@ python src/cell_state_view.py --drug Abemaciclib --dose 0.05 --line CVCL_0023
 
 ```bash
 python tests/test_cell_state.py
+```
+
+## Cycle response 1: an unfamiliar drug and an unfamiliar cell line (not demonstrated)
+
+`src/cycle_response.py` asks whether a drug's structure, its dose and a cell line's untreated RNA profile predict the change in RNA-defined cycling fraction after 24 h when both the drug's scaffold and the line's donor are absent from training. Plan, splits and model families were committed before any fit; the checkpoint digest was pushed before the reserved rows were assembled.
+
+- **Trained on:** 28,302 well-by-line rows aggregated from 48,650,595 unique Tahoe-100M profiles (290 drugs, 226 scaffold groups, 29 cell lines and donors, 1,000 wells, 14 plates, one study). All 95,624,334 QC-passing profiles of the release were scored once, with no duplicate identifiers. A profile-level encoder took optimiser steps on 17,197,948 unique profiles, counted separately.
+- **Development comparisons (identical rows):** predicting the average change at each dose was best at 4.205 pp. Structure and dose (4.261), structure and expression (4.444 kernel, 4.722 boosted trees), pathway activity (4.380), dose-by-pathway (4.396), a single-cell encoder (4.300), JUMP morphology pretraining (4.411), a simulated 6-qubit circuit (4.396) and its matched classical network (4.659) were all worse. Shuffled pathway assignments did at least as well as real ones in 20 of 20 shuffles, and no single pathway passed the pre-registered gate.
+- **Reserved test, scored once (within-study):** on 3,811 conditions of 84 drugs and 16 cell lines, all unseen, the frozen dose-mean model scored 4.19 pp (3.59 to 4.84) against 4.21 pp (3.62 to 4.85) for no change, a difference of −0.023 pp (−0.083 to +0.032). **No improvement over the strongest baseline was demonstrated.**
+- **Why:** replicate wells of the same drug, dose and line differ by 4.28 pp, about the size of the error. More cells per well changed the error by 0.05 pp; more independent drugs and plates changed it by about 0.2 pp.
+
+sci-Plex 3 and CTRPv2 stayed sealed and no independent study was opened. Details, limits and reproduction: [docs/cycle-response.md](docs/cycle-response.md); every number: [experiments/cycle-response-1/summary.md](experiments/cycle-response-1/summary.md); the one-hour GPU benchmark of the trainer (not yet run): [docs/gpu-benchmark.md](docs/gpu-benchmark.md).
+
+```bash
+python src/cycle_response.py freeze --check
+```
+
+```bash
+python tests/test_cycle_response.py
 ```
 
 ## Literature evidence (development): can published experiments improve the cell-state prediction?

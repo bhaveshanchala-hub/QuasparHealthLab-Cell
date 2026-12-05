@@ -1799,6 +1799,9 @@ def command_test(args):
 
 # --------------------------------------------------------------------------- one prediction
 
+PROFILE_SIZE_FACTOR = 1.5          # input check of predict_one, added after the reserved test; see docs
+
+
 def read_expression(path, units="log2tpm1"):
     """A two-column table (gene symbol, value): TSV or CSV, optional header. Returns {symbol: log2(TPM+1)}."""
     return parse_expression(Path(path).read_text(encoding="utf-8-sig"), units)
@@ -1863,6 +1866,14 @@ def predict_one(smiles, dose_uM, exposure_h, expression, checkpoint=None, neares
         if dist > w["max_cell_distance"]:
             reasons.append(f"cells: the profile is farther from every training line ({dist:.2f}) than the frozen "
                            f"threshold {w['max_cell_distance']:.2f}")
+        # An input check, not part of the frozen rule: the distance above compares directions only, so a file
+        # that is not a cell's log2(TPM+1) profile (raw TPM, counts, a constant column) could pass it.
+        size, limit = float(np.linalg.norm(pcs)), PROFILE_SIZE_FACTOR * float(np.linalg.norm(P.z["train_pcs"], axis=1).max())
+        out["profile_size"] = round(size, 2)
+        if size > limit:
+            reasons.append(f"cells: the profile deviates from the reference by {size:.1f}, beyond {limit:.1f} "
+                           f"({PROFILE_SIZE_FACTOR:g} times the most unusual training line); check that the file holds "
+                           f"log2(TPM+1) of one sample and that the units box matches")
     out["withheld"] = bool(reasons)
     out["withheld_reasons"] = reasons
     blocking = [r for r in reasons if r.split(":")[0] in ("structure", "exposure", "dose", "expression")]
