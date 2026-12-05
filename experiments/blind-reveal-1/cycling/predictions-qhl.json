@@ -1,0 +1,2712 @@
+{
+ "format": "qhl-blind-predictions/1",
+ "experiment_id": "blind-comparison-1",
+ "model": "qhl",
+ "made_utc": "2026-12-05T13:59:26Z",
+ "unit": "change in cycling fraction, percentage points, treated minus same-experiment vehicle, 24 h",
+ "model_version": {
+  "checkpoint_sha256": "80a22cd6d4e887e94e3924947cd4d4ec561d0404b1db055db64a424fdb997cb4",
+  "checkpoint_frozen_utc": "2026-12-05T07:29:55Z",
+  "selected_model": "dose_mean",
+  "called": "cycle_response.predict_one, unchanged"
+ },
+ "cases_sha256": "0083d9152500dd371a78f9a50317f6c028c48fad26fff5ec4ab8d1e9fa10fdf8",
+ "answered": 246,
+ "abstained": 72,
+ "predictions": [
+  {
+   "case_id": "AZD5991|2uM|ACH-000023",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.3363
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000026",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.279
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000035",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.5538
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000098",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.4621
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000142",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",
+    "cells: the profile is farther from every training line (0.74) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.7375
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000200",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.4375
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000244",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.5913
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000280",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.5174
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000444",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.375
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000486",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",
+    "cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.716
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000502",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.3653
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000552",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.3939
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000587",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.526
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000624",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",
+    "cells: the profile is farther from every training line (0.83) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.8283
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000649",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.4743
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000652",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.4776
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000661",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.2773
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000662",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.6237
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000681",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.3542
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000717",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000738",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.5792
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000750",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",
+    "cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.7178
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000764",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.5085
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000776",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.5067
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000824",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",
+    "cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.7662
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000884",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.3578
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000888",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.5005
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000897",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.5531
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000971",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.5618
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000973",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.4885
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000997",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.3357
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-001307",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19"
+   ],
+   "nearest_training_drug_similarity": 0.1802,
+   "cell_distance_to_training": 0.2189
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000023",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3363
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000026",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.279
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000035",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5538
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000098",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4621
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000280",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5174
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000444",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.375
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000486",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.716
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000502",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3653
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000624",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.83) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.8283
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000652",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4776
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000662",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6237
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000681",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3542
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000717",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000750",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7178
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000776",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5067
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000824",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7662
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000897",
+   "prediction_pp": 0.6,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5531
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000189",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3927
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000209",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.334
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000228",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7273
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000252",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.2743
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000329",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6197
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000367",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.385
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000397",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7694
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000415",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7205
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000423",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3264
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000565",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.2972
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000672",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6512
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000717",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000764",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5085
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000791",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3728
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000875",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.0001
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000977",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5632
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000015",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3425
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000021",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5835
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000022",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3909
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000086",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4967
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000090",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3847
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000096",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.2019
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000174",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4401
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000189",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3927
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000212",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5229
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000219",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4007
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000255",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6599
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000292",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.2362
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000323",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4464
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000335",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5483
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000374",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7023
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000396",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.0001
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000411",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.2764
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000416",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5624
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000434",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5688
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000479",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3827
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000488",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7012
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000504",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5758
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000510",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.2992
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000579",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4842
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000595",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.377
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000601",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.0001
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000603",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3733
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000618",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7814
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000622",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3532
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000649",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4743
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000657",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3709
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000666",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.2897
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000704",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6829
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000717",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000749",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.509
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000769",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7267
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000822",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.281
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000833",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6972
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000849",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6552
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000866",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.74) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7421
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000873",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7802
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000880",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5503
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000882",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4205
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000884",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3578
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000900",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3288
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000911",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4297
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000939",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3619
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000950",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.2004
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000966",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6076
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000977",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5632
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000982",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.1118
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-001307",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.2189
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000026",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "dose: outside the trained range 0.05 to 5.0 µM"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.279
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000035",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "dose: outside the trained range 0.05 to 5.0 µM"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5538
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000280",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "dose: outside the trained range 0.05 to 5.0 µM"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5174
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000502",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "dose: outside the trained range 0.05 to 5.0 µM"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3653
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000652",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "dose: outside the trained range 0.05 to 5.0 µM"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.4776
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000717",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "dose: outside the trained range 0.05 to 5.0 µM"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000750",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "dose: outside the trained range 0.05 to 5.0 µM",
+    "cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.7178
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000764",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "dose: outside the trained range 0.05 to 5.0 µM"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.5085
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000884",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "dose: outside the trained range 0.05 to 5.0 µM"
+   ],
+   "nearest_training_drug_similarity": 1.0,
+   "cell_distance_to_training": 0.3578
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000123",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.1849
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000189",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.3927
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000209",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.334
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000228",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.7273
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000244",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.5913
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000252",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.2743
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000288",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.4803
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000329",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.6197
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000367",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.385
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000397",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.7694
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000415",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.7205
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000423",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.3264
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000553",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.2896
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000565",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.2972
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000672",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.6512
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000713",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.4952
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000717",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000764",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.5085
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000791",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.3728
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000834",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.80) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.7962
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000875",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.0001
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000977",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.5632
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-001190",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2188,
+   "cell_distance_to_training": 0.0
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000023",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.3363
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000026",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.279
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000035",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.5538
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000098",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.4621
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000142",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.74) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.7375
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000280",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.5174
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000502",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.3653
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000552",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.3939
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000649",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.4743
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000652",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.4776
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000661",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.2773
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000662",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.6237
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000681",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.3542
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000717",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000738",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.5792
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000756",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.6011
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000764",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.5085
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000776",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.5067
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000824",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.7662
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000884",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.3578
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000971",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.5618
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000973",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.4885
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-001307",
+   "prediction_pp": -0.53,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2184,
+   "cell_distance_to_training": 0.2189
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000015",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.3425
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000021",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.5835
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000022",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.3909
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000086",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.4967
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000090",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.3847
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000096",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.2019
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000174",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.4401
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000189",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.3927
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000219",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.4007
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000255",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.6599
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000292",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.2362
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000323",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.4464
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000335",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.5483
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000374",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.7023
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000396",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.0001
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000411",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.2764
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000416",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.5624
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000434",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.5688
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000479",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.3827
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000488",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.7012
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000504",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.5758
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000510",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.2992
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000579",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.4842
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000595",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.377
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000601",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.0001
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000618",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.7814
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000622",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.3532
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000649",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.4743
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000657",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.3709
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000666",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.2897
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000704",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.6829
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000717",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000749",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.509
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000769",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.7267
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000822",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.281
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000833",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.6972
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000849",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.6552
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000866",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.74) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.7421
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000873",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.7802
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000880",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.5503
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000882",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.4205
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000884",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.3578
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000900",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.3288
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000939",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.3619
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000950",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.2004
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000966",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.6076
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000977",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.5632
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000982",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.1118
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-001307",
+   "prediction_pp": -1.02,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.4,
+   "cell_distance_to_training": 0.2189
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000023",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.3363
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000026",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.279
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000035",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.5538
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000098",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.4621
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000200",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.4375
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000280",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.5174
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000652",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.4776
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000681",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.3542
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000717",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000738",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.5792
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000776",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.5067
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000824",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.7662
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000971",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.5618
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000997",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2,
+   "cell_distance_to_training": 0.3357
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000035",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2157,
+   "cell_distance_to_training": 0.5538
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000444",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2157,
+   "cell_distance_to_training": 0.375
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000486",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.2157,
+   "cell_distance_to_training": 0.716
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000502",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2157,
+   "cell_distance_to_training": 0.3653
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000652",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2157,
+   "cell_distance_to_training": 0.4776
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000717",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2157,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000884",
+   "prediction_pp": 0.11,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.2157,
+   "cell_distance_to_training": 0.3578
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000015",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3425
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000021",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5835
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000022",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3909
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000035",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5538
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000086",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4967
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000090",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3847
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000096",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2019
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000123",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.1849
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000174",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4401
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000189",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3927
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000200",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4375
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000209",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.334
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000212",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5229
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000219",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4007
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000228",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.7273
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000244",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5913
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000252",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2743
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000255",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.6599
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000288",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4803
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000292",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2362
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000323",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4464
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000329",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.6197
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000335",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5483
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000367",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.385
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000374",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.7023
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000396",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.0001
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000397",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.7694
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000411",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2764
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000415",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.7205
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000416",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5624
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000423",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3264
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000434",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5688
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000479",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3827
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000488",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.7012
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000502",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3653
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000504",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5758
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000510",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2992
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000553",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2896
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000565",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2972
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000579",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4842
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000595",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.377
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000601",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.0001
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000603",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3733
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000618",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.7814
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000622",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3532
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000649",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4743
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000657",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3709
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000661",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2773
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000666",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2897
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000672",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.6512
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000704",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.6829
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000713",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4952
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000717",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.6358
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000749",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.509
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000764",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5085
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000769",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.7267
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000791",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3728
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000822",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.281
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000833",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.6972
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000834",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.80) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.7962
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000849",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.6552
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000866",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.74) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.7421
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000873",
+   "prediction_pp": null,
+   "abstained": true,
+   "reasons": [
+    "cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71"
+   ],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.7802
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000875",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.0001
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000880",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5503
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000882",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4205
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000884",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3578
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000900",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3288
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000911",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.4297
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000939",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.3619
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000950",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2004
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000966",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.6076
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000977",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.5632
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000982",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.1118
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-001190",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.0
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-001307",
+   "prediction_pp": 0.44,
+   "abstained": false,
+   "reasons": [],
+   "nearest_training_drug_similarity": 0.3118,
+   "cell_distance_to_training": 0.2189
+  }
+ ]
+}
