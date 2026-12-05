@@ -681,13 +681,13 @@ def fit_predict_kron(X, K, family, lam, w, tt, tc, st, sc):
     return model.predict(cross) + base[st][:, None], model
 
 
-def fit_predict_structure(X, K, lam, tt, tc, st, n_cells, activity=None, a_new=None):
-    """structure_dose (activity None) or the one-pathway model, exact."""
+def fit_predict_structure(X, K, lam, tt, tc, st, n_cells, activity=None, a_new=None, kernel="T"):
+    """structure_dose (activity None) or the one-pathway model, exact. ``kernel`` names the treatment kernel."""
     import cycle_models as cm
     base = dose_means(X.Y, X.M, X.dose, tt, tc)
     r = X.Y[np.ix_(tt, tc)] - base[tt][:, None]
-    model = cm.TreatmentRidge(lam).fit(K["T"][np.ix_(tt, tt)], r, X.M[np.ix_(tt, tc)], activity)
-    return model.predict(K["T"][np.ix_(st, tt)], a_new, cells=n_cells) + base[st][:, None]
+    model = cm.TreatmentRidge(lam).fit(K[kernel][np.ix_(tt, tt)], r, X.M[np.ix_(tt, tc)], activity)
+    return model.predict(K[kernel][np.ix_(st, tt)], a_new, cells=n_cells) + base[st][:, None]
 
 
 def gbm_features(X, t_idx, c_idx):
@@ -784,6 +784,47 @@ def stage_families(X, K, work, log):
                        "cg_iterations_max": int(max(its))})
             log(f"{family} lambda {lam} w {w}: {macro(X, row_abs_error(X, P)):.4f} pp, "
                 f"cg<= {max(its)} ({time.time() - t0:.0f} s)")
+
+
+def stage_morphology(X, K, work, log):
+    """structure_dose with a treatment kernel that mixes Tanimoto with predicted-morphology similarity."""
+    import cycle_models as cm
+    path = work / "morphology-embedding.npz"
+    if not path.exists():
+        log("morphology arm not run: no morphology embedding on this machine (python src/cycle_morphology.py build)")
+        return
+    z = np.load(path, allow_pickle=False)
+    row = {d: i for i, d in enumerate(z["drugs"].tolist())}
+    emb = z["embedding"][[row[d] for d in X.drug]]
+    km = cm.cosine_kernel(emb, emb)
+    K["TM"] = (0.5 * cm.tanimoto(X.fp, X.fp) + 0.5 * km) * cm.dose_kernel(X.dose, X.dose)
+    t0 = time.time()
+    for lam in LAMBDAS:
+        P = oof(X, lambda tt, tc, st, sc: fit_predict_structure(X, K, lam, tt, tc, st, int(sc.sum()), kernel="TM"))
+        save_pred(work, f"morphology_pretraining__{lam}", P,
+                  {"family": "morphology_pretraining", "setting": {"lambda": lam, "morphology_weight": 0.5}})
+        log(f"morphology_pretraining lambda {lam}: {macro(X, row_abs_error(X, P)):.4f} pp ({time.time() - t0:.0f} s)")
+
+
+def stage_encoder(X, K, work, log):
+    """structure_expression with the cell kernel from the single-cell baseline encoder's embedding."""
+    import cycle_models as cm
+    path = work / "encoder-embedding.npz"
+    if not path.exists():
+        log("baseline_encoder arm not run: no encoder embedding on this machine (python src/cycle_pretrain.py embed)")
+        return
+    z = np.load(path, allow_pickle=False)
+    row = {c: i for i, c in enumerate(z["lines"].tolist())}
+    emb = z["embedding"][[row[c] for c in X.lines]]
+    emb = (emb - emb.mean(0)) / np.where(emb.std(0) > 0, emb.std(0), 1.0)
+    K["Z"] = cm.cosine_kernel(emb, emb)
+    t0 = time.time()
+    for lam, w in KRON_GRID:
+        P = oof(X, lambda tt, tc, st, sc: fit_predict_kron(X, K, "baseline_encoder", lam, w, tt, tc, st, sc)[0])
+        save_pred(work, f"baseline_encoder__{lam}_{w}", P,
+                  {"family": "baseline_encoder", "setting": {"lambda": lam, "cell_weight": w},
+                   "encoder_unique_profiles": int(z["unique_profiles"])})
+        log(f"baseline_encoder lambda {lam} w {w}: {macro(X, row_abs_error(X, P)):.4f} pp ({time.time() - t0:.0f} s)")
 
 
 def stage_gbm(X, K, work, log):
@@ -1226,7 +1267,7 @@ def stage_curves(X, K, work, log):
 
 STAGES = {"families": stage_families, "gbm": stage_gbm, "scan": stage_scan,
           "shuffled": stage_shuffled_families, "compact": stage_compact, "report": stage_report,
-          "curves": stage_curves}
+          "curves": stage_curves, "morphology": stage_morphology, "encoder": stage_encoder}
 
 
 def command_develop(args):

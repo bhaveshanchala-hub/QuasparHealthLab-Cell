@@ -45,7 +45,7 @@ SPLITS_PATH = EXP_DIR / "splits.json"
 FORMAT = "qhl-cycle-pretrain-checkpoint/1"
 PANEL_SIZE, HIDDEN, LATENT = 2048, 512, 64
 BATCH, MASK_SHARE, LR = 2048, 0.25, 1e-3
-GROUP = 8                      # files decoded in parallel; a checkpoint is only written between groups
+GROUP = 8                      # default files decoded in parallel; a checkpoint is written between groups
 VALIDATION_MOD = 50            # one profile in 50 (by cell identifier) is held out of training for the loss
 COLUMNS = ("genes", "expressions", "sample", "BARCODE_SUB_LIB_ID", "cell_line_id")
 
@@ -350,11 +350,11 @@ def run(args):
     stopped = "all requested files trained"
     pool = ThreadPoolExecutor(args.workers)
     try:
-        for g in range(0, len(todo), GROUP):
+        for g in range(0, len(todo), args.workers):
             if deadline and time.time() > deadline:
                 stopped = "time limit reached"
                 break
-            group = todo[g:g + GROUP]
+            group = todo[g:g + args.workers]
             futures = [pool.submit(source.read, s) for s in group]
             for shard, future in zip(group, futures):          # in the fixed order, so a run is reproducible
                 t0 = time.time()
@@ -440,6 +440,24 @@ def command_embed(args):
     return 0
 
 
+BUNDLE_FILES = ("src/cycle_pretrain.py", "src/tahoe_release.py", "src/cell_state.py",
+                "experiments/cycle-response-1/pretrain.json", "experiments/cycle-response-1/splits.json",
+                "experiments/cycle-response-1/plan.json", "experiments/tahoe-cell-state-1/plan.json",
+                "experiments/tahoe-cell-state-1/control-genes.json", "requirements-pretrain.txt")
+
+
+def command_bundle(args):
+    """A small archive with exactly the files the trainer needs, for a machine without the repository."""
+    import tarfile
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(out, "w:gz") as tar:
+        for name in BUNDLE_FILES:
+            tar.add(ROOT / name, arcname=f"qhl-cycle-pretrain/{name}")
+    print(f"{out} {out.stat().st_size / 1e3:.0f} kB sha256 {tr.sha256_file(out)}")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -455,6 +473,9 @@ def main(argv=None):
     p.add_argument("--threads", type=int, help="torch CPU threads")
     p.add_argument("--usd-per-hour", type=float, help="the machine's price, to report cost per million profiles")
     p.set_defaults(func=run)
+    p = sub.add_parser("bundle", help="archive the files the trainer needs on another machine")
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=command_bundle)
     p = sub.add_parser("embed", help="embed the cell lines' untreated profiles with a trained encoder")
     p.add_argument("--out", required=True)
     p.add_argument("--features", default=str(ROOT / ".data-cache" / EXPERIMENT / "features.json"))
