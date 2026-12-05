@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import blind_compare as bc  # noqa: E402
 import blind_mixseq as mx  # noqa: E402
+import blind_report as br  # noqa: E402
 
 EXP = ROOT / "experiments" / "blind-comparison-1"
 
@@ -153,6 +154,17 @@ class Scoring(unittest.TestCase):
         self.assertEqual(table[0]["measured_change_pp"], -15.0)
         self.assertEqual(result["replicates"]["mean_abs_difference_between_experiments_pp"], 10.0)
 
+    def test_the_report_renders_a_synthetic_result(self):
+        result, _ = bc.score(self.panel, self.measured, self.files)
+        text = "\n".join(br.result_section(json.loads(json.dumps(result))))
+        self.assertIn("| QHL (frozen) | 80.0% | 18.75 (", text)
+        self.assertIn("| CellGemma + conversion | 100.0% | 12.25 (", text)
+        self.assertIn("| qhl − cellgemma | +6.50 (", text)
+        self.assertIn("4 same-drug, same-experiment pairs; 2 respond differently", text)
+
+    def test_the_committed_summary_is_what_the_records_give(self):
+        self.assertEqual((EXP / "summary.md").read_text(encoding="utf-8"), br.build())
+
     def test_bootstrap_interval_contains_the_mean_of_a_constant_difference(self):
         w = bc.boot_weights(np.array(["a", "a", "b", "c"]), np.array(["x", "y", "x", "z"]), draws=200)
         got = bc.interval(np.full(4, 2.5), w)
@@ -225,6 +237,45 @@ class CellGemmaPath(unittest.TestCase):
             got = bc.read_safetensors(path)
         self.assertEqual(got["w"].tolist(), [[0.0, 1.0], [2.0, 3.0]])
         self.assertEqual(int(got["n"]), 7)
+
+
+class EndToEnd(unittest.TestCase):
+    """measure_panel + score on synthetic archives: the path the one-time scorer takes, with no real file."""
+
+    def test_synthetic_archives_give_the_planted_changes(self):
+        arms = {"T1.zip": synthetic_arm(11, n_cycling=(10, 40), n_resting=(50, 20)),      # treated: 16.7%, 66.7%
+                "V1.zip": synthetic_arm(12, n_cycling=(36, 36), n_resting=(24, 24))}      # vehicle: 60%, 60%
+        genes = [g for g in arms["T1.zip"][1]][:200] + ["NOT_IN_MIXSEQ"]
+        saved = (mx.ARMS, mx.open_matrix, mx.arm_cells, bc.decoder_genes)
+        mx.ARMS = (("1", "D1", "T1.zip", "V1.zip"),)
+        mx.open_matrix = lambda dest, archive, lock: (arms[archive][0], [["ENSG", s] for s in arms[archive][1]],
+                                                      arms[archive][2])
+        mx.arm_cells = lambda dest, experiment, archive, treated: [(b, "NAME", a) for b, a in arms[archive][3]]
+        bc.decoder_genes = lambda: (genes, np.zeros(len(genes), dtype=np.float32))
+        try:
+            cases = [dict(case("D1", "ACH-A"), experiments=["1"]), dict(case("D1", "ACH-B"), experiments=["1"])]
+            measured, coverage = bc.measure_panel({"cases": cases}, log=lambda *_: None)
+        finally:
+            mx.ARMS, mx.open_matrix, mx.arm_cells, bc.decoder_genes = saved
+        a, b = (measured[c["case_id"]][0] for c in cases)
+        self.assertEqual((a["n_treated"], a["n_vehicle"], b["n_treated"], b["n_vehicle"]), (60, 60, 60, 60))
+        self.assertAlmostEqual(a["delta_pp"], 100 * (10 / 60 - 36 / 60), places=6)
+        self.assertAlmostEqual(b["delta_pp"], 100 * (40 / 60 - 36 / 60), places=6)
+        self.assertEqual(a["bulk_treated"].shape, (len(genes),))
+        self.assertEqual(float(a["bulk_treated"][-1]), 0.0)
+        files = {"qhl": predictions("qhl", cases, [0.5, 0.5]),
+                 "cellgemma": predictions("cellgemma", cases, [-30.0, 1.0]),
+                 "zero_change": predictions("zero_change", cases, [0.0, 0.0]),
+                 "cellgemma_reference_only": predictions("cellgemma_reference_only", cases, [-1.0, -1.0])}
+        sets = {"cycle": np.arange(0, 50), "control": np.arange(50, 200)}
+        conversion = {"feature": "relative", "intercept_pp": 0.0, "slope_pp_per_unit": 50.0}
+        result, table = bc.score({"cases": cases}, measured, files, conversion, sets)
+        self.assertEqual(result["pairs"]["responding_differently"], 1)
+        self.assertEqual(result["pairs"]["by_model"]["cellgemma"]["correct"], 1)
+        self.assertEqual(result["pairs"]["by_model"]["qhl"]["tied"], 1)
+        self.assertIn("conversion_ceiling", result)
+        self.assertEqual(table[0]["cellgemma_abs_error_pp"], round(abs(-30.0 - a["delta_pp"]), 2))
+        json.dumps(result)                                        # the result is plain data
 
 
 class Sealing(unittest.TestCase):

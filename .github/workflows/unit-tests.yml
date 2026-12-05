@@ -54,4 +54,5 @@ jobs:
           python src/compare_example.py check
           python tests/test_cycle_response.py
           python tests/test_blind_compare.py
+          python src/blind_report.py --check
           python tests/install_check.py --fresh
