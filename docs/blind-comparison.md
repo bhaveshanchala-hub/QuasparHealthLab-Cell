@@ -12,8 +12,10 @@ recommendation.
 
 **State.** Not scored; outcomes are sealed. The panel (318 cases) is fixed
 and QHL's predictions are locked. **The pre-registered conversion from
-expression to cycling fraction failed its development check**, so under the
-plan CellGemma has no cycling-fraction prediction to score. CellGemma has not
+expression to cycling fraction failed its development check, and a
+separately versioned three-number conversion then missed the same bar on
+fresh Tahoe wells** (error ratio 0.517 against 0.5), so CellGemma has no
+cycling-fraction prediction to score. CellGemma has not
 been run, no GPU has been rented, and no MIX-Seq expression value has been
 read. What is missing, exactly, is listed at the end of the summary.
 
@@ -130,7 +132,15 @@ not changed.
   is proposed for approval; nothing is rented without it, and MIX-Seq stays
   sealed until the lock is complete.
 
-The result is in the summary.
+**Outcome: missed, narrowly.** Scored once on 2,320 fresh rows (82 wells,
+82 drugs, 76 scaffold groups; two selected wells had no cell line with 100
+cells). The correlation passes: 0.870 (95% interval 0.821 to 0.908). The
+error does not: 2.09 pp (1.82 to 2.37) against an allowed 2.02 pp, which is
+half the zero-change error of 4.03 pp (3.42 to 4.68). The ratio is 0.517
+(0.456 to 0.589); 29% of bootstrap draws pass both criteria. Counting noise
+alone would leave a perfect conversion 1.34 pp off on these rows. Under the
+plan no conversion is used, MIX-Seq stays sealed and CellGemma is not run.
+The record is `conversion-check-2/result.json`.
 
 ## Scoring, fixed before unblinding
 
