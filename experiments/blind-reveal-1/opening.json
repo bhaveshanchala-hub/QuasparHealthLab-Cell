@@ -1,0 +1,14 @@
+{
+ "format": "qhl-blind-reveal-opening/1",
+ "study": "blind-reveal-1",
+ "opened_utc": "2026-12-05T20:44:43Z",
+ "lock_sha256": "4f98e810179cf9841af6014fe83a3e7b21fefc4b9bbd13c8a383a603e21d0152",
+ "lock_commit": "028157c48ba23abcf956d2d4c3c4b28d04c61332",
+ "endpoints": [
+  "cycling"
+ ],
+ "dropped": [
+  "gene_score"
+ ],
+ "statement": "Written once, immediately before the first MIX-Seq expression read of this study. It is never rewritten: a run that is interrupted after this point resumes under this same record, and every start is appended to reveal-attempts.jsonl."
+}
