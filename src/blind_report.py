@@ -152,7 +152,29 @@ def predictions_section(panel, lock):
                 f"{crit['max_out_of_fold_mae_share_of_zero_change']} × the zero-change MAE "
                 f"({pp(crit['max_out_of_fold_mae_share_of_zero_change'] * conv['zero_change_mae_pp'])} pp). "
                 + ("**Passed.** The conversion is frozen in `conversion.json`."
-                   if conv["passed"] else "**Failed.** No conversion is used and the CellGemma arm is not scored."), ""]
+                   if conv["passed"] else "**Failed** (the correlation passes, the error does not). Under the plan no "
+                   "conversion is used, so CellGemma's output cannot be turned into a cycling-fraction prediction."), ""]
+        diag = read("conversion-diagnostics.json")
+        if diag and not conv["passed"]:
+            a, b = diag["pre_registered_chosen"], diag["post_hoc_variant"]
+
+            def cells(d):
+                return [pp(d["out_of_fold_mae_pp"]), f"{d['share_of_zero_change_mae']:.2f}", f"{d['out_of_fold_pearson']:.2f}",
+                        share(d["share_within_5_pp"]), share(d["share_within_10_pp"]),
+                        f"{d['rows_changing_at_least_5_pp']['share_of_zero_change_mae']:.2f}",
+                        share(d["direction_right_where_change_is_at_least_2_counting_sd"]["share"])]
+
+            out += ["*Post hoc, development rows only (computed after the failure; used for nothing).* The check was "
+                    f"hard to pass on these rows: the changes are small (zero-change MAE {pp(diag['zero_change_mae_pp'])} "
+                    f"pp), the allowed error was {pp(diag['allowed_mae_pp'])} pp, and counting noise alone gives a perfect "
+                    f"conversion {pp(diag['counting_floor_mae_pp'])} pp.", "",
+                    table(["Conversion", "Out-of-fold MAE (pp)", "Share of zero-change MAE", "Pearson", "Rows within 5 pp",
+                           "Rows within 10 pp", "Share of zero-change MAE, rows changing ≥ 5 pp",
+                           "Direction right, rows changing ≥ 2 counting SD"],
+                          [["Pre-registered (`" + a["feature"] + "`)"] + cells(a),
+                           ["Not pre-registered: separate S and G2/M slopes"] + cells(b)], right=tuple(range(1, 8))), "",
+                    "The variant in the second row was looked at after the failure, on the rows it would be judged on. "
+                    "It is shown to size the gap, not as a passing conversion: it also misses the pre-registered bar.", ""]
     ref = read("predictions-cellgemma-reference-only.json")
     if ref:
         values = [r["prediction_pp"] for r in ref["predictions"] if r["prediction_pp"] is not None]
@@ -166,14 +188,18 @@ def predictions_section(panel, lock):
         pins = inputs["pins"]
         out += [f"**CellGemma.** `{pins['model_id']}` at revision `{pins['revision']}`, decoder `{pins['decoder']}`. "
                 f"Weights, decoder, reference shift and tokenizer are pinned by sha256 in `cellgemma-inputs.json`. "
-                f"{inputs['prompts']['cases']} prompts, sha256 `{inputs['prompts']['sha256']}`.", ""]
+                f"{inputs['prompts']['cases']} prompts, sha256 `{inputs['prompts']['sha256']}`"
+                + (f", {inputs['prompts']['tokens']['median']:,} tokens each (median)" if inputs["prompts"].get("tokens")
+                   else "") + ".", ""]
         if cg:
             reasons = Counter(r["reasons"][0].split(":")[0] for r in cg["predictions"] if r["abstained"])
             out += [f"Answered {cg['answered']} of {len(cg['predictions'])} cases; abstained on {cg['abstained']}"
                     + (" (" + ", ".join(f"{k} {v}" for k, v in reasons.most_common()) + ")." if reasons else "."), ""]
         else:
-            out += ["**Not yet run.** CellGemma has 7.7 billion parameters (15.5 GB of weights); it does not fit the "
-                    "4-CPU, 15 GB machine this work runs on, and needs a rented GPU. No GPU has been rented.", ""]
+            out += ["**Not run.** CellGemma has 7.7 billion parameters (15.5 GB of weights); it does not fit the "
+                    "4-CPU, 15 GB machine this work runs on, and needs a rented GPU. No GPU has been rented."
+                    + ("" if conv and conv["passed"] else " Without a conversion that passed, running it would not "
+                       "yield a scorable prediction, so there is nothing to rent a GPU for yet."), ""]
     return out
 
 
@@ -187,13 +213,37 @@ def lock_section(lock):
                 f"`{m}`" for m in lock["missing"]) + ". The scorer refuses to read outcomes until it is.")
             + f" Outcomes: {lock['outcomes']}.", ""]
     rows = [["Case list", f"`{e['cases_sha256']}`"], ["Plan", f"`{e['plan_sha256']}`"],
-            ["Conversion", f"`{e['conversion_sha256']}`"], ["QHL checkpoint", f"`{e['qhl_checkpoint_sha256']}`"],
+            ["Conversion", f"`{e['conversion_sha256']}`" if e["conversion_sha256"] else
+             f"none frozen: the check failed (record `{e['conversion_check']['record_sha256']}`)"],
+            ["QHL checkpoint", f"`{e['qhl_checkpoint_sha256']}`"],
             ["CellGemma revision", f"`{e['cellgemma']['revision']}`"],
             ["CellGemma prompts", f"`{e['cellgemma_prompts_sha256']}`"], ["Tolerance", f"{e['tolerance_pp']:g} pp"]]
     rows += [[f"Scoring rule: `{f}`", f"`{d}`"] for f, d in e["scoring_rule_sha256"].items()]
     rows += [[f"Predictions: {NAMES[n]}", f"`{p['sha256']}` ({p['answered']} answered, {p['abstained']} abstained)"]
              for n, p in lock["predictions"].items()]
     return out + [table(["Locked item", "sha256"], rows)]
+
+
+def missing_section(lock, result):
+    """What stands between the present state and the table of numbers."""
+    if result:
+        return []
+    conv, cg = read("conversion.json"), read("predictions-cellgemma.json")
+    items = []
+    if conv is None:
+        items.append("The conversion's development check has not been run.")
+    elif not conv["passed"]:
+        items.append("**A conversion that passes a development check.** The pre-registered one failed, so the plan "
+                     "gives CellGemma no cycling-fraction prediction. Changing the conversion or its pass bar is a "
+                     "change to the pre-registration; it has not been made.")
+    if not cg:
+        items.append("**CellGemma's generations.** They need a rented GPU; none has been rented.")
+    if lock and not lock["complete"]:
+        items.append("**A complete lock.** It holds QHL's and zero change's predictions; CellGemma's and the "
+                     "reference-only control's are missing.")
+    items.append("**The measured changes.** No MIX-Seq expression matrix has been fetched. The scorer reads them "
+                 "once, after the lock is complete, so there is no table of measured values or errors yet.")
+    return ["", "## What is missing", ""] + [f"{i}. {x}" for i, x in enumerate(items, 1)]
 
 
 def summary_rows(s):
@@ -294,6 +344,7 @@ def build():
     if result:
         out += result_section(result) + [""]
     out += panel_section(panel) + [""] + audit_section(panel) + [""] + predictions_section(panel, lock) + lock_section(lock)
+    out += missing_section(lock, result)
     out += ["", "## Limits", ""] + [f"- {x}" for x in plan["limits"]]
     return "\n".join(out).rstrip() + "\n"
 

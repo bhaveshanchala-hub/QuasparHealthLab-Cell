@@ -556,17 +556,23 @@ def conversion_rows():
     pos = {g: i for i, g in enumerate(keep.tolist())}
     cyc = np.array([pos[g] for g in sets["cycle"]])
     ctl = np.array([pos[g] for g in sets["control"]])
+    parts = {k: (np.array([pos[g] for g in sets[k]]), np.array([pos[g] for g in sets[k + "_control"]]))
+             for k in ("S", "G2M")}
     agg = {}
     for f in sorted((CONV_DIR / "parts").glob("*.parquet")):
-        for r in pq.read_table(f).to_pylist():
-            a = agg.setdefault((r["sample"], r["cell_line"]), [0, 0, 0.0, np.zeros(len(keep))])
-            a[0] += r["cells"]
-            a[1] += r["cycling"]
-            a[2] += r["total"]
-            a[3] += np.array(r["counts"])
+        t = pq.read_table(f)
+        counts = t.column("counts").combine_chunks().flatten().to_numpy(zero_copy_only=False).reshape(-1, len(keep))
+        cols = [t.column(k).to_pylist() for k in ("sample", "cell_line", "cells", "cycling", "total")]
+        for i, (sample, line, cells, cycling, total) in enumerate(zip(*cols)):
+            a = agg.setdefault((sample, line), [0, 0, 0.0, np.zeros(len(keep))])
+            a[0] += cells
+            a[1] += cycling
+            a[2] += total
+            a[3] += counts[i]
     veh = {}
+    vehicle_set, treated_set = set(vehicle), set(treated)
     for (s, c), a in agg.items():
-        if s in set(vehicle):
+        if s in vehicle_set:
             v = veh.setdefault((samples[s]["plate"], c), [0, 0, 0.0, np.zeros(len(keep))])
             for i in range(3):
                 v[i] += a[i]
@@ -578,7 +584,7 @@ def conversion_rows():
 
     rows = []
     for (s, c), a in sorted(agg.items()):
-        if s not in set(treated) or c not in dev_lines:
+        if s not in treated_set or c not in dev_lines:
             continue
         v = veh.get((samples[s]["plate"], c))
         if v is None or a[0] < CONV_MIN_CELLS or v[0] < CONV_MIN_CELLS:
@@ -586,11 +592,15 @@ def conversion_rows():
         xt, xv = x_of(a), x_of(v)
         score_t = xt[cyc].mean() - xt[ctl].mean()
         score_v = xv[cyc].mean() - xv[ctl].mean()
+        pt, pv_ = a[1] / a[0], v[1] / v[0]
+        part = {k: float((xt[i].mean() - xt[j].mean()) - (xv[i].mean() - xv[j].mean())) for k, (i, j) in parts.items()}
         rows.append({"sample": s, "cell_line": c, "plate": samples[s]["plate"], "drug": samples[s]["drug"],
                      "fold": splits["drugs"][samples[s]["drug"]]["split"], "cells": a[0], "vehicle_cells": v[0],
-                     "delta_pp": 100.0 * (a[1] / a[0] - v[1] / v[0]),
+                     "delta_pp": 100.0 * (pt - pv_),
+                     "counting_sd_pp": 100.0 * math.sqrt(pt * (1 - pt) / a[0] + pv_ * (1 - pv_) / v[0]),
                      "log_score": float(score_t - score_v),
-                     "relative": float(np.expm1(xt[cyc]).sum() / np.expm1(xv[cyc]).sum() - 1.0)})
+                     "relative": float(np.expm1(xt[cyc]).sum() / np.expm1(xv[cyc]).sum() - 1.0),
+                     "log_score_s": part["S"], "log_score_g2m": part["G2M"]})
     return rows
 
 
@@ -643,6 +653,67 @@ def command_conversion_fit(args):
     write_json(CONVERSION_PATH, rec)
     print(json.dumps({k: rec[k] for k in ("development", "candidates", "chosen", "zero_change_mae_pp", "passed",
                                           "conversion")}, indent=1))
+    return 0
+
+
+DIAGNOSTICS_PATH = EXP_DIR / "conversion-diagnostics.json"
+
+
+def command_conversion_diagnose(args):
+    """Post hoc, development data only: why the check came out as it did. Changes nothing that is used."""
+    rows = conversion_rows()
+    y = np.array([r["delta_pp"] for r in rows])
+    sd = np.array([r["counting_sd_pp"] for r in rows])
+    fold = np.array([r["fold"] for r in rows])
+
+    def out_of_fold(columns):
+        f = np.array([[r[c] for c in columns] for r in rows])
+        pred = np.zeros(len(y))
+        for k in sorted(set(fold)):
+            tr_, te = fold != k, fold == k
+            beta, *_ = np.linalg.lstsq(np.c_[np.ones(tr_.sum()), f[tr_]], y[tr_], rcond=None)
+            pred[te] = np.c_[np.ones(te.sum()), f[te]] @ beta
+        return pred
+
+    def describe(pred):
+        err = np.abs(pred - y)
+        out = OrderedDict(out_of_fold_mae_pp=round(float(err.mean()), 3),
+                          share_of_zero_change_mae=round(float(err.mean() / np.abs(y).mean()), 3),
+                          out_of_fold_pearson=round(float(np.corrcoef(pred, y)[0, 1]), 3),
+                          share_within_5_pp=round(float((err <= 5).mean()), 4),
+                          share_within_10_pp=round(float((err <= 10).mean()), 4),
+                          p90_abs_error_pp=round(float(np.percentile(err, 90)), 2),
+                          max_abs_error_pp=round(float(err.max()), 2))
+        for t in (5, 10):
+            m = np.abs(y) >= t
+            out[f"rows_changing_at_least_{t}_pp"] = OrderedDict(
+                rows=int(m.sum()), mae_pp=round(float(err[m].mean()), 3),
+                zero_change_mae_pp=round(float(np.abs(y[m]).mean()), 3),
+                share_of_zero_change_mae=round(float(err[m].mean() / np.abs(y[m]).mean()), 3))
+        m = np.abs(y) >= 2 * sd
+        out["direction_right_where_change_is_at_least_2_counting_sd"] = OrderedDict(
+            rows=int(m.sum()), share=round(float((np.sign(pred[m]) == np.sign(y[m])).mean()), 4))
+        return out
+
+    conv = read_json(CONVERSION_PATH)
+    cells = np.array([r["cells"] for r in rows])
+    rec = OrderedDict(
+        format="qhl-blind-conversion-diagnostics/1", experiment_id=EXPERIMENT, made_utc=utc_now(),
+        status="POST HOC. Computed after the pre-registered check failed, on the same Tahoe-100M development rows. "
+               "Nothing here is used for a prediction, and no MIX-Seq value was read.",
+        conversion_sha256=sha256_file(CONVERSION_PATH), rows=len(rows),
+        cells_per_row={"p10": int(np.percentile(cells, 10)), "median": int(np.median(cells)), "min": int(cells.min())},
+        zero_change_mae_pp=round(float(np.abs(y).mean()), 3),
+        counting_floor_mae_pp=round(float(np.mean(math.sqrt(2 / math.pi) * sd)), 3),
+        counting_floor_note="the expected error of a perfect conversion from finite cells alone",
+        allowed_mae_pp=round(conv["criteria"]["max_out_of_fold_mae_share_of_zero_change"] * conv["zero_change_mae_pp"], 3),
+        pre_registered_chosen=OrderedDict(feature=conv["chosen"], **describe(out_of_fold([conv["chosen"]]))),
+        post_hoc_variant=OrderedDict(
+            what="separate slopes for the S score and the G2/M score (three numbers instead of two); not "
+                 "pre-registered, looked at after the failure, on the rows it would be judged on",
+            **describe(out_of_fold(["log_score_s", "log_score_g2m"]))))
+    write_json(DIAGNOSTICS_PATH, rec)
+    print(json.dumps(rec, indent=1))
     return 0
 
 
@@ -825,9 +896,20 @@ def command_cellgemma_inputs(args):
                                do_sample=True, temperature=0.7, max_new_tokens=8192, dtype="bfloat16",
                                other_sampling_settings="the release's generation_config.json (top_k 64, top_p 0.95), "
                                                        "as the card's own call leaves them"))
+    try:
+        from tokenizers import Tokenizer
+        tok = Tokenizer.from_file(str(CG_DIR / "tokenizer.json"))
+        n = [len(tok.encode(f"<bos><|turn>user\n{json.loads(line)['prompt']}<turn|>\n<|turn>model\n",
+                            add_special_tokens=False).ids) for line in PROMPTS.read_text(encoding="utf-8").splitlines()]
+        record["prompts"]["tokens"] = {"min": min(n), "median": int(np.median(n)), "max": max(n), "total": sum(n)}
+    except ImportError:
+        record["prompts"]["tokens"] = None
+    record["reference_only_control"] = ("made" if conv["passed"] else
+                                        "not made: no conversion passed the development check")
     write_json(PROMPTS_RECORD, record)
-    write_json(REF_PRED, prediction_file("cellgemma_reference_only", pins, ref_rows, {
-        "rule": "the conversion applied to max(0, baseline + mean_delta_global) against the baseline; no generation"}))
+    if conv["passed"]:
+        write_json(REF_PRED, prediction_file("cellgemma_reference_only", pins, ref_rows, {
+            "rule": "the conversion applied to max(0, baseline + mean_delta_global) against the baseline; no generation"}))
     values = [r["prediction_pp"] for r in ref_rows if r["prediction_pp"] is not None]
     print(json.dumps({"prompts": record["prompts"], "reference_only_pp": {
         "min": min(values) if values else None, "max": max(values) if values else None,
@@ -970,7 +1052,9 @@ def command_lock(args):
     entries["cases_sha256"] = panel["cases_sha256"]
     entries["panel_sha256"] = sha256_file(PANEL_PATH)
     entries["plan_sha256"] = sha256_file(PLAN_PATH)
-    entries["conversion_sha256"] = sha256_file(CONVERSION_PATH)
+    conv = read_json(CONVERSION_PATH)
+    entries["conversion_sha256"] = sha256_file(CONVERSION_PATH) if conv["passed"] else None
+    entries["conversion_check"] = OrderedDict(passed=conv["passed"], record_sha256=sha256_file(CONVERSION_PATH))
     entries["scoring_rule_sha256"] = OrderedDict((f, sha256_file(ROOT / f)) for f in SCORER_FILES)
     entries["qhl_checkpoint_sha256"] = cr.read_json(cr.CHECKPOINT_RECORD)["sha256"]
     entries["cellgemma"] = read_json(PROMPTS_RECORD)["pins"]
@@ -986,15 +1070,15 @@ def command_lock(args):
                                       abstained=rec["abstained"])
     if old:
         for key, value in old["entries"].items():
-            if key == "scoring_rule_sha256":
-                continue
+            if key in ("scoring_rule_sha256", "conversion_check") or value is None:
+                continue                         # recorded in the history; a conversion is frozen once it has passed
             if entries[key] != value:
                 raise SystemExit(f"{key} changed after it was locked")
         for name, value in old["predictions"].items():
             if preds.get(name, {}).get("sha256") != value["sha256"]:
                 raise SystemExit(f"predictions of {name} changed after they were locked")
     history = (old or {}).get("history", [])
-    history.append(OrderedDict(utc=utc_now(), predictions=sorted(preds),
+    history.append(OrderedDict(utc=utc_now(), predictions=sorted(preds), conversion_check=entries["conversion_check"],
                                scoring_rule_sha256=entries["scoring_rule_sha256"]))
     complete = all(name in preds for name in PREDICTION_FILES)
     lock = OrderedDict(
@@ -1391,6 +1475,7 @@ def main(argv=None):
     p = sub.add_parser("conversion-stream", help="Tahoe development wells -> pseudobulk and cycling counts")
     p.add_argument("--workers", type=int, default=4)
     sub.add_parser("conversion-fit", help="fit, check and freeze the expression-to-cycling conversion")
+    sub.add_parser("conversion-diagnose", help="post hoc, development only: describe the conversion check's outcome")
     sub.add_parser("qhl", help="frozen QHL checkpoint -> one prediction or abstention per case")
     sub.add_parser("cellgemma-inputs", help="prompts, pinned files and the reference-only control")
     p = sub.add_parser("cellgemma-import", help="generations made on a GPU -> converted predictions")
@@ -1401,7 +1486,8 @@ def main(argv=None):
                    help="score although a scorer file changed after the lock (the change is recorded)")
     args = parser.parse_args(argv)
     return {"panel": command_panel, "conversion-stream": command_conversion_stream,
-            "conversion-fit": command_conversion_fit, "qhl": command_qhl,
+            "conversion-fit": command_conversion_fit, "conversion-diagnose": command_conversion_diagnose,
+            "qhl": command_qhl,
             "cellgemma-inputs": command_cellgemma_inputs, "cellgemma-import": command_cellgemma_import,
             "lock": command_lock, "score": command_score}[args.command](args)
 

@@ -10,7 +10,12 @@ reproduce each step. Every number is generated into
 from the committed records. Research use only; nothing here is a treatment
 recommendation.
 
-**State.** The panel is fixed and QHL's predictions are made. The conversion check is still running, CellGemma has not been run (it needs a rented GPU, and none has been rented), and no MIX-Seq expression value has been read.
+**State.** Not scored; outcomes are sealed. The panel (318 cases) is fixed
+and QHL's predictions are locked. **The pre-registered conversion from
+expression to cycling fraction failed its development check**, so under the
+plan CellGemma has no cycling-fraction prediction to score. CellGemma has not
+been run, no GPU has been rented, and no MIX-Seq expression value has been
+read. What is missing, exactly, is listed at the end of the summary.
 
 ## Order of work, and what each step may read
 
@@ -18,7 +23,7 @@ recommendation.
 | --- | --- | --- | --- |
 | 1. Plan | – | nothing | `plan.json`, committed before any response was read |
 | 2. Panel | `python src/blind_compare.py panel` | MIX-Seq metadata only: README, supplementary tables, `classifications.csv` and `genes.tsv` of each archive, by byte range | `panel.json` (cases, rule, exposure audit, sha256 of the case list) |
-| 3. Conversion check | `python src/blind_compare.py conversion-stream` then `conversion-fit` | Tahoe-100M development wells of cycle-response-1 | `conversion.json` (pass or fail; frozen) |
+| 3. Conversion check | `python src/blind_compare.py conversion-stream` then `conversion-fit` (and `conversion-diagnose`, post hoc) | Tahoe-100M development wells of cycle-response-1 | `conversion.json` (pass or fail; frozen), `conversion-diagnostics.json` |
 | 4. QHL | `python src/blind_compare.py qhl` | the frozen checkpoint (digest verified), DepMap 24Q4 profiles | `predictions-qhl.json`, `predictions-zero-change.json` |
 | 5. CellGemma inputs | `python src/blind_compare.py cellgemma-inputs` | the release's small files, DepMap 24Q4 profiles | `cellgemma-inputs.json` (pins, prompt hash), `predictions-cellgemma-reference-only.json`; prompts stay local |
 | 6. Lock | `python src/blind_compare.py lock` | the files above | `lock.json`; pushed, so the push is the public timestamp |
@@ -71,7 +76,23 @@ of the S and G2/M genes. Each is a straight line with two numbers. They are
 fitted and checked on Tahoe-100M development wells only, out of fold over
 QHL's five development scaffold folds. A conversion is used only if its
 out-of-fold Pearson correlation is at least 0.8 and its out-of-fold error is
-at most half the error of predicting zero. The outcome of the check is in the summary once it has run.
+at most half the error of predicting zero.
+
+**Outcome: failed.** The better candidate (the log-scale score) reached an
+out-of-fold correlation of 0.80, which passes, and an out-of-fold error of
+2.18 pp against an allowed 1.86 pp, which does not. No conversion is frozen.
+
+Looked at afterwards, on the same development rows and used for nothing: the
+changes in these Tahoe wells are small (predicting zero is off by 3.72 pp on
+average), and counting noise alone would leave a perfect conversion 1.34 pp
+off, so the bar left little room. On rows that change by at least 5 pp the
+failed conversion's error is 0.42 of the zero-change error, and 99.2% of all
+rows are within 10 pp. A three-number variant (separate S and G2/M slopes)
+reaches 1.92 pp, which also misses the bar. These numbers are in
+`conversion-diagnostics.json`, marked post hoc. Whether to amend the
+pre-registration (a revised conversion, a pass bar that accounts for counting
+noise, and a check on development wells not yet used) is a decision for the
+study owner; it has not been made here, and the lock would record it.
 
 ## Scoring, fixed before unblinding
 
@@ -94,7 +115,7 @@ at most half the error of predicting zero. The outcome of the check is in the su
 - **Subsets**: each exposure stratum, the cases with at least 100 cells in
   every arm, and each drug.
 
-## Running CellGemma (needs a GPU; not yet run)
+## Running CellGemma (needs a GPU; not run, and not useful until a conversion passes)
 
 CellGemma has 7.7 billion parameters, 15.5 GB of weights in bfloat16. It does
 not fit the 4-CPU, 15 GB machine this work runs on. **No GPU has been rented.**
