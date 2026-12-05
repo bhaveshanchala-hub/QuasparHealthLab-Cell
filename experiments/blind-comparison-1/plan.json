@@ -1,0 +1,83 @@
+{
+ "format": "qhl-blind-comparison-plan/1",
+ "experiment_id": "blind-comparison-1",
+ "status": "Written before any MIX-Seq response was read and before the conversion was fitted. The panel (panel.json) was built from metadata only and is committed with this plan.",
+ "question": "For the same drug, dose and 24-hour exposure, how close is each model to the measured change in cycling fraction, and can it order two cell lines that respond differently?",
+ "models": {
+  "qhl": "The frozen cycle-response-1 checkpoint, sha256 80a22cd6d4e887e94e3924947cd4d4ec561d0404b1db055db64a424fdb997cb4, used through predict_one without any change. Its selected model is the dose mean: one number per dose, the same for every drug and cell line. It therefore cannot order two cell lines; every pair it answers is a tie, and that is reported as such.",
+  "cellgemma": "google/cellgemma-e4b at revision 6212145e0131d3744171739ea5232afc6aaa7c76 with its 'tahoe' ExpressionDecoder and that decoder's mean_delta_global.json, followed by the conversion below.",
+  "cellgemma_reference_only": "The control: the same conversion applied to CellGemma's reference alone, max(0, baseline + mean_delta_global), with no generated genes. It shows what the conversion returns before the language model adds anything.",
+  "zero_change": "Predicted change 0 for every case."
+ },
+ "outcome": {
+  "definition": "100 x (cycling fraction of the cell line in the treated arm - cycling fraction of the same line in the DMSO arm of the same experiment, both sampled at 24 h), in percentage points. A case measured in more than one experiment takes the unweighted mean of its experiments.",
+  "cycling": "The frozen rule of tahoe-cell-state-1: per cell x = ln(1 + 10,000 x count / total counts); S and G2/M scores = mean x over the signature genes minus mean x over that set's frozen control genes (experiments/tahoe-cell-state-1/control-genes.json, matched to MIX-Seq by gene symbol; genes absent from MIX-Seq are dropped and the denominators are the genes present, and the coverage is reported); a cell is cycling when its phase is S or G2/M. No threshold is tuned on MIX-Seq.",
+  "cells": "Cells flagged 'normal' in classifications.csv, assigned to the line by the study's own SNP classification.",
+  "note": "This is an RNA-derived estimate, as in QHL's training outcome. The control genes were chosen on Tahoe-100M vehicle cells (Parse chemistry); MIX-Seq is 10x chemistry."
+ },
+ "panel": {
+  "source": "MIX-Seq, McFarland, Paolella et al., Nat Commun 2020, figshare 10.6084/m9.figshare.10298696.v3",
+  "rule": "As written in panel.json ('rule'): every 24-hour small-molecule arm with a same-experiment 24-hour DMSO arm; a public structure; a DepMap 24Q4 profile and donor; at least 50 QC-passing cells of the line in each arm; drugs with at least two qualifying lines. All qualifying cases are included.",
+  "why_50_cells": "With 50 cells in each arm the counting standard deviation of a measured change is at most 10 pp (100 x sqrt(0.25/50 + 0.25/50)). QHL's own training rows needed 100 cells; MIX-Seq recovers fewer cells per line, so the cases with at least 100 cells in every arm are reported as a separate, more precise subset.",
+  "selection_on_a_post_treatment_count": "The treated-arm cell count is itself affected by the drug: lines that die may fall below 50 cells and drop out. The number of rows excluded for this reason is in panel.json.",
+  "strata": {
+   "qhl": "new_pairing_of_familiar_components: the drug and the cell line are both in QHL's training set (the pairing at this dose, in this study, is not). new_scaffold_and_new_donor: no training drug shares the scaffold group and no training line shares the donor. mixed: anything else.",
+   "cellgemma": "familiar_components: the drug and the line each appear in a fine-tuning study the model card lists and whose lists could be read (Tahoe-100M, EmeraldBay; SciPlex 3's three lines as named in the card). unknown: everything else. 'New to CellGemma' is never asserted, because the card does not publish held-out splits, SciPlex 3 is sealed in this project and its drug list was not read, the LINCS L1000 compound list could not be fetched from this environment, and whether MIX-Seq cells entered the pretraining corpora (scBaseCount, CELLxGENE, Human Cell Atlas) could not be established.",
+   "reported": "Every metric is reported for all cases and for each combination of the two strata that holds at least one case."
+  },
+  "sealed": "sci-Plex 3 and CTRPv2 are not downloaded, opened or read."
+ },
+ "inputs": {
+  "principle": "Both systems receive only what exists before treatment: the drug's name and structure, the dose, the 24-hour exposure and the cell line's untreated profile.",
+  "qhl": "SMILES, dose, exposure 24 h, and the line's DepMap 24Q4 log2(TPM+1) profile.",
+  "cellgemma": "Drug name, SMILES and concentration in the card's field format; 'Source:' built from the same DepMap 24Q4 profile: TPM restricted to the tahoe decoder's 19,720 genes, scaled to a total of 1,543 (the total every profile in the release's controls_sample.json has), then log1p; the top 1,000 genes above zero, highest first, ties by the decoder's gene order. 'Mean Global prediction:' is max(0, that profile + mean_delta_global), ranked the same way. The prompt, preamble and turn format are the card's, word for word.",
+  "not_an_input": "No MIX-Seq cell, treated or vehicle, is an input to either system. The same-experiment DMSO cells define the outcome only. The card's own example starts from single-cell control profiles; a bulk pretreatment profile is a different assay, which is a limit of this comparison and is stated with the result."
+ },
+ "cellgemma_generation": {
+  "settings": "The card's evaluation settings: do_sample=True, temperature=0.7, max_new_tokens=8192, bfloat16.",
+  "samples": "Three samples per case in one call (num_return_sequences=3) after torch.manual_seed(20261205 + case index in panel order).",
+  "valid_sample": "A sample that ended with an end-of-turn or end-of-sequence token within max_new_tokens. A sample with no parsable gene is valid and equals the reference.",
+  "prediction": "The mean of the converted values of the valid samples. The case is an abstention, with the reason recorded, when fewer than two samples are valid.",
+  "decoding": "reconstruct() of the card with the tahoe decoder, unchanged."
+ },
+ "conversion": {
+  "purpose": "CellGemma returns expression, not a cycling fraction. A conversion is used only if it passes the development check below; otherwise the CellGemma arm is not scored and the report says what is missing.",
+  "development_data": "Tahoe-100M development wells of cycle-response-1 only (training scaffold folds and training donor folds; nothing from the reserved test, MIX-Seq, sci-Plex 3 or CTRPv2). For each of the 14 plates: the first 6 treated wells in ascending order of sha256('blind-comparison-1|conversion|' + sample) among wells whose drug is in a development scaffold fold, and the plate's vehicle wells. Rows: each (well, cell line) with a development-fold line and at least 100 cells.",
+  "pseudobulk": "Raw counts summed over the cells of a (well, line), restricted to the tahoe decoder's genes, scaled to a total of 1,543, then log1p: the same form as the decoder's inputs. Vehicle: the plate's vehicle wells pooled per line.",
+  "candidates": {
+   "log_score": "d = [mean x over S and G2/M genes - mean x over their frozen control genes](treated) - the same for vehicle; predicted change = a + b x d",
+   "relative": "r = (sum of expm1(x) over S and G2/M genes, treated) / (the same, vehicle) - 1; predicted change = a + b x r"
+  },
+  "fit": "Ordinary least squares for a and b. Out-of-fold predictions over QHL's five development scaffold folds (the fold of the well's drug).",
+  "choice": "The candidate with the lower out-of-fold mean absolute error.",
+  "pass": "Out-of-fold Pearson correlation with the measured change of at least 0.8, and out-of-fold mean absolute error at most half the mean absolute error of predicting zero on the same rows. Both must hold.",
+  "frozen": "If it passes, a and b are refitted on all development rows of the check, written to conversion.json and hashed into the lock before any MIX-Seq response is read.",
+  "applied_to_cellgemma": "treated = CellGemma's predicted expression; vehicle = the baseline profile given to it. The reference-only control uses treated = max(0, baseline + mean_delta_global).",
+  "ceiling_reported_after_unblinding": "The same conversion applied to the measured MIX-Seq pseudobulk change (treated arm against DMSO arm). It uses post-treatment data, is not a prediction and is not compared with the models; it shows how much error the conversion itself carries on this assay."
+ },
+ "scoring": {
+  "unit": "percentage points throughout",
+  "table": "One row per case: drug, dose, cell line, QHL prediction, CellGemma-plus-conversion prediction, measured change, each model's absolute error, with abstentions and their reasons.",
+  "answered": "For each model, the share of all eligible cases it answered. QHL abstains by its frozen withholding rule (dose outside 0.05 to 5 uM, nearest training drug below the frozen similarity, cell profile beyond the frozen distance, gene coverage) and the reason is recorded per case.",
+  "error": "Mean absolute error on the cases answered by both QHL and CellGemma: the mean over cases, and the mean over drugs of the per-drug mean (QHL's treatment-macro form). Zero change and the reference-only control are scored on the same cases. Each model's error on all the cases it answered is also given.",
+  "tolerance": "The share of cases with absolute error at most 10 pp. Fixed here, before unblinding; 10 pp is the largest counting standard deviation the eligibility rule allows.",
+  "paired_difference": "QHL minus CellGemma, QHL minus zero change and CellGemma minus zero change, in mean absolute error on the same cases, with a 95% percentile interval from a two-way cluster bootstrap over drugs and cell lines (2,000 draws, seed 20261205).",
+  "pairs": "All pairs of cell lines given the same drug at the same dose in the same experiment (the two lines shared one culture and one vehicle arm). A pair measured in several experiments counts once, with its measured difference averaged. A pair 'responds differently' when the absolute measured difference is at least twice its counting standard error (from the four binomial fractions). For those pairs, per model: the number ordered correctly, ordered wrongly, tied (predictions within 0.01 pp) and not answered. Accuracy is correct / (correct + wrong + tied). The pairs that do not respond differently are counted and not scored.",
+  "subsets": "All cases; each stratum combination; the cases with at least 100 cells in every arm; per drug.",
+  "floor": "The counting floor: the mean over cases of sqrt(2/pi) x the counting standard deviation of the measured change, the expected error of a perfect predictor from finite cells alone.",
+  "replicates": "For cases measured in more than one experiment, the mean absolute difference between experiments."
+ },
+ "lock": {
+  "before_outcomes": "lock.json records the sha256 of the case list, of every prediction file, of this plan, of the scorer's code and of the conversion, the QHL checkpoint digest, and CellGemma's revision and file digests, with a UTC time. It is committed and pushed; the push is the public timestamp.",
+  "complete": "The lock is complete only when it holds QHL's, CellGemma's, the reference-only control's and zero change's predictions. The scorer refuses to read any expression matrix before that.",
+  "once": "The scorer runs once. Its output is committed as result.json.",
+  "partner_data": "For a partner-held dataset the same case-list and prediction formats apply; the data holder signs the prediction file's sha256 (an acknowledgement record) before releasing outcomes. The template is in experiments/blind-comparison-1/partner/."
+ },
+ "limits": [
+  "MIX-Seq has been public since 2020. The test is blind in procedure: QHL has not read its responses, the models are frozen and the predictions are locked first. It cannot be shown that CellGemma's corpora exclude it.",
+  "QHL's frozen model is a per-dose constant near zero, so its error will be close to zero change and it cannot order cell lines.",
+  "CellGemma is given a bulk pretreatment profile, not the single-cell control it was trained with, and its output passes through a conversion with its own error.",
+  "50 to 150 cells per line: the counting error of a measured change is large (up to 10 pp).",
+  "One study, 11 drugs at one dose each, 24 hours."
+ ]
+}
