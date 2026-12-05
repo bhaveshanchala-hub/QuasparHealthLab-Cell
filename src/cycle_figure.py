@@ -140,7 +140,7 @@ def main(argv=None):
     if args.curves:
         curves = json.loads(Path(args.curves).read_text(encoding="utf-8"))
     else:
-        curves = json.loads(DEVELOPMENT.read_text(encoding="utf-8")).get("curves")
+        curves = json.loads(DEVELOPMENT.read_text(encoding="utf-8")).get("scaling_curves")
         if not curves:
             raise SystemExit("development.json has no curves: run develop --stage curves, then report")
     out = Path(args.out)

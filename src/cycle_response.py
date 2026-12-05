@@ -987,6 +987,63 @@ def stage_compact(X, K, work, log, workers=4):
         log(f"{kind}_compact lr {lr}: {macro(X, row_abs_error(X, P)):.4f} pp")
 
 
+def stage_diagnostics(X, K, work, log):
+    """Descriptive numbers added after the first development comparisons (post hoc; not used for selection).
+
+    How much of the outcome repeats between replicate wells, how large counting noise is, and how well the
+    outcome is predicted when one side is familiar: the same treatment in other lines, or the same line
+    under other scaffolds.
+    """
+    cond = defaultdict(list)
+    for i, key in enumerate(zip(X.rt.tolist(), X.rc.tolist())):
+        cond[key].append(i)
+    same, other = [], []
+    for idx in cond.values():
+        for a in range(len(idx)):
+            for b in range(a + 1, len(idx)):
+                d = abs(X.delta[idx[a]] - X.delta[idx[b]])
+                (same if X.plate[idx[a]] == X.plate[idx[b]] else other).append(d)
+    p, q = X.row_k / X.row_n, X.row_vk / X.row_vn
+    se = 100 * np.sqrt(p * (1 - p) / X.row_n + q * (1 - q) / X.row_vn)
+    counting = se * math.sqrt(2 / math.pi)                    # expected |error| from counting cells alone
+    T, C = X.Y.shape
+    n_obs = X.M.sum(1, keepdims=True)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        other_lines = np.where(n_obs > 1, ((X.Y * X.M).sum(1, keepdims=True) - X.Y * X.M) / (n_obs - X.M), np.nan)
+    other_scaffolds = np.full((T, C), np.nan)
+    for t in range(T):
+        use = (X.scaffold != X.scaffold[t]) & (X.dose == X.dose[t])
+        m = X.M[use]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            other_scaffolds[t] = (X.Y[use] * m).sum(0) / m.sum(0)
+    dose_level = np.array([X.Y[X.dose == d][X.M[X.dose == d]].mean() for d in X.dose])[:, None]
+    additive = other_lines + other_scaffolds - dose_level
+    out = {"label": "post hoc and descriptive: computed after the first development comparisons, on development "
+                    "rows only, and not used to choose a model",
+           "replicate_wells": {
+               "conditions_with_two_or_more_wells": int(sum(len(v) > 1 for v in cond.values())),
+               "pairs_on_the_same_plate": len(same), "pairs_on_different_plates": len(other),
+               "mean_abs_difference_same_plate_pp": _r(np.mean(same)) if same else None,
+               "mean_abs_difference_different_plates_pp": _r(np.mean(other)) if other else None},
+           "counting_noise": {"what": "expected absolute error of one row from binomial counting of treated and "
+                                      "vehicle cells alone", "macro_mean_pp": _r(macro(X, counting)),
+                              "median_row_pp": _r(np.median(counting))},
+           "one_side_familiar_macro_mae_pp": {}}
+    for name, P, what in (
+            ("same_treatment_in_other_lines", other_lines, "the treatment's mean change in the other development lines"),
+            ("same_line_under_other_scaffolds", other_scaffolds,
+             "the line's mean change under drugs of other scaffold groups at the same dose"),
+            ("both", additive, "the sum of the two, minus the dose mean")):
+        ok = np.isfinite(P[X.rt, X.rc])
+        e = np.abs(X.delta - np.where(np.isfinite(P), P, 0.0)[X.rt, X.rc])
+        out["one_side_familiar_macro_mae_pp"][name] = {
+            "what": what, "rows": int(ok.sum()), "macro_mae_pp": _r(macro(X, e, ok)),
+            "no_change_on_the_same_rows_pp": _r(macro(X, np.abs(X.delta), ok))}
+        log(f"diagnostic {name}: {out['one_side_familiar_macro_mae_pp'][name]}")
+    log(f"diagnostic replicates: {out['replicate_wells']}; counting noise {out['counting_noise']['macro_mean_pp']}")
+    write_json(dev_dir(work) / "diagnostics.json", out)
+
+
 # --------------------------------------------------------------------------- report on development folds
 
 DEVELOPMENT_PATH = EXP_DIR / "development.json"
@@ -1162,6 +1219,9 @@ def stage_report(X, K, work, log):
     curves = dev_dir(work) / "curves.json"
     if curves.exists():
         record["scaling_curves"] = read_json(curves)
+    diagnostics = dev_dir(work) / "diagnostics.json"
+    if diagnostics.exists():
+        record["post_hoc_diagnostics"] = read_json(diagnostics)
     write_json(work / "development.json", record)
     if work == LOCAL:
         write_json(DEVELOPMENT_PATH, record)
@@ -1295,7 +1355,8 @@ def stage_curves(X, K, work, log):
 
 STAGES = {"families": stage_families, "gbm": stage_gbm, "scan": stage_scan,
           "shuffled": stage_shuffled_families, "compact": stage_compact, "report": stage_report,
-          "curves": stage_curves, "morphology": stage_morphology, "encoder": stage_encoder}
+          "curves": stage_curves, "morphology": stage_morphology, "encoder": stage_encoder,
+          "diagnostics": stage_diagnostics}
 
 
 def command_develop(args):
