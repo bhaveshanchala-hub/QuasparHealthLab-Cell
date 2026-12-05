@@ -17,10 +17,21 @@ predictions.*
 python src/workspace.py serve
 ```
 
-Then open `http://127.0.0.1:8765/` and press **Load example experiment**.
+Then open `http://127.0.0.1:8765/`. The first tab, **Compare**, holds the
+research beta's one path. Choose a drug, then two cell models at one dose.
+Read the measured response beside each eligible prediction, then the source,
+then the literature. See [research-beta.md](research-beta.md) and the section
+[Compare](#compare-two-cell-models-at-one-dose) below. Or press
+**Load published experiment**
+(a public GDSC2 study, walked through as four questions once you import
+Sanger's official archive on this machine; see
+[published-walkthrough.md](published-walkthrough.md)) or **Load synthetic
+example** (made-up values that show every feature, run in blinded order).
 
-It needs Python 3.12 with `numpy`, `rdkit` and `duckdb` (the versions the unit
-tests use). Options: `--port N`, `--open-mode` (start with blinded mode off),
+It needs Python 3.12 with `numpy`, `rdkit` and `duckdb`, pinned in
+`requirements-workspace.txt` (`python -m pip install -r
+requirements-workspace.txt`). The install commands for each platform are in
+[research-beta.md](research-beta.md#install-and-launch). Options: `--port N`, `--open-mode` (start with blinded mode off),
 and before the command `--models auto|frozen|synthetic-demo` and
 `--work-dir DIR`.
 
@@ -30,6 +41,8 @@ and before the command `--models auto|frozen|synthetic-demo` and
 | --- | --- |
 | Frozen checkpoints present | E0, E1 and E2 from `.data-cache/checkpoints/qhl-hts002-equation-candidate-0.3.0-*` (fitted on PRISM HTS002; local, not in Git), and scaled E2 with the multiplier in `experiments/gdsc2-e2-scale-dev-1/candidate.json` (a development candidate, not confirmed). |
 | Fresh clone, CI | A tiny **SYNTHETIC demonstration checkpoint**: random weights from a fixed seed, fitted to no data. The page says so in a banner. It exists to show how the workspace behaves. |
+| Frozen checkpoints, no PRISM 19Q4 treatment table | The checkpoints cannot be matched to structures. Each prediction is withheld with that reason and the command that fetches the table (`python src/prism_loader.py load`), and the synthetic example is refused with the same reason. No identity is cached until the table is there. |
+| Published experiment | The frozen checkpoints when present. Otherwise **no model**: every prediction reads *unavailable* and the real measurements stay on screen. The synthetic checkpoint is never used for real data. |
 
 An upload never fits, refits or tunes anything. The workspace only calls
 `equation_benchmark.predict_requests` on the saved checkpoints.
@@ -39,6 +52,42 @@ PRISM five-day pooled assay. Your assay may differ, so compare differences
 between cells rather than absolute values.
 
 ## The tabs
+
+### Compare: two cell models at one dose
+
+The first tab is five steps on one page.
+
+1. **Drug.** The list holds this session's drugs (viability) and the Tahoe-100M
+   drugs on this machine (RNA-defined cycling fraction). The drug's structure,
+   its match to a QHL model, the local ChEMBL 37 evidence (if that index is
+   built) and any literature records are shown.
+2. **Two cell models at one dose.** Choose the endpoint (if the drug has
+   both), the dose, and cell models A and B. A requested cell model that is
+   not there is refused, never replaced.
+3. **Measured and predicted.** An endpoint box names the endpoint, its unit,
+   the assay and the exposure. One table holds the measured value of each
+   cell, A − B, and each model of that endpoint with its status or the
+   reason it is withheld. Below the table come the per-plate rows and what
+   each cell model is (sample type, tissue, domain, RNA, wells). Cautions are
+   added for:
+   - plates that disagree by more than three times the vehicle-to-vehicle
+     difference;
+   - lines pooled in one well;
+   - samples of different types.
+4. **Source.** The dataset, its links, the archive check, every well behind
+   the numbers, attribution, and buttons to the Plate or Cell state tab.
+5. **Literature.** For the published pair: the published association, its
+   source values and this measurement. For a Tahoe drug: the frozen corpus's
+   records by direction and cell model, with potency kept apart and the
+   ChEMBL mechanism check.
+
+Viability models are never shown on a cycling measurement, and cell-state
+models never on a viability measurement. A synthetic session is flagged on the
+tab, on every measured cell and on every prediction row.
+
+From the command line: `python src/workspace.py compare [--load none|synthetic|published] [--archive FILE] [--options] [--drug D] [--endpoint viability|cycling] [--dose X] [--a A] [--b B]`
+prints the same JSON as the page.
+
 
 ### 1. Drug
 
@@ -103,15 +152,17 @@ nothing is inferred from DNA variants.
 | Column | Meaning |
 | --- | --- |
 | `plate` | plate name |
-| `well` | `A1` to `H12` (96-well) or to `P24` (384-well) |
+| `well` | `A1` to `H12` (96-well), to `P24` (384-well) or to `AF48` (1536-well: rows A–Z, then AA–AF) |
 | `sample` | a `sample_code` |
 | `compound` | the code of an uploaded drug, or a catalog identifier |
 | `concentration`, `unit` | for example `2.5`, `uM` (also `nM`, `pM`, `mM`, `M`) |
 | `exposure` | hours, for example `120`; `72 h` and `5 d` are also read |
 | `control` | blank for a treated well; `vehicle`, `blank` or `positive` |
 | `replicate` | replicate label |
+| `notes` | optional free text, for example where the well is in a source file |
 
-A plate with a well beyond row H or column 12 is drawn as 384 wells. Click a
+A plate with a well beyond row H or column 12 is drawn as 384 wells, and one
+beyond row P or column 24 as 1536 wells. Click a
 well to see its sample, compound, dose and any measurement. A plate map with
 other columns is refused: outcomes go in their own file.
 
@@ -226,6 +277,16 @@ It writes `predictions.csv` (one line per sample, drug, dose and model, with
 the reason where a value is withheld) and `state.json` (what the page shows).
 
 ```bash
+python src/workspace.py published --out .data-cache/workspace/cli-published --archive PATH/TO/GDSC2_public_raw_data_27Oct23.csv.zip
+```
+
+The published experiment as the page shows it: `state.json`,
+`walkthrough.json` (the four questions) and `predictions.csv`. `--archive`
+imports the official archive first (checked by size and SHA-256); without it,
+and without an earlier import, the files hold the study and the import step
+only.
+
+```bash
 python src/workspace.py models
 ```
 
@@ -234,6 +295,16 @@ python src/workspace.py example --out DIR
 ```
 
 ## Example files
+
+[`examples/published/gdsc2-talazoparib-sclc-1/`](../examples/published/gdsc2-talazoparib-sclc-1)
+holds the published experiment's record, drug, cell lines and plate layout
+(talazoparib in two small cell lung cancer lines, with every DMSO and blank
+well of their five plates and the source position of each well). It holds no
+reading: the 775 readings come from Sanger's GDSC2 release 8.5 archive, which
+each user imports; they are kept in the local work folder only. Credit:
+Genome Research Limited, under
+[Sanger's data usage policy](https://depmap.sanger.ac.uk/documentation/data-usage-policy/).
+See [published-walkthrough.md](published-walkthrough.md).
 
 [`examples/workspace/`](../examples/workspace) holds the synthetic example
 for the demonstration model: 12 coded cell lines, one tumor-derived sample, a
@@ -261,6 +332,18 @@ genes, a DNA-only file and the blinded order, and compares every prediction
 on screen with the command line. Add `--models frozen` to run it on the frozen
 checkpoints, and `--docs` to refresh the pictures above (synthetic model
 only).
+
+```bash
+python tests/test_published_example.py
+python src/published_example.py check
+node tests/published_walkthrough.mjs --archive PATH/TO/GDSC2_public_raw_data_27Oct23.csv.zip
+```
+
+The published experiment: unit checks on a synthetic archive in the GDSC2 raw
+format, the number check (all 775 wells and the signed difference against the
+archive, the saved labels and the command line, where they are on the
+machine) and a Chromium walkthrough before and after the import. See
+[published-walkthrough.md](published-walkthrough.md).
 
 ## Limits
 

@@ -34,6 +34,7 @@ LOCAL_DIR = ROOT / ".data-cache" / "literature-evidence-1"
 INDEX_PATH = LOCAL_DIR / "evidence-index.json.gz"
 PREDICTIONS_PATH = LOCAL_DIR / "predictions.json.gz"
 EXAMPLE_PATH = EXP_DIR / "example.json"
+COMPARE_DIR = ROOT / "examples" / "compare"     # committed two-line examples (src/compare_example.py)
 RESULT_PATH = EXP_DIR / "result.json"
 CORPUS_PATH = EXP_DIR / "corpus.json"
 AUDIT_PATH = EXP_DIR / "audit.json"
@@ -154,14 +155,17 @@ class LiteratureData:
     """Literature records and literature-model predictions from local files, or the committed example."""
 
     def __init__(self, index_path=INDEX_PATH, predictions_path=PREDICTIONS_PATH, example_path=EXAMPLE_PATH,
-                 result_path=RESULT_PATH, corpus_path=CORPUS_PATH, audit_path=AUDIT_PATH):
+                 result_path=RESULT_PATH, corpus_path=CORPUS_PATH, audit_path=AUDIT_PATH, *, compare_dir=None):
         self.paths = dict(index=Path(index_path), predictions=Path(predictions_path), example=Path(example_path),
                           result=Path(result_path), corpus=Path(corpus_path), audit=Path(audit_path))
+        # The committed two-line examples sit beside the committed example; a custom example path gets none.
+        self.compare_dir = Path(compare_dir) if compare_dir is not None else \
+            (COMPARE_DIR if Path(example_path) == EXAMPLE_PATH else None)
         self._loaded = False
 
     def _read(self, key):
         p = self.paths[key]
-        return json.loads(p.read_text()) if p.exists() else None
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
     def _load(self):
         if self._loaded:
@@ -169,18 +173,32 @@ class LiteratureData:
         self.index, self.preds = {}, defaultdict(list)
         self.result, self.corpus, self.audit = self._read("result"), self._read("corpus"), self._read("audit")
         if self.paths["index"].exists() and self.paths["predictions"].exists():
-            with gzip.open(self.paths["index"], "rt") as f:
+            with gzip.open(self.paths["index"], "rt", encoding="utf-8") as f:
                 self.index = json.load(f)
-            with gzip.open(self.paths["predictions"], "rt") as f:
+            with gzip.open(self.paths["predictions"], "rt", encoding="utf-8") as f:
                 for p in json.load(f):
                     self.preds[(p["drug"], float(p["dose_uM"]), p["cell_line"])].append(p)
             self.source = "local"
         elif self.paths["example"].exists():
-            self._from_example(json.loads(self.paths["example"].read_text()))
+            self._from_example(json.loads(self.paths["example"].read_text(encoding="utf-8")))
+            self._add_compare_examples()
             self.source = "example"
         else:
             self.source = "none"
         self._loaded = True
+
+    def _add_compare_examples(self):
+        """The literature records and local-format predictions stored with a committed two-line example."""
+        if self.compare_dir is None or not self.compare_dir.is_dir():
+            return
+        for path in sorted(self.compare_dir.glob("*.json")):
+            lit = json.loads(path.read_text(encoding="utf-8")).get("literature")
+            if not lit:
+                continue
+            self.index[lit["compound_key"]] = lit["entry"]
+            for p in lit["predictions"]:
+                key = (p["drug"], float(p["dose_uM"]), p["cell_line"])
+                self.preds[key] = [q for q in self.preds[key] if q["sample"] != p["sample"]] + [p]
 
     def _from_example(self, ex):
         for key in ("worked", "helped_or_misled"):
@@ -266,8 +284,9 @@ class LiteratureData:
         if entry is None:
             return base | OrderedDict(
                 available=False,
-                note=("A fresh clone holds one committed worked example (Abemaciclib 0.05 µM in A549). Run the "
-                      "commands below to extract the literature for every compound." if self.source == "example"
+                note=("A fresh clone holds committed worked examples (Abemaciclib 0.05 µM in A549; Topotecan "
+                      "(hydrochloride) 0.5 µM in BT-474 and SW480). Run the commands below to extract the "
+                      "literature for every compound." if self.source == "example"
                       else "This compound has no entry in the literature index."))
         measured = _mean([p["measured_delta_pp"] for p in preds])
         tahoe_sign = None if measured is None else (0 if abs(measured) < TAHOE_DIRECTION_PP else

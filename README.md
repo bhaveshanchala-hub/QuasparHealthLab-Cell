@@ -153,13 +153,60 @@ python src/within_tissue_rna.py run
 python tests/test_within_tissue_rna.py
 ```
 
+## Research beta: compare two cell models at one dose
+
+One path through the local workspace, all on its first tab, **Compare**:
+
+1. Choose a drug.
+2. Choose two cell models at the same dose.
+3. Read the measured response beside each eligible model prediction.
+4. Open the source.
+5. See what the literature measured.
+
+Viability (log2 of viability over the same plate's vehicle, with the four
+frozen viability models) and RNA-defined cycling fraction (percentage points,
+Tahoe-100M at 24 h, with the held-out cell-state models) keep their own
+endpoints, units and models and are never put on one axis.
+
+- **Fresh clone:** the page opens on a committed Tahoe-100M pair (Topotecan at
+  0.5 µM, BT-474 −0.9 pp against SW480 +11.7 pp; aggregates only, in
+  `examples/compare/`).
+- **Published pair:** the talazoparib pair from GDSC2 shows its measurements
+  once you import Sanger's archive on the page.
+- **Withheld predictions:** for an unfamiliar structure or a tumor-derived
+  sample, the measurements stay and each withheld prediction gives its reason.
+- **Synthetic example:** flagged SYNTHETIC on every measured value.
+
+Install and launch commands for macOS and Linux (`bash`) and Windows
+(PowerShell), setups and a five-minute walkthrough:
+[docs/research-beta.md](docs/research-beta.md). The workspace needs only
+`requirements-workspace.txt` (numpy, rdkit, duckdb). The full
+`requirements.txt` is for training and pulls PyTorch.
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-workspace.txt
+.venv/bin/python src/workspace.py serve
+.venv/bin/python tests/install_check.py --fresh
+node tests/research_beta.mjs --archive PATH/TO/GDSC2_public_raw_data_27Oct23.csv.zip
+```
+
 ## Experiment workspace (local, research prototype)
 
-`src/workspace.py` serves a page on your own machine where a scientist imports an experiment and inspects it: a drug (SMILES file, single-compound SDF or catalog identifier, drawn in 2D), coded samples with pretreatment expression, a clickable 96- or 384-well plate map, and an optional file of measured outcomes. It shows what was uploaded, what was measured, and what the saved models predict where they have evidence, each value labelled measured or predicted with its unit and source. Every withheld prediction shows the checkpoint, the supported domain and the reason. It binds to `127.0.0.1` only, loads nothing from the internet, and never fits anything. It gives no treatment recommendation. On a fresh clone it runs on a synthetic demonstration checkpoint and says so. Guide, file formats and limits: [docs/workspace.md](docs/workspace.md). Synthetic example files: [examples/workspace/](examples/workspace).
+`src/workspace.py` serves a page on your own machine where a scientist imports an experiment and inspects it: a drug (SMILES file, single-compound SDF or catalog identifier, drawn in 2D), coded samples with pretreatment expression, a clickable 96-, 384- or 1536-well plate map, and an optional file of measured outcomes. It shows what was uploaded, what was measured, and what the saved models predict where they have evidence, each value labelled measured or predicted with its unit and source. Every withheld prediction shows the checkpoint, the supported domain and the reason. It binds to `127.0.0.1` only, loads nothing from the internet, and never fits anything. It gives no treatment recommendation. On a fresh clone it runs on a synthetic demonstration checkpoint and says so. Guide, file formats and limits: [docs/workspace.md](docs/workspace.md). Synthetic example files: [examples/workspace/](examples/workspace).
 
 ```bash
 python src/workspace.py serve
 python tests/test_workspace.py
+```
+
+### Published experiment: talazoparib in two small cell lung cancer lines
+
+**Load published experiment** opens a public GDSC2 release 8.5 study and answers four questions on the Results tab: what was tested, what happened, what QHL predicted, and what might explain the difference. QHL stores no reading: a fresh clone shows the study, its sources and an import button, and each user imports Sanger's official raw-data archive, which is checked by size and SHA-256 before the 775 wells are extracted on that machine. Credit: Genome Research Limited, under [Sanger's data usage policy](https://depmap.sanger.ac.uk/documentation/data-usage-policy/). At 10 nM talazoparib, NCI-H146 wells gave 74.1% of the CellTiter-Glo signal of their own plates' DMSO wells and NCI-H1105 wells gave 92.8%: the signal was 18.8 percentage points lower for NCI-H146 (+0.326 log2, NCI-H1105 minus NCI-H146). These plates record four days from treatment to readout. Sanger’s general GDSC2 protocol specifies 72 hours after dosing. The exact exposure for these plates is unresolved ([data dictionary](https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC_Raw_Data_Description.pdf), [Sanger protocol](https://depmap.sanger.ac.uk/documentation/datasets/drug-sensitivity/#GDSC2)). E2 predicted the opposite order (a lower value for NCI-H1105), so its ordering of this pair is wrong; E1 gives both lines the same value because they share the same tissue. The published SLFN11 association also expects the opposite order, so it does not explain this pair, and SLFN11 is not among E2's genes. The plates overlap, so the measured difference is small next to plate-to-plate spread. The example was chosen by a committed rule before any of its outcomes or predictions were read. Without the research weights the predictions read *unavailable* and the measurements stay. Every imported well and the signed difference are checked against the archive, QHL's saved labels and the command line. Details and a three-minute script: [docs/published-walkthrough.md](docs/published-walkthrough.md).
+
+```bash
+python src/published_example.py check
+python tests/test_published_example.py
 ```
 
 ## CTRPv2 feasibility (metadata only: not established)

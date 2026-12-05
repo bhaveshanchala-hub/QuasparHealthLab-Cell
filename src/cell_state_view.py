@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXP_DIR = ROOT / "experiments" / "tahoe-cell-state-1"
 EXAMPLE_PATH = EXP_DIR / "example.json"
+COMPARE_DIR = ROOT / "examples" / "compare"     # committed two-line examples (src/compare_example.py)
 RESULT_PATH = EXP_DIR / "result.json"
 LOCAL_DIR = ROOT / ".data-cache" / "tahoe-cell-state-1"
 CONDITIONS_PATH = LOCAL_DIR / "conditions.json.gz"
@@ -54,6 +55,13 @@ FROZEN_STATUS = ("the frozen checkpoint was refitted on every selected plate, so
 
 class ViewRefused(ValueError):
     pass
+
+
+def _relative(path):
+    try:
+        return str(Path(path).resolve().relative_to(ROOT))
+    except ValueError:
+        return Path(path).name
 
 
 def _status(model, covered, p):
@@ -120,9 +128,13 @@ class CellStateData:
     """Every eligible Tahoe condition from local files, or the committed example in a fresh clone."""
 
     def __init__(self, conditions_path=CONDITIONS_PATH, predictions_path=PREDICTIONS_PATH,
-                 example_path=EXAMPLE_PATH, result_path=RESULT_PATH):
+                 example_path=EXAMPLE_PATH, result_path=RESULT_PATH, *, compare_dir=None):
         self.paths = dict(conditions=Path(conditions_path), predictions=Path(predictions_path),
                           example=Path(example_path), result=Path(result_path))
+        # The committed two-line examples sit beside the committed example; a custom example path gets none.
+        self.compare_dir = Path(compare_dir) if compare_dir is not None else \
+            (COMPARE_DIR if Path(example_path) == EXAMPLE_PATH else None)
+        self.examples = []
         self._loaded = False
 
     # -- loading -----------------------------------------------------------------
@@ -130,18 +142,21 @@ class CellStateData:
         if self._loaded:
             return
         self.rows, self.preds, self.edges, self.names = [], [], None, {}
-        self.result = json.loads(self.paths["result"].read_text()) if self.paths["result"].exists() else None
+        self.result = json.loads(self.paths["result"].read_text(encoding="utf-8")) if self.paths["result"].exists() else None
         if self.paths["conditions"].exists() and self.paths["predictions"].exists():
-            with gzip.open(self.paths["conditions"], "rt") as f:
+            with gzip.open(self.paths["conditions"], "rt", encoding="utf-8") as f:
                 self.rows = json.load(f)["rows"]
-            with gzip.open(self.paths["predictions"], "rt") as f:
+            with gzip.open(self.paths["predictions"], "rt", encoding="utf-8") as f:
                 self.preds = json.load(f)
             self.source = "local"
             self.names = _cell_names()
             if self.paths["example"].exists():
-                self.edges = json.loads(self.paths["example"].read_text()).get("histogram_edges")
-        elif self.paths["example"].exists():
-            self._from_example(json.loads(self.paths["example"].read_text()))
+                self.edges = json.loads(self.paths["example"].read_text(encoding="utf-8")).get("histogram_edges")
+        elif self.paths["example"].exists() or self._compare_examples():
+            if self.paths["example"].exists():
+                self._from_example(json.loads(self.paths["example"].read_text(encoding="utf-8")))
+                self.examples.append(_relative(self.paths["example"]))
+            self._add_compare_examples()
             self.source = "example"
         else:
             self.source = "none"
@@ -171,6 +186,28 @@ class CellStateData:
                                    "dose_uM": ex["dose_uM"], "cell_line": ex["cell_line"],
                                    "n_treated": e["treated"]["n"] if e.get("treated") else None,
                                    "n_vehicle": e["vehicle"]["n"] if e.get("vehicle") else None, **p})
+
+    def _compare_examples(self):
+        if self.compare_dir is None or not self.compare_dir.is_dir():
+            return []
+        out = []
+        for path in sorted(self.compare_dir.glob("*.json")):
+            ex = json.loads(path.read_text(encoding="utf-8"))
+            if ex.get("endpoint") == "cycling":
+                out.append((path, ex))
+        return out
+
+    def _add_compare_examples(self):
+        """Rows and predictions of the committed two-line examples, already in the local import's format."""
+        for path, ex in self._compare_examples():
+            for line in ex["lines"]:
+                self.rows.extend(line["rows"])
+                self.preds.extend(line["predictions"])
+                if line.get("cell_name"):
+                    self.names.setdefault(line["cell_line"], line["cell_name"])
+            if self.edges is None:
+                self.edges = ex.get("histogram_edges")
+            self.examples.append(_relative(path))
 
     def _index(self):
         self.vehicle = defaultdict(list)                     # (plate, line) -> vehicle rows
@@ -205,9 +242,11 @@ class CellStateData:
             n_conditions=len(out), n_supported=sum(1 for o in out if o["supported"]),
             import_commands=IMPORT_COMMANDS if self.source != "local" else [],
             note=("Every eligible condition from this machine's import of Tahoe-100M." if self.source == "local"
-                  else "A fresh clone holds one committed, source-linked example. Run the import commands to "
-                       "load every eligible condition (about 100 GB is read from the release; nothing is uploaded)."
+                  else "A fresh clone holds committed, source-linked examples (per-well aggregates only: "
+                       f"{', '.join(self.examples)}). Run the import commands to load every eligible condition "
+                       "(about 100 GB is read from the release; nothing is uploaded)."
                   if self.source == "example" else "No cell-state data on this machine."),
+            examples=list(self.examples),
             benchmark=self._benchmark())
 
     def _benchmark(self):

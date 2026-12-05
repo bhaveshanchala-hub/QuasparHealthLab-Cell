@@ -427,7 +427,7 @@ class PlateIntake(Case):
                                  "P1,A01,S1,CMPD-A,2.5,uM,120,,1,0.42\n")
         with self.assertRaisesRegex(wi.IntakeError, "unexpected column.*value"):
             wi.parse_plate_map(with_values)
-        for well in ("Q01", "A25", "A0", "7", "AA1"):
+        for well in ("AG01", "A49", "A0", "7", "BA1", "ZZ12"):
             bad = self.write("bad.csv", plate_text([["P1", well, "S1", "CMPD-A", "2.5", "uM", "120", "", "1"]]))
             with self.assertRaisesRegex(wi.IntakeError, "is not a well"):
                 wi.parse_plate_map(bad)
@@ -878,6 +878,11 @@ class Locality(Case):
                 ws.make_server(MODELS, host, 0, work_dir=WORK)
         with serving() as server:
             self.assertEqual(server.server_address[0], "127.0.0.1")
+        # Binding looks up no host name: socket.getfqdn stalled 35 s per launch on a macOS runner.
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("host-name lookup")):
+            server = ws.make_server(MODELS, "127.0.0.1", 0, work_dir=WORK)
+            self.assertEqual(server.server_name, "127.0.0.1")
+            server.server_close()
         with mock.patch("sys.stderr", new=io.StringIO()) as stderr:
             code = ws.main(["--models", "synthetic-demo", "--work-dir", str(WORK), "serve", "--host", "0.0.0.0",
                             "--port", "0"])
@@ -893,7 +898,8 @@ class Locality(Case):
                 self.assertIn(part, policy)
             self.assertNotIn("unsafe-eval", policy)
             self.assertNotIn(b"__NONCE__", page)
-            self.assertIn(b"Load example experiment", page)
+            self.assertIn(b"Load synthetic example", page)
+            self.assertIn(b"Load published experiment", page)
             for host in ("evil.example", "evil.example:8765", "127.0.0.1.evil.example", "10.0.0.5:8765"):
                 self.assertEqual(call(server, "GET", "/", host=host, raw=True)[0], 403, host)
                 self.assertEqual(call(server, "GET", "/api/state", host=host, raw=True)[0], 403, host)

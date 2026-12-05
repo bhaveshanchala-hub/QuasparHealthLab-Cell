@@ -159,7 +159,7 @@ def qhl_support(root=ROOT):
                     pass
     manifest = root / ".data-cache" / "checkpoints" / "qhl-hts002-equation-candidate-0.3.0-E2_expression" / "manifest.json"
     if manifest.exists():
-        for c in json.loads(manifest.read_text())["compounds"]:
+        for c in json.loads(manifest.read_text(encoding="utf-8"))["compounds"]:
             key = parent_inchikey(prism_keys.get(c["broad_id"], ""))
             if key:
                 out[key[:14]].append(("viability checkpoints 0.3.0 (E0, E1, E2, E3a; PRISM-trained)",
@@ -171,7 +171,7 @@ def qhl_support(root=ROOT):
         import tahoe_release as tr
         smiles = {r["drug"].strip(): r.get("canonical_smiles") or ""
                   for r in pq.read_table(tr.META_DIR / "drug_metadata.parquet").to_pylist()}
-        frozen = json.loads(ck.read_text())
+        frozen = json.loads(ck.read_text(encoding="utf-8"))
         by_drug = defaultdict(list)
         for t in frozen["treatments"]:
             if t["conditions"] >= MIN_CELL_STATE_CONDITIONS:      # the plan's coverage rule for a prediction
@@ -193,7 +193,7 @@ def _cell_state_verdict(root=ROOT):
     path = root / "experiments" / "tahoe-cell-state-1" / "result.json"
     if not path.exists():
         return ""
-    p = json.loads(path.read_text()).get("primary", {})
+    p = json.loads(path.read_text(encoding="utf-8")).get("primary", {})
     mae = {m: (p.get(m) or {}).get("value") for m in ("M0_no_change", "M1_drug_dose", "M2_drug_dose_composition")}
     if None in mae.values():
         return ""
@@ -562,7 +562,7 @@ def command_lookup(args):
 def command_coverage(args):
     out = coverage()
     EXP_DIR.mkdir(parents=True, exist_ok=True)
-    COVERAGE_PATH.write_text(json.dumps(out, indent=1) + "\n")
+    COVERAGE_PATH.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=1))
     return 0
 

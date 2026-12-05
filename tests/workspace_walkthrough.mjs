@@ -173,7 +173,11 @@ try {
   // --- 1. Load example experiment: a supported cell-line prediction ------------------------------
   await page.click("#load-example");
   await loaded();
-  check("'Load example experiment' opens the Results tab", await page.locator("#panel-results").isVisible());
+  await page.waitForFunction(() => (document.querySelector("#panel-compare") || {dataset: {}}).dataset.synthetic === "true");
+  check("'Load synthetic example' opens the Compare tab, flagged SYNTHETIC", await page.locator("#panel-compare").isVisible() &&
+    (await page.locator("body.synthetic-session").count()) === 1 && (await text("#cmp-flag")).includes("SYNTHETIC EXAMPLE"));
+  await page.click("#tab-results");
+  await page.waitForSelector("#panel-results:not([hidden])");
   const firstGroup = await page.$eval("#group-select", node => node.selectedOptions[0].textContent);
   const e2 = await page.getAttribute('td[data-model="E2_expression"][data-sample="CL-01"]', "data-value");
   check("supported cell line CL-01 has an E2 prediction", e2 !== null && Number.isFinite(Number(e2)), `${firstGroup}: E2 = ${e2}`);

@@ -1,0 +1,59 @@
+name: install-check
+
+# The documented first-time install of the workspace, run as written in docs/research-beta.md on
+# Linux, macOS and Windows: an empty Python 3.12 virtual environment, the minimal requirements file,
+# then the workspace started and the real Topotecan comparison opened (tests/install_check.py).
+on:
+  pull_request:
+    paths:
+      - "requirements-workspace.txt"
+      - "src/workspace.py"
+      - "src/workspace.html"
+      - "src/compare_view.py"
+      - "src/cell_state_view.py"
+      - "src/literature_view.py"
+      - "src/compare_example.py"
+      - "examples/compare/**"
+      - "tests/install_check.py"
+      - "docs/research-beta.md"
+      - ".github/workflows/install-check.yml"
+  workflow_dispatch:
+
+jobs:
+  workspace-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install and open the comparison (macOS and Linux commands from the docs)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3.12 -m venv .venv
+          start=$(date +%s)
+          .venv/bin/python -m pip install -r requirements-workspace.txt
+          echo "install took $(( $(date +%s) - start )) s"
+          .venv/bin/python -m pip list
+          .venv/bin/python tests/install_check.py --fresh
+          echo "second launch (the same install, started again):"
+          .venv/bin/python tests/install_check.py --fresh
+      - name: Install and open the comparison (Windows PowerShell commands from the docs)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          py -3.12 -m venv .venv
+          $t = Measure-Command { .\.venv\Scripts\python.exe -m pip install -r requirements-workspace.txt | Out-Host }
+          "install took {0:N0} s" -f $t.TotalSeconds
+          .\.venv\Scripts\python.exe -m pip list
+          .\.venv\Scripts\python.exe tests\install_check.py --fresh
+          "second launch (the same install, started again):"
+          .\.venv\Scripts\python.exe tests\install_check.py --fresh
