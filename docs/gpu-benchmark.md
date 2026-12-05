@@ -25,13 +25,25 @@ includes assembling each batch and moving it to the device.
 ## The data slice
 
 The trainer reads Tahoe-100M (CC0) expression files in one fixed order:
-sorted by `sha256('cycle-response-1|shard|<path>')`. The benchmark slice is the
-first 256 files of that order, listed with their sizes and sha256 in
-`experiments/cycle-response-1/pretrain.json`: 7,225,444 rows, 25.4 GB to
-download. Profiles of reserved scaffolds or reserved donors are skipped and
-one profile in fifty is held out to measure the loss, so about half of the
-rows read become training profiles. Nothing is stored on disk except the
-checkpoint: files are decoded two row groups at a time and discarded.
+sorted by `sha256('cycle-response-1|shard|<path>')`. Because the order is a
+hash, every prefix mixes all 14 plates in shares close to the whole release
+(for the first 256 files each plate holds 2.7% to 11.7% of the rows; in the
+release, 4.3% to 10.7%).
+
+| Slice (prefix of the fixed order) | Files | Rows read | Download | Use |
+| --- | ---: | ---: | ---: | --- |
+| smallest useful benchmark | 256 | 7,225,444 | 25.4 GB | the slice the CPU pilot resumed through |
+| **one-hour benchmark** | 1,024 | 28,901,796 | 102.2 GB | the command below; stops at the end of the slice or at one hour |
+| whole release | 3,388 | 95,624,334 | 337.6 GB | no `--shards` |
+
+The first 256 files are listed with their sizes and sha256 in
+`experiments/cycle-response-1/pretrain.json`; beyond them the trainer derives
+the same order from the file list of the pinned revision. Profiles of reserved
+scaffolds or reserved donors are skipped and one profile in fifty is held out
+to measure the loss, so about half of the rows read become training profiles
+(3,623,442 of 7,225,444 in the first 256 files). Nothing is stored on disk
+except the checkpoint: files are decoded two row groups at a time and
+discarded.
 
 ## Setup
 
@@ -59,19 +71,46 @@ pip install -r requirements-pretrain.txt
 ```
 
 ```bash
-python src/cycle_pretrain.py train --device cuda --shards 256 --hours 1 --workers 16 --usd-per-hour PRICE --out runs/gpu-benchmark
+python src/cycle_pretrain.py train --device cuda --shards 1024 --hours 1 --workers 16 --usd-per-hour PRICE --out runs/gpu-benchmark
 ```
 
-The run stops when the 256 files are done or the hour is up, whichever comes
+The run stops when the 1,024 files are done or the hour is up, whichever comes
 first, and writes `runs/gpu-benchmark/report.json` and `checkpoint.pt`. Running
 the same command again resumes from the checkpoint. Bring back `report.json`;
-the checkpoint is 26 MB if you want it too. Stop the pod afterwards.
+the checkpoint is 26 MB if you want it too. Stop the pod afterwards. For the
+smallest useful benchmark, use `--shards 256` in the same command.
 
 ## What the CPU pilot measured
 
-The measured CPU segments (unique profiles, wall time, time waiting for data, optimiser time, peak
-memory) are in the profile-level table of
+Measured in a 4-vCPU, 15 GB container with no GPU (4 loader threads, 2
+optimiser threads), first 64 files of the order, nothing else running:
+
+| | |
+| --- | ---: |
+| Unique profiles trained | 926,600 |
+| Wall time | 255.7 s |
+| Waiting for data | 158.1 s |
+| Optimiser | 96.8 s |
+| Decoding work summed over loader threads | 669.0 s |
+| Downloaded | 6.43 GB |
+| Unique profiles per hour, data loading included | 13,043,688 |
+| Peak host memory | 1.38 GB |
+
+Derived from those: one loader thread decodes about 2,700 rows per second,
+the optimiser handles about 9,570 profiles per second on two CPU threads, and
+the download ran at 25 MB/s. Data loading, not the optimiser, set the pace.
+Every later segment of the run (which shared the machine with other jobs) is
+in the profile-level table of
 [`experiments/cycle-response-1/summary.md`](../experiments/cycle-response-1/summary.md).
+The container has no metered price, so the CPU pilot has a measured time and
+no measured dollar cost.
+
+**Projection, not a measurement.** If decoding scales with threads as it did
+here, 16 loader threads would read about 43,000 rows per second and need
+about 150 MB/s of download; the 1,024-file slice would then take roughly 11
+minutes and the whole release under 40. A pod with a slower link or slower
+cores will take longer, which is why the command is capped at one hour and
+why the report, not this paragraph, is the number to plan with.
 
 ## Reading the result
 

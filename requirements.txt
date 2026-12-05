@@ -8,3 +8,5 @@ pyarrow==17.0.0
 requests==2.34.2
 # The recorded pilot used the CPU build torch==2.15.0+cpu.
 torch==2.15.0
+# Boosted-tree baseline of cycle-response-1 (its test is skipped without it).
+scikit-learn==1.5.2
