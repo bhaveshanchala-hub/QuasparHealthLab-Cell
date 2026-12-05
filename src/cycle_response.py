@@ -1370,15 +1370,10 @@ def withholding_thresholds(X):
             "development_cell_distance": {"median": float(np.median(dist)), "p90": float(np.percentile(dist, 90))}}
 
 
-def command_freeze_model(args):
-    """Fit the selected model and the baselines on the whole development block and write the checkpoint."""
-    work = Path(args.work)
-    if (work == LOCAL and CHECKPOINT_RECORD.exists()) and not args.force:
-        raise SystemExit("checkpoint.json exists: the model is frozen")
-    X, arrays, meta, splits = load_dev(work)
-    K = kernels(X)
-    dev = read_json(work / "development.json")
-    selected, strongest = dev["selection"]["selected"], dev["strongest_baseline"]
+def build_checkpoint(path, X, K, arrays, meta, splits, selected, strongest, settings, selected_error, counts,
+                     synthetic=False):
+    """Fit the named models on every entry of X and write one reloadable file. Returns (info, sha256)."""
+    import cycle_models as cm
     names = list(dict.fromkeys(["no_change", "dose_mean", strongest, selected]))
     payload = {"train_fp": X.fp, "train_dose": X.dose, "train_pcs": X.pcs, "train_act": X.act,
                "train_y": X.Y, "train_mask": X.M,
@@ -1388,51 +1383,62 @@ def command_freeze_model(args):
                "activity_mean": arrays["activity_mean"], "activity_sd": arrays["activity_sd"]}
     models = {}
     for name in names:
-        setting = dev["families"][name]["selected_setting"]
-        fitted = fit_final(X, K, name, setting)
-        models[name] = {"family": name, "setting": setting}
+        fitted = fit_final(X, K, name, settings[name])
+        models[name] = {"family": name, "setting": settings[name]}
         for k, v in fitted.items():
             payload[f"{name}/{k}"] = np.asarray(v)
             if k == "dose_levels":
                 payload["dose_levels"] = np.asarray(v)
-    if selected.startswith("single_pathway:"):
-        P_sel = np.load(dev_dir(work) / "scan_real.npy")[X.pathways.index(selected.split(":", 1)[1])]
-    else:
-        P_sel = best_setting(X, work, selected)[3]
-    sel_err = row_abs_error(X, P_sel)
-    import cycle_models as cm
     conformal = {}
     for d in np.unique(X.dose):
-        e = sel_err[X.dose[X.rt] == d]
+        e = selected_error[X.dose[X.rt] == d]
         conformal[str(d)] = {"n": int(len(e)), "half_width_80_pp": cm.conformal_quantile(e, 0.80),
                              "half_width_95_pp": cm.conformal_quantile(e, 0.95)}
-    counts = read_json(work / "counts.json")
     info = {
-        "format": CHECKPOINT_FORMAT, "experiment_id": EXPERIMENT, "made_utc": utc_now(),
+        "format": CHECKPOINT_FORMAT, "experiment_id": EXPERIMENT, "made_utc": utc_now(), "synthetic": bool(synthetic),
         "selected": selected, "strongest_baseline": strongest, "models": models,
-        "supported": {"exposure_h": EXPOSURE_H, "dose_uM": [min(DOSES), max(DOSES)],
+        "supported": {"exposure_h": EXPOSURE_H, "dose_uM": [float(X.dose.min()), float(X.dose.max())],
                       "expression": "log2(TPM+1), human gene symbols", "min_gene_coverage": 0.8},
         "conformal_by_dose": conformal, "withholding": withholding_thresholds(X),
         "panel_genes": meta["panel_genes"], "pathways": meta["pathways"],
         "pathway_members": meta["pathway_members"],
         "train_treatments": [[d, float(x)] for d, x in X.treatments], "train_lines": X.lines,
         "train_line_names": [splits["cell_lines"][c]["name"] for c in X.lines],
-        "training_counts": counts["response_model_training"],
-        "plan_sha256": sha256_bytes(PLAN_PATH.read_bytes()), "splits_sha256": splits["sha256"],
+        "training_counts": counts,
+        "plan_sha256": sha256_bytes(PLAN_PATH.read_bytes()), "splits_sha256": splits.get("sha256"),
         "tahoe_revision": tr.REVISION, "hallmark_sha256": HALLMARK_SHA256,
     }
-    out_dir = work / "checkpoint"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / CHECKPOINT_FILE
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(path, meta=np.array(json.dumps(info, ensure_ascii=False)), **payload)
-    digest = tr.sha256_file(path)
-    # reload from disk and confirm the reloaded model reproduces the in-memory fit on development entries
+    return info, tr.sha256_file(path)
+
+
+def command_freeze_model(args):
+    """Fit the selected model and the baselines on the whole development block and write the checkpoint."""
+    work = Path(args.work)
+    if (work == LOCAL and CHECKPOINT_RECORD.exists()) and not args.force:
+        raise SystemExit("checkpoint.json exists: the model is frozen")
+    X, arrays, meta, splits = load_dev(work)
+    K = kernels(X)
+    dev = read_json(work / "development.json")
+    selected, strongest = dev["selection"]["selected"], dev["strongest_baseline"]
+    settings = {n: dev["families"][n]["selected_setting"] for n in ("no_change", "dose_mean", strongest, selected)}
+    if selected.startswith("single_pathway:"):
+        P_sel = np.load(dev_dir(work) / "scan_real.npy")[X.pathways.index(selected.split(":", 1)[1])]
+    else:
+        P_sel = best_setting(X, work, selected)[3]
+    counts = read_json(work / "counts.json")["response_model_training"]
+    path = work / "checkpoint" / CHECKPOINT_FILE
+    info, digest = build_checkpoint(path, X, K, arrays, meta, splits, selected, strongest, settings,
+                                    row_abs_error(X, P_sel), counts)
+    # reload from disk: the file alone must reproduce the fit
     P = Predictor(path).predict(selected, X.fp, X.dose, X.pcs, X.act)
     record = {"format": "qhl-cycle-response-checkpoint-record/1", "experiment_id": EXPERIMENT,
               "frozen_utc": info["made_utc"], "file": CHECKPOINT_FILE, "bytes": path.stat().st_size,
               "sha256": digest, "selected": selected, "strongest_baseline": strongest,
-              "models": models, "conformal_by_dose": conformal, "withholding": info["withholding"],
-              "training_counts": info["training_counts"],
+              "models": info["models"], "conformal_by_dose": info["conformal_by_dose"],
+              "withholding": info["withholding"], "training_counts": info["training_counts"],
               "reload_check": {"development_fit_macro_mae_pp": _r(macro(X, row_abs_error(X, P))),
                                "predictions_finite": bool(np.isfinite(P).all())},
               "reserved_test_opened": False,
@@ -1443,6 +1449,86 @@ def command_freeze_model(args):
         write_json(CHECKPOINT_RECORD, record)
     print(json.dumps({k: record[k] for k in ("sha256", "bytes", "selected", "strongest_baseline",
                                               "conformal_by_dose", "withholding", "reload_check")}, indent=1))
+    return 0
+
+
+# --------------------------------------------------------------------------- a synthetic model for tests
+
+SYNTHETIC_RINGS = ("c1ccccc1", "c1ccncc1", "c1ccoc1", "c1ccsc1", "C1CCCCC1", "C1CCNCC1", "c1ccc2ccccc2c1",
+                   "c1ccc2[nH]ccc2c1", "C1CCOCC1", "c1cnccn1")
+SYNTHETIC_TAILS = ("C", "CC", "CO", "CN", "C(=O)O", "C(=O)N", "CCl", "CF", "CCO", "CCN")
+
+
+def synthetic_world(seed=7, genes=240, lines=14):
+    """Made-up drugs, cell lines, expression and outcomes with a planted pathway effect. Not data."""
+    rng = np.random.default_rng(seed)
+    drugs = {}
+    for r, ring in enumerate(SYNTHETIC_RINGS):
+        for t in (0, 3, 6):
+            tail = SYNTHETIC_TAILS[(r + t) % len(SYNTHETIC_TAILS)]
+            rec = structure_record(f"{tail}{ring}" if ring[0] in "cC" and not tail.endswith(")") else f"{ring}{tail}")
+            if rec["eligible"]:
+                drugs[f"SYN-DRUG-{r:02d}-{t}"] = rec
+    panel = [f"SYNGENE{i:03d}" for i in range(genes)]
+    pathways = [f"SYNTHETIC_PATHWAY_{i + 1}" for i in range(6)]
+    members = {n: list(range(i * 30, i * 30 + 40)) for i, n in enumerate(pathways)}
+    ref = rng.normal(5.0, 1.5, size=(60, genes))
+    mean, sd = ref.mean(0), ref.std(0)
+    z_ref = (ref - mean) / sd
+    _, sing, vt = np.linalg.svd(z_ref, full_matrices=False)
+    comps, pc_sd = vt[:8], sing[:8] / np.sqrt(len(ref) - 1)
+    act_ref = np.stack([z_ref[:, members[n]].mean(1) for n in pathways], 1)
+    names = [f"SYN-LINE-{i:02d}" for i in range(lines)]
+    x = rng.normal(5.0, 1.5, size=(lines, genes))
+    z = (x - mean) / sd
+    act = (np.stack([z[:, members[n]].mean(1) for n in pathways], 1) - act_ref.mean(0)) / act_ref.std(0)
+    arrays = {"gene_mean": mean, "gene_sd": sd, "components": comps, "pc_sd": pc_sd, "pcs": (z @ comps.T) / pc_sd,
+              "activity": act, "activity_mean": act_ref.mean(0), "activity_sd": act_ref.std(0),
+              "activity_pcs": act[:, :4], "activity_shuffled": act[None, :, ::-1].copy(),
+              "fingerprints": fingerprints([d["parent_smiles"] for d in drugs.values()])}
+    meta = {"lines": names, "panel_genes": panel, "pathways": pathways, "pathway_members": members,
+            "drugs": list(drugs)}
+    scaffold_fold = assign(sorted({d["scaffold_group"] for d in drugs.values()}), "scaffold", 0.0)
+    splits = {"sha256": None,
+              "drugs": {n: {"scaffold_group": d["scaffold_group"], "split": scaffold_fold[d["scaffold_group"]]}
+                        for n, d in drugs.items()},
+              "cell_lines": {n: {"name": n, "depmap_model": None, "donor_group": f"SYN-DONOR-{i:02d}",
+                                 "split": f"dev{i % DEV_FOLDS}"} for i, n in enumerate(names)}}
+    strength = {n: rng.normal(-6.0, 4.0) for n in drugs}
+    rows = []
+    for n in drugs:
+        for dose in DOSES:
+            for c, line in enumerate(names):
+                effect = strength[n] * (0.4 + 0.3 * math.log10(dose / 0.05)) * (1.0 + 0.5 * act[c, 0])
+                delta = effect + rng.normal(0, 1.0)
+                rows.append({"sample": f"SYN-{n}-{dose}", "plate": f"plate{1 + c % 3}", "drug": n, "dose_uM": dose,
+                             "cell_line": line, "n": 500, "cycling": 200, "vehicle_n": 1000, "vehicle_cycling": 400,
+                             "delta_pp": float(delta), "block": "development",
+                             "scaffold_fold": splits["drugs"][n]["split"], "donor_fold": splits["cell_lines"][line]["split"]})
+    return rows, arrays, meta, splits, x
+
+
+def synthetic_checkpoint(path, seed=7):
+    """A small checkpoint fitted to made-up data, flagged synthetic, for tests and the interface check."""
+    rows, arrays, meta, splits, x = synthetic_world(seed)
+    X = Matrix(rows, arrays, meta, splits)
+    K = kernels(X)
+    settings = {"no_change": None, "dose_mean": None, "structure_dose": {"lambda": 1.0},
+                "plus_pathway": {"lambda": 1.0, "cell_weight": 1.0}}
+    P = oof(X, lambda tt, tc, st, sc: fit_predict_kron(X, K, "plus_pathway", 1.0, 1.0, tt, tc, st, sc)[0])
+    counts = {"note": "synthetic: no profiles", "unique_profiles_used": 0}
+    info, digest = build_checkpoint(path, X, K, arrays, meta, splits, "plus_pathway", "structure_dose", settings,
+                                    row_abs_error(X, P), counts, synthetic=True)
+    expression = {g: float(v) for g, v in zip(meta["panel_genes"], x[0])}
+    return info, digest, expression
+
+
+def command_synthetic(args):
+    out = Path(args.out)
+    info, digest, expression = synthetic_checkpoint(out / CHECKPOINT_FILE)
+    table = "gene\tlog2_tpm_plus_1\n" + "".join(f"{g}\t{v:.4f}\n" for g, v in expression.items())
+    (out / "synthetic-untreated-expression.tsv").write_text(table, encoding="utf-8")
+    print(f"synthetic checkpoint {digest[:16]} in {out} (made-up data; not a result)")
     return 0
 
 
@@ -1555,8 +1641,11 @@ def command_test(args):
 
 def read_expression(path, units="log2tpm1"):
     """A two-column table (gene symbol, value): TSV or CSV, optional header. Returns {symbol: log2(TPM+1)}."""
+    return parse_expression(Path(path).read_text(encoding="utf-8-sig"), units)
+
+
+def parse_expression(text, units="log2tpm1"):
     out = {}
-    text = Path(path).read_text(encoding="utf-8-sig")
     for k, line in enumerate(text.splitlines()):
         parts = [p.strip().strip('"') for p in (line.split("\t") if "\t" in line else line.split(","))]
         if len(parts) < 2 or not parts[0]:
@@ -1590,12 +1679,12 @@ def predict_one(smiles, dose_uM, exposure_h, expression, checkpoint=None, neares
         reasons.append(f"exposure: the model was trained at {meta['supported']['exposure_h']} h only")
     lo, hi = meta["supported"]["dose_uM"]
     if dose_uM is None or not (lo <= float(dose_uM) <= hi):
-        reasons.append(f"dose: outside the trained range {lo} to {hi} uM")
+        reasons.append(f"dose: outside the trained range {lo} to {hi} µM")
     pcs, act, coverage = P.cell_features({k.upper(): v for k, v in expression.items()})
     if coverage < meta["supported"]["min_gene_coverage"]:
         reasons.append(f"expression: {coverage:.0%} of the model's {len(meta['panel_genes'])} genes are present; "
                        f"{meta['supported']['min_gene_coverage']:.0%} are needed")
-    out = {"experiment_id": EXPERIMENT, "selected_model": meta["selected"],
+    out = {"experiment_id": EXPERIMENT, "synthetic": bool(meta.get("synthetic")), "selected_model": meta["selected"],
            "strongest_baseline": meta["strongest_baseline"], "gene_coverage": round(coverage, 4),
            "endpoint": "change in RNA-defined cycling fraction (S or G2/M), percentage points, against "
                        "same-plate vehicle, 24 h", "research_use_only": True}
@@ -1629,7 +1718,7 @@ def predict_one(smiles, dose_uM, exposure_h, expression, checkpoint=None, neares
         "change_pp": round(value[sel], 2),
         "interval_80_pp": [round(value[sel] - conf["half_width_80_pp"], 2), round(value[sel] + conf["half_width_80_pp"], 2)],
         "interval_95_pp": [round(value[sel] - conf["half_width_95_pp"], 2), round(value[sel] + conf["half_width_95_pp"], 2)],
-        "interval_source": f"split conformal from development folds at {level} uM (n = {conf['n']})",
+        "interval_source": f"split conformal from development folds at {level} µM (n = {conf['n']})",
         "by_model_pp": {m: round(v, 2) for m, v in value.items()}}
     # closest measured experiments: nearest training drugs at the nearest dose, in the nearest training lines
     t_drug = np.array([t[0] for t in meta["train_treatments"]])
@@ -1715,6 +1804,9 @@ def main(argv=None):
     p.add_argument("--units", choices=("log2tpm1", "tpm"), default="log2tpm1")
     p.add_argument("--checkpoint")
     p.set_defaults(func=command_predict)
+    p = sub.add_parser("synthetic-checkpoint", help="a checkpoint fitted to made-up data, for tests")
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=command_synthetic)
     p = sub.add_parser("stream", help="score the wells not yet scored (resumable)")
     p.add_argument("--workers", type=int, default=6)
     p.set_defaults(func=command_stream)
