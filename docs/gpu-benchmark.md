@@ -78,7 +78,7 @@ python src/cycle_pretrain.py train --device cuda --shards 2 --workers 16 --out r
 python src/cycle_pretrain.py train --device cuda --shards 1024 --hours 1 --workers 16 --usd-per-hour PRICE --out runs/gpu-benchmark
 ```
 
-The first command is a two-file smoke test (about 56,000 rows, 190 MB): the
+The first command is a two-file smoke test (56,448 rows, 184 MB): the
 trainer's GPU path could not be executed where it was written, so check that
 it finishes and prints a report before starting the timed run.
 
