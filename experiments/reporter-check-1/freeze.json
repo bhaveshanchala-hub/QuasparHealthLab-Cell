@@ -1,0 +1,21 @@
+{
+ "format": "qhl-reporter-check-freeze/1",
+ "study": "reporter-check-1",
+ "frozen_utc": "2026-12-05T22:18:37Z",
+ "outcomes": "no GSE146773 expression value has been read; no call has been compared with a label",
+ "plan_sha256": "a11a084d70b9d7fbaad725061989a05747fc0a46a1b3b53a7ac53e69ae8acf95",
+ "rule_genes_sha256": "7ab37c6c488830f1e07b49265ffcd53e8b7ee183a8ebe6e2556ea54c7fc84816",
+ "inputs_sha256": {
+  "counts": "e2f2e79dba3ae39f3e9528a96f12caf4d240e42f3ccde73a47fe12a9dbc0c563",
+  "tpm": "c12075f60dfaca8dc712803d21d8f9d2b8f65dd18b48646f39bbadf1c8ce2afe",
+  "fucci": "16402c0b6eed500169d22d459be35ad182a0ba1a24ec4a01a0fa85cdc6a7e471"
+ },
+ "geo_labels_sha256": "192367880edd99a5869b943111bd9288b251843c2d2a6fe3a2c2cc271cfb2d45",
+ "fluorescence_labels_sha256": "fc670a1544a933f3c08782ff2acb49090801cf98a787976d45ae5b65101e1ccd",
+ "scoring_code_sha256": {
+  "src/reporter_check.py": "ffa926ed69841df9131e6de7d0b3cf397de353542d9199e3d4004421f0d12525",
+  "src/blind_compare.py": "3f1b25528f02d5ee4aa53c037b6b091e7e0134ecbb8087a0d3e4acaa96d813c5",
+  "experiments/tahoe-cell-state-1/plan.json": "64385c79752c1306bb19080e2ba7921de41e1f894af2ae358d2a81f1bb603204",
+  "experiments/tahoe-cell-state-1/control-genes.json": "ead10c6c60e390371e6272299e89bf46f5d02e04c4579c0394753cbff01bd0dc"
+ }
+}

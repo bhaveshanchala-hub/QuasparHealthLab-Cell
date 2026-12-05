@@ -57,4 +57,5 @@ jobs:
           python src/blind_report.py --check
           python tests/test_blind_conversion_check2.py
           python tests/test_blind_reveal.py
+          python tests/test_reporter_check.py
           python tests/install_check.py --fresh

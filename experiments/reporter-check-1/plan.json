@@ -1,0 +1,172 @@
+{
+ "format": "qhl-reporter-check-plan/1",
+ "study": "reporter-check-1",
+ "registered_utc": "2026-12-05T22:18:27Z",
+ "branch": "claude/qhl-reporter-check",
+ "status": "registered before any GSE146773 expression value was read",
+ "question": "When QHL's frozen RNA rule calls a cell S or G2/M, how often does an independent fluorescent reporter of the same cell agree?",
+ "data": {
+  "series": "GSE146773",
+  "pubmed_id": "33627808",
+  "cells": "1,152 U-2 OS FUCCI cells, index sorted by FACS into three 384-well plates (355, 356, 357), SMART-seq2, RSEM expected counts on GRCh38.98 Ensembl gene ids",
+  "reporter": "FUCCI: mKO2-hCdt1 (red, G1) and mAG-hGeminin (green, S/G2/M). The authors recorded each cell's fluorescence at the sort and gated it into G1, S-ph (both colours, the G1/S transition) and G2M (green only)",
+  "labels": "the authors' gate per well and plate: phase_by_facs_gating in GSE146773_fucci_coords.csv.gz, which also holds the recorded intensities, cross-checked against the 'cell cycle phase' characteristic of each GEO sample record",
+  "not_reachable": "the three index-sort export files the gates were made from are published only in the authors' input archive on Google Drive, which this environment cannot reach; the GEO files carry the same per-cell gate and the intensities",
+  "sort_design": "cells were sorted by gate, so a plate's reporter fraction reflects the sort, not the culture; the plate comparison is between two measurements of the same cells"
+ },
+ "read_before_the_freeze": [
+  "the GEO series and sample records (titles and the cell cycle phase characteristic)",
+  "the fluorescence file (labels; the two label sources were compared with each other, labels only)",
+  "the header and the first column of the count and TPM files (gene ids and cell ids)",
+  "the authors' data-preparation code (their cell filter)",
+  "no expression value; no QHL score or call was computed for any GSE146773 cell"
+ ],
+ "cell_id_matching": {
+  "cell_id": "<well>_<plate>: well A1 to P24 without zero padding, plate 355, 356 or 357",
+  "rna": "first column of GSE146773_Counts.csv.gz",
+  "geo": "the GEO sample title 'Single U2OS cell <cell id>'",
+  "fluorescence": "column 'cell' of GSE146773_fucci_coords.csv.gz",
+  "rule": "exact string equality after trimming white space; no fuzzy or positional matching; a cell id that occurs twice in any source stops the run"
+ },
+ "exclusions": {
+  "order": "applied in this order; each cell is counted under the first that applies",
+  "rules": {
+   "no_geo_record": "in the count matrix but without a GEO sample record, or the reverse",
+   "bad_cell_id": "cell id is not <well A1..P24>_<plate 355|356|357>",
+   "no_fluorescence": "not in the authors' fluorescence file (they dropped cells without a recorded intensity)",
+   "not_gated": "outside the authors' three gates (N/A or NotAssigned)",
+   "labels_disagree": "the GEO sample record and the fluorescence file give different gates",
+   "no_counts": "the cell's counts sum to zero, so the rule is undefined",
+   "few_genes": "fewer than 500 genes detected (the authors' own cell filter)"
+  }
+ },
+ "phase_mapping": {
+  "reporter": {
+   "G1": "not S/G2M",
+   "S-ph": "S/G2M",
+   "G2M": "S/G2M"
+  },
+  "qhl": {
+   "G1": "not S/G2M",
+   "S": "S/G2M",
+   "G2M": "S/G2M",
+   "Undecided": "not S/G2M, as in the frozen rule (it stays in the denominator)"
+  },
+  "note": "FUCCI's green-only gate spans S, G2 and M, and its two-colour gate is the G1/S transition, so the three-class table is descriptive: QHL 'S' in a reporter 'G2M' cell is not necessarily an error. The registered comparison is the two-class one."
+ },
+ "rna_rule": {
+  "rule": "tahoe-cell-state-1, unchanged: per cell x = ln(1 + 10,000 x count / total); S and G2/M scores = mean x over the signature genes minus mean x over the frozen control genes; G1 when both are below 0, else the larger; computed by blind_compare.cell_phases, the function used at the MIX-Seq reveal",
+  "genes": "the rule's Tahoe-100M tokens mapped to Ensembl gene ids through Tahoe-100M's own gene table (rule-genes.json); a gene is used when it has exactly one column in the count file",
+  "input": "RSEM expected counts of GSE146773_Counts.csv.gz; total = the sum over all its gene columns (ERCC spike-ins are in a separate file and are not read)",
+  "caveat": "SMART-seq2 reads cover the whole transcript, so counts grow with gene length; Tahoe-100M and MIX-Seq count one end. The rule is applied unchanged all the same, and TPM is a labelled sensitivity analysis"
+ },
+ "primary": [
+  "cells matched and cells excluded, by reason",
+  "sensitivity = share of reporter S/G2M cells that QHL calls S or G2M; specificity = share of reporter G1 cells that QHL does not; Wilson 95% intervals",
+  "how often the reporter agrees when QHL calls S/G2M, and when it calls G1",
+  "per plate: QHL's S/G2M fraction, the reporter's fraction on the same cells and the difference in percentage points, with a 95% interval from a paired bootstrap over the plate's cells (2000 draws, seed 20261208)",
+  "the confusion matrix: reporter gate (G1, S-ph, G2M) by QHL phase (G1, S, G2M, Undecided), overall and per plate"
+ ],
+ "secondary": {
+  "tpm": "the same on GSE146773_Tpms.csv.gz in place of counts (length-corrected)",
+  "no_gene_filter": "the same without the 500-gene filter",
+  "without_s_ph": "the same on reporter G1 and G2M cells only (the two-colour transition gate left out)",
+  "scores": "threshold-free: AUROC of the larger of the two scores for reporter S/G2M against G1, and the score quantiles in each gate"
+ },
+ "reading_guide": {
+  "set": "before any call was compared with a label",
+  "rule_agrees_with_reporter_here": "sensitivity and specificity both at least 0.80 and every plate's fraction within 10 pp of the reporter's",
+  "scores_separate_but_the_threshold_misplaces_cells": "not the above, and the AUROC is at least 0.90: the genes carry the signal but the fixed cut at 0 does not sit where the reporter's does",
+  "scores_do_not_track_the_reporter_here": "AUROC below 0.80",
+  "partial": "anything else",
+  "limits": "one cell line, one platform that is neither Tahoe-100M's nor MIX-Seq's, sorted cells. It can show whether the rule tracks a reporter in U-2 OS; it cannot show that the rule's fraction is comparable across cell lines or platforms"
+ },
+ "exploratory_shared_lines": {
+  "label": "EXPLORATORY. MIX-Seq outcomes are open (blind-reveal-1), and the pooled vehicle fractions of both studies were already seen. Nothing here is a registered test",
+  "question": "Is the Tahoe-100M to MIX-Seq difference in vehicle cycling fraction still there within the same cell lines?",
+  "tahoe": "each line's vehicle cycling fraction in tahoe-cell-state-1's frozen checkpoint",
+  "mixseq": "each line's cycling fraction in each MIX-Seq DMSO arm where it has at least 50 QC-passing cells (same frozen rule, same lock-checked opener); a line's value is the mean of its experiments",
+  "shared": "lines with the same DepMap model id in both",
+  "weighting": "each shared line counts once",
+  "reported": "per line: both fractions and the difference in pp; the mean and median difference with a bootstrap interval over lines; the rank correlation across lines; the lines whose absolute difference is at least 20 pp"
+ },
+ "inputs": {
+  "counts": {
+   "file": "GSE146773_Counts.csv.gz",
+   "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE146nnn/GSE146773/suppl/GSE146773_Counts.csv.gz",
+   "sha256": "e2f2e79dba3ae39f3e9528a96f12caf4d240e42f3ccde73a47fe12a9dbc0c563",
+   "bytes": 27824191
+  },
+  "tpm": {
+   "file": "GSE146773_Tpms.csv.gz",
+   "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE146nnn/GSE146773/suppl/GSE146773_Tpms.csv.gz",
+   "sha256": "c12075f60dfaca8dc712803d21d8f9d2b8f65dd18b48646f39bbadf1c8ce2afe",
+   "bytes": 39416966
+  },
+  "fucci": {
+   "file": "GSE146773_fucci_coords.csv.gz",
+   "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE146nnn/GSE146773/suppl/GSE146773_fucci_coords.csv.gz",
+   "sha256": "16402c0b6eed500169d22d459be35ad182a0ba1a24ec4a01a0fa85cdc6a7e471",
+   "bytes": 42458
+  },
+  "samples": {
+   "file": "samples.txt",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE146773&targ=gsm&form=text&view=brief",
+   "sha256": "f5e833f44336acd632dba80c0ea7fa57cb140b0bc1e5f5197c14def2b26c9a0e",
+   "bytes": 3648188,
+   "note": "GEO renders this text on request, so its bytes may change; the labels taken from it are fixed by geo_labels_sha256"
+  }
+ },
+ "known_before_expression": {
+  "cells_in_count_file": 1152,
+  "genes_in_count_file": 42728,
+  "geo_sample_records": 1152,
+  "cells_in_fluorescence_file": 1146,
+  "geo_labels_sha256": "192367880edd99a5869b943111bd9288b251843c2d2a6fe3a2c2cc271cfb2d45",
+  "fluorescence_labels_sha256": "fc670a1544a933f3c08782ff2acb49090801cf98a787976d45ae5b65101e1ccd",
+  "rule_gene_coverage_in_count_file": {
+   "S": [
+    43,
+    43
+   ],
+   "G2M": [
+    54,
+    54
+   ],
+   "S_control": [
+    1556,
+    1717
+   ],
+   "G2M_control": [
+    1927,
+    2049
+   ]
+  },
+  "reporter_gates_by_plate": {
+   "355": {
+    "G2M": 130,
+    "S-ph": 104,
+    "G1": 124
+   },
+   "356": {
+    "G2M": 129,
+    "G1": 101,
+    "S-ph": 120
+   },
+   "357": {
+    "G2M": 128,
+    "S-ph": 110,
+    "G1": 121
+   }
+  },
+  "cells_with_a_gate_before_rna_exclusions": 1067,
+  "exclusions_knowable_from_labels": {
+   "no_geo_record": 0,
+   "bad_cell_id": 0,
+   "no_fluorescence": 6,
+   "not_gated": 79,
+   "labels_disagree": 0
+  }
+ },
+ "rule_genes_sha256": "7ab37c6c488830f1e07b49265ffcd53e8b7ee183a8ebe6e2556ea54c7fc84816"
+}

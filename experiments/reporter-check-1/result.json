@@ -1,0 +1,1330 @@
+{
+ "format": "qhl-reporter-check-result/1",
+ "study": "reporter-check-1",
+ "made_utc": "2026-12-05T22:18:56Z",
+ "freeze_sha256": "281fe880817d20805086ff97e034989dedef2ef185e7289d7909f1a00528ff7b",
+ "series": "GSE146773",
+ "primary": {
+  "cells_in_file": 1152,
+  "matched": 1059,
+  "excluded": 93,
+  "exclusions": {
+   "no_geo_record": 0,
+   "bad_cell_id": 0,
+   "no_fluorescence": 6,
+   "not_gated": 79,
+   "labels_disagree": 0,
+   "no_counts": 0,
+   "few_genes": 8
+  },
+  "rule_gene_coverage": {
+   "S": [
+    43,
+    43
+   ],
+   "G2M": [
+    54,
+    54
+   ],
+   "S_control": [
+    1556,
+    1717
+   ],
+   "G2M_control": [
+    1927,
+    2049
+   ]
+  },
+  "all_plates": {
+   "cells": 1059,
+   "sensitivity": {
+    "value": 1.0,
+    "count": 716,
+    "of": 716,
+    "ci95": [
+     0.9947,
+     1.0
+    ]
+   },
+   "specificity": {
+    "value": 0.1691,
+    "count": 58,
+    "of": 343,
+    "ci95": [
+     0.1331,
+     0.2124
+    ]
+   },
+   "agreement": {
+    "value": 0.7309,
+    "count": 774,
+    "of": 1059,
+    "ci95": [
+     0.7034,
+     0.7567
+    ]
+   },
+   "balanced_accuracy": 0.5846,
+   "when_qhl_calls_s_g2m_reporter_agrees": {
+    "value": 0.7153,
+    "count": 716,
+    "of": 1001,
+    "ci95": [
+     0.6865,
+     0.7424
+    ]
+   },
+   "when_qhl_calls_g1_reporter_agrees": {
+    "value": 1.0,
+    "count": 58,
+    "of": 58,
+    "ci95": [
+     0.9379,
+     1.0
+    ]
+   },
+   "qhl_s_g2m_fraction": 0.9452,
+   "reporter_s_g2m_fraction": 0.6761,
+   "difference_pp": 26.91,
+   "confusion": {
+    "G1": {
+     "G1": 58,
+     "S": 100,
+     "G2M": 185,
+     "Undecided": 0
+    },
+    "S-ph": {
+     "G1": 0,
+     "S": 227,
+     "G2M": 106,
+     "Undecided": 0
+    },
+    "G2M": {
+     "G1": 0,
+     "S": 20,
+     "G2M": 363,
+     "Undecided": 0
+    }
+   }
+  },
+  "by_plate": [
+   {
+    "plate": "355",
+    "cells": 354,
+    "qhl_s_g2m_fraction": 0.9463,
+    "reporter_s_g2m_fraction": 0.6554,
+    "difference_pp": 29.1,
+    "difference_ci95_pp": [
+     24.58,
+     33.62
+    ],
+    "sensitivity": {
+     "value": 1.0,
+     "count": 232,
+     "of": 232,
+     "ci95": [
+      0.9837,
+      1.0
+     ]
+    },
+    "specificity": {
+     "value": 0.1557,
+     "count": 19,
+     "of": 122,
+     "ci95": [
+      0.102,
+      0.2305
+     ]
+    },
+    "confusion": {
+     "G1": {
+      "G1": 19,
+      "S": 36,
+      "G2M": 67,
+      "Undecided": 0
+     },
+     "S-ph": {
+      "G1": 0,
+      "S": 72,
+      "G2M": 32,
+      "Undecided": 0
+     },
+     "G2M": {
+      "G1": 0,
+      "S": 7,
+      "G2M": 121,
+      "Undecided": 0
+     }
+    }
+   },
+   {
+    "plate": "356",
+    "cells": 348,
+    "qhl_s_g2m_fraction": 0.9425,
+    "reporter_s_g2m_fraction": 0.7098,
+    "difference_pp": 23.28,
+    "difference_ci95_pp": [
+     19.25,
+     27.87
+    ],
+    "sensitivity": {
+     "value": 1.0,
+     "count": 247,
+     "of": 247,
+     "ci95": [
+      0.9847,
+      1.0
+     ]
+    },
+    "specificity": {
+     "value": 0.198,
+     "count": 20,
+     "of": 101,
+     "ci95": [
+      0.132,
+      0.2862
+     ]
+    },
+    "confusion": {
+     "G1": {
+      "G1": 20,
+      "S": 25,
+      "G2M": 56,
+      "Undecided": 0
+     },
+     "S-ph": {
+      "G1": 0,
+      "S": 73,
+      "G2M": 46,
+      "Undecided": 0
+     },
+     "G2M": {
+      "G1": 0,
+      "S": 7,
+      "G2M": 121,
+      "Undecided": 0
+     }
+    }
+   },
+   {
+    "plate": "357",
+    "cells": 357,
+    "qhl_s_g2m_fraction": 0.9468,
+    "reporter_s_g2m_fraction": 0.6639,
+    "difference_pp": 28.29,
+    "difference_ci95_pp": [
+     23.81,
+     33.05
+    ],
+    "sensitivity": {
+     "value": 1.0,
+     "count": 237,
+     "of": 237,
+     "ci95": [
+      0.984,
+      1.0
+     ]
+    },
+    "specificity": {
+     "value": 0.1583,
+     "count": 19,
+     "of": 120,
+     "ci95": [
+      0.1038,
+      0.2341
+     ]
+    },
+    "confusion": {
+     "G1": {
+      "G1": 19,
+      "S": 39,
+      "G2M": 62,
+      "Undecided": 0
+     },
+     "S-ph": {
+      "G1": 0,
+      "S": 82,
+      "G2M": 28,
+      "Undecided": 0
+     },
+     "G2M": {
+      "G1": 0,
+      "S": 6,
+      "G2M": 121,
+      "Undecided": 0
+     }
+    }
+   }
+  ],
+  "scores": {
+   "auroc_larger_score_reporter_s_g2m_vs_g1": 0.7543,
+   "auroc_larger_score_reporter_g2m_vs_g1": 0.8136,
+   "scores_by_reporter_gate": {
+    "G1": {
+     "cells": 343,
+     "s_score_p5_p25_p50_p75_p95": [
+      -0.1177,
+      0.0641,
+      0.1878,
+      0.306,
+      0.4515
+     ],
+     "g2m_score_p5_p25_p50_p75_p95": [
+      -0.2144,
+      -0.0795,
+      0.2933,
+      0.576,
+      0.7995
+     ],
+     "larger_score_p5_p25_p50_p75_p95": [
+      -0.1177,
+      0.1505,
+      0.3928,
+      0.5853,
+      0.7995
+     ],
+     "share_with_larger_score_above_0": 0.8309
+    },
+    "S-ph": {
+     "cells": 333,
+     "s_score_p5_p25_p50_p75_p95": [
+      0.2029,
+      0.4028,
+      0.4831,
+      0.5435,
+      0.6231
+     ],
+     "g2m_score_p5_p25_p50_p75_p95": [
+      0.1711,
+      0.2907,
+      0.3895,
+      0.4789,
+      0.7747
+     ],
+     "larger_score_p5_p25_p50_p75_p95": [
+      0.4017,
+      0.4665,
+      0.5134,
+      0.5772,
+      0.7747
+     ],
+     "share_with_larger_score_above_0": 1.0
+    },
+    "G2M": {
+     "cells": 383,
+     "s_score_p5_p25_p50_p75_p95": [
+      0.1094,
+      0.1735,
+      0.2365,
+      0.3248,
+      0.4599
+     ],
+     "g2m_score_p5_p25_p50_p75_p95": [
+      0.3792,
+      0.5201,
+      0.6868,
+      0.8435,
+      0.9791
+     ],
+     "larger_score_p5_p25_p50_p75_p95": [
+      0.3923,
+      0.5255,
+      0.6868,
+      0.8435,
+      0.9791
+     ],
+     "share_with_larger_score_above_0": 1.0
+    }
+   }
+  }
+ },
+ "reading": {
+  "label": "scores_do_not_track_the_reporter_here",
+  "sensitivity_at_least_0_80": true,
+  "specificity_at_least_0_80": false,
+  "every_plate_within_tolerance": false,
+  "auroc": 0.7543
+ },
+ "secondary": {
+  "tpm": {
+   "cells_in_file": 1152,
+   "matched": 1059,
+   "excluded": 93,
+   "exclusions": {
+    "no_geo_record": 0,
+    "bad_cell_id": 0,
+    "no_fluorescence": 6,
+    "not_gated": 79,
+    "labels_disagree": 0,
+    "no_counts": 0,
+    "few_genes": 8
+   },
+   "rule_gene_coverage": {
+    "S": [
+     43,
+     43
+    ],
+    "G2M": [
+     54,
+     54
+    ],
+    "S_control": [
+     1556,
+     1717
+    ],
+    "G2M_control": [
+     1927,
+     2049
+    ]
+   },
+   "all_plates": {
+    "cells": 1059,
+    "sensitivity": {
+     "value": 1.0,
+     "count": 716,
+     "of": 716,
+     "ci95": [
+      0.9947,
+      1.0
+     ]
+    },
+    "specificity": {
+     "value": 0.1691,
+     "count": 58,
+     "of": 343,
+     "ci95": [
+      0.1331,
+      0.2124
+     ]
+    },
+    "agreement": {
+     "value": 0.7309,
+     "count": 774,
+     "of": 1059,
+     "ci95": [
+      0.7034,
+      0.7567
+     ]
+    },
+    "balanced_accuracy": 0.5846,
+    "when_qhl_calls_s_g2m_reporter_agrees": {
+     "value": 0.7153,
+     "count": 716,
+     "of": 1001,
+     "ci95": [
+      0.6865,
+      0.7424
+     ]
+    },
+    "when_qhl_calls_g1_reporter_agrees": {
+     "value": 1.0,
+     "count": 58,
+     "of": 58,
+     "ci95": [
+      0.9379,
+      1.0
+     ]
+    },
+    "qhl_s_g2m_fraction": 0.9452,
+    "reporter_s_g2m_fraction": 0.6761,
+    "difference_pp": 26.91,
+    "confusion": {
+     "G1": {
+      "G1": 58,
+      "S": 104,
+      "G2M": 181,
+      "Undecided": 0
+     },
+     "S-ph": {
+      "G1": 0,
+      "S": 236,
+      "G2M": 97,
+      "Undecided": 0
+     },
+     "G2M": {
+      "G1": 0,
+      "S": 23,
+      "G2M": 360,
+      "Undecided": 0
+     }
+    }
+   },
+   "by_plate": [
+    {
+     "plate": "355",
+     "cells": 354,
+     "qhl_s_g2m_fraction": 0.9463,
+     "reporter_s_g2m_fraction": 0.6554,
+     "difference_pp": 29.1,
+     "difference_ci95_pp": [
+      24.58,
+      33.62
+     ],
+     "sensitivity": {
+      "value": 1.0,
+      "count": 232,
+      "of": 232,
+      "ci95": [
+       0.9837,
+       1.0
+      ]
+     },
+     "specificity": {
+      "value": 0.1557,
+      "count": 19,
+      "of": 122,
+      "ci95": [
+       0.102,
+       0.2305
+      ]
+     },
+     "confusion": {
+      "G1": {
+       "G1": 19,
+       "S": 36,
+       "G2M": 67,
+       "Undecided": 0
+      },
+      "S-ph": {
+       "G1": 0,
+       "S": 75,
+       "G2M": 29,
+       "Undecided": 0
+      },
+      "G2M": {
+       "G1": 0,
+       "S": 8,
+       "G2M": 120,
+       "Undecided": 0
+      }
+     }
+    },
+    {
+     "plate": "356",
+     "cells": 348,
+     "qhl_s_g2m_fraction": 0.9425,
+     "reporter_s_g2m_fraction": 0.7098,
+     "difference_pp": 23.28,
+     "difference_ci95_pp": [
+      19.25,
+      27.87
+     ],
+     "sensitivity": {
+      "value": 1.0,
+      "count": 247,
+      "of": 247,
+      "ci95": [
+       0.9847,
+       1.0
+      ]
+     },
+     "specificity": {
+      "value": 0.198,
+      "count": 20,
+      "of": 101,
+      "ci95": [
+       0.132,
+       0.2862
+      ]
+     },
+     "confusion": {
+      "G1": {
+       "G1": 20,
+       "S": 28,
+       "G2M": 53,
+       "Undecided": 0
+      },
+      "S-ph": {
+       "G1": 0,
+       "S": 75,
+       "G2M": 44,
+       "Undecided": 0
+      },
+      "G2M": {
+       "G1": 0,
+       "S": 7,
+       "G2M": 121,
+       "Undecided": 0
+      }
+     }
+    },
+    {
+     "plate": "357",
+     "cells": 357,
+     "qhl_s_g2m_fraction": 0.9468,
+     "reporter_s_g2m_fraction": 0.6639,
+     "difference_pp": 28.29,
+     "difference_ci95_pp": [
+      23.81,
+      33.05
+     ],
+     "sensitivity": {
+      "value": 1.0,
+      "count": 237,
+      "of": 237,
+      "ci95": [
+       0.984,
+       1.0
+      ]
+     },
+     "specificity": {
+      "value": 0.1583,
+      "count": 19,
+      "of": 120,
+      "ci95": [
+       0.1038,
+       0.2341
+      ]
+     },
+     "confusion": {
+      "G1": {
+       "G1": 19,
+       "S": 40,
+       "G2M": 61,
+       "Undecided": 0
+      },
+      "S-ph": {
+       "G1": 0,
+       "S": 86,
+       "G2M": 24,
+       "Undecided": 0
+      },
+      "G2M": {
+       "G1": 0,
+       "S": 8,
+       "G2M": 119,
+       "Undecided": 0
+      }
+     }
+    }
+   ],
+   "scores": {
+    "auroc_larger_score_reporter_s_g2m_vs_g1": 0.7539,
+    "auroc_larger_score_reporter_g2m_vs_g1": 0.8144,
+    "scores_by_reporter_gate": {
+     "G1": {
+      "cells": 343,
+      "s_score_p5_p25_p50_p75_p95": [
+       -0.0798,
+       0.0419,
+       0.1346,
+       0.2165,
+       0.3211
+      ],
+      "g2m_score_p5_p25_p50_p75_p95": [
+       -0.1617,
+       -0.054,
+       0.2051,
+       0.4113,
+       0.5825
+      ],
+      "larger_score_p5_p25_p50_p75_p95": [
+       -0.0798,
+       0.1002,
+       0.2778,
+       0.4113,
+       0.5825
+      ],
+      "share_with_larger_score_above_0": 0.8309
+     },
+     "S-ph": {
+      "cells": 333,
+      "s_score_p5_p25_p50_p75_p95": [
+       0.137,
+       0.2808,
+       0.341,
+       0.3862,
+       0.4419
+      ],
+      "g2m_score_p5_p25_p50_p75_p95": [
+       0.1115,
+       0.1929,
+       0.258,
+       0.3312,
+       0.5693
+      ],
+      "larger_score_p5_p25_p50_p75_p95": [
+       0.2795,
+       0.3261,
+       0.36,
+       0.4063,
+       0.5693
+      ],
+      "share_with_larger_score_above_0": 1.0
+     },
+     "G2M": {
+      "cells": 383,
+      "s_score_p5_p25_p50_p75_p95": [
+       0.074,
+       0.1246,
+       0.1701,
+       0.2325,
+       0.3272
+      ],
+      "g2m_score_p5_p25_p50_p75_p95": [
+       0.2551,
+       0.3646,
+       0.4963,
+       0.6304,
+       0.7376
+      ],
+      "larger_score_p5_p25_p50_p75_p95": [
+       0.2662,
+       0.3722,
+       0.4963,
+       0.6304,
+       0.7376
+      ],
+      "share_with_larger_score_above_0": 1.0
+     }
+    }
+   },
+   "label": "secondary, registered; not the primary"
+  },
+  "no_gene_filter": {
+   "cells_in_file": 1152,
+   "matched": 1067,
+   "excluded": 85,
+   "exclusions": {
+    "no_geo_record": 0,
+    "bad_cell_id": 0,
+    "no_fluorescence": 6,
+    "not_gated": 79,
+    "labels_disagree": 0,
+    "no_counts": 0,
+    "few_genes": 0
+   },
+   "rule_gene_coverage": {
+    "S": [
+     43,
+     43
+    ],
+    "G2M": [
+     54,
+     54
+    ],
+    "S_control": [
+     1556,
+     1717
+    ],
+    "G2M_control": [
+     1927,
+     2049
+    ]
+   },
+   "all_plates": {
+    "cells": 1067,
+    "sensitivity": {
+     "value": 1.0,
+     "count": 721,
+     "of": 721,
+     "ci95": [
+      0.9947,
+      1.0
+     ]
+    },
+    "specificity": {
+     "value": 0.1705,
+     "count": 59,
+     "of": 346,
+     "ci95": [
+      0.1346,
+      0.2137
+     ]
+    },
+    "agreement": {
+     "value": 0.731,
+     "count": 780,
+     "of": 1067,
+     "ci95": [
+      0.7036,
+      0.7568
+     ]
+    },
+    "balanced_accuracy": 0.5853,
+    "when_qhl_calls_s_g2m_reporter_agrees": {
+     "value": 0.7153,
+     "count": 721,
+     "of": 1008,
+     "ci95": [
+      0.6866,
+      0.7423
+     ]
+    },
+    "when_qhl_calls_g1_reporter_agrees": {
+     "value": 1.0,
+     "count": 59,
+     "of": 59,
+     "ci95": [
+      0.9389,
+      1.0
+     ]
+    },
+    "qhl_s_g2m_fraction": 0.9447,
+    "reporter_s_g2m_fraction": 0.6757,
+    "difference_pp": 26.9,
+    "confusion": {
+     "G1": {
+      "G1": 59,
+      "S": 102,
+      "G2M": 185,
+      "Undecided": 0
+     },
+     "S-ph": {
+      "G1": 0,
+      "S": 227,
+      "G2M": 107,
+      "Undecided": 0
+     },
+     "G2M": {
+      "G1": 0,
+      "S": 22,
+      "G2M": 365,
+      "Undecided": 0
+     }
+    }
+   },
+   "by_plate": [
+    {
+     "plate": "355",
+     "cells": 358,
+     "qhl_s_g2m_fraction": 0.9441,
+     "reporter_s_g2m_fraction": 0.6536,
+     "difference_pp": 29.05,
+     "difference_ci95_pp": [
+      24.3,
+      33.52
+     ],
+     "sensitivity": {
+      "value": 1.0,
+      "count": 234,
+      "of": 234,
+      "ci95": [
+       0.9838,
+       1.0
+      ]
+     },
+     "specificity": {
+      "value": 0.1613,
+      "count": 20,
+      "of": 124,
+      "ci95": [
+       0.1069,
+       0.236
+      ]
+     },
+     "confusion": {
+      "G1": {
+       "G1": 20,
+       "S": 37,
+       "G2M": 67,
+       "Undecided": 0
+      },
+      "S-ph": {
+       "G1": 0,
+       "S": 72,
+       "G2M": 32,
+       "Undecided": 0
+      },
+      "G2M": {
+       "G1": 0,
+       "S": 9,
+       "G2M": 121,
+       "Undecided": 0
+      }
+     }
+    },
+    {
+     "plate": "356",
+     "cells": 350,
+     "qhl_s_g2m_fraction": 0.9429,
+     "reporter_s_g2m_fraction": 0.7114,
+     "difference_pp": 23.14,
+     "difference_ci95_pp": [
+      18.86,
+      27.71
+     ],
+     "sensitivity": {
+      "value": 1.0,
+      "count": 249,
+      "of": 249,
+      "ci95": [
+       0.9848,
+       1.0
+      ]
+     },
+     "specificity": {
+      "value": 0.198,
+      "count": 20,
+      "of": 101,
+      "ci95": [
+       0.132,
+       0.2862
+      ]
+     },
+     "confusion": {
+      "G1": {
+       "G1": 20,
+       "S": 25,
+       "G2M": 56,
+       "Undecided": 0
+      },
+      "S-ph": {
+       "G1": 0,
+       "S": 73,
+       "G2M": 47,
+       "Undecided": 0
+      },
+      "G2M": {
+       "G1": 0,
+       "S": 7,
+       "G2M": 122,
+       "Undecided": 0
+      }
+     }
+    },
+    {
+     "plate": "357",
+     "cells": 359,
+     "qhl_s_g2m_fraction": 0.9471,
+     "reporter_s_g2m_fraction": 0.663,
+     "difference_pp": 28.41,
+     "difference_ci95_pp": [
+      23.68,
+      33.15
+     ],
+     "sensitivity": {
+      "value": 1.0,
+      "count": 238,
+      "of": 238,
+      "ci95": [
+       0.9841,
+       1.0
+      ]
+     },
+     "specificity": {
+      "value": 0.157,
+      "count": 19,
+      "of": 121,
+      "ci95": [
+       0.1029,
+       0.2323
+      ]
+     },
+     "confusion": {
+      "G1": {
+       "G1": 19,
+       "S": 40,
+       "G2M": 62,
+       "Undecided": 0
+      },
+      "S-ph": {
+       "G1": 0,
+       "S": 82,
+       "G2M": 28,
+       "Undecided": 0
+      },
+      "G2M": {
+       "G1": 0,
+       "S": 6,
+       "G2M": 122,
+       "Undecided": 0
+      }
+     }
+    }
+   ],
+   "scores": {
+    "auroc_larger_score_reporter_s_g2m_vs_g1": 0.7528,
+    "auroc_larger_score_reporter_g2m_vs_g1": 0.8093,
+    "scores_by_reporter_gate": {
+     "G1": {
+      "cells": 346,
+      "s_score_p5_p25_p50_p75_p95": [
+       -0.117,
+       0.0639,
+       0.1883,
+       0.3046,
+       0.4499
+      ],
+      "g2m_score_p5_p25_p50_p75_p95": [
+       -0.2142,
+       -0.0741,
+       0.2865,
+       0.5686,
+       0.799
+      ],
+      "larger_score_p5_p25_p50_p75_p95": [
+       -0.117,
+       0.1457,
+       0.3915,
+       0.5797,
+       0.799
+      ],
+      "share_with_larger_score_above_0": 0.8295
+     },
+     "S-ph": {
+      "cells": 334,
+      "s_score_p5_p25_p50_p75_p95": [
+       0.1943,
+       0.4016,
+       0.4826,
+       0.5431,
+       0.623
+      ],
+      "g2m_score_p5_p25_p50_p75_p95": [
+       0.1713,
+       0.29,
+       0.3879,
+       0.4786,
+       0.7747
+      ],
+      "larger_score_p5_p25_p50_p75_p95": [
+       0.3989,
+       0.4665,
+       0.5131,
+       0.5771,
+       0.7747
+      ],
+      "share_with_larger_score_above_0": 1.0
+     },
+     "G2M": {
+      "cells": 387,
+      "s_score_p5_p25_p50_p75_p95": [
+       0.1032,
+       0.1728,
+       0.2357,
+       0.3245,
+       0.4586
+      ],
+      "g2m_score_p5_p25_p50_p75_p95": [
+       0.3638,
+       0.5184,
+       0.6825,
+       0.8423,
+       0.9789
+      ],
+      "larger_score_p5_p25_p50_p75_p95": [
+       0.3779,
+       0.5225,
+       0.6825,
+       0.8423,
+       0.9789
+      ],
+      "share_with_larger_score_above_0": 1.0
+     }
+    }
+   },
+   "label": "secondary, registered; not the primary"
+  },
+  "without_s_ph": {
+   "cells_in_file": 1152,
+   "matched": 726,
+   "excluded": 93,
+   "exclusions": {
+    "no_geo_record": 0,
+    "bad_cell_id": 0,
+    "no_fluorescence": 6,
+    "not_gated": 79,
+    "labels_disagree": 0,
+    "no_counts": 0,
+    "few_genes": 8
+   },
+   "rule_gene_coverage": {
+    "S": [
+     43,
+     43
+    ],
+    "G2M": [
+     54,
+     54
+    ],
+    "S_control": [
+     1556,
+     1717
+    ],
+    "G2M_control": [
+     1927,
+     2049
+    ]
+   },
+   "all_plates": {
+    "cells": 726,
+    "sensitivity": {
+     "value": 1.0,
+     "count": 383,
+     "of": 383,
+     "ci95": [
+      0.9901,
+      1.0
+     ]
+    },
+    "specificity": {
+     "value": 0.1691,
+     "count": 58,
+     "of": 343,
+     "ci95": [
+      0.1331,
+      0.2124
+     ]
+    },
+    "agreement": {
+     "value": 0.6074,
+     "count": 441,
+     "of": 726,
+     "ci95": [
+      0.5714,
+      0.6423
+     ]
+    },
+    "balanced_accuracy": 0.5846,
+    "when_qhl_calls_s_g2m_reporter_agrees": {
+     "value": 0.5734,
+     "count": 383,
+     "of": 668,
+     "ci95": [
+      0.5355,
+      0.6103
+     ]
+    },
+    "when_qhl_calls_g1_reporter_agrees": {
+     "value": 1.0,
+     "count": 58,
+     "of": 58,
+     "ci95": [
+      0.9379,
+      1.0
+     ]
+    },
+    "qhl_s_g2m_fraction": 0.9201,
+    "reporter_s_g2m_fraction": 0.5275,
+    "difference_pp": 39.26,
+    "confusion": {
+     "G1": {
+      "G1": 58,
+      "S": 100,
+      "G2M": 185,
+      "Undecided": 0
+     },
+     "S-ph": {
+      "G1": 0,
+      "S": 0,
+      "G2M": 0,
+      "Undecided": 0
+     },
+     "G2M": {
+      "G1": 0,
+      "S": 20,
+      "G2M": 363,
+      "Undecided": 0
+     }
+    }
+   },
+   "by_plate": [
+    {
+     "plate": "355",
+     "cells": 250,
+     "qhl_s_g2m_fraction": 0.924,
+     "reporter_s_g2m_fraction": 0.512,
+     "difference_pp": 41.2,
+     "difference_ci95_pp": [
+      35.2,
+      47.2
+     ],
+     "sensitivity": {
+      "value": 1.0,
+      "count": 128,
+      "of": 128,
+      "ci95": [
+       0.9709,
+       1.0
+      ]
+     },
+     "specificity": {
+      "value": 0.1557,
+      "count": 19,
+      "of": 122,
+      "ci95": [
+       0.102,
+       0.2305
+      ]
+     },
+     "confusion": {
+      "G1": {
+       "G1": 19,
+       "S": 36,
+       "G2M": 67,
+       "Undecided": 0
+      },
+      "S-ph": {
+       "G1": 0,
+       "S": 0,
+       "G2M": 0,
+       "Undecided": 0
+      },
+      "G2M": {
+       "G1": 0,
+       "S": 7,
+       "G2M": 121,
+       "Undecided": 0
+      }
+     }
+    },
+    {
+     "plate": "356",
+     "cells": 229,
+     "qhl_s_g2m_fraction": 0.9127,
+     "reporter_s_g2m_fraction": 0.559,
+     "difference_pp": 35.37,
+     "difference_ci95_pp": [
+      29.26,
+      41.06
+     ],
+     "sensitivity": {
+      "value": 1.0,
+      "count": 128,
+      "of": 128,
+      "ci95": [
+       0.9709,
+       1.0
+      ]
+     },
+     "specificity": {
+      "value": 0.198,
+      "count": 20,
+      "of": 101,
+      "ci95": [
+       0.132,
+       0.2862
+      ]
+     },
+     "confusion": {
+      "G1": {
+       "G1": 20,
+       "S": 25,
+       "G2M": 56,
+       "Undecided": 0
+      },
+      "S-ph": {
+       "G1": 0,
+       "S": 0,
+       "G2M": 0,
+       "Undecided": 0
+      },
+      "G2M": {
+       "G1": 0,
+       "S": 7,
+       "G2M": 121,
+       "Undecided": 0
+      }
+     }
+    },
+    {
+     "plate": "357",
+     "cells": 247,
+     "qhl_s_g2m_fraction": 0.9231,
+     "reporter_s_g2m_fraction": 0.5142,
+     "difference_pp": 40.89,
+     "difference_ci95_pp": [
+      35.21,
+      46.96
+     ],
+     "sensitivity": {
+      "value": 1.0,
+      "count": 127,
+      "of": 127,
+      "ci95": [
+       0.9706,
+       1.0
+      ]
+     },
+     "specificity": {
+      "value": 0.1583,
+      "count": 19,
+      "of": 120,
+      "ci95": [
+       0.1038,
+       0.2341
+      ]
+     },
+     "confusion": {
+      "G1": {
+       "G1": 19,
+       "S": 39,
+       "G2M": 62,
+       "Undecided": 0
+      },
+      "S-ph": {
+       "G1": 0,
+       "S": 0,
+       "G2M": 0,
+       "Undecided": 0
+      },
+      "G2M": {
+       "G1": 0,
+       "S": 6,
+       "G2M": 121,
+       "Undecided": 0
+      }
+     }
+    }
+   ],
+   "scores": {
+    "auroc_larger_score_reporter_s_g2m_vs_g1": 0.8136,
+    "auroc_larger_score_reporter_g2m_vs_g1": 0.8136,
+    "scores_by_reporter_gate": {
+     "G1": {
+      "cells": 343,
+      "s_score_p5_p25_p50_p75_p95": [
+       -0.1177,
+       0.0641,
+       0.1878,
+       0.306,
+       0.4515
+      ],
+      "g2m_score_p5_p25_p50_p75_p95": [
+       -0.2144,
+       -0.0795,
+       0.2933,
+       0.576,
+       0.7995
+      ],
+      "larger_score_p5_p25_p50_p75_p95": [
+       -0.1177,
+       0.1505,
+       0.3928,
+       0.5853,
+       0.7995
+      ],
+      "share_with_larger_score_above_0": 0.8309
+     },
+     "G2M": {
+      "cells": 383,
+      "s_score_p5_p25_p50_p75_p95": [
+       0.1094,
+       0.1735,
+       0.2365,
+       0.3248,
+       0.4599
+      ],
+      "g2m_score_p5_p25_p50_p75_p95": [
+       0.3792,
+       0.5201,
+       0.6868,
+       0.8435,
+       0.9791
+      ],
+      "larger_score_p5_p25_p50_p75_p95": [
+       0.3923,
+       0.5255,
+       0.6868,
+       0.8435,
+       0.9791
+      ],
+      "share_with_larger_score_above_0": 1.0
+     }
+    }
+   },
+   "label": "secondary, registered; not the primary"
+  }
+ }
+}

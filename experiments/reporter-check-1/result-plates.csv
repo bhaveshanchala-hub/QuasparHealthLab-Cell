@@ -1,0 +1,4 @@
+plate,cells,qhl_s_g2m_fraction,reporter_s_g2m_fraction,difference_pp,difference_ci95_low_pp,difference_ci95_high_pp,sensitivity,specificity,reporter_G1_qhl_G1,reporter_G1_qhl_S,reporter_G1_qhl_G2M,reporter_G1_qhl_Undecided,reporter_S-ph_qhl_G1,reporter_S-ph_qhl_S,reporter_S-ph_qhl_G2M,reporter_S-ph_qhl_Undecided,reporter_G2M_qhl_G1,reporter_G2M_qhl_S,reporter_G2M_qhl_G2M,reporter_G2M_qhl_Undecided
+355,354,0.9463,0.6554,29.1,24.58,33.62,1.0,0.1557,19,36,67,0,0,72,32,0,0,7,121,0
+356,348,0.9425,0.7098,23.28,19.25,27.87,1.0,0.198,20,25,56,0,0,73,46,0,0,7,121,0
+357,357,0.9468,0.6639,28.29,23.81,33.05,1.0,0.1583,19,39,62,0,0,82,28,0,0,6,121,0
