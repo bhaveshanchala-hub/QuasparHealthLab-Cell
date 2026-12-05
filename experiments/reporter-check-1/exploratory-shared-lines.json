@@ -1,0 +1,181 @@
+{
+ "format": "qhl-reporter-check-shared-lines/1",
+ "study": "reporter-check-1",
+ "made_utc": "2026-12-05T22:20:32Z",
+ "label": "EXPLORATORY. MIX-Seq outcomes are open (blind-reveal-1), and the pooled vehicle fractions of both studies were already seen. Nothing here is a registered test",
+ "plan_sha256": "a11a084d70b9d7fbaad725061989a05747fc0a46a1b3b53a7ac53e69ae8acf95",
+ "tahoe_lines_without_a_depmap_id": 1,
+ "shared_lines": 10,
+ "tahoe_lines": 49,
+ "mixseq_lines": 101,
+ "mean_tahoe_fraction": 0.3987,
+ "mean_mixseq_fraction": 0.9047,
+ "mean_difference_pp": {
+  "value": 50.6,
+  "ci95": [
+   40.91,
+   59.17
+  ]
+ },
+ "median_difference_pp": 55.28,
+ "lines_higher_in_mixseq": 10,
+ "lines_with_a_large_difference": 9,
+ "large_means": "absolute difference of at least 20 pp",
+ "rank_correlation_across_lines": 0.2848,
+ "lines": [
+  {
+   "depmap_model": "ACH-000681",
+   "name": "A549",
+   "tahoe_vehicle_fraction": 0.2712,
+   "mixseq_vehicle_fraction": 0.9574,
+   "difference_pp": 68.62,
+   "mixseq_counting_se_pp": 2.08,
+   "mixseq_experiments": {
+    "10": {
+     "cells": 94,
+     "fraction": 0.9574
+    }
+   },
+   "large": true
+  },
+  {
+   "depmap_model": "ACH-000601",
+   "name": "MIA PaCa-2",
+   "tahoe_vehicle_fraction": 0.3617,
+   "mixseq_vehicle_fraction": 0.9732,
+   "difference_pp": 61.15,
+   "mixseq_counting_se_pp": 1.53,
+   "mixseq_experiments": {
+    "3": {
+     "cells": 112,
+     "fraction": 0.9732
+    }
+   },
+   "large": true
+  },
+  {
+   "depmap_model": "ACH-000750",
+   "name": "LOX-IMVI",
+   "tahoe_vehicle_fraction": 0.3147,
+   "mixseq_vehicle_fraction": 0.9211,
+   "difference_pp": 60.63,
+   "mixseq_counting_se_pp": 2.53,
+   "mixseq_experiments": {
+    "10": {
+     "cells": 114,
+     "fraction": 0.9211
+    }
+   },
+   "large": true
+  },
+  {
+   "depmap_model": "ACH-000950",
+   "name": "LoVo",
+   "tahoe_vehicle_fraction": 0.2716,
+   "mixseq_vehicle_fraction": 0.8734,
+   "difference_pp": 60.18,
+   "mixseq_counting_se_pp": 3.74,
+   "mixseq_experiments": {
+    "3": {
+     "cells": 79,
+     "fraction": 0.8734
+    }
+   },
+   "large": true
+  },
+  {
+   "depmap_model": "ACH-000552",
+   "name": "HT-29",
+   "tahoe_vehicle_fraction": 0.2907,
+   "mixseq_vehicle_fraction": 0.8769,
+   "difference_pp": 58.63,
+   "mixseq_counting_se_pp": 4.07,
+   "mixseq_experiments": {
+    "10": {
+     "cells": 65,
+     "fraction": 0.8769
+    }
+   },
+   "large": true
+  },
+  {
+   "depmap_model": "ACH-000900",
+   "name": "NCI-H23",
+   "tahoe_vehicle_fraction": 0.4806,
+   "mixseq_vehicle_fraction": 1.0,
+   "difference_pp": 51.94,
+   "mixseq_counting_se_pp": 0.0,
+   "mixseq_experiments": {
+    "3": {
+     "cells": 70,
+     "fraction": 1.0
+    }
+   },
+   "large": true
+  },
+  {
+   "depmap_model": "ACH-000997",
+   "name": "HCT15",
+   "tahoe_vehicle_fraction": 0.4822,
+   "mixseq_vehicle_fraction": 0.9884,
+   "difference_pp": 50.62,
+   "mixseq_counting_se_pp": 1.16,
+   "mixseq_experiments": {
+    "10": {
+     "cells": 86,
+     "fraction": 0.9884
+    }
+   },
+   "large": true
+  },
+  {
+   "depmap_model": "ACH-001190",
+   "name": "SK-MEL-2",
+   "tahoe_vehicle_fraction": 0.3842,
+   "mixseq_vehicle_fraction": 0.8271,
+   "difference_pp": 44.29,
+   "mixseq_counting_se_pp": 2.39,
+   "mixseq_experiments": {
+    "1": {
+     "cells": 142,
+     "fraction": 0.7606
+    },
+    "5": {
+     "cells": 94,
+     "fraction": 0.8936
+    }
+   },
+   "large": true
+  },
+  {
+   "depmap_model": "ACH-000875",
+   "name": "NCI-H2347",
+   "tahoe_vehicle_fraction": 0.3723,
+   "mixseq_vehicle_fraction": 0.6809,
+   "difference_pp": 30.86,
+   "mixseq_counting_se_pp": 4.81,
+   "mixseq_experiments": {
+    "1": {
+     "cells": 94,
+     "fraction": 0.6809
+    }
+   },
+   "large": true
+  },
+  {
+   "depmap_model": "ACH-000396",
+   "name": "J82",
+   "tahoe_vehicle_fraction": 0.7581,
+   "mixseq_vehicle_fraction": 0.949,
+   "difference_pp": 19.09,
+   "mixseq_counting_se_pp": 2.22,
+   "mixseq_experiments": {
+    "3": {
+     "cells": 98,
+     "fraction": 0.949
+    }
+   },
+   "large": false
+  }
+ ]
+}
