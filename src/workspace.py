@@ -51,6 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cell_state_view as csv_view  # noqa: E402
 import compare_view  # noqa: E402
+import cycle_view  # noqa: E402
 import literature_view as lit_view  # noqa: E402
 import equation_benchmark as eb  # noqa: E402
 import external_test as xt  # noqa: E402
@@ -1610,6 +1611,8 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(200, workspace.literature.view(pick["drug"], pick["dose"], pick["line"]))
             except lit_view.LiteratureRefused as error:
                 self._json(404, {"error": str(error)})
+        elif url.path == "/api/cycle/status":
+            self._json(200, cycle_view.status(workspace.work_dir))
         elif url.path in ("/api/compare/options", "/api/compare/view"):
             query = urllib.parse.parse_qs(url.query)
             pick = {k: (query.get(k) or [None])[0] for k in ("drug", "endpoint", "dose", "a", "b")}
@@ -1634,6 +1637,18 @@ class Handler(BaseHTTPRequestHandler):
                        [("Content-Disposition", f'attachment; filename="{name}"')])
         else:
             self._json(404, {"error": "Not found"})
+
+    def _cycle_predict(self, workspace, query):
+        """One prediction of the frozen cycle-response model. The upload is parsed in memory and not stored;
+        nothing is fitted and the session is not changed."""
+        def arg(key):
+            return (query.get(key) or [""])[0]
+        try:
+            data = self._body()
+            self._json(200, cycle_view.predict(workspace.work_dir, arg("smiles"), arg("dose"), arg("exposure"),
+                                               arg("units") or "log2tpm1", data))
+        except (cycle_view.CycleRefused, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
 
     def _receive_archive(self, folder):
         """Stream the request body to a file in the local work folder, hashing it on the way. Nothing else."""
@@ -1689,6 +1704,9 @@ class Handler(BaseHTTPRequestHandler):
         query = urllib.parse.parse_qs(url.query)
         if url.path == "/api/published/import":
             self._import_published(workspace, query)
+            return
+        if url.path == "/api/cycle/predict":
+            self._cycle_predict(workspace, query)
             return
         try:
             data = self._body()

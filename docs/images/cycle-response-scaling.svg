@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 452" width="1040" height="452" role="img" aria-labelledby="t d">
+<title id="t">Development error against cells per well and against independent drugs, cell lines and plates</title>
+<desc id="d">Four line panels sharing one vertical axis: treatment-macro mean absolute error in percentage points on the development folds. The numbers are in experiments/cycle-response-1/development.json.</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px;fill:#191919} .bg{fill:#ffffff} .muted{fill:#666666} .grid{stroke:#e6e6e6;stroke-width:1} .ring{stroke:#ffffff;stroke-width:2} .line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .title{font-size:15px;font-weight:600} .panel{font-weight:600} .s0{fill:#257de0} .l0{stroke:#257de0} .s1{fill:#f47230} .l1{stroke:#f47230} .s2{fill:#00b894} .l2{stroke:#00b894} .s3{fill:#f2a600} .l3{stroke:#f2a600} @media (prefers-color-scheme: dark){text{fill:#efefef} .bg{fill:#191919} .muted{fill:#9c9c9c} .grid{stroke:#333333} .ring{stroke:#191919} .s0{fill:#338ced} .l0{stroke:#338ced} .s1{fill:#e76624} .l1{stroke:#e76624} .s2{fill:#00a888} .l2{stroke:#00a888} .s3{fill:#d28e05} .l3{stroke:#d28e05}}</style>
+<rect class="bg" width="1040" height="452"/>
+<text class="title" x="62" y="28">Depth against breadth: development error as training data grows</text>
+<text class="muted" x="62" y="48">Treatment-macro MAE, percentage points; lower is better. Tahoe-100M development block.</text>
+<line class="line l0" x1="62" y1="70" x2="84" y2="70"/><circle class="s0 ring" cx="73.0" cy="70.0" r="4.5"/>
+<text x="92" y="74">dose mean</text>
+<line class="line l1" x1="170.8" y1="70" x2="192.8" y2="70"/><rect class="s1 ring" x="177.8" y="66.0" width="8.0" height="8.0"/>
+<text x="200.8" y="74">structure and dose</text>
+<text class="panel" x="62" y="106">more cells, same wells</text>
+<line class="grid" x1="62" y1="358.0" x2="276" y2="358.0"/>
+<text class="muted" x="54" y="362.0" text-anchor="end">4.1</text>
+<line class="grid" x1="62" y1="298.0" x2="276" y2="298.0"/>
+<text class="muted" x="54" y="302.0" text-anchor="end">4.2</text>
+<line class="grid" x1="62" y1="238.0" x2="276" y2="238.0"/>
+<text class="muted" x="54" y="242.0" text-anchor="end">4.3</text>
+<line class="grid" x1="62" y1="178.0" x2="276" y2="178.0"/>
+<text class="muted" x="54" y="182.0" text-anchor="end">4.4</text>
+<line class="grid" x1="62" y1="118.0" x2="276" y2="118.0"/>
+<text class="muted" x="54" y="122.0" text-anchor="end">4.5</text>
+<text class="muted" x="76.0" y="376" text-anchor="middle">25</text>
+<text class="muted" x="113.2" y="376" text-anchor="middle">50</text>
+<text class="muted" x="150.4" y="376" text-anchor="middle">100</text>
+<text class="muted" x="187.6" y="376" text-anchor="middle">200</text>
+<text class="muted" x="224.8" y="376" text-anchor="middle">400</text>
+<text class="muted" x="262.0" y="376" text-anchor="middle">all</text>
+<text class="muted" x="169.0" y="398" text-anchor="middle">Cells per well (cap)</text>
+<polyline class="line l0" points="76.0,302.0 113.2,312.7 150.4,329.9 187.6,329.7 224.8,331.2 262.0,332.4"/>
+<polyline class="line l1" points="76.0,255.7 113.2,265.9 150.4,288.2 187.6,288.9 224.8,290.3 262.0,293.6"/>
+<circle class="s0 ring" cx="76.0" cy="302.0" r="4.5"><title>dose mean, cells per well (cap) 25: 4.193 pp</title></circle>
+<circle class="s0 ring" cx="113.2" cy="312.7" r="4.5"><title>dose mean, cells per well (cap) 50: 4.176 pp</title></circle>
+<circle class="s0 ring" cx="150.4" cy="329.9" r="4.5"><title>dose mean, cells per well (cap) 100: 4.147 pp</title></circle>
+<circle class="s0 ring" cx="187.6" cy="329.7" r="4.5"><title>dose mean, cells per well (cap) 200: 4.147 pp</title></circle>
+<circle class="s0 ring" cx="224.8" cy="331.2" r="4.5"><title>dose mean, cells per well (cap) 400: 4.145 pp</title></circle>
+<circle class="s0 ring" cx="262.0" cy="332.4" r="4.5"><title>dose mean, cells per well (cap) all: 4.143 pp</title></circle>
+<rect class="s1 ring" x="72.0" y="251.7" width="8.0" height="8.0"><title>structure and dose, cells per well (cap) 25: 4.271 pp</title></rect>
+<rect class="s1 ring" x="109.2" y="261.9" width="8.0" height="8.0"><title>structure and dose, cells per well (cap) 50: 4.253 pp</title></rect>
+<rect class="s1 ring" x="146.4" y="284.2" width="8.0" height="8.0"><title>structure and dose, cells per well (cap) 100: 4.216 pp</title></rect>
+<rect class="s1 ring" x="183.6" y="284.9" width="8.0" height="8.0"><title>structure and dose, cells per well (cap) 200: 4.215 pp</title></rect>
+<rect class="s1 ring" x="220.8" y="286.3" width="8.0" height="8.0"><title>structure and dose, cells per well (cap) 400: 4.213 pp</title></rect>
+<rect class="s1 ring" x="258.0" y="289.6" width="8.0" height="8.0"><title>structure and dose, cells per well (cap) all: 4.207 pp</title></rect>
+<text class="panel" x="306" y="106">more independent drugs</text>
+<line class="grid" x1="306" y1="358.0" x2="520" y2="358.0"/>
+<line class="grid" x1="306" y1="298.0" x2="520" y2="298.0"/>
+<line class="grid" x1="306" y1="238.0" x2="520" y2="238.0"/>
+<line class="grid" x1="306" y1="178.0" x2="520" y2="178.0"/>
+<line class="grid" x1="306" y1="118.0" x2="520" y2="118.0"/>
+<text class="muted" x="320.0" y="376" text-anchor="middle">16</text>
+<text class="muted" x="357.2" y="376" text-anchor="middle">32</text>
+<text class="muted" x="394.4" y="376" text-anchor="middle">64</text>
+<text class="muted" x="431.6" y="376" text-anchor="middle">128</text>
+<text class="muted" x="468.8" y="376" text-anchor="middle">200</text>
+<text class="muted" x="506.0" y="376" text-anchor="middle">all</text>
+<text class="muted" x="413.0" y="398" text-anchor="middle">Training drugs</text>
+<polyline class="line l0" points="320.0,194.9 357.2,283.6 394.4,320.3 431.6,333.5 468.8,334.8 506.0,332.4"/>
+<polyline class="line l1" points="320.0,170.8 357.2,227.6 394.4,289.4 431.6,290.5 468.8,290.7 506.0,293.6"/>
+<circle class="s0 ring" cx="320.0" cy="194.9" r="4.5"><title>dose mean, training drugs 16: 4.372 pp</title></circle>
+<circle class="s0 ring" cx="357.2" cy="283.6" r="4.5"><title>dose mean, training drugs 32: 4.224 pp</title></circle>
+<circle class="s0 ring" cx="394.4" cy="320.3" r="4.5"><title>dose mean, training drugs 64: 4.163 pp</title></circle>
+<circle class="s0 ring" cx="431.6" cy="333.5" r="4.5"><title>dose mean, training drugs 128: 4.141 pp</title></circle>
+<circle class="s0 ring" cx="468.8" cy="334.8" r="4.5"><title>dose mean, training drugs 200: 4.139 pp</title></circle>
+<circle class="s0 ring" cx="506.0" cy="332.4" r="4.5"><title>dose mean, training drugs all: 4.143 pp</title></circle>
+<rect class="s1 ring" x="316.0" y="166.8" width="8.0" height="8.0"><title>structure and dose, training drugs 16: 4.412 pp</title></rect>
+<rect class="s1 ring" x="353.2" y="223.6" width="8.0" height="8.0"><title>structure and dose, training drugs 32: 4.317 pp</title></rect>
+<rect class="s1 ring" x="390.4" y="285.4" width="8.0" height="8.0"><title>structure and dose, training drugs 64: 4.214 pp</title></rect>
+<rect class="s1 ring" x="427.6" y="286.5" width="8.0" height="8.0"><title>structure and dose, training drugs 128: 4.213 pp</title></rect>
+<rect class="s1 ring" x="464.8" y="286.7" width="8.0" height="8.0"><title>structure and dose, training drugs 200: 4.212 pp</title></rect>
+<rect class="s1 ring" x="502.0" y="289.6" width="8.0" height="8.0"><title>structure and dose, training drugs all: 4.207 pp</title></rect>
+<text class="panel" x="550" y="106">more independent cell lines</text>
+<line class="grid" x1="550" y1="358.0" x2="764" y2="358.0"/>
+<line class="grid" x1="550" y1="298.0" x2="764" y2="298.0"/>
+<line class="grid" x1="550" y1="238.0" x2="764" y2="238.0"/>
+<line class="grid" x1="550" y1="178.0" x2="764" y2="178.0"/>
+<line class="grid" x1="550" y1="118.0" x2="764" y2="118.0"/>
+<text class="muted" x="564.0" y="376" text-anchor="middle">6</text>
+<text class="muted" x="626.0" y="376" text-anchor="middle">12</text>
+<text class="muted" x="688.0" y="376" text-anchor="middle">18</text>
+<text class="muted" x="750.0" y="376" text-anchor="middle">all</text>
+<text class="muted" x="657.0" y="398" text-anchor="middle">Training cell lines</text>
+<polyline class="line l0" points="564.0,300.1 626.0,323.5 688.0,327.6 750.0,332.4"/>
+<polyline class="line l1" points="564.0,287.7 626.0,296.1 688.0,297.5 750.0,293.6"/>
+<circle class="s0 ring" cx="564.0" cy="300.1" r="4.5"><title>dose mean, training cell lines 6: 4.197 pp</title></circle>
+<circle class="s0 ring" cx="626.0" cy="323.5" r="4.5"><title>dose mean, training cell lines 12: 4.157 pp</title></circle>
+<circle class="s0 ring" cx="688.0" cy="327.6" r="4.5"><title>dose mean, training cell lines 18: 4.151 pp</title></circle>
+<circle class="s0 ring" cx="750.0" cy="332.4" r="4.5"><title>dose mean, training cell lines all: 4.143 pp</title></circle>
+<rect class="s1 ring" x="560.0" y="283.7" width="8.0" height="8.0"><title>structure and dose, training cell lines 6: 4.217 pp</title></rect>
+<rect class="s1 ring" x="622.0" y="292.1" width="8.0" height="8.0"><title>structure and dose, training cell lines 12: 4.203 pp</title></rect>
+<rect class="s1 ring" x="684.0" y="293.5" width="8.0" height="8.0"><title>structure and dose, training cell lines 18: 4.201 pp</title></rect>
+<rect class="s1 ring" x="746.0" y="289.6" width="8.0" height="8.0"><title>structure and dose, training cell lines all: 4.207 pp</title></rect>
+<text class="panel" x="794" y="106">more independent plates</text>
+<line class="grid" x1="794" y1="358.0" x2="1008" y2="358.0"/>
+<line class="grid" x1="794" y1="298.0" x2="1008" y2="298.0"/>
+<line class="grid" x1="794" y1="238.0" x2="1008" y2="238.0"/>
+<line class="grid" x1="794" y1="178.0" x2="1008" y2="178.0"/>
+<line class="grid" x1="794" y1="118.0" x2="1008" y2="118.0"/>
+<text class="muted" x="808.0" y="376" text-anchor="middle">2</text>
+<text class="muted" x="870.0" y="376" text-anchor="middle">4</text>
+<text class="muted" x="932.0" y="376" text-anchor="middle">8</text>
+<text class="muted" x="994.0" y="376" text-anchor="middle">all</text>
+<text class="muted" x="901.0" y="398" text-anchor="middle">Training plates</text>
+<polyline class="line l0" points="808.0,233.1 870.0,216.4 932.0,270.6 994.0,332.4"/>
+<polyline class="line l1" points="808.0,226.1 870.0,204.4 932.0,252.8 994.0,293.6"/>
+<circle class="s0 ring" cx="808.0" cy="233.1" r="4.5"><title>dose mean, training plates 2: 4.308 pp</title></circle>
+<circle class="s0 ring" cx="870.0" cy="216.4" r="4.5"><title>dose mean, training plates 4: 4.336 pp</title></circle>
+<circle class="s0 ring" cx="932.0" cy="270.6" r="4.5"><title>dose mean, training plates 8: 4.246 pp</title></circle>
+<circle class="s0 ring" cx="994.0" cy="332.4" r="4.5"><title>dose mean, training plates all: 4.143 pp</title></circle>
+<rect class="s1 ring" x="804.0" y="222.1" width="8.0" height="8.0"><title>structure and dose, training plates 2: 4.320 pp</title></rect>
+<rect class="s1 ring" x="866.0" y="200.4" width="8.0" height="8.0"><title>structure and dose, training plates 4: 4.356 pp</title></rect>
+<rect class="s1 ring" x="928.0" y="248.8" width="8.0" height="8.0"><title>structure and dose, training plates 8: 4.275 pp</title></rect>
+<rect class="s1 ring" x="990.0" y="289.6" width="8.0" height="8.0"><title>structure and dose, training plates all: 4.207 pp</title></rect>
+<text class="muted" x="62" y="438">Each point: mean of 3 random subsets, scored on the same five held-out fold cells (of the 25 behind the comparison table). "all" is every training row of the fold.</text>
+</svg>

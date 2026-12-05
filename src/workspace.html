@@ -35,7 +35,8 @@ footer{padding-top:8px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
 .endpoint-box{border:1px solid var(--line);border-left:5px solid var(--meas);border-radius:12px;padding:9px 13px;margin:8px 0;background:#fbfdfd}.endpoint-box[data-endpoint=cycling]{border-left-color:#2f8f9d;background:#f8fbfc}.endpoint-box b.ep{font-size:1rem}.unit{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:#f3f1f7;border-radius:6px;padding:1px 6px}
 .syn-flag{background:repeating-linear-gradient(135deg,#fff3d1 0 14px,#fde4a6 14px 28px);border:2px solid #b97a00;color:#5c3b00;border-radius:12px;padding:10px 14px;font-weight:750;margin:10px 0;letter-spacing:.01em}.syn-flag[hidden]{display:none}
 body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border-radius:6px}td.syn,span.syn-cell{background:repeating-linear-gradient(135deg,#fff3d1 0 7px,#fde9b8 7px 14px)}.tag.syn{border:1px solid #b97a00}
-.cmp-table td,.cmp-table th{min-width:6.5rem}.cmp-table td.reason{min-width:14rem;max-width:30rem;white-space:normal}.cmp-pick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:8px 0}.cmp-pick label{display:grid;gap:3px;font-size:.84rem;font-weight:600}.cmp-pick select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:200px;max-width:100%;background:#fff}
+.cmp-table td,.cmp-table th{min-width:6.5rem}.cmp-table td.reason{min-width:14rem;max-width:30rem;white-space:normal}.cmp-pick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:8px 0}.cmp-pick label{display:grid;gap:3px;font-size:.84rem;font-weight:600}.cmp-pick input[type=text],.cmp-pick input[type=number]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff}.cmp-pick input[type=text]{min-width:min(26rem,100%)}.cmp-pick input[type=number]{width:7rem}#cyc-form select{min-width:9rem}.cyc-head{font-size:1.25rem;font-weight:750;margin:10px 0 2px}.cyc-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}.cyc-box h4{margin:0 0 6px;font-size:.95rem}.cyc-box ul{margin:4px 0 0;padding-left:1.2rem}
+.cmp-pick select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:200px;max-width:100%;background:#fff}
 @media(max-width:820px){.grid2,.grid2.wide,.card{grid-template-columns:1fr}main,header,footer{padding-left:14px;padding-right:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -65,7 +66,7 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 
 <section id="panel-compare" class="panel pad" aria-labelledby="cmp-title">
 <h2 id="cmp-title">Compare two cell models at one dose</h2>
-<p class="fine">Five steps on one page. Viability and RNA-defined cycling fraction are different endpoints: each keeps its own unit and is predicted only by its own models.</p>
+<p class="fine">Six steps on one page. Viability and RNA-defined cycling fraction are different endpoints: each keeps its own unit and is predicted only by its own models.</p>
 <div id="cmp-flag" class="syn-flag" role="note" hidden></div>
 <div class="cmp-step" id="cmp-step-1"><h3><span class="num-badge">1</span>Choose a drug</h3>
 <div class="cmp-pick"><label>Drug<select id="cmp-drug"></select></label><span id="cmp-load" class="steps"></span></div>
@@ -75,6 +76,17 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 <div class="cmp-step" id="cmp-step-3"><h3><span class="num-badge">3</span>Measured response and eligible predictions</h3><div id="cmp-result"></div></div>
 <div class="cmp-step" id="cmp-step-4"><h3><span class="num-badge">4</span>Open the source</h3><div id="cmp-source"></div></div>
 <div class="cmp-step" id="cmp-step-5"><h3><span class="num-badge">5</span>What the literature measured</h3><div id="cmp-lit"></div></div>
+<div class="cmp-step" id="cmp-step-6"><h3><span class="num-badge">6</span>Predict for your own drug and untreated cells</h3>
+<p class="fine">Change in RNA-defined cycling fraction after 24 h, in percentage points, from a drug structure, a dose and an untreated expression profile. The file is read on this machine only and is not stored; nothing is retrained. Research use only: not a treatment recommendation.</p>
+<div id="cyc-status"></div>
+<div class="cmp-pick" id="cyc-form">
+<label>Drug structure (SMILES)<input id="cyc-smiles" type="text" spellcheck="false" autocomplete="off" placeholder="for example CC(=O)Oc1ccccc1C(=O)O"></label>
+<label>Dose (µM)<input id="cyc-dose" type="number" step="any" min="0" value="0.5"></label>
+<label>Exposure (h)<input id="cyc-exposure" type="number" step="any" min="0" value="24"></label>
+<label>Untreated expression file (gene symbol, value)<input id="cyc-file" type="file" accept=".tsv,.csv,.txt,text/plain"></label>
+<label>Values are<select id="cyc-units"><option value="log2tpm1">log2(TPM+1)</option><option value="tpm">TPM</option></select></label>
+<button id="cyc-run" type="button">Predict</button></div>
+<div id="cyc-result" aria-live="polite"></div></div>
 <details class="cmp-step" id="cmp-reproduce"><summary>Reproduce these numbers from the command line</summary><pre id="cmp-commands"></pre></details>
 </section>
 
@@ -715,6 +727,78 @@ function renderCompare(v) {
   const panel = $("panel-compare");
   Object.assign(panel.dataset, {drug: v.drug.id, endpoint: v.selection.endpoint, dose: v.selection.dose, a: v.selection.a || "", b: v.selection.b || "", synthetic: String(!!(v.synthetic && v.synthetic.inputs)), measured: v.cells.map(c => c.measured.status).join(" ")});
 }
+
+// ---- step 6: the frozen cycle-response model on the researcher's own drug and untreated cells ----
+let cycStatus = null;
+const cycPp = v => v === null || v === undefined ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)} pp`;
+const cycMae = v => v ? `${v.estimate.toFixed(2)} pp (95% interval ${v.ci95[0].toFixed(2)} to ${v.ci95[1].toFixed(2)})` : "—";
+function cycTrack(t) {
+  if (!t || !t.reserved_test) return null;
+  const r = t.reserved_test, m = r.macro_mae_pp, d = r.selected_minus_strongest_baseline_pp;
+  const same = t.selected === t.strongest_baseline;
+  return el("div", {class: "cyc-box", id: "cyc-track"}, el("h4", {text: "How this model did on drugs and cell lines it had never seen"}),
+    el("p", {class: "fine", text: `Reserved test: ${r.conditions.toLocaleString()} conditions, ${r.drugs} drugs on reserved scaffolds, ${r.cell_lines} cell lines from reserved donors (${r.what}).`}),
+    el("ul", {class: "fine"}, Object.entries(m).map(([k, v]) => el("li", {text: `${k.replace(/_/g, " ")}${k === t.selected ? " (selected model)" : ""}: mean absolute error ${cycMae(v)}`})),
+      same ? el("li", {text: "No model beat the strongest baseline in development, so the baseline is the selected model."}) : el("li", {text: `Selected model minus strongest baseline: ${cycMae(d)}; negative means the selected model was more accurate.`}),
+      r.interval_coverage ? el("li", {text: `Interval coverage on the reserved test: ${(100 * r.interval_coverage.nominal_80).toFixed(0)}% for the 80% interval, ${(100 * r.interval_coverage.nominal_95).toFixed(0)}% for the 95% interval.`}) : null,
+      r.withholding ? el("li", {text: `Withheld on the reserved test: ${(100 * r.withholding.withheld_share).toFixed(1)}% of rows.`}) : null));
+}
+async function loadCycle() {
+  const s = await call("/api/cycle/status"); if (!s) return;
+  cycStatus = s;
+  const box = clear($("cyc-status"));
+  if (s.kind === "synthetic") box.append(el("div", {class: "syn-flag", id: "cyc-synthetic", role: "note", text: s.message}));
+  if (!s.available) box.append(el("div", {class: "cyc-box", id: "cyc-absent"}, el("h4", {text: "Model not on this machine"}), el("p", {class: "fine", text: s.note || s.message}), el("pre", {text: s.rebuild.join("\n")})));
+  const track = cycTrack(s.track_record); if (track) box.append(track);
+  $("cyc-run").disabled = !s.available;
+  $("panel-compare").dataset.cycle = s.kind;
+}
+function renderCycle(r) {
+  const box = clear($("cyc-result"));
+  box.dataset.withheld = String(r.withheld); box.dataset.kind = r.model_kind;
+  if (r.synthetic) box.append(el("div", {class: "syn-flag", role: "note", text: "SYNTHETIC model and made-up data: this number means nothing about any drug or cell."}));
+  if (r.withheld) {
+    box.append(el("div", {class: "cyc-box", id: "cyc-withheld"}, el("h4", {}, tag("held", "prediction withheld"), " The input is outside what the model was tested on"),
+      el("ul", {}, r.withheld_reasons.map(t => el("li", {text: t}))),
+      el("p", {class: "fine", text: "No number is shown, because the model's error on inputs like this was never measured."})));
+  }
+  const p = r.prediction;
+  if (p && p.shown) {
+    box.append(el("div", {class: "cyc-box", id: "cyc-prediction"},
+      el("div", {class: "cyc-head", id: "cyc-value"}, tag("pred", "predicted"), ` ${cycPp(p.change_pp)}`),
+      el("p", {text: `Change in RNA-defined cycling fraction (S or G2/M) against vehicle after 24 h. 80% interval ${cycPp(p.interval_80_pp[0])} to ${cycPp(p.interval_80_pp[1])}; 95% interval ${cycPp(p.interval_95_pp[0])} to ${cycPp(p.interval_95_pp[1])}.`, id: "cyc-interval"}),
+      el("p", {class: "fine", text: `Interval: ${p.interval_source}. Selected model: ${r.selected_model.replace(/_/g, " ")}. Other models on the same input: ${Object.entries(p.by_model_pp).filter(([k]) => k !== r.selected_model).map(([k, v]) => `${k.replace(/_/g, " ")} ${cycPp(v)}`).join("; ")}.`}),
+      r.selected_model === "no_change" ? el("p", {class: "fine", id: "cyc-nochange", text: "In development no model predicted an unfamiliar drug and cell line better than 'no change', so this prediction is 0 for every input. The interval is the informative part: it is how far measured changes fell from 0 for unseen drugs and cells."}) : null,
+      r.selected_model === "dose_mean" ? el("p", {class: "fine", id: "cyc-dosemean", text: "In development no model predicted an unfamiliar drug and cell line better than the average change at each dose, so this number depends on the dose only. Your structure and expression file decide whether a prediction is given, not its value. The interval is the informative part: it is how far measured changes fell from the dose average for unseen drugs and cells."}) : null,
+      el("p", {class: "fine", text: `Genes matched: ${(100 * r.gene_coverage).toFixed(0)}% of the model's panel (${r.genes_in_file.toLocaleString()} rows in the file). Nearest training drug: Tanimoto ${r.nearest_training_drug_similarity}.`})));
+  }
+  if (r.closest_measured_experiments && r.closest_measured_experiments.length) {
+    box.append(el("div", {class: "cyc-box", id: "cyc-nearest"}, el("h4", {}, tag("meas", "measured"), " Closest measured experiments in training"),
+      el("div", {class: "scroll"}, el("table", {class: "cmp-table"}, el("thead", {}, el("tr", {}, ["Drug", "Dose", "Structure similarity", "Mean change, training lines", "In the most similar cell lines"].map(t => el("th", {text: t})))),
+        el("tbody", {}, r.closest_measured_experiments.map(n => el("tr", {}, el("td", {text: n.drug}), el("td", {text: `${n.dose_uM} µM`}), el("td", {class: "num", text: n.structure_similarity.toFixed(2)}), el("td", {class: "num", text: cycPp(n.mean_measured_change_pp_across_training_lines)}),
+          el("td", {class: "reason", text: n.in_most_similar_training_lines.map(c => `${c.name}: ${cycPp(c.measured_change_pp)}`).join("; ") || "—"}))))))));
+  }
+  if (r.pathways) {
+    const w = r.pathways;
+    box.append(el("div", {class: "cyc-box", id: "cyc-pathways"}, el("h4", {}, tag("held", "hypothesis"), w.used_by_selected_model ? " Pathways that moved this prediction" : " Pathway activity of these cells"),
+      w.used_by_selected_model && w.contributions.length ? el("div", {class: "scroll"}, el("table", {class: "cmp-table"}, el("thead", {}, el("tr", {}, ["Pathway", "Pre-treatment activity (z)", "Contribution"].map(t => el("th", {text: t})))),
+        el("tbody", {}, w.contributions.map(c => el("tr", {}, el("td", {text: c.pathway.replace(/^HALLMARK_/, "").replace(/_/g, " ")}), el("td", {class: "num", text: c.activity_z.toFixed(2)}), el("td", {class: "num", text: cycPp(c.contribution_pp)}))))))
+        : el("p", {class: "fine", text: w.activity_highest.map(c => `${c.pathway.replace(/^HALLMARK_/, "").replace(/_/g, " ")} z ${c.activity_z.toFixed(2)}`).join("; ")}),
+      el("p", {class: "fine", text: w.how_to_read})));
+  }
+  box.append(el("p", {class: "fine", text: "Research use only. Not a treatment recommendation."}));
+}
+async function runCycle() {
+  const file = $("cyc-file").files[0];
+  if (!file) { say("Choose an untreated expression file first."); return; }
+  const q = new URLSearchParams({smiles: $("cyc-smiles").value, dose: $("cyc-dose").value, exposure: $("cyc-exposure").value, units: $("cyc-units").value});
+  $("cyc-run").disabled = true;
+  const r = await call(`/api/cycle/predict?${q}`, {method: "POST", body: file});
+  $("cyc-run").disabled = !(cycStatus && cycStatus.available);
+  if (r) renderCycle(r);
+}
+$("cyc-run").addEventListener("click", runCycle);
+loadCycle();
 $("cmp-drug").addEventListener("change", e => { cmp = {drug: e.target.value, endpoint: null, dose: null, a: null, b: null}; showCompare(); });
 
 function render() { renderTop(); renderDrugs(); renderSamples(); renderPlate(); renderResults(); show(tab); }
