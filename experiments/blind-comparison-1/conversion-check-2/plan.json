@@ -1,0 +1,72 @@
+{
+ "format": "qhl-conversion-check-plan/1",
+ "experiment_id": "blind-comparison-1",
+ "version": "conversion-check-2",
+ "made_utc": "2026-12-05T15:14:48Z",
+ "status": "Written, fitted and committed before any fresh treated well was streamed. Check 1 (conversion.json, conversion-diagnostics.json, lock.json) failed and is preserved unchanged; its sha256 values are recorded below.",
+ "kind": "A within-Tahoe check. The fresh rows are new treated wells, drugs and scaffold groups, but they share Tahoe-100M's plates, assay, cell lines (donors) and vehicle wells with the rows the conversion was fitted on. Passing it says the conversion carries to new drugs in the same experiment; it says nothing about a new study, assay or cell population such as MIX-Seq.",
+ "check_1": {
+  "conversion_json": "d53a64e94f87782bb900309aa70ce08ac1522d990c4ef13bca0ebf75e49aea0f",
+  "conversion_diagnostics_json": "39cecdb7cd0dbb7533b654d1f65d9c9f9ac32aae1c1859d5c425cee4054f12b0",
+  "lock_json": "d31fb91368a6932ea5e04e4910323ad39daeceee0bb242f34d6adc59c681a878"
+ },
+ "conversion": {
+  "form": "predicted change (pp) = intercept + slope_S x dS + slope_G2M x dG",
+  "features": "dS = [mean x over the S genes - mean x over their frozen control genes](treated) - the same for the vehicle pool; dG the same for the G2/M genes and their controls; x = log1p(1,543 x count / total) over the tahoe decoder's genes, from counts summed over the cells of a (well, line)",
+  "fitted_on": "ordinary least squares on all 2,378 development rows check 1 inspected (84 treated wells, 14 plates, 77 drugs, 29 cell lines); no other row",
+  "why_this_form": "Looked at after check 1 failed (conversion-diagnostics.json, post hoc): on those rows its out-of-fold error was 1.92 pp against an allowed 1.86 pp. It was chosen with that knowledge, which is why it is checked on rows not yet seen.",
+  "coefficients": {
+   "intercept_pp": -0.5349603285592868,
+   "slope_s_pp_per_unit": 332.43847804480805,
+   "slope_g2m_pp_per_unit": 121.23319307854206
+  },
+  "in_sample_on_fitting_rows": {
+   "mae_pp": 1.9191,
+   "zero_change_mae_pp": 3.7166,
+   "pearson": 0.8611
+  }
+ },
+ "fresh_rows": {
+  "wells_rule": "wells.json ('rule'); metadata only",
+  "rows": "each (selected treated well, development cell line) with at least 100 cells in the well and at least 100 in the plate's pooled vehicle wells, exactly as in check 1",
+  "outcome": "100 x (cycling fraction in the treated well - in the plate's pooled vehicle wells for that line), the frozen rule of tahoe-cell-state-1, as in check 1",
+  "vehicle": "the same 28 vehicle wells check 1 pooled; their counts are reused from check 1's parts, not re-streamed"
+ },
+ "disclosure": {
+  "new_treated_wells": 84,
+  "wells_per_plate": 6,
+  "new_drugs": 84,
+  "drugs_shared_with_check_1": 0,
+  "new_scaffold_groups": 78,
+  "scaffold_groups_shared_with_check_1": 0,
+  "doses_uM": {
+   "0.05": 27,
+   "0.5": 24,
+   "5": 33
+  },
+  "plates": 14,
+  "plates_shared_with_check_1": 14,
+  "cell_lines_eligible": 29,
+  "donors_eligible": 29,
+  "cell_lines_and_donors_shared_with_check_1": "all: fresh rows can only use the 29 development cell lines (29 donors) of check 1's rows",
+  "vehicle_wells_shared_with_check_1": 28,
+  "vehicle_note": "every fresh row is compared with a vehicle pool whose cycling fraction and profile were already inspected in check 1, so fresh rows on one plate and line share that pool's error",
+  "qhl_folds": "every selected drug is in a QHL development scaffold fold; no reserved drug or line is used"
+ },
+ "scoring": {
+  "rule": "Run once. Pass when the Pearson correlation of predicted and measured change is at least 0.8 and the conversion's mean absolute error is at most 0.5 x the mean absolute error of predicting zero, both on all fresh rows: the rule of check 1, unchanged.",
+  "reported": "both mean absolute errors in pp, their ratio, the Pearson correlation, each with a 95% interval from a two-way cluster bootstrap over drugs and cell lines (2000 draws, seed 20261206); the counting floor; the share of bootstrap draws that pass both criteria",
+  "code": "evaluate() in src/blind_conversion_check2.py"
+ },
+ "then": {
+  "if_missed": "The result is recorded; no conversion is used; MIX-Seq stays sealed; CellGemma is not run.",
+  "if_passed": "The conversion is the one CellGemma's output would pass through. An eight-case GPU timing run is proposed for approval; nothing is rented without it; MIX-Seq stays sealed until the lock is complete."
+ },
+ "code_sha256": {
+  "src/blind_conversion_check2.py": "b6f869ebccacd7161c0acfbf55dceb579483bae72dfdeb6d263bdc9beaec61bb",
+  "src/blind_compare.py": "3f1b25528f02d5ee4aa53c037b6b091e7e0134ecbb8087a0d3e4acaa96d813c5",
+  "src/cell_state.py": "9f981d1aef30970a845c6ea5c90431bc3bfd1d3727978589a8e32d3a7c6b27f4",
+  "src/tahoe_release.py": "2d03df813533be54232c49233ca07fa5bb07f9c5348c58cb149b09f28a2dffda"
+ },
+ "wells_sha256": "54416cdd87f437421b0e2b738e5be57e383918e0d4cc10049ae2213d11932d93"
+}

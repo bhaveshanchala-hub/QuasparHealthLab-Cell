@@ -55,4 +55,5 @@ jobs:
           python tests/test_cycle_response.py
           python tests/test_blind_compare.py
           python src/blind_report.py --check
+          python tests/test_blind_conversion_check2.py
           python tests/install_check.py --fresh
