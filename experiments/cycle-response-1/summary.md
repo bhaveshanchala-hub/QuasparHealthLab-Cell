@@ -6,7 +6,7 @@ Written by `python src/cycle_summary.py` from the JSON files in this folder. Per
 
 1. **How much did QHL train on?** The response model was fitted on 28,302 well-by-line rows aggregated from 48,650,595 unique RNA profiles (47,201,247 treated, 1,449,348 vehicle): 290 drugs, 226 scaffold groups, 29 cell lines from 29 donors, 1,000 wells, 14 plates, 1 study. Separately, the profile-level encoder took optimiser steps on 17,197,948 unique profiles, each counted once. The two counts overlap and are not added. Imaging, counted apart: 803,853 JUMP well profiles of 112,117 compounds; imaged cells were not counted.
 2. **Which pattern replicated?** None. No pathway passed the pre-registered gate. The largest development gain was HALLMARK_HYPOXIA: +0.037 (-0.023 to +0.095) pp over structure and dose, positive in 5 of 5 scaffold folds and 5 of 5 donor folds, but below the 0.055 pp that the best of 50 shuffled gene sets reaches in 1 of 20 shuffles.
-3. **Improvement over the strongest baseline:** the reserved test has not been scored yet.
+3. **How much did it improve prediction for an unfamiliar drug and cell line over the strongest baseline?** It did not. Nothing beat the strongest baseline in development, so the baseline (dose mean (drug-blind, cell-blind)) is the frozen model. On the reserved test (3,811 conditions, 84 drugs, 16 cell lines, all unseen) its error is 4.19 (3.59 to 4.84) pp against 4.21 (3.62 to 4.85) pp for predicting no change: a difference of -0.023 (-0.083 to +0.032) pp.
 
 The reserved test is within-study: same laboratory, plates and assay as training. No independent study was opened.
 
@@ -125,6 +125,22 @@ Where each fails: the fold-by-fold gains of all 50 pathways are in `development.
 ## Frozen checkpoint
 
 `cycle-response-1.npz`, 3,586,456 bytes, sha256 `80a22cd6d4e887e94e3924947cd4d4ec561d0404b1db055db64a424fdb997cb4`, frozen 2026-12-05T07:29:55Z. Selected: Dose mean (drug-blind, cell-blind); strongest baseline: Dose mean (drug-blind, cell-blind). Reloaded from disk and checked before the reserved rows were assembled.
+
+## The reserved test (scored once)
+
+Scored 2026-12-05T07:31:14Z with checkpoint `80a22cd6d4e887e9…`. A within-study test: reserved scaffolds and donors of Tahoe-100M, same laboratory and assay as training. Rows in wells analysed before the freeze are development evidence and are reported separately. No independent study was opened.
+
+| Block | Rows | Conditions | Drugs | Cell lines | No change | Dose mean (drug-blind, cell-blind) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Unseen scaffold and unseen donor** | 4,340 | 3,811 | 84 | 16 | 4.21 (3.62 to 4.85) | 4.19 (3.59 to 4.84) |
+| Unseen scaffold, seen line | 8,091 | 7,109 | 84 | 29 | 3.95 (3.50 to 4.48) | 3.90 (3.43 to 4.43) |
+| Seen scaffold, unseen donor | 15,140 | 13,141 | 290 | 16 | 4.45 (3.84 to 5.10) | 4.44 (3.84 to 5.08) |
+
+- Selected minus strongest baseline: +0.000 (+0.000 to +0.000) pp; selected minus no change: -0.023 (-0.083 to +0.032) pp.
+- Intervals: the nominal 80% interval covered 78.8% of reserved rows and the nominal 95% interval 94.8% (half-widths at 0.05 / 0.5 / 5 µM: 5.80 / 5.61 / 6.76 pp at 80%, 10.03 / 11.03 / 14.68 pp at 95%).
+- Withheld: 486 of 4,340 reserved rows (11.2%): 214 for an unfamiliar structure, 286 for an unfamiliar cell profile.
+- Error where a prediction is given: 4.24 pp; where it is withheld: 3.87 pp.
+- Wells whose counts existed before the freeze (1,081 rows, development evidence): 3.88 pp; wells first scored after it (3,259 rows): 4.24 pp.
 
 ## Against CellGemma's scale
 
