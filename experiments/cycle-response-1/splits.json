@@ -1,0 +1,3017 @@
+{
+ "format": "qhl-cycle-response-splits/1",
+ "experiment_id": "cycle-response-1",
+ "made_from": "Tahoe-100M metadata at the pinned revision (sample, drug, cell-line and per-cell QC tables) and DepMap 24Q4 Model.csv. No expression value and no cell-state outcome was read.",
+ "tahoe_revision": "349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+ "rule": {
+  "order": "groups sorted by sha256('cycle-response-1|<kind>|<group>')",
+  "reserved_scaffold_share": 0.25,
+  "reserved_donor_share": 0.3,
+  "development_folds": 5,
+  "scaffold_group": "Bemis-Murcko scaffold of the largest fragment (RDKit); an acyclic parent is its own group",
+  "donor_group": "DepMap PatientID of the cell line's model",
+  "minimum_cells": 100
+ },
+ "design": {
+  "plates": 14,
+  "wells": 1344,
+  "treated_wells": 1316,
+  "vehicle_wells": 28,
+  "drugs_in_release": 379,
+  "drugs_with_an_eligible_structure": 374,
+  "scaffold_groups": 302,
+  "cell_lines_in_release": 102,
+  "cell_lines_with_pretreatment_rna_and_donor": 95,
+  "donor_groups": 93,
+  "profiles_in_obs": 100648790,
+  "qc_passing_profiles": 95624334,
+  "treated_well_by_line_rows": 65618,
+  "qualifying_rows": 55873,
+  "wells_scored_before_the_freeze": 381
+ },
+ "blocks": {
+  "development": {
+   "well_by_line_rows": 28302,
+   "conditions_drug_dose_line": 24567,
+   "treatments_drug_dose": 867,
+   "drugs": 290,
+   "scaffold_groups": 226,
+   "cell_lines": 29,
+   "donor_groups": 29,
+   "wells": 1000,
+   "plates": 14,
+   "treated_profiles": 47201247,
+   "rows_in_wells_scored_before_the_freeze": 7698,
+   "rows_in_wells_first_scored_after_the_freeze": 20604
+  },
+  "reserved_test": {
+   "well_by_line_rows": 4340,
+   "conditions_drug_dose_line": 3811,
+   "treatments_drug_dose": 252,
+   "drugs": 84,
+   "scaffold_groups": 76,
+   "cell_lines": 16,
+   "donor_groups": 16,
+   "wells": 287,
+   "plates": 14,
+   "treated_profiles": 6062570,
+   "rows_in_wells_scored_before_the_freeze": 1081,
+   "rows_in_wells_first_scored_after_the_freeze": 3259
+  },
+  "seen_line_unseen_scaffold": {
+   "well_by_line_rows": 8091,
+   "conditions_drug_dose_line": 7109,
+   "treatments_drug_dose": 252,
+   "drugs": 84,
+   "scaffold_groups": 76,
+   "cell_lines": 29,
+   "donor_groups": 29,
+   "wells": 287,
+   "plates": 14,
+   "treated_profiles": 13495155,
+   "rows_in_wells_scored_before_the_freeze": 1987,
+   "rows_in_wells_first_scored_after_the_freeze": 6104
+  },
+  "unseen_line_seen_scaffold": {
+   "well_by_line_rows": 15140,
+   "conditions_drug_dose_line": 13141,
+   "treatments_drug_dose": 867,
+   "drugs": 290,
+   "scaffold_groups": 226,
+   "cell_lines": 16,
+   "donor_groups": 16,
+   "wells": 1000,
+   "plates": 14,
+   "treated_profiles": 21209201,
+   "rows_in_wells_scored_before_the_freeze": 4152,
+   "rows_in_wells_first_scored_after_the_freeze": 10988
+  }
+ },
+ "excluded_drugs": {
+  "Cysteamine (hydrochloride)": "no organic parent of at least six heavy atoms",
+  "Hydroxyurea": "no organic parent of at least six heavy atoms",
+  "Sacubitril/Valsartan": "no structure in the release",
+  "Talc": "no organic parent of at least six heavy atoms",
+  "Verteporfin": "no structure in the release"
+ },
+ "excluded_cell_lines": {
+  "CVCL_0218": "no DepMap 24Q4 expression profile",
+  "CVCL_1034": "no DepMap 24Q4 model record",
+  "CVCL_1098": "no DepMap 24Q4 expression profile",
+  "CVCL_1266": "no DepMap 24Q4 expression profile",
+  "CVCL_1384": "no DepMap 24Q4 model record",
+  "CVCL_2478": "no DepMap 24Q4 expression profile",
+  "CVCL_C466": "no DepMap 24Q4 model record"
+ },
+ "scaffold_groups": {
+  "C(#Cc1ccccn1)c1ccc2c(c1)CCCS2": "dev4",
+  "C(#Cc1nn(C2CCNC2)c2ncncc12)c1ccccc1": "dev0",
+  "C(=CC1CCCC1)CCCc1ccccc1": "reserved",
+  "C(=Cc1ccccc1)c1ccccc1": "reserved",
+  "C(=NC=NCCCCCCN=CN=CNc1ccccc1)Nc1ccccc1": "dev1",
+  "C(=NNc1ccccc1)C1=NCCc2ccccc21": "reserved",
+  "C(Cc1ccccc1)=NNc1nc(-c2ccccc2)cs1": "dev2",
+  "C1=C2CCCCC2C2CCC3C(c4cccnc4)=CCC3C2C1": "dev3",
+  "C1=CC23CCCN2CCc2cc4c(cc2C3C1)OCO4": "dev2",
+  "C1=CC2=CCCCC2CC1": "reserved",
+  "C1=CC2CCC3Nc4ccc(C5CC6CCCN(CCc7c5[nH]c5ccccc75)C6)cc4C34CCN(C1)C24": "dev1",
+  "C1=CCCCC1": "reserved",
+  "C1=Cc2ccccc2Nc2ccccc21": "dev4",
+  "C1CC2CCOC3OC4CCC(C1)C23OO4": "dev3",
+  "C1CCC2NCCC2C1": "dev1",
+  "C1CCCCC1": "dev2",
+  "C1CCNC1": "dev0",
+  "C1CCOCC1": "dev4",
+  "C1CSSC1": "dev3",
+  "C=C(c1ccccc1)c1ccc2c(c1)CCCC2": "dev3",
+  "C=C1CCC2C1CCC1C3CCCCC3CCC21": "dev2",
+  "C=C1CCCC1n1cnc2c(=O)[nH]cnc21": "dev1",
+  "C=C1SC=CS1": "dev2",
+  "O=C(C1CC2CCC1O2)N1CCNCC1": "dev0",
+  "O=C(C=Cc1ccccc1)NCC(=O)NC1CCS(=O)(=O)CC1": "dev4",
+  "O=C(C=Cc1ccccc1)Nc1ccccc1": "dev3",
+  "O=C(C=Cc1ccccc1)OC1CCC23CC24CCC2CCCC2C4CCC3C1": "dev0",
+  "O=C(C=Cc1cccnc1)NCc1ccc(C(=O)Nc2ccccc2)cc1": "dev3",
+  "O=C(C=Cc1cccnc1)c1c(-c2ccccc2)c2ccccc2[nH]c1=O": "dev3",
+  "O=C(C=Cn1cnc(-c2ccccc2)n1)NNc1cnccn1": "dev3",
+  "O=C(CC(NC(=O)c1ccccc1)c1ccccc1)OC1C=C2CC(=O)C3CCC4OCC4C3C(OC(=O)c3ccccc3)C(C2)C1": "dev1",
+  "O=C(CC1CCNCC1)N1CCC(C2c3ccccc3CCc3cccnc32)CC1": "reserved",
+  "O=C(CCCN1CCC2C(C1)c1cccc3c1N2CCN3)c1ccccc1": "dev2",
+  "O=C(CCS(=O)(=O)c1ccccc1)Nc1ccccc1": "dev3",
+  "O=C(CCc1c[nH]c2ccccc12)NCC(=O)NCC(=O)NC1COC(=O)C(CC(=O)c2ccccc2)NC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC1=O": "dev2",
+  "O=C(CCc1c[nH]c2ccccc12)NCC(=O)NCC(=O)NCCc1ccccc1": "dev0",
+  "O=C(CCc1ccccc1)NCC(=O)NCCc1ccccc1": "dev4",
+  "O=C(CCc1ccccc1)OC1C=C2CC(=O)C3CCC4OCC4C3C(OC(=O)c3ccccc3)C(C2)C1": "dev1",
+  "O=C(CN1CCN(CCCOc2ccccc2)CC1)Nc1ccccc1": "dev1",
+  "O=C(CNC(=O)CNC(=O)C(Cc1ccccc1)NC(=O)CNC(=O)C(Cc1c[nH]c2ccccc12)NC(=O)C(Cc1cnc[nH]1)NC(=O)C1CCC(=O)N1)NCC(=O)N1CCCC1": "dev1",
+  "O=C(CNC(=O)NCc1cscn1)NC(CCC(Cc1ccccc1)NC(=O)OCc1cncs1)Cc1ccccc1": "dev2",
+  "O=C(CNC(=O)c1ccc2ccccc2n1)NC(CCN1CCC2CCCCC2C1)Cc1ccccc1": "dev3",
+  "O=C(CNC(=O)c1ccccc1)NCB1OCC(=O)O1": "reserved",
+  "O=C(COc1ccccc1)NC(CCC(Cc1ccccc1)NC(=O)CN1CCCNC1=O)Cc1ccccc1": "reserved",
+  "O=C(Cc1ccccc1)N1CCN(c2ncnc3c2CCC3)CC1": "reserved",
+  "O=C(NC1C(=O)N2CCSC12)c1conc1-c1ccccc1": "dev3",
+  "O=C(NC1CCCCC1)NS(=O)(=O)c1ccccc1": "dev0",
+  "O=C(NC1CCNCC1)c1cc(-c2ccccc2)c2c(c1)[nH]c1ncccc12": "dev4",
+  "O=C(NC1Cc2nc(cs2)-c2ccc3[nH]c(-c4cncc(N5CCNCC5)c4)c(c3c2)CCCOC(=O)C2CCCN(N2)C1=O)C1CC1": "reserved",
+  "O=C(NCC1CC1)c1cc(-c2cnn3cc(-c4ccccc4)cnc23)cs1": "dev3",
+  "O=C(NCCc1ccccc1)c1cnccn1": "dev0",
+  "O=C(NCCn1ccc(-c2ccccc2)n1)c1cc[nH]n1": "dev2",
+  "O=C(NCc1ccc(-n2cccn2)nc1)C1CCC(c2nccc(Nc3cc[nH]n3)n2)CC1": "reserved",
+  "O=C(NCc1ccccc1)C1CCN(c2ncnc3[nH]ccc23)CC1": "reserved",
+  "O=C(NN1CCCCC1)c1cc(-c2ccccc2)n(-c2ccccc2)n1": "dev4",
+  "O=C(NS(=O)(=O)c1ccc(NCC2CCOCC2)cc1)c1ccc(N2CCN(CC3=C(c4ccccc4)CCCC3)CC2)cc1Oc1cnc2[nH]ccc2c1": "dev1",
+  "O=C(Nc1ccc(C(=O)N2CCCCc3ccccc32)cc1)c1ccccc1": "dev2",
+  "O=C(Nc1ccc(CN2CCNCC2)cc1)c1cccc(C#Cc2cnc3cccnn23)c1": "dev4",
+  "O=C(Nc1ccc(CN2CCNCC2)cc1)c1cccc(Oc2ccnc3[nH]ccc23)c1": "reserved",
+  "O=C(Nc1ccc(N2CCOCC2)nc1)c1cccc(-c2ccccc2)c1": "dev3",
+  "O=C(Nc1ccc2[nH]nc(-c3cccnc3)c2c1)C1CCN(CC(=O)N2CC=C(c3ccc(-c4nc[nH]n4)cc3)CC2)C1": "dev3",
+  "O=C(Nc1cccc(-c2ccccn2)c1)c1ccccc1": "dev4",
+  "O=C(Nc1cccc(-n2ccnc2)c1)c1cccc(Nc2nccc(-c3cnccn3)n2)c1": "dev1",
+  "O=C(Nc1ccccc1)C1(C(=O)Nc2ccc(Oc3ccnc(-c4cn[nH]c4)c3)cc2)CC1": "dev3",
+  "O=C(Nc1ccccc1)C1(C(=O)Nc2ccc(Oc3ccnc4ccccc34)cc2)CC1": "dev4",
+  "O=C(Nc1ccccc1)C1CCCCN1": "dev1",
+  "O=C(Nc1ccccc1)NC1CCNC(c2nc3ccccc3[nH]2)C1": "dev2",
+  "O=C(Nc1ccccc1)Nc1cc(Nc2ccc(N3CCNCC3)cc2)ncn1": "dev1",
+  "O=C(Nc1ccccc1)Nc1ccc(Oc2ccncc2)cc1": "reserved",
+  "O=C(Nc1ccccc1)c1cccc(Nc2nc(-c3cccnc3)nc3[nH]ncc23)c1": "dev1",
+  "O=C(Nc1ccccc1)c1ccccc1": "reserved",
+  "O=C(Nc1ccccc1)c1cnc(N2CCCC2)c(-c2ccn[nH]2)c1": "dev1",
+  "O=C(Nc1ccccn1)C(=O)NC1CCCCC1NC(=O)c1nc2c(s1)CNCC2": "dev3",
+  "O=C(Nc1ccccn1)C1=Cc2ccccc2S(=O)(=O)N1": "reserved",
+  "O=C(Nc1cccnc1)c1cncc(-c2ccc(S(=O)(=O)N3CCNCC3)cc2)n1": "reserved",
+  "O=C(Nc1ccn2c(c1)cc1nc3ccccc3nc12)c1cccs1": "dev4",
+  "O=C(Nc1cn[nH]c1C(=O)NC1CCNCC1)c1ccccc1": "dev0",
+  "O=C(Nc1cncc(Nc2nccc(-c3cccnc3)n2)c1)c1ccc(CN2CCNCC2)cc1": "dev4",
+  "O=C(Nc1cnn2ccc(N3CCCC3c3ccccc3)nc12)N1CCCC1": "dev1",
+  "O=C(Nc1n[nH]c2ccc(Cc3ccccc3)cc12)c1ccc(N2CCNCC2)cc1NC1CCOCC1": "dev2",
+  "O=C(Nc1nc2cccc(-c3ccc(CN4CCS(=O)(=O)CC4)cc3)n2n1)C1CC1": "dev0",
+  "O=C(Nc1ncc(-c2ccncc2)s1)N1CCCC1": "dev4",
+  "O=C(Nc1nccs1)C1=Cc2ccccc2S(=O)(=O)N1": "dev0",
+  "O=C(Oc1ccc2ccccc2c1)c1ccccc1": "dev4",
+  "O=C(c1ccc(-c2ccc3ncc(-c4ccccc4)n3c2)cc1)N1CCOCC1": "dev2",
+  "O=C(c1cccc(Cc2n[nH]c(=O)c3ccccc23)c1)N1CCN(C(=O)C2CC2)CC1": "dev3",
+  "O=C(c1ccccc1)N1c2ccccc2Sc2ccccc21": "dev0",
+  "O=C(c1ccccc1)c1c[nH]c(C(=O)Nc2cccnc2)c1": "dev4",
+  "O=C(c1ccccc1)c1c[nH]c2ncc(-c3ccccc3)cc12": "dev2",
+  "O=C(c1ccccc1)c1ccc2nc[nH]c2c1": "reserved",
+  "O=C(c1ccccc1)c1ccc[nH]1": "dev3",
+  "O=C(c1ccccc1)c1ccccc1": "dev0",
+  "O=C(c1ccccc1Nc1ccccc1)N1CC(C2CCCCN2)C1": "dev0",
+  "O=C1C=C(C2CCC3C2CCC2C4CCC(OC5CCC(OC6CCC(OC7CCCCO7)CO6)CO5)CC4CCC23)CO1": "dev0",
+  "O=C1C=C(C2CCC3C2CCC2C4CCC(OC5CCCCO5)CC4CCC23)CO1": "dev3",
+  "O=C1C=C2C(CC1)C1CCC3C(C4CC4C34CCC(=O)O4)C1C1CC21": "dev0",
+  "O=C1C=C2C3CCCCC3CCC2C2CCC3CC(OC4OCCCC4OC4CCCCO4)CCC3C12": "dev4",
+  "O=C1C=C2C3CCCCC3CCC2C2CCC3CCCCC3C12": "dev2",
+  "O=C1C=C2C=CC3C4CCCC4CCC3C2CC1": "dev0",
+  "O=C1C=C2CCC3C(=C2CC1)C(c1ccccc1)CC1CCCC13": "dev3",
+  "O=C1C=C2CCC3C4CCC5(CCC(=O)O5)C4CC4OC43C2CC1": "dev4",
+  "O=C1C=C2CCC3C4CCCC4CCC3C2CC1": "dev3",
+  "O=C1C=CC(=O)c2ccccc21": "reserved",
+  "O=C1C=CC2C(=C1)CCC1C2CCC2C1CC1OCOC12": "dev4",
+  "O=C1C=CC2C(=C1)CCC1C3CCCC3CCC21": "dev4",
+  "O=C1C=CC2C(=O)C3=Cc4ccccc4CC3CC2C1": "dev2",
+  "O=C1C=CC2C(CCC3C4CCCC4CCC23)N1": "dev1",
+  "O=C1C=CC2C3Cc4ccccc4C2(CCN3)C1": "reserved",
+  "O=C1C=CC=CCCCCCCCCC=COC2Oc3ccc4cc(c5c(nc6ccccn65)c4c3C2=O)N1": "dev0",
+  "O=C1CC(OC2CCCCO2)CC(OC2CCCCO2)CCCCNCCCCO1": "dev4",
+  "O=C1CC(c2ccccc2)Oc2cc(OC3CCCC(COC4CCCCO4)O3)ccc21": "dev1",
+  "O=C1CCC(N2Cc3ccccc3C2=O)C(=O)N1": "dev1",
+  "O=C1CCC2C1CCC1c3ccccc3CCC12": "dev1",
+  "O=C1CCC=CCC(=O)CC(CCC2CCCCC2)OC(=O)C2CCCCN2C(=O)C(=O)C2CCCC(CCC=CC=CC=CCCC1)O2": "dev3",
+  "O=C1CCCC(=O)OC2CCN3CC=C(CO1)C23": "reserved",
+  "O=C1CCCCOC(=O)CC(OC2CCCCO2)CC(OC2CCCCO2)CCC1": "dev2",
+  "O=C1CCO1": "dev2",
+  "O=C1CCc2cc(OCCCCc3nnnn3C3CCCCC3)ccc2N1": "reserved",
+  "O=C1CNC(=O)C(Cc2c[nH]c3ccccc23)NC(=O)C(c2ccccc2)NC(=O)C2CCCN2C(=O)C(Cc2ccccc2)NC(=O)C(Cc2ccc(OCc3ccccc3)cc2)N1": "dev4",
+  "O=C1CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CN1": "dev3",
+  "O=C1CNC(=O)N1": "reserved",
+  "O=C1CNc2nc(Nc3ccc(C(=O)NC4CCC(N5CCN(CC6CC6)CC5)CC4)cc3)ncc2N1": "dev3",
+  "O=C1COc2ccc(Nc3ccnc(Nc4ccccc4)n3)nc2N1": "reserved",
+  "O=C1Cc2cc3n(c(=O)c2CO1)Cc1cc2cc(OC(=O)N4CCC(N5CCCCC5)CC4)ccc2nc1-3": "dev3",
+  "O=C1Cc2cc3n(c(=O)c2CO1)Cc1cc2ccccc2nc1-3": "dev4",
+  "O=C1Cc2ccccc2CCN1CCCNCC1Cc2ccccc21": "dev4",
+  "O=C1N(c2cccnc2)C(=S)N(c2ccccc2)C12CCC2": "dev4",
+  "O=C1NC(=O)C(=Cc2ccc3nccc(-c4ccncc4)c3c2)S1": "dev1",
+  "O=C1NC(=O)C(Cc2ccc(OCCNc3ccccn3)cc2)S1": "reserved",
+  "O=C1NC(=O)C(Cc2ccc(OCCc3ccccn3)cc2)S1": "dev1",
+  "O=C1NC(=O)C(c2c[nH]c3ccccc23)=C1c1ccccc1": "dev2",
+  "O=C1NC(=O)C(c2cnc3ccccn23)=C1c1cn2c3c(cccc13)CN(C(=O)N1CCCCC1)CC2": "dev0",
+  "O=C1NC(=O)C(c2coc3ccccc23)=C1c1c[nH]c2cc3c(cc12)OCO3": "reserved",
+  "O=C1NC2(CCCCC2)n2c1ccc(Nc1ccncn1)c2=O": "dev4",
+  "O=C1NC=NC1(c1ccccc1)c1ccccc1": "reserved",
+  "O=C1NCC(=O)N2C1Cc1c([nH]c3ccccc13)C2c1ccc2c(c1)OCO2": "dev4",
+  "O=C1NCCc2c(-c3ccccc3)[nH]c3cccc1c23": "dev3",
+  "O=C1Nc2c(cnc3[nH]c(CN4CCOCC4)cc23)CN1c1ccccc1": "reserved",
+  "O=C1Nc2ccccc2C1=Cc1ccc[nH]1": "dev1",
+  "O=C1Nc2cccnc2N(C2CC2)c2ncccc21": "reserved",
+  "O=C1OC2CC(CC=CC(OC3CCC(OC4CCCCO4)CO3)CC=CC=C3COC4CC=CC1C34)OC1(CCCCO1)C2": "dev3",
+  "O=C1OC2CCCOC2c2ccccc21": "dev2",
+  "O=C1c2cc(-c3ccnc(Nc4ccn[nH]4)n3)sc2CN1CCN1CCOCC1": "reserved",
+  "O=C1c2cc3ccc(OC4CC(OC5CCCCO5)CCO4)cc3cc2CCC1OC1CC(OC2CC(OC3CCCCO3)CCO2)CCO1": "reserved",
+  "O=C1c2ccccc2C(=O)c2cc3c(cc21)CCCC3OC1CCCCO1": "dev4",
+  "O=C1c2ccccc2C(=O)c2ccccc21": "reserved",
+  "O=S(=O)(NC1CCCC(N2c3ccccc3Oc3ccccc32)C1)c1ccccc1": "reserved",
+  "O=S(=O)(Nc1cccc(-c2ncsc2-c2ccncn2)c1)c1ccccc1": "dev0",
+  "O=S(=O)(Nc1ccccc1)c1ccccc1": "dev0",
+  "O=S(=O)(Nc1ccno1)c1ccccc1": "reserved",
+  "O=S(=O)(Nc1nc(-c2ncccn2)ncc1Oc1ccccc1)c1ccccc1": "reserved",
+  "O=S(Cc1ccccn1)c1nc2ccccc2[n-]1": "dev0",
+  "O=S(Cc1ccccn1)c1nc2ccccc2[nH]1": "dev0",
+  "O=S1(=O)CCCc2ccsc21": "dev4",
+  "O=c1[nH]c(-c2cccc(S(=O)(=O)N3CCNCC3)c2)nc2cn[nH]c12": "reserved",
+  "O=c1[nH]c(=O)c2[nH]cnc2[nH]1": "dev0",
+  "O=c1[nH]c2cccc(-c3ccccc3)c2c2ccsc12": "reserved",
+  "O=c1[nH]c2ccccc2n1C1CCN(CCCC(c2ccccc2)c2ccccc2)CC1": "reserved",
+  "O=c1[nH]c2cnc(Nc3ccc4ncnn4c3)nc2n1C1CCOCC1": "dev3",
+  "O=c1[nH]c2cnc3ccc(-c4ccc(OCCCN5CCCCC5)nc4)cc3c2[nH]1": "dev1",
+  "O=c1[nH]ccc2c(S(=O)(=O)N3CCCNCC3)cccc12": "dev3",
+  "O=c1[nH]cnc2[nH]cc(CCc3ccccc3)c12": "dev1",
+  "O=c1[nH]cnc2[nH]ncc12": "dev1",
+  "O=c1[nH]cnc2ccc(CNc3cccs3)cc12": "dev1",
+  "O=c1[nH]cnc2ncc(CNc3ccccc3)nc12": "reserved",
+  "O=c1[nH]nc(CN2CCOC(OCc3ccccc3)C2c2ccccc2)[nH]1": "dev0",
+  "O=c1[nH]nc(Sc2nccs2)n1-c1ccc2c(c1)OCCO2": "dev2",
+  "O=c1[nH]ncn1-c1ccc(N2CCN(c3ccc(OCC4COC(Cn5cncn5)(c5ccccc5)C4)cc3)CC2)cc1": "dev2",
+  "O=c1c(-c2ccccc2)cn(Cc2ccccc2)c(=O)n1CCc1ccccc1": "dev0",
+  "O=c1c(-c2ccccc2)coc2cc(OC3CCCCO3)ccc12": "dev3",
+  "O=c1c(OC2CCCC(COC3CCCCO3)O2)c(-c2ccccc2)oc2ccccc12": "dev1",
+  "O=c1c2cc(-c3ccccc3)sc2n(Cc2ccccc2)c(=O)n1-c1cccnn1": "reserved",
+  "O=c1c2ccccc2sc2ccccc12": "reserved",
+  "O=c1cc(-c2ccccc2)oc2cc(OC3CCCCO3)ccc12": "dev4",
+  "O=c1cc(Nc2ccccc2)c2c(=O)[nH]cnc2[nH]1": "dev2",
+  "O=c1cc(OCc2ccccc2)ccn1-c1ccccc1": "reserved",
+  "O=c1cc2c(c(Nc3ccccc3)[nH]1)c(=O)n(C1CC1)c(=O)n2-c1ccccc1": "reserved",
+  "O=c1cc[nH]c(=O)[nH]1": "dev4",
+  "O=c1cc[nH]c(=S)[nH]1": "dev1",
+  "O=c1ccc2c(CCNC3Cc4ccccc4C3)cccc2[nH]1": "dev4",
+  "O=c1ccc2cnc(Nc3ccc(N4CCNCC4)cn3)nc2n1C1CCCC1": "dev0",
+  "O=c1cccc(C2CCCCC2)[nH]1": "dev3",
+  "O=c1ccn(C2CCCO2)c(=O)[nH]1": "reserved",
+  "O=c1n(-c2ccc(Oc3ccccc3)cc2)c2cncnc2n1C1CCNC1": "dev1",
+  "O=c1ncccn1C1CCCO1": "dev2",
+  "O=c1ncncn1C1CCCO1": "dev2",
+  "S=c1cc(-c2ccccc2)ss1": "dev4",
+  "acyclic:CC(C)=CCCC(C)=CCCC(C)=CC=CC(C)=CC(=O)O": "dev1",
+  "acyclic:CC(O)C(=O)[O-]": "reserved",
+  "acyclic:CCCCCCCCC=CCCCCCCCC(=O)O": "reserved",
+  "acyclic:COC(=O)C=CC(=O)OC": "dev1",
+  "acyclic:COC(=O)CCC(=O)CN": "dev1",
+  "acyclic:CS(=O)(=O)OCCCCOS(C)(=O)=O": "reserved",
+  "acyclic:C[As](C)SCC(NC(=O)CCC(N)C(=O)O)C(=O)NCC(=O)O": "dev0",
+  "acyclic:NCCCC(N)(C(=O)O)C(F)F": "reserved",
+  "acyclic:O=C(O)C=CC(=O)O": "dev2",
+  "c1c[nH+]cc(CNc2cc(N3CCCCC3)nc3ccnn23)c1": "dev2",
+  "c1c[nH]cn1": "dev3",
+  "c1cc(-c2cc(N3CCOCC3)nc3c(-c4ccn[nH]4)nccc23)[nH]n1": "reserved",
+  "c1cc(-c2ccc3nc[nH]c3c2)nc(Nc2ccc(CN3CCNCC3)cn2)n1": "dev3",
+  "c1cc(Nc2ncc3ccn(C4CCCC4)c3n2)ncc1N1CCNCC1": "dev3",
+  "c1cc2c(cc1OC1CCCC1)CCC1C2CCC2CCCC21": "dev3",
+  "c1cc2cc(c1)Oc1ccc(cc1)CC1NCCc3cc4c(c(c31)Oc1ccc3c(c1)C(C2)NCC3)OCO4": "dev2",
+  "c1cc2cc(c1)Oc1ccc(cc1)CC1NCCc3ccc(cc31)Oc1cccc3c1C(C2)NCC3": "reserved",
+  "c1ccc(-c2c(-c3ccc(C4CCC4)cc3)nc3cccnn23)cc1": "reserved",
+  "c1ccc(-c2c[nH]c(C3CCN(c4ncnc5[nH]ncc45)CC3)n2)cc1": "dev1",
+  "c1ccc(-c2cc(C3CC3)nc3ccccc23)cc1": "dev0",
+  "c1ccc(-c2ccc(Cc3cccc(C4CCCCO4)c3)s2)cc1": "dev0",
+  "c1ccc(-c2ccc3c(N4CCOCC4)nc(N4CCOCC4)nc3n2)cc1": "dev0",
+  "c1ccc(-c2ccnn2-c2ccccc2)cc1": "dev1",
+  "c1ccc(-c2cnc3ncc(Cc4ccc5ncccc5c4)n3n2)cc1": "reserved",
+  "c1ccc(-c2cncc(-c3cccnc3)c2)cc1": "dev0",
+  "c1ccc(-c2cnccc2-c2ccc(N3CCOCC3)cc2)cc1": "dev1",
+  "c1ccc(-c2cncnc2OCCOc2ncccn2)cc1": "reserved",
+  "c1ccc(-c2conc2-c2ccccc2)cc1": "dev0",
+  "c1ccc(-c2n[nH]cc2-c2ccncn2)cc1": "dev1",
+  "c1ccc(-c2nc(Nc3ccc4[nH]ncc4c3)c3ccccc3n2)cc1": "dev2",
+  "c1ccc(-c2nc[nH]c2-c2ccc3nc[nH]c3n2)cc1": "dev0",
+  "c1ccc(-c2ncoc2-c2ccccc2)cc1": "reserved",
+  "c1ccc(-c2noc(-c3ccccc3)n2)cc1": "reserved",
+  "c1ccc(-n2ncc3c(-n4cnc(-c5cn[nH]c5)c4)ccnc32)cc1": "dev3",
+  "c1ccc(C(Cc2ccncn2)Cn2cncn2)cc1": "reserved",
+  "c1ccc(C(OC2CC3CCC(C2)N3)c2ccccc2)cc1": "reserved",
+  "c1ccc(C(c2ccccc2)(c2ccccc2)n2ccnc2)cc1": "reserved",
+  "c1ccc(C2CCN(CCC(c3ccccc3)c3ccccc3)CC2)cc1": "dev2",
+  "c1ccc(C2CCN(CCCC(c3ccccc3)c3ccccc3)CC2)cc1": "reserved",
+  "c1ccc(C2OCc3ccccc32)cc1": "dev2",
+  "c1ccc(CCCCN2CCC(C(c3ccccc3)c3ccccc3)CC2)cc1": "reserved",
+  "c1ccc(CCCCNCCc2ccccc2)cc1": "dev2",
+  "c1ccc(CCCCNCc2ccc(-c3ccccn3)cc2)cc1": "dev4",
+  "c1ccc(CCCNCc2cccc3ccccc23)cc1": "reserved",
+  "c1ccc(CCNCCCCCCOCCOCc2ccccc2)cc1": "dev0",
+  "c1ccc(CN2CCc3sccc3C2)cc1": "reserved",
+  "c1ccc(CNCCc2c[nH]c3ccccc23)cc1": "dev0",
+  "c1ccc(CNc2ncnc3ccc(OC4CCOC4)cc23)cc1": "dev3",
+  "c1ccc(COC(Cn2ccnc2)c2ccccc2)cc1": "dev0",
+  "c1ccc(COc2ccc(Nc3ccnc4ccccc34)cc2)nc1": "dev0",
+  "c1ccc(COc2ccc(Nc3ncnc4ccc(-c5ccco5)cc34)cc2)cc1": "dev2",
+  "c1ccc(COc2ccccc2OCc2ccccc2)cc1": "dev0",
+  "c1ccc(COc2cncc(-c3cnn(C4CCNCC4)c3)c2)cc1": "reserved",
+  "c1ccc(Cc2cccc(C3CCCCO3)c2)cc1": "dev1",
+  "c1ccc(Cc2ccccc2)cc1": "dev1",
+  "c1ccc(Cc2ccccc2OCCN2CCCCC2)cc1": "dev4",
+  "c1ccc(Cc2cnc[nH]2)cc1": "reserved",
+  "c1ccc(Cn2cncn2)cc1": "dev0",
+  "c1ccc(N=Nc2ccccc2)cc1": "dev4",
+  "c1ccc(NC2=NCCN2)cc1": "reserved",
+  "c1ccc(NCc2ccc3ncncc3c2)cc1": "reserved",
+  "c1ccc(NCc2ccco2)cc1": "dev4",
+  "c1ccc(NCc2cnc3ncncc3n2)cc1": "reserved",
+  "c1ccc(Nc2c3ccccc3nc3ccccc23)cc1": "dev1",
+  "c1ccc(Nc2ccc3[nH]cnc3c2)cc1": "dev4",
+  "c1ccc(Nc2ccc3ncc(-c4cn[nH]c4)nc3c2)cc1": "dev2",
+  "c1ccc(Nc2ccnc(Nc3ccc(OCCN4CCCC4)cc3)n2)cc1": "dev2",
+  "c1ccc(Nc2nccc(-c3c[nH]c4ccccc34)n2)cc1": "dev3",
+  "c1ccc(Nc2nccc(-c3cn(C4CC4)c4ccccc34)n2)cc1": "dev2",
+  "c1ccc(Nc2nccc(Oc3ccc4[nH]ccc4c3)n2)cc1": "reserved",
+  "c1ccc(Nc2ncnc3cc(OC4CCOC4)ccc23)cc1": "dev1",
+  "c1ccc(Nc2ncnc3cc(OCC4CCNCC4)ccc23)cc1": "dev0",
+  "c1ccc(Nc2ncnc3ccc(OCCCN4CCOCC4)cc23)cc1": "dev3",
+  "c1ccc(Nc2ncnc3ccc(OCCN4CC5(CC5)C5(C4)OCCO5)cc23)cc1": "dev4",
+  "c1ccc(Nc2ncnc3ccccc23)cc1": "reserved",
+  "c1ccc(OC2CCCCO2)cc1": "dev4",
+  "c1ccc(OC2CCN(c3ccc(OCC4Cn5ccnc5O4)cc3)CC2)cc1": "dev2",
+  "c1ccc(OCCCCCOc2ccccc2)cc1": "dev1",
+  "c1ccc(OCCNCCc2ccc3c(c2)CCN3)cc1": "dev1",
+  "c1ccc(Oc2ccc3ccncc3c2)cc1": "dev3",
+  "c1ccc(Oc2cccc3c2CCC3)cc1": "dev2",
+  "c1ccc(Oc2ccccc2)cc1": "dev3",
+  "c1ccc(Oc2nc3cc(-c4ccc(-c5ccccc5)cc4)ccc3[nH]2)cc1": "dev2",
+  "c1ccc(Oc2nc3cc(-c4ccc5[nH]ccc5c4)ccc3[nH]2)cc1": "dev1",
+  "c1ccc(Sc2ccccc2N2CCNCC2)cc1": "reserved",
+  "c1ccc2[nH]c(-c3n[nH]c4ncncc34)cc2c1": "dev4",
+  "c1ccc2[nH]cnc2c1": "dev1",
+  "c1ccc2c(-c3nc4c5cccnc5c5ncccc5c4[nH]3)c[nH]c2c1": "dev0",
+  "c1ccc2c(CC3CC4CCN3CC4)ccnc2c1": "dev2",
+  "c1ccc2c(N3CCc4c(nc(OCC5CCCN5)nc4N4CCNCC4)C3)cccc2c1": "dev0",
+  "c1ccc2c(c1)CC1NCCc3cccc-2c31": "dev3",
+  "c1ccc2c(c1)CCC1C2CCC2CCCC21": "dev4",
+  "c1ccc2c(c1)CC[n+]1cc3ccccc3cc1-2": "reserved",
+  "c1ccc2c(c1)N=C(N1CCNCC1)c1ccsc1N2": "dev4",
+  "c1ccc2c(c1)ncc1nc[nH]c12": "reserved",
+  "c1ccc2c[n+]3c(cc2c1)-c1cc2c(cc1CC3)OCO2": "dev2",
+  "c1ccc2ccccc2c1": "dev4",
+  "c1ccc2ncccc2c1": "reserved",
+  "c1ccc2sc(Cc3ccnc(OCc4ccc(CN5CCOCC5)cc4)n3)nc2c1": "dev4",
+  "c1ccc2sccc2c1": "dev2",
+  "c1ccc2scnc2c1": "dev0",
+  "c1ccccc1": "dev0",
+  "c1ccn2ccnc2c1": "dev2",
+  "c1ccncc1": "dev3",
+  "c1cnc2cc(NC3=NCCN3)ccc2n1": "dev3",
+  "c1cncc(-c2nc(N3CCOCC3)nc(N3CCOCC3)n2)c1": "dev1",
+  "c1cncc(CNc2ccc(Cc3c[nH]c4ncccc34)cn2)c1": "dev0",
+  "c1cnccn1": "reserved",
+  "c1nc(NC2CCCNC2)c2cc[nH]c2n1": "dev3",
+  "c1nc(Nc2ccc(Oc3ccn4ncnc4c3)cc2)c2cc(NC3=NCCO3)ccc2n1": "dev2",
+  "c1ncc2[nH]cnc2n1": "reserved",
+  "c1ncc2c(-c3ccc4ocnc4c3)n[nH]c2n1": "reserved",
+  "c1ncc2ncn(C3CCCO3)c2n1": "dev0",
+  "c1ncncn1": "dev2",
+  "c1nncs1": "dev4"
+ },
+ "donor_groups": {
+  "PT-1TshCj": "reserved",
+  "PT-1nbcaA": "reserved",
+  "PT-2Roqq2": "dev0",
+  "PT-3F7Xgi": "dev3",
+  "PT-3ZZnoD": "dev1",
+  "PT-3aeu41": "dev3",
+  "PT-5umTu0": "dev4",
+  "PT-6IoG5q": "dev4",
+  "PT-6USEGU": "reserved",
+  "PT-6jhjWI": "dev2",
+  "PT-6zI98h": "dev2",
+  "PT-7cPLvN": "dev1",
+  "PT-7qWq2K": "dev4",
+  "PT-9CcA8P": "dev3",
+  "PT-9E5O4L": "reserved",
+  "PT-9JMXWA": "dev2",
+  "PT-9RF4Fl": "dev4",
+  "PT-9q6tDV": "dev4",
+  "PT-Az6j9u": "dev2",
+  "PT-BLAWlD": "dev0",
+  "PT-DDlBLT": "dev0",
+  "PT-DJtGj2": "dev4",
+  "PT-DdDGB6": "dev1",
+  "PT-Dlqu1U": "dev3",
+  "PT-EB6qeM": "reserved",
+  "PT-EI5eP1": "dev2",
+  "PT-EQndr2": "dev2",
+  "PT-EtFrRG": "reserved",
+  "PT-ExToNn": "dev0",
+  "PT-EzM7Ui": "dev0",
+  "PT-FGrsoV": "dev2",
+  "PT-FXUrcz": "dev2",
+  "PT-GKdkIC": "dev1",
+  "PT-IHNbDy": "dev4",
+  "PT-IPboWn": "dev0",
+  "PT-IpPvfc": "reserved",
+  "PT-KI0Di1": "dev0",
+  "PT-LA0Wfj": "dev1",
+  "PT-LL5Hxl": "dev3",
+  "PT-M67oxD": "dev3",
+  "PT-Np75OL": "reserved",
+  "PT-P1Vdpe": "dev1",
+  "PT-QC2SAk": "dev2",
+  "PT-QbMSjm": "dev4",
+  "PT-R4QjAn": "reserved",
+  "PT-R9aZKI": "dev3",
+  "PT-SrAh0r": "dev2",
+  "PT-UPBMOO": "reserved",
+  "PT-VHRCrj": "dev0",
+  "PT-VZM6YM": "reserved",
+  "PT-W8OaFq": "dev3",
+  "PT-XPa83T": "dev1",
+  "PT-XTyUEa": "dev1",
+  "PT-XeUtGz": "reserved",
+  "PT-YZF57N": "reserved",
+  "PT-YbtlK5": "reserved",
+  "PT-Z9x3iF": "reserved",
+  "PT-cHU83i": "dev0",
+  "PT-cPXTdY": "dev4",
+  "PT-cqv92I": "reserved",
+  "PT-e4bHZ8": "reserved",
+  "PT-fbGZ8j": "dev4",
+  "PT-gfHIRD": "dev0",
+  "PT-hEuGfg": "dev1",
+  "PT-i0VYNQ": "reserved",
+  "PT-jGS2bl": "dev3",
+  "PT-jI6Xhs": "reserved",
+  "PT-jtQBfm": "dev3",
+  "PT-kCvNaO": "dev0",
+  "PT-kI5CjI": "reserved",
+  "PT-lYuNel": "dev2",
+  "PT-mZ69Vl": "dev1",
+  "PT-n8dkSy": "dev1",
+  "PT-nNGWmq": "reserved",
+  "PT-o4NqQC": "dev3",
+  "PT-oJTeSY": "dev4",
+  "PT-puKIyc": "dev2",
+  "PT-rWMXJp": "reserved",
+  "PT-rXQo6a": "reserved",
+  "PT-sF39aT": "reserved",
+  "PT-sPLV6L": "dev0",
+  "PT-sW6DWH": "dev3",
+  "PT-sj3DbQ": "dev4",
+  "PT-srkn4o": "reserved",
+  "PT-tMdDt6": "reserved",
+  "PT-tjaCAG": "reserved",
+  "PT-uhtVUf": "reserved",
+  "PT-viJKnw": "dev1",
+  "PT-xMEDHc": "dev2",
+  "PT-xOmD9v": "dev0",
+  "PT-xfjEoE": "dev4",
+  "PT-y5xucl": "dev3",
+  "PT-zFPWWq": "dev1"
+ },
+ "drugs": {
+  "(R)-Verapamil (hydrochloride)": {
+   "scaffold_group": "c1ccc(CCCCNCCc2ccccc2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 170014
+  },
+  "(S)-Crizotinib": {
+   "scaffold_group": "c1ccc(COc2cncc(-c3cnn(C4CCNCC4)c3)c2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 56671814
+  },
+  "18β-Glycyrrhetinic acid": {
+   "scaffold_group": "O=C1C=C2C3CCCCC3CCC2C2CCC3CCCCC3C12",
+   "split": "dev2",
+   "pubchem_cid": 10114
+  },
+  "4EGI-1": {
+   "scaffold_group": "C(Cc1ccccc1)=NNc1nc(-c2ccccc2)cs1",
+   "split": "dev2",
+   "pubchem_cid": 5717952
+  },
+  "5-Azacytidine": {
+   "scaffold_group": "O=c1ncncn1C1CCCO1",
+   "split": "dev2",
+   "pubchem_cid": 9444
+  },
+  "5-Fluorouracil": {
+   "scaffold_group": "O=c1cc[nH]c(=O)[nH]1",
+   "split": "dev4",
+   "pubchem_cid": 3385
+  },
+  "8-Hydroxyquinoline": {
+   "scaffold_group": "c1ccc2ncccc2c1",
+   "split": "reserved",
+   "pubchem_cid": 1923
+  },
+  "9-ING-41": {
+   "scaffold_group": "O=C1NC(=O)C(c2coc3ccccc23)=C1c1c[nH]c2cc3c(cc12)OCO3",
+   "split": "reserved",
+   "pubchem_cid": 44582816
+  },
+  "APTO-253": {
+   "scaffold_group": "c1ccc2c(-c3nc4c5cccnc5c5ncccc5c4[nH]3)c[nH]c2c1",
+   "split": "dev0",
+   "pubchem_cid": 11960271
+  },
+  "AT7519": {
+   "scaffold_group": "O=C(Nc1cn[nH]c1C(=O)NC1CCNCC1)c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 11338033
+  },
+  "AZD-7648": {
+   "scaffold_group": "O=c1[nH]c2cnc(Nc3ccc4ncnn4c3)nc2n1C1CCOCC1",
+   "split": "dev3",
+   "pubchem_cid": 135151360
+  },
+  "AZD-8055": {
+   "scaffold_group": "c1ccc(-c2ccc3c(N4CCOCC4)nc(N4CCOCC4)nc3n2)cc1",
+   "split": "dev0",
+   "pubchem_cid": 25262965
+  },
+  "AZD1390": {
+   "scaffold_group": "O=c1[nH]c2cnc3ccc(-c4ccc(OCCCN5CCCCC5)nc4)cc3c2[nH]1",
+   "split": "dev1",
+   "pubchem_cid": 126689157
+  },
+  "AZD2858": {
+   "scaffold_group": "O=C(Nc1cccnc1)c1cncc(-c2ccc(S(=O)(=O)N3CCNCC3)cc2)n1",
+   "split": "reserved",
+   "pubchem_cid": 10138980
+  },
+  "Abemaciclib": {
+   "scaffold_group": "c1cc(-c2ccc3nc[nH]c3c2)nc(Nc2ccc(CN3CCNCC3)cn2)n1",
+   "split": "dev3",
+   "pubchem_cid": 46220502
+  },
+  "Abiraterone acetate": {
+   "scaffold_group": "C1=C2CCCCC2C2CCC3C(c4cccnc4)=CCC3C2C1",
+   "split": "dev3",
+   "pubchem_cid": 9821849
+  },
+  "Acetazolamide": {
+   "scaffold_group": "c1nncs1",
+   "split": "dev4",
+   "pubchem_cid": 1986
+  },
+  "Acetohexamide": {
+   "scaffold_group": "O=C(NC1CCCCC1)NS(=O)(=O)c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 1989
+  },
+  "Adagrasib": {
+   "scaffold_group": "c1ccc2c(N3CCc4c(nc(OCC5CCCN5)nc4N4CCNCC4)C3)cccc2c1",
+   "split": "dev0",
+   "pubchem_cid": 138611145
+  },
+  "Adenine": {
+   "scaffold_group": "c1ncc2[nH]cnc2n1",
+   "split": "reserved",
+   "pubchem_cid": 190
+  },
+  "Adenosine": {
+   "scaffold_group": "c1ncc2ncn(C3CCCO3)c2n1",
+   "split": "dev0",
+   "pubchem_cid": 60961
+  },
+  "Afatinib": {
+   "scaffold_group": "c1ccc(Nc2ncnc3cc(OC4CCOC4)ccc23)cc1",
+   "split": "dev1",
+   "pubchem_cid": 10184653
+  },
+  "Aliskiren": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 5493444
+  },
+  "Allantoin": {
+   "scaffold_group": "O=C1CNC(=O)N1",
+   "split": "reserved",
+   "pubchem_cid": 204
+  },
+  "Allopurinol": {
+   "scaffold_group": "O=c1[nH]cnc2[nH]ncc12",
+   "split": "dev1",
+   "pubchem_cid": 135401907
+  },
+  "Almonertinib (hydrochloride)": {
+   "scaffold_group": "c1ccc(Nc2nccc(-c3cn(C4CC4)c4ccccc34)n2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 137319707
+  },
+  "Almonertinib (mesylate)": {
+   "scaffold_group": "c1ccc(Nc2nccc(-c3cn(C4CC4)c4ccccc34)n2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 162368359
+  },
+  "Alpelisib": {
+   "scaffold_group": "O=C(Nc1ncc(-c2ccncc2)s1)N1CCCC1",
+   "split": "dev4",
+   "pubchem_cid": 56649450
+  },
+  "Altretamine": {
+   "scaffold_group": "c1ncncn1",
+   "split": "dev2",
+   "pubchem_cid": 2123
+  },
+  "Amsacrine": {
+   "scaffold_group": "c1ccc(Nc2c3ccccc3nc3ccccc23)cc1",
+   "split": "dev1",
+   "pubchem_cid": 2179
+  },
+  "Anastrozole": {
+   "scaffold_group": "c1ccc(Cn2cncn2)cc1",
+   "split": "dev0",
+   "pubchem_cid": 2187
+  },
+  "Anethole trithione": {
+   "scaffold_group": "S=c1cc(-c2ccccc2)ss1",
+   "split": "dev4",
+   "pubchem_cid": 2194
+  },
+  "Apalutamide": {
+   "scaffold_group": "O=C1N(c2cccnc2)C(=S)N(c2ccccc2)C12CCC2",
+   "split": "dev4",
+   "pubchem_cid": 24872560
+  },
+  "Aprepitant": {
+   "scaffold_group": "O=c1[nH]nc(CN2CCOC(OCc3ccccc3)C2c2ccccc2)[nH]1",
+   "split": "dev0",
+   "pubchem_cid": 135413536
+  },
+  "Arbutin": {
+   "scaffold_group": "c1ccc(OC2CCCCO2)cc1",
+   "split": "dev4",
+   "pubchem_cid": 440936
+  },
+  "Artemether": {
+   "scaffold_group": "C1CC2CCOC3OC4CCC(C1)C23OO4",
+   "split": "dev3",
+   "pubchem_cid": 68911
+  },
+  "Artesunate": {
+   "scaffold_group": "C1CC2CCOC3OC4CCC(C1)C23OO4",
+   "split": "dev3",
+   "pubchem_cid": 6917864
+  },
+  "Asciminib": {
+   "scaffold_group": "O=C(Nc1ccccc1)c1cnc(N2CCCC2)c(-c2ccn[nH]2)c1",
+   "split": "dev1",
+   "pubchem_cid": 72165228
+  },
+  "Aspirin": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 2244
+  },
+  "Ataluren": {
+   "scaffold_group": "c1ccc(-c2noc(-c3ccccc3)n2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 11219835
+  },
+  "Atazanavir (sulfate)": {
+   "scaffold_group": "c1ccc(CCCCNCc2ccc(-c3ccccn3)cc2)cc1",
+   "split": "dev4",
+   "pubchem_cid": 158550
+  },
+  "Auranofin": {
+   "scaffold_group": "C1CCOCC1",
+   "split": "dev4",
+   "pubchem_cid": 24199313
+  },
+  "Azithromycin (hydrate)": {
+   "scaffold_group": "O=C1CC(OC2CCCCO2)CC(OC2CCCCO2)CCCCNCCCCO1",
+   "split": "dev4",
+   "pubchem_cid": 3033819
+  },
+  "BAY1125976": {
+   "scaffold_group": "c1ccc(-c2c(-c3ccc(C4CCC4)cc3)nc3cccnn23)cc1",
+   "split": "reserved",
+   "pubchem_cid": 70817911
+  },
+  "BI-3406": {
+   "scaffold_group": "c1ccc(CNc2ncnc3ccc(OC4CCOC4)cc23)cc1",
+   "split": "dev3",
+   "pubchem_cid": 138911318
+  },
+  "BI-78D3": {
+   "scaffold_group": "O=c1[nH]nc(Sc2nccs2)n1-c1ccc2c(c1)OCCO2",
+   "split": "dev2",
+   "pubchem_cid": 2747117
+  },
+  "Baicalin": {
+   "scaffold_group": "O=c1cc(-c2ccccc2)oc2cc(OC3CCCCO3)ccc12",
+   "split": "dev4",
+   "pubchem_cid": 64982
+  },
+  "Balsalazide (sodium hydrate)": {
+   "scaffold_group": "c1ccc(N=Nc2ccccc2)cc1",
+   "split": "dev4",
+   "pubchem_cid": 92044433
+  },
+  "Belinostat": {
+   "scaffold_group": "O=S(=O)(Nc1ccccc1)c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 6918638
+  },
+  "Belumosudil": {
+   "scaffold_group": "c1ccc(-c2nc(Nc3ccc4[nH]ncc4c3)c3ccccc3n2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 11950170
+  },
+  "Belumosudil (mesylate)": {
+   "scaffold_group": "c1ccc(-c2nc(Nc3ccc4[nH]ncc4c3)c3ccccc3n2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 146681181
+  },
+  "Belzutifan": {
+   "scaffold_group": "c1ccc(Oc2cccc3c2CCC3)cc1",
+   "split": "dev2",
+   "pubchem_cid": 117947097
+  },
+  "Bendamustine": {
+   "scaffold_group": "c1ccc2[nH]cnc2c1",
+   "split": "dev1",
+   "pubchem_cid": 65628
+  },
+  "Benproperine (phosphate)": {
+   "scaffold_group": "c1ccc(Cc2ccccc2OCCN2CCCCC2)cc1",
+   "split": "dev4",
+   "pubchem_cid": 167811
+  },
+  "Bentamapimod": {
+   "scaffold_group": "c1ccc2sc(Cc3ccnc(OCc4ccc(CN5CCOCC5)cc4)n3)nc2c1",
+   "split": "dev4",
+   "pubchem_cid": 10195250
+  },
+  "Benztropine (mesylate)": {
+   "scaffold_group": "c1ccc(C(OC2CC3CCC(C2)N3)c2ccccc2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 238053
+  },
+  "Berbamine": {
+   "scaffold_group": "c1cc2cc(c1)Oc1ccc(cc1)CC1NCCc3ccc(cc31)Oc1cccc3c1C(C2)NCC3",
+   "split": "reserved",
+   "pubchem_cid": 275182
+  },
+  "Berbamine (dihydrochloride)": {
+   "scaffold_group": "c1cc2cc(c1)Oc1ccc(cc1)CC1NCCc3ccc(cc31)Oc1cccc3c1C(C2)NCC3",
+   "split": "reserved",
+   "pubchem_cid": 16217067
+  },
+  "Berberine (chloride hydrate)": {
+   "scaffold_group": "c1ccc2c[n+]3c(cc2c1)-c1cc2c(cc1CC3)OCO2",
+   "split": "dev2",
+   "pubchem_cid": 155074
+  },
+  "Bergenin": {
+   "scaffold_group": "O=C1OC2CCCOC2c2ccccc21",
+   "split": "dev2",
+   "pubchem_cid": 66065
+  },
+  "Bestatin": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 72172
+  },
+  "Bestatin (hydrochloride)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 11957481
+  },
+  "Betamethasone dipropionate": {
+   "scaffold_group": "O=C1C=CC2C(=C1)CCC1C3CCCC3CCC21",
+   "split": "dev4",
+   "pubchem_cid": 21800
+  },
+  "Bexarotene": {
+   "scaffold_group": "C=C(c1ccccc1)c1ccc2c(c1)CCCC2",
+   "split": "dev3",
+   "pubchem_cid": 82146
+  },
+  "Bicalutamide": {
+   "scaffold_group": "O=C(CCS(=O)(=O)c1ccccc1)Nc1ccccc1",
+   "split": "dev3",
+   "pubchem_cid": 2375
+  },
+  "Bimatoprost": {
+   "scaffold_group": "C(=CC1CCCC1)CCCc1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 5311027
+  },
+  "Bimiralisib": {
+   "scaffold_group": "c1cncc(-c2nc(N3CCOCC3)nc(N3CCOCC3)n2)c1",
+   "split": "dev1",
+   "pubchem_cid": 58507717
+  },
+  "Binimetinib": {
+   "scaffold_group": "c1ccc(Nc2ccc3[nH]cnc3c2)cc1",
+   "split": "dev4",
+   "pubchem_cid": 10288191
+  },
+  "Bisoprolol (hemifumarate)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 168312271
+  },
+  "Bortezomib": {
+   "scaffold_group": "O=C(NCCc1ccccc1)c1cnccn1",
+   "split": "dev0",
+   "pubchem_cid": 387447
+  },
+  "Bosentan (hydrate)": {
+   "scaffold_group": "O=S(=O)(Nc1nc(-c2ncccn2)ncc1Oc1ccccc1)c1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 185462
+  },
+  "Brimonidine": {
+   "scaffold_group": "c1cnc2cc(NC3=NCCN3)ccc2n1",
+   "split": "dev3",
+   "pubchem_cid": 2435
+  },
+  "Brivudine": {
+   "scaffold_group": "O=c1ccn(C2CCCO2)c(=O)[nH]1",
+   "split": "reserved",
+   "pubchem_cid": 446727
+  },
+  "Budesonide": {
+   "scaffold_group": "O=C1C=CC2C(=C1)CCC1C2CCC2C1CC1OCOC12",
+   "split": "dev4",
+   "pubchem_cid": 5281004
+  },
+  "Busulfan": {
+   "scaffold_group": "acyclic:CS(=O)(=O)OCCCCOS(C)(=O)=O",
+   "split": "reserved",
+   "pubchem_cid": 2478
+  },
+  "CP21R7": {
+   "scaffold_group": "O=C1NC(=O)C(c2c[nH]c3ccccc23)=C1c1ccccc1",
+   "split": "dev2",
+   "pubchem_cid": 5327711
+  },
+  "Cabozantinib (S-malate)": {
+   "scaffold_group": "O=C(Nc1ccccc1)C1(C(=O)Nc2ccc(Oc3ccnc4ccccc34)cc2)CC1",
+   "split": "dev4",
+   "pubchem_cid": 25102846
+  },
+  "Canagliflozin": {
+   "scaffold_group": "c1ccc(-c2ccc(Cc3cccc(C4CCCCO4)c3)s2)cc1",
+   "split": "dev0",
+   "pubchem_cid": 24812758
+  },
+  "Canagliflozin (hemihydrate)": {
+   "scaffold_group": "c1ccc(-c2ccc(Cc3cccc(C4CCCCO4)c3)s2)cc1",
+   "split": "dev0",
+   "pubchem_cid": 24997615
+  },
+  "Capivasertib": {
+   "scaffold_group": "O=C(NCc1ccccc1)C1CCN(c2ncnc3[nH]ccc23)CC1",
+   "split": "reserved",
+   "pubchem_cid": 25227436
+  },
+  "Capmatinib": {
+   "scaffold_group": "c1ccc(-c2cnc3ncc(Cc4ccc5ncccc5c4)n3n2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 25145656
+  },
+  "Captopril": {
+   "scaffold_group": "C1CCNC1",
+   "split": "dev0",
+   "pubchem_cid": 44093
+  },
+  "Carbamazepine": {
+   "scaffold_group": "C1=Cc2ccccc2Nc2ccccc21",
+   "split": "dev4",
+   "pubchem_cid": 2554
+  },
+  "Carbidopa (monohydrate)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 2563
+  },
+  "Celecoxib": {
+   "scaffold_group": "c1ccc(-c2ccnn2-c2ccccc2)cc1",
+   "split": "dev1",
+   "pubchem_cid": 2662
+  },
+  "Cepharanthine": {
+   "scaffold_group": "c1cc2cc(c1)Oc1ccc(cc1)CC1NCCc3cc4c(c(c31)Oc1ccc3c(c1)C(C2)NCC3)OCO4",
+   "split": "dev2",
+   "pubchem_cid": 10206
+  },
+  "Chlorhexidine (diacetate)": {
+   "scaffold_group": "C(=NC=NCCCCCCN=CN=CNc1ccccc1)Nc1ccccc1",
+   "split": "dev1",
+   "pubchem_cid": 9562059
+  },
+  "Ciclopirox": {
+   "scaffold_group": "O=c1cccc(C2CCCCC2)[nH]1",
+   "split": "dev3",
+   "pubchem_cid": 2749
+  },
+  "Cilostazol": {
+   "scaffold_group": "O=C1CCc2cc(OCCCCc3nnnn3C3CCCCC3)ccc2N1",
+   "split": "reserved",
+   "pubchem_cid": 2754
+  },
+  "Cinacalcet": {
+   "scaffold_group": "c1ccc(CCCNCc2cccc3ccccc23)cc1",
+   "split": "reserved",
+   "pubchem_cid": 156419
+  },
+  "Citalopram (hydrobromide)": {
+   "scaffold_group": "c1ccc(C2OCc3ccccc32)cc1",
+   "split": "dev2",
+   "pubchem_cid": 77995
+  },
+  "Clobetasol propionate": {
+   "scaffold_group": "O=C1C=CC2C(=C1)CCC1C3CCCC3CCC21",
+   "split": "dev4",
+   "pubchem_cid": 32798
+  },
+  "Clofarabine": {
+   "scaffold_group": "c1ncc2ncn(C3CCCO3)c2n1",
+   "split": "dev0",
+   "pubchem_cid": 119182
+  },
+  "Clonidine (hydrochloride)": {
+   "scaffold_group": "c1ccc(NC2=NCCN2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 20179
+  },
+  "Clopidogrel": {
+   "scaffold_group": "c1ccc(CN2CCc3sccc3C2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 60606
+  },
+  "Clotrimazole": {
+   "scaffold_group": "c1ccc(C(c2ccccc2)(c2ccccc2)n2ccnc2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 2812
+  },
+  "Cloxacillin (sodium)": {
+   "scaffold_group": "O=C(NC1C(=O)N2CCSC12)c1conc1-c1ccccc1",
+   "split": "dev3",
+   "pubchem_cid": 23675320
+  },
+  "Cobimetinib": {
+   "scaffold_group": "O=C(c1ccccc1Nc1ccccc1)N1CC(C2CCCCN2)C1",
+   "split": "dev0",
+   "pubchem_cid": 16222096
+  },
+  "Crizotinib (hydrochloride)": {
+   "scaffold_group": "c1ccc(COc2cncc(-c3cnn(C4CCNCC4)c3)c2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 71576688
+  },
+  "Cyclosporin A": {
+   "scaffold_group": "O=C1CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CN1",
+   "split": "dev3",
+   "pubchem_cid": 5284373
+  },
+  "Cysteamine (hydrochloride)": {
+   "scaffold_group": null,
+   "split": "excluded",
+   "pubchem_cid": 9082
+  },
+  "Cytarabine": {
+   "scaffold_group": "O=c1ncccn1C1CCCO1",
+   "split": "dev2",
+   "pubchem_cid": 6253
+  },
+  "Cytarabine (hydrochloride)": {
+   "scaffold_group": "O=c1ncccn1C1CCCO1",
+   "split": "dev2",
+   "pubchem_cid": 6252
+  },
+  "DT-061": {
+   "scaffold_group": "O=S(=O)(NC1CCCC(N2c3ccccc3Oc3ccccc32)C1)c1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 91885558
+  },
+  "DTP3": {
+   "scaffold_group": "O=C(CCc1ccccc1)NCC(=O)NCCc1ccccc1",
+   "split": "dev4",
+   "pubchem_cid": 86295191
+  },
+  "Dabrafenib": {
+   "scaffold_group": "O=S(=O)(Nc1cccc(-c2ncsc2-c2ccncn2)c1)c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 44462760
+  },
+  "Daidzin": {
+   "scaffold_group": "O=c1c(-c2ccccc2)coc2cc(OC3CCCCO3)ccc12",
+   "split": "dev3",
+   "pubchem_cid": 107971
+  },
+  "Dapagliflozin": {
+   "scaffold_group": "c1ccc(Cc2cccc(C3CCCCO3)c2)cc1",
+   "split": "dev1",
+   "pubchem_cid": 9887712
+  },
+  "Dapagliflozin ((2S)-1,2-propanediol, hydrate)": {
+   "scaffold_group": "c1ccc(Cc2cccc(C3CCCCO3)c2)cc1",
+   "split": "dev1",
+   "pubchem_cid": 24906252
+  },
+  "Daptomycin": {
+   "scaffold_group": "O=C(CCc1c[nH]c2ccccc12)NCC(=O)NCC(=O)NC1COC(=O)C(CC(=O)c2ccccc2)NC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC1=O",
+   "split": "dev2",
+   "pubchem_cid": 21585658
+  },
+  "Darinaparsin": {
+   "scaffold_group": "acyclic:C[As](C)SCC(NC(=O)CCC(N)C(=O)O)C(=O)NCC(=O)O",
+   "split": "dev0",
+   "pubchem_cid": 11683005
+  },
+  "Darolutamide": {
+   "scaffold_group": "O=C(NCCn1ccc(-c2ccccc2)n1)c1cc[nH]n1",
+   "split": "dev2",
+   "pubchem_cid": 67171867
+  },
+  "Decitabine": {
+   "scaffold_group": "O=c1ncncn1C1CCCO1",
+   "split": "dev2",
+   "pubchem_cid": 451668
+  },
+  "Delamanid": {
+   "scaffold_group": "c1ccc(OC2CCN(c3ccc(OCC4Cn5ccnc5O4)cc3)CC2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 6480466
+  },
+  "Demeclocycline": {
+   "scaffold_group": "O=C1C=CC2C(=O)C3=Cc4ccccc4CC3CC2C1",
+   "split": "dev2",
+   "pubchem_cid": 54680690
+  },
+  "Dexamethasone": {
+   "scaffold_group": "O=C1C=CC2C(=C1)CCC1C3CCCC3CCC21",
+   "split": "dev4",
+   "pubchem_cid": 5743
+  },
+  "Dexmedetomidine": {
+   "scaffold_group": "c1ccc(Cc2cnc[nH]2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 5311068
+  },
+  "Diammonium Glycyrrhizinate": {
+   "scaffold_group": "O=C1C=C2C3CCCCC3CCC2C2CCC3CC(OC4OCCCC4OC4CCCCO4)CCC3C12",
+   "split": "dev4",
+   "pubchem_cid": 656656
+  },
+  "Digitoxin": {
+   "scaffold_group": "O=C1C=C(C2CCC3C2CCC2C4CCC(OC5CCC(OC6CCC(OC7CCCCO7)CO6)CO5)CC4CCC23)CO1",
+   "split": "dev0",
+   "pubchem_cid": 441207
+  },
+  "Dihydroartemisinin": {
+   "scaffold_group": "C1CC2CCOC3OC4CCC(C1)C23OO4",
+   "split": "dev3",
+   "pubchem_cid": 3000518
+  },
+  "Dimethyl fumarate": {
+   "scaffold_group": "acyclic:COC(=O)C=CC(=O)OC",
+   "split": "dev1",
+   "pubchem_cid": 637568
+  },
+  "Dinaciclib": {
+   "scaffold_group": "c1c[nH+]cc(CNc2cc(N3CCCCC3)nc3ccnn23)c1",
+   "split": "dev2",
+   "pubchem_cid": 46926350
+  },
+  "Diphenhydramine": {
+   "scaffold_group": "c1ccc(Cc2ccccc2)cc1",
+   "split": "dev1",
+   "pubchem_cid": 3100
+  },
+  "Docetaxel": {
+   "scaffold_group": "O=C(CCc1ccccc1)OC1C=C2CC(=O)C3CCC4OCC4C3C(OC(=O)c3ccccc3)C(C2)C1",
+   "split": "dev1",
+   "pubchem_cid": 148124
+  },
+  "Docetaxel (Trihydrate)": {
+   "scaffold_group": "O=C(CCc1ccccc1)OC1C=C2CC(=O)C3CCC4OCC4C3C(OC(=O)c3ccccc3)C(C2)C1",
+   "split": "dev1",
+   "pubchem_cid": 148123
+  },
+  "Dorzolamide (hydrochloride)": {
+   "scaffold_group": "O=S1(=O)CCCc2ccsc21",
+   "split": "dev4",
+   "pubchem_cid": 6918132
+  },
+  "Doxorubicin (hydrochloride)": {
+   "scaffold_group": "O=C1c2ccccc2C(=O)c2cc3c(cc21)CCCC3OC1CCCCO1",
+   "split": "dev4",
+   "pubchem_cid": 443939
+  },
+  "Doxycycline (monohydrate)": {
+   "scaffold_group": "O=C1C=CC2C(=O)C3=Cc4ccccc4CC3CC2C1",
+   "split": "dev2",
+   "pubchem_cid": 54684461
+  },
+  "Drospirenone": {
+   "scaffold_group": "O=C1C=C2C(CC1)C1CCC3C(C4CC4C34CCC(=O)O4)C1C1CC21",
+   "split": "dev0",
+   "pubchem_cid": 68873
+  },
+  "ERK5-IN-2": {
+   "scaffold_group": "O=C(c1ccccc1)c1c[nH]c(C(=O)Nc2cccnc2)c1",
+   "split": "dev4",
+   "pubchem_cid": 118959080
+  },
+  "ETC-206": {
+   "scaffold_group": "O=C(c1ccc(-c2ccc3ncc(-c4ccccc4)n3c2)cc1)N1CCOCC1",
+   "split": "dev2",
+   "pubchem_cid": 71766360
+  },
+  "EX229": {
+   "scaffold_group": "c1ccc(Oc2nc3cc(-c4ccc5[nH]ccc5c4)ccc3[nH]2)cc1",
+   "split": "dev1",
+   "pubchem_cid": 45256693
+  },
+  "Econazole": {
+   "scaffold_group": "c1ccc(COC(Cn2ccnc2)c2ccccc2)cc1",
+   "split": "dev0",
+   "pubchem_cid": 3198
+  },
+  "Edoxaban (tosylate monohydrate)": {
+   "scaffold_group": "O=C(Nc1ccccn1)C(=O)NC1CCCCC1NC(=O)c1nc2c(s1)CNCC2",
+   "split": "dev3",
+   "pubchem_cid": 25022378
+  },
+  "Elagolix sodium": {
+   "scaffold_group": "O=c1c(-c2ccccc2)cn(Cc2ccccc2)c(=O)n1CCc1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 24785956
+  },
+  "Elimusertib hydrochloride": {
+   "scaffold_group": "c1cc(-c2cc(N3CCOCC3)nc3c(-c4ccn[nH]4)nccc23)[nH]n1",
+   "split": "reserved",
+   "pubchem_cid": 118869362
+  },
+  "Encorafenib": {
+   "scaffold_group": "c1ccc(-c2n[nH]cc2-c2ccncn2)cc1",
+   "split": "dev1",
+   "pubchem_cid": 50922675
+  },
+  "Entecavir (monohydrate)": {
+   "scaffold_group": "C=C1CCCC1n1cnc2c(=O)[nH]cnc21",
+   "split": "dev1",
+   "pubchem_cid": 135526609
+  },
+  "Entrectinib": {
+   "scaffold_group": "O=C(Nc1n[nH]c2ccc(Cc3ccccc3)cc12)c1ccc(N2CCNCC2)cc1NC1CCOCC1",
+   "split": "dev2",
+   "pubchem_cid": 25141092
+  },
+  "Epirubicin (hydrochloride)": {
+   "scaffold_group": "O=C1c2ccccc2C(=O)c2cc3c(cc21)CCCC3OC1CCCCO1",
+   "split": "dev4",
+   "pubchem_cid": 65348
+  },
+  "Eplerenone": {
+   "scaffold_group": "O=C1C=C2CCC3C4CCC5(CCC(=O)O5)C4CC4OC43C2CC1",
+   "split": "dev4",
+   "pubchem_cid": 443872
+  },
+  "Erdafitinib": {
+   "scaffold_group": "c1ccc(Nc2ccc3ncc(-c4cn[nH]c4)nc3c2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 67462786
+  },
+  "Erlotinib": {
+   "scaffold_group": "c1ccc(Nc2ncnc3ccccc23)cc1",
+   "split": "reserved",
+   "pubchem_cid": 176870
+  },
+  "Erythromycin": {
+   "scaffold_group": "O=C1CCCCOC(=O)CC(OC2CCCCO2)CC(OC2CCCCO2)CCC1",
+   "split": "dev2",
+   "pubchem_cid": 12560
+  },
+  "Esmolol (hydrochloride)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 104769
+  },
+  "Estrone sulfate (potassium)": {
+   "scaffold_group": "O=C1CCC2C1CCC1c3ccccc3CCC12",
+   "split": "dev1",
+   "pubchem_cid": 23674502
+  },
+  "Everolimus": {
+   "scaffold_group": "O=C1CCC=CCC(=O)CC(CCC2CCCCC2)OC(=O)C2CCCCN2C(=O)C(=O)C2CCCC(CCC=CC=CC=CCCC1)O2",
+   "split": "dev3",
+   "pubchem_cid": 6442177
+  },
+  "Fedratinib (hydrochloride hydrate)": {
+   "scaffold_group": "c1ccc(Nc2ccnc(Nc3ccc(OCCN4CCCC4)cc3)n2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 67517580
+  },
+  "Fenofibrate": {
+   "scaffold_group": "O=C(c1ccccc1)c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 3339
+  },
+  "Ferulic acid": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 445858
+  },
+  "Filgotinib": {
+   "scaffold_group": "O=C(Nc1nc2cccc(-c3ccc(CN4CCS(=O)(=O)CC4)cc3)n2n1)C1CC1",
+   "split": "dev0",
+   "pubchem_cid": 49831257
+  },
+  "Finasteride": {
+   "scaffold_group": "O=C1C=CC2C(CCC3C4CCCC4CCC23)N1",
+   "split": "dev1",
+   "pubchem_cid": 57363
+  },
+  "Fingolimod (hydrochloride)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 107969
+  },
+  "Flumatinib (mesylate)": {
+   "scaffold_group": "O=C(Nc1cncc(Nc2nccc(-c3cccnc3)n2)c1)c1ccc(CN2CCNCC2)cc1",
+   "split": "dev4",
+   "pubchem_cid": 46910592
+  },
+  "Flutamide": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 3397
+  },
+  "Fluvoxamine": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 5324346
+  },
+  "Fluvoxamine (maleate)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 9560989
+  },
+  "Folic acid": {
+   "scaffold_group": "O=c1[nH]cnc2ncc(CNc3ccccc3)nc12",
+   "split": "reserved",
+   "pubchem_cid": 135398658
+  },
+  "Fostamatinib (disodium hexahydrate)": {
+   "scaffold_group": "O=C1COc2ccc(Nc3ccnc(Nc4ccccc4)n3)nc2N1",
+   "split": "reserved",
+   "pubchem_cid": 146673142
+  },
+  "Fulvestrant": {
+   "scaffold_group": "c1ccc2c(c1)CCC1C2CCC2CCCC21",
+   "split": "dev4",
+   "pubchem_cid": 104741
+  },
+  "Fumaric acid": {
+   "scaffold_group": "acyclic:O=C(O)C=CC(=O)O",
+   "split": "dev2",
+   "pubchem_cid": 444972
+  },
+  "Furosemide": {
+   "scaffold_group": "c1ccc(NCc2ccco2)cc1",
+   "split": "dev4",
+   "pubchem_cid": 3440
+  },
+  "Fusidic acid": {
+   "scaffold_group": "C=C1CCC2C1CCC1C3CCCCC3CCC21",
+   "split": "dev2",
+   "pubchem_cid": 3000226
+  },
+  "Futibatinib": {
+   "scaffold_group": "C(#Cc1nn(C2CCNC2)c2ncncc12)c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 71621331
+  },
+  "GSK1059615": {
+   "scaffold_group": "O=C1NC(=O)C(=Cc2ccc3nccc(-c4ccncc4)c3c2)S1",
+   "split": "dev1",
+   "pubchem_cid": 23582824
+  },
+  "Gallic acid": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 370
+  },
+  "Gallic acid (hydrate)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 24721416
+  },
+  "Gefitinib": {
+   "scaffold_group": "c1ccc(Nc2ncnc3ccc(OCCCN4CCOCC4)cc23)cc1",
+   "split": "dev3",
+   "pubchem_cid": 123631
+  },
+  "Gemcitabine": {
+   "scaffold_group": "O=c1ncccn1C1CCCO1",
+   "split": "dev2",
+   "pubchem_cid": 60750
+  },
+  "Gemfibrozil": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 3463
+  },
+  "Glasdegib": {
+   "scaffold_group": "O=C(Nc1ccccc1)NC1CCNC(c2nc3ccccc3[nH]2)C1",
+   "split": "dev2",
+   "pubchem_cid": 25166913
+  },
+  "Glycyrrhizic acid": {
+   "scaffold_group": "O=C1C=C2C3CCCCC3CCC2C2CCC3CC(OC4OCCCC4OC4CCCCO4)CCC3C12",
+   "split": "dev4",
+   "pubchem_cid": 14982
+  },
+  "Goserelin (acetate)": {
+   "scaffold_group": "O=C(CNC(=O)CNC(=O)C(Cc1ccccc1)NC(=O)CNC(=O)C(Cc1c[nH]c2ccccc12)NC(=O)C(Cc1cnc[nH]1)NC(=O)C1CCC(=O)N1)NCC(=O)N1CCCC1",
+   "split": "dev1",
+   "pubchem_cid": 16052011
+  },
+  "HI-TOPK-032": {
+   "scaffold_group": "O=C(Nc1ccn2c(c1)cc1nc3ccccc3nc12)c1cccs1",
+   "split": "dev4",
+   "pubchem_cid": 1936439
+  },
+  "Harringtonine": {
+   "scaffold_group": "C1=CC23CCCN2CCc2cc4c(cc2C3C1)OCO4",
+   "split": "dev2",
+   "pubchem_cid": 276389
+  },
+  "Hesperidin": {
+   "scaffold_group": "O=C1CC(c2ccccc2)Oc2cc(OC3CCCC(COC4CCCCO4)O3)ccc21",
+   "split": "dev1",
+   "pubchem_cid": 10621
+  },
+  "Hexylresorcinol": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 3610
+  },
+  "Homoharringtonine": {
+   "scaffold_group": "C1=CC23CCCN2CCc2cc4c(cc2C3C1)OCO4",
+   "split": "dev2",
+   "pubchem_cid": 285033
+  },
+  "Hydroxyfasudil": {
+   "scaffold_group": "O=c1[nH]ccc2c(S(=O)(=O)N3CCCNCC3)cccc12",
+   "split": "dev3",
+   "pubchem_cid": 3064778
+  },
+  "Hydroxyurea": {
+   "scaffold_group": null,
+   "split": "excluded",
+   "pubchem_cid": 3657
+  },
+  "IQ 1": {
+   "scaffold_group": "C(=NNc1ccccc1)C1=NCCc2ccccc21",
+   "split": "reserved",
+   "pubchem_cid": 5823908
+  },
+  "Idarubicin (hydrochloride)": {
+   "scaffold_group": "O=C1c2ccccc2C(=O)c2cc3c(cc21)CCCC3OC1CCCCO1",
+   "split": "dev4",
+   "pubchem_cid": 636362
+  },
+  "Idoxuridine": {
+   "scaffold_group": "O=c1ccn(C2CCCO2)c(=O)[nH]1",
+   "split": "reserved",
+   "pubchem_cid": 5905
+  },
+  "Imiquimod (hydrochloride)": {
+   "scaffold_group": "c1ccc2c(c1)ncc1nc[nH]c12",
+   "split": "reserved",
+   "pubchem_cid": 13982876
+  },
+  "Imiquimod (maleate)": {
+   "scaffold_group": "c1ccc2c(c1)ncc1nc[nH]c12",
+   "split": "reserved",
+   "pubchem_cid": 11595577
+  },
+  "Indacaterol (maleate)": {
+   "scaffold_group": "O=c1ccc2c(CCNC3Cc4ccccc4C3)cccc2[nH]1",
+   "split": "dev4",
+   "pubchem_cid": 9827599
+  },
+  "Infigratinib": {
+   "scaffold_group": "O=C(Nc1ccccc1)Nc1cc(Nc2ccc(N3CCNCC3)cc2)ncn1",
+   "split": "dev1",
+   "pubchem_cid": 53235510
+  },
+  "Ipatasertib": {
+   "scaffold_group": "O=C(Cc1ccccc1)N1CCN(c2ncnc3c2CCC3)CC1",
+   "split": "reserved",
+   "pubchem_cid": 24788740
+  },
+  "Irinotecan": {
+   "scaffold_group": "O=C1Cc2cc3n(c(=O)c2CO1)Cc1cc2cc(OC(=O)N4CCC(N5CCCCC5)CC4)ccc2nc1-3",
+   "split": "dev3",
+   "pubchem_cid": 60838
+  },
+  "Irinotecan (hydrochloride)": {
+   "scaffold_group": "O=C1Cc2cc3n(c(=O)c2CO1)Cc1cc2cc(OC(=O)N4CCC(N5CCCCC5)CC4)ccc2nc1-3",
+   "split": "dev3",
+   "pubchem_cid": 74990
+  },
+  "Isocorydine": {
+   "scaffold_group": "c1ccc2c(c1)CC1NCCc3cccc-2c31",
+   "split": "dev3",
+   "pubchem_cid": 10143
+  },
+  "Ivabradine (hydrochloride)": {
+   "scaffold_group": "O=C1Cc2ccccc2CCN1CCCNCC1Cc2ccccc21",
+   "split": "dev4",
+   "pubchem_cid": 3045381
+  },
+  "Ivermectin": {
+   "scaffold_group": "O=C1OC2CC(CC=CC(OC3CCC(OC4CCCCO4)CO3)CC=CC=C3COC4CC=CC1C34)OC1(CCCCO1)C2",
+   "split": "dev3",
+   "pubchem_cid": 6321424
+  },
+  "Ixazomib": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 25183872
+  },
+  "Ixazomib citrate": {
+   "scaffold_group": "O=C(CNC(=O)c1ccccc1)NCB1OCC(=O)O1",
+   "split": "reserved",
+   "pubchem_cid": 56844015
+  },
+  "L-Eflornithine (monohydrochloride)": {
+   "scaffold_group": "acyclic:NCCCC(N)(C(=O)O)C(F)F",
+   "split": "reserved",
+   "pubchem_cid": 16048568
+  },
+  "L-Thyroxine (sodium salt pentahydrate)": {
+   "scaffold_group": "c1ccc(Oc2ccccc2)cc1",
+   "split": "dev3",
+   "pubchem_cid": 23665037
+  },
+  "LB-100": {
+   "scaffold_group": "O=C(C1CC2CCC1O2)N1CCNCC1",
+   "split": "dev0",
+   "pubchem_cid": 3578572
+  },
+  "LJI308": {
+   "scaffold_group": "c1ccc(-c2cnccc2-c2ccc(N3CCOCC3)cc2)cc1",
+   "split": "dev1",
+   "pubchem_cid": 118704762
+  },
+  "LY-2584702 (tosylate salt)": {
+   "scaffold_group": "c1ccc(-c2c[nH]c(C3CCN(c4ncnc5[nH]ncc45)CC3)n2)cc1",
+   "split": "dev1",
+   "pubchem_cid": 46205871
+  },
+  "LY2090314": {
+   "scaffold_group": "O=C1NC(=O)C(c2cnc3ccccn23)=C1c1cn2c3c(cccc13)CN(C(=O)N1CCCCC1)CC2",
+   "split": "dev0",
+   "pubchem_cid": 10029385
+  },
+  "Lactate (calcium)": {
+   "scaffold_group": "acyclic:CC(O)C(=O)[O-]",
+   "split": "reserved",
+   "pubchem_cid": 168311648
+  },
+  "Lapatinib ditosylate": {
+   "scaffold_group": "c1ccc(COc2ccc(Nc3ncnc4ccc(-c5ccco5)cc34)cc2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 11557040
+  },
+  "Larotrectinib": {
+   "scaffold_group": "O=C(Nc1cnn2ccc(N3CCCC3c3ccccc3)nc12)N1CCCC1",
+   "split": "dev1",
+   "pubchem_cid": 46188928
+  },
+  "Larotrectinib sulfate": {
+   "scaffold_group": "O=C(Nc1cnn2ccc(N3CCCC3c3ccccc3)nc12)N1CCCC1",
+   "split": "dev1",
+   "pubchem_cid": 67330085
+  },
+  "Lenalidomide (hemihydrate)": {
+   "scaffold_group": "O=C1CCC(N2Cc3ccccc3C2=O)C(=O)N1",
+   "split": "dev1",
+   "pubchem_cid": 46220375
+  },
+  "Levobupivacaine (hydrochloride)": {
+   "scaffold_group": "O=C(Nc1ccccc1)C1CCCCN1",
+   "split": "dev1",
+   "pubchem_cid": 117965
+  },
+  "Lidocaine (hydrochloride)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 6314
+  },
+  "Ligustrazine": {
+   "scaffold_group": "c1cnccn1",
+   "split": "reserved",
+   "pubchem_cid": 14296
+  },
+  "Lipoic acid": {
+   "scaffold_group": "C1CSSC1",
+   "split": "dev3",
+   "pubchem_cid": 6112
+  },
+  "Lonafarnib": {
+   "scaffold_group": "O=C(CC1CCNCC1)N1CCC(C2c3ccccc3CCc3cccnc32)CC1",
+   "split": "reserved",
+   "pubchem_cid": 148195
+  },
+  "Loperamide (hydrochloride)": {
+   "scaffold_group": "c1ccc(C2CCN(CCC(c3ccccc3)c3ccccc3)CC2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 71420
+  },
+  "Lopinavir": {
+   "scaffold_group": "O=C(COc1ccccc1)NC(CCC(Cc1ccccc1)NC(=O)CN1CCCNC1=O)Cc1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 92727
+  },
+  "Lucanthone": {
+   "scaffold_group": "O=c1c2ccccc2sc2ccccc12",
+   "split": "reserved",
+   "pubchem_cid": 10180
+  },
+  "Lumateperone (tosylate)": {
+   "scaffold_group": "O=C(CCCN1CCC2C(C1)c1cccc3c1N2CCN3)c1ccccc1",
+   "split": "dev2",
+   "pubchem_cid": 44241743
+  },
+  "MK-3903": {
+   "scaffold_group": "c1ccc(Oc2nc3cc(-c4ccc(-c5ccccc5)cc4)ccc3[nH]2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 45256689
+  },
+  "MK-8353": {
+   "scaffold_group": "O=C(Nc1ccc2[nH]nc(-c3cccnc3)c2c1)C1CCN(CC(=O)N2CC=C(c3ccc(-c4nc[nH]n4)cc3)CC2)C1",
+   "split": "dev3",
+   "pubchem_cid": 58282870
+  },
+  "ML264": {
+   "scaffold_group": "O=C(C=Cc1ccccc1)NCC(=O)NC1CCS(=O)(=O)CC1",
+   "split": "dev4",
+   "pubchem_cid": 51003603
+  },
+  "Macitentan": {
+   "scaffold_group": "c1ccc(-c2cncnc2OCCOc2ncccn2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 16004692
+  },
+  "Malotilate": {
+   "scaffold_group": "C=C1SC=CS1",
+   "split": "dev2",
+   "pubchem_cid": 4006
+  },
+  "Mebendazole": {
+   "scaffold_group": "O=C(c1ccccc1)c1ccc2nc[nH]c2c1",
+   "split": "reserved",
+   "pubchem_cid": 4030
+  },
+  "Medroxyprogesterone acetate": {
+   "scaffold_group": "O=C1C=C2CCC3C4CCCC4CCC3C2CC1",
+   "split": "dev3",
+   "pubchem_cid": 6279
+  },
+  "Megestrol": {
+   "scaffold_group": "O=C1C=C2C=CC3C4CCCC4CCC3C2CC1",
+   "split": "dev0",
+   "pubchem_cid": 19090
+  },
+  "Meloxicam": {
+   "scaffold_group": "O=C(Nc1nccs1)C1=Cc2ccccc2S(=O)(=O)N1",
+   "split": "dev0",
+   "pubchem_cid": 54677470
+  },
+  "Menadione": {
+   "scaffold_group": "O=C1C=CC(=O)c2ccccc21",
+   "split": "reserved",
+   "pubchem_cid": 4055
+  },
+  "Methotrexate": {
+   "scaffold_group": "c1ccc(NCc2cnc3ncncc3n2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 126941
+  },
+  "Methyl aminolevulinate (hydrochloride)": {
+   "scaffold_group": "acyclic:COC(=O)CCC(=O)CN",
+   "split": "dev1",
+   "pubchem_cid": 157921
+  },
+  "Methylprednisolone succinate": {
+   "scaffold_group": "O=C1C=CC2C(=C1)CCC1C3CCCC3CCC21",
+   "split": "dev4",
+   "pubchem_cid": 16923
+  },
+  "Methylthiouracil": {
+   "scaffold_group": "O=c1cc[nH]c(=S)[nH]1",
+   "split": "dev1",
+   "pubchem_cid": 667493
+  },
+  "Mifepristone": {
+   "scaffold_group": "O=C1C=C2CCC3C(=C2CC1)C(c1ccccc1)CC1CCCC13",
+   "split": "dev3",
+   "pubchem_cid": 55245
+  },
+  "Minodronic acid": {
+   "scaffold_group": "c1ccn2ccnc2c1",
+   "split": "dev2",
+   "pubchem_cid": 130956
+  },
+  "Mitoxantrone (dihydrochloride)": {
+   "scaffold_group": "O=C1c2ccccc2C(=O)c2ccccc21",
+   "split": "reserved",
+   "pubchem_cid": 51082
+  },
+  "Monocrotaline": {
+   "scaffold_group": "O=C1CCCC(=O)OC2CCN3CC=C(CO1)C23",
+   "split": "reserved",
+   "pubchem_cid": 9415
+  },
+  "Mozavaptan": {
+   "scaffold_group": "O=C(Nc1ccc(C(=O)N2CCCCc3ccccc32)cc1)c1ccccc1",
+   "split": "dev2",
+   "pubchem_cid": 119369
+  },
+  "NG25": {
+   "scaffold_group": "O=C(Nc1ccc(CN2CCNCC2)cc1)c1cccc(Oc2ccnc3[nH]ccc23)c1",
+   "split": "reserved",
+   "pubchem_cid": 53340664
+  },
+  "NVP-BHG712": {
+   "scaffold_group": "O=C(Nc1ccccc1)c1cccc(Nc2nc(-c3cccnc3)nc3[nH]ncc23)c1",
+   "split": "dev1",
+   "pubchem_cid": 16747388
+  },
+  "Nafamostat (mesylate)": {
+   "scaffold_group": "O=C(Oc1ccc2ccccc2c1)c1ccccc1",
+   "split": "dev4",
+   "pubchem_cid": 5311180
+  },
+  "Naproxen": {
+   "scaffold_group": "c1ccc2ccccc2c1",
+   "split": "dev4",
+   "pubchem_cid": 156391
+  },
+  "Neratinib": {
+   "scaffold_group": "c1ccc(COc2ccc(Nc3ccnc4ccccc34)cc2)nc1",
+   "split": "dev0",
+   "pubchem_cid": 9915743
+  },
+  "Neratinib (maleate)": {
+   "scaffold_group": "c1ccc(COc2ccc(Nc3ccnc4ccccc34)cc2)nc1",
+   "split": "dev0",
+   "pubchem_cid": 67307512
+  },
+  "Nevirapine": {
+   "scaffold_group": "O=C1Nc2cccnc2N(C2CC2)c2ncccc21",
+   "split": "reserved",
+   "pubchem_cid": 4463
+  },
+  "Niclosamide (olamine)": {
+   "scaffold_group": "O=C(Nc1ccccc1)c1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 14992
+  },
+  "Nimesulide": {
+   "scaffold_group": "c1ccc(Oc2ccccc2)cc1",
+   "split": "dev3",
+   "pubchem_cid": 4495
+  },
+  "Norepinephrine (hydrochloride)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 11672905
+  },
+  "OTS514": {
+   "scaffold_group": "O=c1[nH]c2cccc(-c3ccccc3)c2c2ccsc12",
+   "split": "reserved",
+   "pubchem_cid": 67448836
+  },
+  "Olanzapine": {
+   "scaffold_group": "c1ccc2c(c1)N=C(N1CCNCC1)c1ccsc1N2",
+   "split": "dev4",
+   "pubchem_cid": 135398745
+  },
+  "Oleic acid": {
+   "scaffold_group": "acyclic:CCCCCCCCC=CCCCCCCCC(=O)O",
+   "split": "reserved",
+   "pubchem_cid": 445639
+  },
+  "Omeprazole": {
+   "scaffold_group": "O=S(Cc1ccccn1)c1nc2ccccc2[nH]1",
+   "split": "dev0",
+   "pubchem_cid": 4594
+  },
+  "Omeprazole (sodium)": {
+   "scaffold_group": "O=S(Cc1ccccn1)c1nc2ccccc2[n-]1",
+   "split": "dev0",
+   "pubchem_cid": 12108541
+  },
+  "Orlistat": {
+   "scaffold_group": "O=C1CCO1",
+   "split": "dev2",
+   "pubchem_cid": 3034010
+  },
+  "Ornidazole": {
+   "scaffold_group": "c1c[nH]cn1",
+   "split": "dev3",
+   "pubchem_cid": 28061
+  },
+  "Osimertinib (mesylate)": {
+   "scaffold_group": "c1ccc(Nc2nccc(-c3c[nH]c4ccccc34)n2)cc1",
+   "split": "dev3",
+   "pubchem_cid": 78357807
+  },
+  "Ouabain (Octahydrate)": {
+   "scaffold_group": "O=C1C=C(C2CCC3C2CCC2C4CCC(OC5CCCCO5)CC4CCC23)CO1",
+   "split": "dev3",
+   "pubchem_cid": 6364534
+  },
+  "Oxaliplatin": {
+   "scaffold_group": "C1CCCCC1",
+   "split": "dev2",
+   "pubchem_cid": 9887053
+  },
+  "Oxaprozin": {
+   "scaffold_group": "c1ccc(-c2ncoc2-c2ccccc2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 4614
+  },
+  "PF-06260933": {
+   "scaffold_group": "c1ccc(-c2cncc(-c3cccnc3)c2)cc1",
+   "split": "dev0",
+   "pubchem_cid": 118701008
+  },
+  "PH-797804": {
+   "scaffold_group": "O=c1cc(OCc2ccccc2)ccn1-c1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 22049997
+  },
+  "Paclitaxel": {
+   "scaffold_group": "O=C(CC(NC(=O)c1ccccc1)c1ccccc1)OC1C=C2CC(=O)C3CCC4OCC4C3C(OC(=O)c3ccccc3)C(C2)C1",
+   "split": "dev1",
+   "pubchem_cid": 36314
+  },
+  "Palmatine (chloride)": {
+   "scaffold_group": "c1ccc2c(c1)CC[n+]1cc3ccccc3cc1-2",
+   "split": "reserved",
+   "pubchem_cid": 73442
+  },
+  "Panobinostat": {
+   "scaffold_group": "c1ccc(CNCCc2c[nH]c3ccccc23)cc1",
+   "split": "dev0",
+   "pubchem_cid": 6918837
+  },
+  "Pasireotide (acetate)": {
+   "scaffold_group": "O=C1CNC(=O)C(Cc2c[nH]c3ccccc23)NC(=O)C(c2ccccc2)NC(=O)C2CCCN2C(=O)C(Cc2ccccc2)NC(=O)C(Cc2ccc(OCc3ccccc3)cc2)N1",
+   "split": "dev4",
+   "pubchem_cid": 72205932
+  },
+  "Pemetrexed": {
+   "scaffold_group": "O=c1[nH]cnc2[nH]cc(CCc3ccccc3)c12",
+   "split": "dev1",
+   "pubchem_cid": 135410875
+  },
+  "Pemigatinib": {
+   "scaffold_group": "O=C1Nc2c(cnc3[nH]c(CN4CCOCC4)cc23)CN1c1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 86705695
+  },
+  "Penfluridol": {
+   "scaffold_group": "c1ccc(C2CCN(CCCC(c3ccccc3)c3ccccc3)CC2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 33630
+  },
+  "Pentagastrin": {
+   "scaffold_group": "O=C(CCc1c[nH]c2ccccc12)NCC(=O)NCC(=O)NCCc1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 9853654
+  },
+  "Pentamidine (isethionate)": {
+   "scaffold_group": "c1ccc(OCCCCCOc2ccccc2)cc1",
+   "split": "dev1",
+   "pubchem_cid": 8813
+  },
+  "Pentoxifylline": {
+   "scaffold_group": "O=c1[nH]c(=O)c2[nH]cnc2[nH]1",
+   "split": "dev0",
+   "pubchem_cid": 4740
+  },
+  "Peretinoin": {
+   "scaffold_group": "acyclic:CC(C)=CCCC(C)=CCCC(C)=CC=CC(C)=CC(=O)O",
+   "split": "dev1",
+   "pubchem_cid": 6437836
+  },
+  "Perindopril (erbumine)": {
+   "scaffold_group": "C1CCC2NCCC2C1",
+   "split": "dev1",
+   "pubchem_cid": 441313
+  },
+  "Pexidartinib (hydrochloride)": {
+   "scaffold_group": "c1cncc(CNc2ccc(Cc3c[nH]c4ncccc34)cn2)c1",
+   "split": "dev0",
+   "pubchem_cid": 73053710
+  },
+  "Phenylephrine (hydrochloride)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 5284443
+  },
+  "Phenytoin (sodium)": {
+   "scaffold_group": "O=C1NC=NC1(c1ccccc1)c1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 23679632
+  },
+  "Pimitespib": {
+   "scaffold_group": "c1ccc(-n2ncc3c(-n4cnc(-c5cn[nH]c5)c4)ccnc32)cc1",
+   "split": "dev3",
+   "pubchem_cid": 67501411
+  },
+  "Pimozide": {
+   "scaffold_group": "O=c1[nH]c2ccccc2n1C1CCN(CCCC(c2ccccc2)c2ccccc2)CC1",
+   "split": "reserved",
+   "pubchem_cid": 16362
+  },
+  "Pioglitazone": {
+   "scaffold_group": "O=C1NC(=O)C(Cc2ccc(OCCc3ccccn3)cc2)S1",
+   "split": "dev1",
+   "pubchem_cid": 4829
+  },
+  "Piroxicam": {
+   "scaffold_group": "O=C(Nc1ccccn1)C1=Cc2ccccc2S(=O)(=O)N1",
+   "split": "reserved",
+   "pubchem_cid": 54676228
+  },
+  "Pitavastatin (Calcium)": {
+   "scaffold_group": "c1ccc(-c2cc(C3CC3)nc3ccccc23)cc1",
+   "split": "dev0",
+   "pubchem_cid": 5282451
+  },
+  "Plicamycin": {
+   "scaffold_group": "O=C1c2cc3ccc(OC4CC(OC5CCCCO5)CCO4)cc3cc2CCC1OC1CC(OC2CC(OC3CCCCO3)CCO2)CCO1",
+   "split": "reserved",
+   "pubchem_cid": 163659
+  },
+  "Ponatinib": {
+   "scaffold_group": "O=C(Nc1ccc(CN2CCNCC2)cc1)c1cccc(C#Cc2cnc3cccnn23)c1",
+   "split": "dev4",
+   "pubchem_cid": 24826799
+  },
+  "Posaconazole": {
+   "scaffold_group": "O=c1[nH]ncn1-c1ccc(N2CCN(c3ccc(OCC4COC(Cn5cncn5)(c5ccccc5)C4)cc3)CC2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 468595
+  },
+  "Pralsetinib": {
+   "scaffold_group": "O=C(NCc1ccc(-n2cccn2)nc1)C1CCC(c2nccc(Nc3cc[nH]n3)n2)CC1",
+   "split": "reserved",
+   "pubchem_cid": 129073603
+  },
+  "Pravastatin (sodium)": {
+   "scaffold_group": "C1=CC2=CCCCC2CC1",
+   "split": "reserved",
+   "pubchem_cid": 16759173
+  },
+  "Procainamide (hydrochloride)": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 66068
+  },
+  "Proglumide": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 4922
+  },
+  "Pyridoxine": {
+   "scaffold_group": "c1ccncc1",
+   "split": "dev3",
+   "pubchem_cid": 1054
+  },
+  "Pyridoxine (hydrochloride)": {
+   "scaffold_group": "c1ccncc1",
+   "split": "dev3",
+   "pubchem_cid": 6019
+  },
+  "Quinestrol": {
+   "scaffold_group": "c1cc2c(cc1OC1CCCC1)CCC1C2CCC2CCCC21",
+   "split": "dev3",
+   "pubchem_cid": 9046
+  },
+  "Quinidine (15% dihydroquinidine)": {
+   "scaffold_group": "c1ccc2c(CC3CC4CCN3CC4)ccnc2c1",
+   "split": "dev2",
+   "pubchem_cid": 441074
+  },
+  "RMC-6236": {
+   "scaffold_group": "O=C(NC1Cc2nc(cs2)-c2ccc3[nH]c(-c4cncc(N5CCNCC5)c4)c(c3c2)CCCOC(=O)C2CCCN(N2)C1=O)C1CC1",
+   "split": "reserved",
+   "pubchem_cid": 164726578
+  },
+  "Radotinib": {
+   "scaffold_group": "O=C(Nc1cccc(-n2ccnc2)c1)c1cccc(Nc2nccc(-c3cnccn3)n2)c1",
+   "split": "dev1",
+   "pubchem_cid": 16063245
+  },
+  "Ralimetinib dimesylate": {
+   "scaffold_group": "c1ccc(-c2nc[nH]c2-c2ccc3nc[nH]c3n2)cc1",
+   "split": "dev0",
+   "pubchem_cid": 11570805
+  },
+  "Raltitrexed": {
+   "scaffold_group": "O=c1[nH]cnc2ccc(CNc3cccs3)cc12",
+   "split": "dev1",
+   "pubchem_cid": 135400182
+  },
+  "Ranolazine": {
+   "scaffold_group": "O=C(CN1CCN(CCCOc2ccccc2)CC1)Nc1ccccc1",
+   "split": "dev1",
+   "pubchem_cid": 56959
+  },
+  "Rapamycin": {
+   "scaffold_group": "O=C1CCC=CCC(=O)CC(CCC2CCCCC2)OC(=O)C2CCCCN2C(=O)C(=O)C2CCCC(CCC=CC=CC=CCCC1)O2",
+   "split": "dev3",
+   "pubchem_cid": 5284616
+  },
+  "Regorafenib": {
+   "scaffold_group": "O=C(Nc1ccccc1)Nc1ccc(Oc2ccncc2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 11167602
+  },
+  "Relugolix": {
+   "scaffold_group": "O=c1c2cc(-c3ccccc3)sc2n(Cc2ccccc2)c(=O)n1-c1cccnn1",
+   "split": "reserved",
+   "pubchem_cid": 10348973
+  },
+  "Resveratrol": {
+   "scaffold_group": "C(=Cc1ccccc1)c1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 445154
+  },
+  "Retinoic acid": {
+   "scaffold_group": "C1=CCCCC1",
+   "split": "reserved",
+   "pubchem_cid": 444795
+  },
+  "Ribociclib": {
+   "scaffold_group": "c1cc(Nc2ncc3ccn(C4CCCC4)c3n2)ncc1N1CCNCC1",
+   "split": "dev3",
+   "pubchem_cid": 44631912
+  },
+  "Rifaximin": {
+   "scaffold_group": "O=C1C=CC=CCCCCCCCCC=COC2Oc3ccc4cc(c5c(nc6ccccn65)c4c3C2=O)N1",
+   "split": "dev0",
+   "pubchem_cid": 6436173
+  },
+  "Riluzole hydrochloride": {
+   "scaffold_group": "c1ccc2scnc2c1",
+   "split": "dev0",
+   "pubchem_cid": 6419992
+  },
+  "Rimonabant": {
+   "scaffold_group": "O=C(NN1CCCCC1)c1cc(-c2ccccc2)n(-c2ccccc2)n1",
+   "split": "dev4",
+   "pubchem_cid": 104850
+  },
+  "Rimonabant (Hydrochloride)": {
+   "scaffold_group": "O=C(NN1CCCCC1)c1cc(-c2ccccc2)n(-c2ccccc2)n1",
+   "split": "dev4",
+   "pubchem_cid": 104849
+  },
+  "Ritonavir": {
+   "scaffold_group": "O=C(CNC(=O)NCc1cscn1)NC(CCC(Cc1ccccc1)NC(=O)OCc1cncs1)Cc1ccccc1",
+   "split": "dev2",
+   "pubchem_cid": 392622
+  },
+  "Ropivacaine (hydrochloride monohydrate)": {
+   "scaffold_group": "O=C(Nc1ccccc1)C1CCCCN1",
+   "split": "dev1",
+   "pubchem_cid": 6918111
+  },
+  "Rosiglitazone": {
+   "scaffold_group": "O=C1NC(=O)C(Cc2ccc(OCCNc3ccccn3)cc2)S1",
+   "split": "reserved",
+   "pubchem_cid": 77999
+  },
+  "Roxadustat": {
+   "scaffold_group": "c1ccc(Oc2ccc3ccncc3c2)cc1",
+   "split": "dev3",
+   "pubchem_cid": 11256664
+  },
+  "Rucaparib (phosphate)": {
+   "scaffold_group": "O=C1NCCc2c(-c3ccccc3)[nH]c3cccc1c23",
+   "split": "dev3",
+   "pubchem_cid": 9931953
+  },
+  "Rutin (trihydrate)": {
+   "scaffold_group": "O=c1c(OC2CCCC(COC3CCCCO3)O2)c(-c2ccccc2)oc2ccccc12",
+   "split": "dev1",
+   "pubchem_cid": 16218542
+  },
+  "S-Adenosyl-L-methionine (disulfate tosylate)": {
+   "scaffold_group": "c1ncc2ncn(C3CCCO3)c2n1",
+   "split": "dev0",
+   "pubchem_cid": 9875462
+  },
+  "SBI-0640756": {
+   "scaffold_group": "O=C(C=Cc1cccnc1)c1c(-c2ccccc2)c2ccccc2[nH]c1=O",
+   "split": "dev3",
+   "pubchem_cid": 121241171
+  },
+  "Sacubitril/Valsartan": {
+   "scaffold_group": null,
+   "split": "excluded",
+   "pubchem_cid": null
+  },
+  "Salicylic acid": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 338
+  },
+  "Sapanisertib": {
+   "scaffold_group": "c1ncc2c(-c3ccc4ocnc4c3)n[nH]c2n1",
+   "split": "reserved",
+   "pubchem_cid": 45375953
+  },
+  "Saquinavir": {
+   "scaffold_group": "O=C(CNC(=O)c1ccc2ccccc2n1)NC(CCN1CCC2CCCCC2C1)Cc1ccccc1",
+   "split": "dev3",
+   "pubchem_cid": 441243
+  },
+  "Selinexor": {
+   "scaffold_group": "O=C(C=Cn1cnc(-c2ccccc2)n1)NNc1cnccn1",
+   "split": "dev3",
+   "pubchem_cid": 71481097
+  },
+  "Sildenafil": {
+   "scaffold_group": "O=c1[nH]c(-c2cccc(S(=O)(=O)N3CCNCC3)c2)nc2cn[nH]c12",
+   "split": "reserved",
+   "pubchem_cid": 135398744
+  },
+  "Silodosin": {
+   "scaffold_group": "c1ccc(OCCNCCc2ccc3c(c2)CCN3)cc1",
+   "split": "dev1",
+   "pubchem_cid": 5312125
+  },
+  "Simotinib": {
+   "scaffold_group": "c1ccc(Nc2ncnc3ccc(OCCN4CC5(CC5)C5(C4)OCCO5)cc23)cc1",
+   "split": "dev4",
+   "pubchem_cid": 16735117
+  },
+  "Sinomenine": {
+   "scaffold_group": "O=C1C=CC2C3Cc4ccccc4C2(CCN3)C1",
+   "split": "reserved",
+   "pubchem_cid": 5459308
+  },
+  "Sivelestat (sodium tetrahydrate)": {
+   "scaffold_group": "O=S(=O)(Nc1ccccc1)c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 23663985
+  },
+  "Sodium Salicylate": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 16760658
+  },
+  "Sonidegib": {
+   "scaffold_group": "O=C(Nc1ccc(N2CCOCC2)nc1)c1cccc(-c2ccccc2)c1",
+   "split": "dev3",
+   "pubchem_cid": 24775005
+  },
+  "Sulfatinib": {
+   "scaffold_group": "c1ccc(Nc2nccc(Oc3ccc4[nH]ccc4c3)n2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 52920501
+  },
+  "Sulfisoxazole": {
+   "scaffold_group": "O=S(=O)(Nc1ccno1)c1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 5344
+  },
+  "Sunitinib": {
+   "scaffold_group": "O=C1Nc2ccccc2C1=Cc1ccc[nH]1",
+   "split": "dev1",
+   "pubchem_cid": 5329102
+  },
+  "TAK-733": {
+   "scaffold_group": "O=c1cc(Nc2ccccc2)c2c(=O)[nH]cnc2[nH]1",
+   "split": "dev2",
+   "pubchem_cid": 24963252
+  },
+  "TAK-901": {
+   "scaffold_group": "O=C(NC1CCNCC1)c1cc(-c2ccccc2)c2c(c1)[nH]c1ncccc12",
+   "split": "dev4",
+   "pubchem_cid": 16124208
+  },
+  "Tadalafil": {
+   "scaffold_group": "O=C1NCC(=O)N2C1Cc1c([nH]c3ccccc13)C2c1ccc2c(c1)OCO2",
+   "split": "dev4",
+   "pubchem_cid": 110635
+  },
+  "Talc": {
+   "scaffold_group": null,
+   "split": "excluded",
+   "pubchem_cid": 165411828
+  },
+  "Tazarotene": {
+   "scaffold_group": "C(#Cc1ccccn1)c1ccc2c(c1)CCCS2",
+   "split": "dev4",
+   "pubchem_cid": 5381
+  },
+  "Temsirolimus": {
+   "scaffold_group": "O=C1CCC=CCC(=O)CC(CCC2CCCCC2)OC(=O)C2CCCCN2C(=O)C(=O)C2CCCC(CCC=CC=CC=CCCC1)O2",
+   "split": "dev3",
+   "pubchem_cid": 6918289
+  },
+  "Temuterkib": {
+   "scaffold_group": "O=C1c2cc(-c3ccnc(Nc4ccn[nH]4)n3)sc2CN1CCN1CCOCC1",
+   "split": "reserved",
+   "pubchem_cid": 121408882
+  },
+  "Terfenadine": {
+   "scaffold_group": "c1ccc(CCCCN2CCC(C(c3ccccc3)c3ccccc3)CC2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 5405
+  },
+  "Tetracycline (hydrochloride)": {
+   "scaffold_group": "O=C1C=CC2C(=O)C3=Cc4ccccc4CC3CC2C1",
+   "split": "dev2",
+   "pubchem_cid": 54704426
+  },
+  "Thymol": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 6989
+  },
+  "Thymopentin": {
+   "scaffold_group": "c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 451417
+  },
+  "Tirabrutinib": {
+   "scaffold_group": "O=c1n(-c2ccc(Oc3ccccc3)cc2)c2cncnc2n1C1CCNC1",
+   "split": "dev1",
+   "pubchem_cid": 54755438
+  },
+  "Tirabrutinib (hydrochloride)": {
+   "scaffold_group": "O=c1n(-c2ccc(Oc3ccccc3)cc2)c2cncnc2n1C1CCNC1",
+   "split": "dev1",
+   "pubchem_cid": 71571562
+  },
+  "Tofacitinib": {
+   "scaffold_group": "c1nc(NC2CCCNC2)c2cc[nH]c2n1",
+   "split": "dev3",
+   "pubchem_cid": 9926791
+  },
+  "Tofacitinib (citrate)": {
+   "scaffold_group": "c1nc(NC2CCCNC2)c2cc[nH]c2n1",
+   "split": "dev3",
+   "pubchem_cid": 10174505
+  },
+  "Tolcapone": {
+   "scaffold_group": "O=C(c1ccccc1)c1ccccc1",
+   "split": "dev0",
+   "pubchem_cid": 4659569
+  },
+  "Tolmetin": {
+   "scaffold_group": "O=C(c1ccccc1)c1ccc[nH]1",
+   "split": "dev3",
+   "pubchem_cid": 5509
+  },
+  "Tomivosertib": {
+   "scaffold_group": "O=C1NC2(CCCCC2)n2c1ccc(Nc1ccncn1)c2=O",
+   "split": "dev4",
+   "pubchem_cid": 118598754
+  },
+  "Topotecan (hydrochloride)": {
+   "scaffold_group": "O=C1Cc2cc3n(c(=O)c2CO1)Cc1cc2ccccc2nc1-3",
+   "split": "dev4",
+   "pubchem_cid": 60699
+  },
+  "Torkinib": {
+   "scaffold_group": "c1ccc2[nH]c(-c3n[nH]c4ncncc34)cc2c1",
+   "split": "dev4",
+   "pubchem_cid": 135565635
+  },
+  "Trametinib": {
+   "scaffold_group": "O=c1cc2c(c(Nc3ccccc3)[nH]1)c(=O)n(C1CC1)c(=O)n2-c1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 11707110
+  },
+  "Trametinib (DMSO_TF solvate)": {
+   "scaffold_group": "O=c1cc2c(c(Nc3ccccc3)[nH]1)c(=O)n(C1CC1)c(=O)n2-c1ccccc1",
+   "split": "reserved",
+   "pubchem_cid": 11707110
+  },
+  "Tranilast": {
+   "scaffold_group": "O=C(C=Cc1ccccc1)Nc1ccccc1",
+   "split": "dev3",
+   "pubchem_cid": 5282230
+  },
+  "Triamcinolone": {
+   "scaffold_group": "O=C1C=CC2C(=C1)CCC1C3CCCC3CCC21",
+   "split": "dev4",
+   "pubchem_cid": 31307
+  },
+  "Triclosan": {
+   "scaffold_group": "c1ccc(Oc2ccccc2)cc1",
+   "split": "dev3",
+   "pubchem_cid": 5564
+  },
+  "Trifluridine": {
+   "scaffold_group": "O=c1ccn(C2CCCO2)c(=O)[nH]1",
+   "split": "reserved",
+   "pubchem_cid": 6256
+  },
+  "Trimetrexate": {
+   "scaffold_group": "c1ccc(NCc2ccc3ncncc3c2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 5583
+  },
+  "Tubulin inhibitor 6": {
+   "scaffold_group": "O=C(c1ccccc1)N1c2ccccc2Sc2ccccc21",
+   "split": "dev0",
+   "pubchem_cid": 2359994
+  },
+  "Tucatinib": {
+   "scaffold_group": "c1nc(Nc2ccc(Oc3ccn4ncnc4c3)cc2)c2cc(NC3=NCCO3)ccc2n1",
+   "split": "dev2",
+   "pubchem_cid": 51039094
+  },
+  "Tucidinostat": {
+   "scaffold_group": "O=C(C=Cc1cccnc1)NCc1ccc(C(=O)Nc2ccccc2)cc1",
+   "split": "dev3",
+   "pubchem_cid": 12136798
+  },
+  "ULK-101": {
+   "scaffold_group": "O=C(NCC1CC1)c1cc(-c2cnn3cc(-c4ccccc4)cnc23)cs1",
+   "split": "dev3",
+   "pubchem_cid": 137628686
+  },
+  "Uridine": {
+   "scaffold_group": "O=c1ccn(C2CCCO2)c(=O)[nH]1",
+   "split": "reserved",
+   "pubchem_cid": 6029
+  },
+  "Valdecoxib": {
+   "scaffold_group": "c1ccc(-c2conc2-c2ccccc2)cc1",
+   "split": "dev0",
+   "pubchem_cid": 119607
+  },
+  "Vandetanib": {
+   "scaffold_group": "c1ccc(Nc2ncnc3cc(OCC4CCNCC4)ccc23)cc1",
+   "split": "dev0",
+   "pubchem_cid": 3081361
+  },
+  "Vemurafenib": {
+   "scaffold_group": "O=C(c1ccccc1)c1c[nH]c2ncc(-c3ccccc3)cc12",
+   "split": "dev2",
+   "pubchem_cid": 42611257
+  },
+  "Verapamil": {
+   "scaffold_group": "c1ccc(CCCCNCCc2ccccc2)cc1",
+   "split": "dev2",
+   "pubchem_cid": 2520
+  },
+  "Verteporfin": {
+   "scaffold_group": null,
+   "split": "excluded",
+   "pubchem_cid": null
+  },
+  "Vilanterol": {
+   "scaffold_group": "c1ccc(CCNCCCCCCOCCOCc2ccccc2)cc1",
+   "split": "dev0",
+   "pubchem_cid": 10184665
+  },
+  "Vinblastine (sulfate)": {
+   "scaffold_group": "C1=CC2CCC3Nc4ccc(C5CC6CCCN(CCc7c5[nH]c5ccccc75)C6)cc4C34CCN(C1)C24",
+   "split": "dev1",
+   "pubchem_cid": 5388983
+  },
+  "Vismodegib": {
+   "scaffold_group": "O=C(Nc1cccc(-c2ccccn2)c1)c1ccccc1",
+   "split": "dev4",
+   "pubchem_cid": 24776445
+  },
+  "Vitamin K4": {
+   "scaffold_group": "c1ccc2ccccc2c1",
+   "split": "dev4",
+   "pubchem_cid": 11310
+  },
+  "Volasertib": {
+   "scaffold_group": "O=C1CNc2nc(Nc3ccc(C(=O)NC4CCC(N5CCN(CC6CC6)CC5)CC4)cc3)ncc2N1",
+   "split": "dev3",
+   "pubchem_cid": 10461508
+  },
+  "Voriconazole": {
+   "scaffold_group": "c1ccc(C(Cc2ccncn2)Cn2cncn2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 71616
+  },
+  "Vortioxetine": {
+   "scaffold_group": "c1ccc(Sc2ccccc2N2CCNCC2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 9966051
+  },
+  "XRK3F2": {
+   "scaffold_group": "c1ccc(COc2ccccc2OCc2ccccc2)cc1",
+   "split": "dev0",
+   "pubchem_cid": 135397144
+  },
+  "Zileuton": {
+   "scaffold_group": "c1ccc2sccc2c1",
+   "split": "dev2",
+   "pubchem_cid": 60490
+  },
+  "c-Kit-IN-1": {
+   "scaffold_group": "O=C(Nc1ccccc1)C1(C(=O)Nc2ccc(Oc3ccnc(-c4cn[nH]c4)c3)cc2)CC1",
+   "split": "dev3",
+   "pubchem_cid": 46208890
+  },
+  "crizotinib": {
+   "scaffold_group": "c1ccc(COc2cncc(-c3cnn(C4CCNCC4)c3)c2)cc1",
+   "split": "reserved",
+   "pubchem_cid": 11626560
+  },
+  "olaparib": {
+   "scaffold_group": "O=C(c1cccc(Cc2n[nH]c(=O)c3ccccc23)c1)N1CCN(C(=O)C2CC2)CC1",
+   "split": "dev3",
+   "pubchem_cid": 23725625
+  },
+  "palbociclib": {
+   "scaffold_group": "O=c1ccc2cnc(Nc3ccc(N4CCNCC4)cn3)nc2n1C1CCCC1",
+   "split": "dev0",
+   "pubchem_cid": 5330286
+  },
+  "venetoclax": {
+   "scaffold_group": "O=C(NS(=O)(=O)c1ccc(NCC2CCOCC2)cc1)c1ccc(N2CCN(CC3=C(c4ccccc4)CCCC3)CC2)cc1Oc1cnc2[nH]ccc2c1",
+   "split": "dev1",
+   "pubchem_cid": 49846579
+  },
+  "vincristine": {
+   "scaffold_group": "C1=CC2CCC3Nc4ccc(C5CC6CCCN(CCc7c5[nH]c5ccccc75)C6)cc4C34CCN(C1)C24",
+   "split": "dev1",
+   "pubchem_cid": 249332
+  },
+  "γ-Oryzanol": {
+   "scaffold_group": "O=C(C=Cc1ccccc1)OC1CCC23CC24CCC2CCCC2C4CCC3C1",
+   "split": "dev0",
+   "pubchem_cid": 5282164
+  }
+ },
+ "cell_lines": {
+  "CVCL_0023": {
+   "name": "A549",
+   "depmap_model": "ACH-000681",
+   "donor_group": "PT-cqv92I",
+   "split": "reserved"
+  },
+  "CVCL_0025": {
+   "name": "Caco-2",
+   "depmap_model": "ACH-000003",
+   "donor_group": "PT-puKIyc",
+   "split": "dev2"
+  },
+  "CVCL_0028": {
+   "name": "AN3 CA",
+   "depmap_model": "ACH-000940",
+   "donor_group": "PT-P1Vdpe",
+   "split": "dev1"
+  },
+  "CVCL_0031": {
+   "name": "MCF-7",
+   "depmap_model": "ACH-000019",
+   "donor_group": "PT-viJKnw",
+   "split": "dev1"
+  },
+  "CVCL_0039": {
+   "name": "SK-MEL-30",
+   "depmap_model": "ACH-000810",
+   "donor_group": "PT-1TshCj",
+   "split": "reserved"
+  },
+  "CVCL_0060": {
+   "name": "NCI-H1299",
+   "depmap_model": "ACH-000510",
+   "donor_group": "PT-7qWq2K",
+   "split": "dev4"
+  },
+  "CVCL_0069": {
+   "name": "SK-MEL-2",
+   "depmap_model": "ACH-001190",
+   "donor_group": "PT-IHNbDy",
+   "split": "dev4"
+  },
+  "CVCL_0078": {
+   "name": "SNU-5",
+   "depmap_model": "ACH-000303",
+   "donor_group": "PT-7cPLvN",
+   "split": "dev1"
+  },
+  "CVCL_0099": {
+   "name": "SNU-1",
+   "depmap_model": "ACH-000932",
+   "donor_group": "PT-3F7Xgi",
+   "split": "dev3"
+  },
+  "CVCL_0131": {
+   "name": "A-172",
+   "depmap_model": "ACH-000558",
+   "donor_group": "PT-LA0Wfj",
+   "split": "dev1"
+  },
+  "CVCL_0139": {
+   "name": "AGS",
+   "depmap_model": "ACH-000880",
+   "donor_group": "PT-VHRCrj",
+   "split": "dev0"
+  },
+  "CVCL_0152": {
+   "name": "AsPC-1",
+   "depmap_model": "ACH-000222",
+   "donor_group": "PT-y5xucl",
+   "split": "dev3"
+  },
+  "CVCL_0178": {
+   "name": "BT-20",
+   "depmap_model": "ACH-000536",
+   "donor_group": "PT-jtQBfm",
+   "split": "dev3"
+  },
+  "CVCL_0179": {
+   "name": "BT-474",
+   "depmap_model": "ACH-000927",
+   "donor_group": "PT-Az6j9u",
+   "split": "dev2"
+  },
+  "CVCL_0186": {
+   "name": "BxPC-3",
+   "depmap_model": "ACH-000535",
+   "donor_group": "PT-xfjEoE",
+   "split": "dev4"
+  },
+  "CVCL_0218": {
+   "name": "COLO 205",
+   "depmap_model": "ACH-001039",
+   "donor_group": null,
+   "split": "excluded"
+  },
+  "CVCL_0248": {
+   "name": "DLD-1",
+   "depmap_model": "ACH-001061",
+   "donor_group": "PT-i0VYNQ",
+   "split": "reserved"
+  },
+  "CVCL_0291": {
+   "name": "HCT116",
+   "depmap_model": "ACH-000971",
+   "donor_group": "PT-2Roqq2",
+   "split": "dev0"
+  },
+  "CVCL_0292": {
+   "name": "HCT15",
+   "depmap_model": "ACH-000997",
+   "donor_group": "PT-i0VYNQ",
+   "split": "reserved"
+  },
+  "CVCL_0293": {
+   "name": "HEC-1-A",
+   "depmap_model": "ACH-000954",
+   "donor_group": "PT-YZF57N",
+   "split": "reserved"
+  },
+  "CVCL_0320": {
+   "name": "HT-29",
+   "depmap_model": "ACH-000552",
+   "donor_group": "PT-sF39aT",
+   "split": "reserved"
+  },
+  "CVCL_0332": {
+   "name": "HS-578T",
+   "depmap_model": "ACH-000148",
+   "donor_group": "PT-sW6DWH",
+   "split": "dev3"
+  },
+  "CVCL_0334": {
+   "name": "Hs 766T",
+   "depmap_model": "ACH-000178",
+   "donor_group": "PT-3ZZnoD",
+   "split": "dev1"
+  },
+  "CVCL_0359": {
+   "name": "J82",
+   "depmap_model": "ACH-000396",
+   "donor_group": "PT-jGS2bl",
+   "split": "dev3"
+  },
+  "CVCL_0366": {
+   "name": "SNU-423",
+   "depmap_model": "ACH-000493",
+   "donor_group": "PT-nNGWmq",
+   "split": "reserved"
+  },
+  "CVCL_0371": {
+   "name": "KATO III",
+   "depmap_model": "ACH-000793",
+   "donor_group": "PT-xOmD9v",
+   "split": "dev0"
+  },
+  "CVCL_0397": {
+   "name": "LS 180",
+   "depmap_model": "ACH-000957",
+   "donor_group": "PT-FXUrcz",
+   "split": "dev2"
+  },
+  "CVCL_0399": {
+   "name": "LoVo",
+   "depmap_model": "ACH-000950",
+   "donor_group": "PT-6USEGU",
+   "split": "reserved"
+  },
+  "CVCL_0428": {
+   "name": "MIA PaCa-2",
+   "depmap_model": "ACH-000601",
+   "donor_group": "PT-EzM7Ui",
+   "split": "dev0"
+  },
+  "CVCL_0459": {
+   "name": "NCI-H460",
+   "depmap_model": "ACH-000463",
+   "donor_group": "PT-gfHIRD",
+   "split": "dev0"
+  },
+  "CVCL_0480": {
+   "name": "PANC-1",
+   "depmap_model": "ACH-000164",
+   "donor_group": "PT-cHU83i",
+   "split": "dev0"
+  },
+  "CVCL_0504": {
+   "name": "RKO",
+   "depmap_model": "ACH-000943",
+   "donor_group": "PT-9E5O4L",
+   "split": "reserved"
+  },
+  "CVCL_0525": {
+   "name": "SK-HEP-1",
+   "depmap_model": "ACH-000361",
+   "donor_group": "PT-sPLV6L",
+   "split": "dev0"
+  },
+  "CVCL_0544": {
+   "name": "SW1116",
+   "depmap_model": "ACH-000489",
+   "donor_group": "PT-EtFrRG",
+   "split": "reserved"
+  },
+  "CVCL_0546": {
+   "name": "SW480",
+   "depmap_model": "ACH-000842",
+   "donor_group": "PT-IPboWn",
+   "split": "dev0"
+  },
+  "CVCL_0547": {
+   "name": "SW620",
+   "depmap_model": "ACH-000651",
+   "donor_group": "PT-IPboWn",
+   "split": "dev0"
+  },
+  "CVCL_0555": {
+   "name": "T84",
+   "depmap_model": "ACH-000381",
+   "donor_group": "PT-3aeu41",
+   "split": "dev3"
+  },
+  "CVCL_0608": {
+   "name": "Calu-1",
+   "depmap_model": "ACH-000511",
+   "donor_group": "PT-R4QjAn",
+   "split": "reserved"
+  },
+  "CVCL_0626": {
+   "name": "SK-CO-1",
+   "depmap_model": "ACH-000400",
+   "donor_group": "PT-cPXTdY",
+   "split": "dev4"
+  },
+  "CVCL_0632": {
+   "name": "SW948",
+   "depmap_model": "ACH-000680",
+   "donor_group": "PT-R9aZKI",
+   "split": "dev3"
+  },
+  "CVCL_0851": {
+   "name": "Hs 695T",
+   "depmap_model": "ACH-000799",
+   "donor_group": "PT-mZ69Vl",
+   "split": "dev1"
+  },
+  "CVCL_0950": {
+   "name": "Hs 852.T",
+   "depmap_model": "ACH-000274",
+   "donor_group": "PT-QbMSjm",
+   "split": "dev4"
+  },
+  "CVCL_1034": {
+   "name": "Hs 936.T(C1)",
+   "depmap_model": null,
+   "donor_group": null,
+   "split": "excluded"
+  },
+  "CVCL_1055": {
+   "name": "A-427",
+   "depmap_model": "ACH-000757",
+   "donor_group": "PT-kI5CjI",
+   "split": "reserved"
+  },
+  "CVCL_1056": {
+   "name": "A498",
+   "depmap_model": "ACH-000555",
+   "donor_group": "PT-n8dkSy",
+   "split": "dev1"
+  },
+  "CVCL_1094": {
+   "name": "C-33 A",
+   "depmap_model": "ACH-001333",
+   "donor_group": "PT-9q6tDV",
+   "split": "dev4"
+  },
+  "CVCL_1097": {
+   "name": "C32",
+   "depmap_model": "ACH-000580",
+   "donor_group": "PT-Dlqu1U",
+   "split": "dev3"
+  },
+  "CVCL_1098": {
+   "name": "HepG2/C3A",
+   "depmap_model": "ACH-001021",
+   "donor_group": null,
+   "split": "excluded"
+  },
+  "CVCL_1118": {
+   "name": "CCF-STTG1",
+   "depmap_model": "ACH-000329",
+   "donor_group": "PT-GKdkIC",
+   "split": "dev1"
+  },
+  "CVCL_1119": {
+   "name": "CFPAC-1",
+   "depmap_model": "ACH-000138",
+   "donor_group": "PT-1nbcaA",
+   "split": "reserved"
+  },
+  "CVCL_1125": {
+   "name": "CHP-212",
+   "depmap_model": "ACH-000120",
+   "donor_group": "PT-6jhjWI",
+   "split": "dev2"
+  },
+  "CVCL_1183": {
+   "name": "DU4475",
+   "depmap_model": "ACH-000258",
+   "donor_group": "PT-XTyUEa",
+   "split": "dev1"
+  },
+  "CVCL_1195": {
+   "name": "EKVX",
+   "depmap_model": "ACH-000706",
+   "donor_group": "PT-srkn4o",
+   "split": "reserved"
+  },
+  "CVCL_1239": {
+   "name": "H4",
+   "depmap_model": "ACH-000389",
+   "donor_group": "PT-9RF4Fl",
+   "split": "dev4"
+  },
+  "CVCL_1245": {
+   "name": "HCC1143",
+   "depmap_model": "ACH-000374",
+   "donor_group": "PT-UPBMOO",
+   "split": "reserved"
+  },
+  "CVCL_1266": {
+   "name": "HCC-2998",
+   "depmap_model": "ACH-001081",
+   "donor_group": null,
+   "split": "excluded"
+  },
+  "CVCL_1282": {
+   "name": "HMVII",
+   "depmap_model": "ACH-002040",
+   "donor_group": "PT-YbtlK5",
+   "split": "reserved"
+  },
+  "CVCL_1285": {
+   "name": "HOP62",
+   "depmap_model": "ACH-000861",
+   "donor_group": "PT-ExToNn",
+   "split": "dev0"
+  },
+  "CVCL_1286": {
+   "name": "HOP-92",
+   "depmap_model": "ACH-000825",
+   "donor_group": "PT-fbGZ8j",
+   "split": "dev4"
+  },
+  "CVCL_1329": {
+   "name": "KLE",
+   "depmap_model": "ACH-000293",
+   "donor_group": "PT-tjaCAG",
+   "split": "reserved"
+  },
+  "CVCL_1352": {
+   "name": "KYSE-410",
+   "depmap_model": "ACH-000809",
+   "donor_group": "PT-zFPWWq",
+   "split": "dev1"
+  },
+  "CVCL_1381": {
+   "name": "LOX-IMVI",
+   "depmap_model": "ACH-000750",
+   "donor_group": "PT-jI6Xhs",
+   "split": "reserved"
+  },
+  "CVCL_1383": {
+   "name": "LS123",
+   "depmap_model": "ACH-000501",
+   "donor_group": "PT-kCvNaO",
+   "split": "dev0"
+  },
+  "CVCL_1384": {
+   "name": "LS 174T",
+   "depmap_model": null,
+   "donor_group": null,
+   "split": "excluded"
+  },
+  "CVCL_1385": {
+   "name": "LS411N",
+   "depmap_model": "ACH-000985",
+   "donor_group": "PT-KI0Di1",
+   "split": "dev0"
+  },
+  "CVCL_1392": {
+   "name": "LU65",
+   "depmap_model": "ACH-000438",
+   "donor_group": "PT-DJtGj2",
+   "split": "dev4"
+  },
+  "CVCL_1456": {
+   "name": "NCI-H1155",
+   "depmap_model": "ACH-000980",
+   "donor_group": "PT-DdDGB6",
+   "split": "dev1"
+  },
+  "CVCL_1465": {
+   "name": "NCI-H1373",
+   "depmap_model": "ACH-000845",
+   "donor_group": "PT-LL5Hxl",
+   "split": "dev3"
+  },
+  "CVCL_1466": {
+   "name": "NCI-H1385",
+   "depmap_model": "ACH-000737",
+   "donor_group": "PT-VZM6YM",
+   "split": "reserved"
+  },
+  "CVCL_1478": {
+   "name": "NCI-H1573",
+   "depmap_model": "ACH-000916",
+   "donor_group": "PT-tMdDt6",
+   "split": "reserved"
+  },
+  "CVCL_1495": {
+   "name": "NCI-H1792",
+   "depmap_model": "ACH-000496",
+   "donor_group": "PT-5umTu0",
+   "split": "dev4"
+  },
+  "CVCL_1517": {
+   "name": "NCI-H2030",
+   "depmap_model": "ACH-000521",
+   "donor_group": "PT-hEuGfg",
+   "split": "dev1"
+  },
+  "CVCL_1524": {
+   "name": "NCI-H2087",
+   "depmap_model": "ACH-000841",
+   "donor_group": "PT-lYuNel",
+   "split": "dev2"
+  },
+  "CVCL_1531": {
+   "name": "NCI-H2122",
+   "depmap_model": "ACH-000311",
+   "donor_group": "PT-6IoG5q",
+   "split": "dev4"
+  },
+  "CVCL_1547": {
+   "name": "NCI-H23",
+   "depmap_model": "ACH-000900",
+   "donor_group": "PT-rWMXJp",
+   "split": "reserved"
+  },
+  "CVCL_1550": {
+   "name": "NCI-H2347",
+   "depmap_model": "ACH-000875",
+   "donor_group": "PT-SrAh0r",
+   "split": "dev2"
+  },
+  "CVCL_1559": {
+   "name": "NCI-H358",
+   "depmap_model": "ACH-000860",
+   "donor_group": "PT-W8OaFq",
+   "split": "dev3"
+  },
+  "CVCL_1571": {
+   "name": "NCI-H596",
+   "depmap_model": "ACH-000628",
+   "donor_group": "PT-QC2SAk",
+   "split": "dev2"
+  },
+  "CVCL_1577": {
+   "name": "NCI-H661",
+   "depmap_model": "ACH-000853",
+   "donor_group": "PT-FGrsoV",
+   "split": "dev2"
+  },
+  "CVCL_1603": {
+   "name": "NCI-N87",
+   "depmap_model": "ACH-000427",
+   "donor_group": "PT-e4bHZ8",
+   "split": "reserved"
+  },
+  "CVCL_1634": {
+   "name": "Panc 02.13",
+   "depmap_model": "ACH-000031",
+   "donor_group": "PT-o4NqQC",
+   "split": "dev3"
+  },
+  "CVCL_1635": {
+   "name": "Panc 03.27",
+   "depmap_model": "ACH-000139",
+   "donor_group": "PT-rXQo6a",
+   "split": "reserved"
+  },
+  "CVCL_1638": {
+   "name": "Panc 08.13",
+   "depmap_model": "ACH-000417",
+   "donor_group": "PT-9CcA8P",
+   "split": "dev3"
+  },
+  "CVCL_1639": {
+   "name": "Panc 10.05",
+   "depmap_model": "ACH-000060",
+   "donor_group": "PT-9JMXWA",
+   "split": "dev2"
+  },
+  "CVCL_1666": {
+   "name": "RPMI-7951",
+   "depmap_model": "ACH-000348",
+   "donor_group": "PT-xMEDHc",
+   "split": "dev2"
+  },
+  "CVCL_1693": {
+   "name": "SHP-77",
+   "depmap_model": "ACH-000790",
+   "donor_group": "PT-EI5eP1",
+   "split": "dev2"
+  },
+  "CVCL_1715": {
+   "name": "SW 1088",
+   "depmap_model": "ACH-000437",
+   "donor_group": "PT-uhtVUf",
+   "split": "reserved"
+  },
+  "CVCL_1716": {
+   "name": "SW 1271",
+   "depmap_model": "ACH-000890",
+   "donor_group": "PT-Np75OL",
+   "split": "reserved"
+  },
+  "CVCL_1717": {
+   "name": "SW1417",
+   "depmap_model": "ACH-000236",
+   "donor_group": "PT-DDlBLT",
+   "split": "dev0"
+  },
+  "CVCL_1718": {
+   "name": "SW1463",
+   "depmap_model": "ACH-000470",
+   "donor_group": "PT-XPa83T",
+   "split": "dev1"
+  },
+  "CVCL_1720": {
+   "name": "SW 1573",
+   "depmap_model": "ACH-000677",
+   "donor_group": "PT-Z9x3iF",
+   "split": "reserved"
+  },
+  "CVCL_1724": {
+   "name": "SW48",
+   "depmap_model": "ACH-000958",
+   "donor_group": "PT-EB6qeM",
+   "split": "reserved"
+  },
+  "CVCL_1729": {
+   "name": "SW837",
+   "depmap_model": "ACH-000421",
+   "donor_group": "PT-M67oxD",
+   "split": "dev3"
+  },
+  "CVCL_1731": {
+   "name": "SW 900",
+   "depmap_model": "ACH-000669",
+   "donor_group": "PT-sj3DbQ",
+   "split": "dev4"
+  },
+  "CVCL_1987": {
+   "name": "COLO 201",
+   "depmap_model": "ACH-000253",
+   "donor_group": "PT-BLAWlD",
+   "split": "dev0"
+  },
+  "CVCL_2319": {
+   "name": "BT-483",
+   "depmap_model": "ACH-000818",
+   "donor_group": "PT-EQndr2",
+   "split": "dev2"
+  },
+  "CVCL_2478": {
+   "name": "HCT-8",
+   "depmap_model": "ACH-001084",
+   "donor_group": null,
+   "split": "excluded"
+  },
+  "CVCL_2608": {
+   "name": "MM415",
+   "depmap_model": "ACH-001569",
+   "donor_group": "PT-XeUtGz",
+   "split": "reserved"
+  },
+  "CVCL_2610": {
+   "name": "MM485",
+   "depmap_model": "ACH-001973",
+   "donor_group": "PT-oJTeSY",
+   "split": "dev4"
+  },
+  "CVCL_3015": {
+   "name": "LU99",
+   "depmap_model": "ACH-000444",
+   "donor_group": "PT-IpPvfc",
+   "split": "reserved"
+  },
+  "CVCL_3613": {
+   "name": "TOV-21G",
+   "depmap_model": "ACH-000885",
+   "donor_group": "PT-6zI98h",
+   "split": "dev2"
+  },
+  "CVCL_C466": {
+   "name": "hTERT-HPNE",
+   "depmap_model": null,
+   "donor_group": null,
+   "split": "excluded"
+  }
+ },
+ "sha256": "4150ecc3a599a5e4479acb9b12de91014d6764e968d3618fe7189373328bfb6d"
+}
