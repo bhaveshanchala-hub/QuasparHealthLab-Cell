@@ -878,6 +878,11 @@ class Locality(Case):
                 ws.make_server(MODELS, host, 0, work_dir=WORK)
         with serving() as server:
             self.assertEqual(server.server_address[0], "127.0.0.1")
+        # Binding looks up no host name: socket.getfqdn stalled 35 s per launch on a macOS runner.
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("host-name lookup")):
+            server = ws.make_server(MODELS, "127.0.0.1", 0, work_dir=WORK)
+            self.assertEqual(server.server_name, "127.0.0.1")
+            server.server_close()
         with mock.patch("sys.stderr", new=io.StringIO()) as stderr:
             code = ws.main(["--models", "synthetic-demo", "--work-dir", str(WORK), "serve", "--host", "0.0.0.0",
                             "--port", "0"])

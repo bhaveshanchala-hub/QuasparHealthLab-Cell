@@ -37,6 +37,7 @@ import io
 import json
 import math
 import secrets
+import socketserver
 import sys
 import threading
 import urllib.parse
@@ -1735,12 +1736,25 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(400, {"error": str(error), "state": workspace.session.state()})
 
 
+class LoopbackServer(ThreadingHTTPServer):
+    """``ThreadingHTTPServer`` without the host-name lookup in ``server_bind``.
+
+    ``http.server.HTTPServer.server_bind`` asks ``socket.getfqdn`` for the bound address's full name. On
+    some macOS networks that reverse lookup waits for a timeout first: 35 s on GitHub's macOS runner, on
+    every launch, before the page could load. Only CGI handlers use the name, and the workspace has none.
+    """
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=True):
     """A server bound to loopback. Any other host is refused before a socket is opened."""
     if host not in LOOPBACK_HOSTS:
         raise WorkspaceRefused(f"The workspace binds to loopback only; '{host}' is refused. Uploads stay on "
                                "this machine.")
-    server = ThreadingHTTPServer(("127.0.0.1" if host == "localhost" else host, port), Handler)
+    server = LoopbackServer(("127.0.0.1" if host == "localhost" else host, port), Handler)
     server.daemon_threads = True
     server.workspace = Workspace(models, work_dir, blinded)
     return server
