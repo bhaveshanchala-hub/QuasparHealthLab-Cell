@@ -126,7 +126,8 @@ def build(curves, title_note=""):
                           f'{"all" if row[level_key] is None else row[level_key]}: {v:.3f} pp</title>', 1)
                     + ("</circle>" if i == 0 else "</rect>" if i == 1 else "</polygon>"))
     out.append(f'<text class="muted" x="{LEFT}" y="{H - 14}">Each point: mean of {curves.get("seeds", 3)} random subsets, '
-               f'scored on the same held-out fold cells. "all" is every training row of the fold.</text>')
+               f'scored on the same five held-out fold cells (of the 25 behind the comparison table). '
+               f'"all" is every training row of the fold.</text>')
     out.append("</svg>")
     return "\n".join(out) + "\n"
 

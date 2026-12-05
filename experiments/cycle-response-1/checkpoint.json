@@ -1,0 +1,72 @@
+{
+ "format": "qhl-cycle-response-checkpoint-record/1",
+ "experiment_id": "cycle-response-1",
+ "frozen_utc": "2026-12-05T07:29:55Z",
+ "file": "cycle-response-1.npz",
+ "bytes": 3586456,
+ "sha256": "80a22cd6d4e887e94e3924947cd4d4ec561d0404b1db055db64a424fdb997cb4",
+ "selected": "dose_mean",
+ "strongest_baseline": "dose_mean",
+ "models": {
+  "no_change": {
+   "family": "no_change",
+   "setting": null
+  },
+  "dose_mean": {
+   "family": "dose_mean",
+   "setting": null
+  }
+ },
+ "conformal_by_dose": {
+  "0.05": {
+   "n": 9082,
+   "half_width_80_pp": 5.80239259415499,
+   "half_width_95_pp": 10.03273280289553
+  },
+  "0.5": {
+   "n": 8613,
+   "half_width_80_pp": 5.613038140707123,
+   "half_width_95_pp": 11.034859754494752
+  },
+  "5.0": {
+   "n": 10607,
+   "half_width_80_pp": 6.7615834744282,
+   "half_width_95_pp": 14.677221635873682
+  }
+ },
+ "withholding": {
+  "min_nearest_training_drug_tanimoto": 0.19047619047619047,
+  "max_cell_distance": 0.7096890863734101,
+  "development_nearest_drug_tanimoto": {
+   "p10": 0.19047619047619047,
+   "median": 0.24390243902439024
+  },
+  "development_cell_distance": {
+   "median": 0.4860655298866222,
+   "p90": 0.7096890863734101
+  }
+ },
+ "training_counts": {
+  "aggregated_rows_well_by_line": 28302,
+  "conditions_drug_dose_line": 24567,
+  "treatments_drug_dose": 867,
+  "drugs": 290,
+  "scaffold_groups": 226,
+  "cell_lines": 29,
+  "donor_groups": 29,
+  "wells": 1000,
+  "plates": 14,
+  "studies": 1,
+  "treated_profiles": 47201247,
+  "unique_treated_profiles": 47201247,
+  "unique_vehicle_profiles_in_matched_denominators": 1449348,
+  "unique_profiles_used": 48650595,
+  "note": "Each profile is counted once however many folds or refits used its row. A profile enters the response model only through its well-by-line phase counts."
+ },
+ "reload_check": {
+  "development_fit_macro_mae_pp": 4.1908,
+  "predictions_finite": true
+ },
+ "reserved_test_opened": false,
+ "where": "The checkpoint stays on the machine that made it (.data-cache/cycle-response-1/checkpoint/). It holds aggregated Tahoe-100M outcomes and model arrays, no cell-level data."
+}
