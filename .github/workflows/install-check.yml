@@ -44,6 +44,23 @@ jobs:
           .venv/bin/python tests/install_check.py --fresh
           echo "second launch (the same install, started again):"
           .venv/bin/python tests/install_check.py --fresh
+      - name: Launch timing by stage (diagnostic)
+        shell: bash
+        run: |
+          py=.venv/bin/python; [ -x "$py" ] || py=.venv/Scripts/python.exe
+          "$py" - <<'PY'
+          import socket, sys, tempfile, time
+          sys.path.insert(0, "src")
+          def timed(label, f):
+              t = time.perf_counter(); r = f(); print(f"{label}: {time.perf_counter() - t:.2f} s"); return r
+          timed("socket.gethostname", socket.gethostname)
+          timed("socket.getfqdn('127.0.0.1')", lambda: socket.getfqdn("127.0.0.1"))
+          ws = timed("import workspace", lambda: __import__("workspace"))
+          work = tempfile.mkdtemp()
+          models = timed("load_models('auto')", lambda: ws.load_models("auto", work))
+          server = timed("make_server", lambda: ws.make_server(models, "127.0.0.1", 0, work))
+          server.server_close()
+          PY
       - name: Install and open the comparison (Windows PowerShell commands from the docs)
         if: runner.os == 'Windows'
         shell: pwsh
