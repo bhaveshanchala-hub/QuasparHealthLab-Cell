@@ -1,0 +1,712 @@
+{
+ "format": "qhl-conversion-check-wells/1",
+ "experiment_id": "blind-comparison-1",
+ "version": "conversion-check-2",
+ "made_utc": "2026-12-05T15:14:48Z",
+ "rule": "Per plate, in ascending order of sha256('blind-comparison-1|conversion-check-2|' + sample), the first ``per_plate`` treated wells that (1) check 1 did not use, (2) have a drug in a development scaffold fold, (3) have a drug that is not among check 1's drugs, (4) have a scaffold group that is not among check 1's scaffold groups, and (5) have a drug not already selected (each drug at most once).",
+ "selected_from": "Tahoe-100M sample metadata and cycle-response-1 splits.json only; no expression or cell count",
+ "treated_wells": [
+  {
+   "sample": "smp_1509",
+   "plate": "plate1",
+   "drug": "c-Kit-IN-1",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C(Nc1ccccc1)C1(C(=O)Nc2ccc(Oc3ccnc(-c4cn[nH]c4)c3)cc2)CC1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_1518",
+   "plate": "plate1",
+   "drug": "Binimetinib",
+   "dose_uM": 0.05,
+   "scaffold_group": "c1ccc(Nc2ccc3[nH]cnc3c2)cc1",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_1531",
+   "plate": "plate1",
+   "drug": "NVP-BHG712",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C(Nc1ccccc1)c1cccc(Nc2nc(-c3cccnc3)nc3[nH]ncc23)c1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_1547",
+   "plate": "plate1",
+   "drug": "LY-2584702 (tosylate salt)",
+   "dose_uM": 0.05,
+   "scaffold_group": "c1ccc(-c2c[nH]c(C3CCN(c4ncnc5[nH]ncc45)CC3)n2)cc1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_1552",
+   "plate": "plate1",
+   "drug": "ULK-101",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C(NCC1CC1)c1cc(-c2cnn3cc(-c4ccccc4)cnc23)cs1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_1564",
+   "plate": "plate1",
+   "drug": "Tubulin inhibitor 6",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C(c1ccccc1)N1c2ccccc2Sc2ccccc21",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_1592",
+   "plate": "plate2",
+   "drug": "Erdafitinib",
+   "dose_uM": 0.5,
+   "scaffold_group": "c1ccc(Nc2ccc3ncc(-c4cn[nH]c4)nc3c2)cc1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_1595",
+   "plate": "plate2",
+   "drug": "Abemaciclib",
+   "dose_uM": 0.5,
+   "scaffold_group": "c1cc(-c2ccc3nc[nH]c3c2)nc(Nc2ccc(CN3CCNCC3)cn2)n1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_1621",
+   "plate": "plate2",
+   "drug": "Dabrafenib",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=S(=O)(Nc1cccc(-c2ncsc2-c2ccncn2)c1)c1ccccc1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_1670",
+   "plate": "plate2",
+   "drug": "AZD-7648",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=c1[nH]c2cnc(Nc3ccc4ncnn4c3)nc2n1C1CCOCC1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_1677",
+   "plate": "plate2",
+   "drug": "LB-100",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=C(C1CC2CCC1O2)N1CCNCC1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_1682",
+   "plate": "plate2",
+   "drug": "Minodronic acid",
+   "dose_uM": 0.5,
+   "scaffold_group": "c1ccn2ccnc2c1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_1706",
+   "plate": "plate3",
+   "drug": "Tucatinib",
+   "dose_uM": 5.0,
+   "scaffold_group": "c1nc(Nc2ccc(Oc3ccn4ncnc4c3)cc2)c2cc(NC3=NCCO3)ccc2n1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_1716",
+   "plate": "plate3",
+   "drug": "Bentamapimod",
+   "dose_uM": 5.0,
+   "scaffold_group": "c1ccc2sc(Cc3ccnc(OCc4ccc(CN5CCOCC5)cc4)n3)nc2c1",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_1746",
+   "plate": "plate3",
+   "drug": "CP21R7",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C1NC(=O)C(c2c[nH]c3ccccc23)=C1c1ccccc1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_1755",
+   "plate": "plate3",
+   "drug": "AZD1390",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=c1[nH]c2cnc3ccc(-c4ccc(OCCCN5CCCCC5)nc4)cc3c2[nH]1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_1769",
+   "plate": "plate3",
+   "drug": "Celecoxib",
+   "dose_uM": 5.0,
+   "scaffold_group": "c1ccc(-c2ccnn2-c2ccccc2)cc1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_1779",
+   "plate": "plate3",
+   "drug": "Anastrozole",
+   "dose_uM": 5.0,
+   "scaffold_group": "c1ccc(Cn2cncn2)cc1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_1795",
+   "plate": "plate4",
+   "drug": "Furosemide",
+   "dose_uM": 0.05,
+   "scaffold_group": "c1ccc(NCc2ccco2)cc1",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_1817",
+   "plate": "plate4",
+   "drug": "S-Adenosyl-L-methionine (disulfate tosylate)",
+   "dose_uM": 0.05,
+   "scaffold_group": "c1ncc2ncn(C3CCCO3)c2n1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_1831",
+   "plate": "plate4",
+   "drug": "Pentamidine (isethionate)",
+   "dose_uM": 0.05,
+   "scaffold_group": "c1ccc(OCCCCCOc2ccccc2)cc1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_1839",
+   "plate": "plate4",
+   "drug": "Larotrectinib",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C(Nc1cnn2ccc(N3CCCC3c3ccccc3)nc12)N1CCCC1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_1851",
+   "plate": "plate4",
+   "drug": "Rimonabant",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C(NN1CCCCC1)c1cc(-c2ccccc2)n(-c2ccccc2)n1",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_1872",
+   "plate": "plate4",
+   "drug": "Lipoic acid",
+   "dose_uM": 0.05,
+   "scaffold_group": "C1CSSC1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_1923",
+   "plate": "plate5",
+   "drug": "Vilanterol",
+   "dose_uM": 0.5,
+   "scaffold_group": "c1ccc(CCNCCCCCCOCCOCc2ccccc2)cc1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_1928",
+   "plate": "plate5",
+   "drug": "Adenosine",
+   "dose_uM": 0.5,
+   "scaffold_group": "c1ncc2ncn(C3CCCO3)c2n1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_1938",
+   "plate": "plate5",
+   "drug": "Radotinib",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=C(Nc1cccc(-n2ccnc2)c1)c1cccc(Nc2nccc(-c3cnccn3)n2)c1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_1954",
+   "plate": "plate5",
+   "drug": "Berberine (chloride hydrate)",
+   "dose_uM": 0.5,
+   "scaffold_group": "c1ccc2c[n+]3c(cc2c1)-c1cc2c(cc1CC3)OCO2",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_1955",
+   "plate": "plate5",
+   "drug": "Medroxyprogesterone acetate",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=C1C=C2CCC3C4CCCC4CCC3C2CC1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_1969",
+   "plate": "plate5",
+   "drug": "Amsacrine",
+   "dose_uM": 0.5,
+   "scaffold_group": "c1ccc(Nc2c3ccccc3nc3ccccc23)cc1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_1998",
+   "plate": "plate6",
+   "drug": "Ropivacaine (hydrochloride monohydrate)",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(Nc1ccccc1)C1CCCCN1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2005",
+   "plate": "plate6",
+   "drug": "Tolcapone",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(c1ccccc1)c1ccccc1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_2037",
+   "plate": "plate6",
+   "drug": "Tucidinostat",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(C=Cc1cccnc1)NCc1ccc(C(=O)Nc2ccccc2)cc1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2042",
+   "plate": "plate6",
+   "drug": "Olanzapine",
+   "dose_uM": 5.0,
+   "scaffold_group": "c1ccc2c(c1)N=C(N1CCNCC1)c1ccsc1N2",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2044",
+   "plate": "plate6",
+   "drug": "Pentagastrin",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(CCc1c[nH]c2ccccc12)NCC(=O)NCC(=O)NCCc1ccccc1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_2058",
+   "plate": "plate6",
+   "drug": "Artesunate",
+   "dose_uM": 5.0,
+   "scaffold_group": "C1CC2CCOC3OC4CCC(C1)C23OO4",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2101",
+   "plate": "plate7",
+   "drug": "Rutin (trihydrate)",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=c1c(OC2CCCC(COC3CCCCO3)O2)c(-c2ccccc2)oc2ccccc12",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2111",
+   "plate": "plate7",
+   "drug": "Finasteride",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C1C=CC2C(CCC3C4CCCC4CCC23)N1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2138",
+   "plate": "plate7",
+   "drug": "Pemetrexed",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=c1[nH]cnc2[nH]cc(CCc3ccccc3)c12",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2147",
+   "plate": "plate7",
+   "drug": "Glycyrrhizic acid",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C1C=C2C3CCCCC3CCC2C2CCC3CC(OC4OCCCC4OC4CCCCO4)CCC3C12",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2151",
+   "plate": "plate7",
+   "drug": "Mozavaptan",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C(Nc1ccc(C(=O)N2CCCCc3ccccc32)cc1)c1ccccc1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2158",
+   "plate": "plate7",
+   "drug": "Eplerenone",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C1C=C2CCC3C4CCC5(CCC(=O)O5)C4CC4OC43C2CC1",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2179",
+   "plate": "plate8",
+   "drug": "Rucaparib (phosphate)",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=C1NCCc2c(-c3ccccc3)[nH]c3cccc1c23",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2201",
+   "plate": "plate8",
+   "drug": "Harringtonine",
+   "dose_uM": 0.5,
+   "scaffold_group": "C1=CC23CCCN2CCc2cc4c(cc2C3C1)OCO4",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2227",
+   "plate": "plate8",
+   "drug": "Levobupivacaine (hydrochloride)",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=C(Nc1ccccc1)C1CCCCN1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2246",
+   "plate": "plate8",
+   "drug": "Clofarabine",
+   "dose_uM": 0.5,
+   "scaffold_group": "c1ncc2ncn(C3CCCO3)c2n1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_2250",
+   "plate": "plate8",
+   "drug": "Arbutin",
+   "dose_uM": 0.5,
+   "scaffold_group": "c1ccc(OC2CCCCO2)cc1",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2260",
+   "plate": "plate8",
+   "drug": "Adagrasib",
+   "dose_uM": 0.05,
+   "scaffold_group": "c1ccc2c(N3CCc4c(nc(OCC5CCCN5)nc4N4CCNCC4)C3)cccc2c1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_2266",
+   "plate": "plate9",
+   "drug": "Entecavir (monohydrate)",
+   "dose_uM": 5.0,
+   "scaffold_group": "C=C1CCCC1n1cnc2c(=O)[nH]cnc21",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2281",
+   "plate": "plate9",
+   "drug": "Belumosudil",
+   "dose_uM": 5.0,
+   "scaffold_group": "c1ccc(-c2nc(Nc3ccc4[nH]ncc4c3)c3ccccc3n2)cc1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2291",
+   "plate": "plate9",
+   "drug": "Fenofibrate",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(c1ccccc1)c1ccccc1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_2307",
+   "plate": "plate9",
+   "drug": "Cobimetinib",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(c1ccccc1Nc1ccccc1)N1CC(C2CCCCN2)C1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_2308",
+   "plate": "plate9",
+   "drug": "Simotinib",
+   "dose_uM": 5.0,
+   "scaffold_group": "c1ccc(Nc2ncnc3ccc(OCCN4CC5(CC5)C5(C4)OCCO5)cc23)cc1",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2348",
+   "plate": "plate9",
+   "drug": "Tranilast",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(C=Cc1ccccc1)Nc1ccccc1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2372",
+   "plate": "plate10",
+   "drug": "Indacaterol (maleate)",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=c1ccc2c(CCNC3Cc4ccccc4C3)cccc2[nH]1",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2377",
+   "plate": "plate10",
+   "drug": "Entrectinib",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C(Nc1n[nH]c2ccc(Cc3ccccc3)cc12)c1ccc(N2CCNCC2)cc1NC1CCOCC1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2396",
+   "plate": "plate10",
+   "drug": "Asciminib",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C(Nc1ccccc1)c1cnc(N2CCCC2)c(-c2ccn[nH]2)c1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2416",
+   "plate": "plate10",
+   "drug": "Vandetanib",
+   "dose_uM": 0.05,
+   "scaffold_group": "c1ccc(Nc2ncnc3cc(OCC4CCNCC4)ccc23)cc1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_2421",
+   "plate": "plate10",
+   "drug": "Fulvestrant",
+   "dose_uM": 0.05,
+   "scaffold_group": "c1ccc2c(c1)CCC1C2CCC2CCCC21",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2444",
+   "plate": "plate10",
+   "drug": "Ouabain (Octahydrate)",
+   "dose_uM": 0.05,
+   "scaffold_group": "O=C1C=C(C2CCC3C2CCC2C4CCC(OC5CCCCO5)CC4CCC23)CO1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2482",
+   "plate": "plate11",
+   "drug": "Estrone sulfate (potassium)",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=C1CCC2C1CCC1c3ccccc3CCC12",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2485",
+   "plate": "plate11",
+   "drug": "Carbamazepine",
+   "dose_uM": 0.5,
+   "scaffold_group": "C1=Cc2ccccc2Nc2ccccc21",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2535",
+   "plate": "plate11",
+   "drug": "5-Azacytidine",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=c1ncncn1C1CCCO1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2537",
+   "plate": "plate11",
+   "drug": "Vismodegib",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=C(Nc1cccc(-c2ccccn2)c1)c1ccccc1",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2541",
+   "plate": "plate11",
+   "drug": "Gefitinib",
+   "dose_uM": 0.5,
+   "scaffold_group": "c1ccc(Nc2ncnc3ccc(OCCCN4CCOCC4)cc23)cc1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2542",
+   "plate": "plate11",
+   "drug": "Methylthiouracil",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=c1cc[nH]c(=S)[nH]1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2591",
+   "plate": "plate12",
+   "drug": "Methyl aminolevulinate (hydrochloride)",
+   "dose_uM": 5.0,
+   "scaffold_group": "acyclic:COC(=O)CCC(=O)CN",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2606",
+   "plate": "plate12",
+   "drug": "Bexarotene",
+   "dose_uM": 5.0,
+   "scaffold_group": "C=C(c1ccccc1)c1ccc2c(c1)CCCC2",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2609",
+   "plate": "plate12",
+   "drug": "Delamanid",
+   "dose_uM": 5.0,
+   "scaffold_group": "c1ccc(OC2CCN(c3ccc(OCC4Cn5ccnc5O4)cc3)CC2)cc1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2617",
+   "plate": "plate12",
+   "drug": "Cyclosporin A",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C1CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CNC(=O)CN1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2620",
+   "plate": "plate12",
+   "drug": "Fedratinib (hydrochloride hydrate)",
+   "dose_uM": 5.0,
+   "scaffold_group": "c1ccc(Nc2ccnc(Nc3ccc(OCCN4CCCC4)cc3)n2)cc1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2624",
+   "plate": "plate12",
+   "drug": "Budesonide",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C1C=CC2C(=C1)CCC1C2CCC2C1CC1OCOC12",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2650",
+   "plate": "plate13",
+   "drug": "PF-06260933",
+   "dose_uM": 0.05,
+   "scaffold_group": "c1ccc(-c2cncc(-c3cccnc3)c2)cc1",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_2663",
+   "plate": "plate13",
+   "drug": "Malotilate",
+   "dose_uM": 0.05,
+   "scaffold_group": "C=C1SC=CS1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2708",
+   "plate": "plate13",
+   "drug": "Glasdegib",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(Nc1ccccc1)NC1CCNC(c2nc3ccccc3[nH]2)C1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2711",
+   "plate": "plate13",
+   "drug": "Ivabradine (hydrochloride)",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C1Cc2ccccc2CCN1CCCNCC1Cc2ccccc21",
+   "qhl_fold": "dev4"
+  },
+  {
+   "sample": "smp_2714",
+   "plate": "plate13",
+   "drug": "Larotrectinib sulfate",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(Nc1cnn2ccc(N3CCCC3c3ccccc3)nc12)N1CCCC1",
+   "qhl_fold": "dev1"
+  },
+  {
+   "sample": "smp_2727",
+   "plate": "plate13",
+   "drug": "Edoxaban (tosylate monohydrate)",
+   "dose_uM": 0.5,
+   "scaffold_group": "O=C(Nc1ccccn1)C(=O)NC1CCCCC1NC(=O)c1nc2c(s1)CNCC2",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2782",
+   "plate": "plate14",
+   "drug": "Saquinavir",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(CNC(=O)c1ccc2ccccc2n1)NC(CCN1CCC2CCCCC2C1)Cc1ccccc1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2786",
+   "plate": "plate14",
+   "drug": "Darinaparsin",
+   "dose_uM": 5.0,
+   "scaffold_group": "acyclic:C[As](C)SCC(NC(=O)CCC(N)C(=O)O)C(=O)NCC(=O)O",
+   "qhl_fold": "dev0"
+  },
+  {
+   "sample": "smp_2795",
+   "plate": "plate14",
+   "drug": "Ciclopirox",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=c1cccc(C2CCCCC2)[nH]1",
+   "qhl_fold": "dev3"
+  },
+  {
+   "sample": "smp_2813",
+   "plate": "plate14",
+   "drug": "Lumateperone (tosylate)",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(CCCN1CCC2C(C1)c1cccc3c1N2CCN3)c1ccccc1",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2815",
+   "plate": "plate14",
+   "drug": "Homoharringtonine",
+   "dose_uM": 5.0,
+   "scaffold_group": "C1=CC23CCCN2CCc2cc4c(cc2C3C1)OCO4",
+   "qhl_fold": "dev2"
+  },
+  {
+   "sample": "smp_2829",
+   "plate": "plate14",
+   "drug": "Selinexor",
+   "dose_uM": 5.0,
+   "scaffold_group": "O=C(C=Cn1cnc(-c2ccccc2)n1)NNc1cnccn1",
+   "qhl_fold": "dev3"
+  }
+ ],
+ "vehicle_wells_shared_with_check_1": [
+  "smp_1589",
+  "smp_1590",
+  "smp_1685",
+  "smp_1686",
+  "smp_1781",
+  "smp_1782",
+  "smp_1877",
+  "smp_1878",
+  "smp_1973",
+  "smp_1974",
+  "smp_2069",
+  "smp_2070",
+  "smp_2165",
+  "smp_2166",
+  "smp_2261",
+  "smp_2262",
+  "smp_2357",
+  "smp_2358",
+  "smp_2453",
+  "smp_2454",
+  "smp_2549",
+  "smp_2550",
+  "smp_2645",
+  "smp_2646",
+  "smp_2669",
+  "smp_2670",
+  "smp_2837",
+  "smp_2838"
+ ]
+}

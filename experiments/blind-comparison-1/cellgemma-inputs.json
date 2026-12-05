@@ -1,0 +1,60 @@
+{
+ "format": "qhl-blind-cellgemma-inputs/1",
+ "experiment_id": "blind-comparison-1",
+ "made_utc": "2026-12-05T14:47:45Z",
+ "pins": {
+  "model_id": "google/cellgemma-e4b",
+  "revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "decoder": "tahoe",
+  "weights_sha256": {
+   "model-00001-of-00003.safetensors": "d32c67754e1bf17fe98d5905fe069f31e4d713dd22851bb8e45ee54ff8bbe5b9",
+   "model-00002-of-00003.safetensors": "1169c1e380b2058920ef491f7d2ce07349d29ff0d7e8b7d628b65a287eeed088",
+   "model-00003-of-00003.safetensors": "8ca25d2f8050af10a6837ff7b281f2e7a890b800f39284ec2c50687eeb5bae37",
+   "tokenizer.json": "5a30584f1062c75d8817ebf2abc46f94293ecd38d0ad2de2b6a8fc9df8879bfe"
+  },
+  "files_sha256": {
+   "README.md": "e78ea820377cfb6546257212ff3fbdad346fdb17fe35ede575d5e2573e489663",
+   "config.json": "5a5168fb3b261feb3af004084ee1f9335a113bbb3eaa065ba6abc6fdb73f595d",
+   "generation_config.json": "d3624decedd1d0d6eb94a14435aec476554266ab65672a5b9eff1c03920ec072",
+   "tokenizer_config.json": "089594a3924fcfd4cb1c596a7906fbf476193519e5198f780912eed02b177e42",
+   "tokenizer.json": "5a30584f1062c75d8817ebf2abc46f94293ecd38d0ad2de2b6a8fc9df8879bfe",
+   "controls_sample.json": "3b8508d709bff931693c7b917a8bee043f42a37cd3e4fe1d0d99ded6516dd935",
+   "decoders/tahoe/config.json": "d424d3f4e6637258a8dc82788c0d508d5cda845ce1c8eb2e77f368205a9714ce",
+   "decoders/tahoe/mean_delta_global.json": "a1aede845f37e3273573fcbc54173c479289d1486172c8796ca3c7063fba8407",
+   "decoders/tahoe/model.safetensors": "69715e94f9bb6b8f730ead78c64cd1236086784f7f8572ce6aa0fa6e0f6754a0"
+  },
+  "transformers_version_in_config": "5.18.0.dev0"
+ },
+ "prompts": {
+  "file": "cellgemma-prompts.jsonl (local; rebuilt by this command)",
+  "cases": 318,
+  "sha256": "bf94587de64477cd1dd274bd47b91a6c10cec89f7834d2ea1ca9422d6159d731",
+  "bytes": 4080038,
+  "tokens": {
+   "min": 4135,
+   "median": 4165,
+   "max": 4194,
+   "total": 1325110
+  }
+ },
+ "baseline": {
+  "source": "DepMap 24Q4 log2(TPM+1), the same profile QHL receives",
+  "library_total": 1543.0,
+  "top_genes": 1000,
+  "decoder_genes": 19720,
+  "decoder_genes_present_in_depmap": {
+   "min": 0.9579,
+   "max": 0.9579
+  }
+ },
+ "generation": {
+  "samples_per_case": 3,
+  "seed_rule": "torch.manual_seed(20261205 + case index)",
+  "do_sample": true,
+  "temperature": 0.7,
+  "max_new_tokens": 8192,
+  "dtype": "bfloat16",
+  "other_sampling_settings": "the release's generation_config.json (top_k 64, top_p 0.95), as the card's own call leaves them"
+ },
+ "reference_only_control": "not made: no conversion passed the development check"
+}

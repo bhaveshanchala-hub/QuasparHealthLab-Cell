@@ -1,0 +1,18 @@
+{
+ "format": "qhl-blind-conversion/2",
+ "experiment_id": "blind-comparison-1",
+ "version": "conversion-check-2",
+ "made_utc": "2026-12-05T15:14:48Z",
+ "plan_sha256": "d7dc3e57581e025984e8eebbaadc84e64577687ac0e65e303261f3f5a0c24757",
+ "features": [
+  "log_score_s",
+  "log_score_g2m"
+ ],
+ "coefficients": {
+  "intercept_pp": -0.5349603285592868,
+  "slope_s_pp_per_unit": 332.43847804480805,
+  "slope_g2m_pp_per_unit": 121.23319307854206
+ },
+ "frozen": true,
+ "status": "frozen before the check; becomes usable only if result.json records a pass"
+}

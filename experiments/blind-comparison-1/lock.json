@@ -1,0 +1,91 @@
+{
+ "format": "qhl-blind-lock/1",
+ "experiment_id": "blind-comparison-1",
+ "first_locked_utc": "2026-12-05T14:47:57Z",
+ "updated_utc": "2026-12-05T14:47:57Z",
+ "complete": false,
+ "missing": [
+  "cellgemma_reference_only",
+  "cellgemma"
+ ],
+ "outcomes": "sealed: no MIX-Seq expression matrix has been fetched or read",
+ "entries": {
+  "cases_sha256": "0083d9152500dd371a78f9a50317f6c028c48fad26fff5ec4ab8d1e9fa10fdf8",
+  "panel_sha256": "91648f97df3d85a4b3dd859aa7087292f30c99380b91b71d3731efc4a15a78d5",
+  "plan_sha256": "cb1600d2da9173cd0a72feb97b2ee13933f794beffd626e2d848f0775cd0c123",
+  "conversion_sha256": null,
+  "conversion_check": {
+   "passed": false,
+   "record_sha256": "d53a64e94f87782bb900309aa70ce08ac1522d990c4ef13bca0ebf75e49aea0f"
+  },
+  "scoring_rule_sha256": {
+   "src/blind_compare.py": "3f1b25528f02d5ee4aa53c037b6b091e7e0134ecbb8087a0d3e4acaa96d813c5",
+   "src/blind_mixseq.py": "10f6c8dbe74c20a03bb0742da255a0ad4718a4a90c752ae55a01a8fce354f069",
+   "src/cell_state.py": "9f981d1aef30970a845c6ea5c90431bc3bfd1d3727978589a8e32d3a7c6b27f4",
+   "src/cycle_response.py": "707d16d5051dd150d41daa98cdaa51f9951a91bfe7f9582cfe865d0d8aee2ba9",
+   "experiments/tahoe-cell-state-1/control-genes.json": "ead10c6c60e390371e6272299e89bf46f5d02e04c4579c0394753cbff01bd0dc",
+   "experiments/tahoe-cell-state-1/plan.json": "64385c79752c1306bb19080e2ba7921de41e1f894af2ae358d2a81f1bb603204"
+  },
+  "qhl_checkpoint_sha256": "80a22cd6d4e887e94e3924947cd4d4ec561d0404b1db055db64a424fdb997cb4",
+  "cellgemma": {
+   "model_id": "google/cellgemma-e4b",
+   "revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+   "decoder": "tahoe",
+   "weights_sha256": {
+    "model-00001-of-00003.safetensors": "d32c67754e1bf17fe98d5905fe069f31e4d713dd22851bb8e45ee54ff8bbe5b9",
+    "model-00002-of-00003.safetensors": "1169c1e380b2058920ef491f7d2ce07349d29ff0d7e8b7d628b65a287eeed088",
+    "model-00003-of-00003.safetensors": "8ca25d2f8050af10a6837ff7b281f2e7a890b800f39284ec2c50687eeb5bae37",
+    "tokenizer.json": "5a30584f1062c75d8817ebf2abc46f94293ecd38d0ad2de2b6a8fc9df8879bfe"
+   },
+   "files_sha256": {
+    "README.md": "e78ea820377cfb6546257212ff3fbdad346fdb17fe35ede575d5e2573e489663",
+    "config.json": "5a5168fb3b261feb3af004084ee1f9335a113bbb3eaa065ba6abc6fdb73f595d",
+    "generation_config.json": "d3624decedd1d0d6eb94a14435aec476554266ab65672a5b9eff1c03920ec072",
+    "tokenizer_config.json": "089594a3924fcfd4cb1c596a7906fbf476193519e5198f780912eed02b177e42",
+    "tokenizer.json": "5a30584f1062c75d8817ebf2abc46f94293ecd38d0ad2de2b6a8fc9df8879bfe",
+    "controls_sample.json": "3b8508d709bff931693c7b917a8bee043f42a37cd3e4fe1d0d99ded6516dd935",
+    "decoders/tahoe/config.json": "d424d3f4e6637258a8dc82788c0d508d5cda845ce1c8eb2e77f368205a9714ce",
+    "decoders/tahoe/mean_delta_global.json": "a1aede845f37e3273573fcbc54173c479289d1486172c8796ca3c7063fba8407",
+    "decoders/tahoe/model.safetensors": "69715e94f9bb6b8f730ead78c64cd1236086784f7f8572ce6aa0fa6e0f6754a0"
+   },
+   "transformers_version_in_config": "5.18.0.dev0"
+  },
+  "cellgemma_prompts_sha256": "bf94587de64477cd1dd274bd47b91a6c10cec89f7834d2ea1ca9422d6159d731",
+  "tolerance_pp": 10.0
+ },
+ "predictions": {
+  "qhl": {
+   "file": "predictions-qhl.json",
+   "sha256": "0cd22a48b827e447008654ed1a7c841431f96bf13048857d1af4ba9209ee29af",
+   "answered": 246,
+   "abstained": 72
+  },
+  "zero_change": {
+   "file": "predictions-zero-change.json",
+   "sha256": "58fcd5a89535d4404f959e427f618396890f197dd63658796a05cd0918b37cfd",
+   "answered": 318,
+   "abstained": 0
+  }
+ },
+ "history": [
+  {
+   "utc": "2026-12-05T14:47:57Z",
+   "predictions": [
+    "qhl",
+    "zero_change"
+   ],
+   "conversion_check": {
+    "passed": false,
+    "record_sha256": "d53a64e94f87782bb900309aa70ce08ac1522d990c4ef13bca0ebf75e49aea0f"
+   },
+   "scoring_rule_sha256": {
+    "src/blind_compare.py": "3f1b25528f02d5ee4aa53c037b6b091e7e0134ecbb8087a0d3e4acaa96d813c5",
+    "src/blind_mixseq.py": "10f6c8dbe74c20a03bb0742da255a0ad4718a4a90c752ae55a01a8fce354f069",
+    "src/cell_state.py": "9f981d1aef30970a845c6ea5c90431bc3bfd1d3727978589a8e32d3a7c6b27f4",
+    "src/cycle_response.py": "707d16d5051dd150d41daa98cdaa51f9951a91bfe7f9582cfe865d0d8aee2ba9",
+    "experiments/tahoe-cell-state-1/control-genes.json": "ead10c6c60e390371e6272299e89bf46f5d02e04c4579c0394753cbff01bd0dc",
+    "experiments/tahoe-cell-state-1/plan.json": "64385c79752c1306bb19080e2ba7921de41e1f894af2ae358d2a81f1bb603204"
+   }
+  }
+ ]
+}

@@ -261,6 +261,10 @@ python src/cycle_response.py freeze --check
 python tests/test_cycle_response.py
 ```
 
+## Blind comparison 1: frozen QHL against CellGemma on MIX-Seq (not scored: no conversion passed)
+
+For the same drug, dose and 24-hour exposure, how close is each model to the measured change in cycling fraction, and can it order two cell lines that respond differently? A panel of 318 cases (11 drugs, 99 cell lines, 98 donors) was chosen from MIX-Seq metadata by a written rule before any response was read, with a prior-exposure audit for both models. The frozen QHL checkpoint (digest verified) answered 246 cases and abstained on 72; those predictions are hashed in `lock.json`. **The pre-registered conversion from CellGemma's predicted expression to a cycling-fraction change failed its development check** (out-of-fold error 2.18 pp against an allowed 1.86 pp; correlation 0.80), A separately versioned three-number conversion, fitted on the same inspected rows and frozen before fresh wells were read, then missed the same bar on 2,320 fresh Tahoe rows (82 new drugs): correlation 0.870 passes, error 2.09 pp against an allowed 2.02 pp does not. So CellGemma has not been run, no GPU has been rented and nothing has been scored. No MIX-Seq expression matrix has been fetched; sci-Plex 3 and CTRPv2 stay sealed. Method and reproduction: [docs/blind-comparison.md](docs/blind-comparison.md); status, digests and what is missing: [experiments/blind-comparison-1/summary.md](experiments/blind-comparison-1/summary.md).
+
 ## Literature evidence (development): can published experiments improve the cell-state prediction?
 
 `src/literature_corpus.py`, `src/literature_extract.py` and `src/literature_benchmark.py` test one question. For the 131 Tahoe compounds, do previously published experiments improve prediction of the 24-hour change in cycling-cell fraction?

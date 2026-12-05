@@ -1,0 +1,32 @@
+{
+ "format": "qhl-blind-conversion-final/1",
+ "experiment_id": "blind-comparison-1",
+ "made_utc": "2026-12-05T16:32:42Z",
+ "decision": "Final. No conversion from predicted expression to a change in cycling fraction passed, and none will be tried again under blind-comparison-1. CellGemma is not scored on the cycling-fraction outcome in this experiment.",
+ "decided_by": "the study owner, after check 2 was scored",
+ "check_1": {
+  "record": "conversion.json",
+  "sha256": "d53a64e94f87782bb900309aa70ce08ac1522d990c4ef13bca0ebf75e49aea0f",
+  "passed": false,
+  "out_of_fold_pearson": 0.8033,
+  "out_of_fold_mae_pp": 2.1826,
+  "allowed_mae_pp": 1.8583
+ },
+ "check_2": {
+  "record": "conversion-check-2/result.json",
+  "sha256": "b07628c3ead5fddab7c68065b8beba41a709bb61788f180e82332ea94a7749e8",
+  "passed": false,
+  "pearson": 0.8704,
+  "mae_pp": 2.0851,
+  "allowed_mae_pp": 2.0155,
+  "ratio": 0.5173
+ },
+ "lock": {
+  "file": "lock.json",
+  "sha256": "d31fb91368a6932ea5e04e4910323ad39daeceee0bb242f34d6adc59c681a878",
+  "complete": false,
+  "note": "left incomplete on purpose; outcomes stay sealed under this experiment"
+ },
+ "mixseq": "sealed: no MIX-Seq expression matrix has been fetched or read",
+ "continued_in": "blind-reveal-1, a separately registered study on its own branch"
+}

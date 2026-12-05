@@ -1,0 +1,69 @@
+{
+ "format": "qhl-blind-conversion-diagnostics/1",
+ "experiment_id": "blind-comparison-1",
+ "made_utc": "2026-12-05T14:47:23Z",
+ "status": "POST HOC. Computed after the pre-registered check failed, on the same Tahoe-100M development rows. Nothing here is used for a prediction, and no MIX-Seq value was read.",
+ "conversion_sha256": "d53a64e94f87782bb900309aa70ce08ac1522d990c4ef13bca0ebf75e49aea0f",
+ "rows": 2378,
+ "cells_per_row": {
+  "p10": 448,
+  "median": 1334,
+  "min": 102
+ },
+ "zero_change_mae_pp": 3.717,
+ "counting_floor_mae_pp": 1.343,
+ "counting_floor_note": "the expected error of a perfect conversion from finite cells alone",
+ "allowed_mae_pp": 1.858,
+ "pre_registered_chosen": {
+  "feature": "log_score",
+  "out_of_fold_mae_pp": 2.183,
+  "share_of_zero_change_mae": 0.587,
+  "out_of_fold_pearson": 0.803,
+  "share_within_5_pp": 0.9125,
+  "share_within_10_pp": 0.9916,
+  "p90_abs_error_pp": 4.72,
+  "max_abs_error_pp": 17.84,
+  "rows_changing_at_least_5_pp": {
+   "rows": 625,
+   "mae_pp": 3.442,
+   "zero_change_mae_pp": 8.18,
+   "share_of_zero_change_mae": 0.421
+  },
+  "rows_changing_at_least_10_pp": {
+   "rows": 117,
+   "mae_pp": 5.247,
+   "zero_change_mae_pp": 14.096,
+   "share_of_zero_change_mae": 0.372
+  },
+  "direction_right_where_change_is_at_least_2_counting_sd": {
+   "rows": 1086,
+   "share": 0.9521
+  }
+ },
+ "post_hoc_variant": {
+  "what": "separate slopes for the S score and the G2/M score (three numbers instead of two); not pre-registered, looked at after the failure, on the rows it would be judged on",
+  "out_of_fold_mae_pp": 1.923,
+  "share_of_zero_change_mae": 0.517,
+  "out_of_fold_pearson": 0.86,
+  "share_within_5_pp": 0.9466,
+  "share_within_10_pp": 0.9971,
+  "p90_abs_error_pp": 4.04,
+  "max_abs_error_pp": 15.77,
+  "rows_changing_at_least_5_pp": {
+   "rows": 625,
+   "mae_pp": 2.773,
+   "zero_change_mae_pp": 8.18,
+   "share_of_zero_change_mae": 0.339
+  },
+  "rows_changing_at_least_10_pp": {
+   "rows": 117,
+   "mae_pp": 4.048,
+   "zero_change_mae_pp": 14.096,
+   "share_of_zero_change_mae": 0.287
+  },
+  "direction_right_where_change_is_at_least_2_counting_sd": {
+   "rows": 1086,
+   "share": 0.9641
+  }
+ }
+}
