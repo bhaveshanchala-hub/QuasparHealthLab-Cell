@@ -393,6 +393,10 @@ def build():
         out += result_section(result) + [""]
     out += panel_section(panel) + [""] + audit_section(panel) + [""] + predictions_section(panel, lock) + lock_section(lock)
     out += missing_section(lock, result)
+    final = read("conversion-final.json")
+    if final:
+        out += ["", "## Final status of the conversion", "", final["decision"],
+                f"Continued in {final['continued_in']}."]
     out += ["", "## Limits", ""] + [f"- {x}" for x in plan["limits"]]
     return "\n".join(out).rstrip() + "\n"
 

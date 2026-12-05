@@ -138,6 +138,11 @@ First locked 2026-12-05T14:47:57Z; updated 2026-12-05T14:47:57Z. **Not complete*
 3. **A complete lock.** It holds QHL's and zero change's predictions; CellGemma's and the reference-only control's are missing.
 4. **The measured changes.** No MIX-Seq expression matrix has been fetched. The scorer reads them once, after the lock is complete, so there is no table of measured values or errors yet.
 
+## Final status of the conversion
+
+Final. No conversion from predicted expression to a change in cycling fraction passed, and none will be tried again under blind-comparison-1. CellGemma is not scored on the cycling-fraction outcome in this experiment.
+Continued in blind-reveal-1, a separately registered study on its own branch.
+
 ## Limits
 
 - MIX-Seq has been public since 2020. The test is blind in procedure: QHL has not read its responses, the models are frozen and the predictions are locked first. It cannot be shown that CellGemma's corpora exclude it.
