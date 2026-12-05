@@ -191,14 +191,14 @@ try {
     readable.length === litCards && badCards.length === 0 && wide,
     `${readable.length} records; first: ${readable[0] ? `${readable[0].finding.text} | ${readable[0].exposure.text}` : "none"}`);
   check("cycling: the mechanism annotation change between ChEMBL releases is stated", (await text("#cmp-mechanism")).includes("ChEMBL 35"));
-  const cyc = await (await page.request.get(base + "/api/cycle/status")).json();
-  await rendered({ cycle: cyc.kind });
+  const step6 = await (await page.request.get(base + "/api/cycle/status")).json();
+  await rendered({ cycle: step6.kind });
   check("step 6: without the frozen cycle-response model the page says so, lists the rebuild commands and switches Predict off; with it, the track record is shown",
-    cyc.kind === "absent"
+    step6.kind === "absent"
       ? (await page.locator("#cyc-absent").isVisible()) && (await page.locator("#cyc-run").isDisabled()) &&
         (await text("#cyc-absent")).includes("python src/cycle_response.py freeze-model") && (await page.locator("#cyc-prediction").count()) === 0
       : (await page.locator("#cyc-run").isEnabled()) && (await page.locator("#cyc-absent").count()) === 0,
-    `model: ${cyc.kind}`);
+    `model: ${step6.kind}`);
   await shot("1-cycling");
 
   // --- 2. the published GDSC2 pair: viability ---------------------------------------------------------

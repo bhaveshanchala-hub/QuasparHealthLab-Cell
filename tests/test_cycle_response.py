@@ -215,6 +215,43 @@ class SyntheticModel(unittest.TestCase):
         self.assertTrue(np.isfinite(P[X.M]).all())
         self.assertLess(cr.macro(X, cr.row_abs_error(X, P)), cr.macro(X, np.abs(X.delta)))
 
+    def test_diagnostics_use_only_other_lines_and_other_scaffolds(self):
+        rows, arrays, meta, splits, _ = cr.synthetic_world()
+        X = cr.Matrix(rows, arrays, meta, splits)
+        with tempfile.TemporaryDirectory() as tmp:
+            cr.stage_diagnostics(X, None, Path(tmp), lambda text: None)
+            out = json.loads((cr.dev_dir(Path(tmp)) / "diagnostics.json").read_text(encoding="utf-8"))
+        self.assertIn("post hoc", out["label"])
+        familiar = out["one_side_familiar_macro_mae_pp"]
+        self.assertEqual(set(familiar), {"same_treatment_in_other_lines", "same_line_under_other_scaffolds", "both"})
+        self.assertGreater(out["counting_noise"]["macro_mean_pp"], 0)
+        # a treatment measured in one line only has no "other lines" value and is left out, not guessed
+        X.M[0, 1:] = False
+        with tempfile.TemporaryDirectory() as tmp:
+            cr.stage_diagnostics(X, None, Path(tmp), lambda text: None)
+            again = json.loads((cr.dev_dir(Path(tmp)) / "diagnostics.json").read_text(encoding="utf-8"))
+        self.assertLess(again["one_side_familiar_macro_mae_pp"]["same_treatment_in_other_lines"]["rows"],
+                        familiar["same_treatment_in_other_lines"]["rows"])
+
+    def test_a_checkpoint_can_hold_the_boosted_tree_baseline(self):
+        try:
+            import sklearn  # noqa: F401
+        except ImportError:
+            self.skipTest("scikit-learn is not installed")
+        rows, arrays, meta, splits, _ = cr.synthetic_world()
+        X = cr.Matrix(rows, arrays, meta, splits)
+        K = cr.kernels(X)
+        setting = dict(cr.GBM_GRID[0])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "c.npz"
+            cr.build_checkpoint(path, X, K, arrays, meta, splits, "no_change", "gbm_structure_expression",
+                                {"no_change": None, "dose_mean": None, "gbm_structure_expression": setting},
+                                np.abs(X.delta), {}, synthetic=True)
+            P = cr.Predictor(path)
+            fitted = P.predict("gbm_structure_expression", X.fp, X.dose, X.pcs, X.act)
+        self.assertEqual(fitted.shape, X.Y.shape)
+        self.assertLess(np.abs(fitted - X.Y)[X.M].mean(), np.abs(X.Y)[X.M].mean())
+
     def test_fold_cells_never_train_on_the_held_out_scaffold_or_donor(self):
         rows, arrays, meta, splits, _ = cr.synthetic_world()
         X = cr.Matrix(rows, arrays, meta, splits)
