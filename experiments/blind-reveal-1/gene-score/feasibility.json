@@ -1,0 +1,65 @@
+{
+ "format": "qhl-blind-reveal-feasibility/1",
+ "study": "blind-reveal-1",
+ "made_utc": "2026-12-05T19:27:58Z",
+ "plan_sha256": "63f158dd3af051a3bb2f0adcf7b8b17a8cc389779e9bbe85252f769c2577f21a",
+ "gene_score_sha256": "e170459e1a5f4781f542d32cb5c5bc78857ad81a829b26a1453906a583e5ce3a",
+ "criteria": {
+  "min_signature_coverage": 0.9,
+  "min_control_coverage": 0.8,
+  "min_split_half_reliability": 0.8,
+  "max_noise_to_signal": 0.5
+ },
+ "checks": {
+  "signature_coverage": {
+   "value": {
+    "S": 0.9535,
+    "G2M": 0.9815
+   },
+   "passes": true
+  },
+  "control_coverage": {
+   "value": {
+    "S_control": 0.8235,
+    "G2M_control": 0.8624
+   },
+   "passes": true
+  },
+  "split_half_reliability": {
+   "half_correlation": 0.772,
+   "value": 0.8713,
+   "passes": true
+  },
+  "noise_to_signal": {
+   "per_cell_variance_points2": 175.9351,
+   "tahoe_signal_sd_points": 1.3949,
+   "tahoe_change_sd_points": 1.4951,
+   "tahoe_mean_counting_sd_points": 0.492,
+   "mixseq_projected_sd_points": {
+    "p10": 1.5174,
+    "median": 1.9767,
+    "p90": 2.3713
+   },
+   "value": 1.4171,
+   "passes": false
+  }
+ },
+ "feasible": false,
+ "development_rows": {
+  "rows": 28302,
+  "skipped": {},
+  "cycling_change_max_abs_difference_from_cycle_response_1_pp": 0.0
+ },
+ "informative": {
+  "pearson_score_change_vs_cycling_change": 0.8202,
+  "score_change_points": {
+   "mean_abs": 1.0422,
+   "sd": 1.4951,
+   "p5_p95": [
+    -2.139,
+    2.211
+   ]
+  }
+ },
+ "consequence": "evaluation 2 is dropped: CellGemma is not run and evaluation 1 is revealed alone"
+}
