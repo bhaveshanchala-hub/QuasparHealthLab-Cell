@@ -55,7 +55,9 @@ between cells rather than absolute values.
 
 ### Compare: two cell models at one dose
 
-The first tab is five steps on one page.
+The first tab is six steps on one page. The first five compare two cell models
+for a drug that is already in a dataset; the sixth predicts for a drug and cells
+of your own.
 
 1. **Drug.** The list holds this session's drugs (viability) and the Tahoe-100M
    drugs on this machine (RNA-defined cycling fraction). The drug's structure,
@@ -80,6 +82,23 @@ The first tab is five steps on one page.
    source values and this measurement. For a Tahoe drug: the frozen corpus's
    records by direction and cell model, with potency kept apart and the
    ChEMBL mechanism check.
+6. **Predict for your own drug and untreated cells.** Enter a SMILES, a dose
+   in µM and the exposure, and choose an expression file for the untreated
+   cells: two columns, gene symbol and value, as log2(TPM+1) or TPM (tab or
+   comma separated; a header line is allowed; at most 8 MB). The
+   frozen `cycle-response-1` model returns the predicted change in
+   RNA-defined cycling fraction after 24 h in percentage points, an 80% and a
+   95% interval, the closest measured experiments in its training data, and
+   the pathways that moved the prediction, each labelled a hypothesis. The
+   model's record on its reserved test is shown next to every prediction.
+   The prediction is withheld, with the reasons and no number, when the
+   structure cannot be read, the exposure is not 24 h, the dose is outside
+   0.05 to 5 µM, fewer than 80% of the panel genes are in the file, or the
+   structure or the cells are further from the training data than the
+   thresholds fixed at the freeze. The file is parsed in memory and is not
+   written to disk; nothing is retrained. The checkpoint is not in the
+   repository: without it the step says so and lists the commands that
+   rebuild it. Details: [cycle-response.md](cycle-response.md).
 
 Viability models are never shown on a cycling measurement, and cell-state
 models never on a viability measurement. A synthetic session is flagged on the

@@ -563,6 +563,8 @@ LAMBDAS = (0.03, 0.1, 0.3, 1.0, 3.0, 10.0)
 KRON_GRID = tuple((lam, w) for lam in (0.1, 1.0, 10.0) for w in (0.25, 1.0))
 GBM_GRID = tuple({"max_leaf_nodes": leaves, "l2_regularization": l2}
                  for leaves in (7, 15, 31) for l2 in (0.0, 10.0))
+GBM_FIXED = {"max_iter": 100, "learning_rate": 0.1, "min_samples_leaf": 20, "early_stopping": False,
+             "random_state": 0}
 COMPACT_LRS, COMPACT_SEEDS, COMPACT_EPOCHS = (0.02, 0.05), (0, 1, 2), 300
 QUICK = bool(os.environ.get("QHL_CYCLE_QUICK"))          # a code check with tiny budgets; never a result
 if QUICK:
@@ -711,8 +713,7 @@ def fit_predict_gbm(X, params, tt, tc, st, sc, extra=None):
     f, t, c = gbm_features(X, ti, ci)
     obs = X.M[t, c]
     varying = f[obs].std(0) > 0
-    model = HistGradientBoostingRegressor(max_iter=200, learning_rate=0.06, min_samples_leaf=20,
-                                          early_stopping=False, random_state=0, **params)
+    model = HistGradientBoostingRegressor(**GBM_FIXED, **params)
     model.fit(f[obs][:, varying], X.Y[t, c][obs])
     g, _, _ = gbm_features(X, np.flatnonzero(st), np.flatnonzero(sc))
     return model.predict(g[:, varying]).reshape(int(st.sum()), int(sc.sum()))
@@ -840,7 +841,8 @@ def stage_gbm(X, K, work, log):
     for k, params in enumerate(GBM_GRID):
         P = oof(X, lambda tt, tc, st, sc: fit_predict_gbm(X, params, tt, tc, st, sc))
         save_pred(work, f"gbm_structure_expression__{k}", P,
-                  {"family": "gbm_structure_expression", "setting": params})
+                  {"family": "gbm_structure_expression", "setting": params,
+                   "fixed": {k: v for k, v in GBM_FIXED.items() if k != "random_state"}})
         log(f"gbm {params}: {macro(X, row_abs_error(X, P)):.4f} pp ({time.time() - t0:.0f} s)")
 
 
@@ -940,31 +942,49 @@ def compact_inputs(X, K, lam, tt, tc, st, sc):
     return build(tt, tc), build(st, sc)
 
 
-def stage_compact(X, K, work, log):
+def _compact_cell(job):
+    """One fold cell of the compact comparison (run in a forked worker, one thread)."""
+    import torch
     import cycle_models as cm
+    torch.set_num_threads(1)
+    i, j, lam = job
+    X, K = _SCAN["X"], _SCAN["K"]
+    tt, tc, st, sc = X.sf != i, X.df != j, X.sf == i, X.df == j
+    (xa, ta, ca), (xb, tb, cb) = compact_inputs(X, K, lam, tt, tc, st, sc)
+    obs = X.M[ta, ca]
+    out, params = {}, {}
+    for kind in ("quantum", "classical"):
+        for lr in COMPACT_LRS:
+            runs = []
+            for seed in COMPACT_SEEDS:
+                pred, n_par, _ = cm.fit_compact(kind, xa[obs], X.Y[ta, ca][obs], xb, lr, seed, epochs=COMPACT_EPOCHS)
+                runs.append(pred)
+                params[kind] = n_par
+            out[(kind, lr)] = np.mean(runs, 0).reshape(int(st.sum()), int(sc.sum()))
+    return i, j, out, params
+
+
+def stage_compact(X, K, work, log, workers=4):
+    """The simulated circuit and the matched network: same six inputs, rows, seeds, epochs and learning rates."""
+    import multiprocessing as mp
     t0 = time.time()
     lam = best_setting(X, work, "structure_dose")[2]["setting"]["lambda"]
     preds = {(kind, lr): np.full(X.Y.shape, np.nan) for kind in ("quantum", "classical") for lr in COMPACT_LRS}
     params = {}
-    for i, j, tt, tc, st, sc in cells_of_folds(X):
-        (xa, ta, ca), (xb, tb, cb) = compact_inputs(X, K, lam, tt, tc, st, sc)
-        obs = X.M[ta, ca]
-        for kind in ("quantum", "classical"):
-            for lr in COMPACT_LRS:
-                runs = []
-                for seed in COMPACT_SEEDS:
-                    pred, n_par, _ = cm.fit_compact(kind, xa[obs], X.Y[ta, ca][obs], xb, lr, seed, epochs=COMPACT_EPOCHS)
-                    runs.append(pred)
-                    params[kind] = n_par
-                preds[(kind, lr)][np.ix_(st, sc)] = np.mean(runs, 0).reshape(int(st.sum()), int(sc.sum()))
-        log(f"compact fold cell ({i},{j}) done ({time.time() - t0:.0f} s)")
+    _SCAN.update(X=X, K=K)
+    jobs = [(i, j, lam) for i, j, *_ in cells_of_folds(X)]
+    with mp.get_context("fork").Pool(workers) as pool:
+        for i, j, out, n_par in pool.imap_unordered(_compact_cell, jobs):
+            params.update(n_par)
+            for key, block in out.items():
+                preds[key][np.ix_(X.sf == i, X.df == j)] = block
+            log(f"compact fold cell ({i},{j}) done ({time.time() - t0:.0f} s)")
     for (kind, lr), P in preds.items():
         save_pred(work, f"{kind}_compact__{lr}", P,
                   {"family": f"{kind}_compact", "parameters": params[kind],
                    "setting": {"learning_rate": lr, "seeds": list(COMPACT_SEEDS), "epochs": COMPACT_EPOCHS,
                                "training_sample": 2048, "structure_lambda": lam}})
         log(f"{kind}_compact lr {lr}: {macro(X, row_abs_error(X, P)):.4f} pp")
-
 
 
 # --------------------------------------------------------------------------- report on development folds
@@ -1338,8 +1358,7 @@ def fit_final(X, K, family, setting):
         f, t, c = gbm_features(X, np.arange(len(X.treatments)), np.arange(len(X.lines)))
         obs = X.M[t, c]
         varying = f[obs].std(0) > 0
-        model = HistGradientBoostingRegressor(max_iter=200, learning_rate=0.06, min_samples_leaf=20,
-                                              early_stopping=False, random_state=0, **setting)
+        model = HistGradientBoostingRegressor(**GBM_FIXED, **{k: setting[k] for k in GBM_GRID[0]})
         model.fit(f[obs][:, varying], X.Y[t, c][obs])
         out["varying"] = varying
         out["pickle"] = np.frombuffer(pickle.dumps(model, protocol=4), dtype=np.uint8)

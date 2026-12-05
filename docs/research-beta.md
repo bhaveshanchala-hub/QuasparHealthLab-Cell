@@ -8,7 +8,11 @@ The research beta follows one path through the local workspace:
 4. Open the source.
 5. See what the literature measured.
 
-All five steps are on the first tab, **Compare**. Everything runs on your
+All five steps are on the first tab, **Compare**. A sixth step on the same tab
+predicts the change in cycling fraction for a drug structure and an untreated
+expression file of your own, with the frozen `cycle-response-1` model
+([cycle-response.md](cycle-response.md)); it needs that model's checkpoint,
+which is built locally and is not part of a fresh clone. Everything runs on your
 machine, binds to loopback and makes no request elsewhere. It is a research
 prototype. It describes assay response in laboratory samples and gives no
 treatment recommendation for any patient.
@@ -215,7 +219,8 @@ data that QHL still makes difficult?
 ## How the beta was tested
 
 `node tests/research_beta.mjs` runs from a clone. It starts the launch
-command's server with an empty work directory and walks the five steps for:
+command's server with an empty work directory, checks that step 6 reports its
+model as absent on a fresh clone, and walks the five steps for:
 
 - the cycling pair;
 - the published pair, before and after import (`--archive FILE`);
