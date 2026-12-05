@@ -7,10 +7,61 @@ final (`experiments/blind-comparison-1/conversion-final.json`). Nothing here
 changes its records. Research use only. Nothing here is a treatment
 recommendation.
 
-**State.** Registered: the plan, the gene score and the carried-forward QHL
-predictions were committed and pushed before any expression was read for this
-study. MIX-Seq outcomes are sealed. No MIX-Seq expression matrix has been
-fetched or read, CellGemma has not been run, and no GPU has been rented.
+**State.** The development step is done and **the shared gene-score endpoint
+failed its registered feasibility check** (one of four criteria; see
+"Development result and feasibility" below). Under the plan, evaluation 2 is
+dropped and CellGemma is not run. Nothing is locked yet and nothing is
+revealed: whether to reveal evaluation 1 alone or register an amendment first
+is the study owner's decision. MIX-Seq outcomes are sealed. No MIX-Seq
+expression matrix has been fetched or read, CellGemma has not been run, and no
+GPU has been rented.
+
+## Development result and feasibility
+
+The Tahoe-100M development stream read all 3,388 files (331.5 GB). The
+resulting 28,302 rows are the rows of cycle-response-1: the cycling change
+recomputed from this stream matches the frozen one exactly (largest
+difference 0.0 pp). Records: `gene-score/feasibility.json`,
+`gene-score/development.json`, `gene-score/checkpoint.json`.
+
+**Feasibility: not feasible under the registered criteria.**
+
+| Criterion | Bar | Value | Passes |
+| --- | --- | --- | --- |
+| Signature genes in U | ≥ 90% each | S 95.3%, G2/M 98.1% | yes |
+| Control genes in U | ≥ 80% each | S 82.4%, G2/M 86.2% | yes |
+| Split-half reliability on Tahoe development rows | ≥ 0.80 | 0.871 (half correlation 0.772) | yes |
+| Projected MIX-Seq counting SD ÷ Tahoe signal SD | ≤ 0.50 | 1.42 (1.98 ÷ 1.39 points) | **no** |
+
+The score is reliable in Tahoe, where a row has hundreds of treated cells and
+about a thousand vehicle cells: the mean counting SD is 0.49 points against a
+signal SD of 1.39 points. MIX-Seq cases have a median of 103 treated and 82
+vehicle cells. At those counts the projected counting SD is 1.98 points at
+the median (0.92 at best), larger than the signal the score showed in Tahoe.
+No case meets the bar, and 15 of 318 have projected noise at or below the
+signal. About 720 cells per arm would be needed. The projection uses Tahoe's
+per-cell variance. MIX-Seq may be less noisy per cell; that is not verified
+and cannot be without reading MIX-Seq.
+
+**QHL development result (`qhl-cycle-score-1`), out of fold, score points.**
+Each prediction has its scaffold fold and its donor fold unseen. Lower is
+better.
+
+| Candidate | Treatment-macro error | Row error (95% interval) |
+| --- | --- | --- |
+| Zero change | 1.056 | 1.042 (0.927 to 1.160) |
+| **Dose mean (selected)** | **1.037** | 1.026 (0.909 to 1.151) |
+| Structure + dose | 1.041 | 1.030 (0.915 to 1.152) |
+| Structure + expression | 1.089 | 1.080 (0.965 to 1.207) |
+| Gradient boosting | 1.129 | 1.131 (1.011 to 1.261) |
+
+The selected model is the average change at each dose, as it was for cycling
+fraction. It beats zero change by 0.016 points (95% interval 0.001 to 0.032),
+about 1.5%. The counting floor on these rows is 0.39 points, so most of the
+error is real variation that no candidate predicted for an unseen scaffold
+and donor. The models that use drug structure or the cell profile did not
+beat the dose mean. The score change tracks the cycling change (Pearson 0.82
+across rows). The frozen checkpoint (sha256 `ad9cb7cd…`) stays local.
 
 ## The cases
 

@@ -1,0 +1,59 @@
+{
+ "format": "qhl-blind-reveal-checkpoint-record/1",
+ "study": "blind-reveal-1",
+ "model_name": "qhl-cycle-score-1",
+ "frozen_utc": "2026-12-05T19:44:35Z",
+ "file": "qhl-cycle-score-1.npz",
+ "bytes": 3585011,
+ "sha256": "ad9cb7cde60dbb53524df22ca38c06f25986364a1990c3eeb807501fd27b06bf",
+ "selected": "dose_mean",
+ "models": {
+  "no_change": {
+   "family": "no_change",
+   "setting": null
+  },
+  "dose_mean": {
+   "family": "dose_mean",
+   "setting": null
+  }
+ },
+ "conformal_by_dose_points": {
+  "0.05": {
+   "n": 9082,
+   "half_width_80_pp": 1.519416946892873,
+   "half_width_95_pp": 2.639491940510291
+  },
+  "0.5": {
+   "n": 8613,
+   "half_width_80_pp": 1.4424957821980946,
+   "half_width_95_pp": 2.6936265917946125
+  },
+  "5.0": {
+   "n": 10607,
+   "half_width_80_pp": 1.6708551725146163,
+   "half_width_95_pp": 3.377854263540907
+  }
+ },
+ "withholding": {
+  "min_nearest_training_drug_tanimoto": 0.19047619047619047,
+  "max_cell_distance": 0.7096890863734101,
+  "development_nearest_drug_tanimoto": {
+   "p10": 0.19047619047619047,
+   "median": 0.24390243902439024
+  },
+  "development_cell_distance": {
+   "median": 0.4860655298866223,
+   "p90": 0.7096890863734101
+  }
+ },
+ "training": {
+  "rows": 28302,
+  "drugs_subset_of_cycle_response_1": true,
+  "lines_subset_of_cycle_response_1": true
+ },
+ "reload_check": {
+  "fit_macro_mae_points": 1.0348,
+  "finite": true
+ },
+ "where": "the checkpoint stays local (.data-cache/blind-reveal-1/checkpoint/); it holds aggregated Tahoe-100M development changes and model arrays, no cell-level data"
+}
