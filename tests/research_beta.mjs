@@ -6,7 +6,8 @@
 //
 // With the research weights installed (the frozen checkpoints and the public PRISM 19Q4 and DepMap 24Q4 inputs
 // they read; docs/research-beta.md, "Research weights") the same script checks the frozen viability predictions. It starts `python src/workspace.py serve` (models "auto", as the launch command does)
-// on a free loopback port with its own empty work directory, and walks the five steps for three comparisons:
+// on a free loopback port with its own empty work directory, and walks the first five steps for three comparisons
+// (step 6, the prediction for a researcher's own drug and cells, is checked for its model-absent state):
 //
 //   1. the committed Tahoe-100M pair (Topotecan, BT-474 vs SW480, RNA-defined cycling fraction);
 //   2. the published GDSC2 pair (talazoparib, NCI-H1105 vs NCI-H146, viability), before and after the import;
@@ -190,6 +191,14 @@ try {
     readable.length === litCards && badCards.length === 0 && wide,
     `${readable.length} records; first: ${readable[0] ? `${readable[0].finding.text} | ${readable[0].exposure.text}` : "none"}`);
   check("cycling: the mechanism annotation change between ChEMBL releases is stated", (await text("#cmp-mechanism")).includes("ChEMBL 35"));
+  const cyc = await (await page.request.get(base + "/api/cycle/status")).json();
+  await rendered({ cycle: cyc.kind });
+  check("step 6: without the frozen cycle-response model the page says so, lists the rebuild commands and switches Predict off; with it, the track record is shown",
+    cyc.kind === "absent"
+      ? (await page.locator("#cyc-absent").isVisible()) && (await page.locator("#cyc-run").isDisabled()) &&
+        (await text("#cyc-absent")).includes("python src/cycle_response.py freeze-model") && (await page.locator("#cyc-prediction").count()) === 0
+      : (await page.locator("#cyc-run").isEnabled()) && (await page.locator("#cyc-absent").count()) === 0,
+    `model: ${cyc.kind}`);
   await shot("1-cycling");
 
   // --- 2. the published GDSC2 pair: viability ---------------------------------------------------------

@@ -41,7 +41,7 @@ COMPOUNDS_URL = "https://raw.githubusercontent.com/jump-cellpainting/datasets/ma
 OUT = cr.LOCAL / "morphology-embedding.npz"
 RECORD = cr.EXP_DIR / "morphology.json"
 COMPONENTS = 64
-ALPHAS = (1.0, 10.0, 100.0, 1000.0)
+ALPHAS = (10.0, 100.0, 1000.0, 10000.0, 100000.0)
 
 
 def compound_means(log=print):

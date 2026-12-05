@@ -1,0 +1,120 @@
+{
+ "format": "qhl-cycle-response-sources/1",
+ "experiment_id": "cycle-response-1",
+ "retrieved_utc": "2026-12-05T04:10Z to 04:24Z",
+ "what_this_is": "An audit of public indexes and metadata tables. No expression matrix, image or single-cell morphology table from these sources was downloaded, and none of these cells was used in training. Counts are what the publishers' indexes report, summed here.",
+ "rna": {
+  "cellxgene_discover": {
+   "source": "https://api.cellxgene.cziscience.com/curation/v1/datasets",
+   "public_datasets": 2302,
+   "collections": 410,
+   "human_rna_datasets": 1228,
+   "human_rna_cells_as_listed": 210215190,
+   "human_rna_cells_primary": 130997453,
+   "human_rna_cells_primary_without_the_sealed_study": 130415676,
+   "deduplication": "primary_cell_count is the index's own flag for a cell's first publication; the listed total counts re-published cells again.",
+   "sealed_study_note": "The index lists one collection of the sealed sci-Plex study (581,777 cells). It was seen as an index row only, was not opened, and is excluded from the eligible count.",
+   "licence": "CC BY 4.0 for the Census (README statement); per-dataset licences are not exposed by the API"
+  },
+  "human_cell_atlas": {
+   "source": "https://service.azul.data.humancellatlas.org/index/summary?catalog=dcp60",
+   "catalog": "dcp60",
+   "projects": 532,
+   "estimated_cells_all_species": 70936179,
+   "projects_with_human": 510,
+   "estimated_cells_projects_with_human": 68491645,
+   "donors_projects_with_human": 10627,
+   "overlap_with_cellxgene_lower_bound": {
+    "hca_projects_matched": 142,
+    "their_estimated_cells": 24646098,
+    "cellxgene_collections_matched": 137,
+    "matched_by": "shared publication DOI or an explicit link between the two records"
+   },
+   "note": "Contributor estimates or cell-suspension totals, not counts of cells in matrices. Six projects are managed access."
+  },
+  "scbasecount": {
+   "source": "gs://arc-institute-virtual-cell-atlas/scbasecount/2026-01-12/metadata (sample tables)",
+   "release": "2026-01-12",
+   "feature_type_counted": "GeneFull_Ex50pAS",
+   "samples": 61378,
+   "cells_all_species": 502472775,
+   "human_samples": 35263,
+   "human_cells": 302278851,
+   "overlap_with_cellxgene_lower_bound": {
+    "human_samples_carrying_a_cellxgene_collection_id": 2139,
+    "their_cells": 12540575
+   },
+   "note": "Re-processed sequence-archive runs. The same cells are quantified under several feature types; they are counted once here. Overlap with CELLxGENE and HCA at source-study level beyond the flagged samples is not quantified. Whether it contains a sealed or excluded study was not checked; that check is required before any use.",
+   "licence": "not stated in the official READMEs fetched; CC0 is reported second-hand only"
+  },
+  "tahoe_100m": {
+   "profiles_in_release": 100648790,
+   "profiles_passing_release_qc": 95624334,
+   "note": "the one RNA source used for training here; exact counts in counts.json"
+  },
+  "eligible_human_rna_pool_upper_bound": {
+   "profiles": 559623833,
+   "sum_of": {
+    "cellxgene_primary_without_sealed_study": 130415676,
+    "hca_not_matched_to_cellxgene": 43845547,
+    "scbasecount_human_not_flagged_as_cellxgene": 289738276,
+    "tahoe_100m_qc_passing": 95624334
+   },
+   "why_an_upper_bound": "Only overlaps the indexes themselves flag were removed. Studies present in two sources without a link are counted twice, and licence and exclusion checks would remove more. A cell-level count needs the matrices.",
+   "trained_on_here": "none of the first three; see counts.json and pretrain-report.json"
+  }
+ },
+ "imaging": {
+  "jump_cpg0016": {
+   "source": "https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/ and github.com/jump-cellpainting/datasets",
+   "licence": "CC0 1.0",
+   "cell_line": "U2OS",
+   "plates": 2525,
+   "compound_plates": 1876,
+   "wells": 1151808,
+   "wells_on_compound_plates": 888029,
+   "compounds": 115796,
+   "single_cell_morphology": {
+    "form": "one SQLite file per plate (workspace/backend/<batch>/<plate>/<plate>.sqlite); no single-cell parquet was found",
+    "plates": 2549,
+    "bytes": 74455683519488,
+    "tebibytes": 67.72,
+    "median_bytes_per_plate": 24321363968,
+    "covers": "all plate types, not only the compound screen"
+   },
+   "well_level_profiles": {
+    "files": 2525,
+    "bytes": 38096118412,
+    "assembled_compound_file_used_here_bytes": 2833497663
+   },
+   "raw_images": "cpg0016-jump 358.4 TB total; 'Over 8 million images (>126 TB)' (cellpainting-gallery README)",
+   "imaged_cells": {
+    "publisher_statement": "We present Cell Painting images and 1.53 billion single-cell profiles for 115,796 compounds in human osteosarcoma cells",
+    "recomputed_here": false,
+    "how_to_recompute": "sum Metadata_Count_Cells over backend/<plate>/<plate>.csv: 2549 files, 131723935366 bytes"
+   },
+   "used_here": "well-level compound profiles only; see morphology.json. Imaged cells are never added to RNA counts."
+  }
+ },
+ "comparison_model": {
+  "name": "CellGemma",
+  "model_id": "google/cellgemma-e4b",
+  "licence": "apache-2.0 (license_link https://ai.google.dev/gemma/apache_2)",
+  "parameters": 7730531370,
+  "training_scale_in_model_card": "not stated: the card gives no number of cells, profiles or tokens",
+  "training_scale_reported_elsewhere": "'more than 564 million cell states' and 'roughly 500 billion tokens' were found only in search-engine summaries of the launch material; the primary pages could not be fetched from this environment, so the figure is unverified here and its unit (cell states; the card says inputs are pseudobulked) may not equal single cells",
+  "corpus_per_model_card": {
+   "pretraining": [
+    "scBaseCount",
+    "Human Cell Atlas",
+    "CZ CELLxGENE Discover",
+    "WikiCrow (text)"
+   ],
+   "fine_tuning_includes": [
+    "Tahoe-100M",
+    "SciPlex 3"
+   ]
+  },
+  "weights_comparison": "not run. The card lists Tahoe-100M, the study this experiment's outcomes come from, in the model's fine-tuning data, and it does not say which wells or drugs were held out, so the overlap with QHL's reserved scaffolds and donors cannot be removed. It also lists the sealed sci-Plex 3 study."
+ }
+}

@@ -473,32 +473,40 @@ def count_block(rows, drugs, lines):
             "treated_profiles": int(sum(r["n"] for r in rows))}
 
 
-def command_build(args):
-    """Rows by block (the sealed blocks in their own file), features, and the count audit."""
+def block_rows(rows, splits):
+    """Qualifying treated rows by block, each with its outcome. Returns (by_block, Conditions)."""
     import cell_state as cs
-    splits = read_json(SPLITS_PATH)
-    work = Path(args.work)
-    rows, meta, samples = all_rows(inherited_only=args.inherited_only)
     cond = cs.Conditions(rows, min_cells=MIN_CELLS)
-    qc = tr.qc_counts()
     drugs, lines = splits["drugs"], splits["cell_lines"]
-    out = {"development": [], "sealed": []}
     by_block = defaultdict(list)
     for r, delta, vn, vk in zip(cond.rows, cond.delta, cond.vn, cond.vk):
         d, c = drugs.get(r["drug"]), lines.get(r["cell_line"])
         if d is None or c is None or d["split"] == "excluded" or c["split"] == "excluded":
             continue
         block = block_of(d["split"], c["split"])
-        rec = {"sample": r["sample"], "plate": r["plate"], "drug": r["drug"], "dose_uM": r["dose_uM"],
-               "cell_line": r["cell_line"], "n": r["n"], "cycling": r["S"] + r["G2M"],
-               "vehicle_n": int(vn), "vehicle_cycling": int(vk), "delta_pp": float(delta), "block": block,
-               "scaffold_fold": d["split"], "donor_fold": c["split"]}
-        by_block[block].append(rec)
-        out["development" if block == "development" else "sealed"].append(rec)
+        by_block[block].append({
+            "sample": r["sample"], "plate": r["plate"], "drug": r["drug"], "dose_uM": r["dose_uM"],
+            "cell_line": r["cell_line"], "n": r["n"], "cycling": r["S"] + r["G2M"],
+            "vehicle_n": int(vn), "vehicle_cycling": int(vk), "delta_pp": float(delta), "block": block,
+            "scaffold_fold": d["split"], "donor_fold": c["split"]})
+    return by_block, cond
+
+
+def command_build(args):
+    """Development rows, features, and the count audit.
+
+    Only development outcomes are written. Rows of the three sealed blocks are counted here (wells, drugs,
+    lines, profiles) but their outcomes are written by ``test``, after the checkpoint digest is checked.
+    """
+    splits = read_json(SPLITS_PATH)
+    work = Path(args.work)
+    rows, meta, samples = all_rows(inherited_only=args.inherited_only)
+    by_block, cond = block_rows(rows, splits)
+    qc = tr.qc_counts()
+    drugs, lines = splits["drugs"], splits["cell_lines"]
     work.mkdir(parents=True, exist_ok=True)
-    for name, path in (("development", work / ROWS_DEV.name), ("sealed", work / ROWS_SEALED.name)):
-        with gzip.open(path, "wt", encoding="utf-8") as handle:
-            json.dump(out[name], handle)
+    with gzip.open(work / ROWS_DEV.name, "wt", encoding="utf-8") as handle:
+        json.dump(by_block["development"], handle)
     eligible_lines = sorted(n for n, c in lines.items() if c["split"] != "excluded"
                             and n in {r["cell_line"] for r in rows})
     arrays, fmeta = expression_features(eligible_lines, splits)
@@ -1611,8 +1619,16 @@ def command_test(args):
     P = Predictor(path)
     splits = read_json(SPLITS_PATH)
     arrays, meta = load_features(work)
-    with gzip.open(work / "rows-sealed.json.gz", "rt", encoding="utf-8") as handle:
-        sealed = json.load(handle)
+    sealed_path = work / ROWS_SEALED.name
+    if work == LOCAL:
+        # the reserved outcomes are assembled here, after the digest check, and nowhere earlier
+        by_block, _ = block_rows(all_rows()[0], splits)
+        sealed = [r for b, v in sorted(by_block.items()) if b != "development" for r in v]
+        with gzip.open(sealed_path, "wt", encoding="utf-8") as handle:
+            json.dump(sealed, handle)
+    else:                                                   # a code check on a prepared file, never a result
+        with gzip.open(sealed_path, "rt", encoding="utf-8") as handle:
+            sealed = json.load(handle)
     inspected = set(cs.select_wells(tr.sample_table()))
     blocks = {}
     for block in ("reserved_test", "seen_line_unseen_scaffold", "unseen_line_seen_scaffold"):
