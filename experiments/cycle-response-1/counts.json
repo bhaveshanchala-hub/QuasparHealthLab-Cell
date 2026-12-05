@@ -1,0 +1,114 @@
+{
+ "format": "qhl-cycle-response-counts/1",
+ "experiment_id": "cycle-response-1",
+ "made_utc": "2026-12-05T05:43:49Z",
+ "modality": "single-cell RNA profiles (no imaging data is used or counted here)",
+ "release": {
+  "study": "Tahoe-100M",
+  "revision": "349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+  "profiles_available": 100648790,
+  "profiles_passing_release_qc": 95624334
+ },
+ "scoring": {
+  "profiles_scored_earlier": 28423994,
+  "profiles_scored_here": 67200340,
+  "score_files_here": 2624,
+  "cell_identifiers_read": 95624334,
+  "unique_cell_identifiers": 95624334,
+  "duplicates": 0,
+  "wells_with_scores": 1344,
+  "profiles_in_scored_rows": 95624334,
+  "equals_release_qc_count": true
+ },
+ "eligibility": {
+  "rows_well_by_line": 67018,
+  "treated_rows": 65618,
+  "rows_with_enough_treated_and_vehicle_cells": 60454,
+  "rows_also_with_eligible_drug_and_line": 55873
+ },
+ "blocks": {
+  "development": {
+   "aggregated_rows_well_by_line": 28302,
+   "conditions_drug_dose_line": 24567,
+   "treatments_drug_dose": 867,
+   "drugs": 290,
+   "scaffold_groups": 226,
+   "cell_lines": 29,
+   "donor_groups": 29,
+   "wells": 1000,
+   "plates": 14,
+   "studies": 1,
+   "treated_profiles": 47201247
+  },
+  "reserved_test": {
+   "aggregated_rows_well_by_line": 4340,
+   "conditions_drug_dose_line": 3811,
+   "treatments_drug_dose": 252,
+   "drugs": 84,
+   "scaffold_groups": 76,
+   "cell_lines": 16,
+   "donor_groups": 16,
+   "wells": 287,
+   "plates": 14,
+   "studies": 1,
+   "treated_profiles": 6062570
+  },
+  "seen_line_unseen_scaffold": {
+   "aggregated_rows_well_by_line": 8091,
+   "conditions_drug_dose_line": 7109,
+   "treatments_drug_dose": 252,
+   "drugs": 84,
+   "scaffold_groups": 76,
+   "cell_lines": 29,
+   "donor_groups": 29,
+   "wells": 287,
+   "plates": 14,
+   "studies": 1,
+   "treated_profiles": 13495155
+  },
+  "unseen_line_seen_scaffold": {
+   "aggregated_rows_well_by_line": 15140,
+   "conditions_drug_dose_line": 13141,
+   "treatments_drug_dose": 867,
+   "drugs": 290,
+   "scaffold_groups": 226,
+   "cell_lines": 16,
+   "donor_groups": 16,
+   "wells": 1000,
+   "plates": 14,
+   "studies": 1,
+   "treated_profiles": 21209201
+  }
+ },
+ "response_model_training": {
+  "aggregated_rows_well_by_line": 28302,
+  "conditions_drug_dose_line": 24567,
+  "treatments_drug_dose": 867,
+  "drugs": 290,
+  "scaffold_groups": 226,
+  "cell_lines": 29,
+  "donor_groups": 29,
+  "wells": 1000,
+  "plates": 14,
+  "studies": 1,
+  "treated_profiles": 47201247,
+  "unique_treated_profiles": 47201247,
+  "unique_vehicle_profiles_in_matched_denominators": 1449348,
+  "unique_profiles_used": 48650595,
+  "note": "Each profile is counted once however many folds or refits used its row. A profile enters the response model only through its well-by-line phase counts."
+ },
+ "inherited": {
+  "tahoe-cell-state-1": {
+   "what_is_reused": "the phase rule, its frozen control genes and the per-cell scores of 381 wells",
+   "profiles_scored_there": 28423994,
+   "weights_reused_by_the_response_model": "none"
+  }
+ },
+ "features": {
+  "reference_depmap_models": 1578,
+  "panel_genes": 12369,
+  "hallmark_sets": 50,
+  "eligible_drugs": 374,
+  "eligible_lines_with_rows": 47
+ }
+}
