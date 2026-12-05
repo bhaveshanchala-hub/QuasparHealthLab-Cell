@@ -241,6 +241,36 @@ class Evaluate(unittest.TestCase):
         self.assertLess(res["all_cases"]["own_answered"]["qhl_cycle_score_1"]["mae"], 1e-9)
 
 
+class Development(unittest.TestCase):
+    def test_candidates_selection_and_a_checkpoint_predict_one_can_read(self):
+        import cycle_response as cr
+        rows, arrays, meta, splits, x = cr.synthetic_world(seed=11)
+        X = cr.Matrix(rows, arrays, meta, splits)
+        K = cr.kernels(X)
+        grids = ((1.0,), ((1.0, 1.0),), ({"max_leaf_nodes": 7, "l2_regularization": 0.0},))
+        cands = br.develop_models(X, K, log=lambda *a: None, grids=grids)
+        self.assertEqual(list(cands), ["no_change", "dose_mean", "structure_dose", "structure_expression",
+                                       "gbm_structure_expression"])
+        selected = min(cands, key=lambda f: cands[f][2])
+        self.assertNotEqual(selected, "no_change")                 # planted effects are learnable
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "c.npz"
+            settings = {f: cands[f][0] for f in ("no_change", "dose_mean", selected)}
+            info, digest = br.build_checkpoint(path, X, K, arrays, meta, splits, selected, settings,
+                                               cr.row_abs_error(X, cands[selected][1]))
+            self.assertEqual(info["model_name"], "qhl-cycle-score-1")
+            P = cr.Predictor(path)
+            fit = P.predict(selected, X.fp, X.dose, X.pcs, X.act)
+            self.assertTrue(np.isfinite(fit).all())
+            smiles = next(iter(cr.structure_record(s) for s in ["c1ccccc1CCO"]))["parent_smiles"]
+            out = cr.predict_one(smiles, 0.5, 24, {g: float(v) for g, v in zip(meta["panel_genes"], x[0])},
+                                 checkpoint=P)
+            self.assertIn("withheld", out)
+            out = cr.predict_one(smiles, 10.0, 24, {g: float(v) for g, v in zip(meta["panel_genes"], x[0])},
+                                 checkpoint=P)
+            self.assertTrue(any(r.startswith("dose") for r in out["withheld_reasons"]))
+
+
 class Measurement(unittest.TestCase):
     def test_arm_score_matches_direct_pseudobulk_and_has_a_bootstrap_error(self):
         gs = tiny_score()

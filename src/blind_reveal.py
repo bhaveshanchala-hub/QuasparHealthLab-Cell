@@ -636,9 +636,11 @@ def boot_rows(rows, values, draws=DRAWS, seed=SEED):
     return bc.interval(values, w)
 
 
-def develop_models(X, K, log=print):
-    """Out-of-fold predictions of every candidate over its grid; returns {family: (setting, P, macro)}."""
+def develop_models(X, K, log=print, grids=None):
+    """Out-of-fold predictions of every candidate over its grid; returns {family: (setting, P, macro)}.
+    ``grids`` replaces cycle-response's grids in tests only."""
     import cycle_response as cr
+    lambdas, kron, gbm = grids or (cr.LAMBDAS, cr.KRON_GRID, cr.GBM_GRID)
     cands = OrderedDict()
 
     def keep(family, setting, P):
@@ -650,14 +652,14 @@ def develop_models(X, K, log=print):
     keep("no_change", None, np.zeros(X.Y.shape))
     keep("dose_mean", None, cr.oof(X, lambda tt, tc, st, sc: np.repeat(
         cr.dose_means(X.Y, X.M, X.dose, tt, tc)[st][:, None], int(sc.sum()), 1)))
-    for lam in cr.LAMBDAS:
+    for lam in lambdas:
         keep("structure_dose", {"lambda": lam},
              cr.oof(X, lambda tt, tc, st, sc: cr.fit_predict_structure(X, K, lam, tt, tc, st, int(sc.sum()))))
-    for lam, w in cr.KRON_GRID:
+    for lam, w in kron:
         keep("structure_expression", {"lambda": lam, "cell_weight": w},
              cr.oof(X, lambda tt, tc, st, sc: cr.fit_predict_kron(X, K, "structure_expression", lam, w,
                                                                    tt, tc, st, sc)[0]))
-    for params in cr.GBM_GRID:
+    for params in gbm:
         keep("gbm_structure_expression", dict(params),
              cr.oof(X, lambda tt, tc, st, sc: cr.fit_predict_gbm(X, params, tt, tc, st, sc)))
     return cands
