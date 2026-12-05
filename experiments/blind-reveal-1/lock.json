@@ -1,0 +1,84 @@
+{
+ "format": "qhl-blind-reveal-lock/1",
+ "study": "blind-reveal-1",
+ "first_locked_utc": "2026-12-05T20:44:11Z",
+ "updated_utc": "2026-12-05T20:44:11Z",
+ "complete": true,
+ "missing": [],
+ "outcomes": "sealed: no MIX-Seq expression matrix has been fetched or read",
+ "entries": {
+  "cases_sha256": "0083d9152500dd371a78f9a50317f6c028c48fad26fff5ec4ab8d1e9fa10fdf8",
+  "panel_sha256": "91648f97df3d85a4b3dd859aa7087292f30c99380b91b71d3731efc4a15a78d5",
+  "plan_sha256": "63f158dd3af051a3bb2f0adcf7b8b17a8cc389779e9bbe85252f769c2577f21a",
+  "gene_score_sha256": "e170459e1a5f4781f542d32cb5c5bc78857ad81a829b26a1453906a583e5ce3a",
+  "feasibility_sha256": "91e5888eaf939e40d5a6b41da3867ce5f2dcf14f0769685b835f79a11f20fc49",
+  "feasible": false,
+  "cycle_response_1_checkpoint_sha256": "80a22cd6d4e887e94e3924947cd4d4ec561d0404b1db055db64a424fdb997cb4",
+  "tolerance_pp": 10.0,
+  "ties": {
+   "cycling": 0.01,
+   "gene_score": 0.001
+  },
+  "evaluations": [
+   "cycling"
+  ],
+  "addenda_sha256": {
+   "addendum-1.json": "c854e50f9c80168cabeef1ecf8c18ce739cc5bae7519a8b1b5f6fdae03c67c0d"
+  },
+  "development_sha256": "7f05d582e9e8ddebdbc35148cdfbfa3a0ac54e822b3a6658d9835f887d88adc8",
+  "qhl_cycle_score_1_checkpoint_sha256": "ad9cb7cde60dbb53524df22ca38c06f25986364a1990c3eeb807501fd27b06bf",
+  "evaluation_2": "dropped by the registered feasibility rule: no gene-score prediction is locked, CellGemma is not run, and reveal computes no gene score",
+  "scoring_rule_sha256": {
+   "src/blind_reveal.py": "b831cc4cfbf7073dc15e2e5817706e2a26bef3daa50ebca7dd9983a4578ea461",
+   "src/blind_compare.py": "3f1b25528f02d5ee4aa53c037b6b091e7e0134ecbb8087a0d3e4acaa96d813c5",
+   "src/blind_mixseq.py": "10f6c8dbe74c20a03bb0742da255a0ad4718a4a90c752ae55a01a8fce354f069",
+   "src/cell_state.py": "9f981d1aef30970a845c6ea5c90431bc3bfd1d3727978589a8e32d3a7c6b27f4",
+   "src/cycle_response.py": "707d16d5051dd150d41daa98cdaa51f9951a91bfe7f9582cfe865d0d8aee2ba9",
+   "src/cycle_models.py": "5d4617d22449e24a5b90d6e6c840c97622adc24d4bc87d3cc5f2fc681cd25d71",
+   "experiments/tahoe-cell-state-1/control-genes.json": "ead10c6c60e390371e6272299e89bf46f5d02e04c4579c0394753cbff01bd0dc",
+   "experiments/tahoe-cell-state-1/plan.json": "64385c79752c1306bb19080e2ba7921de41e1f894af2ae358d2a81f1bb603204"
+  }
+ },
+ "predictions": {
+  "cycling/qhl": {
+   "file": "cycling/predictions-qhl.json",
+   "sha256": "0cd22a48b827e447008654ed1a7c841431f96bf13048857d1af4ba9209ee29af",
+   "answered": 246,
+   "abstained": 72,
+   "model_version": {
+    "checkpoint_sha256": "80a22cd6d4e887e94e3924947cd4d4ec561d0404b1db055db64a424fdb997cb4",
+    "checkpoint_frozen_utc": "2026-12-05T07:29:55Z",
+    "selected_model": "dose_mean",
+    "called": "cycle_response.predict_one, unchanged"
+   }
+  },
+  "cycling/zero_change": {
+   "file": "cycling/predictions-zero-change.json",
+   "sha256": "58fcd5a89535d4404f959e427f618396890f197dd63658796a05cd0918b37cfd",
+   "answered": 318,
+   "abstained": 0,
+   "model_version": {
+    "rule": "0 for every case"
+   }
+  }
+ },
+ "history": [
+  {
+   "utc": "2026-12-05T20:44:11Z",
+   "predictions": [
+    "cycling/qhl",
+    "cycling/zero_change"
+   ],
+   "scoring_rule_sha256": {
+    "src/blind_reveal.py": "b831cc4cfbf7073dc15e2e5817706e2a26bef3daa50ebca7dd9983a4578ea461",
+    "src/blind_compare.py": "3f1b25528f02d5ee4aa53c037b6b091e7e0134ecbb8087a0d3e4acaa96d813c5",
+    "src/blind_mixseq.py": "10f6c8dbe74c20a03bb0742da255a0ad4718a4a90c752ae55a01a8fce354f069",
+    "src/cell_state.py": "9f981d1aef30970a845c6ea5c90431bc3bfd1d3727978589a8e32d3a7c6b27f4",
+    "src/cycle_response.py": "707d16d5051dd150d41daa98cdaa51f9951a91bfe7f9582cfe865d0d8aee2ba9",
+    "src/cycle_models.py": "5d4617d22449e24a5b90d6e6c840c97622adc24d4bc87d3cc5f2fc681cd25d71",
+    "experiments/tahoe-cell-state-1/control-genes.json": "ead10c6c60e390371e6272299e89bf46f5d02e04c4579c0394753cbff01bd0dc",
+    "experiments/tahoe-cell-state-1/plan.json": "64385c79752c1306bb19080e2ba7921de41e1f894af2ae358d2a81f1bb603204"
+   }
+  }
+ ]
+}
