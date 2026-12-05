@@ -42,6 +42,8 @@ jobs:
           echo "install took $(( $(date +%s) - start )) s"
           .venv/bin/python -m pip list
           .venv/bin/python tests/install_check.py --fresh
+          echo "second launch (the same install, started again):"
+          .venv/bin/python tests/install_check.py --fresh
       - name: Install and open the comparison (Windows PowerShell commands from the docs)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -52,4 +54,6 @@ jobs:
           $t = Measure-Command { .\.venv\Scripts\python.exe -m pip install -r requirements-workspace.txt | Out-Host }
           "install took {0:N0} s" -f $t.TotalSeconds
           .\.venv\Scripts\python.exe -m pip list
+          .\.venv\Scripts\python.exe tests\install_check.py --fresh
+          "second launch (the same install, started again):"
           .\.venv\Scripts\python.exe tests\install_check.py --fresh
