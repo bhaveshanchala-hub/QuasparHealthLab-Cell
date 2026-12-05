@@ -1,0 +1,145 @@
+# blind-comparison-1: frozen QHL against CellGemma on a study neither was scored on here
+
+**Question.** For the same drug, dose and 24-hour exposure, how close is each
+model to the measured change in cycling fraction, and can it order two cell
+lines that respond differently?
+
+This page says how the comparison is built, what is locked, and how to
+reproduce each step. Every number is generated into
+[`experiments/blind-comparison-1/summary.md`](../experiments/blind-comparison-1/summary.md)
+from the committed records. Research use only; nothing here is a treatment
+recommendation.
+
+**State.** The panel is fixed and QHL's predictions are made. The conversion check is still running, CellGemma has not been run (it needs a rented GPU, and none has been rented), and no MIX-Seq expression value has been read.
+
+## Order of work, and what each step may read
+
+| Step | Command | Reads | Writes |
+| --- | --- | --- | --- |
+| 1. Plan | – | nothing | `plan.json`, committed before any response was read |
+| 2. Panel | `python src/blind_compare.py panel` | MIX-Seq metadata only: README, supplementary tables, `classifications.csv` and `genes.tsv` of each archive, by byte range | `panel.json` (cases, rule, exposure audit, sha256 of the case list) |
+| 3. Conversion check | `python src/blind_compare.py conversion-stream` then `conversion-fit` | Tahoe-100M development wells of cycle-response-1 | `conversion.json` (pass or fail; frozen) |
+| 4. QHL | `python src/blind_compare.py qhl` | the frozen checkpoint (digest verified), DepMap 24Q4 profiles | `predictions-qhl.json`, `predictions-zero-change.json` |
+| 5. CellGemma inputs | `python src/blind_compare.py cellgemma-inputs` | the release's small files, DepMap 24Q4 profiles | `cellgemma-inputs.json` (pins, prompt hash), `predictions-cellgemma-reference-only.json`; prompts stay local |
+| 6. Lock | `python src/blind_compare.py lock` | the files above | `lock.json`; pushed, so the push is the public timestamp |
+| 7. CellGemma generation (GPU) | `python cellgemma_run.py …` on a rented GPU | the locked prompts and the pinned weights | `generations.jsonl` (text only) |
+| 8. CellGemma predictions | `python src/blind_compare.py cellgemma-import generations.jsonl`, then `lock` again | the generations, the decoder, the frozen conversion | `predictions-cellgemma.json`; the lock becomes complete and is pushed |
+| 9. Score, once | `python src/blind_compare.py score` | **the MIX-Seq expression matrices, for the first time** | `result.json`, `result-table.csv` |
+
+`score` refuses to run until the lock holds all four prediction files, and
+refuses to run twice. `open_matrix` in `src/blind_mixseq.py` is the only
+function that fetches an expression matrix, and it checks the lock itself.
+
+## What is compared
+
+- **QHL**: the frozen `cycle-response-1` checkpoint through `predict_one`,
+  unchanged. Its selected model is the average change at each dose, so it
+  gives the same number to every drug and cell line at one dose. It abstains
+  by its frozen rule (dose outside 0.05 to 5 µM, no similar training drug,
+  cell profile far from training), and each abstention carries its reason.
+- **CellGemma + conversion**: `google/cellgemma-e4b` at a pinned revision,
+  with its `tahoe` decoder. It returns expression, so a conversion to a
+  cycling-fraction change follows (below).
+- **CellGemma reference only + conversion** (control): the same conversion
+  applied to CellGemma's reference prediction (baseline plus the decoder's
+  mean shift) with no generated genes. It shows what the conversion returns
+  before the language model contributes.
+- **Zero change**: 0 for every case.
+
+Both systems get only what exists before treatment: drug name and structure,
+dose, the 24-hour exposure, and the cell line's untreated DepMap 24Q4
+profile. No MIX-Seq cell is an input to either. CellGemma's `Source:` line is
+built from that DepMap profile over the decoder's genes, scaled to the
+library total its own control profiles have (1,543) and ranked as in the
+model card. That is a bulk profile where the card uses single-cell controls;
+it is a limit of the comparison, not a tuned choice.
+
+## The outcome
+
+100 × (cycling fraction of the cell line in the treated arm − the same in the
+DMSO arm of the same experiment), in percentage points (pp). A cell is
+cycling when the frozen rule of `tahoe-cell-state-1` scores it S or G2/M;
+control genes are the frozen ones, matched to MIX-Seq by symbol. A case
+measured in more than one experiment takes the mean of its experiments.
+
+## The conversion and its check
+
+CellGemma's output is a predicted expression profile. Two candidate
+conversions to a change in cycling fraction were written into the plan before
+fitting: one on the log-scale signature score, one on the relative abundance
+of the S and G2/M genes. Each is a straight line with two numbers. They are
+fitted and checked on Tahoe-100M development wells only, out of fold over
+QHL's five development scaffold folds. A conversion is used only if its
+out-of-fold Pearson correlation is at least 0.8 and its out-of-fold error is
+at most half the error of predicting zero. The outcome of the check is in the summary once it has run.
+
+## Scoring, fixed before unblinding
+
+- **Table**: one row per case with drug, dose, cell line, both predictions,
+  the measured change and both absolute errors, in pp.
+- **Error**: mean absolute error on the cases both models answered (case mean
+  and mean of per-drug means), with zero change and the control on the same
+  cases.
+- **Tolerance**: share of cases within 10 pp. Ten is the largest counting
+  standard deviation the 50-cell rule allows.
+- **Answered**: share of all eligible cases each model answered.
+- **Pairs**: all pairs of cell lines given the same drug at the same dose in
+  the same experiment. A pair "responds differently" when its measured
+  difference is at least twice its counting standard error. For those:
+  correct, wrong, tied (predictions within 0.01 pp) and not answered, each
+  shown.
+- **Uncertainty**: paired differences in error (QHL − CellGemma, each −
+  zero change) with a 95% interval from a two-way cluster bootstrap over
+  drugs and cell lines, 2,000 draws.
+- **Subsets**: each exposure stratum, the cases with at least 100 cells in
+  every arm, and each drug.
+
+## Running CellGemma (needs a GPU; not yet run)
+
+CellGemma has 7.7 billion parameters, 15.5 GB of weights in bfloat16. It does
+not fit the 4-CPU, 15 GB machine this work runs on. **No GPU has been rented.**
+The steps, for when one is approved:
+
+1. A pod with one GPU of 24 GB or more (48 GB leaves room for three samples
+   of the longest outputs), 40 GB of disk, a PyTorch image with CUDA.
+2. Copy `src/cellgemma_run.py`, `experiments/blind-comparison-1/cellgemma-inputs.json`
+   and the local `cellgemma-prompts.jsonl` to the pod. The runner checks the
+   prompt file against the locked sha256 and every weight file against its
+   pinned sha256 before generating.
+3. Install and time eight cases first:
+
+```bash
+pip install "transformers>=5.18" accelerate huggingface_hub
+```
+
+```bash
+python cellgemma_run.py --prompts cellgemma-prompts.jsonl --pins cellgemma-inputs.json --out generations.jsonl --limit 8 --usd-per-hour PRICE
+```
+
+4. The runner prints measured tokens per second and a projection for the
+   rest. If that is acceptable, run the same command without `--limit`; it
+   resumes after the last case written.
+5. Bring `generations.jsonl` back, then steps 8 and 9 of the table above.
+
+The pod holds no outcome: only prompts go in and only generated text comes out.
+
+## Partner-held data
+
+The same case-list and prediction formats apply to a dataset a partner holds.
+The data holder acknowledges the sha256 of each prediction file before
+releasing outcomes. Templates and the order of work:
+[`experiments/blind-comparison-1/partner/`](../experiments/blind-comparison-1/partner/README.md).
+
+## Sealed and untouched
+
+sci-Plex 3 and CTRPv2 were not downloaded, opened or read. QHL's frozen
+checkpoint, plan and splits are unchanged, and its reserved test was not
+rescored. Nothing here refits QHL's response model.
+
+## Tests
+
+`python tests/test_blind_compare.py` runs on synthetic data only: the
+cycling measurement on a made-up count matrix, the error and pair metrics
+with ties and abstentions, the bootstrap, the conversion check, CellGemma's
+prompt and decoding path, the lock refusal, and the consistency of the
+committed panel, plan, lock and summary.
