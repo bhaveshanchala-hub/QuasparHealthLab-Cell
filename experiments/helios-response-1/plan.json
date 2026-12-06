@@ -1,0 +1,122 @@
+{
+ "format": "helios-response-plan/1",
+ "study": "helios-response-1",
+ "status": "exploratory; written before any follow-up expression was compared with baseline",
+ "question": "For this patient, which genes changed in which tumor cells after vaccination, and could the change have been anticipated from baseline?",
+ "data": {
+  "paper": {
+   "citation": "Szymura SJ et al. Personalized neoantigen vaccines as early intervention in untreated patients with lymphoplasmacytic lymphoma: a non-randomized phase 1 trial. Nat Commun 2024;15:6874.",
+   "pmid": "39128904",
+   "pmcid": "PMC11317512",
+   "doi": "10.1038/s41467-024-50880-2",
+   "trial": "NCT01209871",
+   "geo": "GSE243545"
+  },
+  "geo_files": {
+   "GSE243545_RAW.tar": "188703c21abc6f7aa128bd18a3d3be81d6cdb7c9cbb2f0cd9fb165cec7fd6f21",
+   "GSE243545_LPL8_barcodes.tsv.gz": "08449b4a408819a3c2a76f728ea53d3f5915d6a7e40a79b43c1795a51b8bd767",
+   "GSE243545_LPL8_features.tsv.gz": "1817eb2e29df3b4c49a312196ee9bebff6df786657601675b375cd87276f48d9",
+   "GSE243545_LPL8_matrix.mtx.gz": "6e18069fb380c5ab31a10ac1fa69509c401a91d7ec363495b7835136cb0c9ab2",
+   "GSE243545_HTO_details_README.txt": "e087e095fb5d9bbecfbcc273f8a5230ae13c5be33ed402b99f2961348d8eabb4"
+  }
+ },
+ "seen_before_this_plan": [
+  "GEO sample records, the paper and its supplementary figures",
+  "cell counts per file, quality metrics, hashtag counts of LPL-008, receptor sequences",
+  "marker-gene scores of tumor-clone cells pooled over time points (to set the population rule)",
+  "the rehearsal: the full analysis on baseline cells only, where no real change exists",
+  "NOT seen: any comparison of follow-up with baseline expression, for IGF1 or any other gene"
+ ],
+ "labels": {
+  "quality_filter": {
+   "min_genes": 200,
+   "max_mitochondrial_share": 0.2
+  },
+  "time_point": "GEO treatment field per file. LPL-008: log10(count + 1) of each hashtag is split in two by the threshold with the largest between-group variance; positive for Hashtag_1 only is baseline, for Hashtag_2 only is follow-up; both or neither is excluded.",
+  "tumor_clone": "Authors' evidence: the B-cell receptor of the tumor idiotype. The idiotype sequences are not public, so the clone is the patient's most frequent productive heavy-chain CDR3 (amino acids) over the patient's receptor libraries, which is how the authors say the idiotype was identified. A cell with no productive heavy chain counts when its light chain matches the V gene, J gene and CDR3 nucleotides most often paired with it.",
+  "populations": {
+   "plasma_genes": [
+    "SDC1",
+    "TNFRSF17",
+    "CD38",
+    "XBP1",
+    "PRDM1",
+    "IRF4",
+    "MZB1",
+    "IGJ"
+   ],
+   "b_genes": [
+    "MS4A1",
+    "CD19",
+    "PAX5",
+    "BANK1",
+    "HLA-DRA"
+   ],
+   "margin": 0.5,
+   "floor": 1.0,
+   "rule": "score = mean ln(1 + counts per 10,000) over the genes; plasma-like: plasma - B >= margin and plasma >= floor; mature B: B - plasma >= margin and B >= floor; otherwise intermediate"
+  }
+ },
+ "expression_value": {
+  "unit": "log2(1 + counts per 10,000), counts pooled over the population's cells",
+  "change": "follow-up value minus baseline value, in log2 units"
+ },
+ "reproduction": {
+  "label": "reproduction of a published result",
+  "gene": "IGF1",
+  "published": {
+   "text": "Our scRNAseq data confirmed increased expression of IGF1 among clonal tumor cells post-vaccine in both plasma cell-like clusters (clusters 5 and 10) but not in any B-cell clusters (0, 1, and 2). We also observed an increased proportion of clonal tumor cells expressing IGF1 in cluster 10 (Supplementary Fig. 4P).",
+   "figure": "Supplementary Fig. 4P, a dot plot of the 12 B-lineage clusters before and after vaccine, cells pooled over patients. Read from the figure, so approximate: IGF1 is drawn only in clusters 5 and 10 (roughly 20% to 30% of cells); cluster 10 is larger and darker after vaccine and is marked P = 0.018 (Wilcoxon rank-sum); cluster 5 looks similar before and after; clusters 0, 1 and 2 are drawn at about 0%.",
+   "not_public": "The authors' per-cell cluster labels and the idiotype sequences of eight of nine patients are not in GEO or the supplement. No numeric IGF1 value is published."
+  },
+  "measures": [
+   "percent of cells with at least one IGF1 UMI",
+   "mean ln(1 + counts per 10,000)",
+   "pooled log2(1 + counts per 10,000)",
+   "two-sided Wilcoxon rank-sum, cells pooled over the patients with both time points",
+   "the same per patient, where a patient has at least 25 cells of the population at both time points"
+  ],
+  "verdict_rule": {
+   "reproduced": "plasma-like: percent expressing and mean both higher after vaccine, rank-sum p < 0.05; mature B: under 2% expressing at both time points and no significant increase",
+   "same_direction_not_significant": "as above without p < 0.05",
+   "not_reproduced_in_plasma_like": "plasma-like not higher after vaccine",
+   "not_reproduced_mature_b_differs": "mature B expresses IGF1 in 2% of cells or more, or rises"
+  },
+  "sensitivity": [
+   "population margin 0.25 and 1.0",
+   "tumor cells need matching heavy and light chain",
+   "LPL-002 with the published target heavy chain in place of the dominant one"
+  ]
+ },
+ "held_out_test": {
+  "populations": {
+   "primary": "tumor mature B",
+   "secondary": "tumor clone (all)"
+  },
+  "minimum_evidence": "a patient is evaluable in a population with at least 25 cells in each of baseline half A, baseline half B and follow-up; the test runs with at least 4 evaluable patients",
+  "baseline_split": "baseline cells of the population are split at random into halves A and B (seed 20261206, cells in sorted-barcode order). The predictor sees half A only. The measured change is follow-up minus half B. So an error in the baseline measurement cannot appear on both sides.",
+  "normalization": "log2(1 + counts per 10,000), counts pooled over the population's cells, computed separately for half A, half B and follow-up",
+  "eligible_genes": "at least 10 UMIs in baseline half A of every evaluable patient; mitochondrial genes and the 13 population marker genes are excluded. The reference has no immunoglobulin genes. Chosen from baseline half A only, so the rows are the same for every predictor.",
+  "split": "by whole patient (leave one patient out). Nothing from the held-out patient's follow-up is used for training, preprocessing or model selection. There is no model selection: the personal model has one slope and no setting to tune.",
+  "predictors": {
+   "zero_change": "0 for every gene",
+   "cohort_mean_change": "the gene's mean change in the other patients",
+   "personal_baseline": "cohort mean change + slope x (this patient's baseline half A - the other patients' mean baseline half A). The slope is one number, fitted by least squares through the origin on the other patients, each of them described relative to the remaining ones."
+  },
+  "scoring": {
+   "absolute_error": "mean over eligible genes of |predicted - measured change|, per patient",
+   "noise_threshold": "per patient: the larger of 0.5 log2 units and the 95th percentile over eligible genes of |half A - half B|",
+   "direction_accuracy": "among genes whose measured change exceeds the patient's noise threshold and for which the predictor calls a direction (|prediction| >= 0.1): share with the right sign",
+   "coverage": "share of the genes above the noise threshold for which the predictor calls a direction",
+   "weighting": "every patient counts once; results are also listed patient by patient",
+   "comparison": "paired difference in absolute error, personal minus each alternative, with a 95% interval from 10000 resamples of patients",
+   "reading": "the personal model beats both alternatives only if its patient-mean error is the lowest and the interval against the better alternative lies below 0; otherwise the record names the predictor with the lowest error"
+  },
+  "rehearsal": "before the freeze the whole test is run on baseline cells only, split in thirds (half A, half B, a pretend follow-up). No real change exists there, so zero change should win."
+ },
+ "limits": [
+  "Eight pairs at most, one cohort, one vaccine, no control arm: a before/after difference is not a vaccine effect.",
+  "Follow-up marrows were taken 1 to 13 months after vaccine.",
+  "The populations are marker-score groups, not the authors' clusters."
+ ]
+}
