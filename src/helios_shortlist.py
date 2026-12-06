@@ -1182,24 +1182,32 @@ def _agg(recs, models, key):
 
 
 def _cluster_boot(recs, models, group_of, metric, draws=BOOT_DRAWS, seed=0):
-    """Percentile interval and paired cell_aware-minus-baseline, resampling independent groups."""
+    """Percentile interval and paired cell_aware-minus-baseline, resampling independent groups.
+
+    Resampling whole groups, a draw's mean over its (repeated) members equals the group-weighted
+    ratio sum(group metric sums) / sum(group member counts); precompute those per group and keep the
+    exact per-draw rng.choice so the result matches the member-by-member computation."""
     rng = np.random.default_rng(seed)
+    base = "candidate_only"
     groups = defaultdict(list)
     for i, r in enumerate(recs):
         groups[group_of(r)].append(i)
     keys = list(groups)
-    base = "candidate_only"
-    diffs, cell, basel = [], [], []
-    for _ in range(draws):
-        pick = rng.choice(len(keys), len(keys), replace=True)
-        idx = [i for k in pick for i in groups[keys[k]]]
-        c = np.mean([recs[i]["cell_aware"][metric] for i in idx])
-        b = np.mean([recs[i][base][metric] for i in idx])
-        cell.append(c); basel.append(b); diffs.append(c - b)
+    nk = len(keys)
+    gcell = np.array([sum(recs[i]["cell_aware"][metric] for i in groups[k]) for k in keys], dtype=np.float64)
+    gbase = np.array([sum(recs[i][base][metric] for i in groups[k]) for k in keys], dtype=np.float64)
+    gn = np.array([len(groups[k]) for k in keys], dtype=np.float64)
+    cell = np.empty(draws); basel = np.empty(draws); diffs = np.empty(draws)
+    for t in range(draws):
+        pick = rng.choice(nk, nk, replace=True)
+        cnt = np.bincount(pick, minlength=nk).astype(np.float64)
+        denom = cnt @ gn
+        c = (cnt @ gcell) / denom; b = (cnt @ gbase) / denom
+        cell[t] = c; basel[t] = b; diffs[t] = c - b
     q = lambda x: [float(np.percentile(x, 2.5)), float(np.percentile(x, 97.5))]
     return {"cell_aware_ci": q(cell), "candidate_only_ci": q(basel),
             "paired_diff": float(np.mean(diffs)), "paired_diff_ci": q(diffs),
-            "prob_cell_aware_better": float(np.mean(np.array(diffs) > 0))}
+            "prob_cell_aware_better": float(np.mean(diffs > 0))}
 
 
 
@@ -1307,11 +1315,14 @@ def command_score(args):
         ("effect_unit", EFFECT_UNIT), ("tie_rule", f"two effects within {TIE_Z} x assay resolution are unresolved"),
         ("directions", OrderedDict()),
     ])
+    _t0 = time.time()
     for direction in ("decrease", "increase"):
         recs = _score_pairs(P, measured, direction, models)
+        print(f"  [{(time.time()-_t0)/60:5.1f} min] {direction}: scored {len(recs)} panel-gene pairs", flush=True)
         by_cat = _by_category(recs, models, direction)
         prim = [r for r in recs if r["category"] == "familiar_compound_unseen_line"]
         boot = _cluster_boot(prim, models, _group_for, "recovered") if prim else None
+        print(f"  [{(time.time()-_t0)/60:5.1f} min] {direction}: category aggregates + bootstrap done", flush=True)
         result["directions"][direction] = OrderedDict([
             ("scored_panel_gene_pairs", len(recs)),
             ("by_category", by_cat),
