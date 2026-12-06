@@ -60,4 +60,6 @@ jobs:
           python tests/test_reporter_check.py
           python tests/test_helios_study.py
           python tests/test_gene_response.py
+          python tests/test_helios_shortlist.py
+          python tests/test_vaccine_feasibility.py
           python tests/install_check.py --fresh

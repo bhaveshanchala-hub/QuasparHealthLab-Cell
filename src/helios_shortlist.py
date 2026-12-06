@@ -1386,6 +1386,83 @@ def command_rank(args):
     return 0
 
 
+
+# ============================================================ separate-plate robustness (post-lock)
+
+def _refit(rows, keep_rows, best_cand, best_int, fp_of, pc, zpre, line_i, gsub=None):
+    """Refit cross_cell_mean, candidate_only and the interaction on a subset of training rows."""
+    drug = rows["t_drug"][keep_rows]; dose = rows["t_dose"][keep_rows]; line = rows["t_line"][keep_rows]
+    eff = rows["t_effect"][keep_rows].astype(np.float64); ok = rows["t_ok"][keep_rows].astype(bool)
+    mean, meta = _ccm_from_idx(rows["t_effect"].astype(np.float64), rows["t_ok"].astype(bool),
+                               rows["t_drug"], rows["t_dose"], keep_rows)
+    by_dose, bar = fit_candidate_only(mean, meta, fp_of, best_cand[0], best_cand[1])
+    cand = np.full((len(drug), eff.shape[1]), np.nan)
+    cache = {}
+    for i in range(len(drug)):
+        k = (drug[i], float(dose[i]))
+        if k not in cache:
+            cache[k] = cand_predict(by_dose, drug[i], float(dose[i]), fp_of)
+        if cache[k] is not None:
+            cand[i] = cache[k]
+    good = np.isfinite(cand).all(1)
+    pc_row = np.array([pc[line_i[c]] for c in line]); z_row = np.array([zpre[line_i[c]] for c in line])
+    B, a = fit_interaction(cand[good], eff[good], ok[good], pc_row[good], z_row[good], best_int[0], best_int[1])
+    return by_dose, mean, meta, B, a, cand[good].mean(0)
+
+
+def command_separate_plate(args):
+    rows = load_rows()
+    panels = read_json(EXP_DIR / "panels.json"); genes = read_json(EXP_DIR / "genes.json")
+    model = read_json(EXP_DIR / "model.json")
+    best_cand = (model["candidate_only"]["id_weight"], model["candidate_only"]["lam_scale"])
+    best_int = (model["cell_aware"]["lam_cell_main"], model["cell_aware"]["lam_own_gene"])
+    fp_of = drug_fingerprints()
+    pc, zpre, bench = line_features(list(rows["line_order"])); bench = list(bench)
+    line_order = list(rows["line_order"]); li = {c: i for i, c in enumerate(line_order)}
+    veh = dict(np.load(LOCAL / "vehicle.npz", allow_pickle=True))
+    cols = np.array([g["column"] for g in genes["genes"]])
+    veh_counts = veh["veh_counts"][:, :, cols].astype(np.float64); resolution = veh["resolution"][:, cols].astype(np.float64)
+    vli = {c: i for i, c in enumerate(list(veh["line_order"]))}
+    measured = _panel_measured(rows, len(bench))
+    out = OrderedDict([("format", "qhl-helios-shortlist-separate-plate/1"), ("made_utc", utc_now()),
+                       ("statement", "Training rows on the held plate are removed; held-out panels on that plate are "
+                        "scored. Training wells and evaluation wells are then different experiments. Categories A and C only."),
+                       ("plates", OrderedDict())])
+    for hold in (6, 14):
+        keep = rows["t_plate"] != hold
+        by_dose, mean, meta, B, a, cgm = _refit(rows, keep, best_cand, best_int, fp_of, pc, zpre, li)
+        recs = []
+        for pan in panels["panels"]:
+            if pan["plate"] != hold or pan["category"] not in ("familiar_compound_unseen_line", "unseen_scaffold_unseen_line"):
+                continue
+            line, dose = pan["cell_line"], float(pan["dose_uM"]); drugs = pan["compounds"]
+            vc = veh_counts[hold - 1, vli[line]]; rl = resolution[vli[line]]
+            gene_ok = (vc >= MIN_VEHICLE_COUNTS) & np.isfinite(rl) & (rl > 0)
+            cand_c = np.zeros((PANEL_SIZE, len(bench))); ccm_c = np.zeros((PANEL_SIZE, len(bench)))
+            for j, dr in enumerate(drugs):
+                cp = cand_predict(by_dose, dr, dose, fp_of); cand_c[j] = np.nan_to_num(cp) if cp is not None else 0
+                ccm_c[j] = np.nan_to_num(ccm_predict(mean, meta, dr, dose, fp_of)[0])
+            cell_c = cand_c + (pc[li[line]] @ B)[None, :] + a[None, :] * (cand_c - cgm[None, :]) * zpre[li[line]][None, :]
+            P1 = {"panel": np.array([pan["panel"]]), "category": np.array([pan["category"]]),
+                  "compounds": np.array([drugs]), "line": np.array([line]), "bench": np.array(bench),
+                  "elig": gene_ok[None, :], "withhold": np.zeros((1, len(bench)), bool),
+                  "resolution": rl[None, :], "vline": np.array([line]),
+                  "pred_ccm": ccm_c.T[None], "pred_candidate_only": cand_c.T[None], "pred_cell_aware": cell_c.T[None]}
+            models = {"ccm": P1["pred_ccm"], "candidate_only": P1["pred_candidate_only"], "cell_aware": P1["pred_cell_aware"]}
+            recs += _score_pairs(P1, measured, "decrease", models)
+        models = {"ccm": None, "candidate_only": None, "cell_aware": None}
+        boot = _cluster_boot(recs, models, _group_for, "recovered", draws=1000, seed=hold) if recs else None
+        out["plates"][f"plate{hold}"] = OrderedDict([
+            ("scored_panel_gene_pairs", len(recs)),
+            ("recovered", _agg(recs, {k: None for k in ("ccm", "candidate_only", "cell_aware")}, "recovered")),
+            ("best_in_top3", _agg(recs, {k: None for k in ("ccm", "candidate_only", "cell_aware")}, "best_in_top3")),
+            ("regret", _agg(recs, {k: None for k in ("ccm", "candidate_only", "cell_aware")}, "regret")),
+            ("paired_cell_aware_minus_candidate_only", boot)])
+    write_json(EXP_DIR / "separate-plate.json", out)
+    print(json.dumps(out["plates"], indent=1))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1408,9 +1485,10 @@ def main(argv=None):
     rk.add_argument("--direction", choices=("decrease", "increase"), default="decrease")
     rk.add_argument("--dose", default="5.0")
     rk.add_argument("--candidates", default="")
+    sub.add_parser("separate-plate")
     args = parser.parse_args(argv)
     return {"stream": command_stream, "freeze": command_freeze, "assemble": command_assemble,
-            "build": command_build, "train": command_train, "predict": command_predict, "lock": command_lock, "score": command_score, "rank": command_rank}[args.command](args)
+            "build": command_build, "train": command_train, "predict": command_predict, "lock": command_lock, "score": command_score, "rank": command_rank, "separate-plate": command_separate_plate}[args.command](args)
 
 
 if __name__ == "__main__":
