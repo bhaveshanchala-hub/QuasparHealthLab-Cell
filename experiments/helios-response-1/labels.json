@@ -1,0 +1,1140 @@
+{
+ "format": "helios-response-labels/1",
+ "study": "helios-response-1",
+ "made_utc": "2026-12-06T03:40:53Z",
+ "note": "Cell counts and label checks only. No expression was compared between time points to make this file. Per-cell labels stay local.",
+ "rules": {
+  "quality_filter": "at least 200 genes detected and at most 20% mitochondrial counts",
+  "time_point": "GEO's treatment field for each file; LPL-008 by hashtag (Hashtag_1 Pre, Hashtag_2 Post), a cell is assigned when it is above the two-group threshold for exactly one hashtag",
+  "tumor_clone": "the patient's most frequent productive heavy-chain CDR3 across the patient's receptor libraries; a cell without a productive heavy chain counts when its light chain has the V gene, J gene and CDR3 nucleotides most often paired with that heavy chain",
+  "populations": "scores are the mean ln(1 + counts per 10,000) over marker genes; plasma-like when plasma score - B score >= 0.5 and plasma score >= 1.0; mature B when B score - plasma score >= 0.5 and B score >= 1.0; otherwise intermediate",
+  "plasma_genes": [
+   "SDC1",
+   "TNFRSF17",
+   "CD38",
+   "XBP1",
+   "PRDM1",
+   "IRF4",
+   "MZB1",
+   "IGJ"
+  ],
+  "b_genes": [
+   "MS4A1",
+   "CD19",
+   "PAX5",
+   "BANK1",
+   "HLA-DRA"
+  ]
+ },
+ "files": [
+  {
+   "patient": "LPL-001",
+   "geo_accession": "GSM7790713",
+   "geo_title": "LPL1_Post GEX",
+   "geo_individual": "Patient LPL1",
+   "geo_treatment": "Post",
+   "file": "GSM7790713_LPL1_Post",
+   "cells_in_file": 2959,
+   "cells_passing_quality_filter": 2846,
+   "receptor_accession": "GSM8337932",
+   "receptor_file": "GSM8337932_Post1",
+   "receptor_geo_title": "LPL1_Post_BCR",
+   "receptor_geo_treatment": "Post",
+   "receptor_barcodes": 12017,
+   "receptor_barcodes_among_cells": 1033,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-001",
+   "geo_accession": "GSM7790714",
+   "geo_title": "LPL1_Pre GEX",
+   "geo_individual": "Patient LPL1",
+   "geo_treatment": "Pre",
+   "file": "GSM7790714_LPL1_Pre",
+   "cells_in_file": 3278,
+   "cells_passing_quality_filter": 2841,
+   "receptor_accession": "GSM8337933",
+   "receptor_file": "GSM8337933_Pre1",
+   "receptor_geo_title": "LPL1_Pre_BCR",
+   "receptor_geo_treatment": "Pre",
+   "receptor_barcodes": 1070,
+   "receptor_barcodes_among_cells": 1008,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-002",
+   "geo_accession": "GSM7790715",
+   "geo_title": "LPL2_Post GEX",
+   "geo_individual": "Patient LPL2",
+   "geo_treatment": "Post",
+   "file": "GSM7790715_LPL2_Post",
+   "cells_in_file": 2884,
+   "cells_passing_quality_filter": 2745,
+   "receptor_accession": "GSM8337934",
+   "receptor_file": "GSM8337934_Post2",
+   "receptor_geo_title": "LPL2_Post_BCR",
+   "receptor_geo_treatment": "Post",
+   "receptor_barcodes": 619,
+   "receptor_barcodes_among_cells": 522,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-002",
+   "geo_accession": "GSM7790716",
+   "geo_title": "LPL2_Pre GEX",
+   "geo_individual": "Patient LPL2",
+   "geo_treatment": "Pre",
+   "file": "GSM7790716_LPL2_Pre",
+   "cells_in_file": 1282,
+   "cells_passing_quality_filter": 1245,
+   "receptor_accession": "GSM8337935",
+   "receptor_file": "GSM8337935_Pre2",
+   "receptor_geo_title": "LPL2_Pre_BCR",
+   "receptor_geo_treatment": "Pre",
+   "receptor_barcodes": 658,
+   "receptor_barcodes_among_cells": 620,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-003",
+   "geo_accession": "GSM7790717",
+   "geo_title": "LPL3_Post GEX",
+   "geo_individual": "Patient LPL3",
+   "geo_treatment": "Post",
+   "file": "GSM7790717_LPL3_Post",
+   "cells_in_file": 4210,
+   "cells_passing_quality_filter": 4080,
+   "receptor_accession": "GSM8337936",
+   "receptor_file": "GSM8337936_Post3",
+   "receptor_geo_title": "LPL3_Post_BCR",
+   "receptor_geo_treatment": "Post",
+   "receptor_barcodes": 1734,
+   "receptor_barcodes_among_cells": 924,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-003",
+   "geo_accession": "GSM7790718",
+   "geo_title": "LPL3_Pre GEX",
+   "geo_individual": "Patient LPL3",
+   "geo_treatment": "Pre",
+   "file": "GSM7790718_LPL3_Pre",
+   "cells_in_file": 3212,
+   "cells_passing_quality_filter": 3098,
+   "receptor_accession": "GSM8337937",
+   "receptor_file": "GSM8337937_Pre3",
+   "receptor_geo_title": "LPL3_Pre_BCR",
+   "receptor_geo_treatment": "Pre",
+   "receptor_barcodes": 590,
+   "receptor_barcodes_among_cells": 555,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-004",
+   "geo_accession": "GSM7790719",
+   "geo_title": "LPL4_Post GEX",
+   "geo_individual": "Patient LPL4",
+   "geo_treatment": "Post",
+   "file": "GSM7790719_LPL4_Post",
+   "cells_in_file": 1960,
+   "cells_passing_quality_filter": 1877,
+   "receptor_accession": "GSM8337938",
+   "receptor_file": "GSM8337938_Post4",
+   "receptor_geo_title": "LPL4_Post_BCR",
+   "receptor_geo_treatment": "Post",
+   "receptor_barcodes": 198,
+   "receptor_barcodes_among_cells": 143,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-004",
+   "geo_accession": "GSM7790720",
+   "geo_title": "LPL4_Pre GEX",
+   "geo_individual": "Patient LPL4",
+   "geo_treatment": "Pre",
+   "file": "GSM7790720_LPL4_Pre",
+   "cells_in_file": 1912,
+   "cells_passing_quality_filter": 1796,
+   "receptor_accession": "GSM8337939",
+   "receptor_file": "GSM8337939_Pre4",
+   "receptor_geo_title": "LPL4_Pre_BCR",
+   "receptor_geo_treatment": "Pre",
+   "receptor_barcodes": 264,
+   "receptor_barcodes_among_cells": 217,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-005",
+   "geo_accession": "GSM7790721",
+   "geo_title": "LPL5_Post GEX",
+   "geo_individual": "Patient LPL5",
+   "geo_treatment": "Post",
+   "file": "GSM7790721_LPL5_Post",
+   "cells_in_file": 3268,
+   "cells_passing_quality_filter": 2467,
+   "receptor_accession": "GSM8337940",
+   "receptor_file": "GSM8337940_Post5",
+   "receptor_geo_title": "LPL5_Post_BCR",
+   "receptor_geo_treatment": "Post",
+   "receptor_barcodes": 421,
+   "receptor_barcodes_among_cells": 401,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-005",
+   "geo_accession": "GSM7790722",
+   "geo_title": "LPL5_Pre GEX",
+   "geo_individual": "Patient LPL5",
+   "geo_treatment": "Pre",
+   "file": "GSM7790722_LPL5_Pre",
+   "cells_in_file": 2051,
+   "cells_passing_quality_filter": 1795,
+   "receptor_accession": "GSM8337941",
+   "receptor_file": "GSM8337941_Pre5",
+   "receptor_geo_title": "LPL5_Pre_BCR",
+   "receptor_geo_treatment": "Pre",
+   "receptor_barcodes": 672,
+   "receptor_barcodes_among_cells": 415,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-006",
+   "geo_accession": "GSM7790723",
+   "geo_title": "LPL6_Pre GEX",
+   "geo_individual": "Patient LPL6",
+   "geo_treatment": "Pre",
+   "file": "GSM7790723_LPL6",
+   "cells_in_file": 1549,
+   "cells_passing_quality_filter": 1427,
+   "receptor_accession": "GSM8337942",
+   "receptor_file": "GSM8337942_Pre6",
+   "receptor_geo_title": "LPL6_Post_BCR",
+   "receptor_geo_treatment": "Post",
+   "receptor_barcodes": 528,
+   "receptor_barcodes_among_cells": 497,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-007",
+   "geo_accession": "GSM7790724",
+   "geo_title": "LPL7_Post GEX",
+   "geo_individual": "Patient LPL7",
+   "geo_treatment": "Post",
+   "file": "GSM7790724_LPL7_Post",
+   "cells_in_file": 4745,
+   "cells_passing_quality_filter": 4714,
+   "receptor_accession": "GSM8337943",
+   "receptor_file": "GSM8337943_Post7",
+   "receptor_geo_title": "LPL7_Post_BCR",
+   "receptor_geo_treatment": "Post",
+   "receptor_barcodes": 735,
+   "receptor_barcodes_among_cells": 237,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-007",
+   "geo_accession": "GSM7790725",
+   "geo_title": "LPL7_Pre GEX",
+   "geo_individual": "Patient LPL7",
+   "geo_treatment": "Pre",
+   "file": "GSM7790725_LPL7_Pre",
+   "cells_in_file": 2855,
+   "cells_passing_quality_filter": 2794,
+   "receptor_accession": "GSM8337944",
+   "receptor_file": "GSM8337944_Pre7",
+   "receptor_geo_title": "LPL7_Pre_BCR",
+   "receptor_geo_treatment": "Pre",
+   "receptor_barcodes": 353,
+   "receptor_barcodes_among_cells": 315,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-008",
+   "geo_accession": "GSM7790726",
+   "geo_title": "LPL8_Pre_Post GEX",
+   "geo_individual": "Patient LPL8",
+   "geo_treatment": "Pre, Post",
+   "file": "GSE243545_LPL8",
+   "cells_in_file": 2085,
+   "cells_passing_quality_filter": 1960,
+   "receptor_accession": "GSM8337945",
+   "receptor_file": "GSM8337945_PrePost8",
+   "receptor_geo_title": "LPL8_PrePost_BCR",
+   "receptor_geo_treatment": "PrePost",
+   "receptor_barcodes": 1851,
+   "receptor_barcodes_among_cells": 213,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-009",
+   "geo_accession": "GSM7790728",
+   "geo_title": "LPL9_Post GEX",
+   "geo_individual": "Patient LPL9",
+   "geo_treatment": "Post",
+   "file": "GSM7790728_LPL9_Post",
+   "cells_in_file": 2412,
+   "cells_passing_quality_filter": 2227,
+   "receptor_accession": "GSM8337946",
+   "receptor_file": "GSM8337946_Post9",
+   "receptor_geo_title": "LPL9_Post_BCR",
+   "receptor_geo_treatment": "Post",
+   "receptor_barcodes": 248,
+   "receptor_barcodes_among_cells": 230,
+   "geo_record_matches_file_name": true
+  },
+  {
+   "patient": "LPL-009",
+   "geo_accession": "GSM7790729",
+   "geo_title": "LPL9_Pre GEX",
+   "geo_individual": "Patient LPL9",
+   "geo_treatment": "Pre",
+   "file": "GSM7790729_LPL9_Pre",
+   "cells_in_file": 1614,
+   "cells_passing_quality_filter": 1586,
+   "receptor_accession": "GSM8337947",
+   "receptor_file": "GSM8337947_Pre9",
+   "receptor_geo_title": "LPL9_Pre_BCR",
+   "receptor_geo_treatment": "Pre",
+   "receptor_barcodes": 192,
+   "receptor_barcodes_among_cells": 174,
+   "geo_record_matches_file_name": true
+  }
+ ],
+ "geo_patients": 9,
+ "patients_with_both_time_points": [
+  "LPL-001",
+  "LPL-002",
+  "LPL-003",
+  "LPL-004",
+  "LPL-005",
+  "LPL-007",
+  "LPL-008",
+  "LPL-009"
+ ],
+ "baseline_only": [
+  "LPL-006"
+ ],
+ "lpl008_hashtags": {
+  "log10_thresholds": [
+   2.62,
+   2.75
+  ],
+  "baseline": 805,
+  "follow-up": 866,
+  "both": 61,
+  "neither": 353
+ },
+ "cells_in_geo_files": 42276,
+ "cells_passing_quality_filter_with_a_time_point": 39132,
+ "cells_in_the_authors_dataset": 36777,
+ "tumor_clone": {
+  "LPL-001": {
+   "heavy_cdr3": "CATGPAVVLGINDYW",
+   "heavy_v_gene": "IGHV3-7",
+   "cells_with_this_heavy_chain": 11540,
+   "cells_with_any_heavy_chain": 11585,
+   "share_of_heavy_chain_cells": 0.9961,
+   "second_heavy_cdr3": "CARRFSSSWPGAPHFDYW",
+   "second_heavy_cells": 2,
+   "light": [
+    "IGKV2-24",
+    "IGKJ2",
+    "TGCTTTCAAGGTTCACAATTTCCGTACACTTTT"
+   ]
+  },
+  "LPL-002": {
+   "heavy_cdr3": "CAKHYYDSGYNYLGYDYW",
+   "heavy_v_gene": "IGHV3-23",
+   "cells_with_this_heavy_chain": 722,
+   "cells_with_any_heavy_chain": 1194,
+   "share_of_heavy_chain_cells": 0.6047,
+   "second_heavy_cdr3": "CGKHYYDSSSHNLGFDYW",
+   "second_heavy_cells": 99,
+   "light": [
+    "IGKV1-12",
+    "IGKJ4",
+    "TGTCAAAAGGCTAACAGTATCCCGTTCACTTTC"
+   ]
+  },
+  "LPL-003": {
+   "heavy_cdr3": "CARGEGDSNALHSLSYW",
+   "heavy_v_gene": "IGHV4-34",
+   "cells_with_this_heavy_chain": 1015,
+   "cells_with_any_heavy_chain": 1483,
+   "share_of_heavy_chain_cells": 0.6844,
+   "second_heavy_cdr3": "CARGRGAAAPRRSYWFDPW",
+   "second_heavy_cells": 24,
+   "light": [
+    "IGKV1-17",
+    "IGKJ3",
+    "TGTCTACAGCATAATAATTACCCTCTCACTTTC"
+   ]
+  },
+  "LPL-004": {
+   "heavy_cdr3": "CARRLVAGTADSW",
+   "heavy_v_gene": "IGHV3-11",
+   "cells_with_this_heavy_chain": 179,
+   "cells_with_any_heavy_chain": 435,
+   "share_of_heavy_chain_cells": 0.4115,
+   "second_heavy_cdr3": "CARDLAVGRFDPW",
+   "second_heavy_cells": 38,
+   "light": [
+    "IGLV2-14",
+    "IGLJ7",
+    "TGCAGTTCATATAGAGGCAGCAGCACTCTCGGCGTCTTC"
+   ]
+  },
+  "LPL-005": {
+   "heavy_cdr3": "CAGHDGFSFDNW",
+   "heavy_v_gene": "IGHV4-34",
+   "cells_with_this_heavy_chain": 786,
+   "cells_with_any_heavy_chain": 1043,
+   "share_of_heavy_chain_cells": 0.7536,
+   "second_heavy_cdr3": "CAGGGNNYNFW",
+   "second_heavy_cells": 62,
+   "light": [
+    "IGKV1D-39",
+    "IGKJ1",
+    "TGTCAACAGAGTTACAGTACCCCTCGGACGTTC"
+   ]
+  },
+  "LPL-006": {
+   "heavy_cdr3": "CASRSTGSSNW",
+   "heavy_v_gene": "IGHV4-34",
+   "cells_with_this_heavy_chain": 153,
+   "cells_with_any_heavy_chain": 469,
+   "share_of_heavy_chain_cells": 0.3262,
+   "second_heavy_cdr3": "CGRTPYSGSGRGGMDVW",
+   "second_heavy_cells": 67,
+   "light": [
+    "IGLV1-40",
+    "IGLJ7",
+    "TGCAGTTCATATACAAGCAGCAGCACTTATGTCTTC"
+   ]
+  },
+  "LPL-007": {
+   "heavy_cdr3": "CARGLGSGWSVYMDVW",
+   "heavy_v_gene": "IGHV3-7",
+   "cells_with_this_heavy_chain": 569,
+   "cells_with_any_heavy_chain": 1021,
+   "share_of_heavy_chain_cells": 0.5573,
+   "second_heavy_cdr3": "CARHINIVEVPASGDYYFDYW",
+   "second_heavy_cells": 231,
+   "light": [
+    "IGKV1-12",
+    "IGKJ1",
+    "TGTCAACAGGCTAACAGTTTCCCTCTGACGTTC"
+   ]
+  },
+  "LPL-008": {
+   "heavy_cdr3": "CARQGRHSMGPYYFDYW",
+   "heavy_v_gene": "IGHV4-59",
+   "cells_with_this_heavy_chain": 482,
+   "cells_with_any_heavy_chain": 830,
+   "share_of_heavy_chain_cells": 0.5807,
+   "second_heavy_cdr3": "CAGGFYSNSLGQKALDAW",
+   "second_heavy_cells": 284,
+   "light": [
+    "IGKV1-33",
+    "IGKJ5",
+    "TGTCAACACTATGATGATGTCTTTCCGACCTTC"
+   ]
+  },
+  "LPL-009": {
+   "heavy_cdr3": "CARLNWGRLDYW",
+   "heavy_v_gene": "IGHV3-7",
+   "cells_with_this_heavy_chain": 257,
+   "cells_with_any_heavy_chain": 414,
+   "share_of_heavy_chain_cells": 0.6208,
+   "second_heavy_cdr3": "CARVNEDGDYEEATFDYW",
+   "second_heavy_cells": 3,
+   "light": [
+    "IGKV3-15",
+    "IGKJ2",
+    "TGTCAGCAGTCTAATAACTGGCCGCACACTTTT"
+   ]
+  }
+ },
+ "tumor_clone_per_receptor_library": {
+  "GSM8337932": {
+   "heavy_cdr3": "CATGPAVVLGINDYW",
+   "heavy_v_gene": "IGHV3-7",
+   "cells_with_this_heavy_chain": 10541,
+   "cells_with_any_heavy_chain": 10552,
+   "share_of_heavy_chain_cells": 0.999,
+   "second_heavy_cdr3": "CARRFSSSWPGAPHFDYW",
+   "second_heavy_cells": 2,
+   "light": [
+    "IGKV2-24",
+    "IGKJ2",
+    "TGCTTTCAAGGTTCACAATTTCCGTACACTTTT"
+   ]
+  },
+  "GSM8337933": {
+   "heavy_cdr3": "CATGPAVVLGINDYW",
+   "heavy_v_gene": "IGHV3-7",
+   "cells_with_this_heavy_chain": 999,
+   "cells_with_any_heavy_chain": 1033,
+   "share_of_heavy_chain_cells": 0.9671,
+   "second_heavy_cdr3": "CARGPRGGQLGRHYW",
+   "second_heavy_cells": 2,
+   "light": [
+    "IGKV2-24",
+    "IGKJ2",
+    "TGCTTTCAAGGTTCACAATTTCCGTACACTTTT"
+   ]
+  },
+  "GSM8337934": {
+   "heavy_cdr3": "CAKHYYDSGYNYLGYDYW",
+   "heavy_v_gene": "IGHV3-23",
+   "cells_with_this_heavy_chain": 322,
+   "cells_with_any_heavy_chain": 583,
+   "share_of_heavy_chain_cells": 0.5523,
+   "second_heavy_cdr3": "CGKHYYDSSSHNLGFDYW",
+   "second_heavy_cells": 73,
+   "light": [
+    "IGKV1-12",
+    "IGKJ4",
+    "TGTCAAAAGGCTAACAGTATCCCGTTCACTTTC"
+   ]
+  },
+  "GSM8337935": {
+   "heavy_cdr3": "CAKHYYDSGYNYLGYDYW",
+   "heavy_v_gene": "IGHV3-23",
+   "cells_with_this_heavy_chain": 400,
+   "cells_with_any_heavy_chain": 611,
+   "share_of_heavy_chain_cells": 0.6547,
+   "second_heavy_cdr3": "CVKDWRGCSGGSCYWFFSYW",
+   "second_heavy_cells": 53,
+   "light": [
+    "IGKV1-12",
+    "IGKJ4",
+    "TGTCAAAAGGCTAACAGTATCCCGTTCACTTTC"
+   ]
+  },
+  "GSM8337936": {
+   "heavy_cdr3": "CARGEGDSNALHSLSYW",
+   "heavy_v_gene": "IGHV4-34",
+   "cells_with_this_heavy_chain": 614,
+   "cells_with_any_heavy_chain": 899,
+   "share_of_heavy_chain_cells": 0.683,
+   "second_heavy_cdr3": "CARGRGAAAPRRSYWFDPW",
+   "second_heavy_cells": 24,
+   "light": [
+    "IGKV1-17",
+    "IGKJ3",
+    "TGTCTACAGCATAATAATTACCCTCTCACTTTC"
+   ]
+  },
+  "GSM8337937": {
+   "heavy_cdr3": "CARGEGDSNALHSLSYW",
+   "heavy_v_gene": "IGHV4-34",
+   "cells_with_this_heavy_chain": 401,
+   "cells_with_any_heavy_chain": 584,
+   "share_of_heavy_chain_cells": 0.6866,
+   "second_heavy_cdr3": "CARSSYSNSWYAFDDW",
+   "second_heavy_cells": 6,
+   "light": [
+    "IGKV1-17",
+    "IGKJ3",
+    "TGTCTACAGCATAATAATTACCCTCTCACTTTC"
+   ]
+  },
+  "GSM8337938": {
+   "heavy_cdr3": "CARRLVAGTADSW",
+   "heavy_v_gene": "IGHV3-11",
+   "cells_with_this_heavy_chain": 60,
+   "cells_with_any_heavy_chain": 189,
+   "share_of_heavy_chain_cells": 0.3175,
+   "second_heavy_cdr3": "CARDLAVGRFDPW",
+   "second_heavy_cells": 22,
+   "light": [
+    "IGLV2-14",
+    "IGLJ7",
+    "TGCAGTTCATATAGAGGCAGCAGCACTCTCGGCGTCTTC"
+   ]
+  },
+  "GSM8337939": {
+   "heavy_cdr3": "CARRLVAGTADSW",
+   "heavy_v_gene": "IGHV3-11",
+   "cells_with_this_heavy_chain": 119,
+   "cells_with_any_heavy_chain": 246,
+   "share_of_heavy_chain_cells": 0.4837,
+   "second_heavy_cdr3": "CARDLAVGRFDPW",
+   "second_heavy_cells": 16,
+   "light": [
+    "IGLV2-14",
+    "IGLJ7",
+    "TGCAGTTCATATAGAGGCAGCAGCACTCTCGGCGTCTTC"
+   ]
+  },
+  "GSM8337940": {
+   "heavy_cdr3": "CAGHDGFSFDNW",
+   "heavy_v_gene": "IGHV4-34",
+   "cells_with_this_heavy_chain": 340,
+   "cells_with_any_heavy_chain": 402,
+   "share_of_heavy_chain_cells": 0.8458,
+   "second_heavy_cdr3": "CARYRGGVRAPYGMDVW",
+   "second_heavy_cells": 3,
+   "light": [
+    "IGKV1D-39",
+    "IGKJ1",
+    "TGTCAACAGAGTTACAGTACCCCTCGGACGTTC"
+   ]
+  },
+  "GSM8337941": {
+   "heavy_cdr3": "CAGHDGFSFDNW",
+   "heavy_v_gene": "IGHV4-34",
+   "cells_with_this_heavy_chain": 446,
+   "cells_with_any_heavy_chain": 641,
+   "share_of_heavy_chain_cells": 0.6958,
+   "second_heavy_cdr3": "CAGGGNNYNFW",
+   "second_heavy_cells": 62,
+   "light": [
+    "IGKV1D-39",
+    "IGKJ1",
+    "TGTCAACAGAGTTACAGTACCCCTCGGACGTTC"
+   ]
+  },
+  "GSM8337942": {
+   "heavy_cdr3": "CASRSTGSSNW",
+   "heavy_v_gene": "IGHV4-34",
+   "cells_with_this_heavy_chain": 153,
+   "cells_with_any_heavy_chain": 469,
+   "share_of_heavy_chain_cells": 0.3262,
+   "second_heavy_cdr3": "CGRTPYSGSGRGGMDVW",
+   "second_heavy_cells": 67,
+   "light": [
+    "IGLV1-40",
+    "IGLJ7",
+    "TGCAGTTCATATACAAGCAGCAGCACTTATGTCTTC"
+   ]
+  },
+  "GSM8337943": {
+   "heavy_cdr3": "CARGLGSGWSVYMDVW",
+   "heavy_v_gene": "IGHV3-7",
+   "cells_with_this_heavy_chain": 279,
+   "cells_with_any_heavy_chain": 674,
+   "share_of_heavy_chain_cells": 0.4139,
+   "second_heavy_cdr3": "CARHINIVEVPASGDYYFDYW",
+   "second_heavy_cells": 231,
+   "light": [
+    "IGKV1-12",
+    "IGKJ1",
+    "TGTCAACAGGCTAACAGTTTCCCTCTGACGTTC"
+   ]
+  },
+  "GSM8337944": {
+   "heavy_cdr3": "CARGLGSGWSVYMDVW",
+   "heavy_v_gene": "IGHV3-7",
+   "cells_with_this_heavy_chain": 290,
+   "cells_with_any_heavy_chain": 347,
+   "share_of_heavy_chain_cells": 0.8357,
+   "second_heavy_cdr3": "CARGGSLRFLEWSMDVW",
+   "second_heavy_cells": 4,
+   "light": [
+    "IGKV1-12",
+    "IGKJ1",
+    "TGTCAACAGGCTAACAGTTTCCCTCTGACGTTC"
+   ]
+  },
+  "GSM8337945": {
+   "heavy_cdr3": "CARQGRHSMGPYYFDYW",
+   "heavy_v_gene": "IGHV4-59",
+   "cells_with_this_heavy_chain": 482,
+   "cells_with_any_heavy_chain": 830,
+   "share_of_heavy_chain_cells": 0.5807,
+   "second_heavy_cdr3": "CAGGFYSNSLGQKALDAW",
+   "second_heavy_cells": 284,
+   "light": [
+    "IGKV1-33",
+    "IGKJ5",
+    "TGTCAACACTATGATGATGTCTTTCCGACCTTC"
+   ]
+  },
+  "GSM8337946": {
+   "heavy_cdr3": "CARLNWGRLDYW",
+   "heavy_v_gene": "IGHV3-7",
+   "cells_with_this_heavy_chain": 172,
+   "cells_with_any_heavy_chain": 227,
+   "share_of_heavy_chain_cells": 0.7577,
+   "second_heavy_cdr3": "CAKDPSRVLWFGANKIDYW",
+   "second_heavy_cells": 2,
+   "light": [
+    "IGKV3-15",
+    "IGKJ2",
+    "TGTCAGCAGTCTAATAACTGGCCGCACACTTTT"
+   ]
+  },
+  "GSM8337947": {
+   "heavy_cdr3": "CARLNWGRLDYW",
+   "heavy_v_gene": "IGHV3-7",
+   "cells_with_this_heavy_chain": 85,
+   "cells_with_any_heavy_chain": 187,
+   "share_of_heavy_chain_cells": 0.4545,
+   "second_heavy_cdr3": "CARVNEDGDYEEATFDYW",
+   "second_heavy_cells": 3,
+   "light": [
+    "IGKV3-15",
+    "IGKJ2",
+    "TGTCAGCAGTCTAATAACTGGCCGCACACTTTT"
+   ]
+  }
+ },
+ "same_dominant_heavy_chain_before_and_after": {
+  "LPL-001": true,
+  "LPL-002": true,
+  "LPL-003": true,
+  "LPL-004": true,
+  "LPL-005": true,
+  "LPL-006": null,
+  "LPL-007": true,
+  "LPL-008": null,
+  "LPL-009": true
+ },
+ "sex_gene_detection_per_file": {
+  "GSM7790713": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.6651
+  },
+  "GSM7790714": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.7899
+  },
+  "GSM7790715": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.6765
+  },
+  "GSM7790716": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.8498
+  },
+  "GSM7790717": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.7267
+  },
+  "GSM7790718": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.7821
+  },
+  "GSM7790719": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.8934
+  },
+  "GSM7790720": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.8313
+  },
+  "GSM7790721": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.7564
+  },
+  "GSM7790722": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.8128
+  },
+  "GSM7790723": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.7596
+  },
+  "GSM7790724": {
+   "XIST": 0.1489,
+   "RPS4Y1": 0.0
+  },
+  "GSM7790725": {
+   "XIST": 0.408,
+   "RPS4Y1": 0.0
+  },
+  "GSM7790726": {
+   "XIST": 0.3684,
+   "RPS4Y1": 0.0
+  },
+  "GSM7790728": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.7786
+  },
+  "GSM7790729": {
+   "XIST": 0.0,
+   "RPS4Y1": 0.7421
+  }
+ },
+ "lpl002_published_target": {
+  "published_cdr3": "CGKHYYDSSSHNLGFDYW",
+  "source": "Supplementary Fig. S2E, 'Clone 1 (Target)'",
+  "dominant_cdr3_in_geo": "CAKHYYDSGYNYLGYDYW",
+  "agrees": false,
+  "motif_check_per_library": {
+   "GSM8337934": {
+    "cells_with_published_cdr3": 73,
+    "of_these_with_published_cdr1_and_cdr2": 73
+   },
+   "GSM8337935": {
+    "cells_with_published_cdr3": 26,
+    "of_these_with_published_cdr1_and_cdr2": 26
+   }
+  }
+ },
+ "geo_label_quirks": [
+  "GSM8337942 is titled LPL6_Post_BCR (treatment Post) but its files are named GSM8337942_Pre6"
+ ],
+ "counts": {
+  "LPL-001": {
+   "follow-up": {
+    "geo_accession": "GSM7790713",
+    "cells_in_file_at_this_time_point": 2959,
+    "cells_passing_quality_filter": 2846,
+    "b_like_cells_by_rna": 541,
+    "b_like_cells_without_a_receptor_sequence": 28,
+    "cells_with_a_receptor_sequence": 1023,
+    "tumor_clone_cells": 1011,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 870,
+     "heavy": 75,
+     "light only": 66
+    },
+    "other_receptor_cells": 12,
+    "tumor mature B": 460,
+    "tumor plasma-like": 49,
+    "tumor intermediate": 502
+   },
+   "baseline": {
+    "geo_accession": "GSM7790714",
+    "cells_in_file_at_this_time_point": 3278,
+    "cells_passing_quality_filter": 2841,
+    "b_like_cells_by_rna": 1047,
+    "b_like_cells_without_a_receptor_sequence": 108,
+    "cells_with_a_receptor_sequence": 986,
+    "tumor_clone_cells": 950,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 812,
+     "heavy": 116,
+     "light only": 22
+    },
+    "other_receptor_cells": 36,
+    "tumor mature B": 706,
+    "tumor plasma-like": 11,
+    "tumor intermediate": 233
+   }
+  },
+  "LPL-002": {
+   "follow-up": {
+    "geo_accession": "GSM7790715",
+    "cells_in_file_at_this_time_point": 2884,
+    "cells_passing_quality_filter": 2745,
+    "b_like_cells_by_rna": 1565,
+    "b_like_cells_without_a_receptor_sequence": 1098,
+    "cells_with_a_receptor_sequence": 521,
+    "tumor_clone_cells": 309,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 294,
+     "heavy": 7,
+     "light only": 8
+    },
+    "other_receptor_cells": 212,
+    "tumor mature B": 290,
+    "tumor plasma-like": 6,
+    "tumor intermediate": 13,
+    "cells_with_the_published_target_heavy_chain": 51
+   },
+   "baseline": {
+    "geo_accession": "GSM7790716",
+    "cells_in_file_at_this_time_point": 1282,
+    "cells_passing_quality_filter": 1245,
+    "b_like_cells_by_rna": 672,
+    "b_like_cells_without_a_receptor_sequence": 66,
+    "cells_with_a_receptor_sequence": 619,
+    "tumor_clone_cells": 411,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 391,
+     "heavy": 1,
+     "light only": 19
+    },
+    "other_receptor_cells": 208,
+    "tumor mature B": 400,
+    "tumor plasma-like": 0,
+    "tumor intermediate": 11,
+    "cells_with_the_published_target_heavy_chain": 24
+   }
+  },
+  "LPL-003": {
+   "follow-up": {
+    "geo_accession": "GSM7790717",
+    "cells_in_file_at_this_time_point": 4210,
+    "cells_passing_quality_filter": 4080,
+    "b_like_cells_by_rna": 1244,
+    "b_like_cells_without_a_receptor_sequence": 502,
+    "cells_with_a_receptor_sequence": 916,
+    "tumor_clone_cells": 657,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 587,
+     "heavy": 2,
+     "light only": 68
+    },
+    "other_receptor_cells": 259,
+    "tumor mature B": 151,
+    "tumor plasma-like": 213,
+    "tumor intermediate": 293
+   },
+   "baseline": {
+    "geo_accession": "GSM7790718",
+    "cells_in_file_at_this_time_point": 3212,
+    "cells_passing_quality_filter": 3098,
+    "b_like_cells_by_rna": 801,
+    "b_like_cells_without_a_receptor_sequence": 281,
+    "cells_with_a_receptor_sequence": 554,
+    "tumor_clone_cells": 383,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 382,
+     "heavy": 1,
+     "light only": 0
+    },
+    "other_receptor_cells": 171,
+    "tumor mature B": 161,
+    "tumor plasma-like": 83,
+    "tumor intermediate": 139
+   }
+  },
+  "LPL-004": {
+   "follow-up": {
+    "geo_accession": "GSM7790719",
+    "cells_in_file_at_this_time_point": 1960,
+    "cells_passing_quality_filter": 1877,
+    "b_like_cells_by_rna": 297,
+    "b_like_cells_without_a_receptor_sequence": 166,
+    "cells_with_a_receptor_sequence": 143,
+    "tumor_clone_cells": 33,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 31,
+     "heavy": 0,
+     "light only": 2
+    },
+    "other_receptor_cells": 110,
+    "tumor mature B": 7,
+    "tumor plasma-like": 24,
+    "tumor intermediate": 2
+   },
+   "baseline": {
+    "geo_accession": "GSM7790720",
+    "cells_in_file_at_this_time_point": 1912,
+    "cells_passing_quality_filter": 1796,
+    "b_like_cells_by_rna": 434,
+    "b_like_cells_without_a_receptor_sequence": 232,
+    "cells_with_a_receptor_sequence": 216,
+    "tumor_clone_cells": 97,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 94,
+     "heavy": 1,
+     "light only": 2
+    },
+    "other_receptor_cells": 119,
+    "tumor mature B": 81,
+    "tumor plasma-like": 16,
+    "tumor intermediate": 0
+   }
+  },
+  "LPL-005": {
+   "follow-up": {
+    "geo_accession": "GSM7790721",
+    "cells_in_file_at_this_time_point": 3268,
+    "cells_passing_quality_filter": 2467,
+    "b_like_cells_by_rna": 442,
+    "b_like_cells_without_a_receptor_sequence": 75,
+    "cells_with_a_receptor_sequence": 395,
+    "tumor_clone_cells": 335,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 317,
+     "heavy": 2,
+     "light only": 16
+    },
+    "other_receptor_cells": 60,
+    "tumor mature B": 217,
+    "tumor plasma-like": 79,
+    "tumor intermediate": 39
+   },
+   "baseline": {
+    "geo_accession": "GSM7790722",
+    "cells_in_file_at_this_time_point": 2051,
+    "cells_passing_quality_filter": 1795,
+    "b_like_cells_by_rna": 437,
+    "b_like_cells_without_a_receptor_sequence": 69,
+    "cells_with_a_receptor_sequence": 405,
+    "tumor_clone_cells": 293,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 267,
+     "heavy": 7,
+     "light only": 19
+    },
+    "other_receptor_cells": 112,
+    "tumor mature B": 211,
+    "tumor plasma-like": 36,
+    "tumor intermediate": 46
+   }
+  },
+  "LPL-006": {
+   "baseline": {
+    "geo_accession": "GSM7790723",
+    "cells_in_file_at_this_time_point": 1549,
+    "cells_passing_quality_filter": 1427,
+    "b_like_cells_by_rna": 655,
+    "b_like_cells_without_a_receptor_sequence": 199,
+    "cells_with_a_receptor_sequence": 492,
+    "tumor_clone_cells": 141,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 5,
+     "heavy": 135,
+     "light only": 1
+    },
+    "other_receptor_cells": 351,
+    "tumor mature B": 112,
+    "tumor plasma-like": 21,
+    "tumor intermediate": 8
+   }
+  },
+  "LPL-007": {
+   "follow-up": {
+    "geo_accession": "GSM7790724",
+    "cells_in_file_at_this_time_point": 4745,
+    "cells_passing_quality_filter": 4714,
+    "b_like_cells_by_rna": 1235,
+    "b_like_cells_without_a_receptor_sequence": 1105,
+    "cells_with_a_receptor_sequence": 237,
+    "tumor_clone_cells": 151,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 149,
+     "heavy": 0,
+     "light only": 2
+    },
+    "other_receptor_cells": 86,
+    "tumor mature B": 60,
+    "tumor plasma-like": 63,
+    "tumor intermediate": 28
+   },
+   "baseline": {
+    "geo_accession": "GSM7790725",
+    "cells_in_file_at_this_time_point": 2855,
+    "cells_passing_quality_filter": 2794,
+    "b_like_cells_by_rna": 689,
+    "b_like_cells_without_a_receptor_sequence": 397,
+    "cells_with_a_receptor_sequence": 314,
+    "tumor_clone_cells": 264,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 262,
+     "heavy": 0,
+     "light only": 2
+    },
+    "other_receptor_cells": 50,
+    "tumor mature B": 235,
+    "tumor plasma-like": 28,
+    "tumor intermediate": 1
+   }
+  },
+  "LPL-008": {
+   "baseline": {
+    "geo_accession": "GSM7790726",
+    "cells_in_file_at_this_time_point": 805,
+    "cells_passing_quality_filter": 756,
+    "b_like_cells_by_rna": 111,
+    "b_like_cells_without_a_receptor_sequence": 7,
+    "cells_with_a_receptor_sequence": 121,
+    "tumor_clone_cells": 8,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 3,
+     "heavy": 0,
+     "light only": 5
+    },
+    "other_receptor_cells": 113,
+    "tumor mature B": 0,
+    "tumor plasma-like": 0,
+    "tumor intermediate": 8
+   },
+   "follow-up": {
+    "geo_accession": "GSM7790726",
+    "cells_in_file_at_this_time_point": 866,
+    "cells_passing_quality_filter": 838,
+    "b_like_cells_by_rna": 39,
+    "b_like_cells_without_a_receptor_sequence": 2,
+    "cells_with_a_receptor_sequence": 48,
+    "tumor_clone_cells": 10,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 4,
+     "heavy": 0,
+     "light only": 6
+    },
+    "other_receptor_cells": 38,
+    "tumor mature B": 0,
+    "tumor plasma-like": 0,
+    "tumor intermediate": 10
+   }
+  },
+  "LPL-009": {
+   "follow-up": {
+    "geo_accession": "GSM7790728",
+    "cells_in_file_at_this_time_point": 2412,
+    "cells_passing_quality_filter": 2227,
+    "b_like_cells_by_rna": 296,
+    "b_like_cells_without_a_receptor_sequence": 79,
+    "cells_with_a_receptor_sequence": 229,
+    "tumor_clone_cells": 174,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 108,
+     "heavy": 58,
+     "light only": 8
+    },
+    "other_receptor_cells": 55,
+    "tumor mature B": 141,
+    "tumor plasma-like": 11,
+    "tumor intermediate": 22
+   },
+   "baseline": {
+    "geo_accession": "GSM7790729",
+    "cells_in_file_at_this_time_point": 1614,
+    "cells_passing_quality_filter": 1586,
+    "b_like_cells_by_rna": 212,
+    "b_like_cells_without_a_receptor_sequence": 52,
+    "cells_with_a_receptor_sequence": 173,
+    "tumor_clone_cells": 78,
+    "tumor_clone_cells_by_evidence": {
+     "heavy+light": 39,
+     "heavy": 39,
+     "light only": 0
+    },
+    "other_receptor_cells": 95,
+    "tumor mature B": 55,
+    "tumor plasma-like": 12,
+    "tumor intermediate": 11
+   }
+  }
+ },
+ "minimum_cells": 25,
+ "pairs_with_enough_cells": {
+  "tumor mature B": {
+   "patients": [
+    "LPL-001",
+    "LPL-002",
+    "LPL-003",
+    "LPL-005",
+    "LPL-007",
+    "LPL-009"
+   ],
+   "pairs": 6
+  },
+  "tumor plasma-like": {
+   "patients": [
+    "LPL-003"
+   ],
+   "pairs": 1
+  },
+  "tumor clone (all)": {
+   "patients": [
+    "LPL-001",
+    "LPL-002",
+    "LPL-003",
+    "LPL-004",
+    "LPL-005",
+    "LPL-007",
+    "LPL-009"
+   ],
+   "pairs": 7
+  }
+ }
+}

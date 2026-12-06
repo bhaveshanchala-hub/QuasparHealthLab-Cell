@@ -265,6 +265,15 @@ python tests/test_cycle_response.py
 
 For the same drug, dose and 24-hour exposure, how close is each model to the measured change in cycling fraction, and can it order two cell lines that respond differently? A panel of 318 cases (11 drugs, 99 cell lines, 98 donors) was chosen from MIX-Seq metadata by a written rule before any response was read, with a prior-exposure audit for both models. The frozen QHL checkpoint (digest verified) answered 246 cases and abstained on 72; those predictions are hashed in `lock.json`. **The pre-registered conversion from CellGemma's predicted expression to a cycling-fraction change failed its development check** (out-of-fold error 2.18 pp against an allowed 1.86 pp; correlation 0.80), A separately versioned three-number conversion, fitted on the same inspected rows and frozen before fresh wells were read, then missed the same bar on 2,320 fresh Tahoe rows (82 new drugs): correlation 0.870 passes, error 2.09 pp against an allowed 2.02 pp does not. So CellGemma has not been run, no GPU has been rented and nothing has been scored. No MIX-Seq expression matrix has been fetched; sci-Plex 3 and CTRPv2 stay sealed. Method and reproduction: [docs/blind-comparison.md](docs/blind-comparison.md); status, digests and what is missing: [experiments/blind-comparison-1/summary.md](experiments/blind-comparison-1/summary.md).
 
+## Gene response (Helios Lab, exploratory): which genes changed in which tumor cells after an intervention?
+
+- **Screen.** The workspace's **Gene response** tab reads a coded sample manifest, a gene-expression table and an optional candidate table on this machine. It shows paired baseline and follow-up values, the unit, the signed change, cell counts and source for one patient or all patients. Measured values only.
+- **Public example.** GSE243545 (idiotype DNA vaccine, lymphoplasmacytic lymphoma): 8 of 9 patients have both time points; 6 give a usable pair in mature B tumor cells and 7 in all tumor-clone cells.
+- **Reproduction.** The published IGF1 rise in plasma-like tumor cells did not reproduce with the cell groups that can be rebuilt from the public files.
+- **Held-out test.** A personal predictor using baseline RNA lost to predicting zero change (mean absolute error 0.218 against 0.183 log2 in 6 patients), so the screen makes no prediction.
+
+Details: [docs/gene-response.md](docs/gene-response.md). Results on one page: [experiments/helios-response-1/results.md](experiments/helios-response-1/results.md).
+
 ## Literature evidence (development): can published experiments improve the cell-state prediction?
 
 `src/literature_corpus.py`, `src/literature_extract.py` and `src/literature_benchmark.py` test one question. For the 131 Tahoe compounds, do previously published experiments improve prediction of the 24-hour change in cycling-cell fraction?

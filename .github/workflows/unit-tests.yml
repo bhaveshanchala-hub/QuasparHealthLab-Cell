@@ -58,4 +58,6 @@ jobs:
           python tests/test_blind_conversion_check2.py
           python tests/test_blind_reveal.py
           python tests/test_reporter_check.py
+          python tests/test_helios_study.py
+          python tests/test_gene_response.py
           python tests/install_check.py --fresh

@@ -256,6 +256,30 @@ Without a held-out prediction:
 JSON. The method and the held-out benchmark are in
 [cell-state.md](cell-state.md).
 
+### 6. Gene response (measured RNA before and after an intervention)
+
+This tab has its own three uploads and does not change the comparison
+session: a coded sample manifest, a gene-expression table and an optional
+table of up to ten vaccine candidates.
+
+1. Upload the manifest, then the expression file, or press *Load public
+   example* (GSE243545 aggregates, real public data).
+2. Choose a patient, intervention, follow-up time point, cell population and
+   gene. Switch between *This patient* and *All patients*.
+3. The tab shows:
+   - paired baseline and follow-up dots, the values and their unit, the signed
+     change, the cell count and the source of each value;
+   - "follow-up unavailable" for a patient with a baseline and no follow-up;
+   - the population's share of the sample's cells in a separate table, apart
+     from RNA inside the population;
+   - each candidate's source gene or alteration and any lab-supplied
+     immune-recognition result, with what the RNA observation is attached to.
+
+It shows measured values only and makes no prediction. *New session* clears
+its uploads. `python src/gene_response.py view …` prints the same JSON. The
+file formats, the public example and the held-out test are in
+[gene-response.md](gene-response.md).
+
 ## When a prediction is withheld
 
 Every withheld value shows the checkpoint, the supported domain and the

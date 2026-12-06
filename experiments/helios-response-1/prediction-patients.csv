@@ -1,0 +1,14 @@
+test,population,patient,cells_baseline_half_a,cells_baseline_half_b,cells_follow_up,eligible_genes,noise_threshold,genes_changed,mean_absolute_change,personal_slope,zero_change|mean_absolute_error,zero_change|coverage,zero_change|direction_accuracy,cohort_mean_change|mean_absolute_error,cohort_mean_change|coverage,cohort_mean_change|direction_accuracy,personal_baseline|mean_absolute_error,personal_baseline|coverage,personal_baseline|direction_accuracy
+primary,tumor mature B,LPL-001,353,353,460,1740,0.5,456,0.393,-0.0358,0.393,0.0,,0.4012,0.2873,0.4046,0.3883,0.2785,0.6378
+primary,tumor mature B,LPL-002,200,200,290,1740,0.5,5,0.0892,-0.4798,0.0892,0.0,,0.1271,0.8,0.5,0.1289,0.8,0.25
+primary,tumor mature B,LPL-003,80,80,151,1740,0.5,47,0.1569,-0.4715,0.1569,0.0,,0.1985,0.6383,0.6,0.1962,0.4894,0.7826
+primary,tumor mature B,LPL-005,105,105,217,1740,0.5,12,0.1207,-0.5183,0.1207,0.0,,0.1542,0.75,0.3333,0.1735,0.8333,0.5
+primary,tumor mature B,LPL-007,117,117,60,1740,0.5,17,0.1413,-0.5123,0.1413,0.0,,0.1662,0.4118,0.4286,0.1898,0.8235,0.7143
+primary,tumor mature B,LPL-009,27,27,141,1740,0.5867,37,0.1957,-0.5259,0.1957,0.0,,0.2163,0.4865,0.5556,0.2327,0.7568,0.5714
+secondary,tumor clone (all),LPL-001,475,475,1011,2359,0.5,511,0.3507,0.0848,0.3507,0.0,,0.3714,0.499,0.5176,0.3983,0.5479,0.3071
+secondary,tumor clone (all),LPL-002,205,205,309,2359,0.5,6,0.0918,-0.3666,0.0918,0.0,,0.1333,0.8333,0.6,0.145,0.5,1.0
+secondary,tumor clone (all),LPL-003,191,191,657,2359,0.5,41,0.129,-0.3263,0.129,0.0,,0.1618,0.6341,0.6538,0.1496,0.6341,0.7692
+secondary,tumor clone (all),LPL-004,48,48,33,2359,0.5173,564,0.3714,-0.4689,0.3714,0.0,,0.37,0.3972,0.625,0.4006,0.5213,0.398
+secondary,tumor clone (all),LPL-005,146,146,335,2359,0.5,41,0.1307,-0.3724,0.1307,0.0,,0.1309,0.878,0.8611,0.1438,0.878,0.8611
+secondary,tumor clone (all),LPL-007,132,132,151,2359,0.5,63,0.1549,-0.3573,0.1549,0.0,,0.1484,0.8254,0.9615,0.155,0.873,0.9455
+secondary,tumor clone (all),LPL-009,39,39,174,2359,0.5358,102,0.1903,-0.3583,0.1903,0.0,,0.2469,0.7647,0.0769,0.2495,0.8824,0.1444
