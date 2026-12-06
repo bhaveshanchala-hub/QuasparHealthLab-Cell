@@ -23,7 +23,7 @@ import gene_response as gr  # noqa: E402
 
 UNIT = "log2(1 + counts per 10,000)"
 HEADER = "measurement_id,patient_id,intervention,time_point,baseline,cell_population,cells,sample_id,sample_cells,unit,source"
-# P01: one candidate, two follow-up time points. P02: two candidates given together; the plasma share rises while
+# P01: one documented candidate, two follow-up time points. P02: a documented combination; the plasma share rises while
 # RNA inside the population stays put. P03: baseline only. P04: no plasma cells at follow-up; few B cells.
 ROWS = [
     ("M01", "P01", "vaccine V", "before", "yes", "tumor B", 400, "S01", 1000),
@@ -61,12 +61,29 @@ def expression(table=EXPRESSION, ids=None, extra=()):
     return ("\n".join(lines) + "\n").encode()
 
 
+# Four synthetic candidate files. LEGACY has no status column, as files written before statuses existed.
+LEGACY_HEADER = ("candidate_id,intervention,source_gene_or_alteration,patient_id,recognition_assay,recognition_result,"
+                 "recognition_source\n")
+LEGACY = (LEGACY_HEADER +
+          "C1,vaccine V,GENEA p.V600E,P01,IFN-gamma ELISpot,positive (synthetic),lab record R1\n"
+          "C2A,vaccine V,GENEB frameshift,P02,IFN-gamma ELISpot,negative (synthetic),lab record R2\n"
+          "C2B,vaccine V,GENEC fusion,P02,,,\n"
+          "C3,vaccine V,GENED p.G12D,P03,,,\n").encode()
+STATUS_HEADER = ("candidate_id,intervention,source_gene_or_alteration,patient_id,status,administration_source,"
+                 "recognition_assay,recognition_result,recognition_source\n")
+ONE_PROPOSED = (STATUS_HEADER + "N1,vaccine V,GENEA p.V600E,P01,proposed,,,,\n").encode()
+TEN_PROPOSED = (STATUS_HEADER + "".join(f"N{i},vaccine V,GENE{i} variant,P01,proposed,,,,\n" for i in range(1, 11))).encode()
+# P01: one documented candidate. P02: two documented together and one only proposed. P03: documented, baseline only.
 CANDIDATES = (
-    "candidate_id,intervention,source_gene_or_alteration,patient_id,recognition_assay,recognition_result,recognition_source\n"
-    "C1,vaccine V,GENEA p.V600E,P01,IFN-gamma ELISpot,positive (synthetic),lab record R1\n"
-    "C2A,vaccine V,GENEB frameshift,P02,IFN-gamma ELISpot,negative (synthetic),lab record R2\n"
-    "C2B,vaccine V,GENEC fusion,P02,,,\n"
-    "C3,vaccine V,GENED p.G12D,P03,,,\n").encode()
+    STATUS_HEADER +
+    "C1,vaccine V,GENEA p.V600E,P01,documented as administered,dosing log D1 (synthetic),IFN-gamma ELISpot,positive (synthetic),lab record R1\n"
+    "C2A,vaccine V,GENEB frameshift,P02,documented as administered,dosing log D2 (synthetic),IFN-gamma ELISpot,negative (synthetic),lab record R2\n"
+    "C2B,vaccine V,GENEC fusion,P02,Documented_as_Administered,pharmacy record D3 (synthetic),,,\n"
+    "C2C,vaccine V,GENEE splice,P02,proposed,,,,\n"
+    "C3,vaccine V,GENED p.G12D,P03,documented as administered,dosing log D4 (synthetic),,,\n").encode()
+NO_CONTROL = ("A before/after difference without a control arm does not show that the intervention caused it: time, "
+              "sampling and handling change RNA too.")
+NOT_INFERRED = "Helios does not infer administration from the number of rows uploaded."
 
 
 def loaded(candidates=CANDIDATES):
@@ -93,7 +110,9 @@ class Uploads(unittest.TestCase):
         self.assertEqual(state["patients_baseline_only"], ["P03"])
         self.assertEqual(state["follow_up_time_points"], {"vaccine V": ["week 12", "week 24"]})
         self.assertEqual(state["cell_populations"], ["tumor B", "tumor plasma"])
-        self.assertEqual((state["measurements"], state["genes"], state["candidates"]), (12, 2, 4))
+        self.assertEqual((state["measurements"], state["genes"], state["candidates"]), (12, 2, 5))
+        self.assertEqual(state["candidate_statuses"],
+                         {"proposed": 1, "documented as administered": 4, "unknown": 0})
 
     def test_a_tab_separated_file_and_a_byte_order_mark_are_read(self):
         data = gr.GeneResponseData()
@@ -302,69 +321,238 @@ class View(unittest.TestCase):
 
 
 class Candidates(unittest.TestCase):
-    def test_one_delivered_candidate_is_linked_with_its_recognition_evidence(self):
-        c = loaded().view(patient="P01", gene="GENE1")["candidates"]
+    """A candidate is proposed, documented as administered, or unknown. Only the recorded status decides what an RNA
+    observation is attached to; the number of rows in the file decides nothing."""
+
+    def view(self, candidates, patient="P01", population="tumor B", **more):
+        return loaded(candidates).view(patient=patient, population=population, gene="GENE1", **more)["candidates"]
+
+    # -- case 1: one proposed candidate -----------------------------------------------------------------------
+    def test_one_proposed_candidate_is_not_treated_as_administered(self):
+        data = loaded(ONE_PROPOSED)
+        self.assertEqual(data.state()["candidate_statuses"], {"proposed": 1, "documented as administered": 0, "unknown": 0})
+        c = self.view(ONE_PROPOSED)
+        self.assertEqual(c["status_counts"], {"proposed": 1, "documented as administered": 0, "unknown": 0})
+        self.assertEqual(c["attached_to"], "the intervention")
+        self.assertNotIn("linked_candidate", c)
+        self.assertEqual(c["administrations"], [])
+        self.assertEqual(c["statement"], (
+            "1 candidate is listed for this patient and intervention: 1 proposed. It is not documented as "
+            f"administered. {NOT_INFERRED} The RNA observation belongs to the intervention as named in the manifest "
+            "and is not attached to this candidate."))
+        row = c["rows"][0]
+        self.assertEqual((row["candidate_id"], row["status"], row["administration_source"]), ("N1", "proposed", None))
+        self.assertEqual(row["link"], "not attached: proposed, not documented as administered")
+
+    # -- case 2: ten proposed candidates -----------------------------------------------------------------------
+    def test_ten_proposed_candidates_load_and_none_is_treated_as_administered(self):
+        data = loaded(TEN_PROPOSED)
+        self.assertEqual(data.state()["candidates"], 10)
+        self.assertEqual(data.state()["candidate_statuses"], {"proposed": 10, "documented as administered": 0, "unknown": 0})
+        c = self.view(TEN_PROPOSED)
+        self.assertEqual([r["candidate_id"] for r in c["rows"]], [f"N{i}" for i in range(1, 11)])
+        self.assertEqual({r["status"] for r in c["rows"]}, {"proposed"})
+        self.assertEqual({r["link"] for r in c["rows"]}, {"not attached: proposed, not documented as administered"})
+        self.assertEqual(c["attached_to"], "the intervention")
+        self.assertNotIn("linked_candidate", c)
+        self.assertEqual(c["administrations"], [])
+        self.assertEqual(c["statement"], (
+            "10 candidates are listed for this patient and intervention: 10 proposed. None is documented as "
+            f"administered. {NOT_INFERRED} The RNA observation belongs to the intervention as named in the manifest "
+            "and is not attached to any candidate."))
+        everyone = self.view(TEN_PROPOSED, scope="all")
+        self.assertEqual(everyone["administrations"], [])
+        self.assertEqual(everyone["statement"], (
+            "10 candidates are listed for this intervention: 10 proposed. Across patients the RNA observations "
+            "describe the intervention as given, not any one candidate. No candidate is documented as administered. "
+            + NOT_INFERRED))
+
+    # -- case 3: a legacy file, written before statuses existed -----------------------------------------------
+    def test_a_legacy_file_without_a_status_loads_as_unknown(self):
+        data = loaded(LEGACY)
+        self.assertEqual({c["status"] for c in data.candidates}, {"unknown"})
+        self.assertEqual(data.state()["candidate_statuses"], {"proposed": 0, "documented as administered": 0, "unknown": 4})
+        one = self.view(LEGACY)                                # one row for P01: still not "the delivered candidate"
+        self.assertFalse(one["status_recorded_in_file"])
+        self.assertEqual(one["attached_to"], "the intervention")
+        self.assertNotIn("linked_candidate", one)
+        self.assertEqual(one["administrations"], [])
+        self.assertEqual(one["statement"], (
+            "1 candidate is listed for this patient and intervention: 1 unknown. It is not documented as "
+            f"administered. {NOT_INFERRED} The RNA observation belongs to the intervention as named in the manifest "
+            "and is not attached to this candidate. No status is recorded in this file, so every candidate loads as "
+            "unknown."))
+        self.assertEqual(one["rows"][0]["link"], "not attached: administration status unknown")
+        self.assertEqual(one["rows"][0]["recognition_result"], "positive (synthetic)")      # the evidence is kept
+        two = self.view(LEGACY, patient="P02", population="tumor plasma")   # two rows: not "given together" either
+        self.assertEqual([r["status"] for r in two["rows"]], ["unknown", "unknown"])
+        self.assertEqual(two["attached_to"], "the intervention")
+        self.assertEqual(two["administrations"], [])
+        self.assertNotIn("together", two["statement"])
+        self.assertEqual(two["statement"], (
+            "2 candidates are listed for this patient and intervention: 2 unknown. None is documented as "
+            f"administered. {NOT_INFERRED} The RNA observation belongs to the intervention as named in the manifest "
+            "and is not attached to any candidate. No status is recorded in this file, so every candidate loads as "
+            "unknown."))
+
+    def test_an_empty_status_cell_is_unknown_and_the_three_statuses_are_the_only_ones(self):
+        blank = (STATUS_HEADER + "B1,vaccine V,GENEA p.V600E,P01,,,,,\nB2,vaccine V,GENEB variant,P01,UNKNOWN,,,,\n").encode()
+        c = self.view(blank)
+        self.assertEqual([r["status"] for r in c["rows"]], ["unknown", "unknown"])
+        self.assertTrue(c["status_recorded_in_file"])
+        self.assertNotIn("No status is recorded", c["statement"])
+        self.assertEqual(gr.CANDIDATE_STATUSES, ("proposed", "documented as administered", "unknown"))
+        self.assertEqual(list(loaded().state()["columns"]["candidate_statuses"]), list(gr.CANDIDATE_STATUSES))
+        for word in ("given", "administered", "yes", "planned"):
+            with self.assertRaises(gr.GeneResponseRefused) as caught:
+                loaded((STATUS_HEADER + f"B1,vaccine V,GENEA p.V600E,P01,{word},,,,\n").encode())
+            self.assertIn("is not one of: proposed, documented as administered, unknown", str(caught.exception))
+
+    # -- case 4: a documented combination ----------------------------------------------------------------------
+    def test_a_documented_combination_shows_the_gene_change_for_the_regimen_as_a_whole(self):
+        c = self.view(CANDIDATES, patient="P02", population="tumor plasma")
+        self.assertEqual([(r["candidate_id"], r["status"]) for r in c["rows"]],
+                         [("C2A", "documented as administered"), ("C2B", "documented as administered"), ("C2C", "proposed")])
+        self.assertEqual(c["attached_to"], "the regimen as a whole")
+        self.assertNotIn("linked_candidate", c)
+        self.assertEqual(c["statement"], (
+            "3 candidates are listed for this patient and intervention: 1 proposed, 2 documented as administered. "
+            "C2A and C2B are documented as administered together under this intervention. The experiment cannot "
+            "tell their effects apart, so the observed gene change is shown for the regimen as a whole and is not "
+            "linked to any single candidate. The 1 proposed candidate is not part of it. " + NO_CONTROL))
+        self.assertEqual([r["administration_source"] for r in c["rows"]],
+                         ["dosing log D2 (synthetic)", "pharmacy record D3 (synthetic)", None])
+        self.assertEqual([r["link"] for r in c["rows"]],
+                         ["part of the regimen as a whole; not linked individually"] * 2
+                         + ["not attached: proposed, not documented as administered"])
+        self.assertEqual(len(c["administrations"]), 1)
+        a = c["administrations"][0]
+        self.assertEqual((a["patient_id"], a["candidates"], a["regimen"]), ("P02", ["C2A", "C2B"], "C2A + C2B"))
+        self.assertEqual(a["kind"], "regimen of 2 candidates administered together")
+        self.assertEqual(a["observed_for"], "the regimen as a whole (C2A + C2B)")
+        self.assertEqual([(x["candidate_id"], x["administration_source"]) for x in a["sources"]],
+                         [("C2A", "dosing log D2 (synthetic)"), ("C2B", "pharmacy record D3 (synthetic)")])
+        o = a["observed"]
+        self.assertEqual((o["gene"], o["cell_population"], o["unit"]), ("GENE1", "tumor plasma", UNIT))
+        self.assertEqual((o["baseline_time_point"], o["baseline"], o["follow_up_time_point"], o["follow_up"]),
+                         ("before", 1.25, "week 12", 1.25))
+        self.assertEqual((o["signed_change"], o["direction"], o["follow_up_status"]), (0.0, "no change", "measured"))
+        other = loaded(CANDIDATES).view(patient="P02", population="tumor B", gene="gene2")["candidates"]
+        self.assertEqual(other["administrations"][0]["observed"]["signed_change"], 0.0)
+        self.assertEqual(other["administrations"][0]["observed"]["gene"], "gene2")
+
+    def test_one_documented_candidate_is_linked_with_its_source_and_recognition_evidence(self):
+        c = self.view(CANDIDATES)
         self.assertTrue(c["supplied"])
         self.assertEqual(c["linked_candidate"], "C1")
-        self.assertEqual(c["attached_to"], "the one candidate this intervention delivered")
-        self.assertIn("does not show that the intervention caused it", c["statement"])
+        self.assertEqual(c["attached_to"], "the one candidate documented as administered")
+        self.assertEqual(c["statement"], (
+            "1 candidate is listed for this patient and intervention: 1 documented as administered. C1 is documented "
+            "as administered (source: dosing log D1 (synthetic)). The RNA observation is attached to that documented "
+            "administration. " + NO_CONTROL))
         row = c["rows"][0]
         self.assertEqual((row["candidate_id"], row["source_gene_or_alteration"]), ("C1", "GENEA p.V600E"))
+        self.assertEqual((row["status"], row["administration_source"]),
+                         ("documented as administered", "dosing log D1 (synthetic)"))
         self.assertEqual((row["recognition_assay"], row["recognition_result"], row["recognition_source"]),
                          ("IFN-gamma ELISpot", "positive (synthetic)", "lab record R1"))
         self.assertEqual(row["recognition"], "measured (as supplied by the lab)")
+        self.assertEqual(row["link"], "attached: the one candidate documented as administered")
+        a = c["administrations"][0]
+        self.assertEqual((a["kind"], a["observed_for"]), ("one candidate", "the documented administration of C1"))
+        self.assertEqual((a["observed"]["baseline"], a["observed"]["follow_up"], a["observed"]["signed_change"]),
+                         (2.0, 3.5, 1.5))
 
-    def test_candidates_given_together_attach_the_observation_to_the_vaccine_as_a_whole(self):
-        c = loaded().view(patient="P02", population="tumor plasma", gene="GENE1")["candidates"]
-        self.assertEqual([r["candidate_id"] for r in c["rows"]], ["C2A", "C2B"])
-        self.assertEqual(c["attached_to"], "the vaccine as a whole")
+    def test_a_documented_candidate_beside_unknown_ones_is_not_linked_individually(self):
+        mixed = CANDIDATES + b"C1X,vaccine V,GENEF variant,P01,unknown,,,,\nC1Y,vaccine V,GENEG variant,P01,,,,,\n"
+        c = self.view(mixed)
+        self.assertEqual(c["attached_to"], "the intervention")
         self.assertNotIn("linked_candidate", c)
-        self.assertIn("cannot tell their effects apart", c["statement"])
-        self.assertEqual(c["rows"][1]["recognition"], "none supplied")
-        self.assertIsNone(c["rows"][1]["recognition_result"])
+        self.assertEqual(c["statement"], (
+            "3 candidates are listed for this patient and intervention: 1 documented as administered, 2 unknown. C1 "
+            "is documented as administered (source: dosing log D1 (synthetic)). 2 other candidates have unknown "
+            "status, so Helios cannot tell whether C1 was given alone and does not link the RNA observation to it "
+            "individually. " + NO_CONTROL))
+        self.assertEqual([r["link"] for r in c["rows"]],
+                         ["documented as administered; not linked individually"]
+                         + ["not attached: administration status unknown"] * 2)
+        self.assertEqual(c["administrations"][0]["candidates"], ["C1"])      # the documented one is still shown
 
-    def test_across_patients_nothing_is_linked_to_a_single_candidate(self):
-        c = loaded().view(population="tumor B", gene="GENE1", scope="all")["candidates"]
-        self.assertEqual(c["attached_to"], "the vaccine as a whole")
+    def test_a_documented_administration_needs_a_source_and_a_source_needs_that_status(self):
+        with self.assertRaises(gr.GeneResponseRefused) as caught:
+            loaded((STATUS_HEADER + "B1,vaccine V,GENEA p.V600E,P01,documented as administered,,,,\n").encode())
+        self.assertIn("has status 'documented as administered' but administration_source is empty", str(caught.exception))
+        for status in ("proposed", "unknown", ""):
+            with self.assertRaises(gr.GeneResponseRefused) as caught:
+                loaded((STATUS_HEADER + f"B1,vaccine V,GENEA p.V600E,P01,{status},dosing log,,,\n").encode())
+            self.assertIn("A source belongs to a documented administration", str(caught.exception))
+
+    def test_across_patients_each_documented_regimen_is_shown_as_a_whole(self):
+        c = self.view(CANDIDATES, scope="all")
+        self.assertEqual(c["attached_to"], "the intervention as a whole")
         self.assertNotIn("linked_candidate", c)
-        self.assertEqual(len(c["rows"]), 4)
-        self.assertIn("Several candidates were given together", c["statement"])
+        self.assertEqual(len(c["rows"]), 5)
+        self.assertEqual(c["statement"], (
+            "5 candidates are listed for this intervention: 1 proposed, 4 documented as administered. Across patients "
+            "the RNA observations describe the intervention as given, not any one candidate. At least one patient "
+            "has several candidates documented as administered together; the observed gene change is shown for each "
+            "patient's regimen as a whole."))
+        self.assertEqual([(a["patient_id"], a["regimen"]) for a in c["administrations"]],
+                         [("P01", "C1"), ("P02", "C2A + C2B"), ("P03", "C3")])
+        self.assertEqual([a["observed"]["signed_change"] for a in c["administrations"]], [1.5, 0.25, None])
+        self.assertEqual(c["administrations"][2]["observed"]["follow_up_status"], "follow-up unavailable")
+        self.assertEqual({r["link"] for r in c["rows"] if r["status"] != "proposed"},
+                         {"documented as administered; not linked individually"})
 
     def test_without_a_follow_up_there_is_no_response_to_attach(self):
-        c = loaded().view(patient="P03", population="tumor B", gene="GENE1")["candidates"]
+        c = self.view(CANDIDATES, patient="P03")
         self.assertEqual([r["candidate_id"] for r in c["rows"]], ["C3"])
         self.assertNotIn("linked_candidate", c)
         self.assertEqual(c["attached_to"], "nothing yet")
+        self.assertEqual(c["rows"][0]["link"], "nothing to attach: no follow-up measurement")
+        self.assertEqual(c["rows"][0]["administration_source"], "dosing log D4 (synthetic)")
+        self.assertIsNone(c["administrations"][0]["observed"]["signed_change"])
+        self.assertIn("No follow-up measurement is available", c["statement"])
 
-    def test_a_candidate_for_every_patient_counts_as_given_with_the_patients_own(self):
-        shared = CANDIDATES + b"C0,vaccine V,shared adjuvant antigen,,,,\n"
-        c = loaded(shared).view(patient="P01", gene="GENE1")["candidates"]
+    def test_a_documented_candidate_for_every_patient_joins_the_patients_own_regimen(self):
+        shared = CANDIDATES + b"C0,vaccine V,shared adjuvant antigen,,documented as administered,protocol P (synthetic),,,\n"
+        c = self.view(shared)
         self.assertEqual([r["candidate_id"] for r in c["rows"]], ["C1", "C0"])
-        self.assertEqual(c["attached_to"], "the vaccine as a whole")
+        self.assertEqual(c["attached_to"], "the regimen as a whole")
         self.assertNotIn("linked_candidate", c)
+        self.assertEqual(c["administrations"][0]["regimen"], "C1 + C0")
+        proposed = CANDIDATES + b"C0,vaccine V,shared adjuvant antigen,,proposed,,,,\n"
+        c = self.view(proposed)                                # a proposed row beside it changes nothing
+        self.assertEqual((c["linked_candidate"], c["administrations"][0]["regimen"]), ("C1", "C1"))
+        self.assertIn("The 1 proposed candidate is not part of it.", c["statement"])
+
+    def test_the_row_count_never_decides_administration(self):
+        for n in range(1, 11):
+            for status in ("proposed", "unknown", ""):
+                rows = "".join(f"K{i},vaccine V,GENE{i} variant,P01,{status},,,,\n" for i in range(n))
+                c = self.view((STATUS_HEADER + rows).encode())
+                self.assertEqual((len(c["rows"]), c["attached_to"], c["administrations"]), (n, "the intervention", []))
+                self.assertNotIn("linked_candidate", c)
+                self.assertFalse(any(r["link"].startswith("attached:") or "regimen" in r["link"] for r in c["rows"]))
 
     def test_no_table_and_no_candidate_for_the_patient(self):
         c = loaded(None).view(patient="P01", gene="GENE1")["candidates"]
         self.assertFalse(c["supplied"])
-        c = loaded().view(patient="P04", population="tumor B", gene="GENE1")["candidates"]
-        self.assertEqual((c["rows"], c["attached_to"]), ([], "the intervention"))
+        c = self.view(CANDIDATES, patient="P04")
+        self.assertEqual((c["rows"], c["attached_to"], c["administrations"]), ([], "the intervention", []))
+        self.assertEqual(c["statement"], "No candidate is listed for this patient and intervention.")
 
     def test_more_than_ten_candidates_and_unknown_interventions_are_refused(self):
-        header = CANDIDATES.split(b"\n")[0]
-        eleven = header + b"\n" + b"".join(f"K{i},vaccine V,GENE{i} variant,P01,,,\n".encode() for i in range(11))
+        eleven = TEN_PROPOSED + b"N11,vaccine V,GENE11 variant,P01,proposed,,,,\n"
         with self.assertRaises(gr.GeneResponseRefused) as caught:
             loaded(eleven)
         self.assertIn("up to 10", str(caught.exception))
         self.assertEqual(gr.MAX_CANDIDATES, 10)
-        ten = header + b"\n" + b"".join(f"K{i},vaccine V,GENE{i} variant,P01,,,\n".encode() for i in range(10))
-        self.assertEqual(loaded(ten).state()["candidates"], 10)
         with self.assertRaises(gr.GeneResponseRefused) as caught:
-            loaded(header + b"\nC9,another vaccine,GENEZ variant,P01,,,\n")
+            loaded((STATUS_HEADER + "C9,another vaccine,GENEZ variant,P01,proposed,,,,\n").encode())
         self.assertIn("not in the manifest", str(caught.exception))
         with self.assertRaises(gr.GeneResponseRefused):
-            loaded(header + b"\nC9,vaccine V,GENEZ variant,P01,,,\nC9,vaccine V,GENEY variant,P01,,,\n")
-        with self.assertRaises(gr.GeneResponseRefused):
-            loaded(header.replace(b"recognition_source", b"clinician_name") + b"\nC9,vaccine V,GENEZ,P01,,,x\n")
+            loaded((LEGACY_HEADER + "C9,vaccine V,GENEZ variant,P01,,,\nC9,vaccine V,GENEY variant,P01,,,\n").encode())
 
 
 class PublicExample(unittest.TestCase):
@@ -409,11 +597,17 @@ class PublicExample(unittest.TestCase):
         self.assertEqual(everyone["summary"]["patients_listed"], 9)
 
     def test_each_patient_has_one_candidate_so_across_patients_nothing_is_linked(self):
+        self.assertEqual(self.data.state()["candidate_statuses"],
+                         {"proposed": 0, "documented as administered": 9, "unknown": 0})
         one = self.data.view(patient="LPL-003", population="tumor plasma-like", gene="IGF1")["candidates"]
         self.assertEqual(one["linked_candidate"], "IDIOTYPE-LPL-003")
+        self.assertEqual(one["attached_to"], "the one candidate documented as administered")
+        self.assertIn("PMID 39128904", one["rows"][0]["administration_source"])
+        self.assertIn("NCT01209871", one["rows"][0]["administration_source"])
         everyone = self.data.view(population="tumor plasma-like", gene="IGF1", scope="all")["candidates"]
         self.assertNotIn("linked_candidate", everyone)
-        self.assertIn("Each patient received a different candidate", everyone["statement"])
+        self.assertIn("Each documented administration is of a different candidate", everyone["statement"])
+        self.assertEqual(len(everyone["administrations"]), 9)
 
     def test_the_held_out_test_is_reported_as_lost_and_exploratory(self):
         held = self.data.state()["held_out_test"]
@@ -500,7 +694,7 @@ class Routes(unittest.TestCase):
             status, state = call(server, "POST", "/api/gene-response/upload?kind=expression&name=e.csv", expression())
             self.assertEqual((status, state["ready"], state["genes"]), (200, True, 2))
             status, state = call(server, "POST", "/api/gene-response/upload?kind=candidates&name=c.csv", CANDIDATES)
-            self.assertEqual((status, state["candidates"]), (200, 4))
+            self.assertEqual((status, state["candidates"]), (200, 5))
             stored = Path(state["files"]["manifest"]["stored"])           # the upload stays under the work directory
             self.assertTrue(stored.exists())
             self.assertIn(Path(tmp).resolve(), stored.resolve().parents)

@@ -38,9 +38,30 @@ nothing.
 | --- | --- | --- |
 | Sample manifest | one per patient, time point and cell population | `measurement_id`, `patient_id`, `intervention`, `time_point`, `baseline` (yes or no), `cell_population`, `cells`, `unit`; optional `sample_id`, `sample_cells`, `source` |
 | Gene expression | one per gene | the gene, then one column per `measurement_id` |
-| Vaccine candidates (optional) | up to ten | `candidate_id`, `intervention`, `source_gene_or_alteration`; optional `patient_id`, `recognition_assay`, `recognition_result`, `recognition_source` |
+| Candidates (optional) | up to ten, one per candidate the lab is considering or has given | `candidate_id`, `intervention`, `source_gene_or_alteration`; optional `patient_id`, `status`, `administration_source`, `recognition_assay`, `recognition_result`, `recognition_source` |
 
 The files in `examples/gene-response/gse243545/` show the format.
+
+### Candidate status
+
+Each candidate has one of three statuses, read from the `status` column.
+
+| Status | Meaning | `administration_source` |
+| --- | --- | --- |
+| `proposed` | the lab is considering the candidate; the file does not document that it was given | must be empty |
+| `documented as administered` | a named record documents that the candidate was given | required; shown on the page as the source |
+| `unknown` | the file does not say whether the candidate was given | must be empty |
+
+- A file with no `status` column, or an empty status cell, loads as
+  `unknown`. Files written before statuses existed still load.
+- Any other status word is refused, and so is a documented administration
+  without a source.
+- Helios never infers administration from how many rows a file has. One row
+  is not "the candidate that was delivered", and several rows are not "given
+  together".
+- List each candidate under the manifest intervention it is proposed for or
+  was administered with. Leave `patient_id` empty for a candidate that
+  applies to every patient.
 
 Upload rules:
 
@@ -72,12 +93,26 @@ What the screen shows:
   of cells only because the mix changed.
 - **All patients.** One row per patient and a count of how many went up and
   down. No test is run.
-- **Candidates.** Each candidate's source gene or tumor alteration and any
-  immune-recognition result the lab supplied. If the intervention delivered
-  one candidate to the patient, the RNA observation is attached to it. If
-  several were given together, or the view covers several patients, it is
-  attached to the vaccine as a whole and no candidate is linked. With no
-  follow-up, nothing is attached.
+- **Candidates.** Each candidate's source gene or tumor alteration, its
+  status, the source of a documented administration, and any
+  immune-recognition result the lab supplied. What the RNA observation is
+  attached to follows from the recorded statuses alone:
+
+  | Recorded for the patient and intervention | RNA observation attached to |
+  | --- | --- |
+  | only proposed or unknown candidates | the intervention; no candidate |
+  | one documented as administered, none unknown | that one candidate |
+  | one documented as administered, others unknown | the intervention; Helios cannot tell whether it was given alone |
+  | several documented as administered | the regimen as a whole; no single candidate |
+  | any, with no follow-up measurement | nothing yet |
+  | the view covers all patients | the intervention as a whole |
+
+- **Observed gene change, by documented administration.** One row per
+  patient with a documented administration: the candidate or the regimen,
+  the source of each administration record, and the baseline value,
+  follow-up value and signed change of the chosen gene. Candidates
+  documented as administered together are one row, the regimen as a whole.
+  Choosing another gene shows its change for the same regimen.
 - **No prediction.** The view says so and reports the held-out test below.
 
 The same view from the command line (with no files, the public example):
@@ -95,7 +130,10 @@ python src/gene_response.py view MANIFEST.csv EXPRESSION.csv --candidates CANDID
 Szymura et al., Nat Commun 2024;15:6874 (PMID 39128904, trial NCT01209871):
 nine patients with lymphoplasmacytic lymphoma, bone marrow single-cell RNA and
 receptor sequencing before and after an idiotype DNA vaccine. Each patient
-received one candidate, their own tumor idiotype.
+received one candidate, their own tumor idiotype. The example's candidate
+file records all nine as documented as administered, with the paper's
+abstract as the source ("nine asymptomatic patients treated"); the paper
+reports this for the cohort, not per patient.
 
 ### Labels, checked against GEO and the paper
 
@@ -236,12 +274,13 @@ this choice, and the browser test compares them.
 
 The example's candidate table lists the nine idiotypes, one per patient, with
 the paper's T-cell result as reported in its text. The paper gives no
-per-patient value, and no clear response for LPL-007. Each patient received
-one candidate, so a single patient's RNA observation is the observation for
-that candidate's vaccine. It still cannot be called the candidate's effect:
-there is no control arm, and time, sampling and handling change RNA too.
-Across patients nothing is linked to a candidate, because every patient
-received a different one.
+per-patient value, and no clear response for LPL-007. Each idiotype has the
+status `documented as administered`, and the page shows the source of that
+record. One candidate is documented for each patient, so a single patient's
+RNA observation is attached to that documented administration. It still
+cannot be called the candidate's effect: there is no control arm, and time,
+sampling and handling change RNA too. Across patients nothing is linked to a
+candidate, because each documented administration is of a different one.
 
 ## Limits
 
@@ -290,4 +329,8 @@ node tests/gene_response.mjs
 The browser test starts the workspace on a loopback port, loads the public
 example, compares every value on the page with the command line and one row
 with the source trace, uploads synthetic coded files, and fails on any request
-to another host.
+to another host. It uploads four synthetic candidate files and checks the
+exact wording the page shows for each: one proposed candidate, ten proposed
+candidates, a legacy file with no status, and a documented combination shown
+as a regimen. `tests/test_gene_response.py` checks the same four cases
+against the module.
