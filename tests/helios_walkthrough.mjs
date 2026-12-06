@@ -79,6 +79,10 @@ try {
   const sr = (await page.locator("#sr-case").textContent()).toLowerCase();
   check("the result shows 2 hits found, 1 missed, 1 selected negative, labelled synthetic",
     sr.includes("hits found") && sr.includes("synthetic"));
+  const bm = (await page.locator("#sr-benchmark").textContent());
+  check("the Results view renders the real ten-to-three benchmark numbers",
+    /cell-blind/.test(bm) && /Paired difference/.test(bm) && /recovered\s+[0-9]/.test(bm),
+    bm.replace(/\s+/g, " ").slice(0, 120));
   await page.setViewportSize({ width: 380, height: 780 });
   await page.click("#tab-candidates");
   await page.waitForSelector("#panel-candidates:not([hidden])");

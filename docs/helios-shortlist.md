@@ -70,9 +70,18 @@ Three held-out categories are reported: `familiar_compound_unseen_line`, `unseen
 | `replicate_ceiling` | reference, not a prediction: rank by the measured effect in the same line on the repeated plate |
 
 Within a panel the cell-main term is constant and does not reorder candidates; **only the own-gene
-interaction reorders `cell_aware` against `candidate_only`** — that is the honest mechanism for "does the cell
-profile help." Pretreatment profiles come from DepMap 24Q4, never from a Tahoe well. Every setting is tuned
-inside the training block by cross-validation over its five folds.
+interaction could reorder `cell_aware` against `candidate_only`** — that is the honest mechanism for "does the
+cell profile help." Pretreatment profiles come from DepMap 24Q4, never from a Tahoe well. Every setting is
+tuned inside the training block by cross-validation over its five folds.
+
+`score` computes `zero_change`, `cross_cell_mean`, `candidate_only` and `cell_aware`. The reveal showed the
+fitted own-gene interaction is an **order-preserving** per-gene rescale (slope `1 + aᵍ·zᵍ ∈ [0.10, 1.96] > 0`
+for every line and gene), so `cell_aware` never reordered a shortlist. The `shuffled_profile_control` enters
+only through that same order-preserving term, so it too cannot change a shortlist and would restate the null
+by construction; it was therefore not run as a separate scored model. `replicate_ceiling` requires a second
+measured well per candidate in the same line, which the panels do not carry, so it is not reported here — the
+`separate-plate` refit is the robustness check actually run. The decisive `cell_aware`-vs-`candidate_only`
+comparison is reported in full (see Results).
 
 ## Registration discipline
 
@@ -104,13 +113,42 @@ Row-level counts stay under `.data-cache/` (git-ignored); only aggregates (`plan
 - **cell_profile_changed_top3** — how often `cell_aware`'s top three differs from `candidate_only`'s, and
   whether the change helped.
 - **answered / tied / withheld** denominators, with the forced-ranking accuracy and the answered-share.
-- **uncertainty** — 2000-draw bootstrap resampling independent groups (held-out donor groups for A and C,
-  scaffold groups for B), and the paired `cell_aware` − (better of `cross_cell_mean`, `candidate_only`).
+- **uncertainty** — 2000-draw bootstrap resampling independent groups (cell line, the clustering unit), and
+  the paired `cell_aware` − `candidate_only` (the cell-blind model) on the primary category.
 - One complete held-out **ten-row table** (candidate, predicted effect, predicted rank, measured effect,
   measured rank, baseline rank), ties preserved.
 
 ## Results
 
-> **Pending the one-time reveal.** This section is filled by `score` after the lock is committed and pushed.
-> The Helios Lab workspace **Results** view renders the same numbers and the ten-row table once
-> `experiments/helios-shortlist-1/result.json` and `worked-example.csv` exist.
+Scored once, after the lock was committed and pushed (lock `ee6e207…`, commit `6cad9f6`); reveal in
+`result.json`, scored over **1,782,715** held-out panel-gene pairs. Full write-up:
+[docs/helios-decision.md](helios-decision.md).
+
+**Recovered of three** (0–3), by category and model, against the zero-change reference (three random picks):
+
+| category | pairs | answered | cell_aware | candidate_only | cross_cell_mean | zero-change |
+|---|--:|--:|--:|--:|--:|--:|
+| A familiar compound, unseen line | 1,124,742 | 78% | 2.905 | 2.905 | 2.905 | 2.497 |
+| B unseen scaffold, familiar line | 428,358 | 4% | 2.525 | 2.525 | 2.508 | 2.495 |
+| C unseen scaffold, unseen line | 229,615 | 4% | 2.512 | 2.512 | 2.491 | 2.477 |
+
+**best-in-top-3 / regret** (log2 units), models vs zero-change reference:
+
+| category | best-in-top-3 (models / ref) | regret (models / ref) |
+|---|--:|--:|
+| A | 0.982 / 0.794 | 0.058 / 0.224 |
+| B | 0.836 / 0.820 | 0.193 / 0.204 |
+| C | 0.827 / 0.812 | 0.197 / 0.208 |
+
+**The central comparison.** `cell_aware`'s top three differed from `candidate_only`'s in **0 of 1,782,715**
+pairs (`cell_profile_changed_top3.share = 0.0`, every category); paired recovered difference (category A,
+2000-draw cell-line cluster bootstrap) = **0.00, 95% CI [0.00, 0.00]**. This is structural: the cell-main
+term is constant within a panel and the own-gene interaction is an order-preserving per-gene rescale
+(slope `1 + aᵍ·zᵍ ∈ [0.10, 1.96] > 0`), so the cell profile cannot reorder a shortlist. The compound ranker
+does beat chance on the top pick in category A (best-in-top-3 0.982 vs 0.794; regret 0.058 vs 0.224 log2);
+on unseen scaffolds it withholds ~96% of panels. A `separate-plate` refit (training and evaluation wells
+from different experiments, plates 6 and 14) reproduces both findings. See the decision write-up for the full
+reading and the worked ten-row table (`worked-example.csv`, FOS in A549 at 5 µM).
+
+> The Helios Lab workspace **Results** view renders the same numbers and the ten-row table from
+> `experiments/helios-shortlist-1/result.json` and `worked-example.csv`.

@@ -1,0 +1,75 @@
+{
+ "format": "qhl-helios-shortlist-separate-plate/1",
+ "made_utc": "2026-12-06T19:23:17Z",
+ "statement": "Training rows on the held plate are removed; held-out panels on that plate are scored. Training wells and evaluation wells are then different experiments. Categories A and C only.",
+ "plates": {
+  "plate6": {
+   "scored_panel_gene_pairs": 109115,
+   "recovered": {
+    "ccm": 2.7597947120010997,
+    "candidate_only": 2.768107043027998,
+    "cell_aware": 2.768107043027998
+   },
+   "best_in_top3": {
+    "ccm": 0.9396416624662054,
+    "candidate_only": 0.9407597488887871,
+    "cell_aware": 0.9407597488887871
+   },
+   "regret": {
+    "ccm": 0.1098203460897367,
+    "candidate_only": 0.10759117569519637,
+    "cell_aware": 0.10759117569519637
+   },
+   "paired_cell_aware_minus_candidate_only": {
+    "cell_aware_ci": [
+     2.7473862396849387,
+     2.7896757268102097
+    ],
+    "candidate_only_ci": [
+     2.7473862396849387,
+     2.7896757268102097
+    ],
+    "paired_diff": 0.0,
+    "paired_diff_ci": [
+     0.0,
+     0.0
+    ],
+    "prob_cell_aware_better": 0.0
+   }
+  },
+  "plate14": {
+   "scored_panel_gene_pairs": 92907,
+   "recovered": {
+    "ccm": 2.8097775194549386,
+    "candidate_only": 2.8179254523340544,
+    "cell_aware": 2.8179254523340544
+   },
+   "best_in_top3": {
+    "ccm": 0.9583454422164099,
+    "candidate_only": 0.9622848655106719,
+    "cell_aware": 0.9622848655106719
+   },
+   "regret": {
+    "ccm": 0.09167504799294933,
+    "candidate_only": 0.08920492253889863,
+    "cell_aware": 0.08920492253889863
+   },
+   "paired_cell_aware_minus_candidate_only": {
+    "cell_aware_ci": [
+     2.8024089581952425,
+     2.8344536727670264
+    ],
+    "candidate_only_ci": [
+     2.8024089581952425,
+     2.8344536727670264
+    ],
+    "paired_diff": 0.0,
+    "paired_diff_ci": [
+     0.0,
+     0.0
+    ],
+    "prob_cell_aware_better": 0.0
+   }
+  }
+ }
+}
