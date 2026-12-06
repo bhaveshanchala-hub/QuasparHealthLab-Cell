@@ -903,11 +903,16 @@ def _assemble_training_matrices(rows, by_dose, bar, fp_of, line_i, pc, zpre):
 
 def command_train(args):
     import tahoe_release as tr
+    _t0 = time.time()
+    def _tick(msg):
+        print(f"  [{(time.time() - _t0) / 60:5.1f} min] {msg}", flush=True)
     rows = load_rows()
     panels = read_json(EXP_DIR / "panels.json")
     splits = read_json(CYCLE_SPLITS)
     fp_of = drug_fingerprints()
+    _tick("rows, panels, splits, fingerprints loaded")
     pc, zpre, bench = line_features(list(rows["line_order"]))
+    _tick(f"line features (PC + own-gene z) ready: {pc.shape[0]} lines, {len(bench)} genes")
     line_order = list(rows["line_order"]); line_i = {c: i for i, c in enumerate(line_order)}
     mean, meta, _ = cross_cell_mean_table(rows)
     # tune candidate_only id_weight and lam by 5-fold line CV on a gene subsample
@@ -931,12 +936,18 @@ def command_train(args):
                 se += float(np.sum((p[m] - eff_t[i, gsub][m]) ** 2)); n += int(m.sum())
         return se / max(n, 1)
 
+    _tick("cross-cell-mean table built; tuning candidate_only (9-point grid x folds)")
     cand_grid = [(iw, ls) for iw in ID_WEIGHTS for ls in (0.001, 0.01, 0.1)]
-    cand_scores = {g: cv_candidate(*g) for g in cand_grid}
+    cand_scores = {}
+    for gi, g in enumerate(cand_grid):
+        cand_scores[g] = cv_candidate(*g)
+        _tick(f"  candidate CV {gi + 1}/{len(cand_grid)} id_weight={g[0]} lam_scale={g[1]} mse={cand_scores[g]:.4f}")
     best_cand = min(cand_scores, key=cand_scores.get)
     by_dose_full, bar = fit_candidate_only(mean, meta, fp_of, *best_cand)
     cand, pc_row, z_row, teff, tok, good = _assemble_training_matrices(rows, by_dose_full, bar, fp_of, line_i, pc, zpre)
+    _tick(f"candidate_only fit (best {best_cand}); tuning interaction (9-point grid x folds)")
 
+    cand_gsub_mean = cand[:, gsub].mean(0)   # centring constant; independent of the held row (hoisted out of the loop)
     def cv_interaction(lam_b, lam_a):
         se, n = 0.0, 0
         for f in folds:
@@ -945,15 +956,19 @@ def command_train(args):
             B, a = fit_interaction(cand[tr_m][:, gsub], teff[tr_m][:, gsub], tok[tr_m][:, gsub],
                                    pc_row[tr_m], z_row[tr_m][:, gsub], lam_b, lam_a)
             for i in np.where(good & held)[0]:
-                pred = cand[i, gsub] + pc_row[i] @ B + a * (cand[i, gsub] - cand[:, gsub].mean(0)) * z_row[i, gsub]
+                pred = cand[i, gsub] + pc_row[i] @ B + a * (cand[i, gsub] - cand_gsub_mean) * z_row[i, gsub]
                 m = tok[i, gsub]
                 se += float(np.sum((pred[m] - teff[i, gsub][m]) ** 2)); n += int(m.sum())
         return se / max(n, 1)
 
     int_grid = [(lb, la) for lb in (1.0, 10.0, 100.0) for la in OWNGENE_RIDGE]
-    int_scores = {g: cv_interaction(*g) for g in int_grid}
+    int_scores = {}
+    for gi, g in enumerate(int_grid):
+        int_scores[g] = cv_interaction(*g)
+        _tick(f"  interaction CV {gi + 1}/{len(int_grid)} lam_cell={g[0]} lam_own={g[1]} mse={int_scores[g]:.4f}")
     best_int = min(int_scores, key=int_scores.get)
     B, a = fit_interaction(cand[good][:, :], teff[good], tok[good], pc_row[good], z_row[good], *best_int)
+    _tick(f"interaction fit (best {best_int}); writing model")
     cand_global_mean = cand[good].mean(0)
     np.savez_compressed(LOCAL / "model.npz", B=B, a=a, cand_global_mean=cand_global_mean, bench=bench,
                         line_order=np.array(line_order), pc=pc, zpre=zpre,
