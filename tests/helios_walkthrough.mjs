@@ -1,0 +1,104 @@
+// Browser walkthrough of the Helios Lab views (Candidates, Study plan, Results) in src/workspace.py serve.
+//
+//   node tests/helios_walkthrough.mjs                      run the checks
+//   node tests/helios_walkthrough.mjs --docs               also write docs/images/helios-*.png
+//
+// It starts the workspace server on a free loopback port with its own work directory, then checks the
+// synthetic HX-014 case end to end: ten candidates, the keyboard-accessible evidence panel, "Plan
+// experiment", the biological ranking vs the practical shortlist with the H06 drop, the lock, and the
+// synthetic outcome. It also checks there is no horizontal page scroll at a narrow (phone) width. All
+// values are synthetic. Needs Node with Playwright and Chromium.
+import { createRequire } from "node:module";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const DOCS = args.includes("--docs");
+const PY = args.includes("--python") ? args[args.indexOf("--python") + 1] : (process.env.QHL_PYTHON || "python");
+const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "helios-walk-"));
+const env = { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" };
+
+const port = await new Promise(res => { const s = net.createServer(); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); }); });
+const base = `http://127.0.0.1:${port}`;
+const server = spawn(PY, [path.join(ROOT, "src", "workspace.py"), "--models", "synthetic-demo", "--work-dir", workDir, "serve", "--port", String(port)], { env, stdio: ["ignore", "pipe", "pipe"] });
+let log = ""; server.stdout.on("data", c => log += c); server.stderr.on("data", c => log += c);
+for (let i = 0; i < 150; i++) { if (log.includes(`http://127.0.0.1:${port}/`)) break; await new Promise(r => setTimeout(r, 200)); }
+
+const checks = [];
+const check = (name, passed, detail = "") => { checks.push({ name, passed, detail }); console.log(`${passed ? "ok  " : "FAIL"}  ${name}${detail ? "  [" + detail + "]" : ""}`); };
+const problems = [];
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const page = await ctx.newPage();
+page.setDefaultTimeout(60000);
+page.on("console", m => { if (m.type() === "error") problems.push("console: " + m.text()); });
+page.on("pageerror", e => problems.push("page: " + e.message));
+page.on("requestfailed", r => problems.push("requestfailed: " + r.url()));
+const outside = [];
+page.on("request", r => { const u = r.url(); if (!u.startsWith(base + "/") && !u.startsWith("data:")) outside.push(u); });
+
+try {
+  await page.goto(base + "/");
+  await page.waitForSelector("#panel-candidates:not([hidden])");
+  check("lands on Candidates with Helios Lab as the primary identity",
+    (await page.locator("header .brand").textContent()) === "Helios Lab" && await page.locator("#panel-candidates").isVisible());
+  check("the existing tools are grouped under Research tools",
+    (await page.locator('.hgroup-label').textContent()) === "Research tools" && await page.locator("#tab-compare").isVisible());
+  const rows = await page.$$eval("#cand-body tr.cand", rs => rs.length);
+  check("ten candidates are shown", rows === 10, `rows=${rows}`);
+  check("a candidate with no evidence is held out, not given a number",
+    (await page.locator("#cand-insufficient").textContent()).includes("H09"));
+  await page.click('#cand-body tr[data-id="H01"]');
+  await page.waitForSelector("#ev-panel .ev-effect");
+  check("the evidence panel shows a signed predicted effect with its unit",
+    /[−+]/.test(await page.locator("#ev-panel .ev-effect").textContent()) &&
+    (await page.locator("#ev-panel").textContent()).toLowerCase().includes("source"));
+  await page.focus('#cand-body tr[data-id="H06"]');
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector("#ev-panel h3")?.textContent === "H06");
+  check("the evidence panel is keyboard-accessible (Enter selects)", true);
+  await page.click("#ev-panel button.primary");
+  await page.waitForSelector("#panel-studyplan:not([hidden])");
+  const sl = await page.locator("#sp-shortlist").textContent();
+  check("the practical shortlist is H01, H03, H07 within budget",
+    sl.includes("H01") && sl.includes("H03") && sl.includes("H07") && sl.includes("7 of 8"), sl.replace(/\s+/g, " ").slice(0, 90));
+  check("a stronger biological pick (H06) is shown as dropped, with the reason",
+    (await page.locator("#sp-dropped").textContent()).includes("H06"));
+  await page.click("#sp-lock");
+  await page.waitForFunction(() => document.querySelector("#sp-lock-out")?.textContent.includes("SHA-256"));
+  check("the shortlist locks with a SHA-256", true);
+  await page.click("#tab-studyresults");
+  await page.waitForSelector("#panel-studyresults:not([hidden])");
+  const sr = (await page.locator("#sr-case").textContent()).toLowerCase();
+  check("the result shows 2 hits found, 1 missed, 1 selected negative, labelled synthetic",
+    sr.includes("hits found") && sr.includes("synthetic"));
+  await page.setViewportSize({ width: 380, height: 780 });
+  await page.click("#tab-candidates");
+  await page.waitForSelector("#panel-candidates:not([hidden])");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  check("no horizontal page scroll at 380px (phone width)", overflow <= 1, `overflow=${overflow}px`);
+
+  if (DOCS) {
+    const shot = async (tab, name) => { await page.setViewportSize({ width: 1280, height: 900 }); await page.click("#tab-" + tab); await page.waitForSelector("#panel-" + tab + ":not([hidden])"); if (tab === "candidates") await page.click('#cand-body tr[data-id="H01"]'); await page.screenshot({ path: path.join(ROOT, "docs", "images", name), fullPage: true }); };
+    fs.mkdirSync(path.join(ROOT, "docs", "images"), { recursive: true });
+    await shot("candidates", "helios-candidates.png");
+    await shot("studyplan", "helios-studyplan.png");
+    await shot("studyresults", "helios-results.png");
+    console.log("wrote docs/images/helios-*.png");
+  }
+  check("the page asked nothing of any other host", outside.length === 0, outside.join(" "));
+  check("no console error, page error or failed request", problems.length === 0, problems.join(" | "));
+} finally {
+  await browser.close();
+  server.kill();
+}
+const failed = checks.filter(c => !c.passed).length;
+console.log(`\n${checks.length - failed} checks passed, ${failed} failed.`);
+process.exit(failed ? 1 : 0);

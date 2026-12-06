@@ -43,11 +43,35 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 #gr-body td:first-child{white-space:nowrap}#gr-table td:last-child{min-width:17rem}#gr-candidate-table td:nth-child(2){white-space:nowrap}#gr-candidate-table td:nth-child(3),#gr-candidate-table td:nth-child(5),#gr-candidate-table td:nth-child(6){min-width:13rem}#gr-candidate-table td:nth-child(4){min-width:9rem}#gr-candidate-table td:nth-child(7),#gr-regimen-table td:nth-child(2),#gr-regimen-table td:nth-child(3){min-width:12rem}#gr-regimen-table td:first-child{white-space:nowrap}#gr-statuses{margin:.3rem 0 .6rem;padding-left:1.2rem}
 .gr-key i{border-radius:50%}.gr-key i.base{background:#fff;border:2px solid #7a7a8c}.gr-key i.follow{background:#176778}.gr-chart circle.hit{fill:transparent;cursor:default}.gr-chart circle.hit:focus-visible{outline:none;stroke:#176778;stroke-width:2}.gr-chart text.name{fill:#202032;font-weight:600}.gr-chart text.end{fill:#202032}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+/* Helios Lab views */
+.nav-groups{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.nav-groups .buttons{flex-wrap:wrap}
+.scrollx{overflow-x:auto;max-width:100%}
+.nav-sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+.hgroup-label{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.buttons button[aria-pressed=true].hx{background:#fff;color:#0f5663;box-shadow:0 1px 4px #17677826}
+.helios-sub{margin:4px 0 14px;color:var(--muted)}
+table.hx{border-collapse:collapse;width:100%}table.hx th,table.hx td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.hx th{font-size:.76rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:700}
+table.hx td.num,table.hx th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.hx tr.chosen{background:#f0f8f9}table.hx tr.held{color:#5a5a6c}
+tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{outline:3px solid #176778;outline-offset:-3px}
+.status-chip{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:2px 7px;border-radius:6px}
+.status-proposed{background:#f0eef4;color:#5a5a6c}.status-selected{background:#e3f1f3;color:#0f5663}.status-tested{background:#e7eefb;color:#294e9c}.status-administered{background:#ece6fb;color:#6341c8}.status-outcome-positive{background:#e4f3e7;color:#22622f}.status-outcome-negative{background:#fdecec;color:#8a1f1f}
+.ev-wrap{display:grid;grid-template-columns:1fr 360px;gap:16px}
+.ev-wrap>*{min-width:0}.hx-two>*{min-width:0}
+@media(max-width:860px){.ev-wrap{grid-template-columns:1fr}}
+.ev-panel{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;position:sticky;top:12px;align-self:start}
+.ev-panel h3{margin:.1rem 0 .5rem}.ev-row{margin:.5rem 0}.ev-row b{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:700;margin-bottom:2px}
+.ev-effect{font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.ev-src{font-size:.8rem;color:var(--muted)}.ev-empty{color:var(--muted)}
+.hx-metric{display:inline-flex;flex-direction:column;gap:2px;margin:0 22px 8px 0}.hx-metric .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}.hx-metric .k{font-size:.78rem;color:var(--muted)}
+.hx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:720px){.hx-two{grid-template-columns:1fr}}
 </style>
-<header><span class="mark" aria-hidden="true">Q</span><span class="brand">Quaspar Health Lab</span><span> / Experiment workspace</span></header>
+<header><span class="mark" aria-hidden="true">H</span><span class="brand">Helios Lab</span><span> / Quaspar Health Lab · research workspace</span></header>
 <main>
-<h1>Experiment workspace</h1>
-<p class="summary">Choose a drug, compare two cell models at the same dose, read the measured response next to any eligible model prediction, then open the source and see what the literature measured. Research beta: files stay on this machine.</p>
+<h1>Helios Lab</h1>
+<p class="summary">An open-source oncology research workspace. Helios ranks a small panel of candidates for a coded tumor population, turns that ranking into a shortlist that fits the bench, and shows the evidence behind every claim. Research prototype: files stay on this machine; nothing here is a treatment recommendation.</p>
 <div id="synthetic" class="syn-flag" role="note" hidden></div>
 <div id="message" class="alert" role="alert" hidden></div>
 <section class="bar panel" aria-label="Session">
@@ -64,11 +88,45 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 <ul id="example-list" class="tight"></ul>
 <div class="steps"><button id="example-missing" class="plain">Load the example with an expression file that lacks required genes</button><button id="example-dna" class="plain">Load the example with a DNA-only file</button></div>
 </details>
-<nav class="bar panel" aria-label="Workspace sections"><span class="buttons" role="group">
-<button id="tab-compare" data-tab="compare" aria-pressed="true">Compare</button><button id="tab-drug" data-tab="drug" aria-pressed="false">1 · Drug</button><button id="tab-samples" data-tab="samples" aria-pressed="false">2 · Samples</button><button id="tab-plate" data-tab="plate" aria-pressed="false">3 · Plate</button><button id="tab-results" data-tab="results" aria-pressed="false">4 · Results</button><button id="tab-cellstate" data-tab="cellstate" aria-pressed="false">5 · Cell state</button><button id="tab-generesponse" data-tab="generesponse" aria-pressed="false">6 · Gene response</button></span>
-<span id="progress" class="fine"></span></nav>
+<nav class="bar panel" aria-label="Workspace sections"><div class="nav-groups">
+<span class="buttons" role="group" aria-label="Helios Lab">
+<button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="true">Candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button></span>
+<span class="nav-sep" aria-hidden="true"></span>
+<span class="hgroup-label">Research tools</span>
+<span class="buttons" role="group" aria-label="Research tools">
+<button id="tab-compare" data-tab="compare" aria-pressed="false">Compare</button><button id="tab-drug" data-tab="drug" aria-pressed="false">Drug</button><button id="tab-samples" data-tab="samples" aria-pressed="false">Samples</button><button id="tab-plate" data-tab="plate" aria-pressed="false">Plate</button><button id="tab-results" data-tab="results" aria-pressed="false">Results · GDSC2</button><button id="tab-cellstate" data-tab="cellstate" aria-pressed="false">Cell state</button><button id="tab-generesponse" data-tab="generesponse" aria-pressed="false">Gene response</button></span>
+</div><span id="progress" class="fine"></span></nav>
 
-<section id="panel-compare" class="panel pad" aria-labelledby="cmp-title">
+<section id="panel-candidates" class="panel pad helios" aria-labelledby="cand-title">
+<h2 id="cand-title">Candidates</h2>
+<p class="helios-sub" id="cand-sub">Helios ranks the panel for the coded population by predicted signed effect on the endpoint. Select a row (click or press Enter) to read the evidence behind the number, then plan an experiment.</p>
+<div id="cand-flag" class="syn-flag" role="note" hidden></div>
+<div class="ev-wrap">
+<div><div class="scrollx"><table class="hx" id="cand-table"><thead><tr><th>Candidate</th><th class="num">Predicted effect</th><th class="num">Rank</th><th>Training coverage</th><th>Status</th></tr></thead><tbody id="cand-body"></tbody></table></div>
+<p class="fine" id="cand-insufficient"></p></div>
+<aside class="ev-panel" id="ev-panel" aria-live="polite" aria-label="Candidate evidence"><p class="ev-empty">Select a candidate to see its evidence.</p></aside>
+</div>
+</section>
+
+<section id="panel-studyplan" class="panel pad helios" hidden aria-labelledby="sp-title">
+<h2 id="sp-title">Study plan</h2>
+<p class="helios-sub" id="sp-sub">Two decisions, kept separate: the biological ranking (what the model thinks) and the practical shortlist (what fits the bench — test slots, patient material and money, with one shared control). When a strong biological pick will not fit, Helios says which one and why.</p>
+<div id="sp-constraints"></div>
+<div class="hx-two">
+<div><h3>Biological ranking</h3><div class="scrollx"><table class="hx" id="sp-rank"><thead><tr><th>Rank</th><th>Candidate</th><th class="num">Predicted effect</th><th class="num">Units</th><th class="num">Cost</th></tr></thead><tbody id="sp-rank-body"></tbody></table></div></div>
+<div><h3>Practical shortlist</h3><div id="sp-shortlist"></div><div id="sp-dropped"></div>
+<button id="sp-lock" class="primary" type="button">Lock shortlist</button><div id="sp-lock-out" class="fine" aria-live="polite"></div></div>
+</div>
+</section>
+
+<section id="panel-studyresults" class="panel pad helios" hidden aria-labelledby="sr-title">
+<h2 id="sr-title">Results</h2>
+<p class="helios-sub">What the shortlist recovered once outcomes were read, and — when the ten-to-three benchmark has been scored and committed — how often knowing this cell's profile changed and improved Helios's top three against the simpler baselines.</p>
+<div id="sr-case"></div>
+<div id="sr-benchmark"></div>
+</section>
+
+<section id="panel-compare" class="panel pad" hidden aria-labelledby="cmp-title"
 <h2 id="cmp-title">Compare two cell models at one dose</h2>
 <p class="fine">Six steps on one page. Viability and RNA-defined cycling fraction are different endpoints: each keeps its own unit and is predicted only by its own models.</p>
 <div id="cmp-flag" class="syn-flag" role="note" hidden></div>
@@ -152,7 +210,7 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 <footer>Open-source research prototype · QuasparHealthLab. It describes assay response in laboratory samples and gives no treatment recommendation for any patient. Uploads are stored only in this machine's session folder; the page makes no outside request.</footer>
 <script nonce="__NONCE__">
 "use strict";
-let state = null, tab = "compare", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
+let state = null, tab = "candidates", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
 const MODELS = ["E0_dose_median", "E1_tissue", "E2_expression", "E2_scaled"];
 const HUES = [258, 27, 135, 330, 212, 52];
 const swatch = (index, depth) => `hsl(${HUES[index % HUES.length]},${62 + 14 * depth}%,${88 - 16 * depth}%)`;
@@ -200,10 +258,11 @@ async function upload(kind, input) {
 }
 function show(name) {
   tab = name;
-  for (const key of ["compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  for (const key of ["candidates", "studyplan", "studyresults", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
   if (name === "cellstate") loadCellState();
   if (name === "generesponse") loadGeneResponse();
   if (name === "compare") loadCompare();
+  if (name === "candidates" || name === "studyplan" || name === "studyresults") loadHelios();
 }
 
 function renderTop() {
@@ -1281,7 +1340,146 @@ $("gr-expression").addEventListener("change", e => grUpload("expression", e.targ
 $("gr-candidates").addEventListener("change", e => grUpload("candidates", e.target));
 $("gr-example").addEventListener("click", () => grPost("example"));
 $("gr-clear").addEventListener("click", () => grPost("clear"));
+// ---- Helios Lab views (Candidates, Study plan, Results) -------------------------------------------
+let heliosCase = null, heliosStatus = {}, heliosPicked = null;
+const effFmt = v => v === null || v === undefined ? "insufficient evidence" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+function statusOf(id) {
+  if (heliosStatus[id]) return heliosStatus[id];
+  const c = heliosCase;
+  if (!c) return "proposed";
+  const out = c.outcome;
+  if (out && out.tested && out.tested.includes(id)) {
+    if (out.hits_found.includes(id)) return "outcome-positive";
+    if (out.selected_negative.includes(id)) return "outcome-negative";
+    return "tested";
+  }
+  if (c.plan.practical_shortlist.shortlist.includes(id)) return "selected";
+  return "proposed";
+}
+const statusLabel = s => ({ "proposed": "Proposed", "selected": "Selected", "tested": "Tested",
+  "administered": "Administered", "outcome-positive": "Tested · positive", "outcome-negative": "Tested · negative" }[s] || s);
+async function loadHelios() {
+  if (!heliosCase) { const c = await call("/api/helios/case"); if (!c) return; heliosCase = c; }
+  if (tab === "candidates") renderCandidates();
+  if (tab === "studyplan") renderStudyPlan();
+  if (tab === "studyresults") renderHeliosResults();
+}
+function renderCandidates() {
+  const c = heliosCase, body = clear($("cand-body"));
+  $("cand-flag").hidden = !c.synthetic;
+  $("cand-flag").textContent = c.synthetic ? `Synthetic acceptance case ${c.case}. All values and identifiers are invented to show how the workspace behaves.` : "";
+  const rankById = {}; c.plan.biological_ranking.forEach(r => rankById[r.id] = r.rank);
+  for (const cand of c.plan.candidates) {
+    const eff = cand.predicted_effect;
+    const st = statusOf(cand.id);
+    const insufficient = eff === null || eff === undefined;
+    const row = el("tr", { class: "cand" + (insufficient ? " held" : ""), tabindex: "0",
+      "data-id": cand.id, "aria-label": `Candidate ${cand.id}`,
+      onclick: () => selectCandidate(cand.id),
+      onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCandidate(cand.id); } } },
+      el("td", { text: cand.id }),
+      el("td", { class: "num", text: insufficient ? "—" : effFmt(eff) }),
+      el("td", { class: "num", text: insufficient ? "—" : String(rankById[cand.id] ?? "—") }),
+      el("td", { text: (cand.evidence && cand.evidence.supporting_tumor_features) || "—" }),
+      el("td", {}, el("span", { class: "status-chip status-" + st, text: statusLabel(st) })));
+    body.append(row);
+  }
+  const held = c.plan.insufficient_evidence || [];
+  $("cand-insufficient").textContent = held.length
+    ? `Insufficient evidence to rank: ${held.map(h => h.id).join(", ")}. Helios does not give these a number; it reports the reason instead.` : "";
+  if (heliosPicked) selectCandidate(heliosPicked); else renderEvidenceEmpty();
+}
+function renderEvidenceEmpty() { clear($("ev-panel")).append(el("p", { class: "ev-empty", text: "Select a candidate to see its evidence." })); }
+function selectCandidate(id) {
+  heliosPicked = id;
+  document.querySelectorAll("#cand-body tr.cand").forEach(r => r.style.background = r.dataset.id === id ? "#eef7f8" : "");
+  const cand = heliosCase.plan.candidates.find(c => c.id === id); if (!cand) return;
+  const ev = cand.evidence || {}, insufficient = cand.predicted_effect === null || cand.predicted_effect === undefined;
+  const panel = clear($("ev-panel"));
+  panel.append(el("h3", { text: cand.id }));
+  const row = (label, value, tag) => el("div", { class: "ev-row" }, el("b", { text: label }),
+    tag ? el("span", { class: "tag " + tag.cls, text: tag.txt }) : null, el("span", { text: " " + value }));
+  if (insufficient) {
+    panel.append(el("div", { class: "ev-row" }, el("span", { class: "ev-effect ev-empty", text: "insufficient evidence to rank" })));
+    panel.append(row("Missing information", cand.reason || "no usable evidence"));
+  } else {
+    panel.append(el("div", { class: "ev-row" },
+      el("span", { class: "ev-effect", text: effFmt(cand.predicted_effect) }), " ",
+      el("span", { class: "tag pred", text: "prediction" })));
+    panel.append(el("div", { class: "ev-src", text: cand.predicted_effect_unit || "" }));
+  }
+  panel.append(row("Supporting tumor features", ev.supporting_tumor_features || "—"));
+  panel.append(row("Contrary evidence", ev.contrary_evidence || "none recorded"));
+  panel.append(row("Source of each claim", ev.source || "—"));
+  panel.append(el("div", { class: "ev-row" }, el("b", { text: "Status" }),
+    el("span", { class: "status-chip status-" + statusOf(id), text: statusLabel(statusOf(id)) })));
+  if (!insufficient) {
+    const canPlan = statusOf(id) === "proposed";
+    panel.append(el("button", { class: "primary", type: "button", disabled: !canPlan,
+      onclick: () => planExperiment(id), text: canPlan ? "Plan experiment" : "Already on the plan" }));
+  }
+}
+function planExperiment(id) {
+  heliosStatus[id] = "selected";
+  renderCandidates(); selectCandidate(id); show("studyplan");
+}
+function renderStudyPlan() {
+  const c = heliosCase, p = c.plan, cons = p.constraints, sl = p.practical_shortlist;
+  const money = n => "$" + n;
+  clear($("sp-constraints")).append(
+    el("p", { class: "fine" }, el("b", { text: "Population: " }), (p.population || "") + " · ",
+      el("b", { text: "Endpoint: " }), p.endpoint || ""),
+    el("p", { class: "fine", text: `Budget — test slots: ${cons.test_slots}; patient material: ${cons.material_units} units; money: ${money(cons.money)}; plus one shared control (${cons.shared_control.units} unit, ${money(cons.shared_control.cost)}) that every tested candidate uses.` }));
+  const rb = clear($("sp-rank-body"));
+  for (const r of p.biological_ranking) rb.append(el("tr", {},
+    el("td", { class: "num", text: String(r.rank) }), el("td", { text: r.id }),
+    el("td", { class: "num", text: effFmt(r.predicted_effect) }), el("td", { class: "num", text: String(r.units) }),
+    el("td", { class: "num", text: money(r.cost) })));
+  clear($("sp-shortlist")).append(
+    el("p", {}, el("b", { text: "Shortlist: " }), sl.shortlist.join(", ") + " + " + sl.shared_control + " (shared control)"),
+    el("p", { class: "fine", text: `Uses ${sl.slots_used} of ${sl.slots} slots, ${sl.material_units_used} of ${sl.material_units_budget} material units, ${money(sl.cost_used)} of ${money(sl.money_budget)}.` }));
+  const dropped = sl.biologically_ranked_but_dropped || [];
+  clear($("sp-dropped")).append(dropped.length
+    ? el("div", { class: "note" }, el("b", { text: "Biologically ranked but left off: " }),
+        ...dropped.map(d => el("p", { class: "fine", text: `${d.id} (predicted ${effFmt(d.predicted_effect)}): ${d.why}.` })))
+    : "");
+  $("sp-lock-out").textContent = "";
+}
+async function lockShortlist() {
+  $("sp-lock-out").textContent = "Locked. SHA-256 " + heliosCase.lock.sha256 + " — outcomes read after this lock cannot change the shortlist.";
+}
+function renderHeliosResults() {
+  const c = heliosCase, o = c.outcome, box = clear($("sr-case"));
+  box.append(el("h3", {}, "Shortlist outcome · " + c.case + " ", el("span", { class: "tag syn", text: "synthetic" })));
+  const metric = (v, k) => el("span", { class: "hx-metric" }, el("span", { class: "v", text: String(v) }), el("span", { class: "k", text: k }));
+  box.append(el("div", {}, metric(o.n_hits_found, "hits found"), metric(o.n_known_hit_missed, "known hit missed"), metric(o.n_selected_negative, "selected negative")));
+  box.append(el("p", { class: "fine", text: o.reading }));
+  box.append(el("p", { class: "fine" }, el("b", { text: "Tested: " }), o.tested.join(", "),
+    " · ", el("b", { text: "Positive: " }), o.positives.join(", ")));
+  const bm = clear($("sr-benchmark"));
+  if (c.benchmark && c.benchmark.result) {
+    bm.append(renderBenchmark(c.benchmark));
+  } else {
+    bm.append(el("div", { class: "note" },
+      el("h3", { text: "Ten-to-three benchmark" }),
+      el("p", { class: "fine", text: "The reserved ten-to-three reveal has not been scored yet. Once src/helios_shortlist.py score has run against the committed lock, this section shows, per held-out panel category, how often the experimentally best candidate landed in Helios's top three, how many of the best three were recovered, and whether knowing the cell profile beat the simpler baselines — with one full held-out ten-row table." })));
+  }
+}
+function renderBenchmark(b) {
+  const r = b.result, wrap = el("div", {});
+  wrap.append(el("h3", { text: "Ten-to-three benchmark · development benchmark (Tahoe-100M)" }));
+  if (r.headline) wrap.append(el("p", { class: "fine", text: r.headline }));
+  if (b.worked_example && b.worked_example.length) {
+    const cols = Object.keys(b.worked_example[0]);
+    const t = el("table", { class: "hx" }, el("thead", {}, el("tr", {}, ...cols.map(k => el("th", { class: /rank|effect|measured|predicted/i.test(k) ? "num" : "", text: k })))));
+    const tb = el("tbody", {});
+    for (const row of b.worked_example) tb.append(el("tr", {}, ...cols.map(k => el("td", { class: /rank|effect|measured|predicted/i.test(k) ? "num" : "", text: row[k] }))));
+    t.append(tb); wrap.append(el("p", { class: "fine", text: "One complete held-out panel (ten candidates), ties preserved:" }), t);
+  }
+  return wrap;
+}
 document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => show(button.dataset.tab)));
+$("sp-lock").addEventListener("click", lockShortlist);
 $("load-example").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; cmpReset(); tab = "compare"; if (await post("/api/example", {variant: "complete"})) show("compare"); });
 $("load-published").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; plateIndex = 0; cmpReset(); tab = "compare"; if (await post("/api/published")) show("compare"); });
 $("example-missing").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; if (await post("/api/example", {variant: "missing-genes"})) show("samples"); });
@@ -1296,6 +1494,6 @@ $("plate-file").addEventListener("change", e => upload("plate", e.target));
 $("outcomes-file").addEventListener("change", e => upload("outcomes", e.target));
 $("drug-id-add").addEventListener("click", async () => { if (await post("/api/drug-id", {identifier: $("drug-id").value})) $("drug-id").value = ""; });
 $("drug-id").addEventListener("keydown", e => { if (e.key === "Enter") $("drug-id-add").click(); });
-(async () => { const first = await call("/api/state"); if (first) { state = first; render(); } loadExamples(); })();
+(async () => { const first = await call("/api/state"); if (first) { state = first; render(); } loadExamples(); loadHelios(); })();
 </script>
 </html>

@@ -58,6 +58,7 @@ import equation_benchmark as eb  # noqa: E402
 import external_test as xt  # noqa: E402
 import known_drug_bundle as kb  # noqa: E402
 import workspace_intake as wi  # noqa: E402
+import helios_plan as hp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
@@ -1521,6 +1522,37 @@ def _host_name(value):
     return value.rsplit(":", 1)[0] if ":" in value else value
 
 
+SHORTLIST_DIR = ROOT / ".data-cache" / "helios-shortlist-1"
+SHORTLIST_PUBLIC = ROOT / "experiments" / "helios-shortlist-1"
+
+
+def helios_case():
+    """Assemble the Helios Lab case for the three views. The HX-014 planner case is synthetic and always
+    present. The real ten-to-three benchmark summary and its one held-out ten-row table are included only
+    once they have been scored and committed (experiments/helios-shortlist-1/result.json and
+    worked-example.csv); until then the Results view says the reveal has not been run."""
+    plan = hp.hx014_plan()
+    lock = hp.lock_shortlist(plan["practical_shortlist"])
+    outcome = hp.score_outcomes(plan["practical_shortlist"]["shortlist"], ["H01", "H06", "H07"])
+    benchmark = None
+    result_path = SHORTLIST_PUBLIC / "result.json"
+    if result_path.exists():
+        try:
+            result = json.loads(result_path.read_text())
+        except Exception:
+            result = None
+        worked = []
+        wx = SHORTLIST_PUBLIC / "worked-example.csv"
+        if wx.exists():
+            rows = list(csv.reader(wx.read_text().splitlines()))
+            if rows:
+                head = rows[0]
+                worked = [dict(zip(head, r)) for r in rows[1:]]
+        benchmark = {"result": result, "worked_example": worked} if result else None
+    return {"synthetic": True, "case": "HX-014", "plan": plan, "lock": lock, "outcome": outcome,
+            "benchmark": benchmark}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "QHLWorkspace/1"
     protocol_version = "HTTP/1.1"
@@ -1580,6 +1612,8 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/api/state":
             with workspace.lock:
                 self._json(200, workspace.session.state())
+        elif url.path == "/api/helios/case":
+            self._json(200, helios_case())
         elif url.path == "/api/examples":
             with workspace.lock:
                 directory = example_dir(workspace.models, workspace.work_dir)
