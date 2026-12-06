@@ -1467,14 +1467,44 @@ function renderHeliosResults() {
 }
 function renderBenchmark(b) {
   const r = b.result, wrap = el("div", {});
+  const num = v => (v === null || v === undefined) ? "—" : Number(v).toFixed(2);
   wrap.append(el("h3", { text: "Ten-to-three benchmark · development benchmark (Tahoe-100M)" }));
-  if (r.headline) wrap.append(el("p", { class: "fine", text: r.headline }));
+  if (r.status) wrap.append(el("p", { class: "fine", text: r.status }));
+  const dec = r.directions && r.directions.decrease;
+  if (dec && dec.primary) {
+    const p = dec.primary, pb = p.paired || {};
+    wrap.append(el("p", {},
+      el("b", { text: "Does the cell profile help? " }),
+      `In familiar compounds on unseen cell lines, Helios (cell-aware) recovered ${num(p.cell_aware_recovered)} of 3 vs ${num(p.candidate_only_recovered)} for the cell-blind method. Paired difference ${num(pb.paired_diff)} of 3 (95% CI ${num((pb.paired_diff_ci||[])[0])} to ${num((pb.paired_diff_ci||[])[1])}), P(cell-aware better) = ${num(pb.prob_cell_aware_better)}. Clustered by ${p.bootstrap_cluster || "cell line"}.`));
+  }
+  if (dec && dec.by_category) {
+    const cats = Object.keys(dec.by_category);
+    const t = el("table", { class: "hx" }, el("thead", {}, el("tr", {},
+      el("th", { text: "Held-out category" }), el("th", { class: "num", text: "Pairs" }), el("th", { class: "num", text: "Answered" }),
+      el("th", { class: "num", text: "Recovered · Helios" }), el("th", { class: "num", text: "Recovered · cell-blind" }),
+      el("th", { class: "num", text: "Recovered · avg-effect" }), el("th", { class: "num", text: "Recovered · zero-change" }),
+      el("th", { class: "num", text: "Top-3 changed" }))));
+    const tb = el("tbody", {});
+    for (const cat of cats) {
+      const c = dec.by_category[cat], rc = c.recovered || {}, chg = c.cell_profile_changed_top3 || {};
+      tb.append(el("tr", {},
+        el("td", { text: cat.replace(/_/g, " ") }), el("td", { class: "num", text: String(c.panel_gene_pairs) }),
+        el("td", { class: "num", text: num(c.answered_share) }),
+        el("td", { class: "num", text: num(rc.cell_aware) }), el("td", { class: "num", text: num(rc.candidate_only) }),
+        el("td", { class: "num", text: num(rc.ccm) }), el("td", { class: "num", text: num((c.zero_change_reference || {}).recovered) }),
+        el("td", { class: "num", text: `${num(chg.share)} (${chg.helped ?? "—"}↑/${chg.hurt ?? "—"}↓)` })));
+    }
+    t.append(tb);
+    wrap.append(el("p", { class: "fine", text: "Recovered = how many of the three picks are in the measured top-three set (0–3), per held-out panel and gene, decrease direction." }), el("div", { class: "scrollx" }, t));
+  }
   if (b.worked_example && b.worked_example.length) {
     const cols = Object.keys(b.worked_example[0]);
-    const t = el("table", { class: "hx" }, el("thead", {}, el("tr", {}, ...cols.map(k => el("th", { class: /rank|effect|measured|predicted/i.test(k) ? "num" : "", text: k })))));
+    const t = el("table", { class: "hx" }, el("thead", {}, el("tr", {}, ...cols.map(k => el("th", { class: /rank|effect/i.test(k) ? "num" : "", text: k.replace(/_/g, " ") })))));
     const tb = el("tbody", {});
-    for (const row of b.worked_example) tb.append(el("tr", {}, ...cols.map(k => el("td", { class: /rank|effect|measured|predicted/i.test(k) ? "num" : "", text: row[k] }))));
-    t.append(tb); wrap.append(el("p", { class: "fine", text: "One complete held-out panel (ten candidates), ties preserved:" }), t);
+    for (const row of b.worked_example) tb.append(el("tr", {}, ...cols.map(k => el("td", { class: /rank|effect/i.test(k) ? "num" : "", text: row[k] }))));
+    t.append(tb);
+    const we = (r.worked_example || {});
+    wrap.append(el("p", { class: "fine", text: `One complete held-out panel — ${we.gene || ""} in ${we.cell_line || ""}, ten candidates, ties preserved:` }), el("div", { class: "scrollx" }, t));
   }
   return wrap;
 }
