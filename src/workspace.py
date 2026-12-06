@@ -52,6 +52,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cell_state_view as csv_view  # noqa: E402
 import compare_view  # noqa: E402
 import cycle_view  # noqa: E402
+import gene_response as gr_view  # noqa: E402
 import literature_view as lit_view  # noqa: E402
 import equation_benchmark as eb  # noqa: E402
 import external_test as xt  # noqa: E402
@@ -1504,10 +1505,12 @@ class Workspace:
         self.session = Session(models, new_session_dir(self.work_dir), blinded)
         self.cell_state = csv_view.CellStateData()   # read-only; never fits a model
         self.literature = lit_view.LiteratureData()  # read-only; never fits a model or makes a request
+        self.gene_response = gr_view.GeneResponseData()  # measured values only; never fits or predicts
 
     def reset(self, blinded=None):
         self.session = Session(self.models, new_session_dir(self.work_dir),
                                self.default_blinded if blinded is None else blinded)
+        self.gene_response.clear()                   # its uploads were stored with the session that just ended
         return self.session
 
 
@@ -1613,6 +1616,29 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(404, {"error": str(error)})
         elif url.path == "/api/cycle/status":
             self._json(200, cycle_view.status(workspace.work_dir))
+        elif url.path == "/api/gene-response/state":
+            with workspace.lock:
+                self._json(200, workspace.gene_response.state())
+        elif url.path == "/api/gene-response/genes":
+            query = urllib.parse.parse_qs(url.query)
+            with workspace.lock:
+                self._json(200, {"genes": workspace.gene_response.genes((query.get("q") or [""])[0])})
+        elif url.path == "/api/gene-response/view":
+            query = urllib.parse.parse_qs(url.query)
+            pick = {k: (query.get(k) or [None])[0] for k in ("patient", "intervention", "time_point", "population",
+                                                             "gene", "scope")}
+            try:
+                with workspace.lock:
+                    self._json(200, workspace.gene_response.view(**pick))
+            except gr_view.GeneResponseRefused as error:
+                self._json(409, {"error": str(error)})
+        elif url.path.startswith("/gene-response/example/"):
+            name = urllib.parse.unquote(url.path[len("/gene-response/example/"):])
+            if name not in gr_view.EXAMPLE_FILES or not (gr_view.EXAMPLE_DIR / name).exists():
+                self._json(404, {"error": "No such example file"})
+                return
+            self._send(200, (gr_view.EXAMPLE_DIR / name).read_bytes(), "application/octet-stream",
+                       [("Content-Disposition", f'attachment; filename="{name}"')])
         elif url.path in ("/api/compare/options", "/api/compare/view"):
             query = urllib.parse.parse_qs(url.query)
             pick = {k: (query.get(k) or [None])[0] for k in ("drug", "endpoint", "dose", "a", "b")}
@@ -1649,6 +1675,36 @@ class Handler(BaseHTTPRequestHandler):
                                                arg("units") or "log2tpm1", data))
         except (cycle_view.CycleRefused, WorkspaceRefused) as error:
             self._json(400, {"error": str(error)})
+
+    def _gene_response(self, workspace, path, query):
+        """Uploads of the gene-response view. A file is stored with the session's uploads and parsed; nothing is
+        fitted and the comparison session is not changed."""
+        try:
+            data = self._body()
+            with workspace.lock:
+                view, session = workspace.gene_response, workspace.session
+                if path.endswith("/upload"):
+                    kind = (query.get("kind") or [""])[0]
+                    name = (query.get("name") or ["upload"])[0]
+                    action = {"manifest": view.set_manifest, "expression": view.set_expression,
+                              "candidates": view.set_candidates}.get(kind)
+                    if action is None:
+                        raise WorkspaceRefused(f"Unknown upload kind '{kind}'")
+                    if not data:
+                        raise WorkspaceRefused("The uploaded file is empty")
+                    stored = session._store(data, name)
+                    action(data, name, session._file(stored, name))
+                    session._note(f"Gene response: {kind} file {name} read.")
+                elif path.endswith("/example"):
+                    view.load_example()
+                elif path.endswith("/clear"):
+                    view.clear()
+                else:
+                    self._json(404, {"error": "Not found"})
+                    return
+                self._json(200, view.state())
+        except (gr_view.GeneResponseRefused, WorkspaceRefused) as error:
+            self._json(409, {"error": str(error)})
 
     def _receive_archive(self, folder):
         """Stream the request body to a file in the local work folder, hashing it on the way. Nothing else."""
@@ -1707,6 +1763,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/api/cycle/predict":
             self._cycle_predict(workspace, query)
+            return
+        if url.path.startswith("/api/gene-response/"):
+            self._gene_response(workspace, url.path, query)
             return
         try:
             data = self._body()
