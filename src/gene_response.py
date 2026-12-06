@@ -1,9 +1,11 @@
 """Gene response: measured RNA of one gene in one cell population, before and after an intervention.
 
 The researcher uploads a coded sample manifest and a gene-expression table (one column per measurement), and
-optionally a table of up to ten lab-supplied vaccine candidates. The view shows what was measured: the paired
-values, their unit, the signed change, cell counts and source. It never fits a model and predicts nothing.
-A change in how many cells a population has (composition) is reported apart from a change in RNA inside it.
+optionally a table of up to ten candidates the lab is considering or has given. Each candidate carries a status:
+proposed, documented as administered, or unknown. A file without a status loads as unknown; administration is
+never inferred from how many rows a file has. The view shows what was measured: the paired values, their unit,
+the signed change, cell counts and source. It never fits a model and predicts nothing. A change in how many
+cells a population has (composition) is reported apart from a change in RNA inside it.
 
     python src/gene_response.py example
     python src/gene_response.py view --patient LPL-001 --gene FOS --population "tumor mature B"
@@ -27,7 +29,8 @@ EXAMPLE_DIR = ROOT / "examples" / "gene-response" / "gse243545"
 EXAMPLE_FILES = OrderedDict([
     ("manifest.csv", "coded sample manifest: one row per patient, time point and cell population"),
     ("expression.csv", "gene-expression table: one row per gene, one column per measurement"),
-    ("candidates.csv", "vaccine candidates: one idiotype per patient, with the published T-cell evidence"),
+    ("candidates.csv", "vaccine candidates: one idiotype per patient, each documented as administered, with the "
+                       "published T-cell evidence"),
 ])
 EXAMPLE_ABOUT = OrderedDict([
     ("title", "Public example: GSE243545, idiotype DNA vaccine in lymphoplasmacytic lymphoma"),
@@ -44,7 +47,16 @@ MANIFEST_REQUIRED = ("measurement_id", "patient_id", "intervention", "time_point
                      "cells", "unit")
 MANIFEST_OPTIONAL = ("sample_id", "sample_cells", "source")
 CANDIDATE_REQUIRED = ("candidate_id", "intervention", "source_gene_or_alteration")
-CANDIDATE_OPTIONAL = ("patient_id", "recognition_assay", "recognition_result", "recognition_source")
+CANDIDATE_OPTIONAL = ("patient_id", "status", "administration_source", "recognition_assay", "recognition_result",
+                      "recognition_source")
+PROPOSED, ADMINISTERED, UNKNOWN = "proposed", "documented as administered", "unknown"
+CANDIDATE_STATUSES = (PROPOSED, ADMINISTERED, UNKNOWN)
+STATUS_MEANING = OrderedDict([
+    (PROPOSED, "the lab is considering the candidate; the file does not document that it was given"),
+    (ADMINISTERED, "a named record documents that the candidate was given; the record is shown as its source"),
+    (UNKNOWN, "the file does not say whether the candidate was given"),
+])
+NOT_INFERRED = "Helios does not infer administration from the number of rows uploaded."
 MAX_CANDIDATES = 10
 MAX_MEASUREMENTS = 5000
 MAX_GENES = 70000
@@ -224,7 +236,20 @@ def parse_expression(data, name="expression", measurement_ids=()):
                        repeated=sorted(set(repeated)))
 
 
+def candidate_status(value, name, row):
+    """One of the three statuses. An empty cell, or a file with no status column, is 'unknown'."""
+    key = re.sub(r"[\s_-]+", " ", value.strip().lower())
+    if not key:
+        return UNKNOWN
+    if key not in CANDIDATE_STATUSES:
+        raise GeneResponseRefused(
+            f"{name}: row {row}: status '{value[:40]}' is not one of: {', '.join(CANDIDATE_STATUSES)}. "
+            f"Leave it empty for unknown.")
+    return key
+
+
 def parse_candidates(data, name="candidates"):
+    """Up to ten candidates. Each row's status is read from the file; nothing is concluded from the row count."""
     rows = read_columns(data, name, CANDIDATE_REQUIRED, CANDIDATE_OPTIONAL)
     if len(rows) > MAX_CANDIDATES:
         raise GeneResponseRefused(f"{name}: {len(rows)} candidates. This view takes up to {MAX_CANDIDATES}.")
@@ -236,13 +261,44 @@ def parse_candidates(data, name="candidates"):
             ("source_gene_or_alteration", label(row["source_gene_or_alteration"], "source_gene_or_alteration", name, n,
                                                 limit=160)),
             ("patient_id", coded(row["patient_id"], "patient_id", name, n) if row.get("patient_id") else None),
+            ("status", candidate_status(row.get("status", ""), name, n)),
+            ("status_recorded", bool(row.get("status", "").strip())),
         ] + [(k, label(row.get(k, ""), k, name, n, required=False, limit=200) or None)
-             for k in ("recognition_assay", "recognition_result", "recognition_source")])
+             for k in ("administration_source", "recognition_assay", "recognition_result", "recognition_source")])
+        if c["status"] == ADMINISTERED and not c["administration_source"]:
+            raise GeneResponseRefused(
+                f"{name}: row {n}: candidate '{c['candidate_id']}' has status '{ADMINISTERED}' but "
+                f"administration_source is empty. Name the record that documents it, or set the status to "
+                f"'{UNKNOWN}'.")
+        if c["status"] != ADMINISTERED and c["administration_source"]:
+            raise GeneResponseRefused(
+                f"{name}: row {n}: candidate '{c['candidate_id']}' has an administration_source but its status is "
+                f"'{c['status']}'. A source belongs to a documented administration: set the status to "
+                f"'{ADMINISTERED}' or leave administration_source empty.")
         if c["candidate_id"] in seen:
             raise GeneResponseRefused(f"{name}: candidate_id '{c['candidate_id']}' appears twice")
         seen.add(c["candidate_id"])
         out.append(c)
     return out
+
+
+def counted(n, one, many):
+    return f"{n} {one if n == 1 else many}"
+
+
+def named(ids):
+    """'A', 'A and B', 'A, B and C'."""
+    ids = list(ids)
+    return ids[0] if len(ids) == 1 else f"{', '.join(ids[:-1])} and {ids[-1]}"
+
+
+def status_counts(candidates):
+    return OrderedDict((s, sum(c["status"] == s for c in candidates)) for s in CANDIDATE_STATUSES)
+
+
+def status_text(counts):
+    """'1 proposed, 2 documented as administered': the statuses present, in a fixed order."""
+    return ", ".join(f"{n} {s}" for s, n in counts.items() if n)
 
 
 def number(x, digits=4):
@@ -307,8 +363,8 @@ class GeneResponseData:
         unknown = sorted({c["intervention"] for c in candidates} - interventions)
         if unknown:
             raise GeneResponseRefused(
-                f"{name}: intervention(s) not in the manifest: {', '.join(unknown[:3])}. A candidate is listed under "
-                f"the intervention that delivered it.")
+                f"{name}: intervention(s) not in the manifest: {', '.join(unknown[:3])}. List each candidate under "
+                f"the manifest intervention it is proposed for or was administered with.")
         self.candidates = candidates
         self.files["candidates"] = record or {"name": name}
 
@@ -337,7 +393,12 @@ class GeneResponseData:
                                for n, a in EXAMPLE_FILES.items() if (EXAMPLE_DIR / n).exists()]),
             ("columns", OrderedDict(manifest_required=list(MANIFEST_REQUIRED), manifest_optional=list(MANIFEST_OPTIONAL),
                                     candidates_required=list(CANDIDATE_REQUIRED),
-                                    candidates_optional=list(CANDIDATE_OPTIONAL), max_candidates=MAX_CANDIDATES)),
+                                    candidates_optional=list(CANDIDATE_OPTIONAL), max_candidates=MAX_CANDIDATES,
+                                    candidate_statuses=STATUS_MEANING,
+                                    candidate_status_note=(
+                                        f"A file with no status, or an empty status cell, loads as '{UNKNOWN}'. "
+                                        f"A status of '{ADMINISTERED}' needs an administration_source. "
+                                        + NOT_INFERRED))),
             ("few_cells", FEW_CELLS),
             ("held_out_test", held_out_summary(self.study_dir)),
             ("stays_local", "Uploads are read on this machine only. Nothing is fitted, and no lookup is made with them."),
@@ -367,6 +428,7 @@ class GeneResponseData:
              [x["measurement_id"] for x in m if self.expression and x["cells"] > 0
               and x["measurement_id"] not in self.expression["column"]]),
             ("candidates", len(self.candidates) if self.candidates else 0),
+            ("candidate_statuses", status_counts(self.candidates) if self.candidates else None),
         ])
         return out
 
@@ -437,46 +499,134 @@ class GeneResponseData:
             ])),
         ])
 
-    def _candidates(self, patient, intervention, scope):
+    def _observed(self, pair, selection, unit):
+        """What was measured for one patient, as attached to a documented administration."""
+        rna = pair["rna"] if pair else None
+        b, f = (rna["baseline"], rna["follow_up"]) if rna else (None, None)
+        return OrderedDict([
+            ("gene", selection["gene"]), ("cell_population", selection["cell_population"]), ("unit", unit),
+            ("baseline_time_point", b["time_point"] if b else None), ("baseline", b["value"] if b else None),
+            ("follow_up_time_point", f["time_point"] if f else selection["time_point"]),
+            ("follow_up", f["value"] if f else None),
+            ("follow_up_status", rna["follow_up_status"] if rna else UNAVAILABLE),
+            ("signed_change", rna["signed_change"] if rna else None),
+            ("direction", rna["direction"] if rna else None),
+        ])
+
+    def _candidates(self, selection, pairs, unit):
+        """The candidates listed for the selection, by recorded status. Only a candidate whose status is
+        'documented as administered' can have an RNA observation attached, and the number of rows decides nothing."""
+        patient, intervention, scope = selection["patient"], selection["intervention"], selection["scope"]
         if not self.candidates:
             return OrderedDict(supplied=False, statement="No candidate table was uploaded. The RNA observations belong "
                                                          "to the intervention as named in the manifest.")
         mine = [c for c in self.candidates if c["intervention"] == intervention
                 and (scope == "all" or c["patient_id"] in (None, patient))]
-        rows = [OrderedDict([
+        counts = status_counts(mine)
+        by_patient = OrderedDict((p["patient_id"], p) for p in pairs)
+        if scope == "one":
+            by_patient.setdefault(patient, None)
+        administrations = []
+        for p, pair in by_patient.items():
+            given = [c for c in mine if c["status"] == ADMINISTERED and c["patient_id"] in (None, p)]
+            if not given:
+                continue
+            ids = [c["candidate_id"] for c in given]
+            administrations.append(OrderedDict([
+                ("patient_id", p), ("candidates", ids), ("regimen", " + ".join(ids)),
+                ("kind", "one candidate" if len(ids) == 1 else f"regimen of {len(ids)} candidates administered together"),
+                ("observed_for", f"the documented administration of {ids[0]}" if len(ids) == 1
+                 else f"the regimen as a whole ({' + '.join(ids)})"),
+                ("sources", [OrderedDict(candidate_id=c["candidate_id"], administration_source=c["administration_source"])
+                             for c in given]),
+                ("observed", self._observed(pair, selection, unit)),
+            ]))
+        no_status = not any(c["status_recorded"] for c in mine)
+        out = OrderedDict([
+            ("supplied", True), ("intervention", intervention), ("status_counts", counts),
+            ("status_recorded_in_file", not no_status), ("statuses", STATUS_MEANING),
+        ])
+        d, pr, u = counts[ADMINISTERED], counts[PROPOSED], counts[UNKNOWN]
+        given = [c for c in mine if c["status"] == ADMINISTERED]
+        link = {}
+        where = "this intervention" if scope == "all" else "this patient and intervention"
+        listed = f"{counted(len(mine), 'candidate is', 'candidates are')} listed for {where}: {status_text(counts)}."
+        legacy = " No status is recorded in this file, so every candidate loads as unknown." if no_status else ""
+        proposed_apart = (f" The {counted(pr, 'proposed candidate is', 'proposed candidates are')} not part of it."
+                          if pr else "")
+        follow_up = scope == "all" or (pairs and pairs[0]["rna"]["follow_up"] is not None)
+        if not mine:
+            out["attached_to"] = "the intervention"
+            out["statement"] = "No candidate is listed for this patient and intervention."
+        elif scope == "all":
+            together = any(len(a["candidates"]) > 1 for a in administrations)
+            regimens = {tuple(a["candidates"]) for a in administrations}
+            out["attached_to"] = "the intervention as a whole"
+            out["statement"] = (
+                f"{listed} Across patients the RNA observations describe the intervention as given, not any one "
+                f"candidate."
+                + (f" No candidate is documented as administered. {NOT_INFERRED}" if not d else
+                   " At least one patient has several candidates documented as administered together; the observed "
+                   "gene change is shown for each patient's regimen as a whole." if together else
+                   " The same candidate is documented as administered to each of these patients."
+                   if len(regimens) == 1 and len(administrations) > 1 else
+                   " Each documented administration is of a different candidate, so a pattern across patients "
+                   "cannot be assigned to one candidate.")
+                + legacy)
+        elif not follow_up:
+            out["attached_to"] = "nothing yet"
+            out["statement"] = (
+                f"{listed} No follow-up measurement is available for this patient and population, so there is no "
+                f"response to attach to any candidate. The baseline value was measured before the intervention."
+                + legacy)
+            link = {c["candidate_id"]: "nothing to attach: no follow-up measurement" for c in mine}
+        elif not d:
+            out["attached_to"] = "the intervention"
+            out["statement"] = (
+                f"{listed} {'It is not' if len(mine) == 1 else 'None is'} documented as administered. {NOT_INFERRED} "
+                f"The RNA observation belongs to the intervention as named in the manifest and is not attached to "
+                f"{'this candidate' if len(mine) == 1 else 'any candidate'}." + legacy)
+        elif d == 1 and not u:
+            only = given[0]
+            out["attached_to"] = "the one candidate documented as administered"
+            out["linked_candidate"] = only["candidate_id"]
+            out["statement"] = (
+                f"{listed} {only['candidate_id']} is documented as administered (source: "
+                f"{only['administration_source']}). The RNA observation is attached to that documented "
+                f"administration.{proposed_apart} {NO_CONTROL}")
+            link[only["candidate_id"]] = "attached: the one candidate documented as administered"
+        elif d == 1:
+            only = given[0]
+            out["attached_to"] = "the intervention"
+            out["statement"] = (
+                f"{listed} {only['candidate_id']} is documented as administered (source: "
+                f"{only['administration_source']}). {counted(u, 'other candidate has', 'other candidates have')} "
+                f"unknown status, so Helios cannot tell whether {only['candidate_id']} was given alone and does not "
+                f"link the RNA observation to it individually.{proposed_apart} {NO_CONTROL}")
+        else:
+            out["attached_to"] = "the regimen as a whole"
+            out["statement"] = (
+                f"{listed} {named(c['candidate_id'] for c in given)} are documented as administered together under "
+                f"this intervention. The experiment cannot tell their effects apart, so the observed gene change is "
+                f"shown for the regimen as a whole and is not linked to any single candidate."
+                + (f" {counted(u, 'other candidate has', 'other candidates have')} unknown status and may or may not "
+                   f"have been part of the regimen." if u else "")
+                + f"{proposed_apart} {NO_CONTROL}")
+            link = {c["candidate_id"]: "part of the regimen as a whole; not linked individually" for c in given}
+        fallback = {PROPOSED: "not attached: proposed, not documented as administered",
+                    UNKNOWN: "not attached: administration status unknown",
+                    ADMINISTERED: "documented as administered; not linked individually"}
+        out["rows"] = [OrderedDict([
             ("candidate_id", c["candidate_id"]), ("patient_id", c["patient_id"]),
             ("source_gene_or_alteration", c["source_gene_or_alteration"]),
+            ("status", c["status"]), ("administration_source", c["administration_source"]),
             ("recognition_assay", c["recognition_assay"]), ("recognition_result", c["recognition_result"]),
             ("recognition_source", c["recognition_source"]),
             ("recognition", "measured (as supplied by the lab)" if c["recognition_result"] else "none supplied"),
+            ("link", link.get(c["candidate_id"], fallback[c["status"]])),
         ]) for c in mine]
-        out = OrderedDict(supplied=True, intervention=intervention, rows=rows)
-        if scope == "all":
-            per_patient = {}
-            for c in mine:
-                per_patient.setdefault(c["patient_id"], []).append(c["candidate_id"])
-            together = any(len(v) > 1 for v in per_patient.values()) or (None in per_patient and len(mine) > 1)
-            out["attached_to"] = "the vaccine as a whole"
-            out["statement"] = (
-                "Across patients the RNA observations describe the vaccine as given, not any one candidate."
-                + (" Several candidates were given together to at least one patient." if together else
-                   " Each patient received a different candidate, so a pattern across patients cannot be assigned "
-                   "to one candidate."))
-        elif not mine:
-            out["attached_to"] = "the intervention"
-            out["statement"] = "No candidate is listed for this patient and intervention."
-        elif len(mine) == 1:
-            out["attached_to"] = "the one candidate this intervention delivered"
-            out["linked_candidate"] = mine[0]["candidate_id"]
-            out["statement"] = (
-                f"This intervention delivered one candidate to this patient ({mine[0]['candidate_id']}), so the RNA "
-                f"observation is the observation for that candidate's vaccine. " + NO_CONTROL)
-        else:
-            out["attached_to"] = "the vaccine as a whole"
-            out["statement"] = (
-                f"{len(mine)} candidates were given together. The experiment cannot tell their effects apart, so the "
-                f"RNA observation belongs to the vaccine as a whole and is not linked to any single candidate. "
-                + NO_CONTROL)
+        out["administrations"] = administrations
+        out["administrations_heading"] = "Observed gene change, by documented administration"
         return out
 
     def view(self, patient=None, intervention=None, time_point=None, population=None, gene=None, scope="one"):
@@ -534,13 +684,7 @@ class GeneResponseData:
             "Composition is the share of the sample's cells that fall in this population. It is counted from cells, "
             "not RNA. A gene can look changed in a mixed population only because the mix of cell types changed, so "
             "the two are shown apart.")
-        out["candidates"] = self._candidates(patient, intervention, scope)
-        if scope == "one" and out["candidates"].get("rows") and (not pairs or pairs[0]["rna"]["follow_up"] is None):
-            out["candidates"].pop("linked_candidate", None)       # nothing was measured after the candidate was given
-            out["candidates"]["attached_to"] = "nothing yet"
-            out["candidates"]["statement"] = (
-                "No follow-up measurement is available for this patient and population, so there is no response to "
-                "attach to any candidate. The baseline value was measured before the intervention.")
+        out["candidates"] = self._candidates(out["selection"], pairs, state["unit"])
         out["caution"] = NO_CONTROL
         out["example"] = self.example
         out["held_out_test"] = state["held_out_test"]

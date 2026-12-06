@@ -260,7 +260,8 @@ JSON. The method and the held-out benchmark are in
 
 This tab has its own three uploads and does not change the comparison
 session: a coded sample manifest, a gene-expression table and an optional
-table of up to ten vaccine candidates.
+table of up to ten candidates, each proposed, documented as administered or
+unknown.
 
 1. Upload the manifest, then the expression file, or press *Load public
    example* (GSE243545 aggregates, real public data).
@@ -272,8 +273,14 @@ table of up to ten vaccine candidates.
    - "follow-up unavailable" for a patient with a baseline and no follow-up;
    - the population's share of the sample's cells in a separate table, apart
      from RNA inside the population;
-   - each candidate's source gene or alteration and any lab-supplied
-     immune-recognition result, with what the RNA observation is attached to.
+   - each candidate's source gene or alteration, its status, the source of a
+     documented administration and any lab-supplied immune-recognition
+     result, with what the RNA observation is attached to;
+   - for candidates documented as administered together, the observed gene
+     change for the regimen as a whole.
+
+A candidate file with no status loads as unknown. Administration is never
+inferred from the number of rows.
 
 It shows measured values only and makes no prediction. *New session* clears
 its uploads. `python src/gene_response.py view …` prints the same JSON. The

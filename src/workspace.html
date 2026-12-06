@@ -40,7 +40,7 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 @media(max-width:820px){.grid2,.grid2.wide,.card{grid-template-columns:1fr}main,header,footer{padding-left:14px;padding-right:14px}}
 .upload[hidden]{display:none}
 .gr-tip{position:fixed;z-index:5;background:#202032;color:#fff;font-size:.8rem;line-height:1.35;padding:6px 9px;border-radius:8px;pointer-events:none;max-width:300px;white-space:pre-line}.gr-tip[hidden]{display:none}
-#gr-body td:first-child{white-space:nowrap}#gr-table td:last-child{min-width:17rem}#gr-candidate-table td:nth-child(2){white-space:nowrap}#gr-candidate-table td:nth-child(3),#gr-candidate-table td:nth-child(4){min-width:15rem}
+#gr-body td:first-child{white-space:nowrap}#gr-table td:last-child{min-width:17rem}#gr-candidate-table td:nth-child(2){white-space:nowrap}#gr-candidate-table td:nth-child(3),#gr-candidate-table td:nth-child(5),#gr-candidate-table td:nth-child(6){min-width:13rem}#gr-candidate-table td:nth-child(4){min-width:9rem}#gr-candidate-table td:nth-child(7),#gr-regimen-table td:nth-child(2),#gr-regimen-table td:nth-child(3){min-width:12rem}#gr-regimen-table td:first-child{white-space:nowrap}#gr-statuses{margin:.3rem 0 .6rem;padding-left:1.2rem}
 .gr-key i{border-radius:50%}.gr-key i.base{background:#fff;border:2px solid #7a7a8c}.gr-key i.follow{background:#176778}.gr-chart circle.hit{fill:transparent;cursor:default}.gr-chart circle.hit:focus-visible{outline:none;stroke:#176778;stroke-width:2}.gr-chart text.name{fill:#202032;font-weight:600}.gr-chart text.end{fill:#202032}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -135,7 +135,7 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 <p class="fine">For one patient: which genes changed in which cell population between baseline and follow-up. Measured values only; this view makes no prediction and gives no treatment recommendation. Use coded identifiers. Files are read on this machine and nothing is looked up with them.</p>
 <div class="upload"><label>1 · Sample manifest (.csv)<input id="gr-manifest" type="file" accept=".csv,.tsv,.txt"></label>
 <label>2 · Gene expression (.csv)<input id="gr-expression" type="file" accept=".csv,.tsv,.txt"></label>
-<label>3 · Vaccine candidates, optional (up to ten)<input id="gr-candidates" type="file" accept=".csv,.tsv,.txt"></label>
+<label>3 · Candidates, proposed or administered, optional (up to ten)<input id="gr-candidates" type="file" accept=".csv,.tsv,.txt"></label>
 <button id="gr-example" class="primary">Load public example</button><button id="gr-clear" class="plain">Clear</button></div>
 <div id="gr-source"></div>
 <div id="gr-pick" class="upload" hidden><label>Patient<select id="gr-patient"></select></label><label>Intervention<select id="gr-intervention"></select></label><label>Follow-up time point<select id="gr-time"></select></label><label>Cell population<select id="gr-population"></select></label>
@@ -1089,7 +1089,8 @@ async function renderGeneState() {
     const baselineOnly = gr.patients_baseline_only || [];
     src.append(el("p", {class: "fine", id: "gr-files"}, el("b", {text: "Read: "}), files.map(([kind, f]) => `${kind} ${f.name}`).join(" · "),
       gr.patients ? ` — ${num(gr.measurements)} measurement(s), ${num(gr.patients.length)} patient(s): ${num(gr.patients_with_follow_up.length)} with baseline and follow-up, ${num(baselineOnly.length)} baseline only${baselineOnly.length ? ` (${baselineOnly.join(", ")})` : ""}` : "",
-      gr.ready ? `; ${num(gr.genes)} gene row(s); ${num(gr.candidates)} candidate(s).` : ". Now upload the gene-expression file."));
+      gr.ready ? `; ${num(gr.genes)} gene row(s); ` : ". Now upload the gene-expression file.",
+      gr.ready ? el("span", {id: "gr-candidate-count", text: `${num(gr.candidates)} candidate(s)${gr.candidate_statuses ? `: ${grStatusText(gr.candidate_statuses)}` : ""}.`}) : ""));
     if (gr.repeated_gene_names) src.append(el("p", {class: "fine", text: `${num(gr.repeated_gene_names.count)} gene name(s) appear on more than one row (${gr.repeated_gene_names.examples.join(", ")}). ${gr.repeated_gene_names.note}`}));
     if ((gr.measurements_without_an_expression_column || []).length) src.append(el("p", {class: "caution", text: `No expression column for: ${gr.measurements_without_an_expression_column.join(", ")}. These measurements show cell counts only.`}));
   }
@@ -1098,7 +1099,8 @@ async function renderGeneState() {
     src.append(el("div", {class: "note", id: "gr-howto"},
       el("div", {}, el("b", {text: "Sample manifest: "}), "one row per patient, time point and cell population. Columns ", el("span", {class: "hash", text: c.manifest_required.join(", ")}), "; optional ", el("span", {class: "hash", text: c.manifest_optional.join(", ")}), ". Mark the baseline row with yes in ", el("span", {class: "hash", text: "baseline"}), ". A patient with no follow-up row is shown with the baseline value."),
       el("div", {}, el("b", {text: "Gene expression: "}), "first column the gene, then one column per ", el("span", {class: "hash", text: "measurement_id"}), ", in the unit named in the manifest."),
-      el("div", {}, el("b", {text: "Vaccine candidates (optional): "}), `up to ${c.max_candidates} rows. Columns `, el("span", {class: "hash", text: c.candidates_required.join(", ")}), "; optional ", el("span", {class: "hash", text: c.candidates_optional.join(", ")}), "."),
+      el("div", {id: "gr-howto-candidates"}, el("b", {text: "Candidates (optional): "}), `up to ${c.max_candidates} rows, one per candidate the lab is considering or has given. Columns `, el("span", {class: "hash", text: c.candidates_required.join(", ")}), "; optional ", el("span", {class: "hash", text: c.candidates_optional.join(", ")}), ". ",
+        el("span", {class: "hash", text: "status"}), ` is one of: ${Object.keys(c.candidate_statuses).join(", ")}. ${c.candidate_status_note}`),
       el("div", {class: "fine"}, "Format examples (real public data, aggregates only): ", ...gr.example_files.flatMap(f => [el("a", {href: f.href, download: f.name, text: f.name}), ` ${f.about}. `]))));
   }
   $("gr-pick").hidden = !gr.ready; $("gr-gene-msg").hidden = true;
@@ -1178,6 +1180,7 @@ function grChart(v) {
   });
   return g;
 }
+const grStatusText = counts => Object.entries(counts).filter(([, n]) => n).map(([status, n]) => `${n} ${status}`).join(", ");
 function renderGeneResponse(v) {
   const body = clear($("gr-body")), s = v.selection, one = s.scope === "one", panel = $("panel-generesponse");
   const p0 = v.pairs[0];
@@ -1222,16 +1225,36 @@ function renderGeneResponse(v) {
     comp.append(cb);
     body.append(el("div", {class: "cmp-step", id: "gr-composition-block"}, el("h3", {text: "Separate question: how much of the sample is this population?"}), el("p", {class: "fine", text: v.composition_note}), el("div", {class: "scroll"}, comp)));
   }
-  const c = v.candidates, block = el("div", {class: "cmp-step", id: "gr-candidates-block"}, el("h3", {text: "Vaccine candidates"}));
+  const c = v.candidates, block = el("div", {class: "cmp-step", id: "gr-candidates-block"}, el("h3", {text: "Candidates: proposed or administered"}));
   if (c.supplied) {
     block.append(el("p", {class: "fine", id: "gr-attached"}, el("b", {text: `RNA observations attached to: ${c.attached_to}. `}), c.statement));
     if (c.rows.length) {
-      const t = el("table", {id: "gr-candidate-table"}, el("thead", {}, el("tr", {}, ...["Candidate", "Patient", "Source gene or tumor alteration", "Measured immune recognition", "Link to this RNA observation"].map(x => el("th", {text: x})))));
+      block.append(el("ul", {class: "fine", id: "gr-statuses"}, ...Object.entries(c.statuses).map(([status, meaning]) => el("li", {"data-status": status}, el("b", {text: status}), `: ${meaning}.`))));
+      const t = el("table", {id: "gr-candidate-table"}, el("thead", {}, el("tr", {}, ...["Candidate", "Patient", "Source gene or tumor alteration", "Status", "Source of the administration record", "Measured immune recognition", "Link to this RNA observation"].map(x => el("th", {text: x})))));
       const b = el("tbody");
-      for (const r of c.rows) b.append(el("tr", {"data-candidate": r.candidate_id}, el("td", {text: r.candidate_id}), el("td", {text: r.patient_id || "all"}), el("td", {text: r.source_gene_or_alteration}),
+      for (const r of c.rows) b.append(el("tr", {"data-candidate": r.candidate_id, "data-status": r.status}, el("td", {text: r.candidate_id}), el("td", {text: r.patient_id || "all"}), el("td", {text: r.source_gene_or_alteration}),
+        el("td", {class: "status"}, r.status === "unknown" ? el("span", {class: "withheld", text: r.status}) : el("b", {text: r.status})),
+        el("td", {class: "admin-source"}, r.administration_source ? r.administration_source : el("span", {class: "withheld", text: r.status === "proposed" ? "none: proposed, not administered" : "none recorded"})),
         el("td", {}, r.recognition_result ? [tag("meas", "lab-supplied"), ` ${r.recognition_result}`, el("div", {class: "fine", text: [r.recognition_assay, r.recognition_source].filter(Boolean).join(" · ")})] : el("span", {class: "withheld", text: "none supplied"})),
-        el("td", {text: c.linked_candidate === r.candidate_id ? "attached: the only candidate delivered" : "not linked individually"})));
+        el("td", {class: "link", text: r.link})));
       t.append(b); block.append(el("div", {class: "scroll"}, t));
+    }
+    if (c.administrations.length) {
+      const t = el("table", {id: "gr-regimen-table"}, el("thead", {}, el("tr", {}, ...["Patient", "Observed for", "Source of the administration record", "Baseline value", "Follow-up value", "Signed change"].map(x => el("th", {text: x})))));
+      const b = el("tbody");
+      for (const a of c.administrations) {
+        const o = a.observed;
+        b.append(el("tr", {"data-patient": a.patient_id, "data-regimen": a.regimen}, el("td", {text: a.patient_id}),
+          el("td", {class: "for"}, el("b", {text: a.observed_for}), el("div", {class: "fine", text: a.kind})),
+          el("td", {class: "fine sources"}, ...a.sources.map(x => el("div", {text: `${x.candidate_id}: ${x.administration_source}`}))),
+          el("td", {class: "num base", text: o.baseline !== null ? `${grVal(o.baseline)} (${o.baseline_time_point})` : "baseline unavailable"}),
+          el("td", {class: "num follow"}, o.follow_up !== null ? `${grVal(o.follow_up)} (${o.follow_up_time_point})` : el("span", {class: "withheld", text: o.follow_up_status})),
+          el("td", {class: "num diff change", text: fmt(o.signed_change)})));
+      }
+      t.append(b);
+      block.append(el("h3", {id: "gr-regimen-title", text: c.administrations_heading}),
+        el("p", {class: "fine", id: "gr-regimen-note"}, `${s.gene} in ${s.cell_population}, in `, el("span", {class: "unit", text: v.unit}), ". Candidates documented as administered together are one row: the regimen as a whole. Pick another gene above to see its change for the same regimen."),
+        el("div", {class: "scroll"}, t));
     }
   } else block.append(el("p", {class: "fine", id: "gr-attached", text: c.statement}));
   body.append(block, el("p", {class: "caution", id: "gr-caution", text: v.caution}));
@@ -1239,7 +1262,8 @@ function renderGeneResponse(v) {
   if (h) body.append(el("div", {class: "note", id: "gr-held-out"}, el("div", {}, tag("held", "held-out test"), " ", el("b", {text: h.statement})),
     ...h.tests.filter(t => t.status === "run").map(t => el("div", {class: "fine", text: `${t.population}, ${t.patients} patients, ${num(t.genes)} genes — mean absolute error (log2): ${Object.entries(t.mean_absolute_error_log2).map(([k, x]) => `${k} ${x.toFixed(3)}`).join("; ")}. Lowest: ${t.lowest_error}.`})),
     el("div", {class: "fine", text: `${h.status}. Study ${h.study}, public data.`})));
-  Object.assign(panel.dataset, {patient: s.patient, gene: s.gene, population: s.cell_population, intervention: s.intervention, time: s.time_point || "", scope: s.scope, rows: String(v.pairs.length), attachedTo: c.attached_to || ""});
+  Object.assign(panel.dataset, {patient: s.patient, gene: s.gene, population: s.cell_population, intervention: s.intervention, time: s.time_point || "", scope: s.scope, rows: String(v.pairs.length), attachedTo: c.attached_to || "",
+    candidateStatuses: c.status_counts ? grStatusText(c.status_counts) : "", regimens: (c.administrations || []).map(a => `${a.patient_id}: ${a.regimen}`).join("; ")});
   const shown = one ? p0 : v.pairs.find(p => p.patient_id === s.patient);
   panel.dataset.baseline = shown && shown.rna.baseline && shown.rna.baseline.value !== null ? String(shown.rna.baseline.value) : "";
   panel.dataset.followUp = shown && shown.rna.follow_up && shown.rna.follow_up.value !== null ? String(shown.rna.follow_up.value) : "";

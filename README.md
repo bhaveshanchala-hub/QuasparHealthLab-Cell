@@ -267,7 +267,7 @@ For the same drug, dose and 24-hour exposure, how close is each model to the mea
 
 ## Gene response (Helios Lab, exploratory): which genes changed in which tumor cells after an intervention?
 
-- **Screen.** The workspace's **Gene response** tab reads a coded sample manifest, a gene-expression table and an optional candidate table on this machine. It shows paired baseline and follow-up values, the unit, the signed change, cell counts and source for one patient or all patients. Measured values only.
+- **Screen.** The workspace's **Gene response** tab reads a coded sample manifest, a gene-expression table and an optional candidate table on this machine. Each candidate is proposed, documented as administered (with the source shown) or unknown; a file without a status loads as unknown, and administration is never inferred from the row count. It shows paired baseline and follow-up values, the unit, the signed change, cell counts and source for one patient or all patients. Measured values only.
 - **Public example.** GSE243545 (idiotype DNA vaccine, lymphoplasmacytic lymphoma): 8 of 9 patients have both time points; 6 give a usable pair in mature B tumor cells and 7 in all tumor-clone cells.
 - **Reproduction.** The published IGF1 rise in plasma-like tumor cells did not reproduce with the cell groups that can be rebuilt from the public files.
 - **Held-out test.** A personal predictor using baseline RNA lost to predicting zero change (mean absolute error 0.218 against 0.183 log2 in 6 patients), so the screen makes no prediction.

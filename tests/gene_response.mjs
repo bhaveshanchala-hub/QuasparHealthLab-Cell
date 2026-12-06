@@ -10,8 +10,10 @@
 //      and one row against the study's source trace (experiments/helios-response-1/trace.json);
 //   2. one patient against all patients, the baseline-only patient ("follow-up unavailable"), composition kept
 //      apart from RNA, the candidate table and what the RNA observation is attached to;
-//   3. synthetic coded uploads written by this script: a pair, candidates given together, a refused manifest;
-//   4. that the page asks nothing of any other host and raises no error apart from the one expected refusal.
+//   3. synthetic coded uploads written by this script: a pair, then four candidate files with the exact wording
+//      the page shows for each (one proposed candidate, ten proposed candidates, a legacy file with no status,
+//      a documented combination shown as a regimen), a refused candidate file and a refused manifest;
+//   4. that the page asks nothing of any other host and raises no error apart from the two expected refusals.
 
 import { createRequire } from "node:module";
 import { spawn, spawnSync } from "node:child_process";
@@ -71,14 +73,31 @@ const ROWS = [
 const manifestText = header => [header, ...ROWS.map(r => [...r, `"${UNIT}"`, `SYNTHETIC sample ${r[7]}`].join(","))].join("\n") + "\n";
 const files = {
   manifest: path.join(OUT, "synthetic-manifest.csv"), expression: path.join(OUT, "synthetic-expression.csv"),
-  candidates: path.join(OUT, "synthetic-candidates.csv"), named: path.join(OUT, "synthetic-manifest-with-a-name-column.csv"),
+  named: path.join(OUT, "synthetic-manifest-with-a-name-column.csv"),
+  oneProposed: path.join(OUT, "synthetic-candidates-one-proposed.csv"), tenProposed: path.join(OUT, "synthetic-candidates-ten-proposed.csv"),
+  legacy: path.join(OUT, "synthetic-candidates-legacy.csv"), combination: path.join(OUT, "synthetic-candidates-combination.csv"),
+  noSource: path.join(OUT, "synthetic-candidates-no-administration-source.csv"),
 };
 fs.writeFileSync(files.manifest, manifestText(HEADER));
 fs.writeFileSync(files.named, manifestText(HEADER + ",patient_name"));
 fs.writeFileSync(files.expression, "gene,M01,M02,M04,M05,M08\nGENE1,2.0,3.5,1.25,1.25,4.0\nGENE2,0.5,0.25,1.0,2.0,0.5\n");
-fs.writeFileSync(files.candidates, "candidate_id,intervention,source_gene_or_alteration,patient_id,recognition_assay,recognition_result,recognition_source\n" +
+// Four candidate files. The legacy one has no status column, as files written before statuses existed.
+const LEGACY_HEADER = "candidate_id,intervention,source_gene_or_alteration,patient_id,recognition_assay,recognition_result,recognition_source\n";
+const STATUS_HEADER = "candidate_id,intervention,source_gene_or_alteration,patient_id,status,administration_source,recognition_assay,recognition_result,recognition_source\n";
+fs.writeFileSync(files.oneProposed, STATUS_HEADER + "N1,vaccine V,GENEA p.V600E,P01,proposed,,,,\n");
+fs.writeFileSync(files.tenProposed, STATUS_HEADER + Array.from({ length: 10 }, (_, i) => `N${i + 1},vaccine V,GENE${i + 1} variant,P01,proposed,,,,\n`).join(""));
+fs.writeFileSync(files.legacy, LEGACY_HEADER +
   "C1,vaccine V,GENEA p.V600E,P01,IFN-gamma ELISpot,positive (synthetic),lab record R1\n" +
   "C2A,vaccine V,GENEB frameshift,P02,IFN-gamma ELISpot,negative (synthetic),lab record R2\nC2B,vaccine V,GENEC fusion,P02,,,\n");
+fs.writeFileSync(files.combination, STATUS_HEADER +
+  "C1,vaccine V,GENEA p.V600E,P01,documented as administered,dosing log D1 (synthetic),IFN-gamma ELISpot,positive (synthetic),lab record R1\n" +
+  "C2A,vaccine V,GENEB frameshift,P02,documented as administered,dosing log D2 (synthetic),IFN-gamma ELISpot,negative (synthetic),lab record R2\n" +
+  "C2B,vaccine V,GENEC fusion,P02,documented as administered,pharmacy record D3 (synthetic),,,\n" +
+  "C2C,vaccine V,GENEE splice,P02,proposed,,,,\n" +
+  "C3,vaccine V,GENED p.G12D,P03,documented as administered,dosing log D4 (synthetic),,,\n");
+fs.writeFileSync(files.noSource, STATUS_HEADER + "X1,vaccine V,GENEA p.V600E,P01,documented as administered,,,,\n");
+const NO_CONTROL = "A before/after difference without a control arm does not show that the intervention caused it: time, sampling and handling change RNA too.";
+const NOT_INFERRED = "Helios does not infer administration from the number of rows uploaded.";
 
 const workDir = path.join(OUT, "work");
 const port = await freePort();
@@ -179,11 +198,19 @@ try {
     (await text('#gr-composition tr[data-patient="LPL-001"]')).includes(`${comp.baseline_percent.toFixed(1)}% (${num(comp.baseline_cells[0])} of ${num(comp.baseline_cells[1])} cells)`) &&
     (await text('#gr-composition tr[data-patient="LPL-001"]')).includes(`${sign(comp.change_points)}${Math.abs(comp.change_points).toFixed(1)} points`) &&
     !(await text("#gr-table")).includes("points"), await text('#gr-composition tr[data-patient="LPL-001"]'));
-  check("one candidate was delivered to this patient, so the observation is attached to it",
-    d.attachedTo === "the one candidate this intervention delivered" && await page.locator("#gr-candidate-table tbody tr").count() === 1 &&
-    (await text('#gr-candidate-table tr[data-candidate="IDIOTYPE-LPL-001"]')).includes("attached") &&
+  const mine = want.candidates;
+  check("one candidate is documented as administered to this patient, with its source, so the observation is attached to it",
+    d.attachedTo === "the one candidate documented as administered" && await page.locator("#gr-candidate-table tbody tr").count() === 1 &&
+    (await text("#gr-attached")) === `RNA observations attached to: ${mine.attached_to}. ${mine.statement}` &&
+    (await text('#gr-candidate-table tr[data-candidate="IDIOTYPE-LPL-001"] td.status')) === "documented as administered" &&
+    (await text('#gr-candidate-table tr[data-candidate="IDIOTYPE-LPL-001"] td.admin-source')) === mine.rows[0].administration_source && mine.rows[0].administration_source.includes("PMID 39128904") &&
+    (await text('#gr-candidate-table tr[data-candidate="IDIOTYPE-LPL-001"] td.link')) === "attached: the one candidate documented as administered" &&
     (await text('#gr-candidate-table tr[data-candidate="IDIOTYPE-LPL-001"]')).includes("idiotype") &&
-    (await text('#gr-candidate-table tr[data-candidate="IDIOTYPE-LPL-001"]')).includes("response reported"));
+    (await text('#gr-candidate-table tr[data-candidate="IDIOTYPE-LPL-001"]')).includes("response reported"), await text("#gr-attached"));
+  check("the documented administration shows the same measured change as the RNA table",
+    await page.locator("#gr-regimen-table tbody tr").count() === 1 && (await text("#gr-regimen-table td.for b")) === "the documented administration of IDIOTYPE-LPL-001" &&
+    (await text("#gr-regimen-table td.change")) === fmt(want.pairs[0].rna.signed_change) && (await text("#gr-candidate-count")) === "9 candidate(s): 9 documented as administered.",
+    await text("#gr-regimen-table tbody"));
 
   stage = "unknown gene";
   await gene("NOT_A_GENE");
@@ -212,9 +239,11 @@ try {
   check("the baseline-only patient keeps its measured baseline and is labelled follow-up unavailable",
     (await cell("gr-table", "LPL-006", ".follow")) === UNAVAILABLE && (await cell("gr-table", "LPL-006", ".base")) === val(want.pairs.find(p => p.patient_id === "LPL-006").rna.baseline.value) &&
     (await text("#gr-body svg.gr-chart")).includes(UNAVAILABLE) && (await text('#gr-composition tr[data-patient="LPL-006"]')).includes(UNAVAILABLE));
-  check("across patients the RNA observations belong to the vaccine as a whole",
-    (await data()).attachedTo === "the vaccine as a whole" && await page.locator("#gr-candidate-table tbody tr").count() === 9 &&
-    !(await text("#gr-candidate-table")).includes("attached:"));
+  check("across patients the RNA observations belong to the intervention as a whole and no candidate is linked",
+    (await data()).attachedTo === "the intervention as a whole" && await page.locator("#gr-candidate-table tbody tr").count() === 9 &&
+    (await text("#gr-attached")) === `RNA observations attached to: ${want.candidates.attached_to}. ${want.candidates.statement}` &&
+    (await page.locator("#gr-candidate-table td.link").allTextContents()).every(t => t === "documented as administered; not linked individually") &&
+    await page.locator("#gr-regimen-table tbody tr").count() === 9 && (await text('#gr-regimen-table tr[data-patient="LPL-006"] td.follow')) === UNAVAILABLE, await text("#gr-attached"));
   await shot("2-all-patients");
 
   stage = "baseline only";
@@ -238,15 +267,115 @@ try {
   check("an uploaded pair shows the uploaded values and their difference", d.baseline === "2" && d.followUp === "3.5" && d.change === "1.5" && d.attachedTo === "",
     `${d.baseline} → ${d.followUp}, ${d.change}`);
   check("without a candidate table nothing is said about candidates", (await text("#gr-attached")).includes("No candidate table was uploaded"));
-  await page.setInputFiles("#gr-candidates", files.candidates);
-  await rendered({ patient: "P01", attachedTo: "the one candidate this intervention delivered" });
+
+  // ---- the four candidate files: exact wording ---------------------------------------------------------------------
+  const attached = () => text("#gr-attached");
+  const rowCell = (id, cls) => text(`#gr-candidate-table tr[data-candidate="${id}"] td.${cls}`);
+  const links = () => page.locator("#gr-candidate-table td.link").allTextContents();
+  const NOT_ATTACHED = "RNA observations attached to: the intervention. ";
+
+  stage = "one proposed candidate";
+  await page.setInputFiles("#gr-candidates", files.oneProposed);
+  await rendered({ patient: "P01", candidateStatuses: "1 proposed" });
+  d = await data();
+  check("one proposed candidate: exact wording, and it is not treated as administered",
+    (await attached()) === NOT_ATTACHED + `1 candidate is listed for this patient and intervention: 1 proposed. It is not documented as administered. ${NOT_INFERRED} The RNA observation belongs to the intervention as named in the manifest and is not attached to this candidate.` &&
+    d.attachedTo === "the intervention" && d.regimens === "", await attached());
+  check("one proposed candidate: the row says proposed, no administration source and not attached; no regimen is shown",
+    await page.locator("#gr-candidate-table tbody tr").count() === 1 && (await rowCell("N1", "status")) === "proposed" && (await rowCell("N1", "admin-source")) === "none: proposed, not administered" &&
+    (await rowCell("N1", "link")) === "not attached: proposed, not documented as administered" && await page.locator("#gr-regimen-table").count() === 0 &&
+    (await text("#gr-candidate-count")) === "1 candidate(s): 1 proposed.", await text("#gr-candidate-table tbody"));
+  check("the three statuses are explained on the page",
+    (await page.locator("#gr-statuses li").allTextContents()).join(" | ") === "proposed: the lab is considering the candidate; the file does not document that it was given. | documented as administered: a named record documents that the candidate was given; the record is shown as its source. | unknown: the file does not say whether the candidate was given.",
+    (await page.locator("#gr-statuses li").allTextContents()).join(" | "));
+
+  stage = "ten proposed candidates";
+  await page.setInputFiles("#gr-candidates", files.tenProposed);
+  await rendered({ patient: "P01", candidateStatuses: "10 proposed" });
+  d = await data();
+  check("ten proposed candidates: exact wording, and none is treated as administered",
+    (await attached()) === NOT_ATTACHED + `10 candidates are listed for this patient and intervention: 10 proposed. None is documented as administered. ${NOT_INFERRED} The RNA observation belongs to the intervention as named in the manifest and is not attached to any candidate.` &&
+    d.attachedTo === "the intervention" && d.regimens === "", await attached());
+  check("ten proposed candidates: ten rows, each proposed and not attached; no regimen is shown",
+    await page.locator("#gr-candidate-table tbody tr").count() === 10 && await page.locator('#gr-candidate-table tr[data-status="proposed"]').count() === 10 &&
+    (await links()).every(t => t === "not attached: proposed, not documented as administered") && await page.locator("#gr-regimen-table").count() === 0 &&
+    (await text("#gr-candidate-count")) === "10 candidate(s): 10 proposed.", (await links()).join(" | "));
+  await shot("3-ten-proposed");
+
+  stage = "legacy candidate file";
+  await page.setInputFiles("#gr-candidates", files.legacy);
+  await rendered({ patient: "P01", candidateStatuses: "1 unknown" });
+  d = await data();
+  check("a legacy file with one row for the patient: exact wording, status unknown, not called the delivered candidate",
+    (await attached()) === NOT_ATTACHED + `1 candidate is listed for this patient and intervention: 1 unknown. It is not documented as administered. ${NOT_INFERRED} The RNA observation belongs to the intervention as named in the manifest and is not attached to this candidate. No status is recorded in this file, so every candidate loads as unknown.` &&
+    d.attachedTo === "the intervention" && d.regimens === "" && (await rowCell("C1", "status")) === "unknown" && (await rowCell("C1", "admin-source")) === "none recorded" &&
+    (await rowCell("C1", "link")) === "not attached: administration status unknown" && (await text("#gr-candidate-count")) === "3 candidate(s): 3 unknown.", await attached());
+  await page.selectOption("#gr-patient", "P02");
+  await page.selectOption("#gr-population", "tumor plasma");
+  await rendered({ patient: "P02", population: "tumor plasma", candidateStatuses: "2 unknown" });
+  check("a legacy file with two rows for the patient: exact wording, and two rows are not read as given together",
+    (await attached()) === NOT_ATTACHED + `2 candidates are listed for this patient and intervention: 2 unknown. None is documented as administered. ${NOT_INFERRED} The RNA observation belongs to the intervention as named in the manifest and is not attached to any candidate. No status is recorded in this file, so every candidate loads as unknown.` &&
+    (await links()).join(" | ") === "not attached: administration status unknown | not attached: administration status unknown" &&
+    await page.locator("#gr-regimen-table").count() === 0 && !(await text("#gr-candidates-block")).includes("together"), await attached());
+
+  stage = "documented combination";
+  await page.setInputFiles("#gr-candidates", files.combination);
+  await rendered({ patient: "P01", attachedTo: "the one candidate documented as administered" });      // an upload returns to the first patient
+  await page.selectOption("#gr-patient", "P02");
+  await page.selectOption("#gr-population", "tumor plasma");
+  await rendered({ patient: "P02", population: "tumor plasma", attachedTo: "the regimen as a whole" });
+  d = await data();
+  check("a documented combination: exact wording, attached to the regimen as a whole and to no single candidate",
+    (await attached()) === `RNA observations attached to: the regimen as a whole. 3 candidates are listed for this patient and intervention: 1 proposed, 2 documented as administered. C2A and C2B are documented as administered together under this intervention. The experiment cannot tell their effects apart, so the observed gene change is shown for the regimen as a whole and is not linked to any single candidate. The 1 proposed candidate is not part of it. ${NO_CONTROL}` &&
+    d.regimens === "P02: C2A + C2B" && d.candidateStatuses === "1 proposed, 2 documented as administered", await attached());
+  check("a documented combination: each administered candidate shows its source; the proposed one shows none",
+    (await rowCell("C2A", "status")) === "documented as administered" && (await rowCell("C2A", "admin-source")) === "dosing log D2 (synthetic)" &&
+    (await rowCell("C2B", "status")) === "documented as administered" && (await rowCell("C2B", "admin-source")) === "pharmacy record D3 (synthetic)" &&
+    (await rowCell("C2C", "status")) === "proposed" && (await rowCell("C2C", "admin-source")) === "none: proposed, not administered" &&
+    (await links()).join(" | ") === "part of the regimen as a whole; not linked individually | part of the regimen as a whole; not linked individually | not attached: proposed, not documented as administered" &&
+    (await text("#gr-candidate-count")) === "5 candidate(s): 1 proposed, 4 documented as administered.", await text("#gr-candidate-table tbody"));
+  const regimen = cls => text(`#gr-regimen-table tr[data-regimen="C2A + C2B"] td.${cls}`);
+  check("a documented combination: the observed gene change is one row for the regimen as a whole, with both sources",
+    await page.locator("#gr-regimen-table tbody tr").count() === 1 && (await text("#gr-regimen-title")) === "Observed gene change, by documented administration" &&
+    (await text('#gr-regimen-table tr[data-regimen="C2A + C2B"] td.for b')) === "the regimen as a whole (C2A + C2B)" &&
+    (await text('#gr-regimen-table tr[data-regimen="C2A + C2B"] td.for .fine')) === "regimen of 2 candidates administered together" &&
+    (await page.locator('#gr-regimen-table tr[data-regimen="C2A + C2B"] td.sources div').allTextContents()).join(" | ") === "C2A: dosing log D2 (synthetic) | C2B: pharmacy record D3 (synthetic)" &&
+    (await regimen("base")) === "1.250 (before)" && (await regimen("follow")) === "1.250 (week 12)" && (await regimen("change")) === fmt(0) && d.change === "0" &&
+    (await text("#gr-regimen-note")) === `GENE1 in tumor plasma, in ${UNIT}. Candidates documented as administered together are one row: the regimen as a whole. Pick another gene above to see its change for the same regimen.`,
+    await text("#gr-regimen-table tbody"));
+  await shot("4-documented-combination");
+  await gene("GENE2");
+  await rendered({ gene: "GENE2", patient: "P02" });
+  check("another gene shows its observed change for the same regimen as a whole",
+    (await regimen("base")) === "1.000 (before)" && (await regimen("follow")) === "2.000 (week 12)" && (await regimen("change")) === fmt(1) &&
+    (await data()).regimens === "P02: C2A + C2B" && (await text("#gr-regimen-note")).startsWith("GENE2 in tumor plasma"), await text("#gr-regimen-table tbody"));
+  await gene("GENE1");
+  await rendered({ gene: "GENE1", patient: "P02" });
+  await page.selectOption("#gr-patient", "P01");
+  await page.selectOption("#gr-population", "tumor B");
+  await rendered({ patient: "P01", population: "tumor B", attachedTo: "the one candidate documented as administered" });
+  check("one documented candidate: exact wording with its source, attached to that documented administration",
+    (await attached()) === `RNA observations attached to: the one candidate documented as administered. 1 candidate is listed for this patient and intervention: 1 documented as administered. C1 is documented as administered (source: dosing log D1 (synthetic)). The RNA observation is attached to that documented administration. ${NO_CONTROL}` &&
+    (await rowCell("C1", "link")) === "attached: the one candidate documented as administered" && (await rowCell("C1", "admin-source")) === "dosing log D1 (synthetic)" &&
+    (await text('#gr-regimen-table tr[data-regimen="C1"] td.for b')) === "the documented administration of C1" && (await text('#gr-regimen-table tr[data-regimen="C1"] td.change')) === fmt(1.5), await attached());
+  await page.click("#gr-scope-all");
+  await rendered({ scope: "all", population: "tumor B" });
+  check("all patients: each documented administration is its own row and nothing is linked to one candidate",
+    (await data()).regimens === "P01: C1; P03: C3" && (await data()).attachedTo === "the intervention as a whole" &&
+    (await text('#gr-regimen-table tr[data-patient="P03"] td.follow')) === UNAVAILABLE && !(await links()).some(t => t.startsWith("attached:")), (await data()).regimens);
+  await page.click("#gr-scope-one");
+  await rendered({ scope: "one", patient: "P01" });
+
+  stage = "refused candidate file";
+  await page.setInputFiles("#gr-candidates", files.noSource);
+  await page.waitForFunction(() => { const m = document.getElementById("message"); return !m.hidden && m.textContent.includes("administration_source"); });
+  check("a documented administration without a source is refused and the earlier candidates stay",
+    (await text("#message")).includes("candidate 'X1' has status 'documented as administered' but administration_source is empty. Name the record that documents it, or set the status to 'unknown'.") &&
+    refusals === 1 && (await text("#gr-candidate-count")) === "5 candidate(s): 1 proposed, 4 documented as administered.", await text("#message"));
   await page.selectOption("#gr-patient", "P02");
   await page.selectOption("#gr-population", "tumor plasma");
   await rendered({ patient: "P02", population: "tumor plasma" });
   d = await data();
-  check("candidates given together: the observation is attached to the vaccine as a whole, not to either",
-    d.attachedTo === "the vaccine as a whole" && await page.locator("#gr-candidate-table tbody tr").count() === 2 &&
-    !(await text("#gr-candidate-table")).includes("attached:") && (await text("#gr-attached")).includes("cannot tell their effects apart"));
   check("the population grew from 10% to 40% of the sample while RNA inside it did not change",
     d.change === "0" && (await text('#gr-composition tr[data-patient="P02"]')).includes("+30.0 points") && (await cell("gr-table", "P02", ".change")) === "—".replace("—", fmt(0)));
   await page.selectOption("#gr-patient", "P03");
@@ -254,15 +383,15 @@ try {
   await rendered({ patient: "P03", population: "tumor B" });
   check("an uploaded baseline-only patient shows the measured value and follow-up unavailable",
     (await data()).baseline === "4" && (await data()).followUpStatus === UNAVAILABLE && (await cell("gr-table", "P03", ".follow")) === UNAVAILABLE);
-  await shot("3-synthetic-upload");
+  await shot("5-synthetic-baseline-only");
 
   stage = "refused upload";
   await page.setInputFiles("#gr-manifest", files.named);
-  await page.waitForSelector("#message:not([hidden])");
+  await page.waitForFunction(() => { const m = document.getElementById("message"); return !m.hidden && m.textContent.includes("patient_name"); });
   check("a manifest with a name column is refused and the earlier upload stays",
-    (await text("#message")).includes("unexpected column(s) patient_name") && (await data()).patient === "P03" && refusals === 1, await text("#message"));
+    (await text("#message")).includes("unexpected column(s) patient_name") && (await data()).patient === "P03" && refusals === 2, await text("#message"));
   const stored = fs.readdirSync(path.join(workDir, "sessions")).flatMap(s => fs.readdirSync(path.join(workDir, "sessions", s, "uploads")).map(f => path.join(s, f)));
-  check("the three accepted uploads were stored under this machine's work directory and the refused one was not", stored.length === 3 && stored.some(f => f.includes("synthetic-manifest")) && stored.some(f => f.includes("synthetic-expression")) && !stored.some(f => f.includes("name-column")), stored.length + " file(s); the refused file was not kept");
+  check("the six accepted uploads were stored under this machine's work directory and the two refused ones were not", stored.length === 6 && stored.some(f => f.includes("synthetic-manifest")) && stored.some(f => f.includes("synthetic-expression")) && stored.filter(f => f.includes("synthetic-candidates")).length === 4 && !stored.some(f => f.includes("name-column")) && !stored.some(f => f.includes("no-administration-source")), stored.length + " file(s); the refused file was not kept");
 
   stage = "clear";
   await page.click("#gr-clear");
@@ -272,7 +401,7 @@ try {
   check("the Compare tab is unchanged", await page.isVisible("#panel-compare[data-a]") && await page.isHidden("#panel-generesponse"));
 
   check("the page asked nothing of any other host", outside.length === 0, outside.slice(0, 3).join(" "));
-  check("no console error, page error or failed request, apart from the one expected refusal", problems.length === 0 && refusals === 1, problems.slice(0, 3).join(" | "));
+  check("no console error, page error or failed request, apart from the two expected refusals", problems.length === 0 && refusals === 2, problems.slice(0, 3).join(" | "));
   const summary = { passed: checks.filter(c => c.passed).length, failed: checks.filter(c => !c.passed).length, checks, out: OUT };
   failed = summary.failed > 0;
   fs.writeFileSync(path.join(OUT, "gene-response-result.json"), JSON.stringify(summary, null, 1));
