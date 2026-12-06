@@ -1263,13 +1263,21 @@ def _group_for(r):
 
 
 def _worked_example(P, measured, direction="decrease"):
-    panels = list(P["panel"])
-    want = next((p for p in panels if p.startswith("A-") and "CVCL_0023" in p and "5uM" in p and p.endswith("-01")), None)
+    panels = list(P["panel"]); bench = list(P["bench"])
+    gfos = bench.index(NAMED_GENE) if NAMED_GENE in bench else None
+    # The documented example: FOS in A549 (CVCL_0023) at 5 uM, category A. Match the dose with its
+    # delimiters ("-5uM-"), never the bare "5uM" that also occurs inside "0.05uM", and require FOS eligible.
+    def _match(p, i):
+        return (p.startswith("A-") and "CVCL_0023" in p and "-5uM-" in p
+                and gfos is not None and bool(P["elig"][i, gfos]))
+    want = next((p for i, p in enumerate(panels) if p.endswith("-01") and _match(p, i)), None)
+    if want is None:
+        want = next((p for i, p in enumerate(panels) if _match(p, i)), None)
     if want is None:
         return None
-    pi = panels.index(want); comps = list(P["compounds"][pi]); bench = list(P["bench"])
-    g = bench.index(NAMED_GENE) if NAMED_GENE in bench else None
-    if g is None or not P["elig"][pi, g]:
+    pi = panels.index(want); comps = list(P["compounds"][pi])
+    g = gfos if (gfos is not None and P["elig"][pi, gfos]) else None
+    if g is None:
         g = next((i for i in range(len(bench)) if P["elig"][pi, i]), None)
     meas = np.array([measured.get((want, d), (np.full(len(bench), np.nan), None))[0][g] for d in comps])
     if not np.isfinite(meas).all():
