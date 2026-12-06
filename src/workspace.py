@@ -1692,8 +1692,8 @@ class Handler(BaseHTTPRequestHandler):
                         raise WorkspaceRefused(f"Unknown upload kind '{kind}'")
                     if not data:
                         raise WorkspaceRefused("The uploaded file is empty")
-                    stored = session._store(data, name)
-                    action(data, name, session._file(stored, name))
+                    action(data, name)                       # a refused file is not kept
+                    view.files[kind] = session._file(session._store(data, name), name)
                     session._note(f"Gene response: {kind} file {name} read.")
                 elif path.endswith("/example"):
                     view.load_example()
