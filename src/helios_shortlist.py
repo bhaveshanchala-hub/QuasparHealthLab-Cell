@@ -491,8 +491,7 @@ def normalized_plate(d):
     total = d["total"].astype(np.float64)
     with np.errstate(invalid="ignore", divide="ignore"):
         value = np.log2(1.0 + 1e4 * counts / total[:, :, None])
-    value[total[:, :, None] == 0] = np.nan
-    return value
+    return np.where(total[:, :, None] == 0, np.nan, value)
 
 
 def plate_vehicle(d, value, samples):
