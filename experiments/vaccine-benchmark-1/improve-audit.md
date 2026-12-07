@@ -1,113 +1,146 @@
-# IMPROVE cohort audit — can it serve as an independent recognition benchmark?
+# IMPROVE cohort audit — can it serve as an independent recognition test?
 
 **Research use only.** Blinding discipline: this audit read the paper, the
-repository file layout and the committed table's **column schema and row/patient
-structure** only. No per-candidate recognition label *value* was read or
-collected — the `response` column's contents were left unseen so the cohort
-stays usable as a blind test if it is ever run.
+repository layout, and the committed feature table's **schema and the `Patient`
+/ `cohort` / feature columns only**. The three recognition-outcome columns —
+`identity`, `response`, `validation` (indices 20–22) — were **never read**: a
+sealed reader (`sealed_inspect.py`, in the experiment's scripts) skips their
+values so the cohort stays usable as a blind external test.
 
-**Attribution:** facts from PubMed / PubMed Central. IMPROVE — Borch, Hadrup
-et al., *Front Immunol* 2024, PMID 38633261, [DOI](https://doi.org/10.3389/fimmu.2024.1360281),
-PMCID PMC11021644. Source cohorts: Kristensen [DOI](https://doi.org/10.1172/JCI150535),
-Holm [DOI](https://doi.org/10.1038/s41467-022-29342-0), Moss (bioRxiv
-[DOI](https://doi.org/10.1101/2024.03.17.585416)).
+## Correction notice (supersedes the previous version of this file)
 
-## What IMPROVE is
+The previous version of this audit concluded **"0 of 70 patients usable; no
+patient id and no features in the open release."** **That was wrong.** It relied
+on the sparse three-column table `neoepitope_tabels/In_house_neoepitope_for_CV.tsv`
+(peptide / HLA / response) in the *IMPROVE_tool* repo and did not open the
+authors' `data.zip` in the *IMPROVE_paper* repo. The correct file is:
 
-17,520 neoepitope candidates screened across **70 cancer patients** on
-immunotherapy; **467 (2.7%)** T-cell recognized. Recognition assay: **DNA
-barcode-labeled peptide–MHC multimers** — *"Neopeptides were folded with the
-corresponding HLA and labeled with DNA barcodes… Each patient-specific multimer
-library was screened using patient-derived samples, including PBMCs and TILs, and
-the melanoma cohort was also screened using the infusion product."* Each pMHC
-carries a unique barcode, so recognition is resolved **per individual candidate**
-(not pooled). Responses are **pre-existing** (naturally occurring), measured
-during TIL-ACT or checkpoint blockade — **not vaccine-induced**. IMPROVE itself
-is a random forest over **27 features**, trained on these 70 patients by
-**fivefold patient-grouped cross-validation**.
+```
+data/03_data_for_CV/IMPROVE/03_3_final_peptide_features_Partition_for_CV.txt
+```
 
-## Per-cohort table
+inside `data.zip` (openly downloadable from
+`https://raw.githubusercontent.com/SRHgroup/IMPROVE_paper/main/data.zip`,
+103,626,234 bytes; the extracted CV table is 15,857,933 bytes,
+sha256 `382edf8a372b9907c917b83714927abf321a88e83f8ed89a86a5ade476d23fe6`).
+It **does** carry patient ids, cohort, the full feature set, and the CV-fold
+assignment. The corrected verdict is below.
 
-| Cohort (ref) | Cancer / treatment | Patients | Assay / timing | Endpoint class | Per-candidate labels | Reuse terms |
-|---|---|---|---|---|---|---|
-| **Kristensen** (melanoma) | metastatic melanoma, TIL-ACT | **26** | barcoded pMHC multimers; PBMC + TIL + infusion product; pre-existing | EXISTING recognition | yes (barcoded, individual) | source raw-seq accession not captured (controlled/unclear) |
-| **Holm** (mUC) | metastatic urothelial, anti-PD-L1 (NCT02108652) | **24** | barcoded pMHC multimers; PBMC; pre vs 3-wk post CPI | EXISTING recognition | yes | source raw-seq accession not captured |
-| **Moss** (basket) | pan-cancer basket, CPI (**bioRxiv preprint**) | **20** | barcoded pMHC multimers; PBMC + TIL | EXISTING recognition | yes | preprint, not deposited |
-| **IMPROVE total** | 3 cohorts combined | **70** | as above | EXISTING recognition | yes | GitHub "all data and scripts" (no explicit license captured) |
+## Reproduced counts (from `Patient` and `cohort` only; outcomes sealed)
 
-Per-cohort immunogenic fractions reported by IMPROVE: 3.45% melanoma, 2.36% mUC,
-2.16% basket. Per-cohort patient counts appear only in the paper's Figure 1A; the
-26/24/20 split is from the three source papers (independently reproduced in
-`evidence-audit-reproduction.md`).
-
-## Which Helios inputs were genuinely available at selection time?
-
-Helios's registered evidence model uses eight inputs. Mapping each to IMPROVE
-(what the *model* computed — **not** what the open repository actually ships):
-
-| Helios input | IMPROVE counterpart | In IMPROVE's model? | In the OPEN committed table? |
+| Quantity | Paper | This file | Match |
 |---|---|---|---|
-| `net_affinity` (predicted MHC binding) | RankBA / RankEL (NetMHCpan 4.0) | **present** | **no** |
-| `measured_affinity` (wet-lab binding) | — (IMPROVE uses predicted binding only) | **ABSENT** | no |
-| `tumor_abundance` | Expression / NetMHCExp | present | no |
-| `binding_stability` | Stability (NetMHCstabpan 1.0) | **present** | no |
-| `frac_hydrophobic` | HydroCore / PropHydroAro / HydroAll | present | no |
-| `agretopicity` | DAI (differential agretopicity index) | present | no |
-| `foreignness` | Foreigness | present | no |
-| `number_predicting` (agreement / uncertainty) | — (no consensus/prior-teams feature) | **ABSENT** | no |
+| Total candidates (rows) | 17,520 | **17,520** | ✓ |
+| Patients | 70 | **70** (distinct `Patient`) | ✓ |
+| melanoma cohort | 26 | **26** patients, 5,921 rows | ✓ |
+| urothelial (`bladder`) cohort | 24 | **24** patients, 6,237 rows | ✓ |
+| basket (`Basket`) cohort | 20 | **20** patients, 5,362 rows | ✓ |
+| per-patient candidate range | 100–1,092 | **70–1,092** (median 200) | see note |
 
-**Measured binding affinity and a "number of methods predicting" agreement
-feature do not exist in IMPROVE** — the first because IMPROVE never did wet-lab
-binding, the second because IMPROVE has no prior-teams consensus feature (unlike
-TESLA, which pooled 25–28 teams' rankings). Six of the eight Helios inputs have
-an IMPROVE counterpart; two do not.
+No patient appears in more than one cohort (clean patient-grouped structure).
+The `Partition` column holds the authors' **five CV folds** (0–4: 3209 / 2785 /
+4102 / 4489 / 2935 rows) — i.e. this table **is** IMPROVE's own cross-validation
+training data. Note: one patient has 70 candidates, below the paper's stated
+100-minimum — a small data-dictionary discrepancy to confirm with the authors.
 
-## The decisive repository fact
+## What IMPROVE is (unchanged facts)
 
-The only per-candidate recognition data **openly committed** to the IMPROVE
-repository is `neoepitope_tabels/In_house_neoepitope_for_CV.tsv`, whose entire
-header is:
+17,520 neoepitope candidates across **70 immunotherapy patients**; **467 (2.7%)**
+T-cell recognized. Assay: **DNA barcode-labeled peptide–MHC multimers**, resolved
+**per individual candidate**. Responses are **pre-existing / naturally occurring**
+(screened from PBMC ± TIL during TIL-ACT or CPI) — **not vaccine-induced**.
+Three source cohorts: melanoma TIL-ACT (Kristensen, ref 5), metastatic urothelial
+anti-PD-L1 (Holm, ref 7), pan-cancer basket CPI (RH, ref 20). IMPROVE itself is a
+random forest over 27 features, trained on these 70 by fivefold patient-grouped CV.
 
-```
-Mut_peptide	HLA_allele	response
-```
+## Schema (88 columns) and which Helios inputs are genuinely available
 
-Three columns: peptide, HLA allele, and the recognition label. There is **no
-patient identifier, no cohort column, and none of the 27 features**. The feature
-values the model used, and the patient grouping (MM / mUC / RH ids), are **not in
-the repository**; regenerating them requires running `IMPROVE_tool` on the raw
-per-patient WES/RNA/HLA sequencing, which is not deposited (the source cohorts'
-raw-sequencing accessions were flagged controlled/unclear in Part 1). The Data
-Availability Statement says only: *"All data and scripts used for the present
-manuscript can be found at: https://github.com/SRHgroup/IMPROVE_paper"* — with no
-Zenodo, accession, per-patient feature table, or explicit license.
+The table has 88 columns. The selection-time features Helios uses are **present
+and near-complete** (missingness measured directly):
 
-## Qualification gates and verdict
+| Helios input | IMPROVE column(s) | Present in open file? | Missing |
+|---|---|---|---|
+| predicted MHC binding | `RankEL`, `RankBA` (NetMHCpan 4.0); `RankEL_4.1`, `RankBA_4.1` (4.1) | **yes** | 0 / 17,520 |
+| binding stability | `Stability` (NetMHCstabpan) | **yes** | 0 |
+| tumor abundance | `Expression` (+ `NetMHCExp`, `HLAexp`) | **yes** | 0 |
+| hydrophobicity | `HydroCore`, `HydroAll`, `PropHydroAro` | **yes** | 0 |
+| agretopicity | `DAI_4.1`, `DAI` | **yes** | 161 / 17,520 (`DAI_4.1`) |
+| foreignness | `Foreigness` | **yes** | 0 |
+| priority score | `PrioScore` | **yes** | 0 |
+| clonality / VAF | `CelPrev`, `VarAlFreq` | **yes** | 0 |
+| TME / cytolytic | `CYT`, `Tcells`, `TcellsCD8`, `MCPmean`, … | **yes** | 0 (`CYT`) |
 
-| Gate | Needed | IMPROVE |
+**Units — decisive for the comparator (and for Part 2).** The binding columns are
+**percentile %Rank** (`RankEL` eluted-ligand %Rank, `RankBA` binding-affinity
+%Rank), **not affinity in nM**. There is **no nM / IC50 / measured-affinity
+column anywhere in the 88** — IMPROVE used predicted binding only, and never
+recorded wet-lab affinity. So a "binding baseline" on IMPROVE must rank by
+**predicted %Rank**, and %Rank and nM must be treated as different quantities
+(lower %Rank = stronger; a nM threshold like 500 nM does not translate to a %Rank
+threshold without the per-allele distribution). Two inputs Helios can use
+elsewhere are therefore still **absent** from IMPROVE: a **measured (nM) affinity**
+and a **prior-teams agreement count** (IMPROVE has no consensus feature).
+
+## Audit dimensions
+
+- **Selection-time availability:** every feature above was computed by the
+  authors from pre-treatment WES + RNAseq before T-cell screening, so all are
+  genuinely available at the moment a lab would choose which peptides to test.
+- **Units / missingness:** quantified above — binding is %Rank not nM; only
+  `DAI_4.1` has material missingness (161 rows).
+- **Assay timing:** pre-existing recognition, barcoded multimer screen of patient
+  PBMC/TIL; not vaccine-induced. (Confirm per-cohort timing with authors.)
+- **Cohort overlap:** the 70-patient set is distinct from TESLA's 6. **But**
+  `data.zip` also ships `01_cedar_benchmark_neoepitopes.tsv` and
+  `cedar_bench_results/` — IMPROVE's own external benchmark is **CEDAR**. If our
+  development set (Part 3) draws on CEDAR or on Müller/NCI, we must confirm **no
+  patient or candidate overlap** with these 70, or IMPROVE is no longer an
+  independent test. This is the single most important overlap check for Parts 3–5.
+- **Reuse terms:** **no LICENSE file in the IMPROVE_paper repo** (checked LICENSE,
+  LICENSE.md/.txt, COPYING → all 404). The data is openly downloadable but ships
+  **no explicit license** — reuse terms are **unconfirmed** and must be obtained.
+
+## Qualification gates and corrected verdict
+
+| Gate | Needed | IMPROVE (corrected) |
 |---|---|---|
 | 1. Existing recognition (not vaccine) | yes | **PASS** |
 | 2. Per-candidate individually-tested labels | yes | **PASS** (barcoded) |
-| 3. Independent of the Helios model under test | yes | **PASS** — our binding_baseline / evidence_model / shortlist are fit on TESLA, so IMPROVE is not in their training (caveat: NetMHCpan binding is shared upstream of both) |
-| 4. Per-patient grouping available to us | yes | **FAIL** — the open table has no patient id, so per-patient pools and a "3 tests per patient" budget cannot be formed |
-| 5. Selection-time per-candidate features available to us | yes | **FAIL** — the open table has only peptide/HLA/response; the feature table and raw sequencing are not released |
-| 6. The specific Helios inputs exist | ideally | **PARTIAL** — `measured_affinity` and `number_predicting` are absent from IMPROVE entirely |
-| 7. Reuse terms clear | yes | **UNCONFIRMED** — blanket GitHub claim, no explicit license captured; source raw data controlled/unclear |
+| 3. Per-patient grouping available to us | yes | **PASS** — `Patient` + `cohort`, 70 clean groups |
+| 4. Selection-time per-candidate features available | yes | **PASS** — 27 features present, ≤1% missing |
+| 5. Independent of the model under test | yes | **PASS for a model we train on TESLA/Müller/CEDAR**; **FAIL for IMPROVE's own RF** (this file is its CV training data) — so we never compare against IMPROVE's RF, only against our own TESLA-fit methods |
+| 6. The specific Helios inputs exist | ideally | **PARTIAL** — measured (nM) affinity and a prior-teams count are absent; binding is %Rank only |
+| 7. Reuse terms clear | yes | **FAIL (unconfirmed)** — no license in repo |
 
-**Verdict: no cohort qualifies on the openly available data.** Patients usable
-today for the per-patient budget-3 recognition benchmark: **0 of 70** — not
-because the recognition data is the wrong kind (it is exactly the right kind:
-existing, per-candidate, barcoded), but because the open release carries no
-patient identifier and none of the selection-time features, and IMPROVE is in any
-case its own model's cross-validation training data (gate 3 holds only for *our*
-TESLA-fit methods, not for a comparison that would reuse IMPROVE's own RF).
+**Corrected verdict:** IMPROVE **qualifies as an independent existing-recognition
+*external test* cohort** — **up to 70 patients, 17,520 individually-assayed
+candidates**, with patient grouping and selection-time features all in the open
+`data.zip`. It is **not** development data for us (it is IMPROVE's own CV set, and
+its outcomes stay **sealed**). The only true blockers to a one-time external run
+are **reuse terms (gate 7)** and the **overlap confirmation (gate 5/cohort)**;
+units (gate 6) are handled in code by treating %Rank and nM as distinct and using
+%Rank for the IMPROVE comparator.
 
-With a small, non-identifying data addition (next section) up to **26** melanoma
-patients (the cleanest match to TESLA's cancer type), or all **70**, could be
-made usable as a blind, independent existing-recognition cohort.
+**Patients usable as a sealed external test, pending the two confirmations: up to
+70** (cleanest single cohort = melanoma TIL-ACT, 26, closest to TESLA's type).
 
-## Tools used (Part B)
+## What still requires an author's clarification
 
-- `mcp__PubMed__get_article_metadata` — PMID 38633261 (resolve title, abstract, PMCID).
-- `mcp__PubMed__get_full_text_article` — PMC11021644 (assay, timing, 27 features, Data Availability, cross-validation overlap); read via subagent to keep label values out of context.
-- `web-fetch` subagents — `github.com/SRHgroup/IMPROVE_paper` and `/IMPROVE_tool` file layout and READMEs; raw header + structure of `In_house_neoepitope_for_CV.tsv` (schema and row/patient structure only; `response` values left unread).
+1. **Reuse terms / license** for `data.zip` and the CV feature table — the repo
+   ships none. (Smallest blocker; see `dr-qiang-request.md`.)
+2. **No-overlap confirmation** between the 70 IMPROVE patients and any CEDAR /
+   Müller-NCI / TESLA patient or candidate we might use in development.
+3. **Column semantics** for `identity`, `response`, `validation` (kept sealed) and
+   confirmation that `response` is the recognized/not-recognized call.
+4. **Units** confirmation: `RankEL`/`RankBA` are %Rank (4.0) and `*_4.1` are %Rank
+   (4.1); no nM affinity was recorded.
+5. The one patient with **70 candidates** (< the paper's 100 minimum).
+
+## Tools used
+
+- `curl` (public raw.githubusercontent.com) — downloaded `data.zip`; checked for a
+  LICENSE (none).
+- `sealed_inspect.py` (Python, `-I`) — schema, row/patient/cohort counts, feature
+  missingness, CV-fold distribution; **outcome columns never read**.
+- `mcp__PubMed__get_full_text_article` (PMC11021644, cached earlier) — assay,
+  timing, cohort identities, 27-feature definitions.

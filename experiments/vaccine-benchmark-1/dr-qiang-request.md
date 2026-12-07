@@ -1,77 +1,61 @@
-# Smallest data request — independent recognition benchmark
+# Author clarifications before a one-time IMPROVE external test
 
-**For: Dr. Qiang.** Research use only; no treatment recommendation. This is the
-minimal, non-identifying addition that would let the registered Helios benchmark
-(`plan.md`) run **once, blind,** on an independent existing-recognition cohort.
-Everything larger than this list is unnecessary.
+**For: Dr. Qiang (to relay to the IMPROVE authors, Borch/Hadrup, DTU).**
+Research use only; no treatment recommendation.
 
-## Why a request is needed (one paragraph)
+## What changed since the previous version of this request
 
-The IMPROVE cohorts (70 patients, DNA-barcoded pMHC multimers, pre-existing
-recognition tested per individual candidate) are exactly the right *kind* of data
-— see `improve-audit.md`. But the openly released table
-(`In_house_neoepitope_for_CV.tsv`) carries only three columns — `Mut_peptide`,
-`HLA_allele`, `response` — with **no patient identifier and none of the 27
-selection-time features**. Without a patient id we cannot form per-patient pools
-or apply a "three tests per patient" budget; without the features we cannot
-generate the binding-baseline or evidence-model picks. The feature values and the
-raw per-patient sequencing are not deposited. So **0 of 70** patients are usable
-today.
+The previous request asked the authors to **add** a coded patient id and the
+selection-time features to the open release. **That is no longer needed.** The
+authors' `data.zip` already ships
+`data/03_data_for_CV/IMPROVE/03_3_final_peptide_features_Partition_for_CV.txt`,
+which contains — for all **70 patients / 17,520 candidates** — the `Patient` id,
+`cohort`, the 27 selection-time features, and the five CV-fold assignments
+(verified: see `improve-audit.md`). So the data to run a per-patient, budget-of-3
+recognition test **is already in hand**. What remains is **permission and three
+small confirmations**, none of which we can answer ourselves.
 
-## The smallest request
+## The asks (smallest set)
 
-For **one cohort — the melanoma TIL-ACT cohort (Kristensen, 26 patients)**, which
-matches TESLA's cancer type most closely, please share the per-candidate feature
-table **you already computed**, with a coded patient id added, and **keep the
-recognition outcomes yourself** (you act as the blind evaluator). One row per
-neoepitope candidate, with these columns:
+1. **Reuse terms / license.** The `IMPROVE_paper` repo ships **no LICENSE file**.
+   Please confirm we may use `data.zip` for a **one-time, research-use external
+   benchmark**, and state the data license. *(This is the only hard blocker.)*
 
-| Field | Why it's needed | Already computed by IMPROVE? |
-|---|---|---|
-| `coded_patient_id` | to form per-patient pools and the 3-test budget; a coded label (P1…P26) is fine — **no name, MRN or date** | yes (MM ids; just coded) |
-| `candidate_id` | to match picks to outcomes by (patient, candidate) | yes |
-| `HLA_allele`, `peptide` | pool definition / redundancy check | yes (already public) |
-| `RankBA`, `RankEL` | predicted MHC binding → Helios `net_affinity` + the binder floor | yes (NetMHCpan 4.0) |
-| `Stability` | → `binding_stability` | yes (NetMHCstabpan 1.0) |
-| `Expression` | → `tumor_abundance` | yes |
-| `Foreigness`, `PrioScore`, `DAI`, `SelfSim`, `HydroCore` | the remaining oriented evidence features | yes |
+2. **No-overlap confirmation.** We will treat IMPROVE's 70 patients as a **sealed
+   external test** and build our development set from other sources (TESLA, and —
+   pending Part 3 — Müller/NCI-HiTIDE and CEDAR). IMPROVE's own benchmark is
+   **CEDAR** (your `01_cedar_benchmark_neoepitopes.tsv`). Please confirm **no
+   patient and no neoepitope candidate** is shared between the 70 IMPROVE patients
+   and (a) CEDAR, (b) the Müller/NCI-HiTIDE release, (c) the TESLA consortium set.
+   Any overlap must be excluded from our training/retrieval so IMPROVE stays
+   independent.
 
-**Held back by you (the evaluator), never sent to us before the reveal:** the
-per-candidate recognition outcome (`response`) — positive / negative / untested.
-We freeze and hash our three picks per patient from the features above, send you
-the frozen picks, and you score them.
+3. **Data-dictionary for the sealed columns + units.** We keep `identity`,
+   `response`, `validation` (cols 20–22) **unread** until a separate evaluator
+   reveals them. Please confirm: `response` is the per-candidate recognized /
+   not-recognized call; what `identity` and `validation` encode; and that
+   `RankEL`/`RankBA` (and `*_4.1`) are **percentile %Rank** (NetMHCpan 4.0 / 4.1),
+   with **no nM affinity** recorded anywhere (we treat %Rank and nM as different
+   quantities and will rank the binding comparator by %Rank).
 
-### Two fields IMPROVE does not have (optional)
-- `measured_affinity` (wet-lab binding): IMPROVE used predicted binding only. If
-  it does not exist, we will **drop `measured_affinity` from the evidence model
-  for this cohort and disclose it** — no need to generate it.
-- a `number_predicting` / method-agreement count: IMPROVE has no consensus
-  feature. If absent, we substitute a constant uncertainty and disclose it.
+4. **One data point** (minor): one patient has **70 candidates**, below the
+   paper's stated 100-peptide minimum — intended, or a filtering artifact?
 
-Neither is required; the benchmark runs on the six shared features.
+## How the blind external run would work (no renegotiation later)
 
-## Exactly what is missing today (the gap, field by field)
+1. A **separate evaluator** holds the `response` column; the model-builder's code
+   reads only the non-outcome columns (enforced in `vaccine_benchmark.py`, which
+   opens a **feature-only** file for external prediction — see Part 2).
+2. We apply a model **frozen on development data** (TESLA ± retrieved evidence)
+   and the established **%Rank** binding baseline; we freeze three picks per
+   patient and hash them with the model, the evidence index, the comparator and
+   the coded patient list (`picks-lock.json`).
+3. We hand the evaluator the frozen picks + the scoring-code hash.
+4. The evaluator runs the reveal, matching by **(patient id, candidate id)**, and
+   reports per patient: hit (≥1 confirmed positive in 3), miss (3 confirmed
+   negatives), or indeterminate (an untested pick, none positive).
+5. We report patients gained / lost / missed-by-both / indeterminate with the
+   paired 95% interval and per-cohort counts.
 
-1. **Patient identifier** on the per-candidate table (coded is fine). — *blocking*
-2. **The selection-time feature columns** listed above, joined to that table. — *blocking*
-3. **Reuse terms**: confirmation we may use this coded table for a one-time
-   benchmark, and an explicit license on the released data. — *needed before use*
-4. (Optional) measured binding affinity; a method-agreement count. — *not blocking*
-
-## How the blind run would work (so nothing needs renegotiating later)
-
-1. You send the feature table + coded patient ids **with `response` withheld**.
-2. We fit nothing new on your data; we apply the TESLA-developed model and the
-   established binding baseline, freeze three picks per patient, and hash them
-   (`vaccine_benchmark.py lock` → `picks-lock.json`, `model.json`).
-3. We send you the frozen picks and the scoring code hash.
-4. **You** run the reveal (or verify our hashes first), matching by
-   (patient id, candidate id), and report, per patient: hit (≥1 confirmed
-   positive in 3), miss (3 confirmed negatives), or indeterminate (an untested
-   pick, none positive).
-5. We report patients gained, lost, missed-by-both, and indeterminate, with the
-   paired 95% interval and cohort-level counts — the same endpoints as the
-   development report.
-
-This keeps your outcomes blind to us until the picks are frozen, reuses only the
-features IMPROVE already computed, and asks for nothing identifying.
+This needs nothing added to the data; it needs **item 1 (license)** to proceed
+and **item 2 (overlap)** to stay honest. Items 3–4 are documentation.
