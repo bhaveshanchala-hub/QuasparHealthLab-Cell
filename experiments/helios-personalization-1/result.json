@@ -44,6 +44,53 @@
    "reproducible_changes": 22161
   }
  },
+ "repeat_plate_check": {
+  "method": "independent plate-split winners; no noise model; outcome-blind panels on the >=2-plate subset",
+  "plate_depth_note": "most replicated conditions have exactly 2 plates, so each split half is a single plate \u2014 the noisiest honest independent estimate",
+  "per_dose": {
+   "0.05": {
+    "repeat_eligible_compounds": 14,
+    "panels": 1,
+    "panel_gene_line_units": 18484,
+    "winner_agree": 4068,
+    "line_pairs_changed": 110528,
+    "line_pairs_change_repeat": 64215,
+    "winner_agreement_rate": 0.2200822332828392,
+    "same_cell_disagreement_rate": 0.7799177667171608,
+    "cross_line_change_repeat_rate": 0.5809840040532716
+   },
+   "0.5": {
+    "repeat_eligible_compounds": 13,
+    "panels": 1,
+    "panel_gene_line_units": 21142,
+    "winner_agree": 4664,
+    "line_pairs_changed": 129270,
+    "line_pairs_change_repeat": 67743,
+    "winner_agreement_rate": 0.2206035379812695,
+    "same_cell_disagreement_rate": 0.7793964620187305,
+    "cross_line_change_repeat_rate": 0.5240427013228127
+   },
+   "5.0": {
+    "repeat_eligible_compounds": 83,
+    "panels": 8,
+    "panel_gene_line_units": 143750,
+    "winner_agree": 51671,
+    "line_pairs_changed": 766511,
+    "line_pairs_change_repeat": 470133,
+    "winner_agreement_rate": 0.3594504347826087,
+    "same_cell_disagreement_rate": 0.6405495652173914,
+    "cross_line_change_repeat_rate": 0.6133414915115374
+   }
+  },
+  "overall": {
+   "complete_repeat_plate_panels": 10,
+   "panel_gene_line_units": 183376,
+   "winner_agreement_rate": 0.3293942500654393,
+   "same_cell_disagreement_rate": 0.6706057499345607,
+   "line_pairs_changed": 1006309,
+   "cross_line_change_repeat_rate": 0.5983162229494121
+  }
+ },
  "method_comparison": {
   "units_scored": 1782715,
   "reproducible_units": 683277,
