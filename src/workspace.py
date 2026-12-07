@@ -60,6 +60,7 @@ import known_drug_bundle as kb  # noqa: E402
 import workspace_intake as wi  # noqa: E402
 import helios_plan as hp  # noqa: E402
 import helios_shortlist2 as h2  # noqa: E402
+import helios_case as hcase  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
@@ -1787,6 +1788,84 @@ class Handler(BaseHTTPRequestHandler):
             "exports": hp.exports(plan, outcome, chosen["shortlist"],
                                   override_plan=chosen if overrides else None)})
 
+    def _helios_case(self, action):
+        """The real-case spine (src/helios_case.py): carry a researcher's own coded case through
+        rank -> plan -> lock -> export -> score. Every request is parsed in memory and not stored; nothing is
+        fitted and no session is changed. Unlike the HX-014 demo handler above, the case identity (case id,
+        candidate ids, sample source, cancer type, gene, endpoint, dose, exposure, model version, units) is
+        carried through every step, and export filenames are derived from the researcher's case id."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        try:
+            if action == "template":
+                self._json(200, {
+                    "candidates_csv": hcase.template_candidates_csv(),
+                    "profile_json": hcase.template_profile_json(),
+                    "sample_sources": list(hcase.SAMPLE_SOURCES),
+                    "model_version": hcase.MODEL_VERSION, "effect_unit": hcase.EFFECT_UNIT,
+                    "default_constraints": hcase.DEFAULT_CONSTRAINTS})
+                return
+            if action == "parse":
+                # Turn uploaded candidate/profile text into case fields, reporting row-level errors, so the
+                # browser can preview the parsed case before ranking. Nothing is ranked here.
+                out = {}
+                if "candidates_text" in payload:
+                    rows, errs = hcase.parse_candidates_csv(payload["candidates_text"])
+                    out["candidates"], out["candidate_errors"] = rows, errs
+                if "profile_text" in payload:
+                    prof, perrs = hcase.parse_profile(payload["profile_text"])
+                    out["profile"], out["profile_errors"] = prof, perrs
+                self._json(200, out)
+                return
+
+            case, errors = hcase.normalize_case(payload.get("case") or payload)
+            if errors:
+                self._json(400, {"error": "The case has problems", "case_errors": errors})
+                return
+            if not (h2.LOCAL / "model.npz").exists():
+                # A fresh checkout has no fitted model. Ranking degrades to a clear message, but the manual
+                # path (unsupported samples) still works, so plan/lock/export/score stay available.
+                model_built = False
+            else:
+                model_built = True
+
+            if action == "rank":
+                doc = hcase.rank(case)
+                doc["model_built"] = model_built
+                self._json(200, doc)
+                return
+            if action == "plan":
+                doc = hcase.rank(case)
+                plan = hcase.plan(case, doc, overrides=payload.get("overrides"),
+                                  base_shortlist=payload.get("base_shortlist"))
+                self._json(200, {"model_built": model_built, "ranking": doc, "plan": plan})
+                return
+            if action == "lock":
+                doc = hcase.rank(case)
+                plan = hcase.plan(case, doc, overrides=payload.get("overrides"),
+                                  base_shortlist=payload.get("base_shortlist"))
+                lock = hcase.lock(case, plan, version=int(payload.get("version", 1)),
+                                  previous=payload.get("previous"))
+                exports = hcase.exports(case, doc, plan, lock_doc=lock)
+                self._json(200, {"model_built": model_built, "plan": plan, "lock": lock, "exports": exports})
+                return
+            if action == "score":
+                lock = payload.get("lock")
+                if not lock:
+                    self._json(400, {"error": "score needs the lock it is matched against"})
+                    return
+                self._json(200, hcase.score(case, lock, payload.get("outcomes") or {}))
+                return
+            self._json(404, {"error": "Not found"})
+        except ValueError as error:
+            self._json(400, {"error": str(error)})
+        except Exception as error:  # a malformed request should not take the workspace down
+            self._json(400, {"error": f"Could not process this case: {error}"})
+
     def _gene_response(self, workspace, path, query):
         """Uploads of the gene-response view. A file is stored with the session's uploads and parsed; nothing is
         fitted and the comparison session is not changed."""
@@ -1883,6 +1962,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/api/helios/plan":
             self._helios_plan()
+            return
+        if url.path.startswith("/api/helios/case/"):
+            self._helios_case(url.path[len("/api/helios/case/"):])
             return
         try:
             data = self._body()
