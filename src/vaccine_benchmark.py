@@ -582,17 +582,19 @@ def freeze_picks(cands, picks, abstain, extras):
     JSON. The manifest stays under .data-cache/ (candidate ids embed licensed peptide sequences); only the hash
     and the method/constant spec are committed. Returns the committed lock object."""
     code = coded_ids(cands)
-    manifest = OrderedDict([
+    # The hashed object is the PICK CONTENT only — no timestamp — so the digest is stable across runs and the
+    # reveal can verify the committed hash. The written manifest additionally carries made_utc for provenance.
+    hashable = OrderedDict([
         ("format", "qhl-vaccine-benchmark-picks/1"),
-        ("made_utc", vf.utc_now()),
         ("budget", PICKS), ("binder_floor_nm", BINDER_FLOOR_NM),
-        ("methods", METHOD_ORDER),
+        ("methods", list(METHOD_ORDER)),
         ("picks", picks), ("abstain", abstain),
         ("control_per_shift", extras["control_per_shift"]),
         ("coded_ids", code),
     ])
-    canon = json.dumps(manifest, sort_keys=True, default=list)
+    canon = json.dumps(hashable, sort_keys=True, default=list)
     digest = vf.sha256_text(canon)
+    manifest = OrderedDict([("made_utc", vf.utc_now()), ("picks_sha256", digest)] + list(hashable.items()))
     LOCAL.mkdir(parents=True, exist_ok=True)
     vf.write_json(LOCAL / "picks-manifest.json", manifest)         # stays local (embeds peptide ids)
     lock = OrderedDict([

@@ -155,12 +155,13 @@ class SyntheticPipeline(unittest.TestCase):
         cands = vb.synthetic_fixture()
         picks, abstain, extras = vb.build_picks(cands)
         lock1 = vb.freeze_picks(cands, picks, abstain, extras)
-        # flipping a recognition label must NOT change the picks hash (picks are built label-blind)
+        # the digest must be STABLE across runs (no timestamp in the hashed content)
+        lock1b = vb.freeze_picks(cands, picks, abstain, extras)
+        self.assertEqual(lock1["picks_manifest_sha256"], lock1b["picks_manifest_sha256"])
+        # binding picks are fully label-blind; evidence/shortlist depend on training labels, so compare binding
         cands2 = [OrderedDict(c) for c in cands]
         cands2[0]["recognized"] = not cands2[0]["recognized"]
         picks2, abstain2, extras2 = vb.build_picks(cands2)
-        lock2 = vb.freeze_picks(cands2, picks2, abstain2, extras2)
-        # binding picks are fully label-blind; evidence/shortlist depend on training labels, so compare binding
         self.assertEqual(picks["binding_baseline"], picks2["binding_baseline"])
 
     def test_evidence_is_leave_one_patient_out(self):

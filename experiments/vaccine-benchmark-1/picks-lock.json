@@ -1,6 +1,6 @@
 {
  "format": "qhl-vaccine-benchmark-lock/1",
- "made_utc": "2026-12-07T14:55:06Z",
+ "made_utc": "2026-12-07T14:56:36Z",
  "budget": 3,
  "binder_floor_nm": 500.0,
  "methods": [
@@ -28,6 +28,6 @@
   4,
   5
  ],
- "picks_manifest_sha256": "3d3af09722bb118616aeab87dffd0589d5cd8ebaf0d0397b6b6b2e9a128860c6",
+ "picks_manifest_sha256": "45471345f95c6ed459b5ba8bf049edfa6d73e7af68548da7d4e32ec87c9998da",
  "note": "The per-method pick manifest (candidate ids) stays under .data-cache/; this committed lock carries only its hash so the picks cannot be edited after the labels are read."
 }
