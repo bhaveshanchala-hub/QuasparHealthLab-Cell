@@ -1,0 +1,327 @@
+{
+ "format": "qhl-helios-personalization-result/1",
+ "plan_sha256": "9ad72ea73ecd3a5e01699cc15e1691494d2ccb09ef090f2f9e42ac583daacf48",
+ "development_benchmark": "Tahoe-100M (opened in earlier QHL work); development evidence, not an independent confirmation",
+ "effect_unit": "difference in log2(1 + counts per 10,000), treated minus plate vehicle mean",
+ "constants": {
+  "PANEL": 10,
+  "PICKS": 3,
+  "Z_REP": 1.0,
+  "MIN_LINES": 10,
+  "DIRECTION_PRIMARY": "decrease",
+  "BOOTSTRAP": 2000,
+  "SEED": 20261207
+ },
+ "replicate_noise": {
+  "n_conditions": 24329,
+  "n_multi_plate_conditions": 3065,
+  "replicate_sd_median_over_genes": 0.06668248772621155,
+  "s_g_global_fill": 0.06668248772621155
+ },
+ "cross_line_winner_change": {
+  "0.05": {
+   "compounds_eligible": 289,
+   "panels": 28,
+   "panel_gene_units": 28028,
+   "reproducible_units": 27666,
+   "winner_changes": 27503,
+   "reproducible_changes": 22407
+  },
+  "0.5": {
+   "compounds_eligible": 287,
+   "panels": 28,
+   "panel_gene_units": 28028,
+   "reproducible_units": 27891,
+   "winner_changes": 27464,
+   "reproducible_changes": 23917
+  },
+  "5.0": {
+   "compounds_eligible": 290,
+   "panels": 29,
+   "panel_gene_units": 29029,
+   "reproducible_units": 28727,
+   "winner_changes": 27318,
+   "reproducible_changes": 22161
+  }
+ },
+ "method_comparison": {
+  "units_scored": 1782715,
+  "reproducible_units": 683277,
+  "methods": {
+   "candidate_only": {
+    "all": {
+     "strict": {
+      "mean": 0.6780456535197292,
+      "ci_lo": 0.6085389001037889,
+      "ci_hi": 0.7199696810097894,
+      "n_lines": 45,
+      "n": 683277
+     },
+     "tie": {
+      "mean": 0.6780456535197292,
+      "ci_lo": 0.6085389001037889,
+      "ci_hi": 0.7199696810097894,
+      "n_lines": 45,
+      "n": 683277
+     },
+     "eff_lost": {
+      "mean": 0.0717029484176594,
+      "ci_lo": 0.0610724767618836,
+      "ci_hi": 0.08939813185816814,
+      "n_lines": 45,
+      "n": 683277
+     },
+     "abstain": {
+      "mean": 0.3972795806093283,
+      "ci_lo": 0.3556319570871391,
+      "ci_hi": 0.46650199765180994,
+      "n_lines": 45,
+      "n": 683277
+     }
+    },
+    "familiar": {
+     "strict": {
+      "mean": 0.8652634671005062,
+      "ci_lo": 0.8509120277716886,
+      "ci_hi": 0.8785577495215119,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "tie": {
+      "mean": 0.8652634671005062,
+      "ci_lo": 0.8509120277716886,
+      "ci_hi": 0.8785577495215119,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "eff_lost": {
+      "mean": 0.022598183833366356,
+      "ci_lo": 0.01979135318746018,
+      "ci_hi": 0.02565738852402199,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "abstain": {
+      "mean": 0.20643302603036875,
+      "ci_lo": 0.1987769158216988,
+      "ci_hi": 0.21399127471131388,
+      "n_lines": 16,
+      "n": 442560
+     }
+    },
+    "unfamiliar": {
+     "strict": {
+      "mean": 0.33384430680010135,
+      "ci_lo": 0.32791228606182304,
+      "ci_hi": 0.33953732455934627,
+      "n_lines": 45,
+      "n": 240717
+     },
+     "tie": {
+      "mean": 0.33384430680010135,
+      "ci_lo": 0.32791228606182304,
+      "ci_hi": 0.33953732455934627,
+      "n_lines": 45,
+      "n": 240717
+     },
+     "eff_lost": {
+      "mean": 0.16198242437666824,
+      "ci_lo": 0.15858493945979837,
+      "ci_hi": 0.16532026227783955,
+      "n_lines": 45,
+      "n": 240717
+     },
+     "abstain": {
+      "mean": 0.7481523947207717,
+      "ci_lo": 0.744792760097899,
+      "ci_hi": 0.7516103795126554,
+      "n_lines": 45,
+      "n": 240717
+     }
+    }
+   },
+   "cell_interaction": {
+    "all": {
+     "strict": {
+      "mean": 0.6812522593325986,
+      "ci_lo": 0.6125424519032229,
+      "ci_hi": 0.7230923411694379,
+      "n_lines": 45,
+      "n": 683277
+     },
+     "tie": {
+      "mean": 0.6812522593325986,
+      "ci_lo": 0.6125424519032229,
+      "ci_hi": 0.7230923411694379,
+      "n_lines": 45,
+      "n": 683277
+     },
+     "eff_lost": {
+      "mean": 0.07056090075042937,
+      "ci_lo": 0.059889628231454835,
+      "ci_hi": 0.08796915766844672,
+      "n_lines": 45,
+      "n": 683277
+     },
+     "abstain": {
+      "mean": 0.3791785761850611,
+      "ci_lo": 0.3431034224336874,
+      "ci_hi": 0.4391172235969855,
+      "n_lines": 45,
+      "n": 683277
+     }
+    },
+    "familiar": {
+     "strict": {
+      "mean": 0.8683387563268258,
+      "ci_lo": 0.8544252479419912,
+      "ci_hi": 0.8813071662298916,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "tie": {
+      "mean": 0.8683387563268258,
+      "ci_lo": 0.8544252479419912,
+      "ci_hi": 0.8813071662298916,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "eff_lost": {
+      "mean": 0.0216050050366082,
+      "ci_lo": 0.018827255253147327,
+      "ci_hi": 0.02453772921621594,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "abstain": {
+      "mean": 0.21177241503976862,
+      "ci_lo": 0.19767059997206735,
+      "ci_hi": 0.22704144268344953,
+      "n_lines": 16,
+      "n": 442560
+     }
+    },
+    "unfamiliar": {
+     "strict": {
+      "mean": 0.3372923391368287,
+      "ci_lo": 0.33115750546319406,
+      "ci_hi": 0.3433758442888481,
+      "n_lines": 45,
+      "n": 240717
+     },
+     "tie": {
+      "mean": 0.3372923391368287,
+      "ci_lo": 0.33115750546319406,
+      "ci_hi": 0.3433758442888481,
+      "n_lines": 45,
+      "n": 240717
+     },
+     "eff_lost": {
+      "mean": 0.16056668018066778,
+      "ci_lo": 0.15713833278572553,
+      "ci_hi": 0.1638483347528081,
+      "n_lines": 45,
+      "n": 240717
+     },
+     "abstain": {
+      "mean": 0.6869560521276021,
+      "ci_lo": 0.6753140329347189,
+      "ci_hi": 0.6990260223399541,
+      "n_lines": 45,
+      "n": 240717
+     }
+    }
+   },
+   "baseline": {
+    "all": {
+     "strict": {
+      "mean": 0.8652295733911786,
+      "ci_lo": 0.8508596955583316,
+      "ci_hi": 0.8785745534104832,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "tie": {
+      "mean": 0.8652295733911786,
+      "ci_lo": 0.8508596955583316,
+      "ci_hi": 0.8785745534104832,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "eff_lost": {
+      "mean": 0.022615320097804217,
+      "ci_lo": 0.019796058499119074,
+      "ci_hi": 0.025676772573308373,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "abstain": {
+      "mean": 0.20339614967462039,
+      "ci_lo": 0.1958907160988873,
+      "ci_hi": 0.2108792310764747,
+      "n_lines": 16,
+      "n": 442560
+     }
+    },
+    "familiar": {
+     "strict": {
+      "mean": 0.8652295733911786,
+      "ci_lo": 0.8508596955583316,
+      "ci_hi": 0.8785745534104832,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "tie": {
+      "mean": 0.8652295733911786,
+      "ci_lo": 0.8508596955583316,
+      "ci_hi": 0.8785745534104832,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "eff_lost": {
+      "mean": 0.022615320097804217,
+      "ci_lo": 0.019796058499119074,
+      "ci_hi": 0.025676772573308373,
+      "n_lines": 16,
+      "n": 442560
+     },
+     "abstain": {
+      "mean": 0.20339614967462039,
+      "ci_lo": 0.1958907160988873,
+      "ci_hi": 0.2108792310764747,
+      "n_lines": 16,
+      "n": 442560
+     }
+    }
+   }
+  }
+ },
+ "registered_improvement": {
+  "hypothesis": "blend p=(1-L)*candidate_only + L*cell_interaction; L fit on development lines",
+  "development_lines": 22,
+  "held_out_lines": 23,
+  "dev_scores_by_L": {
+   "0.0": 0.6901500398335841,
+   "0.1": 0.6913782420111534,
+   "0.2": 0.6926562361688944,
+   "0.3": 0.6933588563335399,
+   "0.4": 0.6941112684783571,
+   "0.5": 0.6947806939895548,
+   "0.6": 0.6952647826856687,
+   "0.7": 0.6953256395503231,
+   "0.8": 0.6954556519429937,
+   "0.9": 0.6954003275205807,
+   "1.0": 0.6951071080817917
+  },
+  "chosen_L": 0.8,
+  "held_out_gain_vs_candidate_only": {
+   "mean": 0.0022096322562800484,
+   "ci_lo": 0.0004632371460737847,
+   "ci_hi": 0.004855834953462729,
+   "n_lines": 23
+  },
+  "adopt": true,
+  "decision": "cell-aware blend earns adoption on held-out lines"
+ },
+ "gene_stride": 1
+}
