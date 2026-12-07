@@ -157,6 +157,135 @@ def cross_line(rows, cond_index, cmean, ccnt, s_g, const):
     return per_dose
 
 
+# ------------------------------------------------------ A'. repeat-plate check (direct, model-free agreement)
+
+def _plate_split(idxs, plate):
+    """Split a condition's measured rows into two independent plate groups A and B (first vs second half of
+    its distinct plates). Returns (rowsA, rowsB) or None when the condition has <2 plates."""
+    pls = sorted(set(plate[i] for i in idxs))
+    if len(pls) < 2:
+        return None
+    half = len(pls) // 2 or 1
+    Aset, Bset = set(pls[:half]), set(pls[half:])
+    rowsA = [i for i in idxs if plate[i] in Aset]
+    rowsB = [i for i in idxs if plate[i] in Bset]
+    return rowsA, rowsB
+
+
+def repeat_plate(rows, const, gene_stride=1):
+    """The registered per-plate agreement check (plan.md §5), done directly on independent repeat plates with
+    NO noise model. For a (line, dose), split each condition's plates into two independent halves A and B and
+    take the mean effect of each half. Cut outcome-blind ten-candidate panels from the compounds that have
+    >=2 plates in >= MIN_LINES lines (sorted lexicographically, consecutive tens). For each eligible
+    (line, panel, gene):
+      * winner_A, winner_B = strongest signed effect on split A, on split B;
+      * 'agree' when winner_A == winner_B (same cell, independent plates pick the same winner);
+    and for each pair of eligible lines on the same panel+gene:
+      * the full-data winner (both halves pooled) 'changes' when it differs between the two lines;
+      * that change 'repeats' when the winners differ on BOTH independent splits (not a one-plate artifact).
+    The same-cell disagreement rate (1 - agreement) is the plate-noise floor the cross-line change-repeat
+    rate must beat to be read as real personalization."""
+    direction = const["DIRECTION_PRIMARY"]
+    sign = -1.0 if direction == "decrease" else 1.0
+    panel_n, min_lines = const["PANEL"], const["MIN_LINES"]
+    line, drug, dose = rows["t_line"], rows["t_drug"], rows["t_dose"]
+    eff, ok, plate = rows["t_effect"], rows["t_ok"].astype(bool), rows["t_plate"]
+    n_g = eff.shape[1]
+    by_cond = defaultdict(list)
+    for i in range(len(line)):
+        by_cond[(line[i], drug[i], float(dose[i]))].append(i)
+
+    # per-condition independent half-means (A, B), kept only where the condition has >=2 plates
+    halfmean = {}       # (line,drug,dose) -> (mA, cA, mB, cB)
+    for k, idxs in by_cond.items():
+        sp = _plate_split(idxs, plate)
+        if sp is None:
+            continue
+        rowsA, rowsB = sp
+
+        def _mean(rl):
+            e, o = eff[rl], ok[rl]
+            cnt = o.sum(0)
+            m = np.where(cnt > 0, np.where(o, e, 0.0).sum(0) / np.maximum(cnt, 1), np.nan)
+            return m, cnt
+        mA, cA = _mean(rowsA)
+        mB, cB = _mean(rowsB)
+        halfmean[k] = (mA, cA, mB, cB)
+
+    doses = sorted({d for (_l, _d, d) in halfmean})
+    per_dose = OrderedDict()
+    tot = {"panel_gene_line_units": 0, "winner_agree": 0, "line_pairs_changed": 0,
+           "line_pairs_change_repeat": 0, "panels": 0}
+    for dose in doses:
+        drug_lines = defaultdict(set)
+        for (l, d, dd) in halfmean:
+            if dd == dose:
+                drug_lines[d].add(l)
+        univ = sorted([d for d, ls in drug_lines.items() if len(ls) >= min_lines])
+        n_panels = len(univ) // panel_n
+        ds = {"repeat_eligible_compounds": len(univ), "panels": n_panels,
+              "panel_gene_line_units": 0, "winner_agree": 0,
+              "line_pairs_changed": 0, "line_pairs_change_repeat": 0}
+        for p in range(n_panels):
+            panel = univ[p * panel_n:(p + 1) * panel_n]
+            common = sorted(set.intersection(*[drug_lines[c] for c in panel]))
+            if len(common) < 2:
+                continue
+            for g in range(0, n_g, gene_stride):
+                wA, wB, wFull = {}, {}, {}
+                for ln in common:
+                    a = np.empty(panel_n)
+                    b = np.empty(panel_n)
+                    good = True
+                    for ci, c in enumerate(panel):
+                        mA, cA, mB, cB = halfmean[(ln, c, dose)]
+                        if cA[g] > 0 and cB[g] > 0:
+                            a[ci], b[ci] = mA[g], mB[g]
+                        else:
+                            good = False
+                            break
+                    if not good:
+                        continue
+                    wA[ln] = int(np.argmax(sign * a))
+                    wB[ln] = int(np.argmax(sign * b))
+                    wFull[ln] = int(np.argmax(sign * (a + b) / 2.0))
+                elig = [ln for ln in common if ln in wA]
+                for ln in elig:
+                    ds["panel_gene_line_units"] += 1
+                    if wA[ln] == wB[ln]:
+                        ds["winner_agree"] += 1
+                for ii in range(len(elig)):
+                    for jj in range(ii + 1, len(elig)):
+                        l1, l2 = elig[ii], elig[jj]
+                        if wFull[l1] != wFull[l2]:
+                            ds["line_pairs_changed"] += 1
+                            if wA[l1] != wA[l2] and wB[l1] != wB[l2]:
+                                ds["line_pairs_change_repeat"] += 1
+        u = ds["panel_gene_line_units"]
+        ds["winner_agreement_rate"] = (ds["winner_agree"] / u) if u else None
+        ds["same_cell_disagreement_rate"] = (1 - ds["winner_agree"] / u) if u else None
+        lp = ds["line_pairs_changed"]
+        ds["cross_line_change_repeat_rate"] = (ds["line_pairs_change_repeat"] / lp) if lp else None
+        per_dose[str(dose)] = ds
+        for key in ("panels", "panel_gene_line_units", "winner_agree",
+                    "line_pairs_changed", "line_pairs_change_repeat"):
+            tot[key] += ds[key]
+    u = tot["panel_gene_line_units"]
+    lp = tot["line_pairs_changed"]
+    overall = OrderedDict([
+        ("complete_repeat_plate_panels", tot["panels"]),
+        ("panel_gene_line_units", u),
+        ("winner_agreement_rate", (tot["winner_agree"] / u) if u else None),
+        ("same_cell_disagreement_rate", (1 - tot["winner_agree"] / u) if u else None),
+        ("line_pairs_changed", lp),
+        ("cross_line_change_repeat_rate", (tot["line_pairs_change_repeat"] / lp) if lp else None)])
+    return OrderedDict([
+        ("method", "independent plate-split winners; no noise model; outcome-blind panels on the >=2-plate subset"),
+        ("plate_depth_note", "most replicated conditions have exactly 2 plates, so each split half is a single "
+                             "plate — the noisiest honest independent estimate"),
+        ("per_dose", per_dose), ("overall", overall)])
+
+
 # --------------------------------------------------------------------------- B. does the cell profile help
 
 def _topk_hits(pred, measured, ok, sign, s_g_panel, picks, z_rep):
@@ -432,6 +561,7 @@ def run(gene_stride=1):
     rows = np.load(S1 / "rows.npz", allow_pickle=True)
     cond_index, cmean, ccnt, s_g, noise = _condition_means(rows)
     cl = cross_line(rows, cond_index, cmean, ccnt, s_g, const)
+    rp = repeat_plate(rows, const, gene_stride=gene_stride)
     p1 = np.load(S1 / "predictions.npz", allow_pickle=True)
     p2 = np.load(S2 / "predictions.npz", allow_pickle=True)
     mc = method_comparison(rows, p1, p2, s_g, const, gene_stride=gene_stride)
@@ -444,6 +574,7 @@ def run(gene_stride=1):
         ("constants", const),
         ("replicate_noise", noise),
         ("cross_line_winner_change", cl),
+        ("repeat_plate_check", rp),
         ("method_comparison", mc),
         ("registered_improvement", imp),
         ("gene_stride", gene_stride)])
@@ -466,6 +597,11 @@ def main(argv=None):
     for dose, s in cl.items():
         print(f"dose {dose}: panels={s['panels']} units={s['panel_gene_units']} "
               f"winner_changes={s['winner_changes']} reproducible_changes={s['reproducible_changes']}")
+    rp = res["repeat_plate_check"]["overall"]
+    print(f"repeat-plate: complete panels={rp['complete_repeat_plate_panels']} "
+          f"units={rp['panel_gene_line_units']} "
+          f"winner_agreement={rp['winner_agreement_rate']} "
+          f"cross_line_change_repeat={rp['cross_line_change_repeat_rate']}")
     print("method units scored:", res["method_comparison"]["units_scored"],
           "reproducible:", res["method_comparison"]["reproducible_units"])
 

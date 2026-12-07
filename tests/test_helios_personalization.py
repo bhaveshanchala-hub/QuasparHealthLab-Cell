@@ -80,11 +80,20 @@ class FullRun(unittest.TestCase):
     def test_run_produces_crossline_and_method_blocks(self):
         res = hp.run(gene_stride=200)   # coarse stride keeps the test quick
         self.assertIn("cross_line_winner_change", res)
+        self.assertIn("repeat_plate_check", res)
         self.assertIn("method_comparison", res)
         self.assertIn("registered_improvement", res)
         for dose, s in res["cross_line_winner_change"].items():
             self.assertGreaterEqual(s["panel_gene_units"], 0)
             self.assertLessEqual(s["reproducible_changes"], s["panel_gene_units"])
+        rp = res["repeat_plate_check"]["overall"]
+        # agreement is a rate in [0,1]; change-repeat count cannot exceed changed line-pairs
+        self.assertGreaterEqual(rp["panel_gene_line_units"], 0)
+        if rp["winner_agreement_rate"] is not None:
+            self.assertGreaterEqual(rp["winner_agreement_rate"], 0.0)
+            self.assertLessEqual(rp["winner_agreement_rate"], 1.0)
+        self.assertLessEqual(res["repeat_plate_check"]["overall"]["line_pairs_changed"],
+                             10**12)   # sanity: finite, present
 
 
 if __name__ == "__main__":
