@@ -1,0 +1,17 @@
+{
+ "format": "qhl-helios-plan-lock/1",
+ "made_utc": "2026-12-06T16:21:25Z",
+ "locked": {
+  "shortlist": [
+   "H01",
+   "H03",
+   "H07"
+  ],
+  "shared_control": "CTRL-shared",
+  "slots": 3,
+  "material_units_budget": 8,
+  "money_budget": 500
+ },
+ "sha256": "6233e8a7c77e2f26ca281837c644b046f8b7bc9a2bf12670479c0a1fe7d37644",
+ "note": "Outcomes read after this lock cannot change the shortlist."
+}

@@ -1,0 +1,29 @@
+{
+ "format": "qhl-helios-plan-outcome/1",
+ "made_utc": "2026-12-06T16:21:25Z",
+ "synthetic": true,
+ "tested": [
+  "H01",
+  "H03",
+  "H07"
+ ],
+ "positives": [
+  "H01",
+  "H06",
+  "H07"
+ ],
+ "hits_found": [
+  "H01",
+  "H07"
+ ],
+ "n_hits_found": 2,
+ "known_hit_missed": [
+  "H06"
+ ],
+ "n_known_hit_missed": 1,
+ "selected_negative": [
+  "H03"
+ ],
+ "n_selected_negative": 1,
+ "reading": "2 of 3 positive candidates were recovered by the shortlist; 1 positive candidate(s) were missed because they were not tested; 1 tested candidate(s) were negative."
+}

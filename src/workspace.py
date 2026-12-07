@@ -58,6 +58,8 @@ import equation_benchmark as eb  # noqa: E402
 import external_test as xt  # noqa: E402
 import known_drug_bundle as kb  # noqa: E402
 import workspace_intake as wi  # noqa: E402
+import helios_plan as hp  # noqa: E402
+import helios_shortlist2 as h2  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
@@ -1521,6 +1523,38 @@ def _host_name(value):
     return value.rsplit(":", 1)[0] if ":" in value else value
 
 
+SHORTLIST_DIR = ROOT / ".data-cache" / "helios-shortlist-1"
+SHORTLIST_PUBLIC = ROOT / "experiments" / "helios-shortlist-1"
+
+
+def helios_case():
+    """Assemble the Helios Lab case for the three views. The HX-014 planner case is synthetic and always
+    present. The real ten-to-three benchmark summary and its one held-out ten-row table are included only
+    once they have been scored and committed (experiments/helios-shortlist-1/result.json and
+    worked-example.csv); until then the Results view says the reveal has not been run."""
+    plan = hp.hx014_plan()
+    lock = hp.lock_shortlist(plan["practical_shortlist"])
+    outcome = hp.score_outcomes(plan["practical_shortlist"]["shortlist"], ["H01", "H06", "H07"])
+    benchmark = None
+    result_path = SHORTLIST_PUBLIC / "result.json"
+    if result_path.exists():
+        try:
+            result = json.loads(result_path.read_text())
+        except Exception:
+            result = None
+        worked = []
+        wx = SHORTLIST_PUBLIC / "worked-example.csv"
+        if wx.exists():
+            rows = list(csv.reader(wx.read_text().splitlines()))
+            if rows:
+                head = rows[0]
+                worked = [dict(zip(head, r)) for r in rows[1:]]
+        benchmark = {"result": result, "worked_example": worked} if result else None
+    return {"synthetic": True, "case": "HX-014", "plan": plan, "lock": lock, "outcome": outcome,
+            "benchmark": benchmark, "swap_margins": hp.swap_margins(plan, "decrease"),
+            "exports": hp.exports(plan, outcome)}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "QHLWorkspace/1"
     protocol_version = "HTTP/1.1"
@@ -1580,6 +1614,8 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/api/state":
             with workspace.lock:
                 self._json(200, workspace.session.state())
+        elif url.path == "/api/helios/case":
+            self._json(200, helios_case())
         elif url.path == "/api/examples":
             with workspace.lock:
                 directory = example_dir(workspace.models, workspace.work_dir)
@@ -1676,6 +1712,81 @@ class Handler(BaseHTTPRequestHandler):
         except (cycle_view.CycleRefused, WorkspaceRefused) as error:
             self._json(400, {"error": str(error)})
 
+    def _helios_rank(self):
+        """Predict and rank a case with the frozen helios-shortlist-2 model. The request is parsed in memory and
+        not stored; nothing is fitted and no session is changed. The served model is cell-blind (candidate_only);
+        the cell_interaction effect rides along as a labelled comparison, and the validation gate may answer
+        'Insufficient evidence to rank'. Degrades to a clear message when the fitted model is not present."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        if not (h2.LOCAL / "model.npz").exists():
+            self._json(200, {"model_built": False,
+                             "message": "The helios-shortlist-2 model is not built in this checkout. Run "
+                                        "`python src/helios_shortlist2.py train` to fit it locally; the fitted "
+                                        "model stays under .data-cache (git-ignored)."})
+            return
+        cands = payload.get("candidates")
+        if isinstance(cands, list):
+            cands = ",".join(str(c) for c in cands)
+        args = argparse.Namespace(
+            cell_line=payload.get("cell_line") or None,
+            profile=None, profile_dict=payload.get("profile") or None,
+            cancer_type=payload.get("cancer_type") or None,
+            sample_source=payload.get("sample_source") or h2.SAMPLE_SOURCE_CELL_LINE,
+            gene=payload.get("gene") or "", readout=payload.get("readout") or "RNA",
+            direction=payload.get("direction") or "decrease",
+            dose=str(payload.get("dose", "5.0")), hours=str(payload.get("hours", "24")),
+            candidates=cands or "")
+        try:
+            doc = h2.rank_case(args)
+            doc["model_built"] = True
+            self._json(200, doc)
+        except SystemExit as error:
+            self._json(400, {"error": str(error)})
+        except Exception as error:  # a malformed request should not take the workspace down
+            self._json(400, {"error": f"Could not rank this case: {error}"})
+
+    def _helios_plan(self):
+        """Recompute a study shortlist from the HX-014 case under scientist overrides, then return its
+        feasibility, recomputed lock, swap margins, a replacement suggestion for the last removed candidate,
+        and the three regenerated exports. The case is synthetic; nothing is stored and no session changes."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        candidates, limits, control = hp.hx014_case()
+        plan = hp.hx014_plan()
+        direction = "decrease"
+        base = payload.get("shortlist") or plan["practical_shortlist"]["shortlist"]
+        overrides = payload.get("overrides") or []
+        try:
+            chosen = hp.apply_overrides(candidates, limits, control, base, overrides, direction)
+        except ValueError as error:
+            self._json(400, {"error": str(error)})
+            return
+        outcome = hp.score_outcomes(chosen["shortlist"], ["H01", "H06", "H07"])
+        replacement = None
+        removed = [o["id"] for o in overrides if o.get("action") == "remove"]
+        if removed:
+            replacement = hp.suggest_replacement(candidates, limits, control, base, removed[-1], direction)
+        self._json(200, {
+            "synthetic": True, "shortlist": chosen,
+            "lock": hp.lock_shortlist({
+                "shortlist": chosen["shortlist"], "shared_control": control["id"],
+                "slots": limits["slots"], "material_units_budget": limits["material_units"],
+                "money_budget": limits["money"]}),
+            "swap_margins": hp.swap_margins(plan, direction),
+            "replacement": replacement,
+            "outcome": outcome,
+            "exports": hp.exports(plan, outcome, chosen["shortlist"],
+                                  override_plan=chosen if overrides else None)})
+
     def _gene_response(self, workspace, path, query):
         """Uploads of the gene-response view. A file is stored with the session's uploads and parsed; nothing is
         fitted and the comparison session is not changed."""
@@ -1766,6 +1877,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path.startswith("/api/gene-response/"):
             self._gene_response(workspace, url.path, query)
+            return
+        if url.path == "/api/helios/rank":
+            self._helios_rank()
+            return
+        if url.path == "/api/helios/plan":
+            self._helios_plan()
             return
         try:
             data = self._body()

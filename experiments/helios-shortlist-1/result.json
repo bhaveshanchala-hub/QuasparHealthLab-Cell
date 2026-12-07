@@ -1,0 +1,395 @@
+{
+ "format": "qhl-helios-shortlist-result/1",
+ "experiment_id": "helios-shortlist-1",
+ "scored_utc": "2026-12-06T19:14:24Z",
+ "status": "DEVELOPMENT benchmark on Tahoe-100M (used in earlier QHL work). Not an independent confirmation.",
+ "model_version": "helios-shortlist-0.1.0",
+ "lock_sha256": "ee6e207735ce884fd272a06a53b3623c1590dd648dbd2b385f273a57a1acc785",
+ "effect_unit": "difference in log2(1 + counts per 10,000): treated well minus the mean of the plate's two vehicle wells",
+ "tie_rule": "two effects within 1.96 x assay resolution are unresolved",
+ "directions": {
+  "decrease": {
+   "scored_panel_gene_pairs": 1782715,
+   "by_category": {
+    "familiar_compound_unseen_line": {
+     "panel_gene_pairs": 1124742,
+     "answered_share": 0.7775,
+     "withheld_share": 0.2225,
+     "best_in_top3": {
+      "ccm": 0.9819611964343823,
+      "candidate_only": 0.9819700873622573,
+      "cell_aware": 0.9819700873622573
+     },
+     "recovered": {
+      "ccm": 2.9054609857193916,
+      "candidate_only": 2.905445871142004,
+      "cell_aware": 2.905445871142004
+     },
+     "regret": {
+      "ccm": 0.05778909217779794,
+      "candidate_only": 0.057798498333549594,
+      "cell_aware": 0.057798498333549594
+     },
+     "abs_error": {
+      "ccm": 0.09206172199881489,
+      "candidate_only": 0.09200255495301381,
+      "cell_aware": 0.09488525094466257
+     },
+     "zero_change_reference": {
+      "best_in_top3": 0.7941735600994125,
+      "recovered": 2.4966595005788,
+      "regret": 0.2244033083758328
+     },
+     "cell_profile_changed_top3": {
+      "share": 0.0,
+      "helped": 0,
+      "hurt": 0,
+      "neutral": 0,
+      "net_recovered_gain": 0.0
+     },
+     "predicted_tie_34_share": 0.9958
+    },
+    "unseen_scaffold_familiar_line": {
+     "panel_gene_pairs": 428358,
+     "answered_share": 0.039,
+     "withheld_share": 0.961,
+     "best_in_top3": {
+      "ccm": 0.8317575485925324,
+      "candidate_only": 0.8360670280466339,
+      "cell_aware": 0.8360670280466339
+     },
+     "recovered": {
+      "ccm": 2.5077435229410914,
+      "candidate_only": 2.525042137651217,
+      "cell_aware": 2.525042137651217
+     },
+     "regret": {
+      "ccm": 0.19826235746601695,
+      "candidate_only": 0.1929548219564133,
+      "cell_aware": 0.1929548219564133
+     },
+     "abs_error": {
+      "ccm": 0.15370783488854972,
+      "candidate_only": 0.12316979399952281,
+      "cell_aware": 0.120651422905326
+     },
+     "zero_change_reference": {
+      "best_in_top3": 0.8200885318666477,
+      "recovered": 2.495061140447944,
+      "regret": 0.20432745411011552
+     },
+     "cell_profile_changed_top3": {
+      "share": 0.0,
+      "helped": 0,
+      "hurt": 0,
+      "neutral": 0,
+      "net_recovered_gain": 0.0
+     },
+     "predicted_tie_34_share": 1.0
+    },
+    "unseen_scaffold_unseen_line": {
+     "panel_gene_pairs": 229615,
+     "answered_share": 0.0368,
+     "withheld_share": 0.9632,
+     "best_in_top3": {
+      "ccm": 0.8237048973281362,
+      "candidate_only": 0.8267926746945975,
+      "cell_aware": 0.8267926746945975
+     },
+     "recovered": {
+      "ccm": 2.4912963003288113,
+      "candidate_only": 2.511460488208523,
+      "cell_aware": 2.511460488208523
+     },
+     "regret": {
+      "ccm": 0.20135799018324685,
+      "candidate_only": 0.196916050495163,
+      "cell_aware": 0.196916050495163
+     },
+     "abs_error": {
+      "ccm": 0.15513913162971732,
+      "candidate_only": 0.12433052890800496,
+      "cell_aware": 0.12685569042489658
+     },
+     "zero_change_reference": {
+      "best_in_top3": 0.8119310948036206,
+      "recovered": 2.476950983167476,
+      "regret": 0.20770159214995937
+     },
+     "cell_profile_changed_top3": {
+      "share": 0.0,
+      "helped": 0,
+      "hurt": 0,
+      "neutral": 0,
+      "net_recovered_gain": 0.0
+     },
+     "predicted_tie_34_share": 1.0
+    }
+   },
+   "primary": {
+    "question": "recovered of three, familiar_compound_unseen_line, cell_aware vs candidate_only",
+    "cell_aware_recovered": 2.905445871142004,
+    "candidate_only_recovered": 2.905445871142004,
+    "bootstrap_cluster": "cell line (independent group)",
+    "paired": {
+     "cell_aware_ci": [
+      2.896630960513881,
+      2.9141315486233554
+     ],
+     "candidate_only_ci": [
+      2.896630960513881,
+      2.9141315486233554
+     ],
+     "paired_diff": 0.0,
+     "paired_diff_ci": [
+      0.0,
+      0.0
+     ],
+     "prob_cell_aware_better": 0.0
+    }
+   }
+  },
+  "increase": {
+   "scored_panel_gene_pairs": 1782715,
+   "by_category": {
+    "familiar_compound_unseen_line": {
+     "panel_gene_pairs": 1124742,
+     "answered_share": 0.7775,
+     "withheld_share": 0.2225,
+     "best_in_top3": {
+      "ccm": 0.9771156407424991,
+      "candidate_only": 0.9771254207631617,
+      "cell_aware": 0.9771254207631617
+     },
+     "recovered": {
+      "ccm": 2.9138166797363305,
+      "candidate_only": 2.9138682471180055,
+      "cell_aware": 2.9138682471180055
+     },
+     "regret": {
+      "ccm": 0.05960976751687827,
+      "candidate_only": 0.05960975330041552,
+      "cell_aware": 0.05960975330041552
+     },
+     "abs_error": {
+      "ccm": 0.09206172199881489,
+      "candidate_only": 0.09200255495301381,
+      "cell_aware": 0.09488525094466257
+     },
+     "zero_change_reference": {
+      "best_in_top3": 0.8184848762353198,
+      "recovered": 2.494792138997211,
+      "regret": 0.20680680382747427
+     },
+     "cell_profile_changed_top3": {
+      "share": 0.0,
+      "helped": 0,
+      "hurt": 0,
+      "neutral": 0,
+      "net_recovered_gain": 0.0
+     },
+     "predicted_tie_34_share": 0.9961
+    },
+    "unseen_scaffold_familiar_line": {
+     "panel_gene_pairs": 428358,
+     "answered_share": 0.039,
+     "withheld_share": 0.961,
+     "best_in_top3": {
+      "ccm": 0.8408504101709318,
+      "candidate_only": 0.8533516357812857,
+      "cell_aware": 0.8533516357812857
+     },
+     "recovered": {
+      "ccm": 2.5103394823955663,
+      "candidate_only": 2.537020436177216,
+      "cell_aware": 2.537020436177216
+     },
+     "regret": {
+      "ccm": 0.19619504292605733,
+      "candidate_only": 0.1845741454606983,
+      "cell_aware": 0.1845741454606983
+     },
+     "abs_error": {
+      "ccm": 0.15370783488854972,
+      "candidate_only": 0.12316979399952281,
+      "cell_aware": 0.120651422905326
+     },
+     "zero_change_reference": {
+      "best_in_top3": 0.8319408259757806,
+      "recovered": 2.493906265320129,
+      "regret": 0.198679049065465
+     },
+     "cell_profile_changed_top3": {
+      "share": 0.0,
+      "helped": 0,
+      "hurt": 0,
+      "neutral": 0,
+      "net_recovered_gain": 0.0
+     },
+     "predicted_tie_34_share": 1.0
+    },
+    "unseen_scaffold_unseen_line": {
+     "panel_gene_pairs": 229615,
+     "answered_share": 0.0368,
+     "withheld_share": 0.9632,
+     "best_in_top3": {
+      "ccm": 0.8361605295821266,
+      "candidate_only": 0.851281492933824,
+      "cell_aware": 0.851281492933824
+     },
+     "recovered": {
+      "ccm": 2.4938483984060276,
+      "candidate_only": 2.5185201315245083,
+      "cell_aware": 2.5185201315245083
+     },
+     "regret": {
+      "ccm": 0.19843567761392514,
+      "candidate_only": 0.1865781676970896,
+      "cell_aware": 0.1865781676970896
+     },
+     "abs_error": {
+      "ccm": 0.15513913162971732,
+      "candidate_only": 0.12433052890800496,
+      "cell_aware": 0.12685569042489658
+     },
+     "zero_change_reference": {
+      "best_in_top3": 0.8271341158025389,
+      "recovered": 2.475597413060993,
+      "regret": 0.20026979098469846
+     },
+     "cell_profile_changed_top3": {
+      "share": 0.0,
+      "helped": 0,
+      "hurt": 0,
+      "neutral": 0,
+      "net_recovered_gain": 0.0
+     },
+     "predicted_tie_34_share": 1.0
+    }
+   },
+   "primary": {
+    "question": "recovered of three, familiar_compound_unseen_line, cell_aware vs candidate_only",
+    "cell_aware_recovered": 2.9138682471180055,
+    "candidate_only_recovered": 2.9138682471180055,
+    "bootstrap_cluster": "cell line (independent group)",
+    "paired": {
+     "cell_aware_ci": [
+      2.9061491658503256,
+      2.921355886733871
+     ],
+     "candidate_only_ci": [
+      2.9061491658503256,
+      2.921355886733871
+     ],
+     "paired_diff": 0.0,
+     "paired_diff_ci": [
+      0.0,
+      0.0
+     ],
+     "prob_cell_aware_better": 0.0
+    }
+   }
+  }
+ },
+ "worked_example": {
+  "panel": "A-p06-5uM-CVCL_0023-01",
+  "gene": "FOS",
+  "cell_line": "CVCL_0023",
+  "direction": "decrease",
+  "unit": "difference in log2(1 + counts per 10,000): treated well minus the mean of the plate's two vehicle wells",
+  "resolution": 0.1919,
+  "tie_tolerance": 0.3762,
+  "rows": [
+   {
+    "candidate": "Docetaxel",
+    "predicted_effect": -0.083,
+    "predicted_rank": 1,
+    "measured_effect": -0.3134,
+    "measured_rank": 2,
+    "baseline_rank": 1,
+    "unresolved_from_neighbour": true
+   },
+   {
+    "candidate": "Tofacitinib",
+    "predicted_effect": -0.0612,
+    "predicted_rank": 2,
+    "measured_effect": -0.2809,
+    "measured_rank": 3,
+    "baseline_rank": 2,
+    "unresolved_from_neighbour": true
+   },
+   {
+    "candidate": "Rapamycin",
+    "predicted_effect": -0.0548,
+    "predicted_rank": 3,
+    "measured_effect": -0.4604,
+    "measured_rank": 1,
+    "baseline_rank": 3,
+    "unresolved_from_neighbour": true
+   },
+   {
+    "candidate": "Lumateperone (tosylate)",
+    "predicted_effect": -0.0076,
+    "predicted_rank": 4,
+    "measured_effect": -0.1356,
+    "measured_rank": 4,
+    "baseline_rank": 4,
+    "unresolved_from_neighbour": true
+   },
+   {
+    "candidate": "Pasireotide (acetate)",
+    "predicted_effect": 0.0006,
+    "predicted_rank": 5,
+    "measured_effect": 0.0307,
+    "measured_rank": 8,
+    "baseline_rank": 5,
+    "unresolved_from_neighbour": true
+   },
+   {
+    "candidate": "Riluzole hydrochloride",
+    "predicted_effect": 0.1159,
+    "predicted_rank": 6,
+    "measured_effect": -0.0721,
+    "measured_rank": 5,
+    "baseline_rank": 6,
+    "unresolved_from_neighbour": true
+   },
+   {
+    "candidate": "Darinaparsin",
+    "predicted_effect": 0.1277,
+    "predicted_rank": 7,
+    "measured_effect": -0.057,
+    "measured_rank": 6,
+    "baseline_rank": 7,
+    "unresolved_from_neighbour": true
+   },
+   {
+    "candidate": "Lidocaine (hydrochloride)",
+    "predicted_effect": 0.1385,
+    "predicted_rank": 8,
+    "measured_effect": -0.0442,
+    "measured_rank": 7,
+    "baseline_rank": 8,
+    "unresolved_from_neighbour": true
+   },
+   {
+    "candidate": "Gemfibrozil",
+    "predicted_effect": 0.2056,
+    "predicted_rank": 9,
+    "measured_effect": 0.1125,
+    "measured_rank": 9,
+    "baseline_rank": 9,
+    "unresolved_from_neighbour": true
+   },
+   {
+    "candidate": "Furosemide",
+    "predicted_effect": 0.2369,
+    "predicted_rank": 10,
+    "measured_effect": 0.2655,
+    "measured_rank": 10,
+    "baseline_rank": 10,
+    "unresolved_from_neighbour": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "format": "qhl-vaccine-panels-lock/1",
+ "made_utc": "2026-12-07T02:36:44Z",
+ "spec": {
+  "panel_size": 10,
+  "order_key": "PMHC",
+  "reconstruction_rule": "consecutive non-overlapping panels by candidate id; partial remainder dropped; outcome-blind (never reads VALIDATED)",
+  "comparator_input": "NETMHC_PAN_BINDING_AFFINITY",
+  "comparator_direction": "ascending affinity",
+  "budget": 3,
+  "binder_floor_nm": 500.0,
+  "outcome_column": "VALIDATED",
+  "untested": "unknown; never scored as negative",
+  "reported": [
+   "hits_in_three",
+   "known_positives_missed",
+   "complete_misses_panels_with_positive_but_zero_recovered",
+   "abstentions",
+   "denominators"
+  ]
+ },
+ "sha256": "894cb1245879b757003d27f51da21cb6492d344ed8cb3ce4aebff6e6ee34ed3d",
+ "note": "Panel membership and per-panel outcomes are computed locally from licensed Table S4 and are not committed; only this rule, the committed aggregate, and the verdict are."
+}

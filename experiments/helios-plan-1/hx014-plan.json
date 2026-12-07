@@ -1,0 +1,241 @@
+{
+ "format": "qhl-helios-plan/1",
+ "made_utc": "2026-12-06T16:21:25Z",
+ "case": "HX-014",
+ "synthetic": true,
+ "endpoint": "reduce the endpoint (direction = decrease); effects in log2 fold-change vs matched vehicle",
+ "population": "coded tumor population HX-014 (synthetic)",
+ "constraints": {
+  "test_slots": 3,
+  "material_units": 8,
+  "money": 500,
+  "shared_control": {
+   "id": "CTRL-shared",
+   "units": 1,
+   "cost": 100,
+   "role": "one shared vehicle/positive control every tested candidate uses"
+  }
+ },
+ "biological_ranking": [
+  {
+   "rank": 1,
+   "id": "H01",
+   "predicted_effect": -1.9,
+   "units": 2,
+   "cost": 100
+  },
+  {
+   "rank": 2,
+   "id": "H06",
+   "predicted_effect": -1.7,
+   "units": 4,
+   "cost": 140
+  },
+  {
+   "rank": 3,
+   "id": "H07",
+   "predicted_effect": -1.5,
+   "units": 2,
+   "cost": 120
+  },
+  {
+   "rank": 4,
+   "id": "H03",
+   "predicted_effect": -1.4,
+   "units": 2,
+   "cost": 110
+  },
+  {
+   "rank": 5,
+   "id": "H08",
+   "predicted_effect": -0.6,
+   "units": 2,
+   "cost": 100
+  },
+  {
+   "rank": 6,
+   "id": "H02",
+   "predicted_effect": -0.4,
+   "units": 2,
+   "cost": 100
+  },
+  {
+   "rank": 7,
+   "id": "H10",
+   "predicted_effect": -0.3,
+   "units": 2,
+   "cost": 100
+  },
+  {
+   "rank": 8,
+   "id": "H04",
+   "predicted_effect": -0.2,
+   "units": 2,
+   "cost": 100
+  },
+  {
+   "rank": 9,
+   "id": "H05",
+   "predicted_effect": 0.1,
+   "units": 2,
+   "cost": 100
+  }
+ ],
+ "insufficient_evidence": [
+  {
+   "id": "H09",
+   "evidence_state": "insufficient evidence to rank",
+   "reason": "no measurement and no transferable training signal"
+  }
+ ],
+ "practical_shortlist": {
+  "shortlist": [
+   "H01",
+   "H03",
+   "H07"
+  ],
+  "shared_control": "CTRL-shared",
+  "slots_used": 3,
+  "slots": 3,
+  "material_units_used": 7,
+  "material_units_budget": 8,
+  "cost_used": 430,
+  "money_budget": 500,
+  "biologically_ranked_but_dropped": [
+   {
+    "id": "H06",
+    "predicted_effect": -1.7,
+    "units": 4,
+    "would_replace": "H03",
+    "units_if_swapped": 9,
+    "cost_if_swapped": 460,
+    "fits": false,
+    "why": "swapping H06 in for H03 needs 9 material units (budget 8) and $460 (budget $500)"
+   }
+  ]
+ },
+ "candidates": [
+  {
+   "id": "H01",
+   "predicted_effect": -1.9,
+   "predicted_effect_unit": "log2 fold-change vs matched vehicle (synthetic)",
+   "units": 2,
+   "cost": 100,
+   "evidence": {
+    "supporting_tumor_features": "high target-pathway expression in the coded population",
+    "contrary_evidence": "none recorded",
+    "source": "synthetic: measured in 3 training cell lines"
+   }
+  },
+  {
+   "id": "H02",
+   "predicted_effect": -0.4,
+   "predicted_effect_unit": "log2 fold-change vs matched vehicle (synthetic)",
+   "units": 2,
+   "cost": 100,
+   "evidence": {
+    "supporting_tumor_features": "weak pathway signal",
+    "contrary_evidence": "flat in 2 of 3 training lines",
+    "source": "synthetic: predicted, no measurement"
+   }
+  },
+  {
+   "id": "H03",
+   "predicted_effect": -1.4,
+   "predicted_effect_unit": "log2 fold-change vs matched vehicle (synthetic)",
+   "units": 2,
+   "cost": 110,
+   "evidence": {
+    "supporting_tumor_features": "moderate pathway expression",
+    "contrary_evidence": "effect smaller in the matched donor",
+    "source": "synthetic: predicted + 1 measurement"
+   }
+  },
+  {
+   "id": "H04",
+   "predicted_effect": -0.2,
+   "predicted_effect_unit": "log2 fold-change vs matched vehicle (synthetic)",
+   "units": 2,
+   "cost": 100,
+   "evidence": {
+    "supporting_tumor_features": "little signal",
+    "contrary_evidence": "none",
+    "source": "synthetic: predicted"
+   }
+  },
+  {
+   "id": "H05",
+   "predicted_effect": 0.1,
+   "predicted_effect_unit": "log2 fold-change vs matched vehicle (synthetic)",
+   "units": 2,
+   "cost": 100,
+   "evidence": {
+    "supporting_tumor_features": "wrong direction",
+    "contrary_evidence": "increases the endpoint in training",
+    "source": "synthetic: predicted"
+   }
+  },
+  {
+   "id": "H06",
+   "predicted_effect": -1.7,
+   "predicted_effect_unit": "log2 fold-change vs matched vehicle (synthetic)",
+   "units": 4,
+   "cost": 140,
+   "evidence": {
+    "supporting_tumor_features": "strong pathway expression; attractive biologically",
+    "contrary_evidence": "needs twice the material to run at the required depth",
+    "source": "synthetic: measured in 2 training lines"
+   }
+  },
+  {
+   "id": "H07",
+   "predicted_effect": -1.5,
+   "predicted_effect_unit": "log2 fold-change vs matched vehicle (synthetic)",
+   "units": 2,
+   "cost": 120,
+   "evidence": {
+    "supporting_tumor_features": "good pathway coverage across training lines",
+    "contrary_evidence": "none recorded",
+    "source": "synthetic: measured in 4 training lines"
+   }
+  },
+  {
+   "id": "H08",
+   "predicted_effect": -0.6,
+   "predicted_effect_unit": "log2 fold-change vs matched vehicle (synthetic)",
+   "units": 2,
+   "cost": 100,
+   "evidence": {
+    "supporting_tumor_features": "modest signal",
+    "contrary_evidence": "unseen scaffold",
+    "source": "synthetic: predicted"
+   }
+  },
+  {
+   "id": "H09",
+   "predicted_effect": null,
+   "predicted_effect_unit": "log2 fold-change vs matched vehicle (synthetic)",
+   "units": 2,
+   "cost": 100,
+   "evidence": {
+    "supporting_tumor_features": "no transferable training signal and no local measurement",
+    "contrary_evidence": "cannot be placed",
+    "source": "synthetic: insufficient evidence"
+   },
+   "evidence_state": "insufficient evidence to rank",
+   "reason": "no measurement and no transferable training signal"
+  },
+  {
+   "id": "H10",
+   "predicted_effect": -0.3,
+   "predicted_effect_unit": "log2 fold-change vs matched vehicle (synthetic)",
+   "units": 2,
+   "cost": 100,
+   "evidence": {
+    "supporting_tumor_features": "weak",
+    "contrary_evidence": "none",
+    "source": "synthetic: predicted"
+   }
+  }
+ ]
+}

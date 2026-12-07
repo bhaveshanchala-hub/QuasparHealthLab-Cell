@@ -1,0 +1,27 @@
+{
+ "format": "qhl-helios-shortlist-model/1",
+ "experiment_id": "helios-shortlist-1",
+ "made_utc": "2026-12-06T18:30:24Z",
+ "version": "helios-shortlist-0.1.0",
+ "inputs": {
+  "rows_sha256": "cfb46d36a7d4389dd50feb81f4eeb562a6a70d355b87b013d21c27c1f457c088",
+  "genes_sha256": "8de3ba13a0f1b0aac2f668a690349e49a648830b916cc6bdca03b7a0ad9f7b68",
+  "panels_sha256": "1721077f9cdcab2f7ce8abb83908b574fba566f6875b0c8f60dc8490f9290b2e",
+  "splits_sha256": "e4d5085b16bf124db1bc6789186203d3fe0dd4bef48bbcbd838de25d2170ed04"
+ },
+ "candidate_only": {
+  "id_weight": 1.0,
+  "lam_scale": 0.01,
+  "cv_mse": 0.020061025461215014
+ },
+ "cell_aware": {
+  "cell_pcs": 16,
+  "lam_cell_main": 100.0,
+  "lam_own_gene": 100.0,
+  "cv_mse": 0.0214636762862403,
+  "own_gene_coef_mean": 0.09788285465409534
+ },
+ "training_rows": 27815,
+ "benchmark_genes": 1001,
+ "note": "Fitted on the development block only (development scaffolds x development cell lines). Pretreatment features are DepMap 24Q4, standardized on non-Tahoe reference models."
+}

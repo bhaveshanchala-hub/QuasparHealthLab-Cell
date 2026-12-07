@@ -1,0 +1,71 @@
+case_cancer_type,cell_line,panel,gene,candidate,predicted_effect,predicted_rank,not_distinguished_from_leader,candidate_only_rank,cross_cell_mean_rank,measured_effect,measured_rank,unresolved_from_neighbour
+Bowel,HCT15,A-p06-5uM-CVCL_0292-01,FOS,"Vinblastine (sulfate)",-0.395,1,False,1,1,-0.3416,1,True
+Bowel,HCT15,A-p06-5uM-CVCL_0292-01,FOS,"Anethole trithione",-0.1573,2,True,2,2,-0.1838,2,True
+Bowel,HCT15,A-p06-5uM-CVCL_0292-01,FOS,"Tofacitinib",-0.1056,3,True,3,3,0.1945,4,True
+Bowel,HCT15,A-p06-5uM-CVCL_0292-01,FOS,"Larotrectinib",-0.0208,4,True,4,4,0.217,7,True
+Bowel,HCT15,A-p06-5uM-CVCL_0292-01,FOS,"Radotinib",-0.0105,5,True,6,6,-0.0904,3,True
+Bowel,HCT15,A-p06-5uM-CVCL_0292-01,FOS,"Lenalidomide (hemihydrate)",-0.0056,6,True,5,5,0.2092,6,True
+Bowel,HCT15,A-p06-5uM-CVCL_0292-01,FOS,"L-Thyroxine (sodium salt pentahydrate)",0.0673,7,False,7,7,0.2084,5,True
+Bowel,HCT15,A-p06-5uM-CVCL_0292-01,FOS,"Lidocaine (hydrochloride)",0.152,8,False,8,8,0.3599,10,True
+Bowel,HCT15,A-p06-5uM-CVCL_0292-01,FOS,"Fluvoxamine (maleate)",0.1766,9,False,10,10,0.3178,9,True
+Bowel,HCT15,A-p06-5uM-CVCL_0292-01,FOS,"Berberine (chloride hydrate)",0.1836,10,False,9,9,0.3008,8,True
+CNS/Brain,SW 1088,A-p06-5uM-CVCL_1715-01,ACTG1,"Berberine (chloride hydrate)",-0.378,1,False,1,1,-0.4761,6,True
+CNS/Brain,SW 1088,A-p06-5uM-CVCL_1715-01,ACTG1,"Fusidic acid",-0.3082,2,True,2,2,-0.3441,8,True
+CNS/Brain,SW 1088,A-p06-5uM-CVCL_1715-01,ACTG1,"Goserelin (acetate)",-0.2664,3,True,3,3,-0.4797,5,True
+CNS/Brain,SW 1088,A-p06-5uM-CVCL_1715-01,ACTG1,"Temsirolimus",-0.2513,4,True,4,4,-0.9075,1,True
+CNS/Brain,SW 1088,A-p06-5uM-CVCL_1715-01,ACTG1,"Lumateperone (tosylate)",-0.1651,5,True,5,5,-0.6388,3,True
+CNS/Brain,SW 1088,A-p06-5uM-CVCL_1715-01,ACTG1,"Rapamycin",-0.1488,6,True,6,6,-0.8142,2,True
+CNS/Brain,SW 1088,A-p06-5uM-CVCL_1715-01,ACTG1,"Ritonavir",-0.1425,7,True,7,7,-0.4661,7,True
+CNS/Brain,SW 1088,A-p06-5uM-CVCL_1715-01,ACTG1,"Hexylresorcinol",-0.1205,8,True,8,8,-0.5911,4,True
+CNS/Brain,SW 1088,A-p06-5uM-CVCL_1715-01,ACTG1,"Bergenin",-0.0209,9,True,9,9,-0.1016,10,True
+CNS/Brain,SW 1088,A-p06-5uM-CVCL_1715-01,ACTG1,"Elagolix sodium",0.1742,10,False,10,10,-0.2045,9,True
+Liver,SNU-423,A-p06-5uM-CVCL_0366-01,FOS,"Neratinib (maleate)",-0.2285,1,False,1,1,-0.262,1,True
+Liver,SNU-423,A-p06-5uM-CVCL_0366-01,FOS,"Anethole trithione",-0.1829,2,True,2,2,-0.0749,5,True
+Liver,SNU-423,A-p06-5uM-CVCL_0366-01,FOS,"Medroxyprogesterone acetate",-0.1198,3,True,4,4,-0.2247,2,True
+Liver,SNU-423,A-p06-5uM-CVCL_0366-01,FOS,"Lipoic acid",-0.1088,4,True,3,3,-0.0868,4,True
+Liver,SNU-423,A-p06-5uM-CVCL_0366-01,FOS,"Almonertinib (hydrochloride)",-0.0544,5,True,5,5,-0.041,6,True
+Liver,SNU-423,A-p06-5uM-CVCL_0366-01,FOS,"18β-Glycyrrhetinic acid",-0.0181,6,True,6,6,-0.0964,3,True
+Liver,SNU-423,A-p06-5uM-CVCL_0366-01,FOS,"Pyridoxine (hydrochloride)",0.0787,7,True,7,7,0.1056,7,True
+Liver,SNU-423,A-p06-5uM-CVCL_0366-01,FOS,"Darinaparsin",0.1409,8,True,8,8,0.1074,8,True
+Liver,SNU-423,A-p06-5uM-CVCL_0366-01,FOS,"Tolcapone",0.2115,9,True,9,9,0.3199,9,True
+Liver,SNU-423,A-p06-5uM-CVCL_0366-01,FOS,"Homoharringtonine",2.3352,10,False,10,10,1.8524,10,False
+Lung,A549,A-p06-5uM-CVCL_0023-01,FOS,"Docetaxel",-0.0785,1,False,1,1,-0.3134,2,True
+Lung,A549,A-p06-5uM-CVCL_0023-01,FOS,"Rapamycin",-0.0451,2,True,3,3,-0.4604,1,True
+Lung,A549,A-p06-5uM-CVCL_0023-01,FOS,"Tofacitinib",-0.0279,3,True,2,2,-0.2809,3,True
+Lung,A549,A-p06-5uM-CVCL_0023-01,FOS,"Lumateperone (tosylate)",-0.0118,4,True,4,4,-0.1356,4,True
+Lung,A549,A-p06-5uM-CVCL_0023-01,FOS,"Pasireotide (acetate)",0.0139,5,True,5,5,0.0307,8,True
+Lung,A549,A-p06-5uM-CVCL_0023-01,FOS,"Lidocaine (hydrochloride)",0.1089,6,True,8,8,-0.0442,7,True
+Lung,A549,A-p06-5uM-CVCL_0023-01,FOS,"Riluzole hydrochloride",0.1116,7,True,6,6,-0.0721,5,True
+Lung,A549,A-p06-5uM-CVCL_0023-01,FOS,"Darinaparsin",0.143,8,True,7,7,-0.057,6,True
+Lung,A549,A-p06-5uM-CVCL_0023-01,FOS,"Gemfibrozil",0.2041,9,True,9,9,0.1125,9,True
+Lung,A549,A-p06-5uM-CVCL_0023-01,FOS,"Furosemide",0.2173,10,True,10,10,0.2655,10,True
+Pancreas,CFPAC-1,A-p03-5uM-CVCL_1119-01,FOS,"Abemaciclib",-0.2892,1,False,1,1,0.1817,6,True
+Pancreas,CFPAC-1,A-p03-5uM-CVCL_1119-01,FOS,"Lapatinib ditosylate",-0.0722,2,True,2,2,0.1277,3,True
+Pancreas,CFPAC-1,A-p03-5uM-CVCL_1119-01,FOS,"Irinotecan",-0.0696,3,True,4,4,0.1485,4,True
+Pancreas,CFPAC-1,A-p03-5uM-CVCL_1119-01,FOS,"Minodronic acid",-0.0681,4,True,3,3,0.0835,2,True
+Pancreas,CFPAC-1,A-p03-5uM-CVCL_1119-01,FOS,"Hydroxyfasudil",-0.0332,5,True,5,5,0.4062,8,True
+Pancreas,CFPAC-1,A-p03-5uM-CVCL_1119-01,FOS,"LB-100",0.0387,6,True,6,6,0.0814,1,True
+Pancreas,CFPAC-1,A-p03-5uM-CVCL_1119-01,FOS,"olaparib",0.0688,7,True,7,7,0.1759,5,True
+Pancreas,CFPAC-1,A-p03-5uM-CVCL_1119-01,FOS,"ML264",0.0792,8,True,8,8,0.4263,9,True
+Pancreas,CFPAC-1,A-p03-5uM-CVCL_1119-01,FOS,"LY-2584702 (tosylate salt)",0.1139,9,True,9,9,0.374,7,True
+Pancreas,CFPAC-1,A-p03-5uM-CVCL_1119-01,FOS,"MK-8353",0.1242,10,True,10,10,0.4383,10,True
+Skin,LOX-IMVI,A-p06-5uM-CVCL_1381-01,FOS,"Neratinib (maleate)",-0.1526,1,False,1,1,-0.0965,2,True
+Skin,LOX-IMVI,A-p06-5uM-CVCL_1381-01,FOS,"Fusidic acid",0.0206,2,True,2,2,-0.1362,1,True
+Skin,LOX-IMVI,A-p06-5uM-CVCL_1381-01,FOS,"(R)-Verapamil (hydrochloride)",0.0506,3,True,3,3,0.0558,3,True
+Skin,LOX-IMVI,A-p06-5uM-CVCL_1381-01,FOS,"Bergenin",0.1073,4,True,5,5,0.329,9,True
+Skin,LOX-IMVI,A-p06-5uM-CVCL_1381-01,FOS,"Hexylresorcinol",0.1187,5,True,4,4,0.0852,5,True
+Skin,LOX-IMVI,A-p06-5uM-CVCL_1381-01,FOS,"Temsirolimus",0.1748,6,True,6,6,0.0564,4,True
+Skin,LOX-IMVI,A-p06-5uM-CVCL_1381-01,FOS,"Aliskiren",0.19,7,True,7,7,0.3397,10,True
+Skin,LOX-IMVI,A-p06-5uM-CVCL_1381-01,FOS,"Salicylic acid",0.2199,8,True,8,8,0.2099,6,True
+Skin,LOX-IMVI,A-p06-5uM-CVCL_1381-01,FOS,"Gemfibrozil",0.2789,9,True,9,9,0.2341,7,True
+Skin,LOX-IMVI,A-p06-5uM-CVCL_1381-01,FOS,"Raltitrexed",0.3003,10,False,10,10,0.3054,8,True
+Uterus,HEC-1-A,A-p06-5uM-CVCL_0293-01,FOS,"Cepharanthine",-0.0127,1,False,1,1,-0.0614,1,True
+Uterus,HEC-1-A,A-p06-5uM-CVCL_0293-01,FOS,"Baicalin",0.0016,2,True,3,3,0.008,4,True
+Uterus,HEC-1-A,A-p06-5uM-CVCL_0293-01,FOS,"Fusidic acid",0.0071,3,True,2,2,-0.0033,3,True
+Uterus,HEC-1-A,A-p06-5uM-CVCL_0293-01,FOS,"Saquinavir",0.0133,4,True,4,4,0.0619,7,True
+Uterus,HEC-1-A,A-p06-5uM-CVCL_0293-01,FOS,"18β-Glycyrrhetinic acid",0.028,5,True,5,5,0.014,5,True
+Uterus,HEC-1-A,A-p06-5uM-CVCL_0293-01,FOS,"Gallic acid",0.0872,6,True,7,7,-0.0474,2,True
+Uterus,HEC-1-A,A-p06-5uM-CVCL_0293-01,FOS,"Demeclocycline",0.0879,7,True,6,6,0.0279,6,True
+Uterus,HEC-1-A,A-p06-5uM-CVCL_0293-01,FOS,"Berberine (chloride hydrate)",0.2048,8,True,8,8,0.0806,8,True
+Uterus,HEC-1-A,A-p06-5uM-CVCL_0293-01,FOS,"S-Adenosyl-L-methionine (disulfate tosylate)",0.2285,9,True,9,9,0.3058,9,True
+Uterus,HEC-1-A,A-p06-5uM-CVCL_0293-01,FOS,"Homoharringtonine",2.0693,10,False,10,10,2.7857,10,False

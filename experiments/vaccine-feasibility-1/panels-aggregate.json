@@ -1,0 +1,38 @@
+{
+ "format": "qhl-vaccine-panels-aggregate/1",
+ "made_utc": "2026-12-07T02:37:15Z",
+ "provenance": "computed locally from TESLA Table S4; the table is licensed and not redistributed, and only these cohort-level aggregates are committed (no per-patient positive counts, peptide sequences or HLA).",
+ "reconstruction": {
+  "panel_size": 10,
+  "order_key": "PMHC",
+  "rule": "consecutive non-overlapping panels by candidate id; partial remainder dropped; outcome-blind",
+  "labelled": "reconstructed"
+ },
+ "comparator": {
+  "input": "NETMHC_PAN_BINDING_AFFINITY",
+  "direction": "ascending affinity (stronger binder first)",
+  "budget": 3,
+  "binder_floor_nm": 500.0,
+  "untested_candidates": "treated as UNKNOWN, not negative"
+ },
+ "denominators": {
+  "patients": 6,
+  "panels": 57,
+  "panels_scored": 57,
+  "panels_abstained": 0,
+  "panels_with_a_positive": 23,
+  "candidates_in_panels": 570,
+  "positives_in_panels": 34,
+  "positives_in_abstained_panels": 0,
+  "dropped_candidates_in_partial_panels": 38,
+  "dropped_positives_in_partial_panels": 3
+ },
+ "results": {
+  "hits_in_three": 19,
+  "known_positives_missed": 15,
+  "complete_misses_panels_with_positive_but_zero_recovered": 9,
+  "abstentions": 0
+ },
+ "random_pick_reference_expected_hits": 10.2,
+ "ceiling_recoverable_in_scored_panels": 32
+}
