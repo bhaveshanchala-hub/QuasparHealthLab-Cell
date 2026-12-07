@@ -1838,34 +1838,55 @@ function renderMyCase() {
   // outcomes + score
   out.append(renderScoreBox());
 }
+function trainingLabel(r) {
+  if (r.candidate_in_training) return "in training";
+  if (r.scaffold_in_training) return "scaffold seen";
+  return "unfamiliar chemistry";
+}
 function renderPredictedDecision(supported, rd) {
   const box = el("div", {class: "mc-decision supported"});
+  const c = mcState.case;
   box.append(el("h3", {text: "Strongest predicted effect"}));
+  // endpoint, kept distinct from viability / killing / recognition
+  box.append(el("p", {class: "fine"},
+    el("b", {text: "Endpoint: "}), `signed RNA change in ${c.gene} (${c.direction}) at ${c.dose_uM} µM, ${c.exposure_hours} h. `,
+    "This is an RNA-change prediction only — not viability, tumor-cell killing or T-cell recognition, which are separate endpoints."));
   if (!supported) {
     box.append(el("p", {class: "fine", text: "Withheld — Helios does not rank this sample. See the missing evidence above."}));
     const shown = (rd.displayed_candidates || []).map(c => c.candidate_id || c.candidate).join(", ");
-    if (shown) box.append(el("p", {class: "fine", text: "Candidates on file: " + shown}));
+    if (shown) box.append(el("p", {class: "fine", text: "Candidates on file (measured genes preserved; no predicted number): " + shown}));
     return box;
   }
+  // which ranking uses what
+  box.append(el("p", {class: "fine"},
+    el("b", {text: "Served ranking uses drug structure alone "}), `(${rd.served_model || "candidate_only"}, cell-blind). `,
+    "The cell-aware column (cell_interaction) also uses this cell's pretreatment profile; it is shown for comparison and does not change the served order."));
   const rows = (rd.ranking || []).slice();
   const t = el("table", {class: "hx"}, el("thead", {}, el("tr", {},
-    el("th", {text: "Rank"}), el("th", {text: "Candidate"}), el("th", {class: "num", text: "Predicted effect"}),
-    el("th", {text: ""}))));
+    el("th", {text: "Rank"}), el("th", {text: "Candidate"}),
+    el("th", {class: "num", text: "Predicted (drug only)"}), el("th", {class: "num", text: "Cell-aware (compare)"}),
+    el("th", {text: "Training"}), el("th", {text: ""}))));
   const tb = el("tbody", {});
   const top3 = new Set((rd.top_three || []).map(x => typeof x === "string" ? x : (x.candidate_id || x.candidate)));
   rows.forEach((r, i) => {
-    const eff = ("served_predicted_effect" in r) ? r.served_predicted_effect : r.predicted_effect_candidate_only;
+    const served = ("served_predicted_effect" in r) ? r.served_predicted_effect : r.predicted_effect_candidate_only;
     const flags = [];
     if (r.not_distinguished_from_leader) flags.push("tie with leader");
-    if (r.candidate_in_training === false) flags.push("unfamiliar");
-    tb.append(el("tr", {class: top3.has(r.candidate_id) || i < 3 ? "chosen" : ""},
+    if (r.reliability_vs_leader != null) flags.push("reliability " + Number(r.reliability_vs_leader).toFixed(2));
+    tb.append(el("tr", {class: top3.has(r.candidate_id) ? "chosen" : ""},
       el("td", {text: String(r.rank ?? i + 1)}), el("td", {text: `${r.candidate_id}: ${r.candidate}`}),
-      el("td", {class: "num", text: mcEffFmt(eff)}),
+      el("td", {class: "num", text: mcEffFmt(served)}),
+      el("td", {class: "num", text: r.predicted_effect_cell_interaction == null ? "—" : mcEffFmt(r.predicted_effect_cell_interaction)}),
+      el("td", {}, el("span", {class: "mc-pill", text: trainingLabel(r)})),
       el("td", {}, flags.length ? el("span", {class: "mc-pill", text: flags.join(", ")}) : "")));
   });
   t.append(tb);
-  box.append(el("div", {class: "scrollx"}, t),
-    el("p", {class: "fine", text: `Effect unit: ${mcState.case && mcTemplate ? mcTemplate.effect_unit : ""}. These three ignore cost and bench limits.`}));
+  box.append(el("div", {class: "scrollx"}, t));
+  box.append(el("p", {class: "fine"},
+    el("b", {text: "Reference control: "}), "zero change (0.00). A candidate must beat this in the wanted direction to be worth a slot."));
+  if (rd.tie_note) box.append(el("p", {class: "fine", text: rd.tie_note}));
+  box.append(el("p", {class: "fine", text:
+    `Effect unit: ${mcTemplate ? mcTemplate.effect_unit : ""}. Source: frozen helios-shortlist-2 on the Tahoe-100M development benchmark (see docs/helios-shortlist-2.md). These three ignore cost and bench limits.`}));
   return box;
 }
 function renderFeasibleDecision(supported, plan) {
