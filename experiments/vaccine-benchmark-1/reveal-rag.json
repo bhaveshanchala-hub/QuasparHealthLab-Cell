@@ -1,0 +1,127 @@
+{
+ "format": "qhl-vaccine-benchmark-rag-reveal/1",
+ "made_utc": "2026-12-07T18:39:55Z",
+ "research_use_only": true,
+ "data": "TESLA Table S4 (licensed, development only)",
+ "question": "At budget 3, does retrieving prior recognition observations help find >=1 recognized candidate for more patients than binding ranking and the no-retrieval model?",
+ "endpoint": ">=1 confirmed recognized candidate in up to three picks, per eligible patient",
+ "budget": 3,
+ "n_patients": 6,
+ "n_eligible": 6,
+ "evidence_index": {
+  "format": "qhl-vaccine-benchmark-evidence-index/1",
+  "n_rows": 608,
+  "sources": [
+   "TESLA (PMID 33038342)"
+  ],
+  "match_keys": [
+   "ret_exact_pos",
+   "ret_kmer_pos",
+   "ret_allele_pos_rate"
+  ],
+  "kmer": 7,
+  "holdout": "whole-patient (nested at fit time); sealed-test PMIDs excluded",
+  "digest_sha256": "c85d180c3a00acff608bbb44cc9e93bdec325a2843d3badd4ffa95634c931783"
+ },
+ "summary_ge1_hit_rate": {
+  "binding_baseline": {
+   "ge1_hit_rate": 0.6667,
+   "n_scored": 6
+  },
+  "shared_model": {
+   "ge1_hit_rate": 0.8333,
+   "n_scored": 6
+  },
+  "shared_model_plus_retrieval": {
+   "ge1_hit_rate": 0.8333,
+   "n_scored": 6
+  },
+  "retrieval_shuffled_control": {
+   "ge1_hit_rate": 0.8333,
+   "n_scored": 6
+  },
+  "random_pick": {
+   "ge1_hit_rate": 0.1749,
+   "n_scored": 6
+  },
+  "ceiling": {
+   "ge1_hit_rate": 1.0,
+   "n_scored": 6
+  }
+ },
+ "retrieval_changed_pick_vs_shared_model": 0,
+ "retrieval_changed_pick_vs_binding_baseline": 6,
+ "paired_contrast_vs_shared_model": {
+  "resampling_unit": "patient",
+  "n_paired_patients": 6,
+  "challenger_hit_rate": 0.8333,
+  "comparator_hit_rate": 0.8333,
+  "observed_rate_difference": 0.0,
+  "discordant_challenger_only": 0,
+  "discordant_comparator_only": 0,
+  "concordant_both_hit": 5,
+  "concordant_neither_hit": 1,
+  "ci95_rate_difference": [
+   0.0,
+   0.0
+  ],
+  "mcid_abs_rate_gain": 0.1,
+  "meets_mcid_point_estimate": false
+ },
+ "paired_contrast_vs_binding_baseline": {
+  "resampling_unit": "patient",
+  "n_paired_patients": 6,
+  "challenger_hit_rate": 0.8333,
+  "comparator_hit_rate": 0.6667,
+  "observed_rate_difference": 0.1667,
+  "discordant_challenger_only": 2,
+  "discordant_comparator_only": 1,
+  "concordant_both_hit": 3,
+  "concordant_neither_hit": 0,
+  "ci95_rate_difference": [
+   -0.3333,
+   0.6667
+  ],
+  "mcid_abs_rate_gain": 0.1,
+  "meets_mcid_point_estimate": true
+ },
+ "paired_contrast_vs_shuffled_control": {
+  "resampling_unit": "patient",
+  "n_paired_patients": 6,
+  "challenger_hit_rate": 0.8333,
+  "comparator_hit_rate": 0.8333,
+  "observed_rate_difference": 0.0,
+  "discordant_challenger_only": 0,
+  "discordant_comparator_only": 0,
+  "concordant_both_hit": 5,
+  "concordant_neither_hit": 1,
+  "ci95_rate_difference": [
+   0.0,
+   0.0
+  ],
+  "mcid_abs_rate_gain": 0.1,
+  "meets_mcid_point_estimate": false
+ },
+ "patients_gained_a_hit_vs_shared_model": [],
+ "patients_lost_a_hit_vs_shared_model": [],
+ "patients_missed_by_both_vs_shared_model": [
+  "P1"
+ ],
+ "patients_indeterminate": [],
+ "one_case_retrieval_helped": null,
+ "one_case_retrieval_hurt": null,
+ "picks_manifest_sha256": "b7a2c1b3ce774a109c0d7f6a895efae849ad6e3607f23d250e192cbbe170506e",
+ "model_sha256": "1482240edf374f40ace7aa058b0ee59fcf9eefc7ddff20fb664149df05cb5cde",
+ "scoring_code_sha256": "1bbdd247237b16e33537e3ce983e56219037c3742aea669434fb42951e85f5fe",
+ "lock_verification": {
+  "patient_list": true,
+  "comparator": true,
+  "challenger": true,
+  "budget": true,
+  "picks_manifest_sha256": true,
+  "model_sha256": true,
+  "scoring_code_sha256": true,
+  "ok": true
+ },
+ "note": "Development-only. Picks frozen before scoring; whole-patient hold-out. The evidence index is the in-hand corpus (see dev-set-and-index.md); CEDAR/Muller scale-up is host-gated."
+}

@@ -525,5 +525,125 @@ class ExternalPredictReveal(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class RetrievalFeatures(unittest.TestCase):
+    """Retrieved-evidence features, and the whole-patient hold-out that keeps them leakage-safe."""
+    def _idx(self):
+        return [
+            OrderedDict(peptide="AAAAAAAAA", mhc_allele="A*02:01", recognized=True, donor="D1",
+                        source_study="X", source_pmid="111"),
+            OrderedDict(peptide="AAAAAAAAA", mhc_allele="A*02:01", recognized=False, donor="D2",
+                        source_study="X", source_pmid="111"),
+            OrderedDict(peptide="BBBBBBBCC", mhc_allele="A*02:01", recognized=True, donor="D3",
+                        source_study="X", source_pmid="111"),
+        ]
+
+    def test_exact_kmer_and_allele_rate(self):
+        idx = self._idx()
+        f = vb.retrieval_features(OrderedDict(peptide="AAAAAAAAA", mhc_allele="A*02:01"), idx)
+        self.assertEqual(f["ret_exact_pos"], 1.0)                 # one recognized exact match (D1)
+        self.assertEqual(f["ret_kmer_pos"], 0.0)                  # exact match not double-counted as a kmer
+        self.assertAlmostEqual(f["ret_allele_pos_rate"], 2.0 / 3.0)  # 2 recognized of 3 same-allele rows
+
+    def test_kmer_match_without_exact(self):
+        idx = [OrderedDict(peptide="AAAAAAAZZ", mhc_allele="B*07:02", recognized=True, donor="D1",
+                           source_study="X", source_pmid="111")]
+        f = vb.retrieval_features(OrderedDict(peptide="AAAAAAAYY", mhc_allele="C*01:02"), idx)
+        self.assertEqual(f["ret_kmer_pos"], 1.0)                  # shared 7-mer "AAAAAAA"
+        self.assertIsNone(f["ret_allele_pos_rate"])              # no same-allele prior
+
+    def test_filter_index_drops_held_out_donor_and_sealed_pmids(self):
+        idx = self._idx() + [OrderedDict(peptide="QQQQQQQQQ", mhc_allele="A*02:01", recognized=True,
+                                         donor="DX", source_study="Kristensen", source_pmid="34813506")]
+        kept = vb.filter_index(idx, exclude_donors={"D1"})
+        self.assertNotIn("D1", {r["donor"] for r in kept})        # held-out donor removed
+        self.assertNotIn("34813506", {r["source_pmid"] for r in kept})  # sealed-test PMID removed
+
+    def test_evidence_rows_carry_citation(self):
+        rows = vb.evidence_rows(vb.synthetic_fixture())
+        self.assertTrue(all(r["source_pmid"] and r["source_study"] and r["donor"] for r in rows))
+
+
+class RagComparison(unittest.TestCase):
+    def test_rag_runs_on_synthetic_and_writes_coded_aggregate(self):
+        tmp = tempfile.mkdtemp()
+        exp = vb.ROOT / "experiments" / "vaccine-benchmark-1"
+        synth_out = exp / "reveal-rag-synth.json"
+        pre_existing = synth_out.exists()
+        try:
+            rc = vb.main(["rag", "--synthetic", "--out-dir", str(Path(tmp) / "rag")])
+            self.assertEqual(rc, 0)
+            agg = vb.vf.read_json(synth_out)
+            for k in ("summary_ge1_hit_rate", "retrieval_changed_pick_vs_shared_model",
+                      "paired_contrast_vs_shared_model", "paired_contrast_vs_shuffled_control",
+                      "patients_gained_a_hit_vs_shared_model", "patients_lost_a_hit_vs_shared_model",
+                      "model_sha256", "picks_manifest_sha256", "scoring_code_sha256"):
+                self.assertIn(k, agg)
+            self.assertTrue(agg["lock_verification"]["ok"])
+            for m in ("binding_baseline", "shared_model", "shared_model_plus_retrieval",
+                      "retrieval_shuffled_control"):
+                self.assertIn(m, agg["summary_ge1_hit_rate"])
+            # coded ids only (no raw patient ids / peptides leak into the committed aggregate)
+            txt = json.dumps(agg)
+            self.assertNotIn("peptide", txt.lower())
+        finally:
+            if not pre_existing and synth_out.exists():
+                synth_out.unlink()
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_shuffle_control_permutes_but_preserves_multiset(self):
+        cands = vb.synthetic_fixture()
+        byp = vb._by_patient(cands)
+        p = sorted(byp)[0]
+        idx = vb.evidence_rows(cands)
+        feats = vb._feats_for(byp[p], idx, exclude_donors=set())
+        import numpy as _np
+        shuffled = vb._shuffle_feats(byp[p], feats, _np.random.default_rng(1))
+        # same set of feature vectors, (generally) reassigned to different candidates
+        orig_vals = sorted(tuple(sorted(v.items())) for v in feats.values())
+        shuf_vals = sorted(tuple(sorted(v.items())) for v in shuffled.values())
+        self.assertEqual(orig_vals, shuf_vals)                    # multiset preserved
+
+    def test_retrieval_feature_weights_are_nonnegative(self):
+        cands = vb.synthetic_fixture()
+        idx = vb.evidence_rows(cands)
+        byp = vb._by_patient(cands)
+        feats = {}
+        for q in sorted(byp):
+            feats.update(vb._feats_for(byp[q], idx, exclude_donors={q}))
+        m = vb.fit_rag_model([c for c in cands if c.get("tested")], feats)
+        self.assertEqual(tuple(m["features"]), vb.RAG_FEATURES)
+        self.assertTrue(all(w >= -1e-9 for w in m["weights"].values()))
+
+
+class RetrievalEvidenceCard(unittest.TestCase):
+    def test_card_lists_matches_with_citation_and_excludes_own_patient(self):
+        idx = [
+            OrderedDict(peptide="AAAAAAAAA", mhc_allele="A*02:01", recognized=True, donor="SELF",
+                        source_study="X", source_pmid="111"),            # same patient -> must be excluded
+            OrderedDict(peptide="AAAAAAAAA", mhc_allele="A*02:01", recognized=True, donor="OTHER",
+                        source_study="TESLA", source_pmid="33038342"),
+        ]
+        card = vb.retrieval_evidence_card(
+            OrderedDict(patient="SELF", candidate="c", peptide="AAAAAAAAA", mhc_allele="A*02:01"), idx)
+        self.assertTrue(card["display_only"])
+        self.assertEqual(card["retrieved_prior_recognized_exact"], 1)     # only the OTHER-patient match
+        self.assertTrue(all(m["donor"] != "SELF" for m in card["matches"]))
+        self.assertTrue(all("PMID" in m["source"] for m in card["matches"]))
+
+
+@unittest.skipUnless(vb.DEFAULT_S4.exists(), "local TESLA Table S4 absent (fresh checkout / CI)")
+class RagRealTesla(unittest.TestCase):
+    def test_tesla_neoepitopes_are_private_so_retrieval_has_no_cross_patient_exact_match(self):
+        """The load-bearing fact behind the development result: TESLA neoepitopes are private, so the index has
+        no cross-patient exact peptide match; the only populated retrieved signal is the coarse allele rate."""
+        full = vb.load_tesla_full(str(vb.DEFAULT_S4))
+        idx = vb.evidence_rows([c for c in full if c.get("tested")])
+        byp = vb._by_patient(full)
+        p = sorted(byp)[0]
+        feats = vb._feats_for(byp[p], idx, exclude_donors={p})       # whole-patient hold-out
+        self.assertTrue(all(f["ret_exact_pos"] == 0.0 for f in feats.values()))
+        self.assertTrue(all(f["ret_kmer_pos"] == 0.0 for f in feats.values()))
+
+
 if __name__ == "__main__":
     unittest.main()

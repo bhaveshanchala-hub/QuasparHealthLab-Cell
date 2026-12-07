@@ -1169,6 +1169,228 @@ def score_external_reveal(labeled, picks, abstain, challenger, comparator):
     ])
 
 
+# ---- development RAG comparison (Part 4): does retrieving prior recognition help at budget 3? -----------
+#
+# Four methods over the SAME candidate pool and budget-3, driven through the frozen scoring harness
+# (build_external_picks / score_external_reveal) so the scoring rule is byte-identical to every other reveal:
+#   binding_baseline               -- rank by predicted binding (-nM for TESLA); the established comparator.
+#   shared_model                   -- global shared-input logistic (model/2), fit leave-one-PATIENT-out.
+#   shared_model_plus_retrieval    -- shared inputs + retrieved-evidence features (the RAG challenger), LOPO.
+#   retrieval_shuffled_control     -- the challenger model, but the retrieved features are permuted across a
+#                                     patient's candidates, breaking the case<->evidence correspondence.
+#
+# Leakage control is whole-PATIENT hold-out, nested: scoring patient P uses an index with no P observation;
+# FITTING uses, for each training patient Q, an index with BOTH P and Q removed, so no row retrieves itself.
+
+RETRIEVAL_FEATURES = ("ret_exact_pos", "ret_kmer_pos", "ret_allele_pos_rate")
+RAG_FEATURES = SHARED_FEATURES + RETRIEVAL_FEATURES
+RAG_MODEL_FORMAT = "qhl-vaccine-benchmark-rag-model/1"
+EVIDENCE_INDEX_FORMAT = "qhl-vaccine-benchmark-evidence-index/1"
+RAG_KMER = 7
+# Source PMIDs whose rows are dropped from an EXTERNAL index (the sealed IMPROVE test's two published source
+# cohorts). The dev cohort's own PMID (TESLA 33038342) is NOT here: a single-study dev index is held out by
+# DONOR (whole-patient), never by its own source PMID, which would empty it.
+SEALED_TEST_PMIDS = ("34813506", "35410325")
+DEV_SOURCE = OrderedDict([("source_study", "TESLA"), ("source_pmid", "33038342")])
+
+
+def evidence_rows(tested_cands, source=DEV_SOURCE):
+    """Build evidence-index rows from individually-tested candidates. One row per observation, each carrying a
+    citation (source_study + source_pmid) and its donor id. Reads the recognition label of OTHER-patient
+    observations only (used as retrieved evidence under whole-patient hold-out), never a scored patient's own."""
+    rows = []
+    for c in tested_cands:
+        if not c.get("tested"):
+            continue
+        rows.append(OrderedDict([
+            ("peptide", (c.get("peptide") or "").upper()), ("mhc_allele", c.get("mhc_allele") or ""),
+            ("recognized", bool(c.get("recognized"))), ("donor", c["patient"]),
+            ("source_study", source["source_study"]), ("source_pmid", source["source_pmid"]),
+        ]))
+    return rows
+
+
+def load_evidence_index_tsv(path):
+    """Load an external evidence index (e.g. a CEDAR/Muller export) with columns:
+    peptide, mhc_allele, recognized, donor, source_study, source_pmid. Lets a reachable external corpus drop in
+    without code changes; per-row source_pmid then drives the sealed-test exclusion."""
+    import csv as _csv
+    rows = []
+    with open(path, newline="") as fh:
+        for r in _csv.DictReader(fh, delimiter="\t"):
+            rec = str(r.get("recognized", "")).strip().lower() in ("1", "1.0", "true", "yes", "positive")
+            rows.append(OrderedDict([
+                ("peptide", str(r.get("peptide", "")).strip().upper()),
+                ("mhc_allele", str(r.get("mhc_allele", "")).strip()),
+                ("recognized", rec), ("donor", str(r.get("donor", "")).strip()),
+                ("source_study", str(r.get("source_study", "")).strip()),
+                ("source_pmid", str(r.get("source_pmid", "")).strip()),
+            ]))
+    return rows
+
+
+def _kmers(pep, k=RAG_KMER):
+    pep = pep or ""
+    return {pep[i:i + k] for i in range(0, len(pep) - k + 1)} if len(pep) >= k else set()
+
+
+def filter_index(rows, exclude_donors=(), exclude_pmids=SEALED_TEST_PMIDS):
+    """Drop index rows from held-out donors (whole-patient hold-out) and from sealed-test source PMIDs."""
+    ex_d = set(exclude_donors)
+    ex_p = set(str(x) for x in exclude_pmids)
+    return [r for r in rows if r["donor"] not in ex_d and str(r.get("source_pmid")) not in ex_p]
+
+
+def retrieval_features(cand, index_rows):
+    """Retrieved-evidence features for one candidate against a (pre-filtered) index. All oriented so higher :=
+    more prior recognition. ret_exact_pos: # prior recognized observations with the exact peptide;
+    ret_kmer_pos: # prior recognized with a shared >=7-mer (exact matches excluded from this bucket);
+    ret_allele_pos_rate: recognized fraction among prior observations sharing the HLA allele (None if none)."""
+    pep = (cand.get("peptide") or "").upper()
+    hla = cand.get("mhc_allele") or ""
+    qk = _kmers(pep)
+    exact_pos = kmer_pos = allele_pos = allele_tested = 0
+    for r in index_rows:
+        if hla and r["mhc_allele"] == hla:
+            allele_tested += 1
+            allele_pos += 1 if r["recognized"] else 0
+        if not r["recognized"]:
+            continue
+        if pep and r["peptide"] == pep:
+            exact_pos += 1
+        elif qk and (qk & _kmers(r["peptide"])):
+            kmer_pos += 1
+    rate = (allele_pos / allele_tested) if allele_tested > 0 else None
+    return OrderedDict([("ret_exact_pos", float(exact_pos)), ("ret_kmer_pos", float(kmer_pos)),
+                        ("ret_allele_pos_rate", rate)])
+
+
+def _feats_for(cands, index_rows, exclude_donors):
+    idx = filter_index(index_rows, exclude_donors=exclude_donors)
+    return {(c["patient"], c["candidate"]): retrieval_features(c, idx) for c in cands}
+
+
+def _rag_matrix(cands, bpct_map, feats_by_cid):
+    out = []
+    for c in cands:
+        shared = _oriented_shared(c, bpct_map.get((c["patient"], c["candidate"])))
+        rf = feats_by_cid[(c["patient"], c["candidate"])]
+        out.append(shared + [rf["ret_exact_pos"], rf["ret_kmer_pos"],
+                             (None if rf["ret_allele_pos_rate"] is None else rf["ret_allele_pos_rate"])])
+    return np.array([[np.nan if v is None else v for v in r] for r in out], float)
+
+
+def fit_rag_model(train, feats_by_cid, l2=L2, source="TESLA"):
+    """Non-negative ridge logistic over RAG_FEATURES (shared inputs + retrieved-evidence features)."""
+    bpct = _binding_strength_pct(train)
+    X = _rag_matrix(train, bpct, feats_by_cid)
+    y = np.array([1.0 if c["recognized"] else 0.0 for c in train])
+    mu, sd = _standardize_fit(X)
+    w, b = _fit_nonneg_logistic(_apply_standardize(X, mu, sd), y, l2=l2)
+    return OrderedDict([
+        ("format", RAG_MODEL_FORMAT), ("seed", SEED), ("l2", float(l2)),
+        ("features", list(RAG_FEATURES)), ("trained_on", source), ("n_train_candidates", len(train)),
+        ("bias", float(b)),
+        ("weights", OrderedDict((f, float(w[i])) for i, f in enumerate(RAG_FEATURES))),
+        ("mu", [float(x) for x in mu]), ("sd", [float(x) for x in sd]),
+        ("note", "Non-negative logistic on sign-oriented shared features + retrieved-evidence features; "
+                 "retrieval uses whole-patient hold-out (nested at fit time)."),
+    ])
+
+
+def apply_rag_model(model, cands, feats_by_cid):
+    assert model.get("format") == RAG_MODEL_FORMAT, "apply_rag_model needs a rag-model/1"
+    bpct = _binding_strength_pct(cands)
+    mu = np.array(model["mu"], float)
+    sd = np.array(model["sd"], float)
+    w = np.array([model["weights"][f] for f in RAG_FEATURES], float)
+    b = model["bias"]
+    X = _apply_standardize(_rag_matrix(cands, bpct, feats_by_cid), mu, sd)
+    z = X @ w + b
+    p = 1.0 / (1.0 + np.exp(-np.clip(z, -30, 30)))
+    return {(c["patient"], c["candidate"]): float(pi) for c, pi in zip(cands, p)}
+
+
+def _train_feats(train, index_rows, held_out_p):
+    """Per training patient Q, retrieved features against the index with BOTH held-out P and Q removed."""
+    feats = {}
+    for q in sorted({c["patient"] for c in train}):
+        qc = [c for c in train if c["patient"] == q]
+        feats.update(_feats_for(qc, index_rows, exclude_donors={held_out_p, q}))
+    return feats
+
+
+def _shuffle_feats(cands_p, feats, rng):
+    keys = [(c["patient"], c["candidate"]) for c in cands_p]
+    vals = [feats[k] for k in keys]
+    perm = rng.permutation(len(vals)) if len(vals) > 1 else np.arange(len(vals))
+    return {k: vals[perm[i]] for i, k in enumerate(keys)}
+
+
+def rag_score_maps(dev, index_rows, seed=SEED):
+    """Leave-one-PATIENT-out score maps for the four methods. Returns {method: {(patient,candidate): score}}
+    with higher score = better. binding_baseline is the same for all; the three model methods are LOPO."""
+    byp = _by_patient(dev)
+    sm, rag, rag_shuf = {}, {}, {}
+    for pi, p in enumerate(sorted(byp)):
+        train = [c for c in dev if c["patient"] != p and c.get("tested")]
+        sm.update(apply_shared_model(fit_shared_model(train), byp[p]))
+        model = fit_rag_model(train, _train_feats(train, index_rows, p))
+        p_feats = _feats_for(byp[p], index_rows, exclude_donors={p})
+        rag.update(apply_rag_model(model, byp[p], p_feats))
+        rng = np.random.default_rng(seed + 1000 + pi)
+        rag_shuf.update(apply_rag_model(model, byp[p], _shuffle_feats(byp[p], p_feats, rng)))
+    return OrderedDict([
+        ("binding_baseline", binding_scores(dev)),
+        ("shared_model", sm),
+        ("shared_model_plus_retrieval", rag),
+        ("retrieval_shuffled_control", rag_shuf),
+    ])
+
+
+def _picks_change_count(picks, a, b, patients):
+    """How many patients have a different pick SET between methods a and b (order-independent)."""
+    return sum(1 for p in patients if set(picks[a].get(p, [])) != set(picks[b].get(p, [])))
+
+
+def retrieval_evidence_card(cand, index_rows, max_rows=8):
+    """The SHIPPABLE evidence/display feature (Part 5 decision): for one candidate, the retrieved prior
+    recognition observations, each with its source citation (PMID). This is a DISPLAY annotation only -- it
+    does not change the ranking (the development comparison found retrieval adds no ranking signal). Returns
+    the match summary + a short, citation-bearing list of the matched prior observations."""
+    idx = filter_index(index_rows, exclude_donors={cand.get("patient")})   # never show the candidate's own patient
+    pep = (cand.get("peptide") or "").upper()
+    hla = cand.get("mhc_allele") or ""
+    qk = _kmers(pep)
+    matches = []
+    for r in idx:
+        kind = None
+        if pep and r["peptide"] == pep:
+            kind = "exact_peptide"
+        elif qk and (qk & _kmers(r["peptide"])):
+            kind = "shared_7mer"
+        elif hla and r["mhc_allele"] == hla:
+            kind = "same_allele"
+        if kind:
+            matches.append(OrderedDict([
+                ("match", kind), ("recognized", bool(r["recognized"])),
+                ("mhc_allele", r["mhc_allele"]), ("donor", r["donor"]),
+                ("source", f"{r['source_study']} (PMID {r['source_pmid']})")]))
+    order = {"exact_peptide": 0, "shared_7mer": 1, "same_allele": 2}
+    matches.sort(key=lambda m: (order[m["match"]], not m["recognized"]))
+    feats = retrieval_features(cand, idx)
+    return OrderedDict([
+        ("candidate", cand.get("candidate")),
+        ("retrieved_prior_recognized_exact", int(feats["ret_exact_pos"])),
+        ("retrieved_prior_recognized_7mer", int(feats["ret_kmer_pos"])),
+        ("same_allele_prior_recognized_rate", feats["ret_allele_pos_rate"]),
+        ("n_matches_shown", min(len(matches), max_rows)),
+        ("matches", matches[:max_rows]),
+        ("display_only", True),
+        ("note", "Prior human-cancer recognition evidence for context; does not change the ranking."),
+    ])
+
+
 # ---- synthetic fixture (clearly synthetic; only the public marginals are real) --------------------------
 
 def synthetic_fixture(seed=SEED):
@@ -1402,6 +1624,112 @@ def command_reveal_external(args):
     return 0
 
 
+def command_rag(args):
+    """DEVELOPMENT RAG comparison (Part 4). Four methods, same pool/budget, whole-patient hold-out. Picks are
+    generated on a label-free view and FROZEN (dev-rag lock) before the reveal scores them with the frozen
+    scoring primitives. TESLA is development; this is not the sealed external test. Writes only a CODED
+    aggregate to the experiment dir; the pick manifest + model stay under .data-cache/."""
+    path = _resolve_path(args.path)
+    if args.synthetic:
+        full = synthetic_fixture()
+        src = OrderedDict([("source_study", "SYNTHETIC"), ("source_pmid", "0")])
+    else:
+        if not _guard_local(path):
+            print("refusing: the licensed TESLA table must live under .data-cache/ (git-ignored).")
+            return 2
+        if not Path(path).exists():
+            print(f"not found: {path} (place a local TESLA Table S4 under .data-cache/).")
+            return 2
+        full = load_tesla_full(path)
+        src = DEV_SOURCE
+
+    tested = [c for c in full if c.get("tested")]
+    index_rows = load_evidence_index_tsv(args.index) if args.index else evidence_rows(tested, source=src)
+    maps = rag_score_maps(full, index_rows)
+    challenger, comparator = "shared_model_plus_retrieval", "shared_model"
+
+    # picks on the label-free view, then freeze (picks + deployable model + scoring code + coded ids)
+    blind = blind_view(full)
+    score_fns = OrderedDict((m, (lambda c, mm=mp: mm)) for m, mp in maps.items())
+    picks, abstain = build_external_picks(blind, score_fns)
+
+    byp = _by_patient(full)
+    deploy_feats = {}
+    for q in sorted(byp):
+        deploy_feats.update(_feats_for(byp[q], index_rows, exclude_donors={q}))
+    deploy_model = fit_rag_model(tested, deploy_feats, source=src["source_study"])
+
+    out_dir = Path(args.out_dir) if args.out_dir else (LOCAL / "rag")
+    lock = freeze_external(blind, picks, abstain, deploy_model, challenger, comparator, out_dir)
+    manifest = vf.read_json(out_dir / "picks-manifest.json")
+    checks = verify_external(lock, deploy_model, manifest, blind, challenger, comparator)
+    if not checks["ok"]:
+        failed = [k for k, v in checks.items() if k != "ok" and not v]
+        print("refusing: dev-rag lock verification failed (" + ", ".join(failed) + "); no score written.")
+        return 3
+
+    # verified -> score (TESLA development outcomes; not the sealed external test)
+    rv = score_external_reveal(full, manifest["picks"], manifest["abstain"], challenger, comparator)
+    rv_vs_binding = score_external_reveal(full, manifest["picks"], manifest["abstain"],
+                                          challenger, "binding_baseline")
+    rv_vs_shuffle = score_external_reveal(full, manifest["picks"], manifest["abstain"],
+                                          challenger, "retrieval_shuffled_control")
+    patients = list(byp)
+    coded = coded_ids(full)
+    helped = rv["patients_gained_a_hit_vs_comparator"]
+    hurt = rv["patients_lost_a_hit_vs_comparator"]
+
+    agg = OrderedDict([
+        ("format", "qhl-vaccine-benchmark-rag-reveal/1"), ("made_utc", vf.utc_now()),
+        ("research_use_only", True),
+        ("data", "SYNTHETIC fixture" if args.synthetic else "TESLA Table S4 (licensed, development only)"),
+        ("question", "At budget 3, does retrieving prior recognition observations help find >=1 recognized "
+                     "candidate for more patients than binding ranking and the no-retrieval model?"),
+        ("endpoint", ">=1 confirmed recognized candidate in up to three picks, per eligible patient"),
+        ("budget", PICKS), ("n_patients", rv["n_patients"]), ("n_eligible", rv["n_eligible"]),
+        ("evidence_index", OrderedDict([
+            ("format", EVIDENCE_INDEX_FORMAT), ("n_rows", len(index_rows)),
+            ("sources", sorted({f"{r['source_study']} (PMID {r['source_pmid']})" for r in index_rows})),
+            ("match_keys", list(RETRIEVAL_FEATURES)), ("kmer", RAG_KMER),
+            ("holdout", "whole-patient (nested at fit time); sealed-test PMIDs excluded"),
+            ("digest_sha256", vf.sha256_text(_canonical(index_rows)))])),
+        ("summary_ge1_hit_rate", rv["summary_ge1_hit_rate"]),
+        ("retrieval_changed_pick_vs_shared_model",
+            _picks_change_count(manifest["picks"], challenger, comparator, patients)),
+        ("retrieval_changed_pick_vs_binding_baseline",
+            _picks_change_count(manifest["picks"], challenger, "binding_baseline", patients)),
+        ("paired_contrast_vs_shared_model", rv["paired_contrast"]),
+        ("paired_contrast_vs_binding_baseline", rv_vs_binding["paired_contrast"]),
+        ("paired_contrast_vs_shuffled_control", rv_vs_shuffle["paired_contrast"]),
+        ("patients_gained_a_hit_vs_shared_model", helped),
+        ("patients_lost_a_hit_vs_shared_model", hurt),
+        ("patients_missed_by_both_vs_shared_model", rv["patients_missed_by_both"]),
+        ("patients_indeterminate", rv["patients_indeterminate"]),
+        ("one_case_retrieval_helped", helped[0] if helped else None),
+        ("one_case_retrieval_hurt", hurt[0] if hurt else None),
+        ("picks_manifest_sha256", lock["picks_manifest_sha256"]),
+        ("model_sha256", lock["model_sha256"]),
+        ("scoring_code_sha256", lock["scoring_code_sha256"]),
+        ("lock_verification", checks),
+        ("note", "Development-only. Picks frozen before scoring; whole-patient hold-out. The evidence index is "
+                 "the in-hand corpus (see dev-set-and-index.md); CEDAR/Muller scale-up is host-gated."),
+    ])
+    exp_dir = ROOT / "experiments" / "vaccine-benchmark-1"
+    out_name = "reveal-rag-synth.json" if args.synthetic else "reveal-rag.json"
+    vf.write_json(exp_dir / out_name, agg)
+    print(json.dumps(OrderedDict([
+        ("data", agg["data"]),
+        ("summary_ge1_hit_rate", agg["summary_ge1_hit_rate"]),
+        ("retrieval_changed_pick_vs_shared_model", agg["retrieval_changed_pick_vs_shared_model"]),
+        ("paired_contrast_vs_shared_model", agg["paired_contrast_vs_shared_model"]),
+        ("paired_contrast_vs_shuffled_control", agg["paired_contrast_vs_shuffled_control"]),
+        ("gained", helped), ("lost", hurt),
+        ("missed_by_both", agg["patients_missed_by_both_vs_shared_model"]),
+        ("indeterminate", agg["patients_indeterminate"]),
+        ("wrote", str(exp_dir / out_name))]), indent=1))
+    return 0
+
+
 def command_demo(args):
     cands = synthetic_fixture()
     picks, abstain, extras = build_picks(cands)
@@ -1449,11 +1777,17 @@ def main(argv=None):
     re_.add_argument("--outcomes", required=True)
     re_.add_argument("--lock-dir", dest="lock_dir", default=None)
     re_.add_argument("--colmap", choices=list(_COLMAPS), default="improve")
+    rg = sub.add_parser("rag")
+    rg.add_argument("path", nargs="?", default=None)
+    rg.add_argument("--index", default=None, help="optional external evidence-index TSV (else TESLA in-hand)")
+    rg.add_argument("--out-dir", dest="out_dir", default=None)
+    rg.add_argument("--synthetic", action="store_true", help="run on the synthetic fixture (no licensed data)")
     args = parser.parse_args(argv)
     return {"lock": command_lock, "reveal": command_reveal,
             "demo": command_demo, "power": command_power,
             "predict-external": command_predict_external,
-            "reveal-external": command_reveal_external}[args.command](args)
+            "reveal-external": command_reveal_external,
+            "rag": command_rag}[args.command](args)
 
 
 if __name__ == "__main__":

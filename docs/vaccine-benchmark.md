@@ -27,6 +27,10 @@ in the evidence audit.
 | `experiments/vaccine-benchmark-1/blinded-request.md` | Registered two-phase blinded-cohort request for independent validation. |
 | `experiments/vaccine-benchmark-1/improve-audit.md` | Part B: blinded audit of the IMPROVE cohort (70 patients) as an independent recognition benchmark — verdict **0 of 70 usable on open data**. |
 | `experiments/vaccine-benchmark-1/dr-qiang-request.md` | Part C: the exact missing fields and smallest non-identifying data request (Kristensen melanoma 26) to make an independent blind run possible. |
+| `experiments/vaccine-benchmark-1/plan-rag-1.md` | Pre-registration of the retrieval (RAG) comparison — the budget-3 question, four methods, leakage exclusions, freeze→reveal, frozen constants. |
+| `experiments/vaccine-benchmark-1/dev-set-and-index.md` | Part-3 audit: TESLA dev cohort, CEDAR (PMID 36250634) and Müller/NCI-HiTIDE (PMID 37816353) release audits, overlap/exclusion-by-PMID, per-row citation policy, the in-hand index and the host-gated scale-up. |
+| `experiments/vaccine-benchmark-1/reveal-rag.json` | Coded aggregate of the RAG development comparison (rates, pick-change counts, three paired contrasts, gained/lost, frozen hashes). |
+| `experiments/vaccine-benchmark-1/report-rag-1.md` | The RAG development result + the director's answer + the Part-5 decision. |
 | `src/vaccine_benchmark.py` | Engine: four methods, LOPO fit, freeze-before-reveal, paired contrast, power. |
 | `src/helios_neo.py` + Neoantigens tab in `src/workspace.py` / `workspace.html` | In-app per-case explanation (Part 5). |
 | `tests/test_vaccine_benchmark.py`, `tests/test_helios_neo.py` | Dependency-free tests (the licensed-data reveal test self-skips when TESLA is absent). |
@@ -99,6 +103,35 @@ binder as nM but not as %Rank. The shared model (`model/2`) therefore uses a **u
 binding percentile** as its binding feature, and drops the two inputs absent from external cohorts
 (`measured_affinity`, a methods-agreement count). A regression test confirms a bad lock aborts
 `reveal-external` **before** the outcomes file is opened, and that the six-patient TESLA result is preserved.
+
+## Retrieval (RAG) development comparison — does retrieving prior research help? (Parts 3–5)
+
+A pre-registered test (`plan-rag-1.md`) of whether adding **retrieved prior recognition observations** to the
+shared-input model helps find ≥1 recognized candidate at budget 3. Four methods over the same pool/budget with
+whole-patient hold-out: `binding_baseline`, `shared_model` (model/2, LOPO), `shared_model_plus_retrieval` (the
+RAG challenger), and `retrieval_shuffled_control` (retrieved features permuted across a patient's candidates).
+Retrieval matches by exact peptide, shared 7-mer, and HLA allele; every index row carries a source PMID, and
+the sealed-test/held-study PMIDs are excluded in code.
+
+```bash
+python src/vaccine_benchmark.py rag              # TESLA in-hand index (default)
+python src/vaccine_benchmark.py rag --synthetic  # no licensed data
+python src/vaccine_benchmark.py rag --index CEDAR_or_Muller_export.tsv   # drop-in external corpus
+```
+
+**Development result (TESLA, 6 patients, budget 3):** retrieval changed **0/6** picks; `shared_model` and
+`shared_model_plus_retrieval` both score **0.833** (vs `binding_baseline` 0.667); the paired challenger−model
+difference is **0.0, CI [0,0]**; the non-negative model **zeroed all three retrieval weights**. TESLA
+neoepitopes are private (0 shared peptides across patients), so the in-hand index has no cross-patient match to
+retrieve — a corpus limitation, documented in `dev-set-and-index.md`, not a verdict on retrieval. A powered test
+needs CEDAR/Müller (recurrent epitopes, many studies), which the audit specifies and the network policy
+currently blocks.
+
+**Decision (Part 5):** retrieval did not improve the ranking, so it does **not** earn an external IMPROVE test
+(outcomes stay sealed). Retrieval ships as a **display-only evidence feature** —
+`retrieval_evidence_card(cand, index_rows)` returns the matched prior recognition observations with PMID
+citations (excluding the candidate's own patient) — and the stronger ranker (`shared_model`) is retained. See
+`report-rag-1.md`.
 
 ## Running it
 
