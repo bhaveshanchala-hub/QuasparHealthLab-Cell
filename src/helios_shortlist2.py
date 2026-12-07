@@ -1222,6 +1222,14 @@ def _reliability_of(z, table, regime):
 
 
 def command_rank(args):
+    print(json.dumps(rank_case(args), indent=1))
+    return 0
+
+
+def rank_case(args):
+    """Predict and rank candidates for one case. `args` carries cell_line/profile, cancer_type, sample_source,
+    gene, readout, direction, dose, hours, candidates. Returns the result document (the CLI prints it; the
+    workspace serves it)."""
     m, by_dose, sl, ccm_meta = load_model()
     contexts = hs.read_json(EXP_DIR / "contexts.json")
     result = hs.read_json(EXP_DIR / "result.json")
@@ -1247,8 +1255,10 @@ def command_rank(args):
     cancer_type = args.cancer_type
     name_to_cvcl = {v["name"]: c for c, v in panels["cell_lines"].items()}
     profile_genes = None
-    if args.profile:
-        prof = _load_profile(args.profile)
+    profile_dict = getattr(args, "profile_dict", None)
+    if args.profile or profile_dict is not None:
+        prof = profile_dict if profile_dict is not None else _load_profile(args.profile)
+        prof = {str(k): float(v) for k, v in prof.items()}
         profile_genes = len(prof)
         proj = {"gmean": m["proj_gmean"], "gsd": m["proj_gsd"], "comps": m["proj_comps"], "pcsd": m["proj_pcsd"],
                 "bcol": m["proj_bcol"], "dep_genes": m["proj_genes"]}
@@ -1403,8 +1413,7 @@ def command_rank(args):
         doc["displayed_candidates"] = [r[0] for r in cand_rows]      # still show the panel, with no ranks
     if unrankable:
         doc["candidates_without_usable_structure"] = unrankable
-    print(json.dumps(doc, indent=1))
-    return 0
+    return doc
 
 
 def main(argv=None):

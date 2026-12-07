@@ -83,8 +83,19 @@ try {
   check("the Results view renders the real ten-to-three benchmark numbers",
     /cell-blind/.test(bm) && /Paired difference/.test(bm) && /recovered\s+[0-9]/.test(bm),
     bm.replace(/\s+/g, " ").slice(0, 120));
-  await page.setViewportSize({ width: 380, height: 780 });
   await page.click("#tab-candidates");
+  await page.waitForSelector("#panel-candidates:not([hidden])");
+  await page.click("#hr-wrap summary");
+  await page.click("#hr-run");
+  await page.waitForFunction(() => (document.querySelector("#hr-out")?.textContent || "").length > 0, null, { timeout: 60000 });
+  const hr = (await page.locator("#hr-out").textContent()) || "";
+  const hasTable = await page.locator("#hr-out table.hx").count() > 0;
+  // The served model lives under .data-cache (absent in a fresh CI checkout): a ranking table when the
+  // model is built, or a plain "model not built yet" message when it is not — either is a pass.
+  check("the prediction panel answers from the model (or says it is not built)",
+    hasTable || /not been built|model_built|not built/i.test(hr),
+    hasTable ? "ranking table shown" : hr.replace(/\s+/g, " ").slice(0, 80));
+  await page.setViewportSize({ width: 380, height: 780 });
   await page.waitForSelector("#panel-candidates:not([hidden])");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check("no horizontal page scroll at 380px (phone width)", overflow <= 1, `overflow=${overflow}px`);

@@ -47,6 +47,11 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 .nav-groups{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .nav-groups .buttons{flex-wrap:wrap}
 .scrollx{overflow-x:auto;max-width:100%}
+.hr-wrap{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.hr-wrap summary{cursor:pointer;font-weight:650;color:#0f5663}
+.hr-form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:10px 0}
+.hr-form label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:3px}
+.hr-form input,.hr-form select,.hr-form textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.hr-form .hr-cands{flex:1 1 100%}.hr-form .hr-cands textarea{width:100%;resize:vertical}
 .nav-sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
 .hgroup-label{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .buttons button[aria-pressed=true].hx{background:#fff;color:#0f5663;box-shadow:0 1px 4px #17677826}
@@ -106,6 +111,19 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 <p class="fine" id="cand-insufficient"></p></div>
 <aside class="ev-panel" id="ev-panel" aria-live="polite" aria-label="Candidate evidence"><p class="ev-empty">Select a candidate to see its evidence.</p></aside>
 </div>
+<details id="hr-wrap" class="hr-wrap">
+<summary>Predict a case from the model (helios-shortlist-2)</summary>
+<p class="fine">Rank your own candidates for a measured cell line or an uploaded coded profile. The served model is cell-blind (<code>candidate_only</code>); the cell-aware effect rides along as a comparison and does not change the order. Ranking is enabled only where validation supports the endpoint, cancer type and sample source; otherwise Helios reports the missing comparison instead of a number.</p>
+<div class="hr-form">
+<label>Cell line <input id="hr-line" type="text" placeholder="A549 or CVCL_0023" value="A549"></label>
+<label>Gene <input id="hr-gene" type="text" value="FOS"></label>
+<label>Direction <select id="hr-dir"><option value="decrease">decrease</option><option value="increase">increase</option></select></label>
+<label>Dose (µM) <select id="hr-dose"><option>0.05</option><option>0.5</option><option selected>5</option></select></label>
+<label class="hr-cands">Candidates (Tahoe names or SMILES, 2–10, comma-separated) <textarea id="hr-cands" rows="2">Docetaxel, Rapamycin, Tofacitinib, Vinblastine (sulfate), Abemaciclib</textarea></label>
+<button id="hr-run" class="primary" type="button">Predict &amp; rank</button>
+</div>
+<div id="hr-out" aria-live="polite"></div>
+</details>
 </section>
 
 <section id="panel-studyplan" class="panel pad helios" hidden aria-labelledby="sp-title">
@@ -878,6 +896,7 @@ async function runCycle() {
   if (r) renderCycle(r);
 }
 $("cyc-run").addEventListener("click", runCycle);
+$("hr-run").addEventListener("click", runHeliosRank);
 loadCycle();
 $("cmp-drug").addEventListener("change", e => { cmp = {drug: e.target.value, endpoint: null, dose: null, a: null, b: null}; showCompare(); });
 
@@ -1388,6 +1407,46 @@ function renderCandidates() {
   $("cand-insufficient").textContent = held.length
     ? `Insufficient evidence to rank: ${held.map(h => h.id).join(", ")}. Helios does not give these a number; it reports the reason instead.` : "";
   if (heliosPicked) selectCandidate(heliosPicked); else renderEvidenceEmpty();
+}
+async function runHeliosRank() {
+  const btn = $("hr-run"); btn.disabled = true;
+  const out = clear($("hr-out"));
+  const cands = $("hr-cands").value.split(",").map(s => s.trim()).filter(Boolean);
+  const body = { cell_line: $("hr-line").value.trim(), gene: $("hr-gene").value.trim(),
+    direction: $("hr-dir").value, dose: $("hr-dose").value, candidates: cands };
+  const d = await call("/api/helios/rank", { method: "POST", body: JSON.stringify(body) });
+  btn.disabled = false;
+  if (!d) return;
+  if (d.model_built === false) { out.append(el("p", { class: "fine", text: d.message })); return; }
+  const v = d.validation || {};
+  const sel = d.selection || {};
+  out.append(el("p", { class: "fine", text: `${sel.cell_context} · ${sel.gene} ${sel.readout} · ${sel.direction} · ${sel.dose_uM} µM · ${sel.exposure_hours} h · served: ${d.served_model}` }));
+  if (v.gate !== "rankable") {
+    out.append(el("div", { class: "syn-flag", role: "note", text: "Insufficient evidence to rank" }));
+    (v.missing_comparison || []).forEach(mstr => out.append(el("p", { class: "fine", text: "Missing: " + mstr })));
+    const shown = d.displayed_candidates || [];
+    if (shown.length) out.append(el("p", { class: "fine", text: "Shown without a rank: " + shown.map(r => r.candidate).join(", ") }));
+    return;
+  }
+  if (v.cancer_type_scope === "transfer")
+    out.append(el("p", { class: "fine", text: `Cancer type "${sel.cancer_type_as_entered}" has no held-out validation here; ranked by transfer and labelled not directly validated.` }));
+  const tbl = el("table", { class: "hx" },
+    el("thead", {}, el("tr", {}, ...["Rank", "Candidate", "Predicted effect (served)", "Cell-aware (comparison)", "Reliability vs leader", "In training"].map(h => el("th", { text: h })))));
+  const tb = el("tbody", {});
+  for (const r of d.ranking) {
+    const flags = [r.candidate_in_training ? "compound" : null, r.scaffold_in_training ? "scaffold" : null, (v.line_in_training ? "line" : null)].filter(Boolean).join(", ") || "none";
+    tb.append(el("tr", {},
+      el("td", { class: "num", text: String(r.rank) }),
+      el("td", { text: r.candidate + (r.not_distinguished_from_leader ? " (tie)" : "") }),
+      el("td", { class: "num", text: effFmt(r.served_predicted_effect) }),
+      el("td", { class: "num", text: r.predicted_effect_cell_interaction == null ? "—" : effFmt(r.predicted_effect_cell_interaction) }),
+      el("td", { class: "num", text: r.reliability_vs_leader == null ? "—" : (r.reliability_vs_leader * 100).toFixed(0) + "%" }),
+      el("td", { text: flags })));
+  }
+  tbl.append(tb);
+  out.append(el("div", { class: "scrollx" }, tbl));
+  out.append(el("p", { class: "fine", text: `Top three: ${d.top_three.join(", ")}. "Reliability vs leader" is the checked share of resolvable pairs measured in the predicted order at this separation; "(tie)" means within the assay's resolving power of the top candidate.` }));
+  (d.candidates_without_usable_structure || []).forEach(r => out.append(el("p", { class: "fine", text: `${r.candidate}: ${r.structure} — not ranked.` })));
 }
 function renderEvidenceEmpty() { clear($("ev-panel")).append(el("p", { class: "ev-empty", text: "Select a candidate to see its evidence." })); }
 function selectCandidate(id) {

@@ -59,6 +59,7 @@ import external_test as xt  # noqa: E402
 import known_drug_bundle as kb  # noqa: E402
 import workspace_intake as wi  # noqa: E402
 import helios_plan as hp  # noqa: E402
+import helios_shortlist2 as h2  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
@@ -1710,6 +1711,44 @@ class Handler(BaseHTTPRequestHandler):
         except (cycle_view.CycleRefused, WorkspaceRefused) as error:
             self._json(400, {"error": str(error)})
 
+    def _helios_rank(self):
+        """Predict and rank a case with the frozen helios-shortlist-2 model. The request is parsed in memory and
+        not stored; nothing is fitted and no session is changed. The served model is cell-blind (candidate_only);
+        the cell_interaction effect rides along as a labelled comparison, and the validation gate may answer
+        'Insufficient evidence to rank'. Degrades to a clear message when the fitted model is not present."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        if not (h2.LOCAL / "model.npz").exists():
+            self._json(200, {"model_built": False,
+                             "message": "The helios-shortlist-2 model is not built in this checkout. Run "
+                                        "`python src/helios_shortlist2.py train` to fit it locally; the fitted "
+                                        "model stays under .data-cache (git-ignored)."})
+            return
+        cands = payload.get("candidates")
+        if isinstance(cands, list):
+            cands = ",".join(str(c) for c in cands)
+        args = argparse.Namespace(
+            cell_line=payload.get("cell_line") or None,
+            profile=None, profile_dict=payload.get("profile") or None,
+            cancer_type=payload.get("cancer_type") or None,
+            sample_source=payload.get("sample_source") or h2.SAMPLE_SOURCE_CELL_LINE,
+            gene=payload.get("gene") or "", readout=payload.get("readout") or "RNA",
+            direction=payload.get("direction") or "decrease",
+            dose=str(payload.get("dose", "5.0")), hours=str(payload.get("hours", "24")),
+            candidates=cands or "")
+        try:
+            doc = h2.rank_case(args)
+            doc["model_built"] = True
+            self._json(200, doc)
+        except SystemExit as error:
+            self._json(400, {"error": str(error)})
+        except Exception as error:  # a malformed request should not take the workspace down
+            self._json(400, {"error": f"Could not rank this case: {error}"})
+
     def _gene_response(self, workspace, path, query):
         """Uploads of the gene-response view. A file is stored with the session's uploads and parsed; nothing is
         fitted and the comparison session is not changed."""
@@ -1800,6 +1839,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path.startswith("/api/gene-response/"):
             self._gene_response(workspace, url.path, query)
+            return
+        if url.path == "/api/helios/rank":
+            self._helios_rank()
             return
         try:
             data = self._body()
