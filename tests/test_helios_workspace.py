@@ -36,6 +36,16 @@ class HeliosCase(unittest.TestCase):
             self.assertIn("contrary_evidence", ev)
             self.assertIn("source", ev)
 
+    def test_case_carries_swap_margins_and_three_exports(self):
+        c = ws.helios_case()
+        m = c["swap_margins"]
+        self.assertEqual(m["top_two"]["leader"], "H01")
+        self.assertIn("shortlist_swap", m)
+        ex = c["exports"]
+        for key in ("study_plan_json", "sample_sheet_csv", "results_table_csv", "results_table_rows"):
+            self.assertIn(key, ex)
+        self.assertEqual(len([r for r in ex["results_table_rows"] if r["role"] == "test"]), 3)
+
     def test_benchmark_absent_until_scored(self):
         # Until experiments/helios-shortlist-1/result.json exists, the Results view has no benchmark block.
         c = ws.helios_case()

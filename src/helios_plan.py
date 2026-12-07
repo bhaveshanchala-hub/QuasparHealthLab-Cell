@@ -20,7 +20,9 @@ Nothing here is a treatment recommendation. The acceptance case HX-014 is entire
     python src/helios_plan.py score PATH OUT  # score a locked shortlist against recorded outcomes
 """
 import argparse
+import csv
 import hashlib
+import io
 import itertools
 import json
 from collections import OrderedDict
@@ -172,6 +174,207 @@ def score_outcomes(shortlist, positives, all_candidates=None):
         ("reading", f"{len(hits_found)} of {len(pos)} positive candidates were recovered by the shortlist; "
                     f"{len(known_hit_missed)} positive candidate(s) were missed because they were not tested; "
                     f"{len(selected_negative)} tested candidate(s) were negative.")])
+
+
+# ----------------------------------------------------------------- swap uncertainty, override, replacement
+
+def _desirability(effect, direction):
+    """How much a candidate moves the endpoint in the wanted direction: larger = more desired."""
+    return (-1.0 if direction == "decrease" else 1.0) * effect
+
+
+def swap_margins(plan, direction="decrease"):
+    """How close the ordering calls are, in effect units. Two margins the scientist should see before
+    committing: the top-two biological margin (is the #1 pick clearly ahead of #2?) and the shortlist swap
+    margin (how far the weakest selected candidate sits above the strongest candidate left off). Small
+    margins mean the choice is close and worth a second look. These are effect-unit gaps on the case's own
+    predictions; for a measured cell line the ordering confidence is the committed order-reliability
+    calibration (helios-shortlist-2), not a gap in fold-change."""
+    ranking = plan["biological_ranking"]
+    sl = plan["practical_shortlist"]
+    chosen = set(sl["shortlist"])
+    out = OrderedDict([("synthetic", bool(plan.get("synthetic"))),
+                       ("units", "log2 fold-change vs matched vehicle" + (" (synthetic)" if plan.get("synthetic") else "")),
+                       ("basis", "effect-unit gap on this case's predictions; measured cases use the "
+                                 "committed order-reliability calibration instead")])
+    if len(ranking) >= 2:
+        top = _desirability(ranking[0]["predicted_effect"], direction)
+        second = _desirability(ranking[1]["predicted_effect"], direction)
+        out["top_two"] = OrderedDict([
+            ("leader", ranking[0]["id"]), ("runner_up", ranking[1]["id"]),
+            ("margin", round(top - second, 4)),
+            ("close", (top - second) < 0.3),
+            ("reading", f"{ranking[0]['id']} leads {ranking[1]['id']} by {round(top - second, 2)} in the wanted "
+                        f"direction" + (" — a close call, confirm before relying on the order." if (top - second) < 0.3
+                                         else "."))])
+    # weakest selected vs strongest candidate ranked above it but left off
+    sel_ranked = [r for r in ranking if r["id"] in chosen]
+    if sel_ranked:
+        weakest = min(sel_ranked, key=lambda r: _desirability(r["predicted_effect"], direction))
+        above = [r for r in ranking if r["id"] not in chosen
+                 and _desirability(r["predicted_effect"], direction) > _desirability(weakest["predicted_effect"], direction)]
+        if above:
+            best_left = max(above, key=lambda r: _desirability(r["predicted_effect"], direction))
+            gap = _desirability(best_left["predicted_effect"], direction) - _desirability(weakest["predicted_effect"], direction)
+            out["shortlist_swap"] = OrderedDict([
+                ("weakest_selected", weakest["id"]), ("strongest_left_off", best_left["id"]),
+                ("margin", round(gap, 4)), ("close", gap < 0.3),
+                ("reading", f"{best_left['id']} is {round(gap, 2)} stronger than the weakest selected "
+                            f"candidate {weakest['id']} but was left off for budget; see the documented "
+                            f"alternative below.")])
+    return out
+
+
+def suggest_replacement(candidates, limits, control, shortlist, removed_id, direction="decrease"):
+    """After a candidate is taken off the shortlist, the best-ranked candidate that now fits the freed
+    budget. Returns None when nothing eligible fits."""
+    ok, _ = rankable(candidates)
+    by_id = {c["id"]: c for c in ok}
+    kept = [by_id[i] for i in shortlist if i in by_id and i != removed_id]
+    rank, _ = biological_ranking(candidates, direction)
+    on = {c["id"] for c in kept}
+    for r in rank:
+        if r["id"] in on or r["id"] == removed_id:
+            continue
+        trial = kept + [by_id[r["id"]]]
+        if len(trial) > limits["slots"]:
+            continue
+        feas, units, cost = _feasible(trial, limits, control)
+        if feas:
+            return OrderedDict([("id", r["id"]), ("predicted_effect", r["predicted_effect"]),
+                                ("units_after", units), ("cost_after", cost),
+                                ("why", f"best-ranked candidate that fits once {removed_id} is removed "
+                                        f"({units} of {limits['material_units']} units, "
+                                        f"${cost} of ${limits['money']}).")])
+    return None
+
+
+def apply_overrides(candidates, limits, control, base_shortlist, overrides, direction="decrease"):
+    """Apply scientist overrides to a shortlist and recompute feasibility and the lock. Each override is
+    {action: 'add'|'remove', id, reason, by}; a reason is required. The resulting shortlist may exceed
+    budget — an override is a deliberate choice — so feasibility is reported, not enforced, and every
+    override is recorded with its reason and who made it."""
+    ok, _ = rankable(candidates)
+    by_id = {c["id"]: c for c in ok}
+    shortlist = [i for i in base_shortlist if i in by_id]
+    recorded = []
+    for ov in overrides or []:
+        action, cid = ov.get("action"), ov.get("id")
+        reason = (ov.get("reason") or "").strip()
+        by = (ov.get("by") or "").strip() or "unattributed"
+        if not reason:
+            raise ValueError("every override needs a reason")
+        if cid not in by_id:
+            raise ValueError(f"{cid} is not a rankable candidate")
+        if action == "add":
+            if cid not in shortlist:
+                shortlist.append(cid)
+        elif action == "remove":
+            shortlist = [i for i in shortlist if i != cid]
+        else:
+            raise ValueError(f"unknown override action {action!r}")
+        recorded.append(OrderedDict([("action", action), ("id", cid), ("reason", reason), ("by", by),
+                                     ("made_utc", utc_now())]))
+    subset = [by_id[i] for i in shortlist]
+    feas, units, cost = _feasible(subset, limits, control) if subset else (True, control["units"], control["cost"])
+    over_slots = len(shortlist) > limits["slots"]
+    chosen = OrderedDict([
+        ("shortlist", shortlist), ("shared_control", control["id"]),
+        ("slots_used", len(shortlist)), ("slots", limits["slots"]),
+        ("material_units_used", units), ("material_units_budget", limits["material_units"]),
+        ("cost_used", cost), ("money_budget", limits["money"]),
+        ("feasible", bool(feas and not over_slots)),
+        ("over_budget", not feas), ("over_slots", over_slots),
+        ("overrides", recorded)])
+    if not chosen["feasible"]:
+        parts = []
+        if over_slots:
+            parts.append(f"{len(shortlist)} candidates for {limits['slots']} slots")
+        if units > limits["material_units"]:
+            parts.append(f"{units} of {limits['material_units']} material units")
+        if cost > limits["money"]:
+            parts.append(f"${cost} of ${limits['money']}")
+        chosen["feasibility_note"] = "Over budget by scientist override: " + "; ".join(parts) + "."
+    return chosen
+
+
+# ----------------------------------------------------------------- exports (study plan, sample sheet, results)
+
+def _csv(header, rows):
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(header)
+    for r in rows:
+        w.writerow(r)
+    return buf.getvalue()
+
+
+def sample_sheet(plan, shortlist, control):
+    """A coded sample sheet for the tested candidates plus the one shared control: coded ids, role, material
+    units and cost, and blank wet-lab columns (plate, well, operator) for the bench to fill. Synthetic for
+    HX-014."""
+    by_id = {c["id"]: c for c in plan["candidates"]}
+    syn = bool(plan.get("synthetic"))
+    header = ["sample_id", "role", "coded_population", "endpoint_direction", "material_units", "cost_usd",
+              "plate", "well", "operator", "label"]
+    rows = []
+    label = "SYNTHETIC — no assay run" if syn else "measured"
+    direction = "decrease" if "decrease" in (plan.get("endpoint") or "") else "increase"
+    pop = plan.get("population", "")
+    for cid in shortlist:
+        c = by_id.get(cid, {})
+        rows.append([cid, "test", pop, direction, c.get("units", ""), c.get("cost", ""), "", "", "", label])
+    rows.append([control["id"], "shared_control", pop, direction, control["units"], control["cost"], "", "",
+                 "", label])
+    return _csv(header, rows)
+
+
+def results_table(plan, shortlist, outcome, control):
+    """One row per tested candidate — three separately identifiable results — plus the shared control: the
+    recorded call (positive / negative) for each. Synthetic for HX-014; the label travels in every row."""
+    syn = bool(outcome.get("synthetic") or plan.get("synthetic"))
+    label = "SYNTHETIC" if syn else "measured"
+    by_id = {c["id"]: c for c in plan["candidates"]}
+    pos = set(outcome.get("positives", []))
+    tested = outcome.get("tested", shortlist)
+    header = ["result_id", "sample_id", "role", "predicted_effect", "outcome", "label"]
+    rows = []
+    for i, cid in enumerate(tested, 1):
+        c = by_id.get(cid, {})
+        call = "positive" if cid in pos else "negative"
+        rows.append([f"R{i:02d}", cid, "test", c.get("predicted_effect", ""), call, label])
+    rows.append([f"R{len(tested) + 1:02d}", control["id"], "shared_control", "", "control", label])
+    return rows, header, _csv(header, rows)
+
+
+def exports(plan, outcome, shortlist=None, override_plan=None):
+    """The three downloadable artifacts for a study, each separately identifiable and carrying its synthetic
+    label: the study plan (JSON, including any overrides), the coded sample sheet (CSV) and the results
+    table (CSV)."""
+    control = plan["constraints"]["shared_control"]
+    sl = shortlist if shortlist is not None else plan["practical_shortlist"]["shortlist"]
+    study = OrderedDict([
+        ("format", "qhl-helios-study-plan/1"), ("made_utc", utc_now()),
+        ("case", plan.get("case")), ("synthetic", bool(plan.get("synthetic"))),
+        ("population", plan.get("population")), ("endpoint", plan.get("endpoint")),
+        ("constraints", plan["constraints"]),
+        ("biological_ranking", plan["biological_ranking"]),
+        ("insufficient_evidence", plan["insufficient_evidence"]),
+        ("shortlist", sl), ("shared_control", control["id"])])
+    if override_plan is not None:
+        study["override_plan"] = override_plan
+        study["lock"] = lock_shortlist(OrderedDict([
+            ("shortlist", sl), ("shared_control", control["id"]), ("slots", plan["constraints"]["test_slots"]),
+            ("material_units_budget", plan["constraints"]["material_units"]),
+            ("money_budget", plan["constraints"]["money"])]))
+    else:
+        study["lock"] = lock_shortlist(plan["practical_shortlist"])
+    res_rows, res_head, res_csv = results_table(plan, sl, outcome, control)
+    return OrderedDict([
+        ("study_plan_json", json.dumps(study, indent=1)),
+        ("sample_sheet_csv", sample_sheet(plan, sl, control)),
+        ("results_table_csv", res_csv),
+        ("results_table_rows", [OrderedDict(zip(res_head, r)) for r in res_rows])])
 
 
 # ----------------------------------------------------------------- HX-014 synthetic acceptance case

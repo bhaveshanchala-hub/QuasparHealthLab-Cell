@@ -52,6 +52,8 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 .hr-form label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:3px}
 .hr-form input,.hr-form select,.hr-form textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 .hr-form .hr-cands{flex:1 1 100%}.hr-form .hr-cands textarea{width:100%;resize:vertical}
+.sp-block{margin-top:16px}.sp-margins{display:flex;flex-wrap:wrap;gap:12px}.sp-margin{flex:1 1 240px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.sp-margin.close{border-color:#b97a00;background:#fffaf0}.sp-margin b{color:var(--ink)}
+.sp-exports .exp-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .nav-sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
 .hgroup-label{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .buttons button[aria-pressed=true].hx{background:#fff;color:#0f5663;box-shadow:0 1px 4px #17677826}
@@ -107,7 +109,7 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 <p class="helios-sub" id="cand-sub">Helios ranks the panel for the coded population by predicted signed effect on the endpoint. Select a row (click or press Enter) to read the evidence behind the number, then plan an experiment.</p>
 <div id="cand-flag" class="syn-flag" role="note" hidden></div>
 <div class="ev-wrap">
-<div><div class="scrollx"><table class="hx" id="cand-table"><thead><tr><th>Candidate</th><th class="num">Predicted effect</th><th class="num">Rank</th><th>Training coverage</th><th>Status</th></tr></thead><tbody id="cand-body"></tbody></table></div>
+<div><div class="scrollx"><table class="hx" id="cand-table"><thead><tr id="cand-head"><th data-sort="id">Candidate</th><th class="num" data-sort="effect">Predicted effect</th><th class="num" data-sort="rank">Rank</th><th data-sort="coverage">Training coverage</th><th data-sort="status">Status</th></tr></thead><tbody id="cand-body"></tbody></table></div>
 <p class="fine" id="cand-insufficient"></p></div>
 <aside class="ev-panel" id="ev-panel" aria-live="polite" aria-label="Candidate evidence"><p class="ev-empty">Select a candidate to see its evidence.</p></aside>
 </div>
@@ -135,6 +137,20 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 <div><h3>Practical shortlist</h3><div id="sp-shortlist"></div><div id="sp-dropped"></div>
 <button id="sp-lock" class="primary" type="button">Lock shortlist</button><div id="sp-lock-out" class="fine" aria-live="polite"></div></div>
 </div>
+<div id="sp-margins" class="sp-block"></div>
+<details id="sp-override" class="hr-wrap"><summary>Override the shortlist (records a reason)</summary>
+<p class="fine">A scientist can take a candidate off the shortlist or put a documented alternative on, even when it breaks the budget — the override is recorded with its reason and who made it, and travels in the exported study plan.</p>
+<div class="hr-form">
+<label>Take off <select id="sp-ov-remove"></select></label>
+<label>Put on <select id="sp-ov-add"></select></label>
+<label class="hr-cands">Reason <input id="sp-ov-reason" type="text" placeholder="why this change is justified"></label>
+<label>Your initials <input id="sp-ov-by" type="text" placeholder="e.g. AB" size="6"></label>
+<button id="sp-ov-apply" class="primary" type="button">Apply override</button>
+<button id="sp-ov-reset" class="plain" type="button">Reset to planned</button>
+</div>
+<div id="sp-ov-out" aria-live="polite"></div>
+</details>
+<div id="sp-exports" class="sp-block"></div>
 </section>
 
 <section id="panel-studyresults" class="panel pad helios" hidden aria-labelledby="sr-title">
@@ -1360,7 +1376,8 @@ $("gr-candidates").addEventListener("change", e => grUpload("candidates", e.targ
 $("gr-example").addEventListener("click", () => grPost("example"));
 $("gr-clear").addEventListener("click", () => grPost("clear"));
 // ---- Helios Lab views (Candidates, Study plan, Results) -------------------------------------------
-let heliosCase = null, heliosStatus = {}, heliosPicked = null;
+let heliosCase = null, heliosStatus = {}, heliosPicked = null, candSort = null, candHeadWired = false;
+let heliosExports = null, spOvWired = false;
 const effFmt = v => v === null || v === undefined ? "insufficient evidence" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
 function statusOf(id) {
   if (heliosStatus[id]) return heliosStatus[id];
@@ -1383,12 +1400,41 @@ async function loadHelios() {
   if (tab === "studyplan") renderStudyPlan();
   if (tab === "studyresults") renderHeliosResults();
 }
+function wireCandHead() {
+  if (candHeadWired) return;
+  candHeadWired = true;
+  $("cand-head").querySelectorAll("th[data-sort]").forEach(th => {
+    th.tabIndex = 0; th.setAttribute("role", "button"); th.style.cursor = "pointer";
+    const sortBy = () => { const k = th.dataset.sort;
+      candSort = candSort && candSort.key === k ? { key: k, dir: -candSort.dir } : { key: k, dir: 1 };
+      renderCandidates(); };
+    th.addEventListener("click", sortBy);
+    th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortBy(); } });
+  });
+}
+function candSortValue(cand, rankById, key) {
+  if (key === "id") return cand.id;
+  if (key === "effect") return cand.predicted_effect == null ? Infinity : cand.predicted_effect;
+  if (key === "rank") return rankById[cand.id] ?? Infinity;
+  if (key === "coverage") return (cand.evidence && cand.evidence.supporting_tumor_features) || "";
+  if (key === "status") return statusLabel(statusOf(cand.id));
+  return cand.id;
+}
 function renderCandidates() {
   const c = heliosCase, body = clear($("cand-body"));
+  wireCandHead();
   $("cand-flag").hidden = !c.synthetic;
   $("cand-flag").textContent = c.synthetic ? `Synthetic acceptance case ${c.case}. All values and identifiers are invented to show how the workspace behaves.` : "";
   const rankById = {}; c.plan.biological_ranking.forEach(r => rankById[r.id] = r.rank);
-  for (const cand of c.plan.candidates) {
+  $("cand-head").querySelectorAll("th[data-sort]").forEach(th =>
+    th.setAttribute("aria-sort", candSort && candSort.key === th.dataset.sort ? (candSort.dir === 1 ? "ascending" : "descending") : "none"));
+  let order = c.plan.candidates.slice();
+  if (candSort) {
+    const k = candSort.key, d = candSort.dir;
+    order.sort((a, b) => { const va = candSortValue(a, rankById, k), vb = candSortValue(b, rankById, k);
+      return (va < vb ? -1 : va > vb ? 1 : 0) * d; });
+  }
+  for (const cand of order) {
     const eff = cand.predicted_effect;
     const st = statusOf(cand.id);
     const insufficient = eff === null || eff === undefined;
@@ -1503,9 +1549,90 @@ function renderStudyPlan() {
         ...dropped.map(d => el("p", { class: "fine", text: `${d.id} (predicted ${effFmt(d.predicted_effect)}): ${d.why}.` })))
     : "");
   $("sp-lock-out").textContent = "";
+  renderSwapMargins(c.swap_margins || {});
+  renderOverrideForm();
+  renderExports(heliosExports || c.exports || {});
 }
 async function lockShortlist() {
   $("sp-lock-out").textContent = "Locked. SHA-256 " + heliosCase.lock.sha256 + " — outcomes read after this lock cannot change the shortlist.";
+}
+function downloadText(name, text, type) {
+  const blob = new Blob([text], { type: type || "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function marginCard(title, d) {
+  return el("div", { class: "sp-margin" + (d.close ? " close" : "") },
+    el("div", {}, el("b", { text: title }), d.close ? el("span", { class: "tag syn", text: "close" }) : null),
+    el("p", { class: "fine", text: d.reading }));
+}
+function renderSwapMargins(m) {
+  const box = clear($("sp-margins"));
+  if (!m.top_two && !m.shortlist_swap) return;
+  const wrap = el("div", { class: "sp-margins" });
+  if (m.top_two) wrap.append(marginCard(`Top two: ${m.top_two.leader} vs ${m.top_two.runner_up}`, m.top_two));
+  if (m.shortlist_swap) wrap.append(marginCard(`Swap margin: ${m.shortlist_swap.strongest_left_off} vs ${m.shortlist_swap.weakest_selected}`, m.shortlist_swap));
+  box.append(el("h3", { text: "How close are the calls?" }), wrap, el("p", { class: "fine", text: m.basis }));
+}
+function renderExports(ex) {
+  const box = clear($("sp-exports"));
+  if (!ex.study_plan_json) return;
+  box.append(el("h3", { text: "Export this study" }),
+    el("p", { class: "fine", text: "Three separately identifiable files; every row carries its synthetic label." }),
+    el("div", { class: "exp-row" },
+      el("button", { class: "plain", type: "button", id: "exp-plan",
+        onclick: () => downloadText("helios-HX-014-study-plan.json", ex.study_plan_json, "application/json"), text: "Study plan (JSON)" }),
+      el("button", { class: "plain", type: "button", id: "exp-samples",
+        onclick: () => downloadText("helios-HX-014-sample-sheet.csv", ex.sample_sheet_csv, "text/csv"), text: "Coded sample sheet (CSV)" }),
+      el("button", { class: "plain", type: "button", id: "exp-results",
+        onclick: () => downloadText("helios-HX-014-results.csv", ex.results_table_csv, "text/csv"), text: "Results table (CSV)" })));
+  const rows = ex.results_table_rows || [];
+  if (rows.length) {
+    const t = el("table", { class: "hx", id: "exp-results-table" }, el("thead", {}, el("tr", {},
+      ...["Result", "Sample", "Role", "Predicted effect", "Outcome", "Label"].map(h => el("th", { text: h })))));
+    const tb = el("tbody", {});
+    for (const r of rows) tb.append(el("tr", {}, el("td", { text: r.result_id }), el("td", { text: r.sample_id }),
+      el("td", { text: r.role }), el("td", { class: "num", text: r.predicted_effect === "" ? "—" : String(r.predicted_effect) }),
+      el("td", { text: r.outcome }), el("td", { text: r.label })));
+    t.append(tb);
+    box.append(el("p", { class: "fine", text: "Each tested candidate is a separately identifiable result:" }), el("div", { class: "scrollx" }, t));
+  }
+}
+function renderOverrideForm() {
+  const c = heliosCase, base = c.plan.practical_shortlist.shortlist;
+  const rankable = c.plan.biological_ranking.map(r => r.id);
+  const rem = clear($("sp-ov-remove")); rem.append(el("option", { value: "", text: "— none —" }));
+  base.forEach(id => rem.append(el("option", { value: id, text: id })));
+  const add = clear($("sp-ov-add")); add.append(el("option", { value: "", text: "— none —" }));
+  rankable.filter(id => !base.includes(id)).forEach(id => add.append(el("option", { value: id, text: id })));
+  if (!spOvWired) {
+    spOvWired = true;
+    $("sp-ov-apply").addEventListener("click", applyOverride);
+    $("sp-ov-reset").addEventListener("click", () => { heliosExports = null; $("sp-ov-reason").value = ""; renderStudyPlan(); });
+  }
+}
+async function applyOverride() {
+  const remove = $("sp-ov-remove").value, add = $("sp-ov-add").value;
+  const reason = $("sp-ov-reason").value.trim(), by = $("sp-ov-by").value.trim();
+  const out = clear($("sp-ov-out"));
+  const overrides = [];
+  if (remove) overrides.push({ action: "remove", id: remove, reason, by });
+  if (add) overrides.push({ action: "add", id: add, reason, by });
+  if (!overrides.length) { out.append(el("p", { class: "fine", text: "Pick a candidate to take off or put on." })); return; }
+  if (!reason) { out.append(el("p", { class: "fine", text: "A reason is required to override." })); return; }
+  const base = heliosCase.plan.practical_shortlist.shortlist;
+  const d = await call("/api/helios/plan", { method: "POST", body: JSON.stringify({ shortlist: base, overrides }) });
+  if (!d) return;
+  heliosExports = d.exports;
+  const sl = d.shortlist;
+  out.append(el("p", {}, el("b", { text: "Overridden shortlist: " }), sl.shortlist.join(", ") + " + " + sl.shared_control + " (shared control)"));
+  if (!sl.feasible) out.append(el("div", { class: "syn-flag", role: "note", text: sl.feasibility_note || "This override exceeds the budget." }));
+  else out.append(el("p", { class: "fine", text: `Within budget: ${sl.material_units_used} of ${sl.material_units_budget} material units, $${sl.cost_used} of $${sl.money_budget}.` }));
+  (sl.overrides || []).forEach(o => out.append(el("p", { class: "fine", text: `${o.action === "remove" ? "Removed" : "Added"} ${o.id} — "${o.reason}" (${o.by}).` })));
+  if (d.replacement) out.append(el("p", { class: "fine" }, el("b", { text: "Suggested replacement: " }), `${d.replacement.id} — ${d.replacement.why}`));
+  out.append(el("p", { class: "fine", text: `Re-locked under the override: SHA-256 ${d.lock.sha256}.` }));
+  renderExports(heliosExports);
 }
 function renderHeliosResults() {
   const c = heliosCase, o = c.outcome, box = clear($("sr-case"));

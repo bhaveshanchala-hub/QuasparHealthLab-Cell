@@ -1551,7 +1551,8 @@ def helios_case():
                 worked = [dict(zip(head, r)) for r in rows[1:]]
         benchmark = {"result": result, "worked_example": worked} if result else None
     return {"synthetic": True, "case": "HX-014", "plan": plan, "lock": lock, "outcome": outcome,
-            "benchmark": benchmark}
+            "benchmark": benchmark, "swap_margins": hp.swap_margins(plan, "decrease"),
+            "exports": hp.exports(plan, outcome)}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1749,6 +1750,43 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as error:  # a malformed request should not take the workspace down
             self._json(400, {"error": f"Could not rank this case: {error}"})
 
+    def _helios_plan(self):
+        """Recompute a study shortlist from the HX-014 case under scientist overrides, then return its
+        feasibility, recomputed lock, swap margins, a replacement suggestion for the last removed candidate,
+        and the three regenerated exports. The case is synthetic; nothing is stored and no session changes."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        candidates, limits, control = hp.hx014_case()
+        plan = hp.hx014_plan()
+        direction = "decrease"
+        base = payload.get("shortlist") or plan["practical_shortlist"]["shortlist"]
+        overrides = payload.get("overrides") or []
+        try:
+            chosen = hp.apply_overrides(candidates, limits, control, base, overrides, direction)
+        except ValueError as error:
+            self._json(400, {"error": str(error)})
+            return
+        outcome = hp.score_outcomes(chosen["shortlist"], ["H01", "H06", "H07"])
+        replacement = None
+        removed = [o["id"] for o in overrides if o.get("action") == "remove"]
+        if removed:
+            replacement = hp.suggest_replacement(candidates, limits, control, base, removed[-1], direction)
+        self._json(200, {
+            "synthetic": True, "shortlist": chosen,
+            "lock": hp.lock_shortlist({
+                "shortlist": chosen["shortlist"], "shared_control": control["id"],
+                "slots": limits["slots"], "material_units_budget": limits["material_units"],
+                "money_budget": limits["money"]}),
+            "swap_margins": hp.swap_margins(plan, direction),
+            "replacement": replacement,
+            "outcome": outcome,
+            "exports": hp.exports(plan, outcome, chosen["shortlist"],
+                                  override_plan=chosen if overrides else None)})
+
     def _gene_response(self, workspace, path, query):
         """Uploads of the gene-response view. A file is stored with the session's uploads and parsed; nothing is
         fitted and the comparison session is not changed."""
@@ -1842,6 +1880,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/api/helios/rank":
             self._helios_rank()
+            return
+        if url.path == "/api/helios/plan":
+            self._helios_plan()
             return
         try:
             data = self._body()

@@ -35,7 +35,7 @@ const checks = [];
 const check = (name, passed, detail = "") => { checks.push({ name, passed, detail }); console.log(`${passed ? "ok  " : "FAIL"}  ${name}${detail ? "  [" + detail + "]" : ""}`); };
 const problems = [];
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, acceptDownloads: true });
 const page = await ctx.newPage();
 page.setDefaultTimeout(60000);
 page.on("console", m => { if (m.type() === "error") problems.push("console: " + m.text()); });
@@ -53,6 +53,13 @@ try {
     (await page.locator('.hgroup-label').textContent()) === "Research tools" && await page.locator("#tab-compare").isVisible());
   const rows = await page.$$eval("#cand-body tr.cand", rs => rs.length);
   check("ten candidates are shown", rows === 10, `rows=${rows}`);
+  const firstId = () => page.$eval("#cand-body tr.cand", r => r.dataset.id);
+  await page.click('#cand-head th[data-sort="id"]');
+  const ascId = await firstId();
+  await page.click('#cand-head th[data-sort="id"]');
+  const descId = await firstId();
+  check("the candidate table sorts when a header is clicked", ascId === "H01" && descId === "H10" && ascId !== descId,
+    `asc=${ascId} desc=${descId}`);
   check("a candidate with no evidence is held out, not given a number",
     (await page.locator("#cand-insufficient").textContent()).includes("H09"));
   await page.click('#cand-body tr[data-id="H01"]');
@@ -74,6 +81,26 @@ try {
   await page.click("#sp-lock");
   await page.waitForFunction(() => document.querySelector("#sp-lock-out")?.textContent.includes("SHA-256"));
   check("the shortlist locks with a SHA-256", true);
+  const margins = (await page.locator("#sp-margins").textContent()) || "";
+  check("the study plan shows how close the top-two and swap calls are",
+    /close|leads|stronger/.test(margins) && margins.includes("H06"), margins.replace(/\s+/g, " ").slice(0, 90));
+  // Override: test the documented alternative H06 instead of H03, with a reason — knowingly over budget.
+  await page.click("#sp-override summary");
+  await page.selectOption("#sp-ov-remove", "H03");
+  await page.selectOption("#sp-ov-add", "H06");
+  await page.fill("#sp-ov-reason", "prioritise the strongest pathway signal; accept the extra material");
+  await page.fill("#sp-ov-by", "AB");
+  await page.click("#sp-ov-apply");
+  await page.waitForFunction(() => (document.querySelector("#sp-ov-out")?.textContent || "").includes("H06"));
+  const ov = (await page.locator("#sp-ov-out").textContent()) || "";
+  check("an override swaps H06 in for H03, records the reason, and flags it over budget",
+    ov.includes("H06") && /over budget|exceeds/i.test(ov) && ov.includes("AB"), ov.replace(/\s+/g, " ").slice(0, 110));
+  check("the three study exports and the per-result rows are offered",
+    await page.locator("#exp-plan").count() === 1 && await page.locator("#exp-samples").count() === 1 &&
+    await page.locator("#exp-results").count() === 1 && await page.locator("#exp-results-table tbody tr").count() >= 3);
+  const dl = await Promise.all([page.waitForEvent("download"), page.click("#exp-plan")]);
+  check("the study plan downloads (CSP-safe blob)", (await dl[0].suggestedFilename()).endsWith(".json"),
+    await dl[0].suggestedFilename());
   await page.click("#tab-studyresults");
   await page.waitForSelector("#panel-studyresults:not([hidden])");
   const sr = (await page.locator("#sr-case").textContent()).toLowerCase();
