@@ -60,3 +60,19 @@ method gave a net of **one fewer** patient a confirmed hit than the standard
 method (gained 1, lost 2), while a transparent variant broke even on count. We
 cannot yet say Helios helps, and we will not say so until an independent cohort
 is tested.
+
+## Follow-up: does looking up prior research help? (retrieval / "RAG")
+We then asked a sharper question: at the same three-test budget, does letting the
+model **retrieve prior recognition results from other patients** help it find a
+candidate the patient's own T cells already recognize? On the development data we
+could legitimately use, the answer was **no change** — retrieval altered **none**
+of the six patients' picks, and the model gave the retrieved evidence **zero
+weight**. The reason is biological: these neoantigens are almost all **private**
+to one patient, so there was essentially nothing matching to retrieve from the
+others. This is a limit of the small, single-study library we had in hand, not
+proof that retrieval is useless. A fair test needs a much larger library of
+recognized neoantigens across many studies (public databases such as CEDAR and
+the Müller release), which we have audited and specified. Because retrieval did
+not improve the ranking, we are **not** spending a scarce independent test on it;
+instead we keep the stronger ranking method and show the retrieved prior results
+as **cited background evidence** only. **No treatment recommendation.**
