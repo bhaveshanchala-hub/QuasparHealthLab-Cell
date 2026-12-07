@@ -1,0 +1,51 @@
+{
+  "label": "EXPERIMENTAL ranking \u2014 development result on PRISM HTS002 (cell-line viability), research use only, not a treatment recommendation",
+  "cell": "CODED-LINE-EXAMPLE (synthetic)",
+  "direction": "stronger response = lower log2 fold change",
+  "three_picks_from_drug_and_dose": [
+    {
+      "compound": "BRD-A-0002",
+      "predicted_log2fc": -1.8,
+      "measured_log2fc": -2.0
+    },
+    {
+      "compound": "BRD-A-0003",
+      "predicted_log2fc": -1.5,
+      "measured_log2fc": -2.7
+    },
+    {
+      "compound": "BRD-A-0004",
+      "predicted_log2fc": -1.2,
+      "measured_log2fc": -0.9
+    }
+  ],
+  "three_picks_using_this_cell_profile": [
+    {
+      "compound": "BRD-A-0003",
+      "predicted_log2fc": -2.6,
+      "measured_log2fc": -2.7
+    },
+    {
+      "compound": "BRD-A-0006",
+      "predicted_log2fc": -2.0,
+      "measured_log2fc": -2.1
+    },
+    {
+      "compound": "BRD-A-0002",
+      "predicted_log2fc": -1.9,
+      "measured_log2fc": -2.0
+    }
+  ],
+  "substitutions": [
+    {
+      "added": "BRD-A-0006",
+      "dropped": "BRD-A-0004",
+      "reason": "this cell's profile predicts a stronger response for BRD-A-0006 than for BRD-A-0004; the rank is driven by ERBB2 (2064), GRB7 (2886)",
+      "explanation_is_model_not_mechanism": true
+    }
+  ],
+  "no_substitution": false,
+  "picks_identical": false,
+  "synthetic": true,
+  "note": "Illustrative coded example for the workspace; not measured data. Drug-and-dose alone picks BRD-A-0002/0003/0004; using the cell profile swaps in BRD-A-0006 (an ERBB2-high line) over BRD-A-0004."
+}

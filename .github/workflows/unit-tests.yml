@@ -69,4 +69,5 @@ jobs:
           python tests/test_helios_workspace.py
           python tests/test_vaccine_benchmark.py
           python tests/test_helios_neo.py
+          python tests/test_cell_pick.py
           python tests/install_check.py --fresh

@@ -1,0 +1,145 @@
+# cell-pick-1 — does a held-out line's pretreatment RNA help pick 3 of 10 drugs?
+
+**Research use only. Cell-line viability assay; not a treatment recommendation.**
+Pre-registered in [`plan.json`](plan.json) (committed before any fit). Development
+result: the `val_donor` slice was inspected by earlier experiments, so this
+describes, it does not confirm. Numbers below are from
+`.data-cache/cell-pick-1/results.json` (git-ignored); the aggregate decision is
+frozen and hash-verified in a fresh process at
+`.data-cache/checkpoints/qhl-cell-pick-decision-1/`.
+
+## The question (unchanged from the plan)
+For a previously unseen human cancer cell line, given ten known compounds and
+material to test three, does knowing that line's pretreatment RNA let Helios
+pick three compounds that produce a **stronger measured response** than it would
+pick from the compounds and dose alone? Finding a good set of three is the goal;
+there is no single "correct" drug to recover.
+
+## Set-up as registered
+- **Response:** PRISM Repurposing 19Q4 secondary screen HTS002, replicate-collapsed
+  log2 fold change vs DMSO (lower = stronger kill).
+- **Pretreatment state:** DepMap 24Q4 expression, log2(TPM+1), 19,193 genes,
+  aligned by stable gene id (never by position).
+- **Dose:** code 0 (~10 µM), the registered primary. Lower doses are a
+  sensitivity analysis (below).
+- **Split:** fit on the **263 training donor groups only**; score the **66
+  held-out `val_donor` groups** (67 cells). The frozen 0.3.0 checkpoints were
+  **not** reused — they were refit on train+val_donor and would leak the cells
+  scored here.
+- **Decision:** for each held-out cell, 20 outcome-blind panels of 10 eligible
+  compounds; each method ranks the panel and picks the 3 strongest predicted;
+  the score is the **mean measured log2 fold change of those 3**.
+- **Scale:** 684 scorable compounds · 67 cells · 66 donor groups · 1,340 panels.
+  Eval donor groups are disjoint from training donor groups (checked in code).
+  Sufficient-evidence gate (≥20 cells, ≥20 compounds): **met**.
+
+## Methods and controls
+Baselines (not the cell's own RNA): **dose_median** (compound-and-dose, cell-blind)
+and **tissue** (OncoTree lineage). Cell-profile encoders: **expression**
+(screened genes, the primary), **factors** (PCA), **pathways** (MSigDB Hallmark,
+with a size-matched **shuffled** control), **retrieval** (nearest training lines
+in factor space, with fallback). Falsification controls on the expression model:
+**constant profile** (every cell set to the training-cell mean) and **wrong-donor
+profile** (each cell given another same-lineage line's RNA), swapped in at
+predict time with no refit.
+
+## Headline (dose code 0, donor-macro mean measured log2 FC of the 3 picks; lower is stronger)
+
+| Method | mean-of-3 | vs dose-and-dose (95% paired CI) | beats baseline? |
+|---|---|---|---|
+| oracle (best possible 3) | **−4.992** | — | reference |
+| **dose & dose alone** (dose_median) | **−4.753** | — | — |
+| tissue | −4.751 | +0.0016 [−0.0053, +0.0088] | no |
+| **expression (real profile)** | −4.756 | **−0.0027 [−0.0107, +0.0057]** | **no** |
+| factors | −4.755 | −0.0016 [−0.0090, +0.0054] | no |
+| pathways | −4.756 | −0.0026 [−0.0110, +0.0065] | no |
+| pathways (shuffled control) | −4.756 | pathways − shuffled: −0.0001 [−0.0085, +0.0085] | no signal |
+| retrieval | −4.747 | +0.0062 [−0.0049, +0.0170] | no (slightly worse) |
+| random pick (reference) | −2.383 | — | — |
+
+**Falsification (expression real profile):** vs **constant** −0.0035
+[−0.0116, +0.0053]; vs **wrong-donor** −0.0041 [−0.0148, +0.0069]. Neither
+interval is below zero.
+
+**Success rule:** the cell profile helps only if the real profile beats
+dose-and-dose **and** beats both controls (all intervals below zero). **It does
+not.** No representation (expression, factors, pathways, retrieval) passes;
+pathways carry no signal beyond their shuffled control.
+
+### Why the decision is nearly flat at this dose
+At ~10 µM the decision is **saturated**: **99.9%** of panels already contain an
+active compound (measured log2 FC ≤ −1) among *any* three picks, for *every*
+method, and dose-and-dose alone already lands at −4.75 against an oracle of
+−4.99. There is almost no headroom for the cell's RNA to add. Every method is
+good at finding strong killers here; knowing the line barely moves the set.
+
+## Did knowing the cell change the choices, and did it help?
+- **Expression changed the shortlist on 11.6%** of panels (tissue 5.9%, factors
+  8.1%, pathways 9.8%, retrieval 18.4%). Most of the time the cell made **no
+  difference** to the three picks.
+- When expression **did** change the picks, it **helped 76** panels and **hurt
+  78** (1 tie) — a coin flip (help-rate given change 0.49). Retrieval: helped
+  117, hurt 125.
+
+### One case it helped, one it hurt (same held-out line, ACH-000182; public PRISM ids)
+- **Helped** (panel 6): the profile swapped in `BRD-K64538373` (measured −3.04)
+  for `BRD-K72815923` (−2.92), improving the mean-of-3 by **0.039** log2.
+- **Hurt** (panel 0): the profile swapped in `BRD-A16700644` (−1.65) for
+  `BRD-K12251893` (−2.63) — it demoted a strong killer — worsening the mean-of-3
+  by **0.325** log2.
+
+The asymmetry is the whole story: the gains are tiny, the occasional loss is
+larger, and they cancel. Feature contributions (e.g. the genes behind a swap)
+are **model explanations, not mechanisms**.
+
+## Dose sensitivity (registered secondary)
+The plan registered scoring at lower, less-saturated doses "separately". Those
+runs (dose codes 2 ≈ 0.625 µM and 4 ≈ 0.039 µM) are scored into
+`.data-cache/cell-pick-1/dose-2/` and `dose-4/` with the same code path, metric
+and controls. Their contrast table is appended below when the runs complete; the
+registered primary decision (dose code 0) stands on its own above.
+
+<!-- DOSE_SENSITIVITY -->
+
+## Deliverables
+- **Encoder `qhl-cell-encoder/1`** — a coded profile becomes stable gene ids,
+  aligned expression, and an explicit **present** mask. Verified on real data:
+  for ACH-000182, a dropped gene (`TSPAN6 (7105)`) encodes as **absent**
+  (present=False, NaN) while a forced `TNMD (64102)=0.0` encodes as a **measured
+  zero** (present=True, 0.0) — an absent gene and a measured zero survive upload
+  as different things. Normalization and PCA are fit on training donors only.
+- **Reloadable checkpoint** of the aggregate decision, **verified in a fresh
+  interpreter** (no training module imported, SHA-256 match).
+- **Regression tests** (`tests/test_cell_pick.py`, 19): donor-leakage guard,
+  missing-gene distinction, retrieval fallback, panel/scoring/bootstrap
+  arithmetic, checkpoint tamper + write-once.
+- **My case workflow:** a labelled, experimental "Drug-response picks" panel
+  shows three picks from drug & dose beside three using the cell profile, with a
+  reason for each substitution.
+- **Vaccine track:** [`vaccine-track-pretreatment-features.md`](vaccine-track-pretreatment-features.md)
+  documents which pretreatment tumor features are paired with individually
+  measured recognition outcomes (TESLA in hand; IMPROVE sealed; CEDAR/Müller
+  audited, network-blocked). IMPROVE stays sealed; paid compute on hold.
+
+## The three plain answers
+
+**1. How often did knowing the cell change our choices?**
+Rarely. The cell's own RNA changed the three picks on about **1 panel in 9**
+(11.6%) for the expression method — 6–18% across the cell-profile methods. Most
+of the time the three picks were the same with or without the profile.
+
+**2. When choices changed, did the lab get a better measured result?**
+No, on balance. The changes helped and hurt about equally (76 vs 78 panels), the
+overall pick-score moved by **−0.003 log2** with a 95% interval of **[−0.011,
++0.006]** that straddles zero, and the change did **not** beat a constant-profile
+or a wrong-donor-profile control. At ~10 µM the top dose saturates the decision
+(99.9% of three-pick sets already contain an active compound), so there is almost
+nothing for the profile to improve.
+
+**3. What evidence would justify using this method on the next scarce sample?**
+A pre-registered run on an **independent cohort this model has not seen**, in
+which the line's **own** profile beats both the compound-and-dose baseline **and**
+the wrong-donor control with a paired interval **below zero** — ideally at a
+**non-saturating dose**, where there is headroom for the profile to matter. Until
+that bar is cleared, the lab should pick three from **drug and dose alone**; the
+cell-profile ranking ships only as a clearly labelled, experimental view.

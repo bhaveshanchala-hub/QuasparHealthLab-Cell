@@ -146,6 +146,13 @@ C05,Abemaciclib,2,120</textarea></label>
 </div>
 <button id="mc-run" class="primary" type="button">Rank &amp; plan this case</button>
 <div id="mc-out" aria-live="polite"></div>
+<details id="mc-cellpick" style="margin-top:16px">
+<summary><b>Drug-response picks (experimental)</b> — three from drug &amp; dose vs three using this cell's profile</summary>
+<p class="fine" id="cp-label"></p>
+<p class="helios-sub" id="cp-note"></p>
+<div class="hx-two" id="cp-cols"></div>
+<div id="cp-subs"></div>
+</details>
 </section>
 
 <section id="panel-candidates" class="panel pad helios" hidden aria-labelledby="cand-title">
@@ -1782,6 +1789,32 @@ async function loadMyCase() {
   $("mc-profile-file").addEventListener("change", e => readIntoArea(e.target, "mc-profile"));
   $("mc-run").addEventListener("click", runMyCase);
   $("mc-demo").addEventListener("click", () => show("candidates"));
+  loadCellPickComparison();
+}
+async function loadCellPickComparison() {
+  const data = await call("/api/cell-pick/comparison");
+  if (!data) return;
+  $("cp-label").textContent = data.label + (data.synthetic ? " · synthetic illustrative example" : "");
+  $("cp-note").textContent = data.note || "";
+  const pickCol = (title, picks) => el("div", {},
+    el("h4", {text: title}),
+    el("ol", {class: "tight"}, picks.map(p => el("li", {},
+      el("code", {text: p.compound}),
+      el("span", {class: "fine", text: `  predicted ${fmt(p.predicted_log2fc)}`
+        + (p.measured_log2fc === null || p.measured_log2fc === undefined ? "" : `, measured ${fmt(p.measured_log2fc)}`)})))));
+  clear($("cp-cols")).append(
+    pickCol("Three picks from drug & dose", data.three_picks_from_drug_and_dose),
+    pickCol("Three picks using this cell profile", data.three_picks_using_this_cell_profile));
+  const subs = $("cp-subs"); clear(subs);
+  if (data.picks_identical) {
+    subs.append(el("p", {class: "fine", text: "The cell profile did not change the three picks on this panel."}));
+  } else {
+    subs.append(el("p", {text: "Substitutions the cell profile made:"}));
+    const ul = el("ul", {class: "tight"});
+    for (const s of data.substitutions) ul.append(el("li", {}, el("span", {text: s.reason}),
+      el("span", {class: "fine", text: "  (model explanation, not a mechanism)"})));
+    subs.append(ul);
+  }
 }
 function readIntoArea(input, areaId) {
   const f = input.files && input.files[0]; if (!f) return;

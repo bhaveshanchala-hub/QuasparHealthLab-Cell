@@ -1529,6 +1529,22 @@ SHORTLIST_DIR = ROOT / ".data-cache" / "helios-shortlist-1"
 SHORTLIST_PUBLIC = ROOT / "experiments" / "helios-shortlist-1"
 
 
+def cell_pick_comparison():
+    """The drug-response two-column comparison for the My case panel (Part 4b of
+    cell-pick-1): three picks from drug and dose beside three picks using the
+    cell's profile, with a reason for each substitution. Serves the committed
+    coded example when present, else the synthetic one. Always experimental and
+    development-only; never a treatment recommendation."""
+    import cell_pick as cpk
+    committed = ROOT / "experiments" / "cell-pick-1" / "workspace-comparison.json"
+    if committed.exists():
+        try:
+            return json.loads(committed.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return cpk.synthetic_comparison_example()
+
+
 def helios_case():
     """Assemble the Helios Lab case for the three views. The HX-014 planner case is synthetic and always
     present. The real ten-to-three benchmark summary and its one held-out ten-row table are included only
@@ -1620,6 +1636,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, helios_case())
         elif url.path == "/api/helios/neo":
             self._json(200, hneo.demo_payload())
+        elif url.path == "/api/cell-pick/comparison":
+            self._json(200, cell_pick_comparison())
         elif url.path == "/api/examples":
             with workspace.lock:
                 directory = example_dir(workspace.models, workspace.work_dir)
