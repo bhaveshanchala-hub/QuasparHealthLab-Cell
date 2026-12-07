@@ -143,14 +143,26 @@ def _withheld_doc(case, reason):
             ("candidate", c["token"]), ("candidate_id", c["candidate_id"])]) for c in case["candidates"]])])
 
 
+def model_available():
+    """True when the fitted helios-shortlist-2 model is present in this checkout. The model lives under
+    .data-cache (git-ignored), so a fresh checkout / CI runner has no weights and must stay usable."""
+    try:
+        return (h2.LOCAL / "model.npz").exists()
+    except Exception:
+        return False
+
+
 def rank(case):
     """Rank the case with the frozen model. Returns the model's ranking document, with the researcher's
-    candidate_id attached to each row by position/token so downstream steps can carry the id. An upload the
-    model cannot score at all (coded line, no profile) yields a withheld document, not an error, so the
-    manual path stays open."""
+    candidate_id attached to each row by position/token so downstream steps can carry the id. When the model
+    is not built in this checkout, or it cannot score the upload at all (coded line, no profile, unsupported
+    readout/dose), the result is a withheld document rather than an error, so the manual plan path stays open."""
+    if not model_available():
+        return _withheld_doc(case, "the fitted model is not built in this checkout "
+                             "(.data-cache/helios-shortlist-2/model.npz is absent); plan manually or build the model")
     try:
         doc = h2.rank_case(_rank_namespace(case))
-    except (ValueError, KeyError, SystemExit) as e:
+    except (ValueError, KeyError, SystemExit, FileNotFoundError, OSError) as e:
         return _withheld_doc(case, "the model has no profile or benchmark line to rank this upload: %s" % e)
     tok_to_id = {}
     for c in case["candidates"]:

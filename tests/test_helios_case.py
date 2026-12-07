@@ -225,8 +225,48 @@ class ImportParsers(unittest.TestCase):
         self.assertTrue(hc.template_profile_json().strip())
 
 
-@unittest.skipUnless(MODEL_PRESENT, "fitted model.npz absent (fresh checkout / CI)")
+class NoWeightsManualWorkflow(unittest.TestCase):
+    """The no-weights path must be usable, never a crash. With the fitted model absent (a fresh checkout /
+    CI runner), even a well-formed, otherwise-supported case degrades to a withheld ranking and a usable
+    manual plan -> lock -> export -> score. This is forced here by making the model look absent, so it runs
+    regardless of whether .data-cache holds weights in the current environment."""
+    def setUp(self):
+        self._orig = hc.model_available
+        hc.model_available = lambda: False
+
+    def tearDown(self):
+        hc.model_available = self._orig
+
+    def test_rank_withholds_without_weights_and_names_the_missing_model(self):
+        case, _ = hc.normalize_case(supported_case())
+        doc = hc.rank(case)
+        self.assertEqual(doc["validation"]["gate"], "insufficient")
+        self.assertIn("ranking_withheld", doc)
+        reason = " ".join(doc["validation"]["missing_comparison"]).lower()
+        self.assertIn("model", reason)
+        self.assertTrue(any("not built" in m or "absent" in m for m in doc["validation"]["missing_comparison"]))
+
+    def test_manual_plan_lock_export_score_without_weights(self):
+        case, _ = hc.normalize_case(supported_case())
+        doc = hc.rank(case)
+        pl = hc.plan(case, doc, overrides=[{"select": "C01"}, {"select": "C02"}, {"select": "C03"}])
+        self.assertEqual(pl["manual_shortlist"]["shortlist"], ["C01", "C02", "C03"])
+        self.assertFalse(pl["supported_for_predictive_rank"])
+        lk = hc.lock(case, pl, version=1)
+        self.assertEqual(lk["locked"]["case_id"], "CASE-2026-017")
+        ex = hc.exports(case, doc, pl, lock_doc=lk)
+        self.assertTrue(dict(ex["filenames"]))
+        sc = hc.score(case, lk, {"case_id": case["case_id"], "endpoint_direction": "decrease",
+                      "effect_unit": case["effect_unit"],
+                      "rows": [{"candidate_id": "C01", "measured_effect": -0.4}]})
+        self.assertTrue(sc["matched"])
+        self.assertEqual(sc["n_tested"], 1)
+        self.assertEqual(sc["n_unknown"], 2)
+
+
+@unittest.skipUnless(MODEL_PRESENT, "fitted model.npz absent (fresh checkout / CI) — real-weights integration check")
 class SupportedPredictiveRank(unittest.TestCase):
+    """Real-weights integration check: only runs where the fitted model is present (not in CI)."""
     def setUp(self):
         self.case, _ = hc.normalize_case(supported_case())
         self.doc = hc.rank(self.case)
