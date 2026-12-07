@@ -48,6 +48,32 @@ in the evidence audit.
 - Patients kept whole; fitted models trained leave-one-patient-out.
 - Picks frozen by hash before labels are revealed; the reveal re-checks the hash.
 
+## Blind scorer (lock → verify → reveal)
+
+`lock` is the only step that reads recognition labels: it **fits** the evidence
+model on development data, **saves** the fitted model (`.data-cache/.../model.json`),
+and generates each method's picks by applying that saved model to a **label-free**
+candidate view (outcomes stripped), so pick generation cannot peek at a scored
+patient's own outcome. It then freezes, into the committed `picks-lock.json`, the
+hashes of the **picks**, the **model** and the **scoring code**, plus the coded
+**patient list** and the **comparator/challenger** names.
+
+`reveal` verifies the frozen patient list, model, comparator, picks and scoring
+code against the committed lock **before reading any outcome**. A missing lock,
+missing saved model/picks, or any hash mismatch **stops the command without
+writing a score**. Only after every check passes does it read the held outcomes,
+match them by **(patient id, candidate id)**, and score the **saved picks
+directly** (not regenerated) with the three registered outcomes:
+
+- **hit** — the shortlist contains ≥1 individually confirmed positive;
+- **miss** — all picks are individually confirmed negatives;
+- **indeterminate** — no confirmed positive and ≥1 pick was untested.
+
+(`abstained` is a fourth label for an empty pick list — no confident binder.)
+Regression tests in `tests/test_vaccine_benchmark.py` cover each outcome, the
+(patient, candidate) matching, the model save/verify, and the missing/mismatched
+-lock aborts.
+
 ## Running it
 
 ```bash

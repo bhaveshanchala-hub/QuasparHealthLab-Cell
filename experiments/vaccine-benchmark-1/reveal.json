@@ -1,6 +1,6 @@
 {
  "format": "qhl-vaccine-benchmark-reveal/1",
- "made_utc": "2026-12-07T14:56:39Z",
+ "made_utc": "2026-12-07T15:40:04Z",
  "endpoint": ">=1 confirmed hit in up to three picks, per eligible patient",
  "budget": 3,
  "binder_floor_nm": 500.0,
@@ -287,8 +287,20 @@
   }
  },
  "overlap_note": "NETMHC_PAN_BINDING_AFFINITY is NetMHCpan output (trained on external IEDB binding data); its training may overlap TESLA HLA alleles but not the recognition labels. evidence_model and shortlist_selection are fit only on TESLA features, LOPO.",
+ "lock_verification": {
+  "patient_list": true,
+  "comparator": true,
+  "challenger": true,
+  "budget": true,
+  "picks_manifest_sha256": true,
+  "model_sha256": true,
+  "scoring_code_sha256": true,
+  "ok": true
+ },
  "picks_hash_matches_committed_lock": true,
  "picks_manifest_sha256": "45471345f95c6ed459b5ba8bf049edfa6d73e7af68548da7d4e32ec87c9998da",
+ "model_sha256": "4451843ba17a076b3c82e57b2b38f291d4509d37756cd47c7c60f71d9e808985",
+ "scoring_code_sha256": "1bbdd247237b16e33537e3ce983e56219037c3742aea669434fb42951e85f5fe",
  "power": {
   "mcid_abs_rate_gain": 0.1,
   "assumed_discordant_pair_rate": 0.5,

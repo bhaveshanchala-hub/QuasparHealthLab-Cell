@@ -30,6 +30,7 @@ All fitting is leave-one-patient-out; patients are kept whole. A candidate not i
 Research-use only. Nothing here is a treatment recommendation.
 """
 import argparse
+import inspect
 import json
 import math
 from collections import OrderedDict, defaultdict
@@ -116,6 +117,44 @@ def load_tesla_full(path):
     return cands
 
 
+def blind_view(cands):
+    """Return the candidates with recognition OUTCOMES stripped (recognized/tested set to None). Pick
+    generation runs on this view, so the generator structurally cannot read a scored patient's own outcome."""
+    out = []
+    for c in cands:
+        c2 = OrderedDict(c)
+        c2["recognized"] = None
+        c2["tested"] = None
+        out.append(c2)
+    return out
+
+
+def load_outcomes(cands):
+    """The held outcomes, read only at reveal, keyed by (patient id, candidate id):
+    'positive' (individually confirmed recognized), 'negative' (individually tested, not recognized),
+    or 'untested' (no individual outcome -> UNKNOWN, never a negative and never a hit)."""
+    out = OrderedDict()
+    for c in cands:
+        if not c["tested"]:
+            st = "untested"
+        else:
+            st = "positive" if c["recognized"] else "negative"
+        out[(c["patient"], c["candidate"])] = st
+    return out
+
+
+def attach_outcomes(blind, outcomes):
+    """Rehydrate a label-free candidate list with held outcomes, matched by (patient id, candidate id)."""
+    out = []
+    for c in blind:
+        st = outcomes.get((c["patient"], c["candidate"]), "untested")
+        c2 = OrderedDict(c)
+        c2["tested"] = (st != "untested")
+        c2["recognized"] = (st == "positive")
+        out.append(c2)
+    return out
+
+
 # ---- feature engineering (oriented so higher := more immunogenic) --------------------------------------
 
 def _oriented(c):
@@ -191,50 +230,72 @@ def binding_scores(cands):
     return out
 
 
-def evidence_scores_lopo(cands, l2=L2):
-    """Transparent evidence model, leave-one-patient-out. For each held-out patient, standardize + fit a
-    non-negative ridge logistic on the OTHER patients' individually-tested candidates, then score the held-out
-    patient's candidates. Returns (scores dict, fold_weights dict) — weights are reported in full."""
+def fit_model(cands, l2=L2):
+    """FIT on development data: one non-negative ridge logistic per leave-one-patient-out fold, plus the
+    k-median uncertainty constant and a per-patient raw tumor-abundance pool (for the patient-match control).
+    Returns a serializable model dict. This is the ONLY step that reads recognition labels; the saved model is
+    then applied to a label-free candidate list to generate picks, so pick generation never peeks at a scored
+    patient's own outcome (the fold that scores patient P is trained on the OTHER patients)."""
     byp = _by_patient(cands)
     patients = list(byp)
-    scores = {}
-    fold_weights = OrderedDict()
-    for held in patients:
-        train = [c for c in cands if c["patient"] != held and c["tested"]]
-        Xtr = _feature_matrix(train)
-        ytr = np.array([1.0 if c["recognized"] else 0.0 for c in train])
-        mu, sd = _standardize_fit(Xtr)
-        Xtr_z = _apply_standardize(Xtr, mu, sd)
-        w, b = _fit_nonneg_logistic(Xtr_z, ytr, l2=l2)
-        fold_weights[held] = OrderedDict(
-            [("bias", round(float(b), 4))] +
-            [(f, round(float(w[i]), 4)) for i, f in enumerate(EVIDENCE_FEATURES)])
-        Xhe = _apply_standardize(_feature_matrix(byp[held]), mu, sd)
-        z = Xhe @ w + b
-        p = 1.0 / (1.0 + np.exp(-np.clip(z, -30, 30)))
-        for c, pi in zip(byp[held], p):
-            scores[(c["patient"], c["candidate"])] = float(pi)
-    return scores, fold_weights
-
-
-def wrong_patient_scores(cands, shift, l2=L2):
-    """The patient-match control: fit the evidence model exactly as usual (correctly matched training), but
-    when scoring the held-out patient, overwrite each candidate's tumor_abundance with a value drawn (seeded)
-    from a DIFFERENT patient's abundance distribution (patient list cyclically shifted by `shift`). Peptide-
-    intrinsic features are untouched. If correct tumor-matching carries signal, this scores worse."""
-    byp = _by_patient(cands)
-    patients = list(byp)
-    pos = {p: i for i, p in enumerate(patients)}
-    rng = np.random.default_rng(SEED + shift)
-    # abundance pool per patient (oriented log1p already applied in _oriented; here swap the RAW field then re-orient)
-    raw_ab = {p: [c["tumor_abundance"] for c in byp[p] if c["tumor_abundance"] is not None] for p in patients}
-    scores = {}
+    folds = OrderedDict()
     for held in patients:
         train = [c for c in cands if c["patient"] != held and c["tested"]]
         Xtr = _feature_matrix(train)
         ytr = np.array([1.0 if c["recognized"] else 0.0 for c in train])
         mu, sd = _standardize_fit(Xtr)
         w, b = _fit_nonneg_logistic(_apply_standardize(Xtr, mu, sd), ytr, l2=l2)
+        folds[held] = OrderedDict([
+            ("bias", float(b)),
+            ("weights", OrderedDict((f, float(w[i])) for i, f in enumerate(EVIDENCE_FEATURES))),
+            ("mu", [float(x) for x in mu]), ("sd", [float(x) for x in sd])])
+    npred_all = [c["number_predicting"] for c in cands if c["number_predicting"] is not None]
+    k_med = float(np.median(npred_all)) if npred_all else 1.0
+    abundance_pool = OrderedDict(
+        (p, [c["tumor_abundance"] for c in byp[p] if c["tumor_abundance"] is not None]) for p in patients)
+    return OrderedDict([
+        ("format", "qhl-vaccine-benchmark-model/1"), ("seed", SEED), ("l2", float(l2)),
+        ("features", list(EVIDENCE_FEATURES)), ("patients", patients),
+        ("k_median_number_predicting", k_med),
+        ("folds", folds), ("abundance_pool", abundance_pool),
+        ("note", "LOPO non-negative ridge logistic on sign-oriented features. Fit on development labels; "
+                 "applied to label-free candidates to generate picks. Stays local (fold keys are cohort ids)."),
+    ])
+
+
+def _apply_fold(fold, cands_patient):
+    """Apply one saved fold (bias, weights, standardization) to a patient's candidates -> recognition prob."""
+    mu = np.array(fold["mu"], float)
+    sd = np.array(fold["sd"], float)
+    w = np.array([fold["weights"][f] for f in EVIDENCE_FEATURES], float)
+    b = fold["bias"]
+    X = _apply_standardize(_feature_matrix(cands_patient), mu, sd)
+    z = X @ w + b
+    return 1.0 / (1.0 + np.exp(-np.clip(z, -30, 30)))
+
+
+def apply_evidence(model, cands):
+    """APPLY the saved model to (label-free) candidates: each patient scored by its own LOPO fold."""
+    byp = _by_patient(cands)
+    scores = {}
+    for held, cs in byp.items():
+        p = _apply_fold(model["folds"][held], cs)
+        for c, pi in zip(cs, p):
+            scores[(c["patient"], c["candidate"])] = float(pi)
+    return scores
+
+
+def apply_control(model, cands, shift):
+    """Patient-match control: apply each patient's own fold, but overwrite tumor_abundance with a seeded draw
+    from a DIFFERENT patient's abundance pool (list cyclically shifted by `shift`). Peptide-intrinsic features
+    are untouched. If correctly matching the patient's tumor carries signal, this scores worse."""
+    byp = _by_patient(cands)
+    patients = list(byp)
+    pos = {p: i for i, p in enumerate(patients)}
+    rng = np.random.default_rng(model["seed"] + shift)
+    raw_ab = model["abundance_pool"]
+    scores = {}
+    for held in patients:
         donor = patients[(pos[held] + shift) % len(patients)]
         donor_ab = raw_ab[donor] if raw_ab[donor] else [0.0]
         held_rows = []
@@ -242,12 +303,29 @@ def wrong_patient_scores(cands, shift, l2=L2):
             c2 = dict(c)
             c2["tumor_abundance"] = float(rng.choice(donor_ab))   # mismatched tumor context
             held_rows.append(c2)
-        Xhe = _apply_standardize(_feature_matrix(held_rows), mu, sd)
-        z = Xhe @ w + b
-        p = 1.0 / (1.0 + np.exp(-np.clip(z, -30, 30)))
+        p = _apply_fold(model["folds"][held], held_rows)
         for c, pi in zip(byp[held], p):
             scores[(c["patient"], c["candidate"])] = float(pi)
     return scores
+
+
+def _fold_weights_report(model):
+    """Rounded, reportable view of the fitted fold weights (no peptide text)."""
+    return OrderedDict(
+        (held, OrderedDict([("bias", round(f["bias"], 4))] +
+                           [(k, round(v, 4)) for k, v in f["weights"].items()]))
+        for held, f in model["folds"].items())
+
+
+def evidence_scores_lopo(cands, l2=L2):
+    """Transparent evidence model, leave-one-patient-out: fit then apply. Returns (scores, fold_weights)."""
+    model = fit_model(cands, l2=l2)
+    return apply_evidence(model, cands), _fold_weights_report(model)
+
+
+def wrong_patient_scores(cands, shift, l2=L2):
+    """Convenience: fit on `cands` then apply the patient-match control at `shift`."""
+    return apply_control(fit_model(cands, l2=l2), cands, shift)
 
 
 # ---- uncertainty shrinkage + redundancy-aware shortlist selection ---------------------------------------
@@ -323,20 +401,25 @@ def ranked_pick(cands_patient, scores_patient, budget=PICKS, floor=BINDER_FLOOR_
 
 # ---- build every method's picks (the frozen object; candidate ids only, no labels) ----------------------
 
-def build_picks(cands):
-    """Produce each method's per-patient picks. NO recognition label is read here — this is the pre-reveal
-    object that gets hashed. Returns (picks, extras) where picks[method][patient] = [candidate ids]."""
+def build_picks(cands, model=None):
+    """Produce each method's per-patient picks by APPLYING the saved model to a (label-free) candidate list.
+    NO recognition label is read here — this is the pre-reveal object that gets hashed. If `model` is None a
+    model is fit inline from `cands` (used by the synthetic demo and the unit tests); in the real lock flow the
+    model is fit once on the development labels, saved, and passed in, and `cands` is the label-free view.
+    Returns (picks, abstain, extras) where picks[method][patient] = [candidate ids]."""
     byp = _by_patient(cands)
-    ev_scores, ev_weights = evidence_scores_lopo(cands)
+    if model is None:
+        model = fit_model(cands)
+    ev_scores = apply_evidence(model, cands)
+    ev_weights = _fold_weights_report(model)
     bind = binding_scores(cands)
-    npred_all = [c["number_predicting"] for c in cands if c["number_predicting"] is not None]
-    k_med = float(np.median(npred_all)) if npred_all else 1.0
+    k_med = float(model["k_median_number_predicting"])
 
     picks = OrderedDict((m, OrderedDict()) for m in METHOD_ORDER)
     abstain = OrderedDict((m, OrderedDict()) for m in METHOD_ORDER)
 
     # control: average picks are not well-defined; instead we keep per-shift picks and aggregate at scoring.
-    control_shift_scores = {s: wrong_patient_scores(cands, s) for s in CONTROL_SHIFTS}
+    control_shift_scores = {s: apply_control(model, cands, s) for s in CONTROL_SHIFTS}
 
     for patient, cs in byp.items():
         bind_p = {c["candidate"]: bind[(patient, c["candidate"])] for c in cs}
@@ -391,13 +474,30 @@ def _hit_row(cands_by_id, picked_ids):
     return (n_hits > 0), n_hits, n_tested, n_unknown
 
 
+def _status_from_counts(got_hit, n_tested, n_unknown, has_picks):
+    """The three registered outcomes (plus abstained for an empty pick list):
+      hit           - the shortlist contains at least one individually CONFIRMED positive;
+      miss          - every pick is individually CONFIRMED negative (none untested, none positive);
+      indeterminate - no confirmed positive and at least one pick is UNTESTED (cannot be called either way);
+      abstained     - no confident binder was available to pick.
+    An untested pick is never silently counted as a negative; a pooled response is never pinned on a pick."""
+    if not has_picks:
+        return "abstained"
+    if got_hit:
+        return "hit"
+    if n_unknown > 0:
+        return "indeterminate"
+    return "miss"
+
+
 def score_reveal(cands, picks, abstain, extras):
     """Score each method's frozen picks: the >=1-hit endpoint, hits/patient, complete misses, abstentions,
     outcome-unknown, and the paired challenger-vs-comparator contrast with a patient-clustered bootstrap.
     Untested picks are UNKNOWN (never a negative, never a hit)."""
     byp = _by_patient(cands)
     code = coded_ids(cands)
-    cands_by_id = {c["candidate"]: c for c in cands}
+    # match outcomes strictly within each patient, i.e. by (patient id, candidate id)
+    by_id = {p: {c["candidate"]: c for c in byp[p]} for p in byp}
     patients = list(byp)
     # eligibility: a patient with >=1 recognized, individually-tested candidate in its pool
     eligible = {p: any(c["recognized"] for c in byp[p]) for p in patients}
@@ -409,10 +509,10 @@ def score_reveal(cands, picks, abstain, extras):
         hits = []
         for s in CONTROL_SHIFTS:
             rec = extras["control_per_shift"][str(s)][patient]
-            if rec["abstained"]:
+            if rec["abstained"] or not rec["picks"]:
                 hits.append(None)
             else:
-                gh, *_ = _hit_row(cands_by_id, rec["picks"])
+                gh, *_ = _hit_row(by_id[patient], rec["picks"])
                 hits.append(1 if gh else 0)
         vals = [h for h in hits if h is not None]
         return (float(np.mean(vals)) if vals else None)
@@ -423,14 +523,18 @@ def score_reveal(cands, picks, abstain, extras):
         row = OrderedDict([("coded_id", code[p]), ("pool_candidates", len(byp[p])),
                            ("eligible", eligible[p])])
         for m in ("binding_baseline", "evidence_model", "shortlist_selection"):
-            if abstain[m][p]:
-                status = "abstained"; got = None; nh = ntp = nu = 0
+            picked = picks[m][p]
+            has_picks = (not abstain[m][p]) and bool(picked)
+            if not has_picks:
+                got = None; nh = ntp = nu = 0
+                status = "abstained"
             else:
-                got, nh, ntp, nu = _hit_row(cands_by_id, picks[m][p])
-                status = "unknown_outcome" if (ntp == 0 and nu > 0) else ("hit" if got else "miss")
+                got, nh, ntp, nu = _hit_row(by_id[p], picked)
+                status = _status_from_counts(got, ntp, nu, has_picks)
             row[m] = OrderedDict([("status", status), ("hits", nh), ("tested_picks", ntp),
                                   ("unknown_picks", nu)])
-            method_rows[m].append(1 if status == "hit" else (0 if status in ("miss",) else None))
+            # hit -> 1, miss -> 0, indeterminate/abstained -> None (excluded from the paired endpoint)
+            method_rows[m].append(1 if status == "hit" else (0 if status == "miss" else None))
         ch = control_hit(p)
         row["wrong_patient_control"] = OrderedDict([("mean_hit_rate_over_shifts",
                                                      None if ch is None else round(ch, 3))])
@@ -577,28 +681,65 @@ def _z_from_power(power):
 
 # ---- freeze (hash) the picks before the reveal ----------------------------------------------------------
 
-def freeze_picks(cands, picks, abstain, extras):
-    """Write the per-method picks (candidate ids only, no labels) to a local manifest and hash its canonical
-    JSON. The manifest stays under .data-cache/ (candidate ids embed licensed peptide sequences); only the hash
-    and the method/constant spec are committed. Returns the committed lock object."""
-    code = coded_ids(cands)
-    # The hashed object is the PICK CONTENT only — no timestamp — so the digest is stable across runs and the
-    # reveal can verify the committed hash. The written manifest additionally carries made_utc for provenance.
-    hashable = OrderedDict([
+def _canonical(obj):
+    """Deterministic JSON for hashing (sorted keys, OrderedDicts flattened)."""
+    return json.dumps(obj, sort_keys=True, default=list)
+
+
+def _picks_hashable(picks, abstain, control_per_shift, code):
+    """The pick CONTENT that gets hashed — no timestamp, so the digest is stable across runs."""
+    return OrderedDict([
         ("format", "qhl-vaccine-benchmark-picks/1"),
         ("budget", PICKS), ("binder_floor_nm", BINDER_FLOOR_NM),
         ("methods", list(METHOD_ORDER)),
         ("picks", picks), ("abstain", abstain),
-        ("control_per_shift", extras["control_per_shift"]),
+        ("control_per_shift", control_per_shift),
         ("coded_ids", code),
     ])
-    canon = json.dumps(hashable, sort_keys=True, default=list)
-    digest = vf.sha256_text(canon)
-    manifest = OrderedDict([("made_utc", vf.utc_now()), ("picks_sha256", digest)] + list(hashable.items()))
+
+
+def _model_sha256(model):
+    """Hash the FITTED model (weights, standardization, k-median, abundance pools). Stable across runs because
+    the fit is deterministic (seeded) and float repr round-trips exactly."""
+    return vf.sha256_text(_canonical(model))
+
+
+# The functions whose source defines how a frozen pick is turned into a score. Freezing their source means an
+# edit to the scoring rule after the lock is written is detected at reveal and refuses to score.
+SCORING_FUNCS = ("_hit_row", "_status_from_counts", "score_reveal", "paired_contrast", "_gain_label")
+
+
+def scoring_code_sha256():
+    """Hash the source text of the scoring functions, so the scoring code is frozen along with the picks."""
+    g = globals()
+    src = "\n".join(inspect.getsource(g[name]) for name in SCORING_FUNCS)
+    return vf.sha256_text(src)
+
+
+def save_model(model):
+    """Persist the fitted model locally (fold keys are cohort patient ids) and return its hash."""
+    LOCAL.mkdir(parents=True, exist_ok=True)
+    vf.write_json(LOCAL / "model.json", model)
+    return _model_sha256(model)
+
+
+def freeze_picks(cands, picks, abstain, extras, model=None):
+    """Freeze everything the reveal must verify BEFORE it reads any outcome: the per-method picks (local
+    manifest, candidate ids embed licensed peptides), the fitted model (local), the scoring code, the coded
+    patient list and the comparator/challenger. The committed lock carries only hashes + the coded patient
+    list, so none of picks, model or scoring code can be edited after the labels are read. Returns the lock."""
+    code = coded_ids(cands)
+    if model is None:
+        model = fit_model(cands)
+    hashable = _picks_hashable(picks, abstain, extras["control_per_shift"], code)
+    picks_digest = vf.sha256_text(_canonical(hashable))
+    manifest = OrderedDict([("made_utc", vf.utc_now()), ("picks_sha256", picks_digest)] + list(hashable.items()))
     LOCAL.mkdir(parents=True, exist_ok=True)
     vf.write_json(LOCAL / "picks-manifest.json", manifest)         # stays local (embeds peptide ids)
+    model_digest = save_model(model)
+    patient_list = list(code.values())
     lock = OrderedDict([
-        ("format", "qhl-vaccine-benchmark-lock/1"),
+        ("format", "qhl-vaccine-benchmark-lock/2"),
         ("made_utc", vf.utc_now()),
         ("budget", PICKS), ("binder_floor_nm", BINDER_FLOOR_NM),
         ("methods", list(METHOD_ORDER)),
@@ -606,11 +747,37 @@ def freeze_picks(cands, picks, abstain, extras):
         ("challenger", CHALLENGER), ("comparator", COMPARATOR),
         ("redundancy_rule", REDUNDANCY_LABEL),
         ("control_shifts", list(CONTROL_SHIFTS)),
-        ("picks_manifest_sha256", digest),
-        ("note", "The per-method pick manifest (candidate ids) stays under .data-cache/; this committed lock "
-                 "carries only its hash so the picks cannot be edited after the labels are read."),
+        ("n_patients", len(patient_list)),
+        ("patient_list", patient_list),
+        ("picks_manifest_sha256", picks_digest),
+        ("model_sha256", model_digest),
+        ("scoring_code_sha256", scoring_code_sha256()),
+        ("note", "The pick manifest (candidate ids) and the fitted model stay under .data-cache/; this "
+                 "committed lock carries only their hashes, the scoring-code hash and the coded patient list, "
+                 "so picks, model and scoring rule are all frozen before the outcomes are read."),
     ])
     return lock
+
+
+def verify_lock(committed, model, manifest, blind):
+    """Recompute every frozen hash from the saved artifacts and compare to the committed lock — BEFORE any
+    outcome is read. Returns a dict of per-item booleans plus `ok` (all passed). A False in any item, or a
+    missing committed field, means the reveal must refuse to score."""
+    code = coded_ids(blind)
+    recomputed_picks = vf.sha256_text(_canonical(_picks_hashable(
+        manifest.get("picks"), manifest.get("abstain"), manifest.get("control_per_shift"), code)))
+    checks = OrderedDict([
+        ("patient_list", committed.get("patient_list") == list(code.values())),
+        ("comparator", committed.get("comparator") == COMPARATOR),
+        ("challenger", committed.get("challenger") == CHALLENGER),
+        ("budget", committed.get("budget") == PICKS),
+        ("picks_manifest_sha256", committed.get("picks_manifest_sha256") == recomputed_picks
+            and committed.get("picks_manifest_sha256") == manifest.get("picks_sha256")),
+        ("model_sha256", committed.get("model_sha256") == _model_sha256(model)),
+        ("scoring_code_sha256", committed.get("scoring_code_sha256") == scoring_code_sha256()),
+    ])
+    checks["ok"] = all(bool(v) for v in checks.values())
+    return checks
 
 
 # ---- synthetic fixture (clearly synthetic; only the public marginals are real) --------------------------
@@ -662,6 +829,8 @@ def _guard_local(path):
 
 
 def command_lock(args):
+    """FIT on development labels, SAVE the fitted model, GENERATE picks from a label-free candidate view, and
+    FREEZE picks + model + scoring code + coded patient list. Writes the committed lock before any reveal."""
     path = _resolve_path(args.path)
     if not _guard_local(path):
         print("refusing: the licensed TESLA table must live under .data-cache/ (git-ignored).")
@@ -670,10 +839,12 @@ def command_lock(args):
         print(f"not found: {path} (place a local TESLA Table S4 under .data-cache/).")
         return 2
     cands = load_tesla_full(path)
-    picks, abstain, extras = build_picks(cands)
-    lock = freeze_picks(cands, picks, abstain, extras)
-    vf.write_json(EXP / "picks-lock.json", lock)                 # committed: hash + spec, before the reveal
-    # evidence weights are not label-free (fit on labels) but carry no peptide text; commit them for inspection
+    model = fit_model(cands)                              # the ONLY label-reading step
+    blind = blind_view(cands)                             # outcomes stripped; picks generated from this
+    picks, abstain, extras = build_picks(blind, model=model)
+    lock = freeze_picks(blind, picks, abstain, extras, model=model)
+    vf.write_json(EXP / "picks-lock.json", lock)                 # committed: hashes + coded patient list
+    # evidence weights carry no peptide text; commit them for inspection (fold keys are cohort ids)
     vf.write_json(EXP / "evidence-weights.json", OrderedDict([
         ("format", "qhl-vaccine-benchmark-weights/1"), ("made_utc", vf.utc_now()),
         ("k_median_number_predicting", extras["k_median_number_predicting"]),
@@ -685,6 +856,9 @@ def command_lock(args):
 
 
 def command_reveal(args):
+    """VERIFY the frozen patient list, model, comparator, picks and scoring code against the committed lock
+    BEFORE reading any outcome. A missing or mismatched lock stops the command WITHOUT writing a score. Only
+    after every check passes are the outcomes read and the SAVED picks scored directly."""
     path = _resolve_path(args.path)
     if not _guard_local(path):
         print("refusing: the licensed TESLA table must live under .data-cache/ (git-ignored).")
@@ -692,26 +866,55 @@ def command_reveal(args):
     if not Path(path).exists():
         print(f"not found: {path}")
         return 2
-    cands = load_tesla_full(path)
-    picks, abstain, extras = build_picks(cands)
-    # verify the picks match the committed hash before scoring
-    lock = freeze_picks(cands, picks, abstain, extras)
-    committed = None
-    if (EXP / "picks-lock.json").exists():
-        committed = vf.read_json(EXP / "picks-lock.json").get("picks_manifest_sha256")
-    reveal = score_reveal(cands, picks, abstain, extras)
-    reveal["picks_hash_matches_committed_lock"] = (committed == lock["picks_manifest_sha256"])
-    reveal["picks_manifest_sha256"] = lock["picks_manifest_sha256"]
+    lock_path = EXP / "picks-lock.json"
+    model_path = LOCAL / "model.json"
+    manifest_path = LOCAL / "picks-manifest.json"
+    if not lock_path.exists():
+        print("refusing: no committed lock at experiments/vaccine-benchmark-1/picks-lock.json "
+              "(run `lock` first). Not writing a score.")
+        return 2
+    if not model_path.exists() or not manifest_path.exists():
+        print("refusing: the frozen model and/or pick manifest is missing under .data-cache/ "
+              "(run `lock` first). Not writing a score.")
+        return 2
+    committed = vf.read_json(lock_path)
+    model = vf.read_json(model_path)
+    manifest = vf.read_json(manifest_path)
+
+    # Load candidates and strip outcomes: everything below the verification gate runs on the blind view only.
+    blind = blind_view(load_tesla_full(path))
+    checks = verify_lock(committed, model, manifest, blind)
+    if not checks["ok"]:
+        failed = [k for k, v in checks.items() if k != "ok" and not v]
+        print("refusing: lock verification failed (" + ", ".join(failed) + "). Not writing a score.")
+        print(json.dumps(checks, indent=1))
+        return 3
+
+    # Verified. NOW read the held outcomes and score the SAVED picks directly (not regenerated), matched by
+    # (patient id, candidate id).
+    outcomes = load_outcomes(load_tesla_full(path))
+    labeled = attach_outcomes(blind, outcomes)
+    frozen_picks = manifest["picks"]
+    frozen_abstain = manifest["abstain"]
+    frozen_extras = OrderedDict([
+        ("control_per_shift", manifest["control_per_shift"]),
+        ("evidence_weights_lopo", _fold_weights_report(model))])
+    reveal = score_reveal(labeled, frozen_picks, frozen_abstain, frozen_extras)
+    reveal["lock_verification"] = checks
+    reveal["picks_hash_matches_committed_lock"] = checks["picks_manifest_sha256"]
+    reveal["picks_manifest_sha256"] = committed["picks_manifest_sha256"]
+    reveal["model_sha256"] = committed["model_sha256"]
+    reveal["scoring_code_sha256"] = committed["scoring_code_sha256"]
     reveal["power"] = power_needed(discordant_rate=_observed_discordant_rate(reveal))
     vf.write_json(EXP / "reveal.json", reveal)                   # cohort aggregates + coded rows: safe to commit
     vf.write_json(LOCAL / "reveal-full.json", reveal)            # local copy
     print(json.dumps(OrderedDict([
+        ("lock_verification", reveal["lock_verification"]),
         ("summary_ge1_hit_rate", reveal["summary_ge1_hit_rate"]),
         ("paired_contrast", reveal["paired_contrast"]),
         ("gained", reveal["patients_gained_a_hit_vs_baseline"]),
         ("lost", reveal["patients_lost_a_hit_vs_baseline"]),
-        ("power", reveal["power"]),
-        ("picks_hash_matches_committed_lock", reveal["picks_hash_matches_committed_lock"])]), indent=1))
+        ("power", reveal["power"])]), indent=1))
     return 0
 
 

@@ -1,6 +1,6 @@
 {
  "format": "qhl-vaccine-benchmark-weights/1",
- "made_utc": "2026-12-07T14:56:36Z",
+ "made_utc": "2026-12-07T15:39:56Z",
  "k_median_number_predicting": 8.0,
  "fold_weights_lopo": {
   "3": {
