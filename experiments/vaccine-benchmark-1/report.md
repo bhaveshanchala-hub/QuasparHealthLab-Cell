@@ -169,6 +169,39 @@ rate, with α 0.05 and power 0.80, needs ≈ **196 discordant pairs ≈ 391 pati
 (Connor 1987 McNemar normal approximation). TESLA has 6. The benchmark is
 therefore **descriptive only**; it cannot certify or refute a 10-point effect.
 
+## IMPROVE audit — the nearest independent cohort (Part B)
+
+`improve-audit.md` audits the IMPROVE dataset (Borch/Hadrup, *Front Immunol*
+2024, PMID 38633261) as a candidate independent existing-recognition cohort,
+with the per-candidate recognition labels kept **unread** so the cohort stays
+usable as a blind test. IMPROVE is the right *kind* of data — 70 patients,
+DNA-barcoded pMHC multimers, pre-existing recognition resolved **per individual
+candidate** — across three sub-cohorts (Kristensen melanoma 26, Holm urothelial
+24, Moss basket 20).
+
+**It does not qualify on the openly released data: 0 of 70 patients usable
+today.** Two gates fail. (1) The only openly committed per-candidate table,
+`In_house_neoepitope_for_CV.tsv`, carries just `Mut_peptide / HLA_allele /
+response` — **no patient identifier**, so per-patient pools and a three-test
+budget cannot be formed. (2) **None of the 27 selection-time features** are in
+the repository, and the raw per-patient sequencing to regenerate them is not
+deposited — so neither the binding baseline nor the evidence model can even
+produce picks. Two Helios inputs (`measured_affinity`, a methods-agreement
+count) do not exist in IMPROVE at all, and IMPROVE is in any case its own
+random forest's cross-validation training data. Measured binding, stability and
+prior-teams predictions were each checked explicitly (audit §"Which Helios
+inputs were genuinely available").
+
+Because no cohort qualifies, **Part C's frozen challenger-vs-comparator run was
+not executed on IMPROVE** — it cannot be, without patient IDs and features.
+Instead `dr-qiang-request.md` states the exact missing fields and the smallest
+non-identifying request: for the **melanoma TIL-ACT cohort (Kristensen, 26
+patients)** — the closest match to TESLA's cancer type — the per-candidate
+feature table IMPROVE already computed, with a **coded** patient-ID column
+added and the `response` outcomes **withheld by a separate evaluator**. That one
+addition would let the already-registered lock→verify→reveal flow run once,
+blind, on an independent cohort.
+
 ## Reproducible commands
 
 ```bash

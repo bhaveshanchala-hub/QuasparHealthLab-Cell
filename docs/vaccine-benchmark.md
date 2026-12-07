@@ -25,6 +25,8 @@ in the evidence audit.
 | `experiments/vaccine-benchmark-1/report.md` | Full technical report + the director's answer. |
 | `experiments/vaccine-benchmark-1/research-summary.md` | Plain-language public summary (favorable / null / unfavorable). |
 | `experiments/vaccine-benchmark-1/blinded-request.md` | Registered two-phase blinded-cohort request for independent validation. |
+| `experiments/vaccine-benchmark-1/improve-audit.md` | Part B: blinded audit of the IMPROVE cohort (70 patients) as an independent recognition benchmark — verdict **0 of 70 usable on open data**. |
+| `experiments/vaccine-benchmark-1/dr-qiang-request.md` | Part C: the exact missing fields and smallest non-identifying data request (Kristensen melanoma 26) to make an independent blind run possible. |
 | `src/vaccine_benchmark.py` | Engine: four methods, LOPO fit, freeze-before-reveal, paired contrast, power. |
 | `src/helios_neo.py` + Neoantigens tab in `src/workspace.py` / `workspace.html` | In-app per-case explanation (Part 5). |
 | `tests/test_vaccine_benchmark.py`, `tests/test_helios_neo.py` | Dependency-free tests (the licensed-data reveal test self-skips when TESLA is absent). |
