@@ -1,0 +1,16 @@
+{
+ "panels": 2186,
+ "benchmark_genes": 1001,
+ "panel_gene_pairs_eligible": 1782715,
+ "eligible_pairs_withheld_by_cell_interaction": 873145,
+ "transfer_panels": {
+  "Bowel": 460,
+  "CNS/Brain": 29,
+  "Lung": 422,
+  "Pancreas": 184,
+  "Skin": 92,
+  "Uterus": 92
+ },
+ "model_version": "helios-shortlist-0.2.0",
+ "labels_read": "none: predict uses pretreatment inputs, training effects and training-line resolution only"
+}

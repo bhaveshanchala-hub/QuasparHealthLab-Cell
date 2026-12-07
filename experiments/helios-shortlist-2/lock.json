@@ -1,0 +1,18 @@
+{
+ "format": "qhl-helios-shortlist-lock/2",
+ "experiment_id": "helios-shortlist-2",
+ "made_utc": "2026-12-07T02:01:47Z",
+ "model_version": "helios-shortlist-0.2.0",
+ "statement": "The cell_interaction model, its predictions and the transfer predictions are fixed here. No held-out effect was read to make them. The held-out panels were scored once before, in helios-shortlist-1; this is a second look and a DEVELOPMENT benchmark.",
+ "local_inputs_sha256": {
+  "model.npz": "b86474fd953339d787c42e55cce839f2c6499206c9f30216ad3bb48e63671c93",
+  "predictions.npz": "0fc36b3651c665d751e68ade77a68b652eddc7f10e5f562754ac230e724175b9"
+ },
+ "committed_sha256": {
+  "plan.json": "c688413bf71b470f144cfe91617b991b56e7509549b2ec7a02979b2b7c9d613a",
+  "contexts.json": "094a2a38d67dc5ea0d9385175e62e438f65be5f615a49394f6bff3899c50f7f5",
+  "model.json": "f951aad8337fc40489afbfb66cf5260a834e3b042fe1f01adeefed11399f2fa5",
+  "predict-audit.json": "b44d87b8a9653f7c5cf45fa0a63f0237e81917a3142605690705580fe9d5bacc"
+ },
+ "helios_shortlist_1_lock_sha256": "ee6e207735ce884fd272a06a53b3623c1590dd648dbd2b385f273a57a1acc785"
+}
