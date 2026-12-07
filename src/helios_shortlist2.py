@@ -875,6 +875,40 @@ def order_reliability(tr, pred, sd_pair, tol, cat_idx, direction, n_cat):
     return agree, total, unresolved
 
 
+def regression_check(valid, cats, lines, tr, mm):
+    """Confirm the vectorized scorer reproduces helios-shortlist-1's committed category-A numbers for the
+    three v1 models. If this fails, the rewrite is wrong and scoring must not proceed."""
+    v1 = hs.read_json(SRC_EXP / "result.json")["directions"]["decrease"]
+    a = v1["by_category"]["familiar_compound_unseen_line"]
+    mask = valid & (cats == "familiar_compound_unseen_line")[:, None]
+    rows = []
+    ok_all = True
+
+    def cmp(name, got, want, tol=1e-6):
+        nonlocal ok_all
+        passed = want is not None and abs(got - want) <= tol
+        ok_all = ok_all and passed
+        rows.append(OrderedDict([("check", name), ("got", round(float(got), 6)), ("want", want), ("ok", passed)]))
+
+    for metric in ("best_in_top3", "recovered", "regret"):
+        for model in ("ccm", "candidate_only", "cell_aware"):
+            cmp(f"{metric}.{model}", _mean(mm[model][metric], mask), a[metric][model])
+    for metric in ("best_in_top3", "recovered", "regret"):
+        cmp(f"zero_ref.{metric}", _mean(tr["ref"][metric], mask), a["zero_change_reference"][metric])
+    den = mask.sum(1).astype(np.float64)
+    boot = group_boot(lines, np.where(mask, mm["cell_aware"]["recovered"], 0).sum(1),
+                      np.where(mask, mm["candidate_only"]["recovered"], 0).sum(1), den)
+    want = v1["primary"]["paired"]
+    for got_key, want_key in (("a_interval", "cell_aware_ci"), ("b_interval", "candidate_only_ci"),
+                              ("interval", "paired_diff_ci")):
+        for k in (0, 1):
+            cmp(f"recovered_bootstrap.{want_key}[{k}]", boot[got_key][k], want[want_key][k])
+    cmp("recovered_bootstrap.paired_diff", boot["difference"], want["paired_diff"])
+    cmp("scored_pairs", float(valid.sum()), float(sum(d["scored_panel_gene_pairs"]
+        for d in hs.read_json(SRC_EXP / "result.json")["directions"].values()) / 2))
+    return OrderedDict([("reproduces_helios_shortlist_1", ok_all), ("checks", rows)])
+
+
 def _ranks(x):
     r = np.empty(len(x), int); r[np.argsort(-x, kind="stable")] = np.arange(1, len(x) + 1)
     return r
@@ -1001,6 +1035,13 @@ def command_score(args):
             block["by_category"][c] = doc
         _tick(t0, f"{direction}: categories done")
         if direction == "decrease":
+            reg = regression_check(valid, cats, lines, tr, mm)
+            result["regression_vs_helios_shortlist_1"] = reg
+            if not reg["reproduces_helios_shortlist_1"]:
+                bad = [r for r in reg["checks"] if not r["ok"]]
+                raise SystemExit("vectorized scorer does not reproduce helios-shortlist-1: "
+                                 + json.dumps(bad))
+            _tick(t0, "regression check vs helios-shortlist-1 passed")
             by_type = OrderedDict()
             for c in cat_names:
                 by_type[c] = OrderedDict()
