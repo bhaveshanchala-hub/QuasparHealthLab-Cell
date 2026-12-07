@@ -1,0 +1,304 @@
+{
+ "format": "qhl-vaccine-benchmark-reveal/1",
+ "made_utc": "2026-12-07T14:56:39Z",
+ "endpoint": ">=1 confirmed hit in up to three picks, per eligible patient",
+ "budget": 3,
+ "binder_floor_nm": 500.0,
+ "provenance": "computed locally from TESLA Table S4 (licensed, not redistributed); only these aggregates, coded per-patient rows, and the frozen pick-hash are committed.",
+ "development_only": "TESLA was opened in vaccine-feasibility-1; this is development evidence, not an independent confirmation.",
+ "n_patients": 6,
+ "n_eligible": 6,
+ "summary_ge1_hit_rate": {
+  "binding_baseline": {
+   "ge1_hit_rate": 0.6667,
+   "n_scored": 6
+  },
+  "evidence_model": {
+   "ge1_hit_rate": 0.6667,
+   "n_scored": 6
+  },
+  "shortlist_selection": {
+   "ge1_hit_rate": 0.5,
+   "n_scored": 6
+  },
+  "wrong_patient_control": {
+   "ge1_hit_rate": 0.5333,
+   "n_scored": 6
+  },
+  "random_pick": {
+   "ge1_hit_rate": 0.1749,
+   "n_scored": 6
+  },
+  "ceiling": {
+   "ge1_hit_rate": 1.0,
+   "n_scored": 6
+  }
+ },
+ "challenger": "shortlist_selection",
+ "comparator": "binding_baseline",
+ "paired_contrast": {
+  "resampling_unit": "patient",
+  "n_paired_patients": 6,
+  "challenger_hit_rate": 0.5,
+  "comparator_hit_rate": 0.6667,
+  "observed_rate_difference": -0.1667,
+  "discordant_challenger_only": 1,
+  "discordant_comparator_only": 2,
+  "concordant_both_hit": 2,
+  "concordant_neither_hit": 1,
+  "ci95_rate_difference": [
+   -0.6667,
+   0.3333
+  ],
+  "mcid_abs_rate_gain": 0.1,
+  "meets_mcid_point_estimate": false
+ },
+ "patients_gained_a_hit_vs_baseline": [
+  "P2"
+ ],
+ "patients_lost_a_hit_vs_baseline": [
+  "P3",
+  "P1"
+ ],
+ "per_patient": [
+  {
+   "coded_id": "P4",
+   "pool_candidates": 97,
+   "eligible": true,
+   "binding_baseline": {
+    "status": "hit",
+    "hits": 1,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "evidence_model": {
+    "status": "hit",
+    "hits": 1,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "shortlist_selection": {
+    "status": "hit",
+    "hits": 2,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "wrong_patient_control": {
+    "mean_hit_rate_over_shifts": 1.0
+   },
+   "gain_vs_baseline": "both_hit"
+  },
+  {
+   "coded_id": "P2",
+   "pool_candidates": 108,
+   "eligible": true,
+   "binding_baseline": {
+    "status": "miss",
+    "hits": 0,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "evidence_model": {
+    "status": "hit",
+    "hits": 1,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "shortlist_selection": {
+    "status": "hit",
+    "hits": 1,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "wrong_patient_control": {
+    "mean_hit_rate_over_shifts": 0.4
+   },
+   "gain_vs_baseline": "gained"
+  },
+  {
+   "coded_id": "P3",
+   "pool_candidates": 97,
+   "eligible": true,
+   "binding_baseline": {
+    "status": "hit",
+    "hits": 1,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "evidence_model": {
+    "status": "miss",
+    "hits": 0,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "shortlist_selection": {
+    "status": "miss",
+    "hits": 0,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "wrong_patient_control": {
+    "mean_hit_rate_over_shifts": 0.0
+   },
+   "gain_vs_baseline": "lost"
+  },
+  {
+   "coded_id": "P5",
+   "pool_candidates": 89,
+   "eligible": true,
+   "binding_baseline": {
+    "status": "miss",
+    "hits": 0,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "evidence_model": {
+    "status": "hit",
+    "hits": 1,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "shortlist_selection": {
+    "status": "miss",
+    "hits": 0,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "wrong_patient_control": {
+    "mean_hit_rate_over_shifts": 0.8
+   },
+   "gain_vs_baseline": "neither_hit"
+  },
+  {
+   "coded_id": "P1",
+   "pool_candidates": 144,
+   "eligible": true,
+   "binding_baseline": {
+    "status": "hit",
+    "hits": 1,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "evidence_model": {
+    "status": "miss",
+    "hits": 0,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "shortlist_selection": {
+    "status": "miss",
+    "hits": 0,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "wrong_patient_control": {
+    "mean_hit_rate_over_shifts": 0.0
+   },
+   "gain_vs_baseline": "lost"
+  },
+  {
+   "coded_id": "P6",
+   "pool_candidates": 73,
+   "eligible": true,
+   "binding_baseline": {
+    "status": "hit",
+    "hits": 1,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "evidence_model": {
+    "status": "hit",
+    "hits": 1,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "shortlist_selection": {
+    "status": "hit",
+    "hits": 1,
+    "tested_picks": 3,
+    "unknown_picks": 0
+   },
+   "wrong_patient_control": {
+    "mean_hit_rate_over_shifts": 1.0
+   },
+   "gain_vs_baseline": "both_hit"
+  }
+ ],
+ "evidence_weights_lopo": {
+  "3": {
+   "bias": -3.418,
+   "net_affinity": 0.5112,
+   "measured_affinity": 0.2931,
+   "tumor_abundance": 0.4653,
+   "binding_stability": 0.2615,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "2": {
+   "bias": -3.259,
+   "net_affinity": 0.755,
+   "measured_affinity": 0.4512,
+   "tumor_abundance": 0.5991,
+   "binding_stability": 0.1787,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "1": {
+   "bias": -3.2264,
+   "net_affinity": 0.5327,
+   "measured_affinity": 0.306,
+   "tumor_abundance": 0.2801,
+   "binding_stability": 0.2824,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "12": {
+   "bias": -3.1813,
+   "net_affinity": 0.7434,
+   "measured_affinity": 0.3238,
+   "tumor_abundance": 0.4551,
+   "binding_stability": 0.2187,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "16": {
+   "bias": -3.0699,
+   "net_affinity": 0.7331,
+   "measured_affinity": 0.3907,
+   "tumor_abundance": 0.4387,
+   "binding_stability": 0.2194,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "10": {
+   "bias": -3.1077,
+   "net_affinity": 0.519,
+   "measured_affinity": 0.4126,
+   "tumor_abundance": 0.5631,
+   "binding_stability": 0.1709,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  }
+ },
+ "overlap_note": "NETMHC_PAN_BINDING_AFFINITY is NetMHCpan output (trained on external IEDB binding data); its training may overlap TESLA HLA alleles but not the recognition labels. evidence_model and shortlist_selection are fit only on TESLA features, LOPO.",
+ "picks_hash_matches_committed_lock": true,
+ "picks_manifest_sha256": "45471345f95c6ed459b5ba8bf049edfa6d73e7af68548da7d4e32ec87c9998da",
+ "power": {
+  "mcid_abs_rate_gain": 0.1,
+  "assumed_discordant_pair_rate": 0.5,
+  "implied_p10_challenger_only": 0.3,
+  "implied_p01_comparator_only": 0.2,
+  "alpha": 0.05,
+  "power": 0.8,
+  "n_discordant_pairs_needed": 196,
+  "n_patients_needed": 391,
+  "method": "Connor (1987) McNemar paired-binary normal approximation",
+  "note": "Holding the net MCID fixed, a higher discordant-pair rate dilutes the per-pair effect and needs MORE patients; psi<delta is infeasible (clamped to psi=delta)."
+ }
+}
