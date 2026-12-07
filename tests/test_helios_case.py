@@ -6,6 +6,8 @@ Model-free behavior (normalization, the manual/unsupported path, versioned locks
 import parsers) is tested unconditionally. The supported predictive-rank path needs the fitted model, which
 is absent in a fresh CI checkout (.data-cache is git-ignored), so those assertions are gated on its presence.
 """
+import csv
+import io
 import os
 import sys
 import unittest
@@ -172,6 +174,119 @@ class OutcomeMatching(unittest.TestCase):
         self.assertEqual(status["D2"], "unknown")
         self.assertEqual(status["D3"], "unknown")
         self.assertNotIn(status["D2"], ("negative", "miss"))
+
+
+def parse_results_csv(text):
+    """Parse an exported results CSV exactly as the browser's parseOutcomeRows does: header-named columns,
+    the shared-control row skipped, blank measured cells kept as 'unknown' (None), and the lock version/digest
+    the file was sealed against carried through so a stale export is caught. This is the browser-to-scorer
+    round trip exercised in Python."""
+    reader = csv.DictReader(io.StringIO(text))
+    rows = []
+    top = {"case_id": None, "endpoint_direction": None, "effect_unit": None,
+           "lock_version": None, "lock_sha256": None}
+    for r in reader:
+        if (r.get("role") or "").strip().lower() == "shared_control":
+            continue
+        for k, col in (("case_id", "case_id"), ("endpoint_direction", "endpoint_direction"),
+                       ("effect_unit", "effect_unit"), ("lock_version", "lock_version"),
+                       ("lock_sha256", "lock_sha256")):
+            if not top[k] and (r.get(col) or "").strip():
+                top[k] = r[col].strip()
+        m = (r.get("measured_effect") or "").strip()
+        rows.append({"candidate_id": (r.get("candidate_id") or "").strip(),
+                     "measured_effect": m if m != "" else None,
+                     "case_id": (r.get("case_id") or "").strip() or None,
+                     "endpoint_direction": (r.get("endpoint_direction") or "").strip() or None,
+                     "material_units": (r.get("material_units") or "").strip() or None,
+                     "lock_version": (r.get("lock_version") or "").strip() or None,
+                     "lock_sha256": (r.get("lock_sha256") or "").strip() or None})
+    top["rows"] = rows
+    return top
+
+
+class RoundTripScoring(unittest.TestCase):
+    """C2: export a blank results file, reimport it, and prove the scorer's arithmetic and its refusals.
+    These run without the fitted model: blood_case is unsupported for a predictive rank, so rank() withholds
+    and the selection is built by manual overrides — exactly the no-weights path."""
+    def setUp(self):
+        self.case, _ = hc.normalize_case(blood_case())
+        self.doc = hc.rank(self.case)
+        self.pl = hc.plan(self.case, self.doc,
+                          overrides=[{"select": "D1"}, {"select": "D2"}, {"select": "D3"}])
+        self.lk = hc.lock(self.case, self.pl, version=1)
+        self.ex = hc.exports(self.case, self.doc, self.pl, lock_doc=self.lk)
+        self.blank = parse_results_csv(self.ex["results_table_csv"])
+
+    def test_blank_export_round_trips_to_zero_tested_three_unknown(self):
+        sc = hc.score(self.case, self.lk, self.blank)
+        self.assertTrue(sc["matched"], sc.get("mismatches"))
+        self.assertEqual(sc["n_tested"], 0)
+        self.assertEqual(sc["n_unknown"], 3)
+        self.assertTrue(all(r["status"] == "unknown" for r in sc["per_candidate"]))
+
+    def test_one_measured_two_blank_is_one_tested_two_unknown(self):
+        outcomes = self.blank
+        # the researcher fills in one cell and leaves the other two blank
+        outcomes["rows"][0]["measured_effect"] = -0.55
+        sc = hc.score(self.case, self.lk, outcomes)
+        self.assertTrue(sc["matched"], sc.get("mismatches"))
+        self.assertEqual(sc["n_tested"], 1)
+        self.assertEqual(sc["n_unknown"], 2)
+        statuses = sorted(r["status"] for r in sc["per_candidate"])
+        self.assertEqual(statuses, ["positive", "unknown", "unknown"])
+
+    def test_the_scorer_verifies_the_lock_digest(self):
+        tampered = dict(self.lk)
+        tampered["locked"] = dict(self.lk["locked"])
+        tampered["locked"]["gene"] = "ALK"          # sha no longer matches the altered body
+        sc = hc.score(self.case, tampered, self.blank)
+        self.assertFalse(sc["matched"])
+        self.assertTrue(any("digest" in m for m in sc["mismatches"]))
+
+    def test_mixed_cases_are_refused(self):
+        outcomes = self.blank
+        outcomes["rows"][1]["case_id"] = "CASE-OTHER-999"
+        sc = hc.score(self.case, self.lk, outcomes)
+        self.assertFalse(sc["matched"])
+        self.assertTrue(any("mixes cases" in m or "CASE-OTHER-999" in m for m in sc["mismatches"]))
+
+    def test_duplicate_candidate_ids_are_refused(self):
+        outcomes = self.blank
+        outcomes["rows"].append(dict(outcomes["rows"][0]))      # D1 twice
+        sc = hc.score(self.case, self.lk, outcomes)
+        self.assertFalse(sc["matched"])
+        self.assertTrue(any("duplicate" in m for m in sc["mismatches"]))
+
+    def test_mismatched_units_are_refused(self):
+        outcomes = self.blank
+        outcomes["rows"][0]["material_units"] = "99"            # planned units are 2
+        sc = hc.score(self.case, self.lk, outcomes)
+        self.assertFalse(sc["matched"])
+        self.assertTrue(any("material units" in m for m in sc["mismatches"]))
+
+    def test_a_stale_export_from_before_an_override_is_refused(self):
+        # export a file against lock v1, then override to a new lock v2, then try to import the v1 file
+        v1_file = parse_results_csv(self.ex["results_table_csv"])
+        pl2 = hc.plan(self.case, self.doc, base_shortlist=["D1", "D2", "D3"],
+                      overrides=[{"remove": "D3", "reason": "toxic batch", "initials": "BA"},
+                                 {"add": "D4", "reason": "documented alternative", "initials": "BA"}])
+        lk2 = hc.lock(self.case, pl2, version=2, previous=self.lk)
+        self.assertNotEqual(lk2["sha256"], self.lk["sha256"])
+        sc = hc.score(self.case, lk2, v1_file)
+        self.assertFalse(sc["matched"])
+        self.assertTrue(any("stale" in m for m in sc["mismatches"]))
+
+    def test_a_current_export_is_accepted_after_an_override(self):
+        # the correctly re-exported file (sealed against lock v2) must match
+        pl2 = hc.plan(self.case, self.doc, base_shortlist=["D1", "D2", "D3"],
+                      overrides=[{"remove": "D3", "reason": "toxic batch", "initials": "BA"},
+                                 {"add": "D4", "reason": "documented alternative", "initials": "BA"}])
+        lk2 = hc.lock(self.case, pl2, version=2, previous=self.lk)
+        ex2 = hc.exports(self.case, self.doc, pl2, lock_doc=lk2)
+        sc = hc.score(self.case, lk2, parse_results_csv(ex2["results_table_csv"]))
+        self.assertTrue(sc["matched"], sc.get("mismatches"))
+        self.assertEqual(sc["n_unknown"], 3)
 
 
 class Exports(unittest.TestCase):

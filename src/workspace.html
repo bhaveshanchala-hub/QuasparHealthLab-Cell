@@ -1990,43 +1990,70 @@ function renderScoreBox() {
   return wrap;
 }
 function parseOutcomeRows(text) {
-  // Accepts either the exported results CSV (header names columns, incl. case_id) or a bare
-  // candidate_id,measured_effect pair. Returns {case_id, rows}; case_id is null when the file carries none.
+  // Accepts either the exported results CSV (header names columns: case_id, endpoint_direction,
+  // material_units, measured_effect, lock_version, lock_sha256, role, …) or a bare
+  // candidate_id,measured_effect pair. Returns {case_id, endpoint_direction, lock_version, lock_sha256, rows};
+  // each field is null when the file carries none. Blank measured cells are kept null (unknown, not tested).
+  // The shared-control row is skipped: it is not a candidate to score.
   const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const rows = [];
-  let caseId = null;
-  const split = l => l.split(",").map(s => s.trim());
+  let caseId = null, direction = null, lockVer = null, lockSha = null;
+  // A proper CSV field split: the exported results file quotes its effect_unit, which itself contains
+  // commas ("…counts per 10,000…"), so a naive split on "," would misalign every later column (measured_effect,
+  // lock_sha256). Honour double quotes and "" escapes.
+  const split = l => {
+    const out = []; let cur = "", q = false;
+    for (let i = 0; i < l.length; i++) {
+      const c = l[i];
+      if (q) { if (c === '"') { if (l[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { out.push(cur); cur = ""; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out.map(s => s.trim());
+  };
   const header = lines.length ? split(lines[0]).map(h => h.toLowerCase()) : [];
   const hasHeader = header.includes("candidate_id") || header.includes("measured_effect");
+  const numOrNull = v => { const m = parseFloat(v); return isNaN(m) ? null : m; };
   if (hasHeader) {
-    const ci = header.indexOf("candidate_id");
-    const mi = header.indexOf("measured_effect");
-    const ki = header.indexOf("case_id");
+    const idx = n => header.indexOf(n);
+    const ci = idx("candidate_id"), mi = idx("measured_effect"), ki = idx("case_id"),
+      di = idx("endpoint_direction"), ui = idx("material_units"), lv = idx("lock_version"),
+      ls = idx("lock_sha256"), ro = idx("role");
     for (const line of lines.slice(1)) {
       const p = split(line);
-      if (ki >= 0 && p[ki]) caseId = caseId || p[ki];
-      const id = ci >= 0 ? (p[ci] || "") : "";
+      const at = i => (i >= 0 ? (p[i] ?? "") : "");
+      if (ki >= 0 && at(ki)) caseId = caseId || at(ki);
+      if (di >= 0 && at(di)) direction = direction || at(di);
+      if (lv >= 0 && at(lv)) lockVer = lockVer || at(lv);
+      if (ls >= 0 && at(ls)) lockSha = lockSha || at(ls);
+      if (ro >= 0 && at(ro).toLowerCase() === "shared_control") continue;   // not a scored candidate
+      const id = at(ci);
       if (!id) continue;
-      const m = mi >= 0 ? parseFloat(p[mi]) : NaN;
-      rows.push({candidate_id: id, measured_effect: isNaN(m) ? null : m});
+      rows.push({candidate_id: id, measured_effect: mi >= 0 ? numOrNull(p[mi]) : null,
+        case_id: at(ki) || null, endpoint_direction: at(di) || null,
+        material_units: ui >= 0 && at(ui) !== "" ? at(ui) : null,
+        lock_version: at(lv) || null, lock_sha256: at(ls) || null});
     }
   } else {
     for (const line of lines) {
       const p = split(line);
       const id = p[0] || "";
       if (!id || /candidate/i.test(id)) continue;
-      const m = parseFloat(p[1]);
-      rows.push({candidate_id: id, measured_effect: isNaN(m) ? null : m});
+      rows.push({candidate_id: id, measured_effect: numOrNull(p[1])});
     }
   }
-  return {case_id: caseId, rows};
+  return {case_id: caseId, endpoint_direction: direction, lock_version: lockVer, lock_sha256: lockSha, rows};
 }
 async function scoreCase() {
   const parsed = parseOutcomeRows($("mc-outcomes").value);
   // If the file names a case_id, carry it through so a result file from the wrong case is refused on the
   // case id; otherwise fall back to the loaded case (a bare two-column paste is taken to be for this case).
+  // The file's own lock version/digest ride along so a stale export (e.g. from before an override) is caught.
   const outcomes = {case_id: parsed.case_id || mcState.case.case_id, endpoint_direction: mcState.case.direction,
-    effect_unit: mcTemplate ? mcTemplate.effect_unit : "", rows: parsed.rows};
+    effect_unit: mcTemplate ? mcTemplate.effect_unit : "", lock_version: parsed.lock_version,
+    lock_sha256: parsed.lock_sha256, rows: parsed.rows};
   const {ok, data} = await caseCall("score", {case: mcState.case, lock: mcState.lock, outcomes});
   const box = clear($("mc-score-out"));
   if (!ok) { box.append(el("div", {class: "mc-banner warn", text: data.error || "Score refused."})); return; }

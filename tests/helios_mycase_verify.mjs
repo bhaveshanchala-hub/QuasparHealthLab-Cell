@@ -115,6 +115,64 @@ try {
   check("a results file from the wrong case is refused, naming the case-id mismatch",
     /refused/i.test(wrongTxt) && /case_id/i.test(wrongTxt), wrongTxt.replace(/\s+/g, " ").slice(0, 110));
 
+  // (C2) round-trip the ACTUAL exported blank file (it quotes effect_unit, which contains commas — the
+  // parser must honour the quotes or every later column misaligns), then prove a stale export is refused.
+  const blankV1 = await page.evaluate(() => mcState.exports.results_table_csv);
+  const sel = await page.evaluate(() => (mcState.lock.locked.selection || []).slice());
+  const caseIdNow = await page.evaluate(() => mcState.case.case_id);
+  const nSel = sel.length;
+  const scoreAndRead = async (csv) => {
+    // clear the previous result first, so we wait for THIS score's banner, not a lingering one
+    await page.evaluate(() => { const b = document.querySelector("#mc-score-out"); if (b) b.innerHTML = ""; });
+    await page.fill("#mc-outcomes", csv);
+    await scoreBtn.click();
+    await page.waitForFunction(() => {
+      const b = document.querySelector("#mc-score-out .mc-banner");
+      return !!b && /Matched to lock|refused/i.test(b.textContent || "");
+    }, null, { timeout: 60000 });
+    return (await page.locator("#mc-score-out .mc-banner").first().textContent() || "").replace(/\s+/g, " ");
+  };
+  const blankBanner = await scoreAndRead(blankV1);
+  check("the untouched exported blank file reimports as all-unknown (0 tested)",
+    /Matched to lock/.test(blankBanner) && /Tested 0,/.test(blankBanner) && new RegExp(`unknown ${nSel}\\b`).test(blankBanner),
+    blankBanner.slice(0, 90));
+
+  // one measured cell, the rest blank -> exactly one tested
+  const partial = "case_id,candidate_id,measured_effect\n" +
+    sel.map((cid, i) => `${caseIdNow},${cid},${i === 0 ? "-0.55" : ""}`).join("\n");
+  const partialBanner = await scoreAndRead(partial);
+  check("a partial file (one measured, the rest blank) scores exactly one tested",
+    /Matched to lock/.test(partialBanner) && /Tested 1,/.test(partialBanner) && new RegExp(`unknown ${nSel - 1}\\b`).test(partialBanner),
+    partialBanner.slice(0, 90));
+
+  // apply an override in the UI: swap off the first selected candidate for one that is not selected; this
+  // makes a NEW lock version and re-exports. The blank file from the earlier version must then be refused.
+  const override = await page.evaluate((selIds) => {
+    const all = (mcState.case.candidates || []).map(c => c.candidate_id);
+    const put = all.find(i => !selIds.includes(i));
+    return { take: selIds[0], put };
+  }, sel);
+  await page.getByText(/Swap a candidate|change the plan/).click();
+  await page.selectOption("#mc-ov-remove", override.take);
+  await page.selectOption("#mc-ov-add", override.put);
+  await page.fill("#mc-ov-reason", "documented alternative fits the bench better");
+  await page.fill("#mc-ov-by", "BA");
+  await page.click("#mc-out .hr-form button.primary");
+  await page.waitForFunction(() => (mcState.lock && mcState.lock.version) >= 2, null, { timeout: 60000 });
+  // the score box was re-rendered by renderMyCase; re-open it and import the STALE v1 file
+  await page.getByText("Import measured outcomes and score against the lock").click();
+  const staleBanner = await scoreAndRead(blankV1);
+  check("a results file from before an override is refused as a stale export",
+    /refused/i.test(staleBanner), staleBanner.slice(0, 110));
+  const staleTxt = (await page.locator("#mc-score-out").textContent() || "").replace(/\s+/g, " ");
+  check("the stale-export refusal names the lock mismatch", /stale export/i.test(staleTxt), staleTxt.slice(0, 140));
+
+  // the correctly re-exported (v2) blank file is accepted again
+  const blankV2 = await page.evaluate(() => mcState.exports.results_table_csv);
+  const v2Banner = await scoreAndRead(blankV2);
+  check("the current (post-override) blank export is accepted",
+    /Matched to lock/.test(v2Banner) && /Tested 0,/.test(v2Banner), v2Banner.slice(0, 90));
+
   // (2) two cases in succession: load a different supported case; the output must switch to it
   // (renderMyCase rebuilds #mc-out only after its awaits, so wait for the new case id to land)
   await fillCase("CASE-SKIN-222", "CVCL_1381", "FOS", candCsv, "Skin");   // CVCL_1381 = Skin, held out

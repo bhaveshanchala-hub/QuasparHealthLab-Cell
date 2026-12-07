@@ -368,8 +368,15 @@ def exports(case, ranking_doc, plan_doc, outcome=None, lock_doc=None):
                     case["gene"], case["direction"], case["dose_uM"], case["exposure_hours"],
                     control["units"], control["cost"], "", "", "", case["model_version"], label])
 
-    rt_header = ["case_id", "result_id", "candidate_id", "token", "role", "predicted_effect",
-                 "predicted_effect_unit", "measured_effect", "outcome", "model_version", "label"]
+    # The results file carries, on every row, everything the scorer re-validates on reimport: the case id,
+    # endpoint direction, planned material units, and the lock version + digest it was sealed against. An
+    # override makes a new lock with a new digest, so a file exported from the earlier lock is detected as
+    # stale rather than silently recorded.
+    lock_version = lock_doc["version"] if lock_doc else ""
+    lock_sha = lock_doc["sha256"] if lock_doc else ""
+    rt_header = ["case_id", "result_id", "candidate_id", "token", "role", "endpoint_direction",
+                 "material_units", "predicted_effect", "effect_unit", "measured_effect", "outcome",
+                 "model_version", "lock_version", "lock_sha256", "label"]
     rt_rows = []
     pos = set((outcome or {}).get("positives", []))
     for i, cid in enumerate(selection, 1):
@@ -384,9 +391,11 @@ def exports(case, ranking_doc, plan_doc, outcome=None, lock_doc=None):
             elif cid in set(outcome.get("tested", [])):
                 call = "negative"
         rt_rows.append([case["case_id"], f"R{i:02d}", cid, tok_of.get(cid, ""), "test",
-                        eff_of.get(cid, ""), case["effect_unit"], measured, call, case["model_version"], label])
+                        case["direction"], units_of.get(cid, 1), eff_of.get(cid, ""), case["effect_unit"],
+                        measured, call, case["model_version"], lock_version, lock_sha, label])
     rt_rows.append([case["case_id"], f"R{len(selection) + 1:02d}", control["id"], "", "shared_control",
-                    "", case["effect_unit"], "", "control", case["model_version"], label])
+                    case["direction"], control["units"], "", case["effect_unit"], "", "control",
+                    case["model_version"], lock_version, lock_sha, label])
 
     return OrderedDict([
         ("study_plan_json", json.dumps(study, indent=1)),
@@ -400,14 +409,57 @@ def exports(case, ranking_doc, plan_doc, outcome=None, lock_doc=None):
 
 # ----------------------------------------------------------------- score (match measurements to the lock)
 
+def _measured_value(raw):
+    """A results cell is MEASURED only when it holds a number. Blank, whitespace or None means the candidate
+    was not run and stays unknown. Returns (value_or_None, is_blank, is_bad_number)."""
+    if raw is None:
+        return None, True, False
+    s = str(raw).strip()
+    if s == "":
+        return None, True, False
+    try:
+        return float(s), False, False
+    except (TypeError, ValueError):
+        return None, False, True
+
+
+def _lock_digest(lock_doc):
+    return hp.sha256_text(json.dumps(lock_doc["locked"], sort_keys=True))
+
+
 def score(case, lock_doc, outcomes):
     """Match imported outcomes to a locked case. `outcomes` is a dict:
-        {case_id, endpoint_direction, effect_unit, rows: [{candidate_id, measured_effect, recognized?}]}.
-    Measurements are accepted only when the case id, endpoint and unit match the lock; candidates not in the
-    outcome stay UNKNOWN (never scored negative). Returns per-candidate measured vs predicted and the
-    hits/misses summary over the locked selection."""
+        {case_id, endpoint_direction, effect_unit, lock_version, lock_sha256,
+         rows: [{candidate_id, measured_effect, recognized?, case_id?, material_units?,
+                 endpoint_direction?, lock_version?, lock_sha256?}]}.
+
+    Before any result is recorded the scorer re-validates the file against the lock:
+      * the lock's own SHA-256 is recomputed from its locked body and must match (a tampered lock is refused);
+      * the top-level case id, endpoint direction and effect unit must match the lock;
+      * every row's case id must match (a file that mixes cases is refused);
+      * candidate ids must be unique (a duplicated candidate is refused);
+      * each row's material units must match the case's planned units for that candidate;
+      * each row's endpoint direction, where present, must match the lock; and
+      * the file's lock version/digest, where present, must match the CURRENT lock — a file exported from an
+        earlier lock version (e.g. before an override) is refused as STALE rather than silently recorded.
+    Only then are measurements scored over the LOCKED selection: a numeric cell is TESTED, a blank cell stays
+    UNKNOWN (never scored negative), and candidates absent from the file also stay unknown."""
     locked = lock_doc["locked"]
     mismatches = []
+
+    # (0) lock integrity: the digest must be reproducible from the locked body itself.
+    recomputed = _lock_digest(lock_doc)
+    if recomputed != lock_doc.get("sha256"):
+        mismatches.append(f"lock digest does not verify: recomputed {recomputed[:12]}… "
+                          f"!= stored {str(lock_doc.get('sha256'))[:12]}… (the lock has been altered)")
+        return OrderedDict([("format", "qhl-helios-case-score/1"), ("matched", False),
+                            ("mismatches", mismatches),
+                            ("note", "measurements were refused: the lock itself failed its integrity check")])
+
+    cur_sha = lock_doc.get("sha256")
+    cur_ver = lock_doc.get("version")
+
+    # (1) top-level identity.
     if str(outcomes.get("case_id") or "").strip() != locked["case_id"]:
         mismatches.append(f"result case_id '{outcomes.get('case_id')}' != locked case_id '{locked['case_id']}'")
     if outcomes.get("endpoint_direction") and outcomes["endpoint_direction"] != locked["direction"]:
@@ -415,27 +467,74 @@ def score(case, lock_doc, outcomes):
                           f"'{locked['direction']}'")
     if outcomes.get("effect_unit") and outcomes["effect_unit"] != locked["effect_unit"]:
         mismatches.append(f"effect unit '{outcomes.get('effect_unit')}' != locked '{locked['effect_unit']}'")
+
+    # (1b) stale export: the file carries the lock it was sealed against; it must be the current lock.
+    file_sha = (outcomes.get("lock_sha256") or "").strip()
+    if file_sha and cur_sha and file_sha != cur_sha:
+        mismatches.append(f"stale export: results were sealed against lock {file_sha[:12]}… but the current "
+                          f"lock is {cur_sha[:12]}… — re-export from the current lock (an override makes a "
+                          f"new lock version)")
+    file_ver = outcomes.get("lock_version")
+    if file_ver not in (None, "") and cur_ver is not None and str(file_ver) != str(cur_ver):
+        mismatches.append(f"stale export: results carry lock version {file_ver} but the current lock is "
+                          f"version {cur_ver}")
+
+    # (2) per-row validation: mixed cases, duplicate ids, wrong units, per-row direction/lock.
+    rows = outcomes.get("rows", []) or []
+    units_of = {c["candidate_id"]: c.get("units") for c in case.get("candidates", [])}
+    seen = set()
+    for r in rows:
+        cid = str(r.get("candidate_id") or "").strip()
+        if not cid:
+            mismatches.append("a results row has no candidate_id")
+            continue
+        if cid in seen:
+            mismatches.append(f"duplicate candidate id '{cid}' in the results file")
+        seen.add(cid)
+        rc = r.get("case_id")
+        if rc not in (None, "") and str(rc).strip() != locked["case_id"]:
+            mismatches.append(f"row '{cid}' carries case_id '{rc}' != locked '{locked['case_id']}' "
+                              f"(the file mixes cases)")
+        rd = r.get("endpoint_direction")
+        if rd not in (None, "") and str(rd).strip() != locked["direction"]:
+            mismatches.append(f"row '{cid}' endpoint direction '{rd}' != locked '{locked['direction']}'")
+        ru = r.get("material_units")
+        if ru not in (None, "") and cid in units_of and units_of[cid] not in (None, ""):
+            try:
+                if int(float(ru)) != int(float(units_of[cid])):
+                    mismatches.append(f"row '{cid}' material units {ru} != planned {units_of[cid]}")
+            except (TypeError, ValueError):
+                mismatches.append(f"row '{cid}' has non-numeric material units '{ru}'")
+        rsha = (r.get("lock_sha256") or "").strip()
+        if rsha and cur_sha and rsha != cur_sha:
+            mismatches.append(f"row '{cid}' was sealed against a different lock ({rsha[:12]}…) — stale export")
+        _, _, bad = _measured_value(r.get("measured_effect"))
+        if bad:
+            mismatches.append(f"row '{cid}' has a non-numeric measured_effect '{r.get('measured_effect')}'")
+
     if mismatches:
         return OrderedDict([("format", "qhl-helios-case-score/1"), ("matched", False),
                             ("mismatches", mismatches),
-                            ("note", "measurements were refused: they do not belong to this locked case")])
+                            ("note", "measurements were refused before recording: they do not match the lock")])
 
+    # (3) score over the locked selection. Blank => unknown (not tested); a number => tested.
     selection = list(locked["selection"])
-    by_cand = {str(r.get("candidate_id")): r for r in outcomes.get("rows", [])}
+    by_cand = {str(r.get("candidate_id")): r for r in rows}
     per = []
     tested, positives = [], []
     for cid in selection:
         row = by_cand.get(cid)
-        if row is None:
+        measured, is_blank, _ = _measured_value(row.get("measured_effect")) if row is not None else (None, True, False)
+        if row is None or is_blank:
+            note = "not in the results file; stays unknown" if row is None else "blank measurement; stays unknown"
             per.append(OrderedDict([("candidate_id", cid), ("status", "unknown"),
-                                    ("measured_effect", None), ("note", "not measured; stays unknown")]))
+                                    ("measured_effect", None), ("note", note)]))
             continue
-        measured = row.get("measured_effect")
         tested.append(cid)
         recognized = row.get("recognized")
-        if recognized is None and measured is not None:
+        if recognized is None:
             sgn = -1.0 if locked["direction"] == "decrease" else 1.0
-            recognized = (sgn * float(measured)) > 0            # moved the endpoint the wanted way
+            recognized = (sgn * measured) > 0            # moved the endpoint the wanted way
         if recognized:
             positives.append(cid)
         per.append(OrderedDict([("candidate_id", cid), ("status", "positive" if recognized else "negative"),
@@ -445,6 +544,7 @@ def score(case, lock_doc, outcomes):
     return OrderedDict([
         ("format", "qhl-helios-case-score/1"), ("matched", True),
         ("case_id", locked["case_id"]), ("locked_sha256", lock_doc["sha256"]),
+        ("lock_version", cur_ver),
         ("gene", locked["gene"]), ("direction", locked["direction"]), ("effect_unit", locked["effect_unit"]),
         ("selection", selection), ("per_candidate", per),
         ("n_tested", len(tested)), ("n_positive", len(hits)),
