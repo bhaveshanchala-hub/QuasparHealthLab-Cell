@@ -1,6 +1,6 @@
 {
  "format": "qhl-vaccine-feasibility-audit/1",
- "made_utc": "2026-12-06T16:17:31Z",
+ "made_utc": "2026-12-07T02:36:44Z",
  "design": {
   "format": "qhl-vaccine-feasibility/1",
   "question": "Given a patient's candidate neoantigens, can a method rank the ones recognized by the patient's own T cells into a small test budget?",
@@ -30,9 +30,72 @@
     "recognized",
     "scores.<method> per candidate"
    ]
+  },
+  "separability": {
+   "obtainable_table": "TESLA Table S4 (licensed supplementary; used locally, never committed)",
+   "inputs_present": [
+    "NETMHC_PAN_BINDING_AFFINITY",
+    "MEASURED_BINDING_AFFINITY",
+    "TUMOR_ABUNDANCE",
+    "BINDING_STABILITY",
+    "FRAC_HYDROPHOBIC",
+    "AGRETOPICITY",
+    "FOREIGNNESS",
+    "MUTATION_POSITION",
+    "PEP_LEN",
+    "NUMBER_PREDICTING"
+   ],
+   "outcome_present": "VALIDATED",
+   "key": [
+    "PATIENT_ID",
+    "PMHC"
+   ],
+   "inputs_separable_from_outcome": true,
+   "retrospective_benchmark_feasible": true,
+   "missing_partner_inputs_for_retrospective": [],
+   "missing_partner_inputs_for_prospective": [
+    "per-patient 4-digit HLA genotype for a new patient (S4 covers only the 6 TESLA patients)",
+    "a fresh autologous T-cell recognition assay to generate the truth label for new candidates",
+    "raw candidate enumeration from tumor/normal sequencing (controlled Synapse syn21048999), to rank candidates the consortium did not synthesize"
+   ]
+  },
+  "panel_reconstruction_and_comparator": {
+   "panel_size": 10,
+   "order_key": "PMHC",
+   "reconstruction_rule": "consecutive non-overlapping panels by candidate id; partial remainder dropped; outcome-blind (never reads VALIDATED)",
+   "comparator_input": "NETMHC_PAN_BINDING_AFFINITY",
+   "comparator_direction": "ascending affinity",
+   "budget": 3,
+   "binder_floor_nm": 500.0,
+   "outcome_column": "VALIDATED",
+   "untested": "unknown; never scored as negative",
+   "reported": [
+    "hits_in_three",
+    "known_positives_missed",
+    "complete_misses_panels_with_positive_but_zero_recovered",
+    "abstentions",
+    "denominators"
+   ]
+  },
+  "shadow_mode": {
+   "name": "shadow-mode adoption",
+   "stage_1_shadow": "For each new patient, the ranker produces its top-BUDGET list but it does NOT change which candidates are synthesized or tested. The list is sealed and logged.",
+   "stage_2_compare": "Once the recognition assay reads out, compare the sealed top-BUDGET to the outcome and to the locked MHC-I-binding comparator on the same candidates, per patient, reporting hits-in-BUDGET, positives missed, and abstentions.",
+   "graduation_criteria": "Pre-registered before stage 1: a minimum number of shadow patients, and the ranker must not be worse than the locked comparator on recovered positives across those patients (paired, patient-clustered), with abstention honoured as 'no confident pick' rather than a forced spend.",
+   "stop_rules": "Any patient where the ranker would have displaced a tested positive it ranked below the budget is logged as a near-miss; a run of near-misses halts graduation.",
+   "never": "The shadow ranker never influences a real selection decision before graduation, and a graduated ranker still reports per patient, never a single collapsed score."
+  },
+  "gpu": {
+   "gpu_needed_for_this_benchmark": false,
+   "why": "the comparator is a sort of 608 rows and the panel metrics are counts; CPU is instant.",
+   "if_a_future_ranker_needed_a_gpu": {
+    "trigger": "only a learned sequence/structure ranker evaluated by leave-one-patient-out over more patients than TESLA provides",
+    "before_renting": "a named comparison, the CPU result to beat, and a spending cap the user approves in advance",
+    "rented_now": false
+   }
   }
  },
- "design_sha256": "eead4630db3dc6256369df7bbffc66d2550aa4f9d22076bca5fe13863da46b65",
+ "design_sha256": "4e0782fe893b60432705d211415294927ac343aec1aa431be3001cd152877365",
  "feasibility": {
   "n_patients": 6,
   "n_candidates": 608,

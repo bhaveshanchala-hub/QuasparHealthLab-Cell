@@ -26,9 +26,12 @@ per-patient positive count taken from the licensed table.
 
 Research-use only. Nothing here is a treatment recommendation.
 
-    python src/vaccine_feasibility.py audit     # public facts, access status, registered design
-    python src/vaccine_feasibility.py demo       # run the planner on the synthetic fixture (labelled synthetic)
-    python src/vaccine_feasibility.py score PATH  # run the planner on a local per-patient table (not committed)
+    python src/vaccine_feasibility.py audit        # public facts, access status, registered design
+    python src/vaccine_feasibility.py separate      # can inputs be separated from the outcome in what's obtainable?
+    python src/vaccine_feasibility.py lock-panels    # register the panel rule + comparator before any reveal
+    python src/vaccine_feasibility.py demo           # run the planner on the synthetic fixture (labelled synthetic)
+    python src/vaccine_feasibility.py score PATH      # run the per-patient planner on a local table (not committed)
+    python src/vaccine_feasibility.py panels PATH     # reconstruct ten-candidate panels from a local TESLA S4
 """
 import argparse
 import json
@@ -54,6 +57,21 @@ SEED = 20241206
 # under .data-cache/ should expose, per candidate: patient id, a method score column per method, and a
 # binary "recognized" truth label from the T-cell assay.
 EXPECTED_FIELDS = ("patient", "candidate", "recognized")
+
+# Reconstruction + locked comparator for the ten-to-three panel view (registered before any reveal).
+PANEL_SIZE = 10
+# The one established, pre-registered comparator: predicted MHC-I binding affinity (NetMHCpan, nM). Lower is
+# a stronger binder, so the panel is ranked by ascending affinity and the strongest BUDGET are picked.
+COMPARATOR_INPUT = "NETMHC_PAN_BINDING_AFFINITY"
+BINDER_FLOOR_NM = 500.0          # a candidate with predicted affinity > 500 nM is not a confident binder
+OUTCOME_COLUMN = "VALIDATED"      # binary T-cell recognition in TESLA Table S4
+PATIENT_COLUMN = "PATIENT_ID"
+CANDIDATE_COLUMN = "PMHC"
+# Table S4 candidate-level schema (column headers only — a schema, not redistributed table content). The
+# point of listing it is the separability finding: inputs and the outcome coexist at candidate level.
+S4_INPUT_COLUMNS = ("NETMHC_PAN_BINDING_AFFINITY", "MEASURED_BINDING_AFFINITY", "TUMOR_ABUNDANCE",
+                    "BINDING_STABILITY", "FRAC_HYDROPHOBIC", "AGRETOPICITY", "FOREIGNNESS",
+                    "MUTATION_POSITION", "PEP_LEN", "NUMBER_PREDICTING")
 
 
 def utc_now():
@@ -230,6 +248,10 @@ def design_record():
             ("synapse", "syn21048999, controlled access under a data-use agreement; not downloaded here."),
             ("local_only", "any obtained data lives under .data-cache/ (git-ignored); never committed."),
             ("expected_fields", list(EXPECTED_FIELDS) + ["scores.<method> per candidate"])])),
+        ("separability", separability()),
+        ("panel_reconstruction_and_comparator", panels_lock()["spec"]),
+        ("shadow_mode", shadow_mode_protocol()),
+        ("gpu", gpu_proposal()),
     ])
 
 
@@ -298,6 +320,284 @@ def _run(patients, label):
     ])
 
 
+# ----------------------------------------------------------------- separability finding (what's obtainable)
+
+def separability():
+    """Can the method's inputs be separated from the outcome using only the obtainable table? TESLA Table S4
+    ('master-bindings-selected') carries, per candidate, predictor columns AND the binary recognition outcome
+    (VALIDATED), keyed by patient and PMHC. So a retrospective ranking check needs no controlled join: the
+    established comparator's input (predicted MHC-I binding) and the truth label both live in the same public
+    supplementary. The controlled Synapse record is required only to go BEYOND this — raw reads, full HLA
+    typing, or new candidates — i.e. for a prospective deployment, not for this retrospective benchmark."""
+    return OrderedDict([
+        ("obtainable_table", "TESLA Table S4 (licensed supplementary; used locally, never committed)"),
+        ("inputs_present", list(S4_INPUT_COLUMNS)),
+        ("outcome_present", OUTCOME_COLUMN),
+        ("key", [PATIENT_COLUMN, CANDIDATE_COLUMN]),
+        ("inputs_separable_from_outcome", True),
+        ("retrospective_benchmark_feasible", True),
+        ("missing_partner_inputs_for_retrospective", []),
+        ("missing_partner_inputs_for_prospective", [
+            "per-patient 4-digit HLA genotype for a new patient (S4 covers only the 6 TESLA patients)",
+            "a fresh autologous T-cell recognition assay to generate the truth label for new candidates",
+            "raw candidate enumeration from tumor/normal sequencing (controlled Synapse syn21048999), to "
+            "rank candidates the consortium did not synthesize",
+        ]),
+    ])
+
+
+# ----------------------------------------------------------------- outcome-blind panel reconstruction + comparator
+
+def reconstruct_panels(candidates, panel_size=PANEL_SIZE):
+    """Group candidates by patient, order them by candidate id (a stable, label-blind, method-blind key),
+    and cut them into consecutive non-overlapping panels of `panel_size`; drop any remainder shorter than a
+    full panel. The rule never reads the recognition label, so it cannot stack positives — the panels are a
+    reconstruction, labelled as such, not a TESLA-defined grouping."""
+    by_patient = OrderedDict()
+    for c in candidates:
+        by_patient.setdefault(c["patient"], []).append(c)
+    panels = []
+    dropped_candidates = 0
+    dropped_positives = 0
+    for patient in sorted(by_patient):
+        items = by_patient[patient]
+        items = sorted(items, key=lambda c: str(c["candidate"]))
+        full = (len(items) // panel_size) * panel_size
+        for start in range(0, full, panel_size):
+            members = items[start:start + panel_size]
+            panels.append(OrderedDict([("patient", patient), ("panel_index", start // panel_size),
+                                       ("reconstructed", True), ("members", members)]))
+        for c in items[full:]:
+            dropped_candidates += 1
+            dropped_positives += 1 if c["recognized"] else 0
+    return panels, OrderedDict([("dropped_candidates_in_partial_panels", dropped_candidates),
+                                ("dropped_positives_in_partial_panels", dropped_positives)])
+
+
+def comparator_pick(members, budget=BUDGET, floor_nm=BINDER_FLOOR_NM):
+    """The locked comparator: rank a panel by ascending predicted MHC-I binding affinity and pick the
+    strongest `budget` binders. A candidate above the binder floor is not a confident pick; if no candidate
+    in the panel binds at or below the floor, the comparator abstains ('no confident pick') rather than
+    spending the budget. Returns (picked_members, abstained)."""
+    eligible = [m for m in members if m["binding_affinity"] is not None and m["binding_affinity"] <= floor_nm]
+    if not eligible:
+        return [], True
+    ranked = sorted(eligible, key=lambda m: m["binding_affinity"])
+    return ranked[:budget], False
+
+
+def score_panels(candidates, budget=BUDGET, panel_size=PANEL_SIZE, floor_nm=BINDER_FLOOR_NM):
+    """Reconstruct panels, run the locked comparator at the test budget, and report the five quantities the
+    brief asks for, treating any candidate the comparator did not pick as UNKNOWN (never as a confirmed
+    negative). Returns cohort aggregates (safe to commit) and per-panel rows (keep local)."""
+    panels, dropped = reconstruct_panels(candidates, panel_size)
+    per_panel = []
+    hits_in_three = 0
+    known_positives_missed = 0
+    complete_misses = 0
+    abstentions = 0
+    n_panels_with_positive = 0
+    positives_in_panels = 0
+    positives_in_abstained = 0
+    candidates_in_panels = 0
+    for pan in panels:
+        members = pan["members"]
+        candidates_in_panels += len(members)
+        pos = sum(1 for m in members if m["recognized"])
+        positives_in_panels += pos
+        if pos:
+            n_panels_with_positive += 1
+        picks, abstained = comparator_pick(members, budget, floor_nm)
+        hits = sum(1 for m in picks if m["recognized"])
+        if abstained:
+            abstentions += 1
+            positives_in_abstained += pos
+        else:
+            hits_in_three += hits
+            known_positives_missed += pos - hits
+            if pos and hits == 0:
+                complete_misses += 1
+        per_panel.append(OrderedDict([
+            ("patient", pan["patient"]), ("panel_index", pan["panel_index"]),
+            ("candidates", len(members)), ("positives", pos),
+            ("abstained", abstained), ("picked", [m["candidate"] for m in picks]),
+            ("hits_in_three", hits)]))
+    scored_panels = len(panels) - abstentions
+    aggregate = OrderedDict([
+        ("format", "qhl-vaccine-panels-aggregate/1"),
+        ("made_utc", utc_now()),
+        ("provenance", "computed locally from TESLA Table S4; the table is licensed and not redistributed, "
+                       "and only these cohort-level aggregates are committed (no per-patient positive counts, "
+                       "peptide sequences or HLA)."),
+        ("reconstruction", OrderedDict([("panel_size", panel_size), ("order_key", CANDIDATE_COLUMN),
+                                        ("rule", "consecutive non-overlapping panels by candidate id; "
+                                                 "partial remainder dropped; outcome-blind"),
+                                        ("labelled", "reconstructed")])),
+        ("comparator", OrderedDict([("input", COMPARATOR_INPUT), ("direction", "ascending affinity (stronger "
+                                    "binder first)"), ("budget", budget), ("binder_floor_nm", floor_nm),
+                                    ("untested_candidates", "treated as UNKNOWN, not negative")])),
+        ("denominators", OrderedDict([
+            ("patients", len(set(m["patient"] for m in candidates))),
+            ("panels", len(panels)), ("panels_scored", scored_panels),
+            ("panels_abstained", abstentions), ("panels_with_a_positive", n_panels_with_positive),
+            ("candidates_in_panels", candidates_in_panels),
+            ("positives_in_panels", positives_in_panels),
+            ("positives_in_abstained_panels", positives_in_abstained),
+            ("dropped_candidates_in_partial_panels", dropped["dropped_candidates_in_partial_panels"]),
+            ("dropped_positives_in_partial_panels", dropped["dropped_positives_in_partial_panels"])])),
+        ("results", OrderedDict([
+            ("hits_in_three", hits_in_three),
+            ("known_positives_missed", known_positives_missed),
+            ("complete_misses_panels_with_positive_but_zero_recovered", complete_misses),
+            ("abstentions", abstentions)])),
+        ("random_pick_reference_expected_hits", round(sum(
+            min(budget, len(p["members"])) * sum(1 for m in p["members"] if m["recognized"]) / len(p["members"])
+            for p in panels), 3)),
+        ("ceiling_recoverable_in_scored_panels",
+         sum(min(budget, r["positives"]) for r in per_panel if not r["abstained"])),
+    ])
+    return aggregate, per_panel
+
+
+# ----------------------------------------------------------------- lock, shadow-mode, GPU proposal
+
+def panels_lock():
+    """Register the reconstruction rule and the single established comparator BEFORE any reveal, so the
+    panels cannot be redefined and the comparator cannot be swapped after seeing the recovery. Commits the
+    rule and the comparator spec only — never the panel membership, which derives from licensed data."""
+    spec = OrderedDict([
+        ("panel_size", PANEL_SIZE),
+        ("order_key", CANDIDATE_COLUMN),
+        ("reconstruction_rule", "consecutive non-overlapping panels by candidate id; partial remainder "
+                                "dropped; outcome-blind (never reads VALIDATED)"),
+        ("comparator_input", COMPARATOR_INPUT),
+        ("comparator_direction", "ascending affinity"),
+        ("budget", BUDGET),
+        ("binder_floor_nm", BINDER_FLOOR_NM),
+        ("outcome_column", OUTCOME_COLUMN),
+        ("untested", "unknown; never scored as negative"),
+        ("reported", ["hits_in_three", "known_positives_missed",
+                      "complete_misses_panels_with_positive_but_zero_recovered", "abstentions",
+                      "denominators"])])
+    return OrderedDict([
+        ("format", "qhl-vaccine-panels-lock/1"), ("made_utc", utc_now()),
+        ("spec", spec), ("sha256", sha256_text(json.dumps(spec, sort_keys=True))),
+        ("note", "Panel membership and per-panel outcomes are computed locally from licensed Table S4 and "
+                 "are not committed; only this rule, the committed aggregate, and the verdict are.")])
+
+
+def shadow_mode_protocol():
+    """How a ranker would be adopted without acting on patients first: run it in shadow for a pre-set number
+    of patients, compare its top-BUDGET to what was actually tested and to the recognition outcome, and only
+    graduate it after it clears pre-registered criteria against the locked comparator."""
+    return OrderedDict([
+        ("name", "shadow-mode adoption"),
+        ("stage_1_shadow", "For each new patient, the ranker produces its top-BUDGET list but it does NOT "
+                           "change which candidates are synthesized or tested. The list is sealed and logged."),
+        ("stage_2_compare", "Once the recognition assay reads out, compare the sealed top-BUDGET to the "
+                            "outcome and to the locked MHC-I-binding comparator on the same candidates, per "
+                            "patient, reporting hits-in-BUDGET, positives missed, and abstentions."),
+        ("graduation_criteria", "Pre-registered before stage 1: a minimum number of shadow patients, and the "
+                                "ranker must not be worse than the locked comparator on recovered positives "
+                                "across those patients (paired, patient-clustered), with abstention honoured "
+                                "as 'no confident pick' rather than a forced spend."),
+        ("stop_rules", "Any patient where the ranker would have displaced a tested positive it ranked below "
+                       "the budget is logged as a near-miss; a run of near-misses halts graduation."),
+        ("never", "The shadow ranker never influences a real selection decision before graduation, and a "
+                  "graduated ranker still reports per patient, never a single collapsed score."),
+    ])
+
+
+def gpu_proposal():
+    """GPU is NOT needed for this benchmark: the locked comparator and the reconstruction are closed-form on
+    a 608-row table and run in milliseconds on CPU. This records that, and frames any future GPU use as a
+    separate, capped proposal the user approves first — nothing is rented here."""
+    return OrderedDict([
+        ("gpu_needed_for_this_benchmark", False),
+        ("why", "the comparator is a sort of 608 rows and the panel metrics are counts; CPU is instant."),
+        ("if_a_future_ranker_needed_a_gpu", OrderedDict([
+            ("trigger", "only a learned sequence/structure ranker evaluated by leave-one-patient-out over "
+                        "more patients than TESLA provides"),
+            ("before_renting", "a named comparison, the CPU result to beat, and a spending cap the user "
+                               "approves in advance"),
+            ("rented_now", False)])),
+    ])
+
+
+# ----------------------------------------------------------------- local TESLA S4 loader (never committed)
+
+def _read_xlsx(path):
+    """Minimal dependency-free xlsx reader (stdlib zipfile + ElementTree): returns a list of header-keyed
+    row dicts for the first worksheet. Used only on a local, licensed table under .data-cache/; nothing here
+    adds a runtime dependency, so CI (which never touches the licensed file) needs no new package."""
+    import zipfile
+    import re
+    import xml.etree.ElementTree as ET
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    with zipfile.ZipFile(path) as z:
+        shared = []
+        if "xl/sharedStrings.xml" in z.namelist():
+            for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(f"{ns}si"):
+                shared.append("".join(t.text or "" for t in si.iter(f"{ns}t")))
+        names = [n for n in z.namelist() if re.match(r"xl/worksheets/sheet\d+\.xml$", n)]
+        names.sort()
+        ws = ET.fromstring(z.read(names[0]))
+
+        def cell_value(c):
+            t = c.get("t")
+            if t == "inlineStr":
+                istr = c.find(f"{ns}is")
+                return "".join(tt.text or "" for tt in istr.iter(f"{ns}t")) if istr is not None else ""
+            v = c.find(f"{ns}v")
+            if v is None:
+                return ""
+            return shared[int(v.text)] if t == "s" else v.text
+
+        def col_letters(ref):
+            return re.match(r"([A-Z]+)", ref or "A").group(1)
+
+        def col_num(letters):
+            n = 0
+            for ch in letters:
+                n = n * 26 + (ord(ch) - 64)
+            return n - 1
+
+        rows = []
+        for r in ws.iter(f"{ns}row"):
+            cells = {}
+            maxc = -1
+            for c in r.findall(f"{ns}c"):
+                idx = col_num(col_letters(c.get("r")))
+                cells[idx] = cell_value(c)
+                maxc = max(maxc, idx)
+            rows.append([cells.get(i, "") for i in range(maxc + 1)])
+    if not rows:
+        return []
+    header = rows[0]
+    width = len(header)
+    return [dict(zip(header, (row + [""] * width)[:width])) for row in rows[1:] if any(v != "" for v in row)]
+
+
+def load_tesla_s4(path):
+    """Build the candidate list from a local TESLA Table S4 xlsx. Reads patient, candidate id, the binary
+    VALIDATED outcome, and the one comparator input (NetMHCpan affinity). The file is licensed and stays
+    local; only aggregates are ever written to the repository."""
+    rows = _read_xlsx(path)
+    candidates = []
+    for row in rows:
+        aff = row.get(COMPARATOR_INPUT, "")
+        try:
+            aff = float(aff)
+        except (TypeError, ValueError):
+            aff = None
+        candidates.append(OrderedDict([
+            ("patient", str(row.get(PATIENT_COLUMN, "")).strip()),
+            ("candidate", str(row.get(CANDIDATE_COLUMN, "")).strip()),
+            ("recognized", str(row.get(OUTCOME_COLUMN, "")).strip() in ("1", "1.0", "TRUE", "True", "Yes", "YES")),
+            ("binding_affinity", aff)]))
+    return candidates
+
+
 # ----------------------------------------------------------------- local loader (never committed input)
 
 def load_local(path):
@@ -348,15 +648,50 @@ def command_score(args):
     return 0
 
 
+def command_separate(args):
+    print(json.dumps(separability(), indent=1))
+    return 0
+
+
+def command_lock_panels(args):
+    out = panels_lock()
+    write_json(EXP / "panels-lock.json", out)       # committed: the rule + comparator spec, before the reveal
+    print(json.dumps(out, indent=1))
+    return 0
+
+
+def command_panels(args):
+    """Reconstruct ten-candidate panels from a local TESLA Table S4 and score the locked comparator. Writes
+    cohort aggregates to the committed experiment folder and the per-panel breakdown under .data-cache
+    (never committed). Refuses a path outside .data-cache/."""
+    path = Path(args.path)
+    if not str(path.resolve()).startswith(str(LOCAL.resolve())) and ".data-cache" not in str(path):
+        print("refusing: the licensed TESLA table must live under .data-cache/ (git-ignored).")
+        return 2
+    candidates = load_tesla_s4(path)
+    aggregate, per_panel = score_panels(candidates)
+    write_json(EXP / "panels-aggregate.json", aggregate)    # cohort aggregates only — safe to commit
+    write_json(LOCAL / "panels-breakdown.json", OrderedDict([   # per-panel detail — stays local
+        ("made_utc", utc_now()), ("source", str(path)), ("per_panel", per_panel)]))
+    print(json.dumps(aggregate, indent=1))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("audit")
     sub.add_parser("demo")
+    sub.add_parser("separate")
+    sub.add_parser("lock-panels")
     sc = sub.add_parser("score")
     sc.add_argument("path")
+    pn = sub.add_parser("panels")
+    pn.add_argument("path")
     args = parser.parse_args(argv)
-    return {"audit": command_audit, "demo": command_demo, "score": command_score}[args.command](args)
+    return {"audit": command_audit, "demo": command_demo, "score": command_score,
+            "separate": command_separate, "lock-panels": command_lock_panels,
+            "panels": command_panels}[args.command](args)
 
 
 if __name__ == "__main__":

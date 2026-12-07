@@ -80,5 +80,117 @@ class Audit(unittest.TestCase):
         self.assertEqual(len(a["design_sha256"]), 64)
 
 
+def _synthetic_candidates():
+    """A tiny synthetic candidate list (NOT TESLA data) to exercise the panel view: two patients, three
+    full panels of 10, built so the comparator's behaviour is predictable."""
+    cands = []
+    # patient P1: 20 candidates (two panels). In panel 0 the two positives are strong binders (low nM);
+    # in panel 1 the positive is a weak binder (above the floor) so it cannot be a confident pick.
+    for i in range(20):
+        panel = i // 10
+        recognized = (panel == 0 and i in (0, 1)) or (panel == 1 and i == 10)
+        if panel == 0:
+            aff = 10.0 + i if recognized else 2000.0 + i      # positives are the strongest binders
+        else:
+            aff = 5000.0 if recognized else 50.0 + i          # positive is a weak binder -> not picked
+        cands.append({"patient": "P1", "candidate": f"P1-{i:03d}", "recognized": recognized,
+                      "binding_affinity": aff})
+    # patient P2: 10 candidates, ALL weak binders (> floor) -> the comparator abstains on the whole panel.
+    for i in range(10):
+        cands.append({"patient": "P2", "candidate": f"P2-{i:03d}", "recognized": i == 0,
+                      "binding_affinity": 3000.0 + i})
+    return cands
+
+
+class Separability(unittest.TestCase):
+    def test_inputs_and_outcome_are_separable_in_the_obtainable_table(self):
+        s = vf.separability()
+        self.assertIn(vf.COMPARATOR_INPUT, s["inputs_present"])
+        self.assertEqual(s["outcome_present"], "VALIDATED")
+        self.assertTrue(s["inputs_separable_from_outcome"])
+        self.assertEqual(s["missing_partner_inputs_for_retrospective"], [])
+        self.assertTrue(len(s["missing_partner_inputs_for_prospective"]) >= 1)
+
+
+class Reconstruction(unittest.TestCase):
+    def test_panels_are_outcome_blind_and_full_only(self):
+        cands = _synthetic_candidates()
+        panels, dropped = vf.reconstruct_panels(cands, panel_size=10)
+        # 3 full panels (P1 x2, P2 x1); every panel has exactly 10 members
+        self.assertEqual(len(panels), 3)
+        self.assertTrue(all(len(p["members"]) == 10 for p in panels))
+        self.assertTrue(all(p["reconstructed"] for p in panels))
+        self.assertEqual(dropped["dropped_candidates_in_partial_panels"], 0)
+        # the order key is the candidate id, never the label: shuffling input order gives the same panels
+        import random
+        shuffled = cands[:]
+        random.Random(1).shuffle(shuffled)
+        panels2, _ = vf.reconstruct_panels(shuffled, panel_size=10)
+        self.assertEqual([[m["candidate"] for m in p["members"]] for p in panels],
+                         [[m["candidate"] for m in p["members"]] for p in panels2])
+
+    def test_partial_panels_dropped_and_counted(self):
+        cands = _synthetic_candidates() + [{"patient": "P1", "candidate": "P1-900", "recognized": True,
+                                            "binding_affinity": 1.0}]
+        panels, dropped = vf.reconstruct_panels(cands, panel_size=10)
+        self.assertEqual(len(panels), 3)                       # the extra candidate makes a partial panel
+        self.assertEqual(dropped["dropped_candidates_in_partial_panels"], 1)
+        self.assertEqual(dropped["dropped_positives_in_partial_panels"], 1)
+
+
+class Comparator(unittest.TestCase):
+    def test_abstains_when_no_confident_binder(self):
+        members = [{"candidate": f"x{i}", "recognized": i == 0, "binding_affinity": 3000.0} for i in range(10)]
+        picks, abstained = vf.comparator_pick(members, budget=3, floor_nm=500.0)
+        self.assertTrue(abstained)
+        self.assertEqual(picks, [])
+
+    def test_picks_strongest_binders(self):
+        members = [{"candidate": f"x{i}", "recognized": i in (0, 1), "binding_affinity": aff}
+                   for i, aff in enumerate([10, 20, 30, 600, 700])]
+        picks, abstained = vf.comparator_pick(members, budget=3, floor_nm=500.0)
+        self.assertFalse(abstained)
+        self.assertEqual([m["candidate"] for m in picks], ["x0", "x1", "x2"])    # only the 3 binders <=500
+
+
+class Panels(unittest.TestCase):
+    def test_metrics_and_untested_unknown(self):
+        agg, per_panel = vf.score_panels(_synthetic_candidates(), budget=3, panel_size=10, floor_nm=500.0)
+        d = agg["denominators"]
+        r = agg["results"]
+        self.assertEqual(d["panels"], 3)
+        self.assertEqual(d["panels_abstained"], 1)               # P2 all-weak -> abstain
+        self.assertEqual(r["abstentions"], 1)
+        self.assertEqual(r["hits_in_three"], 2)                  # P1 panel 0: both strong-binder positives
+        # P1 panel 1 positive is a weak binder: picked candidates miss it -> a complete miss, and it counts
+        # as a known positive missed; its being unselected is "unknown", never scored as a true negative.
+        self.assertEqual(r["complete_misses_panels_with_positive_but_zero_recovered"], 1)
+        self.assertGreaterEqual(r["known_positives_missed"], 1)
+        self.assertIn("UNKNOWN", agg["comparator"]["untested_candidates"])
+        self.assertEqual(d["positives_in_abstained_panels"], 1)  # P2's single positive, not claimed
+
+
+class PanelsLock(unittest.TestCase):
+    def test_lock_is_deterministic_and_commits_rule_only(self):
+        a, b = vf.panels_lock(), vf.panels_lock()
+        self.assertEqual(a["sha256"], b["sha256"])
+        self.assertEqual(len(a["sha256"]), 64)
+        self.assertEqual(a["spec"]["comparator_input"], vf.COMPARATOR_INPUT)
+        self.assertEqual(a["spec"]["budget"], 3)
+        self.assertIn("not committed", a["note"])
+
+
+class ShadowAndGpu(unittest.TestCase):
+    def test_shadow_never_acts_before_graduation(self):
+        s = vf.shadow_mode_protocol()
+        self.assertIn("never", s)
+        self.assertIn("graduation", " ".join(s.keys()).lower() + s["graduation_criteria"].lower())
+
+    def test_no_gpu_rented(self):
+        g = vf.gpu_proposal()
+        self.assertFalse(g["gpu_needed_for_this_benchmark"])
+        self.assertFalse(g["if_a_future_ranker_needed_a_gpu"]["rented_now"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
