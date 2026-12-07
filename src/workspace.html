@@ -108,7 +108,7 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 </details>
 <nav class="bar panel" aria-label="Workspace sections"><div class="nav-groups">
 <span class="buttons" role="group" aria-label="Helios Lab">
-<button id="tab-mycase" class="hx" data-tab="mycase" aria-pressed="true">My case</button><button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="false">Demo candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Demo study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button></span>
+<button id="tab-mycase" class="hx" data-tab="mycase" aria-pressed="true">My case</button><button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="false">Demo candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Demo study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button><button id="tab-neo" class="hx" data-tab="neo" aria-pressed="false">Neoantigens</button></span>
 <span class="nav-sep" aria-hidden="true"></span>
 <span class="hgroup-label">Research tools</span>
 <span class="buttons" role="group" aria-label="Research tools">
@@ -202,6 +202,20 @@ C05,Abemaciclib,2,120</textarea></label>
 <p class="helios-sub">What the shortlist recovered once outcomes were read, and — when the ten-to-three benchmark has been scored and committed — how often knowing this cell's profile changed and improved Helios's top three against the simpler baselines.</p>
 <div id="sr-case"></div>
 <div id="sr-benchmark"></div>
+</section>
+
+<section id="panel-neo" class="panel pad helios" hidden aria-labelledby="neo-title">
+<h2 id="neo-title">Neoantigen shortlist <span class="mc-pill">research view</span></h2>
+<p class="helios-sub">A different endpoint from the drug-response screens: given a patient's <b>existing list of candidate neoantigens</b> and a budget of three confirmatory T-cell assays, which three to test to include at least one the patient's own T cells recognize. This is <b>existing T-cell recognition</b>, not a vaccine-induced response, and not a gene measured to change.</p>
+<div class="mc-banner warn" id="neo-coverage" role="note"></div>
+<div class="syn-flag" role="note">Showing a <b>clearly-synthetic coded case</b> (NEO-SYN-7). Paste your own coded case below to explain it in the browser; nothing is stored server-side.</div>
+<div id="neo-picks"></div>
+<div id="neo-cards"></div>
+<details class="panel pad" style="margin-top:12px"><summary>Explain a coded case of your own (JSON)</summary>
+<p class="fine">Same shape as the synthetic case: an object with <code>case_id</code>, <code>cancer_type</code>, <code>sample_source</code> and a <code>candidates</code> list (each with <code>candidate_id</code>, <code>source_gene</code>, <code>hla_allele</code>, <code>peptide</code>, and any of the features <code>net_affinity</code>, <code>tumor_abundance</code>, <code>binding_stability</code>, <code>agretopicity</code>, <code>foreignness</code>, <code>frac_hydrophobic</code>, <code>number_predicting</code>, and optionally <code>assay_outcome</code> = recognized / not_recognized / untested).</p>
+<label>Coded case JSON<textarea id="neo-input" rows="8" placeholder='{"case_id":"...","cancer_type":"...","candidates":[...]}'></textarea></label>
+<div class="mc-pickrow"><button id="neo-explain" class="primary" type="button">Explain this case</button><button id="neo-reset" class="plain" type="button">Back to synthetic case</button></div>
+<div id="neo-input-err" class="fine"></div></details>
 </section>
 
 <section id="panel-compare" class="panel pad" hidden aria-labelledby="cmp-title"
@@ -336,8 +350,9 @@ async function upload(kind, input) {
 }
 function show(name) {
   tab = name;
-  for (const key of ["mycase", "candidates", "studyplan", "studyresults", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  for (const key of ["mycase", "candidates", "studyplan", "studyresults", "neo", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
   if (name === "mycase") loadMyCase();
+  if (name === "neo") loadNeo();
   if (name === "cellstate") loadCellState();
   if (name === "generesponse") loadGeneResponse();
   if (name === "compare") loadCompare();
@@ -2077,6 +2092,76 @@ async function scoreCase() {
     "Measured but not in the locked selection (ignored for the shortlist score): " + data.measured_outside_selection.join(", ")}));
 }
 
+let neoLoaded = false;
+async function loadNeo() {
+  if (neoLoaded) return; neoLoaded = true;
+  const data = await call("/api/helios/neo");
+  if (data && data.explain) renderNeo(data.explain);
+  $("neo-explain").addEventListener("click", neoExplainPasted);
+  $("neo-reset").addEventListener("click", async () => { const d = await call("/api/helios/neo"); if (d) renderNeo(d.explain); $("neo-input").value = ""; $("neo-input-err").textContent = ""; });
+}
+async function neoExplainPasted() {
+  const text = $("neo-input").value.trim();
+  $("neo-input-err").textContent = "";
+  if (!text) { $("neo-input-err").textContent = "Paste a coded case first."; return; }
+  const out = await call("/api/helios/neo/explain", {method: "POST", body: JSON.stringify({case_text: text})});
+  if (!out) return;
+  if (out.case_errors && out.case_errors.length) $("neo-input-err").textContent = "Notes: " + out.case_errors.join("; ");
+  if (out.explain) renderNeo(out.explain);
+}
+const neoAssayBadge = o => o === "recognized" ? tag("ok", "recognized") : o === "not_recognized" ? tag("warn", "not recognized") : tag("muted", "untested (unknown)");
+function renderNeo(ex) {
+  const cov = ex.population_coverage || {};
+  const covBox = $("neo-coverage");
+  covBox.className = "mc-banner " + (cov.within_development_coverage ? "ok" : "warn");
+  clear(covBox).append(
+    el("b", {text: cov.within_development_coverage ? "Within development coverage. " : "Outside development coverage. "}),
+    document.createTextNode(`This case is ${ex.cancer_type || "an unspecified cancer type"}. The cross-patient evidence was learned from ${cov.development_patients} patients (${(cov.development_cancer_types || []).join(", ")}), measuring ${cov.endpoint}. ` + (cov.caution || "")));
+  // picks summary
+  const picks = ex.picks || {}; const conf = ex.confirmed_by_assay;
+  const methods = [["binding_baseline", "Binding baseline (established)"], ["evidence_model", "Evidence model"], ["shortlist", "Shortlist (challenger)"]];
+  const pbox = clear($("neo-picks"));
+  pbox.append(el("p", {class: "helios-sub", text: `Budget ${ex.budget}. Each method's three picks for this case` + (conf ? ", and what the assay confirmed:" : ":")}));
+  const tbl = el("table", {class: "grid"});
+  tbl.append(el("tr", {}, el("th", {text: "Method"}), el("th", {text: "Picks"}), conf ? el("th", {text: "Recognized / unknown"}) : null, conf ? el("th", {text: "≥1 hit"}) : null));
+  for (const [k, label] of methods) {
+    const c = conf ? conf[k] : null;
+    tbl.append(el("tr", {},
+      el("td", {text: label}),
+      el("td", {text: (picks[k] || []).join(", ") || "— (abstained)"}),
+      conf ? el("td", {text: `${c.recognized} / ${c.unknown_picks}`}) : null,
+      conf ? el("td", {}, c.got_at_least_one ? tag("ok", "yes") : tag("warn", "no")) : null));
+  }
+  pbox.append(tbl);
+  if (conf) pbox.append(el("p", {class: "fine", text: "On the six TESLA development patients the shortlist did not beat the binding baseline on this endpoint; see experiments/vaccine-benchmark-1/report.md. This synthetic case is an illustration of the per-candidate reasoning, not evidence."}));
+  // per-candidate cards
+  const cards = clear($("neo-cards"));
+  for (const c of ex.candidates) {
+    const ev = c.cross_patient_evidence || {};
+    const contribs = Object.entries(ev.feature_contributions || {}).filter(([, v]) => Math.abs(v) > 1e-9).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const head = el("div", {class: "mc-pickrow"},
+      el("b", {text: c.candidate_id}),
+      c.shortlisted ? tag("ok", "shortlisted") : tag("muted", "not shortlisted"),
+      neoAssayBadge(c.assay_outcome),
+      c.confident_binder ? null : tag("warn", "not a confident binder"));
+    const picked = c.picked_by || {};
+    const chips = el("div", {class: "fine"}, "picked by: ",
+      ...methods.map(([k, label]) => picked[k] ? el("span", {class: "mc-pill", text: label.split(" ")[0]}) : null).filter(Boolean),
+      Object.values(picked).some(Boolean) ? null : el("span", {class: "fine", text: "none"}));
+    const tumor = c.from_this_tumor || {};
+    const fromTumor = el("div", {class: "fine"}, el("b", {text: "From this tumor: "}),
+      `source gene ${c.source_gene} — expression ${tumor.source_gene_expression_tumor_abundance ?? "—"}; patient HLA ${c.hla_allele}`);
+    const pep = el("div", {class: "fine"}, el("b", {text: "Peptide-intrinsic: "}),
+      Object.entries(c.peptide_intrinsic || {}).map(([k, v]) => `${k.replace(/_/g, " ")} ${v ?? "—"}`).join("; "));
+    const evLine = el("div", {class: "fine"}, el("b", {text: "Cross-patient evidence: "}),
+      `score ${ev.evidence_score_relative_to_this_patient} (relative to this patient's candidates). `,
+      contribs.length ? "Top contributors: " + contribs.slice(0, 3).map(([k, v]) => `${k.replace(/_/g, " ")} ${v > 0 ? "+" : ""}${v}`).join(", ") : "no non-zero contributors");
+    const why = el("div", {class: "fine"}, el("b", {text: "Shortlist decision: "}), c.shortlist_reason);
+    const miss = c.missing_inputs && c.missing_inputs.length ? el("div", {class: "fine"}, el("b", {text: "Missing inputs: "}), c.missing_inputs.join(", ")) : null;
+    const srcNote = el("div", {class: "fine", style: "color:var(--muted)"}, c.source_gene_vs_measured_change);
+    cards.append(el("div", {class: "mc-decision"}, head, chips, fromTumor, pep, evLine, why, miss, srcNote));
+  }
+}
 document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => show(button.dataset.tab)));
 $("sp-lock").addEventListener("click", lockShortlist);
 $("load-example").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; cmpReset(); tab = "compare"; if (await post("/api/example", {variant: "complete"})) show("compare"); });

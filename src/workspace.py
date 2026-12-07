@@ -61,6 +61,7 @@ import workspace_intake as wi  # noqa: E402
 import helios_plan as hp  # noqa: E402
 import helios_shortlist2 as h2  # noqa: E402
 import helios_case as hcase  # noqa: E402
+import helios_neo as hneo  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
@@ -1617,6 +1618,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, workspace.session.state())
         elif url.path == "/api/helios/case":
             self._json(200, helios_case())
+        elif url.path == "/api/helios/neo":
+            self._json(200, hneo.demo_payload())
         elif url.path == "/api/examples":
             with workspace.lock:
                 directory = example_dir(workspace.models, workspace.work_dir)
@@ -1787,6 +1790,32 @@ class Handler(BaseHTTPRequestHandler):
             "outcome": outcome,
             "exports": hp.exports(plan, outcome, chosen["shortlist"],
                                   override_plan=chosen if overrides else None)})
+
+    def _helios_neo(self):
+        """Neoantigen shortlist explanation (src/helios_neo.py): given a coded case with an existing list of
+        candidate neoantigens, explain each candidate's tumor-derived inputs, the cross-patient evidence, why
+        it was or was not shortlisted, what was missing, and what the assay later confirmed. The case is parsed
+        in memory and not stored; coded data is not persisted server-side by this view."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        text = payload.get("case_text")
+        if text is not None:
+            case, errors = hneo.parse_case_json(text)
+            if errors and case is None:
+                self._json(400, {"error": "The case could not be parsed", "case_errors": errors})
+                return
+            out = {"explain": hneo.explain(case), "case_errors": errors}
+            self._json(200, out)
+            return
+        case = payload.get("case")
+        if not isinstance(case, dict) or not isinstance(case.get("candidates"), list):
+            self._json(400, {"error": "Provide 'case_text' (JSON) or a 'case' object with a candidates list"})
+            return
+        self._json(200, {"explain": hneo.explain(case), "case_errors": []})
 
     def _helios_case(self, action):
         """The real-case spine (src/helios_case.py): carry a researcher's own coded case through
@@ -1965,6 +1994,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path.startswith("/api/helios/case/"):
             self._helios_case(url.path[len("/api/helios/case/"):])
+            return
+        if url.path == "/api/helios/neo/explain":
+            self._helios_neo()
             return
         try:
             data = self._body()
