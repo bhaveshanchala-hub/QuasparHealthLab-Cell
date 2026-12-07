@@ -135,7 +135,9 @@ are a different endpoint and are only used as blinded-test targets if their indi
     PICKS = 3
     BINDER_FLOOR_NM = 500.0
     EVIDENCE_FEATURES = ("net_affinity","measured_affinity","tumor_abundance","binding_stability",
-                         "frac_hydrophobic","agretopicity","foreignness","pep_len")
+                         "frac_hydrophobic","agretopicity","foreignness")
+    # pep_len is available at selection time but is EXCLUDED from the sign-constrained evidence model: it has
+    # no agreed immunogenicity direction, so it gets no sign prior. Documented here so plan and code agree.
     REDUNDANCY_KEYS = ("mhc_allele","source_mutation")   # source_mutation proxied by peptide stem where needed
     UNCERTAINTY_INPUT = "number_predicting"
     CONTROL_SHIFTS = (1, 2, 3, 4, 5)   # cyclic patient-id shifts, seed-averaged
