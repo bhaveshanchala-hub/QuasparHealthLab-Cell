@@ -1,0 +1,33 @@
+{
+ "format": "qhl-vaccine-benchmark-lock/1",
+ "made_utc": "2026-12-07T14:55:06Z",
+ "budget": 3,
+ "binder_floor_nm": 500.0,
+ "methods": [
+  "binding_baseline",
+  "evidence_model",
+  "shortlist_selection",
+  "wrong_patient_control"
+ ],
+ "evidence_features_oriented": [
+  "net_affinity",
+  "measured_affinity",
+  "tumor_abundance",
+  "binding_stability",
+  "frac_hydrophobic",
+  "agretopicity",
+  "foreignness"
+ ],
+ "challenger": "shortlist_selection",
+ "comparator": "binding_baseline",
+ "redundancy_rule": "same HLA allele or overlapping peptide (>=7-mer) = same source bet",
+ "control_shifts": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "picks_manifest_sha256": "3d3af09722bb118616aeab87dffd0589d5cd8ebaf0d0397b6b6b2e9a128860c6",
+ "note": "The per-method pick manifest (candidate ids) stays under .data-cache/; this committed lock carries only its hash so the picks cannot be edited after the labels are read."
+}
