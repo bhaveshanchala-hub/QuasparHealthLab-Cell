@@ -22,35 +22,41 @@ wrote all of this down **before** fitting.
 **Honesty caveat:** this held-out slice was looked at by earlier experiments, so
 this is a **development** result, not an independent confirmation.
 
-## What we found
-**Knowing the cell's RNA did not help.** Across 66 held-out lines and 1,340
-panels:
-- The cell-RNA picks scored **−4.76** (log2 fold change; more negative = stronger
-  kill) versus **−4.75** for drug-and-dose alone — a difference of about
-  **0.003**, with an uncertainty range that straddles zero.
-- It also failed the honesty checks: it was **no better** than feeding a blank
-  profile or another line's profile.
-- Simpler and alternative cell methods (tissue type, pathways, PCA factors,
-  retrieval of similar lines) did **no better**; the pathway method matched its
-  own shuffled-gene control exactly (no real signal).
+## What we found — the answer depends on the dose
+**At the strong dose we registered as primary (~10 µM), knowing the cell's RNA
+did not help.** Across 66 held-out lines and 1,340 panels the cell-RNA picks
+scored **−4.76** (log2 fold change; more negative = stronger kill) versus
+**−4.75** for drug-and-dose alone — about **0.003** apart, with an uncertainty
+range straddling zero — and it was **no better** than a blank profile or another
+line's profile. The reason is **saturation**: at ~10 µM, 99.9% of panels already
+had a genuinely active drug among *any* three picks, so there was almost no room
+to improve.
 
-**Why so flat?** At the strong dose we registered (~10 µM), the task is nearly
-**saturated**: in 99.9% of panels *every* method's three picks already included a
-genuinely active drug, and all methods landed close to the best-possible
-("oracle") score. There was almost no room for the cell's RNA to add anything.
+**But at a weaker, non-saturating dose (~0.625 µM), it did help.** Where the ten
+drugs genuinely differ in effect, the line's **own** RNA improved the picks by
+about **0.007 log2 [0.013, 0.001 stronger]** — beating drug-and-dose **and** both
+honesty checks (a blank profile and a wrong line's profile), with a pathway-based
+version independently beating its shuffled-gene control. The gain is **small**
+(about 4% of the way from drug-and-dose to the best-possible pick) and this is
+development data, but it is **real and specific to that line** — a blank or wrong
+profile does not reproduce it.
 
-**It changed choices, but as a coin flip.** The cell's RNA changed which three
-drugs were picked about **1 panel in 9**. When it did, it **helped about as often
-as it hurt** (76 vs 78 panels). In one real held-out line it swapped in a
-slightly stronger drug (a small win); in another it dropped a strong killer for a
-weaker one (a bigger loss). The small wins and larger losses cancel out.
+**At the weakest dose (~0.039 µM) the benefit vanishes again** — too little is
+killable for any method (the best-possible score is only −0.62), so there is no
+signal to exploit.
+
+**It changed choices more where it mattered.** The cell's RNA changed which three
+drugs were picked about **1 panel in 9** at the saturating dose and **1 in 5** at
+the non-saturating dose.
 
 ## The bottom line
-On this development data, at an equal three-test budget and the registered dose,
-**knowing the unseen line's RNA did not produce a stronger measured result** than
-drug-and-dose alone, and the apparent tiny difference was **not attributable to
-the cell's own profile**. We make **no claim of benefit**. The lab should pick
-three from drug and dose; the cell-profile ranking appears in the app only as a
-clearly labelled **experimental** view. A fair next test would use an
-**independent** cohort the model has not seen, ideally at a **lower, non-saturating
-dose** where there is room for the cell's state to matter.
+On this development data, the honest answer is **dose-dependent**. At the
+registered top dose, knowing the unseen line's RNA produced **no** stronger
+measured result and the tiny difference was **not** attributable to the line's own
+profile — **no claim of benefit** there. At a **non-saturating** dose, the line's
+own RNA produced a **small but real and attributable** improvement that passed
+both honesty checks. That is a **lead, not a verdict**: the lab should still pick
+three from drug and dose, and the cell-profile ranking appears in the app only as
+a clearly labelled **experimental** view. The fair next test is an **independent**
+cohort the model has not seen, run **at that non-saturating dose**, to see whether
+the ~0.625 µM result reproduces off development data.

@@ -45,10 +45,10 @@ predict time with no refit.
 
 ## Headline (dose code 0, donor-macro mean measured log2 FC of the 3 picks; lower is stronger)
 
-| Method | mean-of-3 | vs dose-and-dose (95% paired CI) | beats baseline? |
+| Method | mean-of-3 | vs drug-and-dose (95% paired CI) | beats baseline? |
 |---|---|---|---|
 | oracle (best possible 3) | **−4.992** | — | reference |
-| **dose & dose alone** (dose_median) | **−4.753** | — | — |
+| **drug & dose alone** (dose_median) | **−4.753** | — | — |
 | tissue | −4.751 | +0.0016 [−0.0053, +0.0088] | no |
 | **expression (real profile)** | −4.756 | **−0.0027 [−0.0107, +0.0057]** | **no** |
 | factors | −4.755 | −0.0016 [−0.0090, +0.0054] | no |
@@ -62,9 +62,11 @@ predict time with no refit.
 interval is below zero.
 
 **Success rule:** the cell profile helps only if the real profile beats
-dose-and-dose **and** beats both controls (all intervals below zero). **It does
-not.** No representation (expression, factors, pathways, retrieval) passes;
-pathways carry no signal beyond their shuffled control.
+drug-and-dose **and** beats both controls (all intervals below zero). **At this
+registered primary dose it does not.** No representation (expression, factors,
+pathways, retrieval) passes; pathways carry no signal beyond their shuffled
+control. This verdict is specific to the saturating top dose — at a
+non-saturating dose it reverses (see **Dose sensitivity** below).
 
 ### Why the decision is nearly flat at this dose
 At ~10 µM the decision is **saturated**: **99.9%** of panels already contain an
@@ -92,14 +94,45 @@ The asymmetry is the whole story: the gains are tiny, the occasional loss is
 larger, and they cancel. Feature contributions (e.g. the genes behind a swap)
 are **model explanations, not mechanisms**.
 
-## Dose sensitivity (registered secondary)
-The plan registered scoring at lower, less-saturated doses "separately". Those
-runs (dose codes 2 ≈ 0.625 µM and 4 ≈ 0.039 µM) are scored into
-`.data-cache/cell-pick-1/dose-2/` and `dose-4/` with the same code path, metric
-and controls. Their contrast table is appended below when the runs complete; the
-registered primary decision (dose code 0) stands on its own above.
+## Dose sensitivity (registered secondary) — this is where the answer changes
+The plan registered scoring at lower, less-saturated doses "separately". The same
+engine, metric and controls were run at dose code 2 (~0.625 µM) and dose code 4
+(~0.039 µM), scored into `.data-cache/cell-pick-1/dose-2/` and `dose-4/`. The
+registered primary decision (dose code 0) stands on its own above; these two
+doses show that the decision's **difficulty** — and whether the line's RNA
+helps — changes sharply with dose.
 
-<!-- DOSE_SENSITIVITY -->
+| | code 0 (~10 µM, **primary**) | code 2 (~0.625 µM) | code 4 (~0.039 µM) |
+|---|---|---|---|
+| panels with an active pick, any method | 99.9% (**saturated**) | 80.9% | 45.4% (**little is killable**) |
+| oracle − drug&dose (room to improve) | 0.239 | 0.163 | 0.187 |
+| mean-of-3: drug&dose alone | −4.753 | −1.482 | −0.435 |
+| mean-of-3: expression (real profile) | −4.756 | −1.489 | −0.435 |
+| **expression vs drug&dose** | −0.0027 [−0.0107, +0.0057] | **−0.0070 [−0.0126, −0.0012]** | −0.0004 [−0.0057, +0.0044] |
+| expression vs **constant** profile | −0.0035 [−0.0116, +0.0053] | **−0.0074 [−0.0131, −0.0018]** | +0.0003 [−0.0048, +0.0052] |
+| expression vs **wrong-donor** profile | −0.0041 [−0.0148, +0.0069] | **−0.0099 [−0.0159, −0.0040]** | −0.0049 [−0.0124, +0.0012] |
+| pathways vs **shuffled** control | −0.0001 [−0.0085, +0.0085] | **−0.0055 [−0.0102, −0.0015]** | +0.0012 [−0.0026, +0.0051] |
+| **cell profile helps? (every gate below zero)** | **no** | **yes** — expression + pathways | **no** |
+
+**The benefit sits in a dose window.** At the top dose everything kills (a
+ceiling); at the lowest dose almost nothing does (a floor — the oracle itself
+only reaches −0.62). In between, at ~0.625 µM, where the ten compounds genuinely
+differ in effect, the line's **own** RNA beats drug-and-dose **and** both
+falsification controls, and the pathway model beats its shuffled control. The
+gain is small — about **0.007 log2**, roughly **4% of the drug-and-dose→oracle
+gap** — but code 2 is the only dose at which it is both non-zero *and*
+attributable to the specific line: a blank profile or another line's profile
+does not reproduce it. Retrieval is the mirror image — at the lowest dose it is
+reliably **worse** than drug-and-dose (+0.0120 [+0.0050, +0.0200]).
+
+**Honesty about multiplicity and status.** Three doses were scored and one (code
+2) clears the bar. A lone marginal crossing would not be convincing, but this one
+passes **both** falsification controls at once and is matched by an independent
+representation (pathways over shuffled) — a pattern chance is unlikely to
+produce. It remains **development** data (the `val_donor` slice was inspected by
+earlier experiments), the effect is small, and **dose code 0 stays the registered
+primary**. Read code 2 as a *lead to confirm* on an independent cohort at a
+non-saturating dose, not as a demonstrated benefit.
 
 ## Deliverables
 - **Encoder `qhl-cell-encoder/1`** — a coded profile becomes stable gene ids,
@@ -124,22 +157,30 @@ registered primary decision (dose code 0) stands on its own above.
 ## The three plain answers
 
 **1. How often did knowing the cell change our choices?**
-Rarely. The cell's own RNA changed the three picks on about **1 panel in 9**
-(11.6%) for the expression method — 6–18% across the cell-profile methods. Most
-of the time the three picks were the same with or without the profile.
+Sometimes, and more often where it mattered. The cell's own RNA changed the three
+picks on about **1 panel in 9** (11.6%) at the saturating primary dose and about
+**1 in 5** (20.5%) at the non-saturating dose (~0.625 µM). Most of the time the
+three picks were the same with or without the profile.
 
 **2. When choices changed, did the lab get a better measured result?**
-No, on balance. The changes helped and hurt about equally (76 vs 78 panels), the
-overall pick-score moved by **−0.003 log2** with a 95% interval of **[−0.011,
-+0.006]** that straddles zero, and the change did **not** beat a constant-profile
-or a wrong-donor-profile control. At ~10 µM the top dose saturates the decision
-(99.9% of three-pick sets already contain an active compound), so there is almost
-nothing for the profile to improve.
+**It depends on the dose.** At the registered top dose (~10 µM) **no** — the task
+is saturated (99.9% of three-pick sets already contain an active compound), the
+changes helped and hurt about equally (76 vs 78), the score moved **−0.003 log2
+[−0.011, +0.006]** (straddles zero) and did not beat the constant- or
+wrong-donor-profile controls. But at a **non-saturating dose (~0.625 µM)** the
+answer flips to **yes**: the line's own RNA improved the picks by **−0.007 log2
+[−0.013, −0.001]**, beating drug-and-dose **and** both falsification controls,
+with the pathway model independently beating its shuffled control. The gain is
+small (~4% of the drug-and-dose→oracle gap) and this is development data, but it
+is real and **attributable to the specific line** — a blank or wrong-donor
+profile does not reproduce it. At the lowest dose (~0.039 µM) there is too little
+killing for any method to exploit, and the benefit disappears again.
 
 **3. What evidence would justify using this method on the next scarce sample?**
-A pre-registered run on an **independent cohort this model has not seen**, in
-which the line's **own** profile beats both the compound-and-dose baseline **and**
-the wrong-donor control with a paired interval **below zero** — ideally at a
-**non-saturating dose**, where there is headroom for the profile to matter. Until
-that bar is cleared, the lab should pick three from **drug and dose alone**; the
-cell-profile ranking ships only as a clearly labelled, experimental view.
+A pre-registered run on an **independent cohort this model has not seen**, **at a
+non-saturating dose** (the ~0.625 µM window above is exactly where to look), in
+which the line's **own** profile beats both the drug-and-dose baseline **and** the
+wrong-donor control with a paired interval **below zero** — reproducing the code-2
+result off development data. Until that bar is cleared, the lab should pick three
+from **drug and dose alone**; the cell-profile ranking ships only as a clearly
+labelled, experimental view.

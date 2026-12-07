@@ -88,8 +88,16 @@ python src/workspace.py --work-dir /tmp/ws serve --port 8765   # "My case" -> Dr
 | expression (cell RNA) | −4.76 | −0.003 [−0.011, +0.006] |
 | random pick | −2.38 | — |
 
-The cell's RNA did **not** beat drug-and-dose, and did not beat the constant- or
-wrong-donor-profile controls. At ~10 µM the decision saturates (99.9% of
-three-pick sets already contain an active compound). **No benefit demonstrated;**
-the cell-profile ranking ships only as a clearly labelled experimental view. See
-`report.md`.
+At the registered primary dose the cell's RNA did **not** beat drug-and-dose, and
+did not beat the constant- or wrong-donor-profile controls — at ~10 µM the
+decision saturates (99.9% of three-pick sets already contain an active compound).
+
+**The answer is dose-dependent.** The registered sensitivity doses reveal a
+window: at a **non-saturating dose (code 2, ~0.625 µM)** the line's own RNA *does*
+help — expression vs drug-and-dose −0.0070 [−0.0126, −0.0012], beating **both**
+falsification controls, with pathways beating their shuffled control; at the
+lowest dose (code 4, ~0.039 µM) the benefit disappears (too little is killable).
+The code-2 gain is small (~4% of the drug-and-dose→oracle gap) and on development
+data — a **lead to confirm** on an independent cohort, not a demonstrated benefit.
+The cell-profile ranking ships only as a clearly labelled experimental view. See
+`report.md` (Dose sensitivity).
