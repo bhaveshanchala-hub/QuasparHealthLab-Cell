@@ -226,41 +226,39 @@ def repeat_plate(rows, const, gene_stride=1):
         ds = {"repeat_eligible_compounds": len(univ), "panels": n_panels,
               "panel_gene_line_units": 0, "winner_agree": 0,
               "line_pairs_changed": 0, "line_pairs_change_repeat": 0}
+        genes = np.arange(0, n_g, gene_stride)
         for p in range(n_panels):
             panel = univ[p * panel_n:(p + 1) * panel_n]
             common = sorted(set.intersection(*[drug_lines[c] for c in panel]))
             if len(common) < 2:
                 continue
-            for g in range(0, n_g, gene_stride):
-                wA, wB, wFull = {}, {}, {}
-                for ln in common:
-                    a = np.empty(panel_n)
-                    b = np.empty(panel_n)
-                    good = True
-                    for ci, c in enumerate(panel):
-                        mA, cA, mB, cB = halfmean[(ln, c, dose)]
-                        if cA[g] > 0 and cB[g] > 0:
-                            a[ci], b[ci] = mA[g], mB[g]
-                        else:
-                            good = False
-                            break
-                    if not good:
-                        continue
-                    wA[ln] = int(np.argmax(sign * a))
-                    wB[ln] = int(np.argmax(sign * b))
-                    wFull[ln] = int(np.argmax(sign * (a + b) / 2.0))
-                elig = [ln for ln in common if ln in wA]
-                for ln in elig:
-                    ds["panel_gene_line_units"] += 1
-                    if wA[ln] == wB[ln]:
-                        ds["winner_agree"] += 1
-                for ii in range(len(elig)):
-                    for jj in range(ii + 1, len(elig)):
-                        l1, l2 = elig[ii], elig[jj]
-                        if wFull[l1] != wFull[l2]:
-                            ds["line_pairs_changed"] += 1
-                            if wA[l1] != wA[l2] and wB[l1] != wB[l2]:
-                                ds["line_pairs_change_repeat"] += 1
+            L, P, G = len(common), panel_n, len(genes)
+            # gather half-means and usability for this panel: arrays [L, P, G] (only L*P python iterations)
+            A = np.empty((L, P, G)); B = np.empty((L, P, G))
+            valid = np.empty((L, P, G), dtype=bool)
+            for li, ln in enumerate(common):
+                for ci, c in enumerate(panel):
+                    mA, cA, mB, cB = halfmean[(ln, c, dose)]
+                    A[li, ci] = mA[genes]; B[li, ci] = mB[genes]
+                    valid[li, ci] = (cA[genes] > 0) & (cB[genes] > 0)
+            elig = valid.all(axis=1)                             # [L, G] — all 10 compounds usable
+            wA = np.argmax(sign * A, axis=1)                     # [L, G]
+            wB = np.argmax(sign * B, axis=1)
+            wF = np.argmax(sign * (A + B) / 2.0, axis=1)
+            ds["panel_gene_line_units"] += int(elig.sum())
+            ds["winner_agree"] += int(((wA == wB) & elig).sum())
+            # cross-line winner change, per gene, over that gene's eligible lines
+            for gi in range(G):
+                lo = np.where(elig[:, gi])[0]
+                if lo.size < 2:
+                    continue
+                wf, wa, wb = wF[lo, gi], wA[lo, gi], wB[lo, gi]
+                iu = np.triu_indices(lo.size, 1)
+                dF = (wf[:, None] != wf[None, :])[iu]
+                dA = (wa[:, None] != wa[None, :])[iu]
+                dB = (wb[:, None] != wb[None, :])[iu]
+                ds["line_pairs_changed"] += int(dF.sum())
+                ds["line_pairs_change_repeat"] += int((dF & dA & dB).sum())
         u = ds["panel_gene_line_units"]
         ds["winner_agreement_rate"] = (ds["winner_agree"] / u) if u else None
         ds["same_cell_disagreement_rate"] = (1 - ds["winner_agree"] / u) if u else None
