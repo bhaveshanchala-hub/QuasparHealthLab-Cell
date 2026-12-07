@@ -301,10 +301,11 @@ class BlindFlow(unittest.TestCase):
 
     def test_reveal_without_a_lock_aborts_and_writes_no_score(self):
         tmp, exp, local, data = self._with_tmp_paths()
-        orig = (vb.EXP, vb.LOCAL, vb.load_tesla_full)
+        orig = (vb.EXP, vb.LOCAL, vb.load_tesla_full, vb.load_features_only)
         try:
             vb.EXP, vb.LOCAL = exp, local
             vb.load_tesla_full = lambda p: vb.synthetic_fixture()
+            vb.load_features_only = lambda p: vb.blind_view(vb.synthetic_fixture())
 
             class A:
                 path = str(data)
@@ -312,15 +313,16 @@ class BlindFlow(unittest.TestCase):
             self.assertEqual(rc, 2)                                   # refused
             self.assertFalse((exp / "reveal.json").exists())          # nothing written
         finally:
-            vb.EXP, vb.LOCAL, vb.load_tesla_full = orig
+            vb.EXP, vb.LOCAL, vb.load_tesla_full, vb.load_features_only = orig
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_lock_then_reveal_writes_only_after_verification(self):
         tmp, exp, local, data = self._with_tmp_paths()
-        orig = (vb.EXP, vb.LOCAL, vb.load_tesla_full)
+        orig = (vb.EXP, vb.LOCAL, vb.load_tesla_full, vb.load_features_only)
         try:
             vb.EXP, vb.LOCAL = exp, local
             vb.load_tesla_full = lambda p: vb.synthetic_fixture()
+            vb.load_features_only = lambda p: vb.blind_view(vb.synthetic_fixture())
 
             class A:
                 path = str(data)
@@ -340,7 +342,7 @@ class BlindFlow(unittest.TestCase):
             self.assertEqual(vb.command_reveal(A()), 3)               # mismatch -> refused
             self.assertFalse((exp / "reveal.json").exists())          # no score written
         finally:
-            vb.EXP, vb.LOCAL, vb.load_tesla_full = orig
+            vb.EXP, vb.LOCAL, vb.load_tesla_full, vb.load_features_only = orig
             shutil.rmtree(tmp, ignore_errors=True)
 
 
@@ -356,6 +358,171 @@ class RealReveal(unittest.TestCase):
             r = reveal["summary_ge1_hit_rate"][m]["ge1_hit_rate"]
             if r is not None:
                 self.assertTrue(0.0 <= r <= 1.0)
+
+    def test_tesla_result_preserved_after_external_refactor(self):
+        """The six-patient TESLA result must not move when Part 2 added the external path. The stable, reported
+        invariants are the picks hash, the scoring-code hash and the rates/gained/lost. (The model_sha256 is an
+        internal artifact sensitive to BLAS/numpy float repr across environments, so it is NOT asserted here.)"""
+        cands = vb.load_tesla_full(str(vb.DEFAULT_S4))
+        model = vb.fit_model(cands)
+        picks, abstain, extras = vb.build_picks(vb.blind_view(cands), model=model)
+        code = vb.coded_ids(vb.blind_view(cands))
+        digest = vb.vf.sha256_text(vb._canonical(
+            vb._picks_hashable(picks, abstain, extras["control_per_shift"], code)))
+        self.assertEqual(digest, "45471345f95c6ed459b5ba8bf049edfa6d73e7af68548da7d4e32ec87c9998da")
+        self.assertEqual(vb.scoring_code_sha256(),
+                         "1bbdd247237b16e33537e3ce983e56219037c3742aea669434fb42951e85f5fe")
+        labeled = vb.attach_outcomes(vb.blind_view(cands), vb.load_outcomes(cands))
+        reveal = vb.score_reveal(labeled, picks, abstain,
+                                 OrderedDict([("control_per_shift", extras["control_per_shift"]),
+                                              ("evidence_weights_lopo", vb._fold_weights_report(model))]))
+        self.assertEqual(reveal["summary_ge1_hit_rate"]["binding_baseline"]["ge1_hit_rate"], 0.6667)
+        self.assertEqual(reveal["summary_ge1_hit_rate"]["shortlist_selection"]["ge1_hit_rate"], 0.5)
+        self.assertEqual(reveal["patients_gained_a_hit_vs_baseline"], ["P2"])
+        self.assertEqual(reveal["patients_lost_a_hit_vs_baseline"], ["P3", "P1"])
+
+    def test_features_only_equals_blind_view_of_full(self):
+        """load_features_only must give exactly blind_view(load_tesla_full), so the dev reveal can verify on a
+        view that never read the outcome column while scoring stays identical."""
+        self.assertEqual(vb.load_features_only(str(vb.DEFAULT_S4)),
+                         vb.blind_view(vb.load_tesla_full(str(vb.DEFAULT_S4))))
+
+
+class UnitsRankVsNm(unittest.TestCase):
+    """Percentile %Rank and affinity in nM are different quantities and never interchanged."""
+    def test_is_binder_routes_by_quantity(self):
+        self.assertTrue(vb._is_binder({"net_affinity": 450.0, "net_affinity_rank": None}))    # 450 nM = binder
+        self.assertFalse(vb._is_binder({"net_affinity": None, "net_affinity_rank": 450.0}))   # 450 %Rank = not
+        self.assertTrue(vb._is_binder({"net_affinity": None, "net_affinity_rank": 1.5}))      # 1.5 %Rank = binder
+        self.assertFalse(vb._is_binder({"net_affinity": 600.0, "net_affinity_rank": None}))   # 600 nM = not
+        self.assertFalse(vb._is_binder({"net_affinity": None, "net_affinity_rank": None}))    # neither = not
+
+    def test_binding_scores_use_rank_when_nm_absent(self):
+        cands = [OrderedDict(patient="E1", candidate="a", net_affinity=None, net_affinity_rank=0.2),
+                 OrderedDict(patient="E1", candidate="b", net_affinity=None, net_affinity_rank=1.8)]
+        sc = vb.binding_scores(cands)
+        self.assertGreater(sc[("E1", "a")], sc[("E1", "b")])          # lower %Rank ranks stronger
+
+
+class SharedModelVersion(unittest.TestCase):
+    def test_shared_model_is_version_2_global_over_shared_inputs(self):
+        m = vb.fit_shared_model(vb.synthetic_fixture(), source="SYNTH")
+        self.assertEqual(m["format"], "qhl-vaccine-benchmark-model/2")
+        self.assertEqual(tuple(m["features"]), vb.SHARED_FEATURES)
+        self.assertNotIn("folds", m)                                 # global, not LOPO
+        self.assertIn("measured_affinity", vb.EVIDENCE_FEATURES)     # present in model/1
+        self.assertNotIn("measured_affinity", m["features"])         # deliberately absent from the shared model
+        self.assertTrue(all(w >= -1e-9 for w in m["weights"].values()))
+
+    def test_shared_model_applies_to_patients_not_in_training(self):
+        m = vb.fit_shared_model(vb.synthetic_fixture())
+        ext = [OrderedDict(patient="NEW", candidate="x", mhc_allele="A*02:01", peptide="PEPTIDEAA",
+                           net_affinity=None, net_affinity_rank=0.3, tumor_abundance=40.0,
+                           binding_stability=0.7, frac_hydrophobic=0.4, agretopicity=0.1, foreignness=0.6)]
+        sc = vb.apply_shared_model(m, ext)                           # no KeyError on an unseen patient
+        self.assertIn(("NEW", "x"), sc)
+        self.assertTrue(0.0 <= sc[("NEW", "x")] <= 1.0)
+
+
+class ExternalFeatureLoader(unittest.TestCase):
+    def test_refuses_an_outcome_column_in_the_colmap(self):
+        with self.assertRaises(ValueError):
+            vb.load_external_features("/dev/null",
+                                      colmap=OrderedDict([("patient", "Patient"), ("response", "response")]))
+
+    def _write_tsv(self, path, rows):
+        import csv
+        with open(path, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), delimiter="\t")
+            w.writeheader(); w.writerows(rows)
+
+    def test_feature_loader_reads_rank_not_nm_and_no_outcomes(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            p = Path(tmp) / "f.tsv"
+            self._write_tsv(p, [OrderedDict(candidate="c1", patient="E1", mhc_allele="A*02:01",
+                                            peptide="PEPTIDEAA", net_affinity_rank="0.4", tumor_abundance="10",
+                                            binding_stability="0.5", frac_hydrophobic="0.4",
+                                            agretopicity="0.1", foreignness="0.3")])
+            cs = vb.load_external_features(str(p), colmap=vb.CANONICAL_COLMAP, id_cols=("candidate",))
+            self.assertEqual(len(cs), 1)
+            self.assertIsNone(cs[0]["net_affinity"])                 # no nM
+            self.assertEqual(cs[0]["net_affinity_rank"], 0.4)        # %Rank read
+            self.assertIsNone(cs[0]["recognized"]); self.assertIsNone(cs[0]["tested"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class ExternalPredictReveal(unittest.TestCase):
+    """The external feature-only prediction + evaluator reveal, and the abort-before-outcomes guarantee."""
+    def _fixture(self, tmp):
+        import csv
+        feats, outs = [], []
+        for pi in range(4):
+            pat = f"EX{pi+1}"
+            for j in range(8):
+                cid = f"{pat}_c{j}"
+                rank = 0.3 if (j % 3 == 0) else 2.5           # some strong binders, some non-binders
+                rec = 1 if (j == 0) else 0                    # one recognized strong binder per patient
+                feats.append(OrderedDict(candidate=cid, patient=pat, mhc_allele="A*02:01",
+                                         peptide=f"PEPTIDE{j}{pi}", net_affinity_rank=rank, tumor_abundance=20,
+                                         binding_stability=0.5, frac_hydrophobic=0.4, agretopicity=0.1,
+                                         foreignness=0.3))
+                outs.append(OrderedDict(patient=pat, candidate=cid, mhc_allele="A*02:01",
+                                        peptide=f"PEPTIDE{j}{pi}", response=rec))
+        fp, op = Path(tmp) / "features.tsv", Path(tmp) / "outcomes.tsv"
+        for path, rows in ((fp, feats), (op, outs)):
+            with open(path, "w", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), delimiter="\t")
+                w.writeheader(); w.writerows(rows)
+        mp = Path(tmp) / "model.json"
+        vb.vf.write_json(mp, vb.fit_shared_model(vb.synthetic_fixture(), source="SYNTH"))
+        return fp, op, mp
+
+    def test_predict_then_reveal_roundtrip(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            fp, op, mp = self._fixture(tmp)
+            ld = Path(tmp) / "lock"
+            rc = vb.main(["predict-external", "--features", str(fp), "--model", str(mp),
+                          "--out-dir", str(ld), "--colmap", "canonical"])
+            self.assertEqual(rc, 0)
+            self.assertTrue((ld / "picks-lock.json").exists())
+            rc = vb.main(["reveal-external", "--features", str(fp), "--outcomes", str(op),
+                          "--lock-dir", str(ld), "--colmap", "canonical"])
+            self.assertEqual(rc, 0)
+            rev = vb.vf.read_json(ld / "reveal.json")
+            self.assertTrue(rev["lock_verification"]["ok"])
+            self.assertEqual(rev["challenger"], "shared_model")
+            self.assertIn("binding_baseline", rev["summary_ge1_hit_rate"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_bad_lock_aborts_before_outcomes_file_is_opened(self):
+        tmp = tempfile.mkdtemp()
+        orig = vb.load_external_outcomes
+        opened = {"called": False}
+
+        def tripwire(*a, **k):
+            opened["called"] = True
+            raise AssertionError("outcomes file must NOT be opened when the lock is invalid")
+        try:
+            fp, op, mp = self._fixture(tmp)
+            ld = Path(tmp) / "lock"
+            self.assertEqual(vb.main(["predict-external", "--features", str(fp), "--model", str(mp),
+                                      "--out-dir", str(ld), "--colmap", "canonical"]), 0)
+            # tamper the committed lock
+            lk = vb.vf.read_json(ld / "picks-lock.json"); lk["model_sha256"] = "0" * 64
+            vb.vf.write_json(ld / "picks-lock.json", lk)
+            vb.load_external_outcomes = tripwire
+            rc = vb.main(["reveal-external", "--features", str(fp), "--outcomes", str(op),
+                          "--lock-dir", str(ld), "--colmap", "canonical"])
+            self.assertEqual(rc, 3)                               # refused
+            self.assertFalse(opened["called"])                    # outcomes loader never reached
+            self.assertFalse((ld / "reveal.json").exists())       # no score written
+        finally:
+            vb.load_external_outcomes = orig
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

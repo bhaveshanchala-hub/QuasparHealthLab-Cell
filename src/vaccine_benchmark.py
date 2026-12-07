@@ -27,6 +27,13 @@ All fitting is leave-one-patient-out; patients are kept whole. A candidate not i
     python src/vaccine_benchmark.py demo          # run end-to-end on a clearly-synthetic fixture
     python src/vaccine_benchmark.py power         # patients needed to resolve the MCID (no data needed)
 
+External prediction (an independent cohort; development labels NEVER read on this path). The model-builder
+touches only a FEATURE-ONLY file and an already-fitted shared (model/2) model; a SEPARATE evaluator holds the
+outcomes file, which is opened only after the committed lock verifies:
+    python src/vaccine_benchmark.py predict-external --features F.tsv --model model2.json [--colmap improve]
+    python src/vaccine_benchmark.py reveal-external  --features F.tsv --outcomes O.tsv --lock-dir DIR
+Binding is %Rank on the external path and nM on the development path -- the two are never interchanged.
+
 Research-use only. Nothing here is a treatment recommendation.
 """
 import argparse
@@ -51,6 +58,14 @@ DEFAULT_S4 = ROOT / ".data-cache" / "vaccine-feasibility-1" / "tesla-s4.xlsx"
 # ---- registered constants (mirror plan.md) --------------------------------------------------------------
 PICKS = 3
 BINDER_FLOOR_NM = 500.0
+# Percentile ranks and affinity in nM are DIFFERENT quantities and are never compared or interchanged.
+# TESLA ships predicted affinity in nM (lower nM = stronger binder; binder floor 500 nM). IMPROVE ships
+# NetMHCpan %Rank (eluted-ligand / binding-affinity percentile; lower %Rank = stronger binder; the field's
+# conventional binder threshold is %Rank <= 2). A candidate whose binding is given only as %Rank has
+# net_affinity = None and net_affinity_rank set; a candidate given only in nM has the reverse. _is_binder()
+# below routes on which one is present and uses the matching floor, so a value of 450 is a binder as nM
+# (<=500) but NOT as %Rank (>2) -- the two scales can never be confused.
+BINDER_FLOOR_RANK = 2.0
 # Documented features, each ORIENTED so that higher := more immunogenic per the published literature
 # (Wells 2020; Luksza 2017; Richman 2019). The orientation is fixed here; only non-negative magnitudes are fit.
 #   net/measured affinity: lower nM is a stronger binder  -> use -log10(affinity)
@@ -103,7 +118,8 @@ def load_tesla_full(path):
             ("mhc_allele", str(r.get("MHC", "")).strip()),
             ("peptide", pep),
             ("pep_len", _f(r.get("PEP_LEN"))),
-            ("net_affinity", _f(r.get("NETMHC_PAN_BINDING_AFFINITY"))),
+            ("net_affinity", _f(r.get("NETMHC_PAN_BINDING_AFFINITY"))),       # nM (TESLA)
+            ("net_affinity_rank", None),                                      # %Rank (external only; nM here)
             ("measured_affinity", _f(r.get("MEASURED_BINDING_AFFINITY"))),
             ("tumor_abundance", _f(r.get("TUMOR_ABUNDANCE"))),
             ("binding_stability", _f(r.get("BINDING_STABILITY"))),
@@ -113,6 +129,35 @@ def load_tesla_full(path):
             ("number_predicting", _f(r.get("NUMBER_PREDICTING"))),
             ("recognized", str(r.get("VALIDATED", "")).strip() in ("1", "1.0", "TRUE", "True", "Yes", "YES")),
             ("tested", str(r.get("VALIDATED", "")).strip() not in ("", "NA")),   # has an individual outcome
+        ]))
+    return cands
+
+
+def load_features_only(path):
+    """Development FEATURE-ONLY loader: read exactly the id + feature columns, and NEVER read the recognition
+    outcome column (`VALIDATED`). Returns candidates with recognized/tested = None, structurally identical to
+    blind_view(load_tesla_full(path)). The dev reveal verifies the lock on THIS view, so the outcome column is
+    not consulted until after the verification gate passes."""
+    rows = vf._read_xlsx(path)
+    cands = []
+    for r in rows:
+        pep = str(r.get("ALT_EPI_SEQ", "")).strip().upper()
+        cands.append(OrderedDict([
+            ("patient", str(r.get("PATIENT_ID", "")).strip()),
+            ("candidate", str(r.get("PMHC", "")).strip()),
+            ("mhc_allele", str(r.get("MHC", "")).strip()),
+            ("peptide", pep),
+            ("pep_len", _f(r.get("PEP_LEN"))),
+            ("net_affinity", _f(r.get("NETMHC_PAN_BINDING_AFFINITY"))),
+            ("net_affinity_rank", None),
+            ("measured_affinity", _f(r.get("MEASURED_BINDING_AFFINITY"))),
+            ("tumor_abundance", _f(r.get("TUMOR_ABUNDANCE"))),
+            ("binding_stability", _f(r.get("BINDING_STABILITY"))),
+            ("frac_hydrophobic", _f(r.get("FRAC_HYDROPHOBIC"))),
+            ("agretopicity", _f(r.get("AGRETOPICITY"))),
+            ("foreignness", _f(r.get("FOREIGNNESS"))),
+            ("number_predicting", _f(r.get("NUMBER_PREDICTING"))),
+            ("recognized", None), ("tested", None),     # outcome column deliberately not read
         ]))
     return cands
 
@@ -221,12 +266,31 @@ def _by_patient(cands):
     return d
 
 
+def _is_binder(c, floor_nm=BINDER_FLOOR_NM, floor_rank=BINDER_FLOOR_RANK):
+    """Binder eligibility, routed by which binding quantity is present. nM (TESLA) uses the nM floor; %Rank
+    (external) uses the %Rank floor. The two are never compared: a candidate with nM uses ONLY the nM branch."""
+    a = c.get("net_affinity")
+    if a is not None:
+        return a <= floor_nm
+    r = c.get("net_affinity_rank")
+    if r is not None:
+        return r <= floor_rank
+    return False
+
+
 def binding_scores(cands):
-    """Established comparator: higher score = stronger predicted binder. Non-binders (no affinity) get -inf."""
+    """Established comparator: higher score = stronger predicted binder. Uses nM when present (score = -nM),
+    else %Rank (score = -%Rank; lower %Rank = stronger). Non-binders with neither quantity get -inf. nM and
+    %Rank are never mixed within one ranking because a given dataset supplies one or the other per candidate."""
     out = {}
     for c in cands:
         a = c["net_affinity"]
-        out[(c["patient"], c["candidate"])] = (-a if a is not None else -1e18)
+        if a is not None:
+            out[(c["patient"], c["candidate"])] = -a
+        elif c.get("net_affinity_rank") is not None:
+            out[(c["patient"], c["candidate"])] = -c["net_affinity_rank"]
+        else:
+            out[(c["patient"], c["candidate"])] = -1e18
     return out
 
 
@@ -367,7 +431,7 @@ def shortlist_pick(cands_patient, shrunk, budget=PICKS, floor=BINDER_FLOOR_NM):
     """Greedy, deterministic, redundancy-penalized selection over confident binders. Picks the top candidate,
     then at each step prefers a candidate NOT redundant with anything already picked; only falls back to a
     redundant one if no distinct confident binder remains. Abstains if the confident-binder set is empty."""
-    eligible = [c for c in cands_patient if c["net_affinity"] is not None and c["net_affinity"] <= floor]
+    eligible = [c for c in cands_patient if _is_binder(c, floor_nm=floor)]
     if not eligible:
         return [], True
     rng_tie = {c["candidate"]: i for i, c in enumerate(cands_patient)}   # stable tie-break by input order
@@ -388,7 +452,7 @@ def shortlist_pick(cands_patient, shrunk, budget=PICKS, floor=BINDER_FLOOR_NM):
 def ranked_pick(cands_patient, scores_patient, budget=PICKS, floor=BINDER_FLOOR_NM, lower_is_better=False):
     """Plain top-`budget` ranking over confident binders (for binding_baseline, evidence_model, control).
     Abstains if no candidate binds at or below the floor."""
-    eligible = [c for c in cands_patient if c["net_affinity"] is not None and c["net_affinity"] <= floor]
+    eligible = [c for c in cands_patient if _is_binder(c, floor_nm=floor)]
     if not eligible:
         return [], True
     order = {c["candidate"]: i for i, c in enumerate(cands_patient)}
@@ -780,6 +844,331 @@ def verify_lock(committed, model, manifest, blind):
     return checks
 
 
+# ---- external prediction: a shared-input GLOBAL model applied to a feature-only cohort ------------------
+# The development reveal above uses model/1 (per-patient LOPO folds over 7 TESLA features incl. measured nM
+# affinity + a methods-agreement count). An EXTERNAL cohort (e.g. IMPROVE) has NEITHER measured nM affinity
+# NOR a methods-agreement count, its patients are not in training, and its binding is %Rank not nM. So the
+# external path uses a SEPARATE, already-fitted GLOBAL model over only the inputs shared by both datasets,
+# applied to a FEATURE-ONLY candidate list whose outcomes live in a different file opened only after the
+# lock is verified.
+
+SHARED_FEATURES = ("binding_strength", "tumor_abundance", "binding_stability",
+                   "frac_hydrophobic", "agretopicity", "foreignness")
+SHARED_MODEL_FORMAT = "qhl-vaccine-benchmark-model/2"
+EXT_LOCK_FORMAT = "qhl-vaccine-benchmark-ext-lock/1"
+# column names we refuse to read in a feature-only load (recognition outcomes, by any dataset's spelling)
+EXT_SEALED_COLUMNS = ("identity", "response", "validation", "recognized", "tested", "VALIDATED", "immunogenic")
+
+
+def _binding_strength_pct(cands):
+    """Within-patient binding-strength percentile in [0,1] (1 = strongest binder in that patient's pool),
+    from nM (strength = -nM) or %Rank (strength = -%Rank). Unit-free: it is the per-patient RANK of binding,
+    never the raw quantity, so a model trained on an nM dataset applies to a %Rank dataset without comparing
+    nM to %Rank. Candidates with no binding quantity get None (imputed to the training mean at fit/apply)."""
+    out = {}
+    for _, cs in _by_patient(cands).items():
+        strengths = []
+        for c in cs:
+            if c.get("net_affinity") is not None:
+                strengths.append(-c["net_affinity"])
+            elif c.get("net_affinity_rank") is not None:
+                strengths.append(-c["net_affinity_rank"])
+            else:
+                strengths.append(None)
+        known = sorted(s for s in strengths if s is not None)
+        n = len(known)
+        for c, s in zip(cs, strengths):
+            if s is None:
+                out[(c["patient"], c["candidate"])] = None
+            elif n <= 1:
+                out[(c["patient"], c["candidate"])] = 0.5
+            else:
+                lo = sum(1 for k in known if k < s)
+                eq = sum(1 for k in known if k == s)
+                out[(c["patient"], c["candidate"])] = (lo + 0.5 * eq) / n
+    return out
+
+
+def _oriented_shared(c, bpct):
+    """Shared-feature vector (SHARED_FEATURES order), each oriented so higher := more immunogenic."""
+    ab = None if c.get("tumor_abundance") is None else math.log1p(max(c["tumor_abundance"], 0.0))
+    agr = None if c.get("agretopicity") is None else -math.log10(max(c["agretopicity"], 1e-6))
+    return [bpct, ab, c.get("binding_stability"), c.get("frac_hydrophobic"), agr, c.get("foreignness")]
+
+
+def _shared_matrix(cands, bpct_map):
+    return np.array([[np.nan if v is None else v
+                      for v in _oriented_shared(c, bpct_map.get((c["patient"], c["candidate"])))]
+                     for c in cands], float)
+
+
+def fit_shared_model(dev_cands, l2=L2, source="TESLA"):
+    """Fit ONE GLOBAL non-negative ridge logistic over the SHARED inputs on all individually-tested
+    development candidates (no LOPO folds: an external cohort's patients are not in training, so one global
+    model is applied to them). Binding enters as the unit-free within-patient percentile. This is the 'simple
+    model on shared pretreatment inputs' used for external prediction and the Part-4 comparison. The ONLY
+    label-reading step on the development side; the saved model is then applied to label-free external rows."""
+    tested = [c for c in dev_cands if c.get("tested")]
+    bpct = _binding_strength_pct(tested)
+    X = _shared_matrix(tested, bpct)
+    y = np.array([1.0 if c["recognized"] else 0.0 for c in tested])
+    mu, sd = _standardize_fit(X)
+    w, b = _fit_nonneg_logistic(_apply_standardize(X, mu, sd), y, l2=l2)
+    return OrderedDict([
+        ("format", SHARED_MODEL_FORMAT), ("seed", SEED), ("l2", float(l2)),
+        ("features", list(SHARED_FEATURES)),
+        ("binding_feature", "within_patient_binding_strength_percentile (unit-free; from nM or %Rank)"),
+        ("trained_on", source), ("n_train_candidates", len(tested)),
+        ("bias", float(b)),
+        ("weights", OrderedDict((f, float(w[i])) for i, f in enumerate(SHARED_FEATURES))),
+        ("mu", [float(x) for x in mu]), ("sd", [float(x) for x in sd]),
+        ("note", "Global (not LOPO) non-negative logistic on sign-oriented shared features, for applying a "
+                 "development-fit model to an independent cohort. measured_affinity and number_predicting are "
+                 "deliberately excluded (absent from the external cohort); binding is a within-patient rank."),
+    ])
+
+
+def apply_shared_model(model, cands):
+    """Apply a saved shared GLOBAL model (format /2) to a label-free candidate list -> recognition prob."""
+    assert model.get("format") == SHARED_MODEL_FORMAT, "apply_shared_model needs a model/2"
+    bpct = _binding_strength_pct(cands)
+    mu = np.array(model["mu"], float)
+    sd = np.array(model["sd"], float)
+    w = np.array([model["weights"][f] for f in SHARED_FEATURES], float)
+    b = model["bias"]
+    X = _apply_standardize(_shared_matrix(cands, bpct), mu, sd)
+    z = X @ w + b
+    p = 1.0 / (1.0 + np.exp(-np.clip(z, -30, 30)))
+    return {(c["patient"], c["candidate"]): float(pi) for c, pi in zip(cands, p)}
+
+
+# IMPROVE column map (binding taken as NetMHCpan 4.0 %Rank; NO nM affinity exists in IMPROVE)
+IMPROVE_COLMAP = OrderedDict([
+    ("patient", "Patient"), ("mhc_allele", "HLA_allele"), ("peptide", "Mut_peptide"),
+    ("net_affinity_rank", "RankEL"), ("tumor_abundance", "Expression"),
+    ("binding_stability", "Stability"), ("frac_hydrophobic", "HydroCore"),
+    ("agretopicity", "DAI_4.1"), ("foreignness", "Foreigness"),
+])
+
+
+def _ext_cid(r, id_cols, pat, hla, pep):
+    for ic in id_cols:
+        if r.get(ic):
+            return str(r[ic]).strip()
+    return f"{pat}|{hla}|{pep}"
+
+
+def load_external_features(path, colmap=IMPROVE_COLMAP, id_cols=("Sample",)):
+    """Read a FEATURE-ONLY external candidate table (TSV). Reads ONLY the mapped feature columns + ids and
+    NEVER a recognition-outcome column (a colmap that maps a column named in EXT_SEALED_COLUMNS raises).
+    Binding is taken as %Rank (net_affinity_rank); net_affinity (nM), measured_affinity and number_predicting
+    stay None (absent from external cohorts). recognized/tested stay None."""
+    import csv as _csv
+    for v in colmap.values():
+        if v in EXT_SEALED_COLUMNS:
+            raise ValueError(f"refusing: feature colmap maps an outcome column {v!r}")
+    cands = []
+    with open(path, newline="") as fh:
+        rdr = _csv.DictReader(fh, delimiter="\t")
+        for r in rdr:
+            pat = str(r.get(colmap["patient"], "")).strip()
+            pep = str(r.get(colmap["peptide"], "")).strip().upper()
+            hla = str(r.get(colmap["mhc_allele"], "")).strip()
+            cands.append(OrderedDict([
+                ("patient", pat), ("candidate", _ext_cid(r, id_cols, pat, hla, pep)),
+                ("mhc_allele", hla), ("peptide", pep),
+                ("pep_len", float(len(pep)) if pep else None),
+                ("net_affinity", None),
+                ("net_affinity_rank", _f(r.get(colmap["net_affinity_rank"]))),
+                ("measured_affinity", None),
+                ("tumor_abundance", _f(r.get(colmap.get("tumor_abundance")))),
+                ("binding_stability", _f(r.get(colmap.get("binding_stability")))),
+                ("frac_hydrophobic", _f(r.get(colmap.get("frac_hydrophobic")))),
+                ("agretopicity", _f(r.get(colmap.get("agretopicity")))),
+                ("foreignness", _f(r.get(colmap.get("foreignness")))),
+                ("number_predicting", None),
+                ("recognized", None), ("tested", None),
+            ]))
+    return cands
+
+
+def load_external_outcomes(path, colmap=None, id_cols=("Sample",)):
+    """Read the SEPARATE held-outcomes file (EVALUATOR only), keyed by (patient, candidate). Opened only AFTER
+    the lock verifies in reveal_external. 'positive'/'negative'/'untested' map to the three registered calls;
+    a candidate absent here is treated as untested (UNKNOWN) by attach_outcomes."""
+    import csv as _csv
+    colmap = colmap or OrderedDict([("patient", "Patient"), ("peptide", "Mut_peptide"),
+                                    ("mhc_allele", "HLA_allele"), ("response", "response")])
+    out = OrderedDict()
+    with open(path, newline="") as fh:
+        rdr = _csv.DictReader(fh, delimiter="\t")
+        for r in rdr:
+            pat = str(r.get(colmap["patient"], "")).strip()
+            pep = str(r.get(colmap["peptide"], "")).strip().upper()
+            hla = str(r.get(colmap["mhc_allele"], "")).strip()
+            cid = _ext_cid(r, id_cols, pat, hla, pep)
+            raw = str(r.get(colmap["response"], "")).strip()
+            if raw in ("", "NA", "untested", "unknown"):
+                st = "untested"
+            elif raw in ("1", "1.0", "True", "TRUE", "yes", "YES", "positive", "immunogenic"):
+                st = "positive"
+            else:
+                st = "negative"
+            out[(pat, cid)] = st
+    return out
+
+
+def build_external_picks(cands, score_fns):
+    """Rank each method's top-PICKS confident binders (budget 3; binder eligibility via _is_binder, which uses
+    the %Rank floor for external data). score_fns: {method: callable(cands)->{(pat,cand):score}}, higher
+    score = better. Returns (picks, abstain) over a label-free candidate list."""
+    byp = _by_patient(cands)
+    picks = OrderedDict((m, OrderedDict()) for m in score_fns)
+    abstain = OrderedDict((m, OrderedDict()) for m in score_fns)
+    for m, fn in score_fns.items():
+        sc = fn(cands)
+        for patient, cs in byp.items():
+            sp = {c["candidate"]: sc[(patient, c["candidate"])] for c in cs}
+            pp, aa = ranked_pick(cs, sp, lower_is_better=False)
+            picks[m][patient] = [c["candidate"] for c in pp]
+            abstain[m][patient] = aa
+    return picks, abstain
+
+
+def _external_picks_hashable(picks, abstain, code, methods):
+    return OrderedDict([
+        ("format", "qhl-vaccine-benchmark-ext-picks/1"),
+        ("budget", PICKS), ("binder_floor_rank", BINDER_FLOOR_RANK),
+        ("methods", list(methods)), ("picks", picks), ("abstain", abstain), ("coded_ids", code),
+    ])
+
+
+def freeze_external(cands, picks, abstain, model, challenger, comparator, out_dir):
+    """Freeze the external picks + shared model + scoring code + coded patient list BEFORE any outcome is read.
+    The committed lock carries only hashes and the coded patient list. Returns the lock."""
+    code = coded_ids(cands)
+    methods = list(picks.keys())
+    hashable = _external_picks_hashable(picks, abstain, code, methods)
+    picks_digest = vf.sha256_text(_canonical(hashable))
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    manifest = OrderedDict([("made_utc", vf.utc_now()), ("picks_sha256", picks_digest)] + list(hashable.items()))
+    vf.write_json(out_dir / "picks-manifest.json", manifest)
+    vf.write_json(out_dir / "model.json", model)
+    model_digest = _model_sha256(model)
+    lock = OrderedDict([
+        ("format", EXT_LOCK_FORMAT), ("made_utc", vf.utc_now()),
+        ("budget", PICKS), ("binder_floor_rank", BINDER_FLOOR_RANK),
+        ("methods", methods), ("challenger", challenger), ("comparator", comparator),
+        ("shared_features", list(SHARED_FEATURES)),
+        ("n_patients", len(code)), ("patient_list", list(code.values())),
+        ("picks_manifest_sha256", picks_digest),
+        ("model_sha256", model_digest),
+        ("scoring_code_sha256", scoring_code_sha256()),
+        ("note", "External lock: picks + shared model + scoring code + coded patient list frozen before any "
+                 "outcome is read. Outcomes live in a SEPARATE file opened only after this lock verifies."),
+    ])
+    vf.write_json(out_dir / "picks-lock.json", lock)
+    return lock
+
+
+def verify_external(committed, model, manifest, features, challenger, comparator):
+    """Recompute every frozen external hash BEFORE any outcome is read. Returns per-item booleans plus `ok`."""
+    code = coded_ids(features)
+    methods = committed.get("methods", list((manifest.get("picks") or {}).keys()))
+    recomputed = vf.sha256_text(_canonical(_external_picks_hashable(
+        manifest.get("picks"), manifest.get("abstain"), code, methods)))
+    checks = OrderedDict([
+        ("patient_list", committed.get("patient_list") == list(code.values())),
+        ("comparator", committed.get("comparator") == comparator),
+        ("challenger", committed.get("challenger") == challenger),
+        ("budget", committed.get("budget") == PICKS),
+        ("picks_manifest_sha256", committed.get("picks_manifest_sha256") == recomputed
+            and committed.get("picks_manifest_sha256") == manifest.get("picks_sha256")),
+        ("model_sha256", committed.get("model_sha256") == _model_sha256(model)),
+        ("scoring_code_sha256", committed.get("scoring_code_sha256") == scoring_code_sha256()),
+    ])
+    checks["ok"] = all(bool(v) for v in checks.values())
+    return checks
+
+
+def score_external_reveal(labeled, picks, abstain, challenger, comparator):
+    """Score frozen EXTERNAL picks, reusing the frozen scoring primitives (_hit_row, _status_from_counts,
+    _gain_label, paired_contrast) so the scoring rule is identical to the development reveal. Per patient:
+    hit / miss / indeterminate / abstained; then the paired challenger-vs-comparator contrast."""
+    byp = _by_patient(labeled)
+    code = coded_ids(labeled)
+    by_id = {p: {c["candidate"]: c for c in byp[p]} for p in byp}
+    patients = list(byp)
+    methods = list(picks.keys())
+    eligible = {p: any(c["recognized"] for c in byp[p]) for p in patients}
+    pool_pos = {p: sum(1 for c in byp[p] if c["recognized"]) for p in patients}
+
+    per_patient = []
+    method_rows = {m: [] for m in methods}
+    for p in patients:
+        row = OrderedDict([("coded_id", code[p]), ("pool_candidates", len(byp[p])), ("eligible", eligible[p])])
+        for m in methods:
+            picked = picks[m][p]
+            has_picks = (not abstain[m][p]) and bool(picked)
+            if not has_picks:
+                status, nh, ntp, nu = "abstained", 0, 0, 0
+            else:
+                got, nh, ntp, nu = _hit_row(by_id[p], picked)
+                status = _status_from_counts(got, ntp, nu, has_picks)
+            row[m] = OrderedDict([("status", status), ("hits", nh), ("tested_picks", ntp),
+                                  ("unknown_picks", nu)])
+            method_rows[m].append(1 if status == "hit" else (0 if status == "miss" else None))
+        if challenger in method_rows and comparator in method_rows:
+            row["gain_vs_comparator"] = _gain_label(row[comparator]["status"], row[challenger]["status"])
+        per_patient.append(row)
+
+    elig_patients = [i for i, p in enumerate(patients) if eligible[p]]
+
+    def rate(method):
+        vals = [method_rows[method][i] for i in elig_patients if method_rows[method][i] is not None]
+        return (round(float(np.mean(vals)), 4) if vals else None), len(vals)
+
+    summary = OrderedDict()
+    for m in methods:
+        r, n = rate(m)
+        summary[m] = OrderedDict([("ge1_hit_rate", r), ("n_scored", n)])
+    rand = []
+    for i in elig_patients:
+        p = patients[i]
+        n = len(byp[p]); k = pool_pos[p]; b = min(PICKS, n)
+        rand.append(1.0 - (math.comb(n - k, b) / math.comb(n, b) if n - k >= b else 0.0))
+    if elig_patients:
+        summary["random_pick"] = OrderedDict([("ge1_hit_rate", round(float(np.mean(rand)), 4)),
+                                              ("n_scored", len(elig_patients))])
+        summary["ceiling"] = OrderedDict([("ge1_hit_rate", 1.0), ("n_scored", len(elig_patients))])
+
+    paired = paired_contrast(method_rows[challenger], method_rows[comparator],
+                             [code[patients[i]] for i in range(len(patients))], elig_patients)
+    gained = [per_patient[i]["coded_id"] for i in elig_patients
+              if method_rows[challenger][i] == 1 and method_rows[comparator][i] == 0]
+    lost = [per_patient[i]["coded_id"] for i in elig_patients
+            if method_rows[challenger][i] == 0 and method_rows[comparator][i] == 1]
+    missed_by_both = [per_patient[i]["coded_id"] for i in elig_patients
+                      if method_rows[challenger][i] == 0 and method_rows[comparator][i] == 0]
+    indeterminate = [per_patient[i]["coded_id"] for i in elig_patients
+                     if method_rows[challenger][i] is None or method_rows[comparator][i] is None]
+    return OrderedDict([
+        ("format", "qhl-vaccine-benchmark-ext-reveal/1"), ("made_utc", vf.utc_now()),
+        ("endpoint", ">=1 confirmed hit in up to three picks, per eligible patient"),
+        ("budget", PICKS), ("binder_floor_rank", BINDER_FLOOR_RANK),
+        ("n_patients", len(patients)), ("n_eligible", len(elig_patients)),
+        ("summary_ge1_hit_rate", summary),
+        ("challenger", challenger), ("comparator", comparator),
+        ("paired_contrast", paired),
+        ("patients_gained_a_hit_vs_comparator", gained),
+        ("patients_lost_a_hit_vs_comparator", lost),
+        ("patients_missed_by_both", missed_by_both),
+        ("patients_indeterminate", indeterminate),
+        ("per_patient", per_patient),
+    ])
+
+
 # ---- synthetic fixture (clearly synthetic; only the public marginals are real) --------------------------
 
 def synthetic_fixture(seed=SEED):
@@ -881,8 +1270,9 @@ def command_reveal(args):
     model = vf.read_json(model_path)
     manifest = vf.read_json(manifest_path)
 
-    # Load candidates and strip outcomes: everything below the verification gate runs on the blind view only.
-    blind = blind_view(load_tesla_full(path))
+    # Load the FEATURE-ONLY view (the outcome column is NOT read here) and verify the lock on it. Everything
+    # up to and including the gate runs without the recognition outcome being consulted.
+    blind = load_features_only(path)
     checks = verify_lock(committed, model, manifest, blind)
     if not checks["ok"]:
         failed = [k for k, v in checks.items() if k != "ok" and not v]
@@ -890,8 +1280,8 @@ def command_reveal(args):
         print(json.dumps(checks, indent=1))
         return 3
 
-    # Verified. NOW read the held outcomes and score the SAVED picks directly (not regenerated), matched by
-    # (patient id, candidate id).
+    # Verified. ONLY NOW read the held outcomes and score the SAVED picks directly (not regenerated), matched
+    # by (patient id, candidate id).
     outcomes = load_outcomes(load_tesla_full(path))
     labeled = attach_outcomes(blind, outcomes)
     frozen_picks = manifest["picks"]
@@ -923,6 +1313,93 @@ def _observed_discordant_rate(reveal):
     n = pc["n_paired_patients"] or 1
     disc = pc["discordant_challenger_only"] + pc["discordant_comparator_only"]
     return max(0.01, disc / n)
+
+
+# canonical feature-only colmap (each field maps to itself) for generic/test TSVs
+CANONICAL_COLMAP = OrderedDict([(k, k) for k in (
+    "patient", "mhc_allele", "peptide", "net_affinity_rank", "tumor_abundance",
+    "binding_stability", "frac_hydrophobic", "agretopicity", "foreignness")])
+_COLMAPS = {"improve": IMPROVE_COLMAP, "canonical": CANONICAL_COLMAP}
+# outcomes-file colmap per feature colmap (the EVALUATOR's held file; read only after the lock verifies)
+_OUTCOME_COLMAPS = {
+    "improve": OrderedDict([("patient", "Patient"), ("peptide", "Mut_peptide"),
+                            ("mhc_allele", "HLA_allele"), ("response", "response")]),
+    "canonical": OrderedDict([("patient", "patient"), ("peptide", "peptide"),
+                              ("mhc_allele", "mhc_allele"), ("response", "response")]),
+}
+
+
+def command_predict_external(args):
+    """EXTERNAL prediction: load a FEATURE-ONLY cohort and an ALREADY-FITTED shared (model/2) model, generate
+    each method's picks from the label-free features, and FREEZE them. No outcome is read anywhere here."""
+    colmap = _COLMAPS[args.colmap]
+    id_cols = ("candidate", "Sample") if args.colmap == "canonical" else ("Sample",)
+    features = load_external_features(args.features, colmap=colmap, id_cols=id_cols)
+    model = vf.read_json(args.model)
+    if model.get("format") != SHARED_MODEL_FORMAT:
+        print(f"refusing: {args.model} is not a shared model ({SHARED_MODEL_FORMAT}).")
+        return 2
+    comparator, challenger = args.comparator, args.challenger
+    score_fns = OrderedDict([
+        (comparator, binding_scores),
+        (challenger, lambda c: apply_shared_model(model, c)),
+    ])
+    picks, abstain = build_external_picks(features, score_fns)
+    out_dir = Path(args.out_dir) if args.out_dir else (LOCAL / "external")
+    lock = freeze_external(features, picks, abstain, model, challenger, comparator, out_dir)
+    print(json.dumps(lock, indent=1))
+    return 0
+
+
+def command_reveal_external(args):
+    """EXTERNAL reveal (EVALUATOR step): verify the committed external lock on the FEATURE-ONLY cohort BEFORE
+    the outcomes file is opened. A missing/mismatched lock stops the command WITHOUT opening the outcomes file
+    and WITHOUT writing a score. Only after every check passes is the SEPARATE outcomes file opened and the
+    frozen picks scored, matched by (patient id, candidate id)."""
+    colmap = _COLMAPS[args.colmap]
+    id_cols = ("candidate", "Sample") if args.colmap == "canonical" else ("Sample",)
+    lock_dir = Path(args.lock_dir) if args.lock_dir else (LOCAL / "external")
+    lock_path = lock_dir / "picks-lock.json"
+    model_path = lock_dir / "model.json"
+    manifest_path = lock_dir / "picks-manifest.json"
+    for p in (lock_path, model_path, manifest_path):
+        if not p.exists():
+            print(f"refusing: missing {p} (run predict-external first). Not opening outcomes, not scoring.")
+            return 2
+    committed = vf.read_json(lock_path)
+    model = vf.read_json(model_path)
+    manifest = vf.read_json(manifest_path)
+    challenger = committed.get("challenger")
+    comparator = committed.get("comparator")
+
+    # FEATURE-ONLY load + verify. The outcomes file (args.outcomes) is NOT opened above this gate.
+    features = load_external_features(args.features, colmap=colmap, id_cols=id_cols)
+    checks = verify_external(committed, model, manifest, features, challenger, comparator)
+    if not checks["ok"]:
+        failed = [k for k, v in checks.items() if k != "ok" and not v]
+        print("refusing: external lock verification failed (" + ", ".join(failed) +
+              "). Outcomes file NOT opened, no score written.")
+        print(json.dumps(checks, indent=1))
+        return 3
+
+    # Verified. ONLY NOW open the SEPARATE held-outcomes file and score the frozen picks.
+    outcomes = load_external_outcomes(args.outcomes, colmap=_OUTCOME_COLMAPS[args.colmap], id_cols=id_cols)
+    labeled = attach_outcomes(features, outcomes)
+    reveal = score_external_reveal(labeled, manifest["picks"], manifest["abstain"], challenger, comparator)
+    reveal["lock_verification"] = checks
+    reveal["picks_manifest_sha256"] = committed["picks_manifest_sha256"]
+    reveal["model_sha256"] = committed["model_sha256"]
+    reveal["scoring_code_sha256"] = committed["scoring_code_sha256"]
+    vf.write_json(lock_dir / "reveal.json", reveal)
+    print(json.dumps(OrderedDict([
+        ("lock_verification", reveal["lock_verification"]),
+        ("summary_ge1_hit_rate", reveal["summary_ge1_hit_rate"]),
+        ("paired_contrast", reveal["paired_contrast"]),
+        ("gained", reveal["patients_gained_a_hit_vs_comparator"]),
+        ("lost", reveal["patients_lost_a_hit_vs_comparator"]),
+        ("missed_by_both", reveal["patients_missed_by_both"]),
+        ("indeterminate", reveal["patients_indeterminate"])]), indent=1))
+    return 0
 
 
 def command_demo(args):
@@ -960,9 +1437,23 @@ def main(argv=None):
         pr.add_argument("path", nargs="?", default=None)
     sub.add_parser("demo")
     sub.add_parser("power")
+    pe = sub.add_parser("predict-external")
+    pe.add_argument("--features", required=True)
+    pe.add_argument("--model", required=True)
+    pe.add_argument("--out-dir", dest="out_dir", default=None)
+    pe.add_argument("--colmap", choices=list(_COLMAPS), default="improve")
+    pe.add_argument("--comparator", default="binding_baseline")
+    pe.add_argument("--challenger", default="shared_model")
+    re_ = sub.add_parser("reveal-external")
+    re_.add_argument("--features", required=True)
+    re_.add_argument("--outcomes", required=True)
+    re_.add_argument("--lock-dir", dest="lock_dir", default=None)
+    re_.add_argument("--colmap", choices=list(_COLMAPS), default="improve")
     args = parser.parse_args(argv)
     return {"lock": command_lock, "reveal": command_reveal,
-            "demo": command_demo, "power": command_power}[args.command](args)
+            "demo": command_demo, "power": command_power,
+            "predict-external": command_predict_external,
+            "reveal-external": command_reveal_external}[args.command](args)
 
 
 if __name__ == "__main__":

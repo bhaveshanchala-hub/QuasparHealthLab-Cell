@@ -76,6 +76,30 @@ Regression tests in `tests/test_vaccine_benchmark.py` cover each outcome, the
 (patient, candidate) matching, the model save/verify, and the missing/mismatched
 -lock aborts.
 
+## External prediction vs development labels (separated)
+
+The development reveal (`lock`/`reveal`) reads TESLA's outcome column, but only **after** the lock verifies:
+it verifies on a **feature-only** view (`load_features_only`, which never reads the `VALIDATED` column) and
+reads outcomes strictly after the gate passes.
+
+For an **independent** cohort there is a separate path that never fits and never reads a development label:
+
+- `predict-external --features F.tsv --model model2.json` — loads a **feature-only** candidate table and an
+  **already-fitted shared model** (`qhl-vaccine-benchmark-model/2`), generates each method's picks, and freezes
+  them. No outcome is read anywhere.
+- `reveal-external --features F.tsv --outcomes O.tsv --lock-dir DIR` — the **evaluator** step. It verifies the
+  committed external lock (picks, model, scoring code, coded patient list, comparator/challenger) on the
+  feature-only view; a missing or mismatched lock stops the command **without opening the outcomes file** and
+  without writing a score. Only after every check passes is the **separate** outcomes file opened and the
+  frozen picks scored, matched by (patient id, candidate id).
+
+Two quantities are kept distinct in code: **affinity in nM** (TESLA; binder floor 500 nM) and **percentile
+%Rank** (IMPROVE; binder floor %Rank ≤ 2). `_is_binder` routes on whichever is present, so a value of 450 is a
+binder as nM but not as %Rank. The shared model (`model/2`) therefore uses a **unit-free within-patient
+binding percentile** as its binding feature, and drops the two inputs absent from external cohorts
+(`measured_affinity`, a methods-agreement count). A regression test confirms a bad lock aborts
+`reveal-external` **before** the outcomes file is opened, and that the six-patient TESLA result is preserved.
+
 ## Running it
 
 ```bash
