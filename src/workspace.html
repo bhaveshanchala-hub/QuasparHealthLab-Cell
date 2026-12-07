@@ -1873,7 +1873,7 @@ function renderPredictedDecision(supported, rd) {
     const flags = [];
     if (r.not_distinguished_from_leader) flags.push("tie with leader");
     if (r.reliability_vs_leader != null) flags.push("reliability " + Number(r.reliability_vs_leader).toFixed(2));
-    tb.append(el("tr", {class: top3.has(r.candidate_id) ? "chosen" : ""},
+    tb.append(el("tr", {class: (top3.has(r.candidate_id) || top3.has(r.candidate)) ? "chosen" : ""},
       el("td", {text: String(r.rank ?? i + 1)}), el("td", {text: `${r.candidate_id}: ${r.candidate}`}),
       el("td", {class: "num", text: mcEffFmt(served)}),
       el("td", {class: "num", text: r.predicted_effect_cell_interaction == null ? "—" : mcEffFmt(r.predicted_effect_cell_interaction)}),
@@ -1978,30 +1978,55 @@ function renderLockBox() {
 function renderScoreBox() {
   const wrap = el("details", {class: "hr-wrap"});
   wrap.append(el("summary", {text: "Import measured outcomes and score against the lock"}));
-  wrap.append(el("p", {class: "fine", text: "Paste measurements as CSV with candidate_id,measured_effect. They are accepted only when the case id, endpoint direction and unit match this lock; untested candidates stay unknown, never negative."}),
+  const fileInput = el("input", {id: "mc-outcomes-file", type: "file", accept: ".csv,.tsv,.txt"});
+  fileInput.addEventListener("change", e => readIntoArea(e.target, "mc-outcomes"));
+  wrap.append(el("p", {class: "fine", text: "Import the filled-in blank results file you exported for this case, or paste a two-column CSV candidate_id,measured_effect. A header row is read by column name, so the exported results file (which also carries its case_id) works as is. Measurements are accepted only when the case id, endpoint direction and unit match this lock; untested candidates stay unknown, never negative."}),
+    el("div", {class: "mc-pickrow"}, fileInput),
     el("div", {class: "hr-form"},
-      el("label", {class: "hr-cands"}, "Outcomes (CSV: candidate_id,measured_effect) ",
+      el("label", {class: "hr-cands"}, "Outcomes (the exported results CSV, or candidate_id,measured_effect) ",
         el("textarea", {id: "mc-outcomes", rows: "4", placeholder: "candidate_id,measured_effect\nC01,-0.42"})),
       el("button", {class: "primary", type: "button", text: "Score", onclick: scoreCase})),
     el("div", {id: "mc-score-out", "aria-live": "polite"}));
   return wrap;
 }
 function parseOutcomeRows(text) {
+  // Accepts either the exported results CSV (header names columns, incl. case_id) or a bare
+  // candidate_id,measured_effect pair. Returns {case_id, rows}; case_id is null when the file carries none.
+  const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const rows = [];
-  (text || "").split(/\r?\n/).forEach(line => {
-    const t = line.trim(); if (!t) return;
-    const parts = t.split(",");
-    const id = (parts[0] || "").trim();
-    if (!id || /candidate/i.test(id)) return;
-    const m = parseFloat((parts[1] || "").trim());
-    rows.push({candidate_id: id, measured_effect: isNaN(m) ? null : m});
-  });
-  return rows;
+  let caseId = null;
+  const split = l => l.split(",").map(s => s.trim());
+  const header = lines.length ? split(lines[0]).map(h => h.toLowerCase()) : [];
+  const hasHeader = header.includes("candidate_id") || header.includes("measured_effect");
+  if (hasHeader) {
+    const ci = header.indexOf("candidate_id");
+    const mi = header.indexOf("measured_effect");
+    const ki = header.indexOf("case_id");
+    for (const line of lines.slice(1)) {
+      const p = split(line);
+      if (ki >= 0 && p[ki]) caseId = caseId || p[ki];
+      const id = ci >= 0 ? (p[ci] || "") : "";
+      if (!id) continue;
+      const m = mi >= 0 ? parseFloat(p[mi]) : NaN;
+      rows.push({candidate_id: id, measured_effect: isNaN(m) ? null : m});
+    }
+  } else {
+    for (const line of lines) {
+      const p = split(line);
+      const id = p[0] || "";
+      if (!id || /candidate/i.test(id)) continue;
+      const m = parseFloat(p[1]);
+      rows.push({candidate_id: id, measured_effect: isNaN(m) ? null : m});
+    }
+  }
+  return {case_id: caseId, rows};
 }
 async function scoreCase() {
-  const rows = parseOutcomeRows($("mc-outcomes").value);
-  const outcomes = {case_id: mcState.case.case_id, endpoint_direction: mcState.case.direction,
-    effect_unit: mcTemplate ? mcTemplate.effect_unit : "", rows};
+  const parsed = parseOutcomeRows($("mc-outcomes").value);
+  // If the file names a case_id, carry it through so a result file from the wrong case is refused on the
+  // case id; otherwise fall back to the loaded case (a bare two-column paste is taken to be for this case).
+  const outcomes = {case_id: parsed.case_id || mcState.case.case_id, endpoint_direction: mcState.case.direction,
+    effect_unit: mcTemplate ? mcTemplate.effect_unit : "", rows: parsed.rows};
   const {ok, data} = await caseCall("score", {case: mcState.case, lock: mcState.lock, outcomes});
   const box = clear($("mc-score-out"));
   if (!ok) { box.append(el("div", {class: "mc-banner warn", text: data.error || "Score refused."})); return; }
