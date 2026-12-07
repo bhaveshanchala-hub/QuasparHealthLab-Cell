@@ -1,0 +1,259 @@
+{
+ "format": "qhl-helios-shortlist-model/2",
+ "experiment_id": "helios-shortlist-2",
+ "made_utc": "2026-12-07T01:59:59Z",
+ "version": "helios-shortlist-0.2.0",
+ "inputs": {
+  "rows_sha256": "cfb46d36a7d4389dd50feb81f4eeb562a6a70d355b87b013d21c27c1f457c088",
+  "plan_sha256": "c688413bf71b470f144cfe91617b991b56e7509549b2ec7a02979b2b7c9d613a",
+  "genes_sha256": "8de3ba13a0f1b0aac2f668a690349e49a648830b916cc6bdca03b7a0ad9f7b68",
+  "panels_sha256": "1721077f9cdcab2f7ce8abb83908b574fba566f6875b0c8f60dc8490f9290b2e",
+  "base_model_json_sha256": "4948613e9c0008b8c974f1d11dc7b1ade6b196618142befa1d9c612b87119e0a"
+ },
+ "base_models_reproduce_helios_shortlist_1": true,
+ "cell_interaction": {
+  "K": 4,
+  "ridge_components": 10.0,
+  "identity_weight": 1.0,
+  "own_gene_ridge": 30.0,
+  "slope_kernel_ridge": 0.01,
+  "tuning_mean_ratio": 0.98608,
+  "note": "ratio of within-context squared error to cell_aware, mean over line folds and compound folds, every fifth gene; below 1 means the added term helped inside training"
+ },
+ "tuning_table": [
+  {
+   "K": 2,
+   "ridge_components": 10.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.98544,
+   "ratio_compound_folds": 0.99953,
+   "mean_ratio": 0.99248
+  },
+  {
+   "K": 2,
+   "ridge_components": 10.0,
+   "identity_weight": 4.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.98545,
+   "ratio_compound_folds": 0.9997,
+   "mean_ratio": 0.99258
+  },
+  {
+   "K": 2,
+   "ridge_components": 100.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.99536,
+   "ratio_compound_folds": 0.99986,
+   "mean_ratio": 0.99761
+  },
+  {
+   "K": 2,
+   "ridge_components": 100.0,
+   "identity_weight": 4.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.99536,
+   "ratio_compound_folds": 0.99993,
+   "mean_ratio": 0.99765
+  },
+  {
+   "K": 2,
+   "ridge_components": 1000.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.99946,
+   "ratio_compound_folds": 0.99998,
+   "mean_ratio": 0.99972
+  },
+  {
+   "K": 2,
+   "ridge_components": 1000.0,
+   "identity_weight": 4.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.99946,
+   "ratio_compound_folds": 0.99999,
+   "mean_ratio": 0.99972
+  },
+  {
+   "K": 4,
+   "ridge_components": 10.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.98038,
+   "ratio_compound_folds": 0.99917,
+   "mean_ratio": 0.98977
+  },
+  {
+   "K": 4,
+   "ridge_components": 10.0,
+   "identity_weight": 4.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.98041,
+   "ratio_compound_folds": 0.99941,
+   "mean_ratio": 0.98991
+  },
+  {
+   "K": 4,
+   "ridge_components": 100.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.98691,
+   "ratio_compound_folds": 0.99961,
+   "mean_ratio": 0.99326
+  },
+  {
+   "K": 4,
+   "ridge_components": 100.0,
+   "identity_weight": 4.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.98691,
+   "ratio_compound_folds": 0.9998,
+   "mean_ratio": 0.99335
+  },
+  {
+   "K": 4,
+   "ridge_components": 1000.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.99818,
+   "ratio_compound_folds": 0.99994,
+   "mean_ratio": 0.99906
+  },
+  {
+   "K": 4,
+   "ridge_components": 1000.0,
+   "identity_weight": 4.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.99818,
+   "ratio_compound_folds": 0.99997,
+   "mean_ratio": 0.99908
+  },
+  {
+   "K": 8,
+   "ridge_components": 10.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 1.00582,
+   "ratio_compound_folds": 0.99865,
+   "mean_ratio": 1.00223
+  },
+  {
+   "K": 8,
+   "ridge_components": 10.0,
+   "identity_weight": 4.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 1.00591,
+   "ratio_compound_folds": 0.99894,
+   "mean_ratio": 1.00242
+  },
+  {
+   "K": 8,
+   "ridge_components": 100.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.98261,
+   "ratio_compound_folds": 0.99924,
+   "mean_ratio": 0.99092
+  },
+  {
+   "K": 8,
+   "ridge_components": 100.0,
+   "identity_weight": 4.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.98261,
+   "ratio_compound_folds": 0.9996,
+   "mean_ratio": 0.9911
+  },
+  {
+   "K": 8,
+   "ridge_components": 1000.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.99716,
+   "ratio_compound_folds": 0.99988,
+   "mean_ratio": 0.99852
+  },
+  {
+   "K": 8,
+   "ridge_components": 1000.0,
+   "identity_weight": 4.0,
+   "own_gene_ridge": null,
+   "ratio_line_folds": 0.99716,
+   "ratio_compound_folds": 0.99994,
+   "mean_ratio": 0.99855
+  },
+  {
+   "K": 4,
+   "ridge_components": 10.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": 30.0,
+   "ratio_line_folds": 0.97305,
+   "ratio_compound_folds": 0.99912,
+   "mean_ratio": 0.98608
+  },
+  {
+   "K": 4,
+   "ridge_components": 10.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": 300.0,
+   "ratio_line_folds": 0.97863,
+   "ratio_compound_folds": 0.99914,
+   "mean_ratio": 0.98888
+  },
+  {
+   "K": 4,
+   "ridge_components": 10.0,
+   "identity_weight": 1.0,
+   "own_gene_ridge": 3000.0,
+   "ratio_line_folds": 0.98018,
+   "ratio_compound_folds": 0.99916,
+   "mean_ratio": 0.98967
+  }
+ ],
+ "within_context_error_all_genes": {
+  "line": {
+   "corresponds_to": "familiar_compound_unseen_line",
+   "within_context_error_ratio_to_cell_aware": {
+    "candidate_only": 1.01422,
+    "cell_aware": 1.0,
+    "cell_interaction": 0.97763
+   },
+   "median_within_context_sd": {
+    "candidate_only": 0.10432,
+    "cell_aware": 0.10403,
+    "cell_interaction": 0.1029
+   }
+  },
+  "compound": {
+   "corresponds_to": "unseen_scaffold_familiar_line",
+   "within_context_error_ratio_to_cell_aware": {
+    "candidate_only": 0.99888,
+    "cell_aware": 1.0,
+    "cell_interaction": 0.99907
+   },
+   "median_within_context_sd": {
+    "candidate_only": 0.14746,
+    "cell_aware": 0.14748,
+    "cell_interaction": 0.14742
+   }
+  },
+  "joint": {
+   "corresponds_to": "unseen_scaffold_unseen_line",
+   "within_context_error_ratio_to_cell_aware": {
+    "candidate_only": 0.99887,
+    "cell_aware": 1.0,
+    "cell_interaction": 1.00064
+   },
+   "median_within_context_sd": {
+    "candidate_only": 0.14603,
+    "cell_aware": 0.14603,
+    "cell_interaction": 0.14602
+   }
+  }
+ },
+ "training_rows": 27815,
+ "training_lines": 29,
+ "benchmark_genes": 1001,
+ "note": "Fitted on the training block only (development scaffolds x development cell lines). No held-out effect was read."
+}
