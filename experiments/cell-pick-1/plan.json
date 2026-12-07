@@ -1,0 +1,92 @@
+{
+  "plan_format": "qhl-experiment-plan/1",
+  "experiment_id": "qhl-cell-pick-1",
+  "status": "fixed before any cell-pick fit",
+  "research_use_only": "Cell-line drug-response assay. Not a treatment recommendation. The vaccine track is separate (see vaccine_track below).",
+  "question": "For a previously unseen human cancer cell line, given ten known compounds and material to test three, does knowing that line's pretreatment RNA let Helios pick three compounds that produce a STRONGER measured response than it would pick from the compounds and dose alone?",
+  "decision_scored": "pick 3 of 10 known compounds at a fixed dose for a held-out cell line; score by the mean MEASURED response of the three picks.",
+  "not_this_question": [
+    "Unseen molecules: every drug-specific model has one coefficient set per known compound. Unfamiliar compounds are reported separately only if enough eligible data exist (see unfamiliar_compounds).",
+    "Patient response: results describe cell-line viability, not a patient or a vaccine endpoint.",
+    "Which single compound is strongest: the lab needs a good set of three, not the unique winner."
+  ],
+  "data": {
+    "response": "PRISM Repurposing 19Q4 secondary screen HTS002, replicate-collapsed log2 fold change vs DMSO (Figshare 10.6084/m9.figshare.9393293.v4). Lower (more negative) = stronger viability drop. Loaded via src/prism_loader.py warehouse and donor_signal_diagnostic.load_frame_and_partition.",
+    "pretreatment_state": "DepMap 24Q4 OmicsExpressionProteinCodingGenesTPMLogp1, log2(TPM+1), 19,193 protein-coding genes, untreated cells; gene id = HGNC symbol + Entrez id, aligned by identifier (qhl-equation-inference/2 ExpressionFrame), never by position.",
+    "tissue": "OncoTree lineage from the repository catalog.",
+    "dose": "nominal dose code (10/4**k uM, k=0..7); the decision fixes dose code 0 (~10 uM, the PRISM-tested concentration nearest 10 uM), where observed cell effects are largest (external-test-1). Other on-grid codes are a sensitivity analysis only.",
+    "exposure_time": "not recorded per row in the release; one assay protocol, treated as one condition."
+  },
+  "allowed_inputs": ["which known compound", "nominal dose code and tested concentration", "OncoTree lineage of the cell line", "pretreatment expression of the cell line"],
+  "forbidden_inputs": [
+    "any measurement taken after treatment",
+    "the measured response of any evaluation (compound, cell, dose) row, including through gene screening, standardization, factor/pathway/retrieval fitting or tuning",
+    "the measured responses used to CONSTRUCT panels (panels are drawn outcome-blind)",
+    "frozen-holdout rows (the split's exploratory masks), neither fit nor scored"
+  ],
+  "partitions": {
+    "split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78",
+    "fit": "train mask: training scaffolds x 263 training donor groups (donor_signal_diagnostic EVAL_SLICE='val_donor' convention)",
+    "evaluate": "val_donor mask: training scaffolds x 66 unseen donor groups (67 cells); whole donor groups held out, replicates already collapsed upstream so each (compound,dose,cell) is one row and a donor's cells stay together",
+    "no_checkpoint_reuse_for_eval": "The frozen 0.3.0 checkpoints were refit on train+val_donor (329 donor groups), so they TRAINED on the val_donor cells and MUST NOT be used to predict them here. All models in this experiment are fit on the TRAIN 263 donor groups only (FamilyFit/select_and_fit), predicting held-out val_donor cells.",
+    "tuning": "5 donor-grouped inner folds inside the fit rows of each compound (seed 1904 + compound position), exactly as equation-benchmark 0.3.0; preprocessing, gene/factor/pathway screening and penalty selection refit inside every inner fold.",
+    "status_of_evaluation_rows": "development: the val_donor slice was inspected by earlier experiments, so this is a development result, not confirmation."
+  },
+  "eligible_compounds": "development compounds on training scaffolds passing the dose-alignment audit, with >=30 training cells, >=10 training donor groups, and an on-grid evaluation row at dose code 0 for >=10 of the eval donor groups (equation-benchmark ELIGIBILITY, specialized to code 0).",
+  "panel_construction": {
+    "rule": "For each eval cell, let C be the eligible compounds for which that cell has a finite on-grid measured response at dose code 0. If |C| < 10 the cell is not scored. Draw R=20 panels of 10 distinct compounds from C with a seeded RNG (seed 1904 + cell position), independent of outcomes and of method. Every method scores the SAME panels for that cell.",
+    "outcome_blind": "panel membership depends only on which (compound,cell) pairs have a measured value, never on the value itself."
+  },
+  "methods": {
+    "dose_median": "E0-style: predict m[compound,dose] from training rows only; cell-blind. This is 'the compounds and dose alone' and is the primary comparator.",
+    "tissue": "E1-style: m[compound,dose] + OncoTree lineage (+ lineage x dose). A cell-descriptor baseline that is not the cell's own RNA.",
+    "cell_expression": "E2-style bounded expression (top-k screened genes + gene x dose), fit on train. The primary cell-profile method.",
+    "cell_factors": "expression compressed to a small set of PCA factors fit on TRAIN cells only; per-compound ridge on factor scores (+ factor x dose).",
+    "cell_pathways": "MSigDB Hallmark (h.all.v2024.1.Hs.symbols.gmt, pinned) gene-set mean-expression activity; per-compound ridge on pathway activity (+ pathway x dose). Negative control: SHUFFLED gene sets matched for size and gene coverage.",
+    "cell_retrieval": "for a (compound,dose) query, retrieve the nearest TRAIN cells in PCA expression space (response_model.nearest_distances), estimate the query cell's deviation from the compound's usual effect as a support-weighted mean of neighbor residuals; fall back to dose_median when support (neighbor count within radius) is weak. Records neighbors, similarity and support."
+  },
+  "falsification_controls": {
+    "real_profile": "cell_expression predicting each eval cell with ITS OWN expression.",
+    "constant_profile": "the SAME fitted cell_expression model predicting each eval cell with a constant profile (the training-cell mean expression vector), so the X term is constant and the prediction collapses toward the cell-blind part.",
+    "wrong_donor_profile": "the same fitted model predicting each eval cell with ANOTHER same-lineage cell's expression (Sattolo within-lineage permutation of eval cells, equation_benchmark.shuffled_matrix; no cell keeps its own profile). Profiles are swapped at PREDICTION time; the model is never refit.",
+    "purpose": "if real does not beat BOTH constant and wrong-donor, any apparent gain is not from the cell's own profile."
+  },
+  "primary_metric": "mean measured log2 fold change of the three picked compounds, averaged over a cell's R panels, then over cells, with each eval DONOR GROUP getting one vote (donor-macro). Lower is better (stronger response).",
+  "secondary_metrics": [
+    "shortlist-change rate: fraction of (cell,panel) where a method's pick-set differs from dose_median's; of those, how often the change helped (lower mean measured), hurt (higher), or was unresolved (tie within 0.01 log2)",
+    "activity-hit rate: fraction of (cell,panel) where the 3 picks include >=1 ACTIVE compound, active := measured log2 FC <= -1.0 (>=2-fold viability drop) at dose code 0",
+    "within-panel Spearman between predicted and measured response (mean over panels)",
+    "oracle and random-pick references: best-possible mean-of-3 and the expected mean-of-3 under random choice"
+  ],
+  "uncertainty": {
+    "method": "paired cluster bootstrap over the 66 evaluation donor groups, resampled jointly for every method; a drawn donor contributes its cells' panel scores",
+    "n_boot": 1000,
+    "seed": 1904,
+    "intervals": "percentile 95%; the primary decision comparison (cell_expression real - dose_median) is one comparison; the two falsification comparisons (real - constant, real - wrong_donor) are reported beside it"
+  },
+  "success_rule": [
+    "Primary: knowing the cell HELPS only if (a) cell_expression(real) - dose_median has its 95% interval BELOW zero on the primary metric (stronger measured response), AND (b) real also beats constant_profile AND wrong_donor_profile (both interval differences below zero).",
+    "If (a) holds but (b) fails, the apparent gain is not attributable to the cell's own profile: report no demonstrated cell benefit.",
+    "Among the cell representations (expression, factors, pathways, retrieval), report which, if any, pass; pathways must also beat their shuffled-gene-set control.",
+    "A simple baseline (dose_median or tissue) winning is a valid result and is reported plainly.",
+    "Insufficient evidence if fewer than 20 eval donor groups or 20 eligible compounds are scorable at dose code 0."
+  ],
+  "unfamiliar_compounds": "Reported separately only if >=10 eligible compounds can be held out of training entirely with >=20 eval donor groups having them in a code-0 panel; otherwise the experiment states it cannot address unseen molecules (each model is per-known-compound).",
+  "repeatability": "Where the PRISM replicate-level release (.data-cache/prism-19q4-replicate) gives two independent replicate measurements for a scored (compound,cell,dose), recompute the pick-score advantage on each replicate and report whether the measured advantage repeats (donor_signal_diagnostic replicate path).",
+  "sensitivity": [
+    "leave-one-compound-out of the panels: does any single compound drive the result?",
+    "leave-one-donor-group-out of the bootstrap population",
+    "dose codes other than 0, scored separately"
+  ],
+  "representative_cases": "One eval cell where the real profile changed a pick and LOWERED the measured mean (helped) and one where it RAISED it (hurt), if both exist; for each, the measured numbers of the swapped compounds and the model evidence (top contributing genes/factors/pathways) that moved the rank, labelled as model explanations, not mechanisms.",
+  "deliverables": {
+    "encoder": "one versioned encoder (qhl-cell-encoder/1): coded pretreatment profile -> stable gene ids, aligned numeric expression, explicit missing-value MASK (absent gene != measured zero), units, source; normalization and PCA fit on TRAIN donors only; one real example from input file to encoded profile.",
+    "checkpoint": "a reloadable checkpoint of the fitted decision models, verified in a fresh process (no training module imported, tolerance 1e-12).",
+    "tests": "regression tests for donor leakage (no eval donor in any fit), missing genes (absent vs zero), and retrieval fallback.",
+    "my_case": "in the My case workflow, a comparison showing 'three picks from drug and dose' beside 'three picks using this cell profile', with the reason for each substitution; experimental rankings labelled.",
+    "report": "ends with three plain answers: how often did knowing the cell change our choices; when choices changed, did the lab get a better measured result; what evidence would justify using this on the next scarce sample."
+  },
+  "vaccine_track": "Separate goal. This experiment measures drug response in cancer cell lines. For the personalized-vaccine track, document which pretreatment tumor features are actually available alongside INDIVIDUALLY measured recognition outcomes for the same coded patients (that is where a successful representation would need its own test). IMPROVE outcomes stay sealed; paid compute on hold.",
+  "compute_budget": "CPU only; at most ~2 hours on 4 CPUs; no GPU, no paid compute.",
+  "what_is_committed": "this plan, the encoder example (coded), aggregate decision results (donor-macro, coded), frozen hashes (models checkpoint, panels digest, scoring code), the report and docs. NOT committed: PRISM/DepMap matrices, per-cell expression, per-(compound,cell) measured values, panel membership tables, weights."
+}
