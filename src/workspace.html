@@ -58,6 +58,17 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 .hgroup-label{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .buttons button[aria-pressed=true].hx{background:#fff;color:#0f5663;box-shadow:0 1px 4px #17677826}
 .helios-sub{margin:4px 0 14px;color:var(--muted)}
+.mc-pickrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+.mc-decision{flex:1 1 300px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mc-decision h3{margin:0 0 6px;font-size:.95rem}
+.mc-decision.supported{border-color:#1b7f5d}.mc-decision.feasible{border-color:#0f5663}
+.mc-banner{border-radius:10px;padding:10px 12px;margin:10px 0}
+.mc-banner.ok{background:#eef8f2;border:1px solid #1b7f5d}
+.mc-banner.warn{background:#fff7ec;border:1px solid #b97a00}
+.mc-pill{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin-left:6px;color:var(--muted)}
+.mc-missing{margin:8px 0;padding-left:18px}.mc-missing li{margin:3px 0}
+#mc-out code{overflow-wrap:anywhere;word-break:break-all}
+#panel-mycase .hx-two>*{min-width:0}#panel-mycase .mc-decision{overflow-wrap:anywhere}
 table.hx{border-collapse:collapse;width:100%}table.hx th,table.hx td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 table.hx th{font-size:.76rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:700}
 table.hx td.num,table.hx th.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -97,14 +108,47 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 </details>
 <nav class="bar panel" aria-label="Workspace sections"><div class="nav-groups">
 <span class="buttons" role="group" aria-label="Helios Lab">
-<button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="true">Candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button></span>
+<button id="tab-mycase" class="hx" data-tab="mycase" aria-pressed="true">My case</button><button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="false">Demo candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Demo study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button></span>
 <span class="nav-sep" aria-hidden="true"></span>
 <span class="hgroup-label">Research tools</span>
 <span class="buttons" role="group" aria-label="Research tools">
 <button id="tab-compare" data-tab="compare" aria-pressed="false">Compare</button><button id="tab-drug" data-tab="drug" aria-pressed="false">Drug</button><button id="tab-samples" data-tab="samples" aria-pressed="false">Samples</button><button id="tab-plate" data-tab="plate" aria-pressed="false">Plate</button><button id="tab-results" data-tab="results" aria-pressed="false">Results · GDSC2</button><button id="tab-cellstate" data-tab="cellstate" aria-pressed="false">Cell state</button><button id="tab-generesponse" data-tab="generesponse" aria-pressed="false">Gene response</button></span>
 </div><span id="progress" class="fine"></span></nav>
 
-<section id="panel-candidates" class="panel pad helios" aria-labelledby="cand-title">
+<section id="panel-mycase" class="panel pad helios" aria-labelledby="mc-title">
+<h2 id="mc-title">My case</h2>
+<p class="helios-sub">Open your own coded case: a sample, a gene and endpoint, and 2–10 candidate compounds. Helios ranks them with the frozen <code>helios-shortlist-2</code> model where the evidence supports it, shows the strongest predicted picks beside the three that fit your bench, and carries your case id through the plan, the lock and every export. Files stay on this machine; nothing is a treatment recommendation.</p>
+<div class="syn-flag" role="note">Working on <b>your own case</b>, not the synthetic demo. <button id="mc-demo" class="plain" type="button">Load synthetic demo (HX-014)</button></div>
+<div class="hr-form" id="mc-form">
+<label>Case id <input id="mc-caseid" type="text" placeholder="e.g. CASE-2026-017" value="CASE-2026-017"></label>
+<label>Sample source <select id="mc-source"></select></label>
+<label>Cancer type <input id="mc-cancer" type="text" placeholder="any human cancer type" value="Lung"></label>
+<label>Gene <input id="mc-gene" type="text" value="FOS"></label>
+<label>Direction <select id="mc-dir"><option value="decrease">decrease</option><option value="increase">increase</option></select></label>
+<label>Dose (µM) <select id="mc-dose"><option>0.05</option><option>0.5</option><option selected>5</option></select></label>
+<label>Exposure (h) <input id="mc-hours" type="text" value="24" size="4"></label>
+<label>Cell line (benchmark line, or leave blank and paste a profile) <input id="mc-line" type="text" placeholder="A549 or CVCL_0023" value="A549"></label>
+</div>
+<div class="hx-two">
+<div><label class="hr-cands">Candidates — CSV with <code>candidate_id,token,units,cost</code> (token = Tahoe name or SMILES)
+<textarea id="mc-cands" rows="7">candidate_id,token,units,cost
+C01,Docetaxel,2,100
+C02,Rapamycin,2,100
+C03,Tofacitinib,2,110
+C04,Vinblastine (sulfate),4,140
+C05,Abemaciclib,2,120</textarea></label>
+<div class="mc-pickrow"><input id="mc-cands-file" type="file" accept=".csv,.tsv,.txt"><button id="mc-template" class="plain" type="button">Download input template</button></div>
+<div id="mc-cands-err" class="fine"></div></div>
+<div><label class="hr-cands">Coded profile (optional) — JSON <code>{gene: log2(TPM+1)}</code> or two columns; used when no benchmark line is given
+<textarea id="mc-profile" rows="7" placeholder='{"FOS": 4.2, "JUN": 3.1}'></textarea></label>
+<div class="mc-pickrow"><input id="mc-profile-file" type="file" accept=".json,.tsv,.csv,.txt"></div>
+<div id="mc-profile-err" class="fine"></div></div>
+</div>
+<button id="mc-run" class="primary" type="button">Rank &amp; plan this case</button>
+<div id="mc-out" aria-live="polite"></div>
+</section>
+
+<section id="panel-candidates" class="panel pad helios" hidden aria-labelledby="cand-title">
 <h2 id="cand-title">Candidates</h2>
 <p class="helios-sub" id="cand-sub">Helios ranks the panel for the coded population by predicted signed effect on the endpoint. Select a row (click or press Enter) to read the evidence behind the number, then plan an experiment.</p>
 <div id="cand-flag" class="syn-flag" role="note" hidden></div>
@@ -244,7 +288,7 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 <footer>Open-source research prototype · QuasparHealthLab. It describes assay response in laboratory samples and gives no treatment recommendation for any patient. Uploads are stored only in this machine's session folder; the page makes no outside request.</footer>
 <script nonce="__NONCE__">
 "use strict";
-let state = null, tab = "candidates", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
+let state = null, tab = "mycase", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
 const MODELS = ["E0_dose_median", "E1_tissue", "E2_expression", "E2_scaled"];
 const HUES = [258, 27, 135, 330, 212, 52];
 const swatch = (index, depth) => `hsl(${HUES[index % HUES.length]},${62 + 14 * depth}%,${88 - 16 * depth}%)`;
@@ -292,7 +336,8 @@ async function upload(kind, input) {
 }
 function show(name) {
   tab = name;
-  for (const key of ["candidates", "studyplan", "studyresults", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  for (const key of ["mycase", "candidates", "studyplan", "studyresults", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  if (name === "mycase") loadMyCase();
   if (name === "cellstate") loadCellState();
   if (name === "generesponse") loadGeneResponse();
   if (name === "compare") loadCompare();
@@ -1378,7 +1423,7 @@ $("gr-clear").addEventListener("click", () => grPost("clear"));
 // ---- Helios Lab views (Candidates, Study plan, Results) -------------------------------------------
 let heliosCase = null, heliosStatus = {}, heliosPicked = null, candSort = null, candHeadWired = false;
 let heliosExports = null, spOvWired = false;
-const effFmt = v => v === null || v === undefined ? "insufficient evidence" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+const mcEffFmt = v => v === null || v === undefined ? "insufficient evidence" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
 function statusOf(id) {
   if (heliosStatus[id]) return heliosStatus[id];
   const c = heliosCase;
@@ -1443,7 +1488,7 @@ function renderCandidates() {
       onclick: () => selectCandidate(cand.id),
       onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCandidate(cand.id); } } },
       el("td", { text: cand.id }),
-      el("td", { class: "num", text: insufficient ? "—" : effFmt(eff) }),
+      el("td", { class: "num", text: insufficient ? "—" : mcEffFmt(eff) }),
       el("td", { class: "num", text: insufficient ? "—" : String(rankById[cand.id] ?? "—") }),
       el("td", { text: (cand.evidence && cand.evidence.supporting_tumor_features) || "—" }),
       el("td", {}, el("span", { class: "status-chip status-" + st, text: statusLabel(st) })));
@@ -1484,8 +1529,8 @@ async function runHeliosRank() {
     tb.append(el("tr", {},
       el("td", { class: "num", text: String(r.rank) }),
       el("td", { text: r.candidate + (r.not_distinguished_from_leader ? " (tie)" : "") }),
-      el("td", { class: "num", text: effFmt(r.served_predicted_effect) }),
-      el("td", { class: "num", text: r.predicted_effect_cell_interaction == null ? "—" : effFmt(r.predicted_effect_cell_interaction) }),
+      el("td", { class: "num", text: mcEffFmt(r.served_predicted_effect) }),
+      el("td", { class: "num", text: r.predicted_effect_cell_interaction == null ? "—" : mcEffFmt(r.predicted_effect_cell_interaction) }),
       el("td", { class: "num", text: r.reliability_vs_leader == null ? "—" : (r.reliability_vs_leader * 100).toFixed(0) + "%" }),
       el("td", { text: flags })));
   }
@@ -1509,7 +1554,7 @@ function selectCandidate(id) {
     panel.append(row("Missing information", cand.reason || "no usable evidence"));
   } else {
     panel.append(el("div", { class: "ev-row" },
-      el("span", { class: "ev-effect", text: effFmt(cand.predicted_effect) }), " ",
+      el("span", { class: "ev-effect", text: mcEffFmt(cand.predicted_effect) }), " ",
       el("span", { class: "tag pred", text: "prediction" })));
     panel.append(el("div", { class: "ev-src", text: cand.predicted_effect_unit || "" }));
   }
@@ -1538,7 +1583,7 @@ function renderStudyPlan() {
   const rb = clear($("sp-rank-body"));
   for (const r of p.biological_ranking) rb.append(el("tr", {},
     el("td", { class: "num", text: String(r.rank) }), el("td", { text: r.id }),
-    el("td", { class: "num", text: effFmt(r.predicted_effect) }), el("td", { class: "num", text: String(r.units) }),
+    el("td", { class: "num", text: mcEffFmt(r.predicted_effect) }), el("td", { class: "num", text: String(r.units) }),
     el("td", { class: "num", text: money(r.cost) })));
   clear($("sp-shortlist")).append(
     el("p", {}, el("b", { text: "Shortlist: " }), sl.shortlist.join(", ") + " + " + sl.shared_control + " (shared control)"),
@@ -1546,7 +1591,7 @@ function renderStudyPlan() {
   const dropped = sl.biologically_ranked_but_dropped || [];
   clear($("sp-dropped")).append(dropped.length
     ? el("div", { class: "note" }, el("b", { text: "Biologically ranked but left off: " }),
-        ...dropped.map(d => el("p", { class: "fine", text: `${d.id} (predicted ${effFmt(d.predicted_effect)}): ${d.why}.` })))
+        ...dropped.map(d => el("p", { class: "fine", text: `${d.id} (predicted ${mcEffFmt(d.predicted_effect)}): ${d.why}.` })))
     : "");
   $("sp-lock-out").textContent = "";
   renderSwapMargins(c.swap_margins || {});
@@ -1694,6 +1739,271 @@ function renderBenchmark(b) {
   }
   return wrap;
 }
+// ---- My case: a researcher's own coded case through rank -> plan -> lock -> export -> score ----------
+let mcReady = false, mcState = null, mcTemplate = null;
+async function caseCall(action, body) {
+  const r = await fetch("/api/helios/case/" + action, {
+    method: "POST", headers: {"X-QHL-Workspace": "1", "Content-Type": "application/json"},
+    body: JSON.stringify(body || {})});
+  let data = {}; try { data = await r.json(); } catch (e) {}
+  return {ok: r.ok, data};
+}
+async function loadMyCase() {
+  if (mcReady) return;
+  mcReady = true;
+  const {ok, data} = await caseCall("template", {});
+  if (ok) {
+    mcTemplate = data;
+    const sel = $("mc-source");
+    for (const s of data.sample_sources) sel.append(el("option", {value: s, text: s}));
+    sel.value = "established cell line";
+  }
+  $("mc-template").addEventListener("click", () => {
+    if (!mcTemplate) return;
+    downloadText("helios-candidates-template.csv", mcTemplate.candidates_csv, "text/csv");
+    downloadText("helios-profile-template.json", mcTemplate.profile_json, "application/json");
+  });
+  $("mc-cands-file").addEventListener("change", e => readIntoArea(e.target, "mc-cands"));
+  $("mc-profile-file").addEventListener("change", e => readIntoArea(e.target, "mc-profile"));
+  $("mc-run").addEventListener("click", runMyCase);
+  $("mc-demo").addEventListener("click", () => show("candidates"));
+}
+function readIntoArea(input, areaId) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => { $(areaId).value = reader.result; input.value = ""; };
+  reader.readAsText(f);
+}
+function mcField(id) { return ($(id).value || "").trim(); }
+async function buildCase() {
+  const parsed = await caseCall("parse", {
+    candidates_text: mcField("mc-cands"), profile_text: mcField("mc-profile")});
+  if (!parsed.ok) { say(parsed.data.error || "Could not read the candidates."); return null; }
+  const ce = parsed.data.candidate_errors || [], pe = parsed.data.profile_errors || [];
+  $("mc-cands-err").textContent = ce.length ? ("Candidate rows skipped — " + ce.join("; ")) : "";
+  $("mc-profile-err").textContent = pe.length ? ("Profile rows skipped — " + pe.join("; ")) : "";
+  const profile = parsed.data.profile && Object.keys(parsed.data.profile).length ? parsed.data.profile : null;
+  return {
+    case_id: mcField("mc-caseid"), sample_source: $("mc-source").value,
+    cancer_type: mcField("mc-cancer") || "unspecified", gene: mcField("mc-gene"),
+    direction: $("mc-dir").value, dose_uM: mcField("mc-dose"), exposure_hours: mcField("mc-hours"),
+    cell_line: mcField("mc-line") || null, profile,
+    candidates: parsed.data.candidates || []};
+}
+async function runMyCase() {
+  const theCase = await buildCase(); if (!theCase) return;
+  const {ok, data} = await caseCall("lock", {case: theCase, version: 1});
+  if (!ok) {
+    const errs = data.case_errors || [data.error || "The case was refused."];
+    clear($("mc-out")).append(el("div", {class: "mc-banner warn"},
+      el("b", {text: "This case needs attention. "}),
+      el("ul", {class: "mc-missing"}, ...errs.map(e => el("li", {text: e})))));
+    return;
+  }
+  say("");
+  mcState = {case: theCase, ranking: data.ranking || (data.plan && data.plan.served_model ? null : null),
+             plan: data.plan, lock: data.lock, exports: data.exports, modelBuilt: data.model_built,
+             rankingDoc: null};
+  // the lock endpoint returns plan + lock + exports; fetch ranking detail too for the evidence view
+  const rk = await caseCall("rank", {case: theCase});
+  mcState.rankingDoc = rk.ok ? rk.data : null;
+  renderMyCase();
+}
+function renderMyCase() {
+  const s = mcState, out = clear($("mc-out"));
+  const plan = s.plan, rd = s.rankingDoc || {}, val = (rd.validation || {});
+  const supported = plan.supported_for_predictive_rank;
+  if (!s.modelBuilt) out.append(el("div", {class: "mc-banner warn", text:
+    "The helios-shortlist-2 model is not built in this checkout, so no predictive rank is available. Run `python src/helios_shortlist2.py train` to fit it locally (the model stays under .data-cache). You can still build and lock a manual plan below."}));
+  // banner: what the evidence supports
+  if (supported) {
+    out.append(el("div", {class: "mc-banner ok"},
+      el("b", {text: "Supported for a predictive rank. "}),
+      `Helios ranks these candidates with the frozen model (served model: ${rd.served_model || "candidate_only"}, cell-blind). The cell-aware effect rides along as a labelled comparison and does not change the order.`));
+  } else {
+    const missing = plan.missing_for_predictive_rank || val.missing_comparison || [];
+    out.append(el("div", {class: "mc-banner warn"},
+      el("b", {text: "No predictive rank for this sample. "}),
+      "Helios makes no ranked recommendation here; the measured genes are preserved and you build the plan by hand. Missing evidence:",
+      el("ul", {class: "mc-missing"}, ...(missing.length ? missing : ["this sample source or cancer type is outside the model's validated scope"]).map(m => el("li", {text: m})))));
+  }
+  // two decisions, side by side
+  const two = el("div", {class: "hx-two"});
+  two.append(renderPredictedDecision(supported, rd), renderFeasibleDecision(supported, plan));
+  out.append(el("h3", {text: "Two decisions, side by side"}), two);
+  // override form
+  out.append(renderCaseOverride(supported, plan));
+  // lock + exports
+  out.append(renderLockBox());
+  // outcomes + score
+  out.append(renderScoreBox());
+}
+function renderPredictedDecision(supported, rd) {
+  const box = el("div", {class: "mc-decision supported"});
+  box.append(el("h3", {text: "Strongest predicted effect"}));
+  if (!supported) {
+    box.append(el("p", {class: "fine", text: "Withheld — Helios does not rank this sample. See the missing evidence above."}));
+    const shown = (rd.displayed_candidates || []).map(c => c.candidate_id || c.candidate).join(", ");
+    if (shown) box.append(el("p", {class: "fine", text: "Candidates on file: " + shown}));
+    return box;
+  }
+  const rows = (rd.ranking || []).slice();
+  const t = el("table", {class: "hx"}, el("thead", {}, el("tr", {},
+    el("th", {text: "Rank"}), el("th", {text: "Candidate"}), el("th", {class: "num", text: "Predicted effect"}),
+    el("th", {text: ""}))));
+  const tb = el("tbody", {});
+  const top3 = new Set((rd.top_three || []).map(x => typeof x === "string" ? x : (x.candidate_id || x.candidate)));
+  rows.forEach((r, i) => {
+    const eff = ("served_predicted_effect" in r) ? r.served_predicted_effect : r.predicted_effect_candidate_only;
+    const flags = [];
+    if (r.not_distinguished_from_leader) flags.push("tie with leader");
+    if (r.candidate_in_training === false) flags.push("unfamiliar");
+    tb.append(el("tr", {class: top3.has(r.candidate_id) || i < 3 ? "chosen" : ""},
+      el("td", {text: String(r.rank ?? i + 1)}), el("td", {text: `${r.candidate_id}: ${r.candidate}`}),
+      el("td", {class: "num", text: mcEffFmt(eff)}),
+      el("td", {}, flags.length ? el("span", {class: "mc-pill", text: flags.join(", ")}) : "")));
+  });
+  t.append(tb);
+  box.append(el("div", {class: "scrollx"}, t),
+    el("p", {class: "fine", text: `Effect unit: ${mcState.case && mcTemplate ? mcTemplate.effect_unit : ""}. These three ignore cost and bench limits.`}));
+  return box;
+}
+function renderFeasibleDecision(supported, plan) {
+  const box = el("div", {class: "mc-decision feasible"});
+  box.append(el("h3", {text: "Three the lab can test"}));
+  const sl = supported ? (plan.override_result || plan.practical_shortlist) : plan.manual_shortlist;
+  const chosen = (sl && sl.shortlist) || [];
+  const cons = plan.constraints || {};
+  if (supported && plan.override_result) box.append(el("p", {class: "fine", text: "Shows your applied override."}));
+  box.append(el("p", {}, el("b", {text: chosen.length ? chosen.join(", ") : "(none selected yet)"}),
+    el("span", {class: "mc-pill", text: `${(sl && sl.slots_used) ?? chosen.length}/${cons.slots} slots`}),
+    el("span", {class: "mc-pill", text: `${(sl && (sl.material_units_used)) ?? "?"}/${cons.material_units} units`}),
+    el("span", {class: "mc-pill", text: `$${(sl && sl.cost_used) ?? "?"}/${cons.money}`}),
+    (sl && sl.feasible === false) ? el("span", {class: "mc-pill", text: "over budget"}) : ""));
+  if (supported) {
+    const dropped = plan.practical_shortlist && plan.practical_shortlist.dropped;
+    if (dropped && dropped.length) box.append(el("p", {class: "fine", text:
+      "Stronger picks that did not fit: " + dropped.map(d => d.id || d).join(", ") + ". The override below shows the swap arithmetic."}));
+  } else {
+    box.append(el("p", {class: "fine", text: "Manual plan — you choose the candidates; the initial selection records no reason, a later change to a locked selection does."}));
+  }
+  return box;
+}
+function renderCaseOverride(supported, plan) {
+  const wrap = el("details", {class: "hr-wrap"});
+  wrap.append(el("summary", {text: supported ? "Swap a candidate (records a reason)" : "Choose candidates / change the plan"}));
+  const ids = (mcState.case.candidates || []).map(c => c.candidate_id);
+  const curr = currentSelection();
+  const form = el("div", {class: "hr-form"});
+  const addSel = el("select", {id: "mc-ov-add"}, el("option", {value: "", text: "—"}),
+    ...ids.filter(i => !curr.includes(i)).map(i => el("option", {value: i, text: i})));
+  const remSel = el("select", {id: "mc-ov-remove"}, el("option", {value: "", text: "—"}),
+    ...curr.map(i => el("option", {value: i, text: i})));
+  form.append(el("label", {}, "Put on ", addSel), el("label", {}, "Take off ", remSel),
+    el("label", {class: "hr-cands"}, "Reason ", el("input", {id: "mc-ov-reason", type: "text",
+      placeholder: supported ? "why this change is justified" : "optional for the first selection; required to change a locked plan"})),
+    el("label", {}, "Your initials ", el("input", {id: "mc-ov-by", type: "text", size: "6"})),
+    el("button", {class: "primary", type: "button", text: "Apply", onclick: applyCaseOverride}),
+    el("button", {class: "plain", type: "button", text: "Reset to planned",
+      onclick: async () => { mcState.overrides = null; await relock(1, null); renderMyCase(); }}));
+  wrap.append(form);
+  return wrap;
+}
+function currentSelection() {
+  const plan = mcState.plan;
+  if (plan.mode === "manual") return (plan.manual_shortlist.shortlist || []).slice();
+  if (plan.override_result) return (plan.override_result.shortlist || []).slice();
+  return ((plan.practical_shortlist || {}).shortlist || []).slice();
+}
+async function applyCaseOverride() {
+  const add = $("mc-ov-add").value, rem = $("mc-ov-remove").value;
+  const reason = ($("mc-ov-reason").value || "").trim(), by = ($("mc-ov-by").value || "").trim();
+  const ov = [];
+  if (rem) ov.push({action: "remove", id: rem, reason, initials: by});
+  if (add) ov.push({action: "add", id: add, reason, initials: by});
+  if (!ov.length) { say("Pick a candidate to put on or take off."); return; }
+  const base = currentSelection();
+  const nextVersion = (mcState.lock.version || 1) + 1;
+  const r = await caseCall("lock", {case: mcState.case, overrides: ov, base_shortlist: base,
+    version: nextVersion, previous: mcState.lock.sha256});
+  if (!r.ok) { say(r.data.error || "The override was refused."); return; }
+  say("");
+  mcState.prevLock = mcState.lock;
+  mcState.plan = r.data.plan; mcState.lock = r.data.lock; mcState.exports = r.data.exports;
+  renderMyCase();
+}
+async function relock(version, overrides) {
+  const r = await caseCall("lock", {case: mcState.case, version, overrides});
+  if (r.ok) { mcState.plan = r.data.plan; mcState.lock = r.data.lock; mcState.exports = r.data.exports; mcState.prevLock = null; }
+}
+function renderLockBox() {
+  const box = el("div", {class: "sp-block"}), lk = mcState.lock, ex = mcState.exports;
+  box.append(el("h3", {text: "Lock & export"}));
+  box.append(el("p", {},
+    el("b", {text: `Lock v${lk.version} · SHA-256 `}), el("code", {text: lk.sha256}),
+    mcState.prevLock ? el("span", {class: "mc-pill", text: "previous lock preserved: " + mcState.prevLock.sha256.slice(0, 12)}) : ""));
+  box.append(el("p", {class: "fine", text: "Outcomes read after this lock cannot change the selection. An override makes a new version that references this sha and preserves it."}));
+  const fn = ex.filenames || {};
+  box.append(el("div", {class: "exp-row"},
+    el("button", {class: "plain", type: "button", text: "Study plan (JSON)",
+      onclick: () => downloadText(fn.study_plan, ex.study_plan_json, "application/json")}),
+    el("button", {class: "plain", type: "button", text: "Coded sample sheet (CSV)",
+      onclick: () => downloadText(fn.sample_sheet, ex.sample_sheet_csv, "text/csv")}),
+    el("button", {class: "plain", type: "button", text: "Blank results table (CSV)",
+      onclick: () => downloadText(fn.results_table, ex.results_table_csv, "text/csv")})));
+  box.append(el("p", {class: "fine", text: "Files are named for your case id (" + mcState.case.case_id + "), not the synthetic demo."}));
+  return box;
+}
+function renderScoreBox() {
+  const wrap = el("details", {class: "hr-wrap"});
+  wrap.append(el("summary", {text: "Import measured outcomes and score against the lock"}));
+  wrap.append(el("p", {class: "fine", text: "Paste measurements as CSV with candidate_id,measured_effect. They are accepted only when the case id, endpoint direction and unit match this lock; untested candidates stay unknown, never negative."}),
+    el("div", {class: "hr-form"},
+      el("label", {class: "hr-cands"}, "Outcomes (CSV: candidate_id,measured_effect) ",
+        el("textarea", {id: "mc-outcomes", rows: "4", placeholder: "candidate_id,measured_effect\nC01,-0.42"})),
+      el("button", {class: "primary", type: "button", text: "Score", onclick: scoreCase})),
+    el("div", {id: "mc-score-out", "aria-live": "polite"}));
+  return wrap;
+}
+function parseOutcomeRows(text) {
+  const rows = [];
+  (text || "").split(/\r?\n/).forEach(line => {
+    const t = line.trim(); if (!t) return;
+    const parts = t.split(",");
+    const id = (parts[0] || "").trim();
+    if (!id || /candidate/i.test(id)) return;
+    const m = parseFloat((parts[1] || "").trim());
+    rows.push({candidate_id: id, measured_effect: isNaN(m) ? null : m});
+  });
+  return rows;
+}
+async function scoreCase() {
+  const rows = parseOutcomeRows($("mc-outcomes").value);
+  const outcomes = {case_id: mcState.case.case_id, endpoint_direction: mcState.case.direction,
+    effect_unit: mcTemplate ? mcTemplate.effect_unit : "", rows};
+  const {ok, data} = await caseCall("score", {case: mcState.case, lock: mcState.lock, outcomes});
+  const box = clear($("mc-score-out"));
+  if (!ok) { box.append(el("div", {class: "mc-banner warn", text: data.error || "Score refused."})); return; }
+  if (!data.matched) {
+    box.append(el("div", {class: "mc-banner warn"},
+      el("b", {text: "These measurements were refused. "}),
+      el("ul", {class: "mc-missing"}, ...(data.mismatches || []).map(m => el("li", {text: m})))));
+    return;
+  }
+  box.append(el("div", {class: "mc-banner ok", text:
+    `Matched to lock ${data.locked_sha256.slice(0, 12)}. Tested ${data.n_tested}, positive ${data.n_positive}, still unknown ${data.n_unknown}.`}));
+  const t = el("table", {class: "hx"}, el("thead", {}, el("tr", {},
+    el("th", {text: "Candidate"}), el("th", {text: "Status"}), el("th", {class: "num", text: "Measured effect"}))));
+  const tb = el("tbody", {});
+  for (const r of data.per_candidate) tb.append(el("tr", {},
+    el("td", {text: r.candidate_id}), el("td", {text: r.status}),
+    el("td", {class: "num", text: r.measured_effect == null ? "—" : Number(r.measured_effect).toFixed(4)})));
+  t.append(tb);
+  box.append(el("div", {class: "scrollx"}, t));
+  if (data.measured_outside_selection) box.append(el("p", {class: "fine", text:
+    "Measured but not in the locked selection (ignored for the shortlist score): " + data.measured_outside_selection.join(", ")}));
+}
+
 document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => show(button.dataset.tab)));
 $("sp-lock").addEventListener("click", lockShortlist);
 $("load-example").addEventListener("click", async () => { selected = null; groupId = null; pair = [null, null]; cmpReset(); tab = "compare"; if (await post("/api/example", {variant: "complete"})) show("compare"); });
