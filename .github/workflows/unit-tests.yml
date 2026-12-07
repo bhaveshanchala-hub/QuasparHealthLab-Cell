@@ -65,5 +65,6 @@ jobs:
           python tests/test_vaccine_feasibility.py
           python tests/test_helios_plan.py
           python tests/test_helios_case.py
+          python tests/test_helios_personalization.py
           python tests/test_helios_workspace.py
           python tests/install_check.py --fresh
