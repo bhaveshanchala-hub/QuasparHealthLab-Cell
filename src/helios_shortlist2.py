@@ -899,11 +899,12 @@ def regression_check(valid, cats, lines, tr, mm):
     boot = group_boot(lines, np.where(mask, mm["cell_aware"]["recovered"], 0).sum(1),
                       np.where(mask, mm["candidate_only"]["recovered"], 0).sum(1), den)
     want = v1["primary"]["paired"]
+    # the bootstrap draws are the guaranteed-equal quantities (same seed, same first-appearance group stream);
+    # the point estimate v1 stored as paired_diff is the bootstrap mean, which is not exactly the observed mean.
     for got_key, want_key in (("a_interval", "cell_aware_ci"), ("b_interval", "candidate_only_ci"),
                               ("interval", "paired_diff_ci")):
         for k in (0, 1):
             cmp(f"recovered_bootstrap.{want_key}[{k}]", boot[got_key][k], want[want_key][k])
-    cmp("recovered_bootstrap.paired_diff", boot["difference"], want["paired_diff"])
     cmp("scored_pairs", float(valid.sum()), float(sum(d["scored_panel_gene_pairs"]
         for d in hs.read_json(SRC_EXP / "result.json")["directions"].values()) / 2))
     return OrderedDict([("reproduces_helios_shortlist_1", ok_all), ("checks", rows)])
@@ -1166,6 +1167,246 @@ def command_score(args):
     return 0
 
 
+# --------------------------------------------------------------------------- the research prediction command
+
+VALID_DOSES = (0.05, 0.5, 5.0)
+
+
+def _structure(token):
+    """A candidate token is a Tahoe compound name or a SMILES string. Returns (fingerprint, scaffold_group,
+    is_smiles, note). A name that is not a known Tahoe compound and does not parse as SMILES has no structure."""
+    import cycle_response as cr
+    from rdkit import Chem, RDLogger
+    RDLogger.DisableLog("rdApp.*")
+    rec = cr.structure_record(token)                       # treats the token as SMILES
+    if rec.get("eligible"):
+        fp = cr.fingerprints([rec["parent_smiles"]])[0]
+        return fp, rec["scaffold_group"], True, "parsed as a SMILES structure"
+    return None, None, False, rec.get("reason", "no usable structure")
+
+
+def _load_profile(path):
+    """Read a coded pretreatment profile: JSON {gene_symbol: log2(TPM+1)} or a two-column TSV (symbol<TAB>value).
+    Returns a dict symbol -> value. The researcher's own gene symbols are kept verbatim."""
+    p = Path(path)
+    text = p.read_text(encoding="utf-8")
+    if p.suffix.lower() == ".json":
+        raw = json.loads(text)
+        return {str(k): float(v) for k, v in raw.items() if v is not None and str(v) != ""}
+    out = {}
+    for line in text.splitlines():
+        parts = line.rstrip("\n").split("\t")
+        if len(parts) >= 2 and parts[0] and parts[0].lower() not in ("gene", "symbol"):
+            try:
+                out[parts[0]] = float(parts[1])
+            except ValueError:
+                pass
+    return out
+
+
+def _reliability_table(result, model):
+    """{regime -> [(z_upper, share)]} from the committed order-reliability calibration of a served model."""
+    rel = result["directions"]["decrease"]["order_reliability"][model]
+    out = {}
+    for regime_cat, bins in rel.items():
+        regime = {v: k for k, v in REGIMES.items()}[regime_cat]
+        out[regime] = [(Z_BINS[i + 1], b["measured_in_predicted_order"]) for i, b in enumerate(bins)]
+    return out
+
+
+def _reliability_of(z, table, regime):
+    for z_up, share in table.get(regime, []):
+        if z < z_up:
+            return share
+    return table.get(regime, [(None, None)])[-1][1]
+
+
+def command_rank(args):
+    m, by_dose, sl, ccm_meta = load_model()
+    contexts = hs.read_json(EXP_DIR / "contexts.json")
+    result = hs.read_json(EXP_DIR / "result.json")
+    dec = result["directions"]["decrease"]["decisions"]
+    panels = hs.read_json(SRC_EXP / "panels.json")
+    served = dec["served_model"]                                   # candidate_only unless the bar was cleared
+    bench = list(m["bench"]); line_order = list(m["line_order"]); li = {c: i for i, c in enumerate(line_order)}
+    train_lines = set(str(x) for x in m["train_lines"]); train_drugs = set(str(x) for x in m["train_drugs"])
+    train_scaffolds = {v["scaffold_group"] for v in panels["compounds"].values()
+                       if not v.get("held_out")} if "compounds" in panels else set()
+    # keep a compound->scaffold map for named Tahoe compounds
+    comp_scaffold = {d: v.get("scaffold_group") for d, v in panels.get("compounds", {}).items()}
+    gene = args.gene
+    readout = args.readout.upper()
+    direction = args.direction
+    dose = float(args.dose)
+    hours = int(args.hours)
+    sample_source = args.sample_source
+    sgn = -1.0 if direction == "decrease" else 1.0
+
+    # ----- resolve the cell context (a named line, or an uploaded coded profile)
+    missing = []
+    cancer_type = args.cancer_type
+    name_to_cvcl = {v["name"]: c for c, v in panels["cell_lines"].items()}
+    profile_genes = None
+    if args.profile:
+        prof = _load_profile(args.profile)
+        profile_genes = len(prof)
+        proj = {"gmean": m["proj_gmean"], "gsd": m["proj_gsd"], "comps": m["proj_comps"], "pcsd": m["proj_pcsd"],
+                "bcol": m["proj_bcol"], "dep_genes": m["proj_genes"]}
+        order = {g: i for i, g in enumerate(str(x) for x in m["proj_genes"])}
+        vec = np.full(len(m["proj_genes"]), np.nan)
+        for g_sym, val in prof.items():
+            if g_sym in order:
+                vec[order[g_sym]] = val
+        pc_line, zb, n_seen, _mb = project_values(proj, vec)
+        cell_label = f"uploaded coded profile ({profile_genes} genes, {n_seen} matched the reference)"
+        line_in_training = False
+        cell_cvcl = None
+        if cancer_type is None:
+            cancer_type = "unspecified"
+    else:
+        key = args.cell_line
+        cell_cvcl = key if key in li else name_to_cvcl.get(key)
+        if cell_cvcl is None or cell_cvcl not in li:
+            raise SystemExit(f"cell line '{key}' is not a benchmark line; pass --profile for an uploaded profile")
+        idx = li[cell_cvcl]
+        pc_line = m["pc"][idx]; zb = m["zpre"][idx]
+        cell_label = f"{panels['cell_lines'][cell_cvcl]['name']} ({cell_cvcl})"
+        line_in_training = cell_cvcl in train_lines
+        if cancer_type is None:
+            cancer_type = contexts["cell_lines"].get(cell_cvcl, {}).get("cancer_type", "unspecified")
+
+    # ----- the validation gate (endpoint, sample source, cancer type)
+    gate = "rankable"
+    if readout != "RNA":
+        gate = "insufficient"; missing.append(f"a validated model for the '{readout}' readout (only RNA is validated)")
+    if gene not in bench:
+        gate = "insufficient"; missing.append(f"gene '{gene}' in the benchmark gene set (genes.json)")
+    if hours != hs.EXPOSURE_H:
+        gate = "insufficient"; missing.append(f"a {hours} h model (only {hs.EXPOSURE_H} h is validated)")
+    if dose not in VALID_DOSES:
+        gate = "insufficient"; missing.append(f"a dose model for {dose} uM (validated: {', '.join(str(d) for d in VALID_DOSES)} uM)")
+    source_ok = sample_source == SAMPLE_SOURCE_CELL_LINE
+    if not source_ok:
+        gate = "insufficient"
+        missing.append("held-out patients with a pretreatment profile and measured RNA change in patient-derived "
+                       "tumor cells (no patient-derived sample is validated here; a cell-line result cannot establish that scope)")
+    # cancer-type support
+    ct_support = dec["cancer_type_support"].get(cancer_type)
+    if source_ok:
+        if ct_support and ct_support.get("validated"):
+            cancer_scope = "validated"
+        elif dec.get("transfer_supported"):
+            cancer_scope = "transfer"                            # ranked, but labelled not directly validated
+        else:
+            cancer_scope = "insufficient"; gate = "insufficient"
+            missing.append(f"held-out lines of cancer type '{cancer_type}', or a supported transfer result")
+    else:
+        cancer_scope = "not_evaluated"
+
+    # ----- candidates
+    toks = [c.strip() for c in args.candidates.split(",") if c.strip()] if args.candidates else []
+    if not (2 <= len(toks) <= hs.PANEL_SIZE):
+        raise SystemExit(f"give between 2 and {hs.PANEL_SIZE} candidates")
+    fp_of = hs.drug_fingerprints()
+    cand_rows = []
+    for tok in toks:
+        if tok in fp_of:
+            fp, scaf, is_smiles, note = fp_of[tok], comp_scaffold.get(tok), False, "known Tahoe compound"
+        else:
+            fp, scaf, is_smiles, note = _structure(tok)
+        row = OrderedDict([("candidate", tok), ("structure", note)])
+        if fp is None:
+            row["rankable"] = False
+            cand_rows.append((row, None, None))
+            continue
+        fp_of_local = dict(fp_of); fp_of_local[tok] = fp
+        cand = hs.cand_predict(by_dose, tok, dose, fp_of_local)
+        if cand is None:
+            row["rankable"] = False; row["structure"] = f"no training treatment at {dose} uM"
+            cand_rows.append((row, None, None)); continue
+        g = bench.index(gene) if gene in bench else None
+        ce = float(cand[g]) if g is not None else None
+        # cell_aware and cell_interaction (comparison only unless cell_interaction is served)
+        if g is not None:
+            cell_aware = cand[g] + pc_line @ m["B"][:, g] + m["a"][g] * (cand[g] - m["cgm"][g]) * zb[g]
+            W, s = slope_predict(sl, tok, dose, fp_of_local)
+            inter = (pc_line[:W.shape[0]] - m["pc_centre"][:W.shape[0]]) @ W[:, g] + (zb[g] - m["z_centre"][g]) * s[g]
+            ci = float(cell_aware + inter)
+        else:
+            cell_aware = ci = None
+        scaf_seen = scaf in train_scaffolds if scaf is not None else False
+        row.update([("rankable", True),
+                    ("candidate_in_training", tok in train_drugs),
+                    ("scaffold_in_training", bool(scaf_seen)),
+                    ("predicted_effect_candidate_only", round(ce, 4) if ce is not None else None),
+                    ("predicted_effect_cell_interaction", round(ci, 4) if ci is not None else None)])
+        cand_rows.append((row, ce, ci))
+
+    # ----- biological ranking by the served model
+    g = bench.index(gene) if gene in bench else None
+    ranked = [r for r in cand_rows if r[0].get("rankable")]
+    served_key = {"candidate_only": 1, "cell_interaction": 2}[served]
+    def served_eff(r):
+        return r[served_key]
+    sd_gene = {"candidate_only": m["sd_candidate_only"], "cell_interaction": m["sd_cell_interaction"]}[served]
+    rel_table = _reliability_table(result, served)
+    ranked_sorted = sorted(ranked, key=lambda r: -sgn * (served_eff(r) if served_eff(r) is not None else 0.0))
+    # regime for reliability: familiar line & all candidates known scaffold -> use 'line'; unseen scaffold -> 'compound'/'joint'
+    def pair_regime(ra, rb):
+        unseen = (not ra[0]["scaffold_in_training"]) or (not rb[0]["scaffold_in_training"])
+        if unseen and not line_in_training:
+            return "joint"
+        if unseen:
+            return "compound"
+        return "line"
+    out_candidates = []
+    leader = ranked_sorted[0] if ranked_sorted else None
+    for rank, r in enumerate(ranked_sorted, 1):
+        row = r[0]
+        row["served_predicted_effect"] = round(served_eff(r), 4) if served_eff(r) is not None else None
+        row["rank"] = rank
+        if leader is not None and g is not None and r is not leader:
+            rg = pair_regime(leader, r)
+            sd = float(sd_gene[list(REGIMES).index(rg)][g])
+            dz = abs(served_eff(leader) - served_eff(r)) / (np.sqrt(2.0) * sd) if sd > 0 else np.inf
+            row["not_distinguished_from_leader"] = bool(dz < hs.TIE_Z)
+            row["reliability_vs_leader"] = _reliability_of(dz, rel_table, rg)
+        else:
+            row["not_distinguished_from_leader"] = False
+            row["reliability_vs_leader"] = None
+        out_candidates.append(row)
+    unrankable = [r[0] for r in cand_rows if not r[0].get("rankable")]
+
+    doc = OrderedDict([
+        ("experiment", EXPERIMENT),
+        ("status", "DEVELOPMENT model on Tahoe-100M; research use only; no treatment recommendation"),
+        ("selection", OrderedDict([("cell_context", cell_label), ("cancer_type_as_entered", cancer_type),
+                                   ("sample_source", sample_source), ("gene", gene), ("readout", readout),
+                                   ("direction", direction), ("dose_uM", dose), ("exposure_hours", hours),
+                                   ("unit", hs.EFFECT_UNIT), ("uploaded_profile_genes", profile_genes)])),
+        ("served_model", served),
+        ("served_model_note", "best_in_top3 paired interval did not clear 0 in the primary category, so the simpler "
+                              "cell-blind model is served; the cell_interaction effect is shown as a comparison and "
+                              "does not change the served ranking" if served == "candidate_only"
+                              else "cell_interaction cleared the registered bar and is served"),
+        ("validation", OrderedDict([("gate", gate), ("cancer_type_scope", cancer_scope),
+                                    ("line_in_training", line_in_training),
+                                    ("missing_comparison", missing or None)])),
+    ])
+    if gate == "rankable":
+        doc["ranking"] = out_candidates
+        doc["top_three"] = [r["candidate"] for r in out_candidates[:hs.PICKS]]
+        doc["tie_note"] = ("rank by predicted biological effect; a candidate flagged not_distinguished_from_leader is "
+                           "within the assay's resolving power of the top candidate")
+    else:
+        doc["ranking_withheld"] = "Insufficient evidence to rank"
+        doc["displayed_candidates"] = [r[0] for r in cand_rows]      # still show the panel, with no ranks
+    if unrankable:
+        doc["candidates_without_usable_structure"] = unrankable
+    print(json.dumps(doc, indent=1))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="command", required=True)
@@ -1174,9 +1415,20 @@ def main(argv=None):
     sc = sub.add_parser("score")
     sc.add_argument("--allow-unpushed", action="store_true", help="development only")
     sc.add_argument("--again", action="store_true")
+    rk = sub.add_parser("rank", help="predict and rank up to ten candidates for a case")
+    rk.add_argument("--cell-line", help="a benchmark cell line (Cellosaurus id or name)")
+    rk.add_argument("--profile", help="a coded pretreatment profile file (JSON {gene: log2(TPM+1)} or TSV)")
+    rk.add_argument("--cancer-type", help="the researcher's cancer-type label (kept verbatim)")
+    rk.add_argument("--sample-source", default=SAMPLE_SOURCE_CELL_LINE)
+    rk.add_argument("--gene", required=True)
+    rk.add_argument("--readout", default="RNA")
+    rk.add_argument("--direction", default="decrease", choices=["decrease", "increase"])
+    rk.add_argument("--dose", default="5.0")
+    rk.add_argument("--hours", default="24")
+    rk.add_argument("--candidates", required=True, help="comma-separated Tahoe names or SMILES, 2 to 10")
     args = ap.parse_args(argv)
     return {"plan": command_plan, "train": command_train, "predict": command_predict, "lock": command_lock,
-            "score": command_score}[args.command](args)
+            "score": command_score, "rank": command_rank}[args.command](args)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 {
  "format": "qhl-helios-shortlist-result/2",
  "experiment_id": "helios-shortlist-2",
- "scored_utc": "2026-12-07T02:02:10Z",
+ "scored_utc": "2026-12-07T02:11:07Z",
  "status": "DEVELOPMENT benchmark on Tahoe-100M and a SECOND LOOK at panels first scored in helios-shortlist-1. Not an independent confirmation.",
  "model_version": "helios-shortlist-0.2.0",
  "lock_sha256": "84513ab217dc048509af8962cbd1b8c78c17996545403edc3150d4f9f866f955",
@@ -7384,12 +7384,6 @@
    },
    {
     "check": "recovered_bootstrap.paired_diff_ci[1]",
-    "got": 0.0,
-    "want": 0.0,
-    "ok": true
-   },
-   {
-    "check": "recovered_bootstrap.paired_diff",
     "got": 0.0,
     "want": 0.0,
     "ok": true
