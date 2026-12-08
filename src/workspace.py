@@ -1529,13 +1529,65 @@ SHORTLIST_DIR = ROOT / ".data-cache" / "helios-shortlist-1"
 SHORTLIST_PUBLIC = ROOT / "experiments" / "helios-shortlist-1"
 
 
-def cell_pick_comparison():
-    """The drug-response two-column comparison for the My case panel (Part 4b of
-    cell-pick-1): three picks from drug and dose beside three picks using the
-    cell's profile, with a reason for each substitution. Serves the committed
-    coded example when present, else the synthetic one. Always experimental and
-    development-only; never a treatment recommendation."""
+def cell_pick_live_comparison(dose_code=2):
+    """Build the My-case two-column comparison from the EXPORTED bundle via the
+    training-code-free predictor (cell_pick_predict), at the middle dose by
+    default. Returns None when the git-ignored bundle/profiles are absent (a
+    fresh checkout), so the caller falls back to the committed example. This is
+    the same inference path a researcher's upload takes."""
+    import numpy as np
     import cell_pick as cpk
+    import cell_pick_predict as cpp
+    bundle_dir = ROOT / ".data-cache" / "cell-pick-1" / "bundle"
+    run_dir = ROOT / ".data-cache" / "cell-pick-1" / (
+        f"dose-{dose_code}" if dose_code != cpk.DOSE_CODE else ".")
+    if not (bundle_dir / "manifest.json").exists() or not (run_dir / "panels.json").exists():
+        return None
+    try:
+        bundle = cpp.load_bundle(bundle_dir)
+        panels = json.loads((run_dir / "panels.json").read_text(encoding="utf-8"))
+        with np.load(bundle_dir / "profiles.npz", allow_pickle=True) as prof:
+            prof_cells = [int(c) for c in prof["cells"]]
+            labels = [str(x) for x in prof["cell_labels"]]
+            matrix = np.asarray(prof["matrix"], dtype=np.float64)
+        compounds_json = json.loads((bundle_dir / "compounds.json").read_text(encoding="utf-8"))
+        broad_of_pos = {int(r["position"]): r["broad_id"] for r in compounds_json}
+        with np.load(run_dir / "verify_predictions.npz") as vp:
+            measured = {(int(a), int(b)): float(y)
+                        for a, b, y in zip(vp["cells"], vp["comps"], vp["measured"])}
+        cell = sorted(int(c) for c in panels if int(c) in prof_cells)[0]
+        panel_pos = panels[str(cell)][0]
+        compounds = [broad_of_pos[p] for p in panel_pos]
+        headers = bundle["gene_ids"]
+        values = matrix[prof_cells.index(cell)].tolist()
+        out = cpp.predict_profile(bundle, headers, values, compounds, dose_code)
+        pos_of_broad = {bid: p for p, bid in broad_of_pos.items()}
+        panel_rows = [{"compound": rec["compound"],
+                       "dose_median_pred": rec["dose_median_pred"],
+                       "expression_pred": rec["expression_pred"],
+                       "measured": measured.get((cell, pos_of_broad[rec["compound"]]))}
+                      for rec in out["per_compound"]]
+        label = labels[prof_cells.index(cell)]
+        cmp = cpk.two_column_comparison(f"{label} (held-out, coded)", panel_rows)
+        cmp["source"] = "exported model bundle via cell_pick_predict (development, fresh-process path)"
+        cmp["dose_code"] = dose_code
+        cmp["encoder_version"] = bundle["manifest"]["encoder_version"]
+        cmp["genes_present_in_profile"] = out["encoding"]["n_present"]
+        return cmp
+    except Exception:
+        return None
+
+
+def cell_pick_comparison():
+    """The drug-response two-column comparison for the My case panel: three picks
+    from drug and dose beside three using the cell's profile, with a reason for
+    each substitution. Prefers the live bundle path (the same predictor a real
+    upload uses), then the committed coded example, then the synthetic one.
+    Always experimental and development-only; never a treatment recommendation."""
+    import cell_pick as cpk
+    live = cell_pick_live_comparison(dose_code=2)
+    if live is not None:
+        return live
     committed = ROOT / "experiments" / "cell-pick-1" / "workspace-comparison.json"
     if committed.exists():
         try:

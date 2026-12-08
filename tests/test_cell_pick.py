@@ -16,6 +16,151 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import cell_pick as cp  # noqa: E402
+import cell_pick_predict as cpp  # noqa: E402
+
+
+def _toy_bundle(tmp, gene_ids=None):
+    """A hand-built one-compound bundle with known weights, no FamilyFit needed.
+
+    predicted = dose_median[code] + w_X.(x_std - cm_X) + w_Xz.(x_std*z - cm_Xz),
+    x_std = (x - x_mu)/x_sd (missing -> x_med), z = (log10(dose)-z_mu)/z_sd.
+    Here genes A,C are used; x_mu=0,x_sd=1,x_med=5,cm=0,z_mu=0,z_sd=1; w_X=[1,0],
+    w_Xz=[0,0]; dose code 0 -> 10 uM (z=1), code 5 untested. So at code 0 the
+    prediction is dose_median[0] + value(A)."""
+    gene_ids = gene_ids or ["A (1)", "B (2)", "C (3)", "D (4)"]
+    dose_median = np.full(8, np.nan)
+    dose_median[0] = -0.5
+    code_to_dose = np.full(8, np.nan)
+    code_to_dose[0] = 10.0
+    model = {
+        "n_genes": 2, "alpha": 1.0,
+        "gene_cols": np.array([0, 2], dtype=np.int64),   # A, C
+        "w_X": np.array([1.0, 0.0]), "w_Xz": np.array([0.0, 0.0]),
+        "x_mu": np.array([0.0, 0.0]), "x_sd": np.array([1.0, 1.0]),
+        "x_med": np.array([5.0, 5.0]),
+        "cm_X": np.array([0.0, 0.0]), "cm_Xz": np.array([0.0, 0.0]),
+        "z_mu": 0.0, "z_sd": 1.0,
+        "dose_median": dose_median, "code_to_dose": code_to_dose,
+    }
+    meta = {"experiment_id": cp.EXPERIMENT_ID, "plan_sha256": "x", "code_commit": None,
+            "split_manifest_sha256": "y", "built_from_dose_code": 0}
+    cp.build_bundle([dict(model, broad_id="BRD-TOY", position=0)], gene_ids, meta, tmp)
+    return cpp.load_bundle(tmp)
+
+
+class PortableEncoder(unittest.TestCase):
+    def test_matches_training_encoder(self):
+        gene_ids = ["AAA (1)", "BBB (2)", "CCC (3)", "DDD (4)"]
+        port = cpp.PortableEncoder(gene_ids, "u", "s", cp.ENCODER_VERSION)
+        train = cp.CellEncoder(gene_ids)
+        for headers, row in [(["AAA (1)", "CCC (3)"], [1.5, 0.0]),
+                             (["RENAMED (2)"], [7.0]),
+                             (["ZZZ (999)", "AAA (1)"], [3.0, 4.0]),
+                             (["AAA (1)"], [float("nan")])]:
+            a = port.encode(headers, row)
+            b = train.encode(headers, row)
+            np.testing.assert_array_equal(a["present"], b["present"])
+            np.testing.assert_array_equal(np.nan_to_num(a["values"], nan=-9),
+                                          np.nan_to_num(b["values"], nan=-9))
+
+    def test_gene_identifier_parity(self):
+        try:
+            import equation_benchmark as eb
+        except Exception:
+            self.skipTest("equation_benchmark import failed")
+        for h in ["TP53 (7157)", "123", "NOENTREZ", "ERBB2 (2064)", "  X (9)  "]:
+            self.assertEqual(cpp.gene_identifier(h), eb.gene_identifier(h))
+
+
+class Bundle(unittest.TestCase):
+    def test_predict_formula_and_missing_imputation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = _toy_bundle(Path(tmp) / "b")
+            # A present=3.0 -> prediction = -0.5 + 3.0 = 2.5
+            out = cpp.predict_profile(bundle, ["A (1)", "C (3)"], [3.0, 1.0], ["BRD-TOY"], 0)
+            self.assertAlmostEqual(out["per_compound"][0]["expression_pred"], 2.5)
+            self.assertAlmostEqual(out["per_compound"][0]["dose_median_pred"], -0.5)
+            # A absent -> imputed with x_med=5 -> prediction = -0.5 + 5.0 = 4.5
+            out2 = cpp.predict_profile(bundle, ["C (3)"], [1.0], ["BRD-TOY"], 0)
+            self.assertAlmostEqual(out2["per_compound"][0]["expression_pred"], 4.5)
+            self.assertEqual(out2["per_compound"][0]["n_model_genes_present"], 1)
+
+    def test_measured_zero_differs_from_absent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = _toy_bundle(Path(tmp) / "b")
+            zero = cpp.predict_profile(bundle, ["A (1)"], [0.0], ["BRD-TOY"], 0)
+            absent = cpp.predict_profile(bundle, ["C (3)"], [1.0], ["BRD-TOY"], 0)
+            self.assertAlmostEqual(zero["per_compound"][0]["expression_pred"], -0.5)   # 0 used
+            self.assertAlmostEqual(absent["per_compound"][0]["expression_pred"], 4.5)  # 5 imputed
+
+    def test_unsupported_dose(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = _toy_bundle(Path(tmp) / "b")
+            out = cpp.predict_profile(bundle, ["A (1)"], [3.0], ["BRD-TOY"], 5)
+            rec = out["per_compound"][0]
+            self.assertFalse(rec["supported"])
+            self.assertIsNone(rec["expression_pred"])
+            self.assertEqual(out["n_compounds_unsupported_at_dose"], 1)
+
+    def test_unfamiliar_compound(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = _toy_bundle(Path(tmp) / "b")
+            out = cpp.predict_profile(bundle, ["A (1)"], [3.0], ["BRD-TOY", "BRD-UNKNOWN"], 0)
+            self.assertEqual(out["compounds_not_in_model"], ["BRD-UNKNOWN"])
+            self.assertFalse(out["per_compound"][1]["in_model"])
+            # the three picks only consider finite predictions
+            self.assertIn("BRD-TOY", out["three_picks_using_this_cell_profile"])
+
+    def test_integrity_hash_detects_tamper(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            b = Path(tmp) / "b"
+            _toy_bundle(b)
+            arr = dict(np.load(b / "arrays.npz"))
+            arr["w_X"] = arr["w_X"] + 1.0
+            np.savez(b / "arrays.npz", **arr)   # rewrite without updating manifest hash
+            with self.assertRaises(ValueError):
+                cpp.load_bundle(b)
+
+    def test_roundtrip_vs_familyfit(self):
+        try:
+            import equation_benchmark as eb
+        except Exception:
+            self.skipTest("equation_benchmark/select_and_fit unavailable")
+        rng = np.random.default_rng(0)
+        G, Ctr, Cev = 12, 40, 5
+        n = Ctr + Cev
+        matrix = rng.normal(0, 1, size=(n, G))
+        eff = -1.5 * matrix[:, 3] + 0.5 * matrix[:, 7]
+        rc, rk, rd, ry = [], [], [], []
+        for ci in range(n):
+            for k, (code, dose) in enumerate(zip([0, 1, 2], [10.0, 2.5, 0.625])):
+                rc.append(ci); rk.append(code); rd.append(dose)
+                ry.append(-0.5 - 0.8 * (2 - k) + eff[ci] * (0.3 + 0.2 * k) + rng.normal(0, 0.05))
+        data = {"responses": np.array(ry), "codes": np.array(rk, np.int64),
+                "doses": np.array(rd), "cell_index": np.array(rc, np.int64),
+                "matrix": matrix, "gene_ids": [f"G{i} ({100 + i})" for i in range(G)],
+                "cell_tissue": np.array(["LUNG"] * n, dtype=object)}
+        train = np.array([r for r in range(len(rc)) if rc[r] < Ctr], np.int64)
+        donor = [f"D{c}" for c in range(n)]
+        finals, choice, _f, _p = eb.select_and_fit(data, train, donor, 1, None,
+                                                    equations=(eb.E2,), gene_counts=cp.EXPRESSION_COUNTS)
+        fit, ch = finals["real"], choice[eb.E2]
+        model = cp.serialize_expression_model(fit, ch, data, train)
+        with tempfile.TemporaryDirectory() as tmp:
+            cp.build_bundle([dict(model, broad_id="BRD-RT", position=0)], data["gene_ids"],
+                            {"experiment_id": cp.EXPERIMENT_ID, "plan_sha256": "x", "code_commit": None,
+                             "split_manifest_sha256": "y", "built_from_dose_code": 0}, tmp)
+            bundle = cpp.load_bundle(tmp)
+            worst = 0.0
+            for code, dose in zip([0, 1, 2], [10.0, 2.5, 0.625]):
+                rows = np.array([r for r in range(len(rc)) if rc[r] >= Ctr and rk[r] == code], np.int64)
+                fam = fit.predict(data, rows, data["matrix"], eb.E2, ch["n_genes"],
+                                  ch["tissue_penalty"], [ch["alpha"]])[:, 0]
+                for j, r in enumerate(rows):
+                    out = cpp.predict_profile(bundle, list(data["gene_ids"]),
+                                              matrix[rc[r]].tolist(), ["BRD-RT"], int(code))
+                    worst = max(worst, abs(out["per_compound"][0]["expression_pred"] - fam[j]))
+            self.assertLess(worst, 1e-9)
 
 
 class Encoder(unittest.TestCase):

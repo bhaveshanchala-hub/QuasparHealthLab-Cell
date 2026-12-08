@@ -379,10 +379,23 @@ def _compound_job(job):
     if train_donors & eval_donors:
         raise AssertionError(f"compound {pos}: an evaluation donor group is in the fit rows")
 
+    ctd_global = _STATE.get("code_to_dose_global")
     ev0 = ev[data["codes"][ev] == dose_code]
     ev0 = ev0[np.isfinite(data["responses"][ev0])]
     if ev0.size == 0:
-        return None
+        # No eval cell at this dose: this compound is not scored here, but its
+        # dose-independent E2 model still belongs in the exportable bundle so the
+        # exported model covers every compound eligible at any dose. Fit only the
+        # expression model (the scoring predictions below need eval rows).
+        expr_fit, expr_choice = _fit_rep(data, tr, donor_of_cell, pos, EXPRESSION_COUNTS)
+        return {
+            "model_only": True,
+            "position": int(pos),
+            "broad_id": _STATE["compound_labels"][int(pos)],
+            "expr_model": serialize_expression_model(expr_fit, expr_choice, data, tr, ctd_global),
+            "n_train_cells": int(np.unique(data["cell_index"][tr]).size),
+            "n_train_donor_groups": len({donor_of_cell[int(c)] for c in np.unique(data["cell_index"][tr])}),
+        }
     eval_cells = data["cell_index"][ev0]
     y = data["responses"][ev0]
 
@@ -407,6 +420,8 @@ def _compound_job(job):
     preds["expression"] = _predict_rep(expr_fit, data, ev0, expr_choice)
     preds["expression_constant"] = _predict_rep(expr_fit, data, ev0, expr_choice, _STATE["const_matrix"])
     preds["expression_wrong_donor"] = _predict_rep(expr_fit, data, ev0, expr_choice, _STATE["wrong_matrix"])
+    # the exportable, dose-independent E2 model for this compound (Part 1 bundle)
+    expr_model = serialize_expression_model(expr_fit, expr_choice, data, tr, ctd_global)
 
     # cell-profile method 2: PCA factors
     data_fac = dict(data, matrix=_STATE["factor_matrix"])
@@ -436,6 +451,8 @@ def _compound_job(job):
         "preds": {m: np.asarray(preds[m], dtype=np.float64) for m in METHODS},
         "choices": choices,
         "dose_median0": dose_median0,
+        "expr_model": expr_model,
+        "broad_id": _STATE["compound_labels"][int(pos)],
         "retrieval_evidence": retrieval_evidence,
         "n_train_rows": int(tr.size), "n_train_cells": int(np.unique(data["cell_index"][tr]).size),
         "n_train_donor_groups": len(train_donors),
@@ -491,9 +508,18 @@ def build_panels(cell_to_compounds, cell_positions):
     return panels
 
 
+SELECT_DECIMALS = 9  # quantization grid for ranking: sub-1e-9 gaps are true ties
+
+
 def pick_indices(pred):
-    """The PICKS strongest (lowest predicted log2 fold change). NaN never picked."""
-    order = np.argsort(np.where(np.isfinite(pred), pred, np.inf), kind="mergesort")
+    """The PICKS strongest (lowest predicted log2 fold change). NaN never picked.
+
+    Predictions are quantized to ``SELECT_DECIMALS`` decimals before ranking so a
+    gap below 1e-9 (a tie far below any measurable response) is broken by panel
+    position, not float-rounding noise. This keeps the three picks identical in
+    the training run, the exported bundle, and any other machine's arithmetic."""
+    arr = np.where(np.isfinite(pred), pred, np.inf).astype(np.float64)
+    order = np.argsort(np.round(arr, SELECT_DECIMALS), kind="mergesort")
     return order[:PICKS]
 
 
@@ -611,7 +637,7 @@ def activity_hit_rates(detail):
 # The experiment
 # ---------------------------------------------------------------------------
 def run_experiment(warehouse=None, out_dir=OUT_DIR, workers=4, limit=None, n_boot=N_BOOT,
-                   dose_code=DOSE_CODE):
+                   dose_code=DOSE_CODE, write_bundle=None, bundle_dir=None):
     import interaction_network as inet  # noqa: E402
 
     started = time.perf_counter()
@@ -639,7 +665,9 @@ def run_experiment(warehouse=None, out_dir=OUT_DIR, workers=4, limit=None, n_boo
 
     state = {"data": data, "donor_of_cell": donor_of_cell, "factor_matrix": factor_mat,
              "pathway_matrix": pathway_mat, "pathway_shuffled_matrix": pathway_shuf,
-             "const_matrix": const_matrix, "wrong_matrix": wrong_matrix, "dose_code": dose_code}
+             "const_matrix": const_matrix, "wrong_matrix": wrong_matrix, "dose_code": dose_code,
+             "compound_labels": list(frame["compound_labels"]),
+             "code_to_dose_global": global_code_to_dose(data)}
     t_fit = time.perf_counter()
     results = [r for r in run_compounds(jobs, state, workers) if r is not None]
     fit_seconds = time.perf_counter() - t_fit
@@ -650,8 +678,14 @@ def run_experiment(warehouse=None, out_dir=OUT_DIR, workers=4, limit=None, n_boo
     cell_to_compounds = defaultdict(set)
     per_compound = []
     retrieval_cards = {}
+    bundle_models = []
     for res in results:
         pos = res["position"]
+        if res.get("model_only"):
+            # eligible at another dose but not scored here: its dose-independent
+            # model still goes in the bundle so the export covers every compound
+            bundle_models.append(dict(res["expr_model"], broad_id=res["broad_id"], position=pos))
+            continue
         for i, cell in enumerate(res["cells"]):
             cell = int(cell)
             measured[(cell, pos)] = float(res["y"][i])
@@ -659,6 +693,7 @@ def run_experiment(warehouse=None, out_dir=OUT_DIR, workers=4, limit=None, n_boo
             for m in METHODS:
                 method_pred[m][(cell, pos)] = float(res["preds"][m][i])
             retrieval_cards[(cell, pos)] = res["retrieval_evidence"][i]
+        bundle_models.append(dict(res["expr_model"], broad_id=res["broad_id"], position=pos))
         per_compound.append({
             "broad_id": frame["compound_labels"][pos], "position": pos,
             "n_eval_cells": res["n_eval_cells"], "n_train_cells": res["n_train_cells"],
@@ -760,6 +795,23 @@ def run_experiment(warehouse=None, out_dir=OUT_DIR, workers=4, limit=None, n_boo
     (out_dir / "per_compound.json").write_text(json.dumps(inet._jsonable(per_compound)), encoding="utf-8")
     _save_scored_tables(out_dir, measured, method_pred, cell_scores, oracle, random_ref,
                         donor_of_cell, frame)
+
+    # Part 1: the exportable model bundle (dose-independent) and the per-dose
+    # tables a fresh process needs to reproduce predictions and the three picks.
+    if write_bundle is None:
+        write_bundle = (dose_code == DOSE_CODE)
+    bundle_dir = Path(bundle_dir) if bundle_dir else (OUT_DIR / "bundle")
+    if write_bundle:
+        meta = {"experiment_id": EXPERIMENT_ID, "plan_sha256": plan_sha,
+                "code_commit": eb.git_commit(),
+                "split_manifest_sha256": partition["manifest_sha256"],
+                "built_from_dose_code": dose_code,
+                "note": "fit on the 263 train donor groups only; predicts at any dose"}
+        build_bundle(bundle_models, data["gene_ids"], meta, bundle_dir)
+        _save_profiles(bundle_dir, eval_cells_all, data, frame)
+        payload["bundle_dir"] = str(bundle_dir.relative_to(ROOT))
+    _save_verify_tables(out_dir, panels, measured, method_pred)
+    payload["bundle_dir"] = payload.get("bundle_dir", str(bundle_dir.relative_to(ROOT)))
     representative = representative_cases(detail, measured, method_pred, frame, data, donor_of_cell,
                                           results, retrieval_cards)
     (out_dir / "representative-cases.json").write_text(json.dumps(inet._jsonable(representative), indent=2),
@@ -780,6 +832,40 @@ def _save_scored_tables(out_dir, measured, method_pred, cell_scores, oracle, ran
         comps=np.array(comps, dtype=np.int64),
         donor=np.array([donor_of_cell[c] for c in cells], dtype=object),
     )
+
+
+def _save_profiles(bundle_dir, eval_cells, data, frame):
+    """The held-out cells' pretreatment profiles aligned to the model gene order,
+    so the fresh predictor can read a real profile as an 'upload'. Git-ignored
+    (licensed expression lives only under .data-cache)."""
+    bundle_dir = Path(bundle_dir)
+    eval_cells = np.asarray(sorted(int(c) for c in eval_cells), dtype=np.int64)
+    matrix = np.asarray(data["matrix"][eval_cells], dtype=np.float64)
+    np.savez_compressed(
+        bundle_dir / "profiles.npz",
+        cells=eval_cells,
+        cell_labels=np.array([frame["cell_labels"][c] for c in eval_cells], dtype=object),
+        matrix=matrix,
+    )
+
+
+def _save_verify_tables(out_dir, panels, measured, method_pred):
+    """Per-dose arrays for the fresh-process reproduction: the panels, the
+    measured response, and the run's expression and drug-and-dose predictions for
+    every (cell, compound) that entered a panel. Predictions only (no raw RNA)."""
+    out_dir = Path(out_dir)
+    pairs = sorted({(int(cell), int(c)) for cell in panels for panel in panels[cell] for c in panel})
+    cells = np.array([a for a, _ in pairs], dtype=np.int64)
+    comps = np.array([b for _, b in pairs], dtype=np.int64)
+    np.savez_compressed(
+        out_dir / "verify_predictions.npz",
+        cells=cells, comps=comps,
+        measured=np.array([measured[(a, b)] for a, b in pairs], dtype=np.float64),
+        expr_pred=np.array([method_pred["expression"][(a, b)] for a, b in pairs], dtype=np.float64),
+        dose_pred=np.array([method_pred["dose_median"][(a, b)] for a, b in pairs], dtype=np.float64),
+    )
+    panels_out = {str(cell): [[int(c) for c in panel] for panel in panels[cell]] for cell in panels}
+    (out_dir / "panels.json").write_text(json.dumps(panels_out), encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -906,6 +992,123 @@ def synthetic_comparison_example():
 
 
 # ---------------------------------------------------------------------------
+# Exportable model bundle. The fitted E2 expression model and the drug-and-dose
+# baseline for every eligible compound, serialized so a fresh process with no
+# training code can reproduce the predictions and the three picks. The E2 model
+# is fit across all doses (dose enters only through the standardized z term), so
+# one bundle predicts at ANY dose: the middle-dose decision is this same bundle
+# evaluated at dose code 2.
+# ---------------------------------------------------------------------------
+BUNDLE_FORMAT = "qhl-cell-pick-model/1"
+
+
+def global_code_to_dose(data):
+    """The deterministic µM for each PRISM dose code (10/4**k), read straight off
+    the data (every row at a given code shares the same µM). Used as the per-code
+    dose authority so the exported model predicts at any code even for a compound
+    whose own training rows happen to miss that code."""
+    out = np.full(8, np.nan)
+    codes = data["codes"]
+    doses = data["doses"]
+    y = data["responses"]
+    ok = np.isfinite(y) & (codes >= 0) & (codes < 8)
+    for c in np.unique(codes[ok]):
+        out[int(c)] = float(np.median(doses[ok & (codes == c)]))
+    return out
+
+
+def serialize_expression_model(fit, choice, data, rows, code_to_dose_global=None):
+    """The chosen-setting E2 weights and the drug-and-dose baseline for one
+    compound, as flat float64 arrays a training-code-free predictor can apply.
+
+    Reconstructs ``cell_pick_predict._predict_one`` exactly:
+    predicted = dose_median[code] + w_X . (x_std - col_mean_X)
+                                  + w_Xz . (x_std*z - col_mean_Xz)."""
+    k = int(choice["n_genes"])
+    alpha = float(choice["alpha"])
+    pos_k = fit.position[k]                              # positions within fit.cols
+    gene_cols = fit.cols[pos_k].astype(np.int64)         # indices into data["gene_ids"]
+    coef, subset, cols = fit.coefficients(E2, k, 1.0, [alpha])
+    where = {int(c): i for i, c in enumerate(subset)}
+    w_X = coef[[where[int(c)] for c in cols["X"]], 0]
+    w_Xz = coef[[where[int(c)] for c in cols["Xz"]], 0]
+    lay = fit.layout()
+    cm_X = fit.col_mean[lay["X"][pos_k]]
+    cm_Xz = fit.col_mean[lay["Xz"][pos_k]]
+    rows = np.asarray(rows, dtype=np.int64)
+    codes = data["codes"][rows]
+    doses = data["doses"][rows]
+    y = data["responses"][rows]
+    ok = np.isfinite(y) & (codes >= 0) & (codes < 8)
+    code_to_dose = np.full(8, np.nan)
+    for c in np.unique(codes[ok]):
+        sel = ok & (codes == c)
+        code_to_dose[c] = float(np.median(doses[sel]))
+    # fall back to the deterministic global µM for any code this compound's own
+    # training rows miss, so the model still predicts there (dose is per-code fixed)
+    if code_to_dose_global is not None:
+        miss = ~np.isfinite(code_to_dose)
+        code_to_dose[miss] = np.asarray(code_to_dose_global, dtype=np.float64)[miss]
+    return {
+        "n_genes": k, "alpha": alpha,
+        "gene_cols": gene_cols,
+        "w_X": np.asarray(w_X, dtype=np.float64), "w_Xz": np.asarray(w_Xz, dtype=np.float64),
+        "x_mu": fit.x_mu[pos_k].astype(np.float64), "x_sd": fit.x_sd[pos_k].astype(np.float64),
+        "x_med": fit.x_med[pos_k].astype(np.float64),
+        "cm_X": np.asarray(cm_X, dtype=np.float64), "cm_Xz": np.asarray(cm_Xz, dtype=np.float64),
+        "z_mu": float(fit.z_mu), "z_sd": float(fit.z_sd),
+        "dose_median": np.asarray(fit.dose_median, dtype=np.float64),
+        "code_to_dose": code_to_dose,
+    }
+
+
+def build_bundle(models, gene_ids, meta, bundle_dir):
+    """Write the portable model bundle. ``models`` is a list of
+    ``{"broad_id","position", <serialize_expression_model fields>}`` in order."""
+    bundle_dir = Path(bundle_dir)
+    bundle_dir.mkdir(parents=True, exist_ok=True)
+    gene_ids = [str(g) for g in gene_ids]
+    (bundle_dir / "gene_ids.txt").write_text("\n".join(gene_ids), encoding="utf-8")
+    comp_k = np.array([m["n_genes"] for m in models], dtype=np.int64)
+    cat = lambda key: (np.concatenate([np.asarray(m[key]) for m in models])
+                       if models else np.zeros(0))
+    arrays = {
+        "comp_pos": np.array([m["position"] for m in models], dtype=np.int64),
+        "comp_k": comp_k,
+        "gene_cols": cat("gene_cols").astype(np.int64),
+        "w_X": cat("w_X").astype(np.float64), "w_Xz": cat("w_Xz").astype(np.float64),
+        "x_mu": cat("x_mu").astype(np.float64), "x_sd": cat("x_sd").astype(np.float64),
+        "x_med": cat("x_med").astype(np.float64),
+        "cm_X": cat("cm_X").astype(np.float64), "cm_Xz": cat("cm_Xz").astype(np.float64),
+        "z_mu": np.array([m["z_mu"] for m in models], dtype=np.float64),
+        "z_sd": np.array([m["z_sd"] for m in models], dtype=np.float64),
+        "dose_median": np.stack([m["dose_median"] for m in models]) if models else np.zeros((0, 8)),
+        "code_to_dose": np.stack([m["code_to_dose"] for m in models]) if models else np.zeros((0, 8)),
+    }
+    np.savez(bundle_dir / "arrays.npz", **arrays)
+    compounds = [{"broad_id": m["broad_id"], "position": int(m["position"]),
+                  "n_genes_chosen": int(m["n_genes"]), "alpha": float(m["alpha"]),
+                  "codes_with_dose": {int(c): float(m["code_to_dose"][c])
+                                      for c in range(8) if math.isfinite(m["code_to_dose"][c])}}
+                 for m in models]
+    (bundle_dir / "compounds.json").write_text(json.dumps(compounds, indent=2), encoding="utf-8")
+    manifest = dict(meta)
+    manifest.update({
+        "bundle_format": BUNDLE_FORMAT,
+        "encoder_version": ENCODER_VERSION,
+        "units": EXPRESSION_UNITS, "source": EXPRESSION_SOURCE,
+        "n_model_genes": len(gene_ids), "n_compounds": len(models),
+        "gene_ids_sha256": hashlib.sha256("\n".join(gene_ids).encode("utf-8")).hexdigest(),
+        "arrays_sha256": file_sha256(bundle_dir / "arrays.npz"),
+        "method": "FamilyFit E2 (screened-gene ridge with a gene x dose term); predicts at any dose",
+        "baseline": "dose_median[code] (compound-and-dose median, cell-blind)",
+        "research_use_only": "cell-line drug-response model; not a treatment recommendation",
+    })
+    (bundle_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return bundle_dir
+
+
+# ---------------------------------------------------------------------------
 # Checkpoint: freeze the decision table and verify it reloads in a fresh process
 # ---------------------------------------------------------------------------
 def save_checkpoint(payload, out_dir=OUT_DIR, checkpoint_dir=CHECKPOINT_DIR):
@@ -918,7 +1121,7 @@ def save_checkpoint(payload, out_dir=OUT_DIR, checkpoint_dir=CHECKPOINT_DIR):
         "checkpoint_format": CHECKPOINT_FORMAT, "experiment_id": EXPERIMENT_ID,
         "plan_sha256": payload["plan_sha256"], "code_commit": payload["code_commit"],
         "split_manifest_sha256": payload["split_manifest_sha256"],
-        "dose_code": DOSE_CODE, "primary_metric": payload["primary_metric"],
+        "dose_code": payload.get("dose_code", DOSE_CODE), "primary_metric": payload["primary_metric"],
         "summary_donor_macro": summary,
         "oracle_mean_of_3": payload["oracle_mean_of_3"],
         "random_pick_mean_of_3": payload["random_pick_mean_of_3"],
@@ -965,6 +1168,31 @@ def verify_checkpoint_fresh(checkpoint_dir=CHECKPOINT_DIR):
     return json.loads(proc.stdout)
 
 
+def _checkpoint_dir_for(dose_code):
+    if dose_code == DOSE_CODE:
+        return CHECKPOINT_DIR
+    return CHECKPOINT_DIR.with_name(f"{CHECKPOINT_DIR.name}-dose-{dose_code}")
+
+
+def reproduce_from_bundle(dose_code=DOSE_CODE, bundle_dir=None, run_dir=None):
+    """Run the standalone, training-code-free reproducer (``python -I``) and
+    write its receipt beside the dose run. Confirms the exported bundle
+    reproduces the run's predictions and 3 picks for every saved panel."""
+    bundle_dir = Path(bundle_dir) if bundle_dir else (OUT_DIR / "bundle")
+    run_dir = Path(run_dir) if run_dir else (OUT_DIR if dose_code == DOSE_CODE
+                                             else OUT_DIR / f"dose-{dose_code}")
+    import subprocess
+    script = ROOT / "src" / "cell_pick_reproduce.py"
+    proc = subprocess.run([sys.executable, "-I", str(script), "--bundle", str(bundle_dir),
+                           "--run-dir", str(run_dir), "--dose-code", str(dose_code)],
+                          capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(f"reproduction failed: {proc.stderr.strip()}")
+    receipt = json.loads(proc.stdout)
+    (run_dir / "reproduction-receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+    return receipt
+
+
 def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser(description="cell-pick-1 drug-response decision experiment")
@@ -976,8 +1204,12 @@ def main(argv=None):
     run.add_argument("--dose-code", type=int, default=DOSE_CODE,
                      help="PRISM dose code to score (0 = ~10 uM, the registered primary)")
     run.add_argument("--checkpoint", action="store_true", help="freeze + fresh-process verify")
+    run.add_argument("--reproduce", action="store_true",
+                     help="after the run, reproduce predictions + 3 picks from the bundle in a fresh process")
     sub.add_parser("verify", help="reload the frozen decision in a fresh process")
-    enc = sub.add_parser("encoder-example", help="show one real profile encoded")
+    rep = sub.add_parser("reproduce", help="reproduce a dose run's predictions + 3 picks from the bundle")
+    rep.add_argument("--dose-code", type=int, default=DOSE_CODE)
+    sub.add_parser("encoder-example", help="show one real profile encoded")
     args = parser.parse_args(argv)
 
     if args.command == "run":
@@ -987,11 +1219,16 @@ def main(argv=None):
         print(json.dumps(payload["summary"], indent=2))
         print("cell profile helps:", payload["success"]["cell_profile_helps"])
         if args.checkpoint:
-            cp = save_checkpoint(payload)
+            cp = save_checkpoint(payload, checkpoint_dir=_checkpoint_dir_for(args.dose_code))
             print("checkpoint:", cp, "fresh-verify:", verify_checkpoint_fresh(cp))
+        if args.reproduce:
+            print("reproduction:", json.dumps(reproduce_from_bundle(args.dose_code, run_dir=out)))
         return 0
     if args.command == "verify":
         print(json.dumps(verify_checkpoint_fresh(), indent=2))
+        return 0
+    if args.command == "reproduce":
+        print(json.dumps(reproduce_from_bundle(args.dose_code), indent=2))
         return 0
     if args.command == "encoder-example":
         frame, _p, data, _m, _e = eb.load_data()
