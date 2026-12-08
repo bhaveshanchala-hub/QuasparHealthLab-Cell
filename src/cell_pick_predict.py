@@ -180,6 +180,14 @@ def _predict_one(model, values, present, dose_code):
     if not (math.isfinite(base) and math.isfinite(dose_uM) and dose_uM > 0):
         return float("nan"), float("nan"), False
     cols = model["gene_cols"]
+    # Personalization requires at least one of THIS compound's own model genes to
+    # be present in the upload. With none present every gene would be imputed with
+    # the training median, so a "personalized" prediction would be an artifact of
+    # imputation, not of the cell. Fall back to the drug-and-dose baseline so a
+    # profile that shares no genes with the model can never invent a personalized
+    # pick (expression_pred == dose_median_pred for that compound).
+    if not bool(present[cols].any()):
+        return base, base, True
     x_raw = values[cols]
     x = np.where(np.isfinite(x_raw), x_raw, model["x_med"])   # absent/NaN -> training median
     x_std = (x - model["x_mu"]) / model["x_sd"]
@@ -222,22 +230,57 @@ def predict_profile(bundle, headers, row, compounds, dose_code, picks=PICKS):
         model = bundle["compounds"].get(cid)
         if model is None:
             missing.append(cid)
-            rows.append({"compound": cid, "in_model": False,
-                         "expression_pred": None, "dose_median_pred": None, "supported": False})
+            rows.append({"compound": cid, "in_model": False, "supported": False,
+                         "personalized": False, "n_model_genes": None,
+                         "n_model_genes_present": 0,
+                         "expression_pred": None, "dose_median_pred": None})
             continue
+        n_present_model = int(present[model["gene_cols"]].sum())
         expr, dose_med, supported = _predict_one(model, values, present, dose_code)
         rows.append({"compound": cid, "in_model": True, "supported": bool(supported),
+                     # personalized only if supported AND >=1 of this compound's own
+                     # model genes is in the profile (else expression_pred == baseline)
+                     "personalized": bool(supported and n_present_model > 0),
                      "n_model_genes": int(model["n_genes"]),
-                     "n_model_genes_present": int(present[model["gene_cols"]].sum()),
+                     "n_model_genes_present": n_present_model,
                      "expression_pred": (float(expr) if math.isfinite(expr) else None),
                      "dose_median_pred": (float(dose_med) if math.isfinite(dose_med) else None)})
 
     def strongest(key):
-        pv = np.array([r[key] if r[key] is not None else np.inf for r in rows], dtype=np.float64)
-        return [rows[i]["compound"] for i in pick_indices(pv, picks)]
+        """The (up to ``picks``) strongest SUPPORTED compounds for one method.
+
+        Only compounds with a finite prediction for this method are eligible; an
+        unsupported compound (not in the model, or not tested at this dose) is
+        NEVER substituted in to fill a short list. When fewer than ``picks``
+        compounds are supported the shortlist abstains and is shorter than the
+        budget. Ties below the 1e-9 grid break by panel position (stable sort)."""
+        ok = [r for r in rows if r[key] is not None and math.isfinite(r[key])]
+        ok.sort(key=lambda r: round(float(r[key]), SELECT_DECIMALS))
+        return [r["compound"] for r in ok[:picks]]
 
     dose_picks = strongest("dose_median_pred")
     cell_picks = strongest("expression_pred")
+    n_supported = sum(1 for r in rows if r["supported"])
+    n_personalized = sum(1 for r in rows if r["personalized"])
+    cell_picks_personalized = sum(
+        1 for r in rows if r["compound"] in cell_picks and r["personalized"])
+
+    notes = []
+    if n_supported < picks:
+        notes.append(
+            f"only {n_supported} of {len(rows)} chosen compounds are supported at dose "
+            f"code {int(dose_code)} (present in the model and tested at this dose); the "
+            f"shortlist returns {n_supported} pick(s) and abstains from the remaining "
+            f"{picks - n_supported} rather than fill them with unsupported compounds")
+    if n_personalized == 0 and n_supported > 0:
+        notes.append(
+            "this profile shares no genes with any supported compound's model, so the "
+            "cell-profile shortlist equals drug-and-dose: no personalized pick was made")
+    elif 0 < n_personalized < n_supported:
+        notes.append(
+            f"{n_supported - n_personalized} supported compound(s) had none of their model "
+            f"genes in this profile and fell back to drug-and-dose (not personalized)")
+
     return {
         "bundle_format": bundle["manifest"]["bundle_format"],
         "dose_code": int(dose_code),
@@ -249,6 +292,13 @@ def predict_profile(bundle, headers, row, compounds, dose_code, picks=PICKS):
         "three_picks_using_this_cell_profile": cell_picks,
         "compounds_not_in_model": missing,
         "n_compounds_unsupported_at_dose": sum(1 for r in rows if r["in_model"] and not r["supported"]),
+        "n_compounds_supported": n_supported,
+        "n_compounds_personalized": n_personalized,
+        "n_picks_returned": len(cell_picks),
+        "abstained": bool(n_supported < picks),
+        "cell_profile_personalized": bool(n_personalized > 0),
+        "cell_picks_personalized_count": cell_picks_personalized,
+        "notes": notes,
         "research_use_only": "cell-line drug-response model; not a treatment recommendation",
     }
 

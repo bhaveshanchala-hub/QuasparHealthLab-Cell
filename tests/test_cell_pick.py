@@ -163,6 +163,81 @@ class Bundle(unittest.TestCase):
             self.assertLess(worst, 1e-9)
 
 
+def _toy_bundle_multi(tmp, supported=("BRD-TOY",), unsupported=()):
+    """A multi-compound bundle: each ``supported`` id is tested at code 0 (uses
+    genes A,C with w_X=[1,0]); each ``unsupported`` id is in the model but tested
+    only at code 5 (so it is not supported at code 0)."""
+    gene_ids = ["A (1)", "B (2)", "C (3)", "D (4)"]
+
+    def one(bid, pos, code0):
+        dm = np.full(8, np.nan)
+        ctd = np.full(8, np.nan)
+        k = 0 if code0 else 5
+        dm[k] = -0.5
+        ctd[k] = 10.0
+        return {"n_genes": 2, "alpha": 1.0, "gene_cols": np.array([0, 2], dtype=np.int64),
+                "w_X": np.array([1.0, 0.0]), "w_Xz": np.array([0.0, 0.0]),
+                "x_mu": np.array([0.0, 0.0]), "x_sd": np.array([1.0, 1.0]),
+                "x_med": np.array([5.0, 5.0]),
+                "cm_X": np.array([0.0, 0.0]), "cm_Xz": np.array([0.0, 0.0]),
+                "z_mu": 0.0, "z_sd": 1.0,
+                "dose_median": dm, "code_to_dose": ctd, "broad_id": bid, "position": pos}
+
+    models = [one(b, i, True) for i, b in enumerate(supported)]
+    models += [one(b, len(supported) + i, False) for i, b in enumerate(unsupported)]
+    meta = {"experiment_id": cp.EXPERIMENT_ID, "plan_sha256": "x", "code_commit": None,
+            "split_manifest_sha256": "y", "built_from_dose_code": 0}
+    cp.build_bundle(models, gene_ids, meta, tmp)
+    return cpp.load_bundle(tmp)
+
+
+class Abstention(unittest.TestCase):
+    """Unsupported compounds and zero-gene profiles must never invent a pick."""
+
+    def test_abstains_rather_than_fill_with_unsupported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = _toy_bundle_multi(Path(tmp) / "b", supported=("BRD-TOY",),
+                                       unsupported=("BRD-UNT1",))
+            # panel: 1 supported at dose 0, 1 model-but-untested, 1 unknown compound
+            out = cpp.predict_profile(bundle, ["A (1)", "C (3)"], [3.0, 1.0],
+                                      ["BRD-TOY", "BRD-UNT1", "BRD-UNKNOWN"], 0)
+            self.assertEqual(out["three_picks_from_drug_and_dose"], ["BRD-TOY"])
+            self.assertEqual(out["three_picks_using_this_cell_profile"], ["BRD-TOY"])
+            self.assertTrue(out["abstained"])
+            self.assertEqual(out["n_picks_returned"], 1)
+            self.assertEqual(out["n_compounds_supported"], 1)
+            # no unsupported id ever appears among the picks
+            for bad in ("BRD-UNT1", "BRD-UNKNOWN"):
+                self.assertNotIn(bad, out["three_picks_using_this_cell_profile"])
+                self.assertNotIn(bad, out["three_picks_from_drug_and_dose"])
+
+    def test_zero_matching_genes_gives_no_personalized_pick(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = _toy_bundle_multi(Path(tmp) / "b",
+                                       supported=("BRD-TOY", "BRD-T2", "BRD-T3", "BRD-T4"))
+            # upload shares NO genes with the model (only an unknown Entrez id)
+            out = cpp.predict_profile(bundle, ["Z (999)"], [7.0],
+                                      ["BRD-TOY", "BRD-T2", "BRD-T3", "BRD-T4"], 0)
+            for rec in out["per_compound"]:
+                self.assertEqual(rec["n_model_genes_present"], 0)
+                self.assertFalse(rec["personalized"])
+                self.assertEqual(rec["expression_pred"], rec["dose_median_pred"])
+            # cell-profile shortlist equals drug-and-dose; nothing personalized
+            self.assertEqual(set(out["three_picks_using_this_cell_profile"]),
+                             set(out["three_picks_from_drug_and_dose"]))
+            self.assertFalse(out["cell_profile_personalized"])
+            self.assertEqual(out["n_compounds_personalized"], 0)
+
+    def test_personalized_only_when_a_model_gene_is_present(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = _toy_bundle_multi(Path(tmp) / "b", supported=("BRD-TOY",))
+            present = cpp.predict_profile(bundle, ["A (1)"], [3.0], ["BRD-TOY"], 0)
+            rec = present["per_compound"][0]
+            self.assertTrue(rec["personalized"])
+            self.assertNotEqual(rec["expression_pred"], rec["dose_median_pred"])  # -0.5+3 vs -0.5
+            self.assertTrue(present["cell_profile_personalized"])
+
+
 class Encoder(unittest.TestCase):
     def setUp(self):
         self.gene_ids = ["AAA (1)", "BBB (2)", "CCC (3)", "DDD (4)"]

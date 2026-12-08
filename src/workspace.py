@@ -1573,6 +1573,14 @@ def cell_pick_live_comparison(dose_code=2):
         cmp["dose_code"] = dose_code
         cmp["encoder_version"] = bundle["manifest"]["encoder_version"]
         cmp["genes_present_in_profile"] = out["encoding"]["n_present"]
+        # abstention / personalization provenance (never invent a pick)
+        cmp["cell_profile_personalized"] = out["cell_profile_personalized"]
+        cmp["abstained"] = out["abstained"]
+        cmp["n_picks_returned"] = out["n_picks_returned"]
+        cmp["n_compounds_supported"] = out["n_compounds_supported"]
+        cmp["n_compounds_personalized"] = out["n_compounds_personalized"]
+        if out["notes"]:
+            cmp["notes"] = out["notes"]
         return cmp
     except Exception:
         return None
