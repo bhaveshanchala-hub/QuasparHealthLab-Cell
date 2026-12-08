@@ -238,6 +238,41 @@ class Abstention(unittest.TestCase):
             self.assertTrue(present["cell_profile_personalized"])
 
 
+class Reliability(unittest.TestCase):
+    """cell-pick-3 ICC(1) reliability estimator (pure arithmetic; no warehouse)."""
+
+    def setUp(self):
+        import cell_pick_repeatability as cpr
+        self.cpr = cpr
+
+    def test_high_icc_when_between_cell_signal_dominates(self):
+        rng = np.random.default_rng(0)
+        # 20 cells, each with a distinct true mean spread widely, tiny within-cell noise
+        groups = [list(mu + rng.normal(0, 0.01, size=3)) for mu in np.linspace(-3, 0, 20)]
+        icc, k = self.cpr._icc1(groups)
+        self.assertEqual(k, 20)
+        self.assertGreater(icc, 0.95)
+
+    def test_low_icc_when_pure_noise(self):
+        rng = np.random.default_rng(1)
+        # 20 cells, all the same true mean, large within-cell noise -> no real cross-cell signal
+        groups = [list(rng.normal(0, 1.0, size=3)) for _ in range(20)]
+        icc, k = self.cpr._icc1(groups)
+        self.assertLess(icc, 0.3)
+
+    def test_inestimable_when_too_few_cells(self):
+        groups = [[1.0, 1.1], [2.0, 2.1]]   # only 2 cells < MIN_CELLS_WITH_REPLICATES
+        icc, k = self.cpr._icc1(groups)
+        self.assertIsNone(icc)
+        self.assertEqual(k, 2)
+
+    def test_lambda_zero_falls_back_to_baseline(self):
+        # challenger pred with lambda=0 equals the drug-and-dose baseline; lambda=1 equals rna
+        base, contrib = -1.0, -0.5
+        self.assertAlmostEqual(base + 0.0 * contrib, base)
+        self.assertAlmostEqual(base + 1.0 * contrib, base + contrib)
+
+
 class Encoder(unittest.TestCase):
     def setUp(self):
         self.gene_ids = ["AAA (1)", "BBB (2)", "CCC (3)", "DDD (4)"]

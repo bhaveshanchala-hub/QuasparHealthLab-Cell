@@ -1,0 +1,95 @@
+{
+  "experiment_id": "qhl-cell-pick-3",
+  "what": "repeatability-weighted RNA correction vs drug-and-dose and the existing RNA model",
+  "research_use_only": "development data (PRISM HTS002 + DepMap); not a treatment recommendation",
+  "role": "development result; production default unchanged pending independent evidence",
+  "dose_code": 2,
+  "n_train_donor_groups": 263,
+  "n_eval_donor_groups": 66,
+  "n_eval_cells": 67,
+  "n_panels": 1340,
+  "n_compounds": 686,
+  "n_compounds_lambda_estimable": 657,
+  "n_compounds_lambda_zero_weak_evidence": 29,
+  "lambda_summary": {
+    "mean": 0.2498694202955684,
+    "median": 0.15532048659910552,
+    "min": 0.0,
+    "max": 0.8932838579667969,
+    "p25": 0.06655289336875152,
+    "p75": 0.3704800302824552
+  },
+  "mean_measured_log2fc_of_3_picks": {
+    "baseline": -1.482256036132387,
+    "rna": -1.4892960393652608,
+    "challenger": -1.4868988458752124
+  },
+  "active_pick_fraction": {
+    "baseline": 0.808955223880597,
+    "rna": 0.8097014925373134,
+    "challenger": 0.8097014925373134
+  },
+  "gained_lost_active_pick_challenger_vs_rna": {
+    "compared": "challenger vs rna",
+    "n_panels_picks_differ": 190,
+    "panels_gained_active_pick": 0,
+    "panels_lost_active_pick": 0,
+    "net": 0
+  },
+  "gained_lost_active_pick_challenger_vs_baseline": {
+    "compared": "challenger vs baseline",
+    "n_panels_picks_differ": 96,
+    "panels_gained_active_pick": 2,
+    "panels_lost_active_pick": 1,
+    "net": 1
+  },
+  "contrasts_donor_bootstrap_95": {
+    "challenger_vs_baseline": {
+      "first": "challenger",
+      "second": "baseline",
+      "estimate": -0.004642809742825271,
+      "interval_95": [
+        -0.010064766802983533,
+        0.00044982193515761756
+      ],
+      "below_zero": false
+    },
+    "challenger_vs_rna": {
+      "first": "challenger",
+      "second": "rna",
+      "estimate": 0.0023971934900490766,
+      "interval_95": [
+        -0.0013493796487695886,
+        0.005853423277592583
+      ],
+      "below_zero": false
+    },
+    "rna_vs_baseline": {
+      "first": "rna",
+      "second": "baseline",
+      "estimate": -0.007040003232874348,
+      "interval_95": [
+        -0.01264276533495951,
+        -0.0011821321079421411
+      ],
+      "below_zero": true
+    }
+  },
+  "n_abstained_panels": 0,
+  "abstention_note": "benchmark panels are all-eligible so there are no abstentions here; the My-case path abstains rather than fill a shortlist with unsupported compounds",
+  "nested_lambda_stability": {
+    "n_positions_estimable_in_both_halves": 654,
+    "lambda_pearson_r_between_halves": 0.891397091371107,
+    "sign_concordance_above_median": 0.7828746177370031,
+    "mean_lambda_half_a": 0.2675837948529306,
+    "mean_lambda_half_b": 0.2563457001674256
+  },
+  "decision": {
+    "repeatability_helps": false,
+    "challenger_beats_baseline": false,
+    "repeatability_contribution_estimate": 0.0023971934900490766,
+    "mcid_log2fc": 0.02,
+    "verdict": "repeatability does not give a statistically clear improvement over the RNA model on development data (inconclusive = completed)"
+  },
+  "primary_metric": "donor-macro mean measured log2FC of the 3 picks (lower = stronger kill)"
+}

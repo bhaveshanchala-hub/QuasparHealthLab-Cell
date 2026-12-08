@@ -1,0 +1,48 @@
+{
+  "what": "one-reveal active-learning replay at budget 3 (retrospective, development)",
+  "research_use_only": "development data; not a treatment recommendation",
+  "dose_code": 2,
+  "n_panels": 1340,
+  "n_panels_gate_trusted_rna": 746,
+  "n_panels_adaptive_tail_equals_static": 1223,
+  "n_panels_adaptive_tail_equals_simple": 1186,
+  "mean_measured_log2fc_of_3_picks": {
+    "static_rna": -1.4892960393652608,
+    "adaptive_model": -1.4882947851755723,
+    "simple_adaptive_baseline": -1.4833168397441832
+  },
+  "contrasts_donor_bootstrap_95": {
+    "adaptive_minus_static": {
+      "first": "adaptive_model",
+      "second": "static_rna",
+      "estimate": 0.0010012541896886606,
+      "interval_95": [
+        -0.002676463490197989,
+        0.004646792796788812
+      ],
+      "below_zero": false
+    },
+    "adaptive_minus_simple": {
+      "first": "adaptive_model",
+      "second": "simple_adaptive_baseline",
+      "estimate": -0.004977945431389408,
+      "interval_95": [
+        -0.009257742251029082,
+        -0.00096509230458467
+      ],
+      "below_zero": true
+    },
+    "static_minus_simple": {
+      "first": "static_rna",
+      "second": "simple_adaptive_baseline",
+      "estimate": -0.0059791996210780685,
+      "interval_95": [
+        -0.011510235209892538,
+        -0.0007188010370960962
+      ],
+      "below_zero": true
+    }
+  },
+  "seeing_first_result_helps": false,
+  "verdict": "seeing the first result does NOT improve the remaining two choices beyond noise (inconclusive = completed)"
+}
