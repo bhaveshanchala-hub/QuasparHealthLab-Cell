@@ -20,7 +20,7 @@ Development data; research use only; not a treatment recommendation.
 """
 import json
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -52,12 +52,160 @@ def replicate_availability():
         "max_measurements_per_cell_treatment": int(dup),
         "independent_repeats_available_locally": bool(dup and dup > 1),
         "has_per_replicate_file": bool(has_per_replicate),
-        "n_panels_with_sufficient_repeats": 0 if (dup or 1) <= 1 else None,
-        "missing_per_replicate_files": MISSING_REPLICATE_FILES,
-        "note": ("the warehouse ingested PRISM's replicate-COLLAPSED matrix (one value per "
-                 "cell x treatment), so selections cannot be rescored on an independent repeat "
-                 "here; the leverage jackknife (b) and the wrong-donor audit (c) below use the "
-                 "collapsed data and are the robustness checks this open warehouse supports"),
+        "note": ("the duckdb WAREHOUSE ingested PRISM's replicate-COLLAPSED matrix (one value per "
+                 "cell x treatment). The independent per-replicate wells live in the separate "
+                 "replicate-level cache (.data-cache/prism-19q4-replicate, Figshare 9393293 v4) and "
+                 "ARE used for the fixed-pick rescoring in replicate_rescore below."),
+        "replicate_level_cache": str((cp.ROOT / ".data-cache" / "prism-19q4-replicate")),
+    }
+
+
+def replicate_rescore(dose=2, n_boot=cp.N_BOOT, seed=cp.SEED):
+    """Keep each panel's three picks FIXED (chosen from the predictions) and
+    rescore their mean measured log2FC on INDEPENDENT replicate wells from the
+    official PRISM 19Q4 replicate-level release. Reports how many panels have
+    sufficient repeats (every pick measured on >= 2 wells for both methods) and
+    whether the cell-RNA advantage over the drug-and-dose baseline repeats on two
+    disjoint replicate draws. Picks come from predictions, so they do not depend
+    on which replicate is scored -- only the measured score does."""
+    import equation_benchmark as eb
+    import donor_signal_diagnostic as dsd
+    ok, files = dsd.verify_replicate_files(check_md5=False)
+    if not ok:
+        return {"available": False, "files": files, "missing_per_replicate_files": MISSING_REPLICATE_FILES}
+
+    frame, _part, data, masks, _exc = eb.load_data()
+    comp_label = list(frame["compound_labels"])
+    cell_label = list(frame["cell_labels"])
+    donor_of_cell = list(frame["donor_groups"])
+
+    # code-`dose` uM per compound position (deterministic per code)
+    sel = (data["codes"] == dose) & np.isfinite(data["responses"])
+    code_um = defaultdict(list)
+    for p, d in zip(data["compound_index"][sel], data["doses"][sel]):
+        code_um[int(p)].append(float(d))
+    code_um = {p: float(np.median(v)) for p, v in code_um.items()}
+
+    per_cell, donor_of, panels = _load_dose_scores(dose)
+    run_dir = cp.OUT_DIR if dose == cp.DOSE_CODE else cp.OUT_DIR / f"dose-{dose}"
+    with np.load(run_dir / "verify_predictions.npz") as vp:
+        measured = {(int(a), int(b)): float(y) for a, b, y in zip(vp["cells"], vp["comps"], vp["measured"])}
+        exprp = {(int(a), int(b)): float(e) for a, b, e in zip(vp["cells"], vp["comps"], vp["expr_pred"])}
+        dosep = {(int(a), int(b)): float(e) for a, b, e in zip(vp["cells"], vp["comps"], vp["dose_pred"])}
+    cells = sorted(int(c) for c in panels)
+    dev_depmap = {cell_label[c] for c in cells}
+    dose_pos = sorted({int(c) for cell in cells for pan in panels[str(cell)] for c in pan})
+    dev_broad = {comp_label[p] for p in dose_pos}
+
+    # replicate wells for the development HTS002 columns
+    treatments, cell_rows, _values = dsd._collapsed_hts002(
+        dsd.prism_loader.DEFAULT_WAREHOUSE, dev_depmap, dev_broad)
+    depmap_to_row = {dep: row for row, dep in cell_rows}
+    rep_cols, _checks = dsd.read_replicate_treatments(dsd.REPLICATE_CACHE / dsd.REPLICATE_FILES[0]["name"])
+    mapping, _match = dsd.match_collapsed_to_replicates(treatments, rep_cols)
+    cols_by_broad = defaultdict(list)
+    for column, _screen, _plate, broad, dose_txt in treatments:
+        if column in mapping:
+            cols_by_broad[broad].append((column, float(dose_txt)))
+    needed = {w for col in mapping for w in mapping[col]["replicates"]}
+    rep_rows, rep_names, rep_matrix, _rf = dsd.read_replicate_matrix(
+        dsd.REPLICATE_CACHE / dsd.REPLICATE_FILES[1]["name"], needed, keep_rows=set(depmap_to_row.values()))
+    rrow = {r: i for i, r in enumerate(rep_rows)}
+    rcol = {c: i for i, c in enumerate(rep_names)}
+
+    def wells(cell, pos):
+        """Sorted finite replicate wells for (cell, pos) at this dose, picking the
+        column whose well-median matches the published collapsed value."""
+        row = depmap_to_row.get(cell_label[cell])
+        if row is None or row not in rrow:
+            return []
+        broad = comp_label[pos]
+        target = measured.get((cell, pos))
+        want_um = code_um.get(pos)
+        best, best_gap = [], np.inf
+        for column, dose_txt in cols_by_broad.get(broad, []):
+            if want_um is not None and abs(dose_txt - want_um) > 1e-6 * max(1.0, want_um):
+                continue
+            vals = [rep_matrix[rrow[row], rcol[w]] for w in mapping[column]["replicates"] if w in rcol]
+            vals = [float(v) for v in vals if np.isfinite(v)]
+            if not vals:
+                continue
+            gap = abs(float(np.median(vals)) - target) if target is not None and np.isfinite(target) else 0.0
+            if gap < best_gap:
+                best, best_gap = sorted(vals), gap
+        # accept only when the reconstructed median matches the published value
+        return best if best_gap <= 1e-5 else []
+
+    well_cache = {}
+    def W(cell, pos):
+        if (cell, pos) not in well_cache:
+            well_cache[(cell, pos)] = wells(cell, pos)
+        return well_cache[(cell, pos)]
+
+    # fixed picks per panel, then score mean-of-3 on replicate draw r (0, 1)
+    def advantage_on_draw(r):
+        e_by, d_by = defaultdict(list), defaultdict(list)
+        for cell in cells:
+            es, ds = [], []
+            for pan in panels[str(cell)]:
+                ev = np.array([exprp[(cell, c)] for c in pan])
+                dv = np.array([dosep[(cell, c)] for c in pan])
+                ei = [pan[i] for i in cp.pick_indices(ev)]
+                di = [pan[i] for i in cp.pick_indices(dv)]
+                ewe = [W(cell, c) for c in ei]
+                dwe = [W(cell, c) for c in di]
+                if any(len(w) <= r for w in ewe) or any(len(w) <= r for w in dwe):
+                    continue
+                es.append(float(np.mean([w[r] for w in ewe])))
+                ds.append(float(np.mean([w[r] for w in dwe])))
+            if es:
+                e_by[donor_of[cell]].append(float(np.mean(es)))
+                d_by[donor_of[cell]].append(float(np.mean(ds)))
+        donors = sorted(e_by)
+        if not donors:
+            return None, 0
+        diff = np.array([np.mean(e_by[dn]) - np.mean(d_by[dn]) for dn in donors])
+        rng = np.random.default_rng(seed)
+        draws = np.array([float(diff[rng.integers(0, len(donors), len(donors))].mean())
+                          for _ in range(int(n_boot))])
+        return ({"estimate": float(diff.mean()),
+                 "interval_95": [float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))],
+                 "below_zero": bool(np.percentile(draws, 97.5) < 0.0),
+                 "n_donor_groups": len(donors)}, len(donors))
+
+    # panel sufficiency: every pick (both methods) measured on >= 2 wells
+    n_panels = n_sufficient = 0
+    pair_wells = []
+    for cell in cells:
+        for pan in panels[str(cell)]:
+            n_panels += 1
+            ev = np.array([exprp[(cell, c)] for c in pan])
+            dv = np.array([dosep[(cell, c)] for c in pan])
+            picks = {pan[i] for i in cp.pick_indices(ev)} | {pan[i] for i in cp.pick_indices(dv)}
+            ws = [len(W(cell, c)) for c in picks]
+            if ws and min(ws) >= 2:
+                n_sufficient += 1
+    for cell in cells:
+        for c in {x for pan in panels[str(cell)] for x in pan}:
+            pair_wells.append(len(W(cell, c)))
+    draw0, nd0 = advantage_on_draw(0)
+    draw1, nd1 = advantage_on_draw(1)
+    wells_hist = {str(k): int(v) for k, v in sorted(Counter(pair_wells).items())}
+    return {
+        "available": True,
+        "source": "PRISM 19Q4 secondary replicate-level release (Figshare 9393293 v4)",
+        "dose_code": dose,
+        "n_cell_compound_pairs": len(pair_wells),
+        "wells_per_pair_histogram": wells_hist,
+        "n_pairs_with_2plus_wells": int(sum(1 for w in pair_wells if w >= 2)),
+        "n_panels": n_panels,
+        "n_panels_sufficient_repeats": n_sufficient,
+        "advantage_replicate_draw_1": draw0,
+        "advantage_replicate_draw_2": draw1,
+        "repeats_below_zero_on_both_draws": bool(draw0 and draw1 and draw0["below_zero"] and draw1["below_zero"]),
+        "note": ("picks are fixed from the predictions; only the measured mean-of-3 is rescored. "
+                 "Draw 1 uses each pick's first replicate well, draw 2 the second (disjoint), so the "
+                 "two advantages are independent rescorings of the same fixed selections."),
     }
 
 
@@ -262,6 +410,7 @@ def run(dose=2):
         "what": "does the middle-dose gain survive scrutiny?",
         "research_use_only": "development data; not a treatment recommendation",
         "replicate_availability": replicate_availability(),
+        "replicate_rescore": replicate_rescore(dose),
         "leverage": leverage_jackknife(dose),
         "wrong_donor_audit": wrong_donor_audit(dose),
     }
@@ -272,10 +421,14 @@ def run(dose=2):
 
 def main(argv=None):
     out, path = run(2)
-    print(json.dumps({"replicates": out["replicate_availability"]["independent_repeats_available_locally"],
-                      "full_advantage": out["leverage"]["full_advantage"],
+    rr = out["replicate_rescore"]
+    print(json.dumps({"full_advantage": out["leverage"]["full_advantage"],
                       "donor_flip": out["leverage"]["leave_one_donor_out"]["any_single_donor_removal_flips_sign"],
                       "drug_flip": out["leverage"]["leave_one_drug_out"]["any_single_drug_removal_flips_sign"],
+                      "replicate_panels_sufficient": f'{rr.get("n_panels_sufficient_repeats")}/{rr.get("n_panels")}',
+                      "replicate_draw1": rr.get("advantage_replicate_draw_1"),
+                      "replicate_draw2": rr.get("advantage_replicate_draw_2"),
+                      "repeats_below_zero_on_both_draws": rr.get("repeats_below_zero_on_both_draws"),
                       "genuine_swaps": out["wrong_donor_audit"]["n_genuine_same_lineage_different_donor_swaps"],
                       "wrong_donor_genuine": out["wrong_donor_audit"]["expression_vs_wrong_donor_genuine_subset"]},
                      indent=2))

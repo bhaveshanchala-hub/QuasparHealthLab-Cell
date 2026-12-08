@@ -1,0 +1,76 @@
+{
+  "format": "qhl-cell-pick-cohort-feasibility/1",
+  "question": "Is there an untouched viability study or partner cohort that could test the cell-pick model blind: compatible doses, known compounds, pretreatment profiles, and genuinely new donors?",
+  "metadata_only": true,
+  "outcomes_read": false,
+  "paid_compute": "on hold",
+  "research_use_only": "not a treatment recommendation",
+  "what_the_model_needs": {
+    "compounds": "overlap with the 688 exported PRISM HTS002 compounds (broad_id or structure/InChIKey)",
+    "pretreatment_profile": "per cell model baseline transcriptome comparable to DepMap log2(TPM+1), 19193 protein-coding genes by SYMBOL (ENTREZ)",
+    "dose": "a concentration comparable to a supported PRISM code (the middle code 2 is ~0.625 uM); PRISM is a 5-day pooled-barcode viability assay",
+    "donors": "cell models NOT among the 329 PRISM/DepMap lines used for training+val_donor (genuinely new donors)",
+    "readout": "viability / log2 fold change vs vehicle, so the three picks can be scored"
+  },
+  "candidate_cohorts": [
+    {
+      "cohort": "CTRPv2 (CTRP@v2.0_2015_ctd2_expanded)",
+      "status": "reserved + sealed by standing constraint; not searched for outcomes",
+      "compounds": "large small-molecule library overlapping PRISM/Repurposing; exact overlap unverified",
+      "pretreatment_profile": "uses CCLE/DepMap cell lines -> baseline RNA exists but the DONORS OVERLAP our training panel, so not 'genuinely new'",
+      "dose": "CellTiter-Glo ATP, 72 h, 16-point 2-fold series (PMID 26482930, 26656090) -- different assay/exposure from PRISM 5-day",
+      "donors_genuinely_new": false,
+      "public_source_reachable": false,
+      "public_source_note": "per experiments/ctrpv2-feasibility-1: ctd2-data.nci.nih.gov paths 301-redirect to studycatalog.cancer.gov; metadata tables could not be obtained in this environment",
+      "verdict": "not eligible: sealed, donor-overlapping, assay differs, metadata unobtainable here"
+    },
+    {
+      "cohort": "GDSC2 8.5",
+      "status": "already used in this project's known-drug / equation track (experiments/gdsc2-external-test-1)",
+      "compounds": "partial overlap with PRISM library",
+      "pretreatment_profile": "Sanger/CCLE lines with expression; overlaps DepMap",
+      "dose": "ATP assay, ~72-96 h -- different from PRISM 5-day",
+      "donors_genuinely_new": false,
+      "verdict": "not eligible: already touched by this project and donor-overlapping with training"
+    },
+    {
+      "cohort": "PRISM Repurposing PRIMARY screen (HTS001)",
+      "status": "same platform/lab as the training data",
+      "compounds": "same Repurposing library (full overlap)",
+      "pretreatment_profile": "same DepMap lines",
+      "dose": "single dose ~2.5 uM (not a supported code-2 middle dose); 5-day",
+      "donors_genuinely_new": false,
+      "verdict": "not eligible: same lab, same cell-line panel -> neither independent nor new donors"
+    },
+    {
+      "cohort": "Partner viability cohort (to be run)",
+      "status": "the realistic path; same pattern as experiments/helios-cohort-1",
+      "verdict": "eligible IF it supplies the missing field below; a Phase-1 (metadata + pretreatment RNA only) / Phase-2 (sealed outcomes) handoff keeps the test blind"
+    }
+  ],
+  "exact_eligible_counts": "NOT COMPUTABLE from cached metadata: no untouched cohort with genuinely new donors has both PRISM-compound overlap AND per-donor pretreatment transcriptomes reachable in this environment (CTRPv2 metadata 301-redirects; GDSC2/PRISM-primary reuse training donors).",
+  "missing_field_that_blocks_a_public_test": "a viability cohort on GENUINELY NEW donors (cell models outside the 329 training+val_donor lines, ideally patient-derived) that also carries per-donor pretreatment RNA and tests >= 10 of the 688 supported compounds at a PRISM-comparable 5-day dose near code 2 (~0.625 uM).",
+  "mcid": {
+    "metric_primary": "donor-macro mean measured log2 fold change of the 3 picks (lower = stronger kill); advantage = cell-profile picks minus drug-and-dose picks",
+    "development_observed_advantage_dose2": -0.00704,
+    "development_advantage_sd_over_66_donors": 0.02337,
+    "replicate_noise_floor": "the same fixed picks rescored on two disjoint replicate wells give advantages -0.0104 and -0.0008 (spread ~0.0096 log2FC); the development effect is SMALLER than this measurement noise",
+    "smallest_worthwhile_improvement": {
+      "log2fc_advantage": 0.02,
+      "rationale": "about 3x the ~0.0096 replicate-noise floor and ~1.4% additional viability drop; a smaller gain cannot be told from replicate noise, so it is not worth measuring RNA for",
+      "alternative_in_hit_fraction": "+5 percentage points in the fraction of panels with >= 1 active pick (<= -1.0 log2FC); the development net change was +1 of 1340 panels (~+0.07 pp)"
+    },
+    "cohort_size_power": {
+      "assumption": "new donors as variable as the development donors (sd 0.02337); SE(N)=sd/sqrt(N); need 1.96*SE < MCID",
+      "rows": [
+        {"mcid_log2fc": 0.01, "new_donors_needed_95ci_excludes_0": 21},
+        {"mcid_log2fc": 0.02, "new_donors_needed_95ci_excludes_0": 6},
+        {"mcid_log2fc": 0.03, "new_donors_needed_95ci_excludes_0": 3},
+        {"mcid_log2fc": 0.05, "new_donors_needed_95ci_excludes_0": 1}
+      ],
+      "reading": "the development effect (0.007) is below the recommended 0.02 MCID and below the replicate-noise floor, so a blind test is as likely to show no worthwhile benefit as to confirm one -- which is exactly why it must be run blind."
+    }
+  },
+  "blinded_protocol": "freeze (hash) the three picks from pretreatment RNA + ten chosen compounds BEFORE any outcome is revealed (the exported bundle + cell_pick_reproduce already do this); Phase 1 sends design metadata + pretreatment RNA only; Phase 2 keeps outcomes on the partner side until picks are locked. sci-Plex 3, CTRPv2 and the IMPROVE reserved outcomes stay sealed; paid compute stays on hold.",
+  "verdict": "No untouched public cohort with genuinely new donors is available to test the cell-pick model here. The deliverable is a partner request plus a pre-specified MCID (0.02 log2FC advantage, or +5 pp active-pick fraction) and the cohort size it needs (~6 new donors at that MCID, ~21 at 0.01)."
+}

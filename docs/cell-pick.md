@@ -101,3 +101,39 @@ The code-2 gain is small (~4% of the drug-and-dose→oracle gap) and on developm
 data — a **lead to confirm** on an independent cohort, not a demonstrated benefit.
 The cell-profile ranking ships only as a clearly labelled experimental view. See
 `report.md` (Dose sensitivity).
+
+## cell-pick-2: a runnable export, and how far the dose-2 lead really goes
+
+The middle-dose model is now **exportable and exactly reproducible**. `src/cell_pick.py`
+writes a dose-independent bundle (per-compound E2 weights, preprocessing, stable
+gene/compound ids, units, per-code doses, SHA-256 hashes) for all **688** eligible
+compounds; `src/cell_pick_reproduce.py` reloads it in a process that imports no
+training code and reads no outcomes, reads a held-out profile and ten compounds
+from files, and reproduces every prediction (max |Δ| ≤ 1.8e-15) and all three
+picks (0 shortlist mismatches) at doses 0, 2 and 4. A 1e-9 ranking grid makes the
+picks machine-independent. "My case" serves the comparison through this same
+predictor. See `experiments/cell-pick-2/`.
+
+Three honest follow-ups temper the dose-2 lead:
+
+- **Matched across doses (post hoc).** On identical donors and panels at all three
+  doses (667 compounds, 66 donor groups), the middle dose is **not** significantly
+  better than either neighbour: dose2−dose0 = +0.004 [−0.014, +0.021], dose2−dose4
+  = −0.010 [−0.021, +0.0004], neither excluding zero (Bonferroni-adjusted). Dose 0's
+  larger magnitude is moot — its active-pick fraction is saturated at 0.999.
+- **Replicate repeatability.** Rescoring the fixed picks on independent replicate
+  wells (PRISM replicate-level release), the advantage is below its own measurement
+  noise: one replicate draw −0.0104 [−0.017, −0.004] (below zero), the other −0.0008
+  [−0.007, +0.005] (not). 695/1,340 panels have sufficient repeats.
+- **Leverage & wrong-donor.** The −0.0070 dose-2 advantage never flips sign under
+  leave-one-donor-out or leave-one-drug-out (top drug ≈23% of the gain); the
+  corrected wrong-donor control (64 genuine same-lineage/different-donor swaps, only
+  2 singleton-pooled) still favours the real profile, −0.0092 [−0.0159, −0.0032].
+
+**Bottom line:** the cell-RNA gain is robust in composition but at the edge of
+measurement noise and not distinct across doses — a lead to confirm blind. The
+pre-specified smallest worthwhile improvement is **0.02 log2FC** (≈3× replicate
+noise) or **+5 pp** active-pick fraction, needing ~6 genuinely new donors (~21 at
+0.01). No untouched public cohort qualifies here; the test is a sealed-outcome
+partner cohort (`experiments/cell-pick-2/feasibility.md`). Production default
+unchanged pending independent evidence.
