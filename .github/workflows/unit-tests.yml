@@ -70,4 +70,6 @@ jobs:
           python tests/test_vaccine_benchmark.py
           python tests/test_helios_neo.py
           python tests/test_cell_pick.py
+          python tests/test_vaccine_induced.py
+          python src/vaccine_induced.py demo --arm cd8
           python tests/install_check.py --fresh
