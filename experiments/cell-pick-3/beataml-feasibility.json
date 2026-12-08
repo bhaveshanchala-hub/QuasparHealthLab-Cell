@@ -1,0 +1,64 @@
+{
+  "format": "qhl-cell-pick-cohort-feasibility/1",
+  "cohort": "Beat AML (Tyner et al., Nature 2018; harmonized cohort Bottomly et al., Cancer Cell 2022)",
+  "question": "Can the cell-pick model be tested blind on Beat AML: compatible doses, supported compounds, per-donor pretreatment RNA, and genuinely new donors?",
+  "metadata_only": true,
+  "outcomes_read": false,
+  "outcomes_note": "only specimen counts, the drug-panel size, dose/assay design, and identifier schemes were read from the publications and portal pages; NO ex-vivo drug-sensitivity values (AUC/IC50) were read. Candidate-test outcomes stay sealed.",
+  "paid_compute": "on hold",
+  "research_use_only": "not a treatment recommendation",
+
+  "sources": {
+    "primary_2018": "Tyner et al., 'Functional genomic landscape of acute myeloid leukemia', Nature 2018 (PMID 30333627; DOI 10.1038/s41586-018-0623-z)",
+    "harmonized_2022": "Bottomly et al., Cancer Cell 2022 (PMID 35868306; PMC9378589)",
+    "data_access": "dbGaP phs001657.v1.p1 (controlled); GDC BEATAML1.0-COHORT; open browser vizome.org/aml2; CTD2 OHSU-1 portal page",
+    "code_navigation": "Graphify not available in this session; the cell-pick source was navigated directly"
+  },
+
+  "what_the_model_needs": {
+    "compounds": "overlap with the 688 exported PRISM HTS002 compounds (by broad_id or structure/InChIKey)",
+    "pretreatment_profile": "per-specimen baseline transcriptome comparable to DepMap log2(TPM+1), protein-coding genes by SYMBOL (ENTREZ)",
+    "dose": "a concentration comparable to a supported PRISM code (middle code 2 ~0.625 uM); PRISM is a 5-day pooled-barcode viability assay read as log2 fold change vs DMSO",
+    "donors": "cell models NOT among the 329 PRISM/DepMap training+val_donor lines (genuinely new donors)",
+    "readout": "viability / a per-compound effect so the three picks can be scored"
+  },
+
+  "counts_from_metadata": {
+    "rna_seq_specimens": {"value": 451, "patients": 411, "source": "Tyner 2018"},
+    "ex_vivo_drug_specimens": {"value": 409, "patients": 363, "panel_inhibitors": 122, "source": "Tyner 2018"},
+    "paired_rna_and_drug_specimens": {
+      "value": "not stated exactly in the text read; both assays exist on the same cohort so the paired set is the intersection of the 451 RNA and 409 drug specimens (<= 409)",
+      "how_to_get_it_exactly": "read the open Vizome / GDC BEATAML1.0 sample manifest (which specimens carry both RNA-seq and an inhibitor screen) -- this is metadata, not outcomes"
+    },
+    "harmonized_cohort_2022": {"patients": 805, "specimens": 942, "new_in_waves_3_4": "293 specimens / 279 patients", "source": "Bottomly 2022"},
+    "donors_genuinely_new": true,
+    "donors_note": "primary AML patient specimens; NONE are among the 329 PRISM/DepMap training+val_donor cell lines -- this is the genuinely-new-donor cohort that cell-pick-2 Part 4 found missing in public cell-line screens"
+  },
+
+  "compatibility_assessment": {
+    "compound_overlap": {
+      "verdict": "very likely >= 10, NOT yet exactly counted",
+      "reason": "the 122-inhibitor panel is kinase-inhibitor heavy and overlaps the PRISM Repurposing library (e.g. venetoclax, sorafenib, trametinib, ponatinib and many kinase inhibitors are in both); exact overlap needs an InChIKey/ChEMBL mapping of the 122 names to the 688 broad_ids (doable from open data; not performed here)"
+    },
+    "pretreatment_rna": {
+      "verdict": "available but needs harmonization",
+      "reason": "Beat AML RNA is PRIMARY-SPECIMEN bulk RNA-seq; the model expects DepMap cell-line log2(TPM+1). Gene-id alignment is straightforward (SYMBOL (ENTREZ)), but platform/batch harmonization (primary blasts vs immortalized lines) is a real domain shift"
+    },
+    "dose_and_assay": {
+      "verdict": "NOT like-for-like",
+      "reason": "Beat AML is a 7-point dose-response (interpolated AUC, top ~10 uM) on PRIMARY cells over ~72 h, read as AUC/IC50; PRISM HTS002 is a 5-day pooled-barcode cell-LINE assay read as replicate-collapsed log2 fold change vs DMSO. A concentration near code 2 (~0.625 uM) can be interpolated, but exposure, cell context (liquid primary blasts vs mostly solid-tumor lines) and readout differ -- this tests TRANSFER, not replication, and the outcome must be converted to a comparable per-compound effect"
+    },
+    "identifiers": {
+      "verdict": "usable",
+      "reason": "specimen lab IDs + dbGaP/GDC accessions (phs001657 / BEATAML1.0-COHORT); inhibitors by name, mappable to broad_id via InChIKey/ChEMBL; donors clearly distinct from the training lines"
+    }
+  },
+
+  "verdict": "Beat AML is the FIRST and strongest external candidate with GENUINELY NEW donors AND per-donor pretreatment RNA AND plausible PRISM-compound overlap -- exactly the gap cell-pick-2 Part 4 named. But it is a domain-shift test (primary AML blasts, 72 h ex-vivo AUC) rather than a like-for-like replication of PRISM's 5-day cell-line log2FC. It qualifies for a BLIND TRANSFER test once two open-metadata counts are computed (exact paired-specimen count from the sample manifest; exact compound overlap from InChIKey mapping) and three harmonizations are specified (RNA to the model's gene space; outcome to a per-compound effect; a dose near code 2). No outcomes were read; paid compute stays on hold.",
+
+  "exact_eligible_counts": "NOT fully computable from the text alone: the two missing numbers (paired RNA+drug specimens; compound overlap >= 10) are obtainable from OPEN metadata (Vizome/GDC manifest; InChIKey mapping) without reading any sensitivity value. Everything else (genuinely new donors; pretreatment RNA present; identifiers) is confirmed.",
+
+  "blinded_protocol": "Phase 1: obtain the open sample manifest + inhibitor list only; compute paired-specimen and compound-overlap counts; harmonize RNA to the model's gene space; freeze the three picks per specimen from pretreatment RNA + >= 10 supported compounds BEFORE any outcome is revealed (the exported bundle + cell_pick_reproduce already freeze picks). Phase 2: a partner (or the controlled-access holder) scores the frozen picks against the held AUC values; outcomes never enter this environment until picks are locked. MCID: +5 percentage points in the active-pick fraction (assay-agnostic) or an agreed effect-size margin in the cohort's own scale (the 0.02 log2FC MCID is PRISM-scale and does not transfer directly to AUC).",
+
+  "sealed": "sci-Plex 3, CTRPv2 and IMPROVE reserved outcomes stay sealed; Beat AML candidate-test outcomes stay unread; paid compute on hold; production default unchanged pending independent evidence"
+}

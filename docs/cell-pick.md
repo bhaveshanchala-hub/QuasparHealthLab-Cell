@@ -137,3 +137,41 @@ noise) or **+5 pp** active-pick fraction, needing ~6 genuinely new donors (~21 a
 0.01). No untouched public cohort qualifies here; the test is a sealed-outcome
 partner cohort (`experiments/cell-pick-2/feasibility.md`). Production default
 unchanged pending independent evidence.
+
+## cell-pick-3: does learning which measurements repeat help pick better compounds?
+
+Pre-registered in `experiments/cell-pick-3/plan.json` before fitting. On the
+already-open PRISM HTS002 + DepMap development data, one CPU challenger was trained
+against two frozen comparators (drug-and-dose and the existing RNA model), all
+sharing the same held-out donor-grouped split, the same 10-compound panels and the
+same 3-test budget.
+
+**The challenger** starts from each compound's usual effect at the dose, adds the
+frozen RNA correction, and **shrinks that correction by a per-compound reliability
+λ ∈ [0,1]** — a one-way ICC(1) estimated from agreement between *training* replicate
+wells only (λ→0 when the measurements do not repeat). The λ==1 ablation is exactly
+the existing RNA model, so (challenger − RNA) isolates the contribution of
+repeatability. λ is estimated fold-only and is stable across inner training halves
+(r=0.89).
+
+**Result (dose 2, held-out):** the RNA correction gives a small real edge over
+drug-and-dose (−0.0070 log2FC, interval below zero), but shrinking it by
+repeatability makes it slightly *worse* (challenger − RNA = +0.0024, interval spans
+zero) because most compounds have low cross-cell ICC (median λ=0.155). The
+challenger−RNA difference **flips sign** across two disjoint replicate draws, so it
+does not repeat. A one-reveal active-learning replay likewise finds that **seeing
+the first result does not improve the remaining two choices** (+0.0010, interval
+spans zero). Inconclusive is a completed experiment: on this development data,
+repeatability does not help Helios pick better compounds.
+
+**Abstention fix:** the My-case predictor now never invents a personalized pick —
+unsupported compounds are never substituted into a short shortlist (the method
+abstains), and a profile sharing no genes with a compound's model falls back to
+drug-and-dose instead of a median-imputed "personalized" value.
+
+**External test:** Beat AML is the strongest external candidate so far (genuinely
+new primary-AML donors + per-donor pretreatment RNA + a kinase-heavy panel
+overlapping PRISM), but a domain-shift transfer test, not a like-for-like
+replication; metadata-only audit (outcomes unread) in
+`experiments/cell-pick-3/beataml-feasibility.md`. Production default unchanged
+pending independent evidence.
