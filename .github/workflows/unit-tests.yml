@@ -68,6 +68,10 @@ jobs:
           python tests/test_helios_personalization.py
           python tests/test_helios_workspace.py
           python tests/test_vaccine_benchmark.py
+          python tests/test_helios_biology.py
+          python src/helios_biology.py kb
+          python src/helios_biology.py benchmark
+          python src/helios_biology.py score
           python tests/test_helios_neo.py
           python tests/test_cell_pick.py
           python tests/test_vaccine_induced.py

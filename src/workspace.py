@@ -62,6 +62,7 @@ import helios_plan as hp  # noqa: E402
 import helios_shortlist2 as h2  # noqa: E402
 import helios_case as hcase  # noqa: E402
 import helios_neo as hneo  # noqa: E402
+import helios_biology as hbio  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
@@ -1696,6 +1697,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, helios_case())
         elif url.path == "/api/helios/neo":
             self._json(200, hneo.demo_payload())
+        elif url.path == "/api/helios/biology":
+            self._json(200, hbio.biology_overview())
         elif url.path == "/api/cell-pick/comparison":
             self._json(200, cell_pick_comparison())
         elif url.path == "/api/examples":
@@ -1895,6 +1898,25 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._json(200, {"explain": hneo.explain(case), "case_errors": []})
 
+    def _helios_biology(self):
+        """Biology explainer (src/helios_biology.py): for the coded published case, answer one biological
+        question about one candidate with a plain answer, what was measured in this patient, what comes from
+        other research (a retrieved source passage), what remains unknown, and the exact source. Enforces the
+        baseline and pooled-evidence rules. Read-only over committed artifacts; nothing is persisted."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        cid = payload.get("candidate_id")
+        qid = payload.get("question_id")
+        if not cid or not qid:
+            self._json(400, {"error": "Provide 'candidate_id' and 'question_id'"})
+            return
+        out = hbio.biology_answer(cid, qid)
+        self._json(200 if "error" not in out else 400, out)
+
     def _helios_case(self, action):
         """The real-case spine (src/helios_case.py): carry a researcher's own coded case through
         rank -> plan -> lock -> export -> score. Every request is parsed in memory and not stored; nothing is
@@ -2075,6 +2097,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/api/helios/neo/explain":
             self._helios_neo()
+            return
+        if url.path == "/api/helios/biology/answer":
+            self._helios_biology()
             return
         try:
             data = self._body()

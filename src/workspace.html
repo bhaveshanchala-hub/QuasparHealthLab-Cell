@@ -108,7 +108,7 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 </details>
 <nav class="bar panel" aria-label="Workspace sections"><div class="nav-groups">
 <span class="buttons" role="group" aria-label="Helios Lab">
-<button id="tab-mycase" class="hx" data-tab="mycase" aria-pressed="true">My case</button><button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="false">Demo candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Demo study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button><button id="tab-neo" class="hx" data-tab="neo" aria-pressed="false">Neoantigens</button></span>
+<button id="tab-mycase" class="hx" data-tab="mycase" aria-pressed="true">My case</button><button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="false">Demo candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Demo study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button><button id="tab-neo" class="hx" data-tab="neo" aria-pressed="false">Neoantigens</button><button id="tab-biology" class="hx" data-tab="biology" aria-pressed="false">Biology</button></span>
 <span class="nav-sep" aria-hidden="true"></span>
 <span class="hgroup-label">Research tools</span>
 <span class="buttons" role="group" aria-label="Research tools">
@@ -223,6 +223,22 @@ C05,Abemaciclib,2,120</textarea></label>
 <label>Coded case JSON<textarea id="neo-input" rows="8" placeholder='{"case_id":"...","cancer_type":"...","candidates":[...]}'></textarea></label>
 <div class="mc-pickrow"><button id="neo-explain" class="primary" type="button">Explain this case</button><button id="neo-reset" class="plain" type="button">Back to synthetic case</button></div>
 <div id="neo-input-err" class="fine"></div></details>
+</section>
+
+<section id="panel-biology" class="panel pad helios" hidden aria-labelledby="bio-title">
+<h2 id="bio-title">Biology explainer <span class="mc-pill">research view</span></h2>
+<p class="helios-sub">Read a cancer-vaccine study and explain the biology of a <b>coded tumor case</b>, with evidence you can inspect. Pick a candidate and a biological question: Helios gives a plain-English answer, what was measured in <i>this</i> patient, what comes from <i>other</i> research, what remains unknown, and the exact source passage. A newly-detected claim requires a pre-vaccination baseline; when the only evidence is a pooled result, the individual candidate's outcome is left unknown.</p>
+<div class="mc-banner" id="bio-head" role="note"></div>
+<div class="mc-pickrow">
+<label>Candidate <select id="bio-candidate"></select></label>
+<label>Biological question <select id="bio-question"></select></label>
+<button id="bio-ask" class="primary" type="button">Explain</button>
+</div>
+<div id="bio-answer"></div>
+<details class="panel pad" style="margin-top:12px"><summary>How the passage-selection was measured (keyword vs untrained retrieval vs trained)</summary>
+<div id="bio-benchmark"></div>
+<p class="fine">This measures evidence selection and hygiene, kept <b>separate</b> from patient-level prediction accuracy (experiments/vaccine-induced-1). Whole trials and their follow-ups (Sahin 2017, Hilf 2019, Hu 2021) are reserved for the test split.</p>
+</details>
 </section>
 
 <section id="panel-compare" class="panel pad" hidden aria-labelledby="cmp-title"
@@ -357,9 +373,10 @@ async function upload(kind, input) {
 }
 function show(name) {
   tab = name;
-  for (const key of ["mycase", "candidates", "studyplan", "studyresults", "neo", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  for (const key of ["mycase", "candidates", "studyplan", "studyresults", "neo", "biology", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
   if (name === "mycase") loadMyCase();
   if (name === "neo") loadNeo();
+  if (name === "biology") loadBiology();
   if (name === "cellstate") loadCellState();
   if (name === "generesponse") loadGeneResponse();
   if (name === "compare") loadCompare();
@@ -2194,6 +2211,95 @@ function renderNeo(ex) {
     const srcNote = el("div", {class: "fine", style: "color:var(--muted)"}, c.source_gene_vs_measured_change);
     cards.append(el("div", {class: "mc-decision"}, head, chips, fromTumor, pep, evLine, why, miss, srcNote));
   }
+}
+let bioLoaded = false, bioOverview = null;
+async function loadBiology() {
+  if (bioLoaded) return; bioLoaded = true;
+  bioOverview = await call("/api/helios/biology");
+  if (!bioOverview) return;
+  const head = $("bio-head");
+  head.className = "mc-banner " + (bioOverview.kb_valid ? "ok" : "warn");
+  clear(head).append(el("b", {text: `Knowledge base v${bioOverview.kb_version} (${bioOverview.kb_claims} sourced claims). `}),
+    document.createTextNode(`Coded case ${bioOverview.case.case_id} — ${bioOverview.case.cancer_type}. ` + (bioOverview.case.note || "")));
+  const csel = clear($("bio-candidate"));
+  for (const c of bioOverview.case.candidates)
+    csel.append(el("option", {value: c.candidate_id, text: `${c.candidate_id} — ${c.source_gene} (${c.arm || "arm n/a"})`}));
+  fillBioQuestions();
+  csel.addEventListener("change", fillBioQuestions);
+  $("bio-ask").addEventListener("click", askBiology);
+  renderBioBenchmark(bioOverview.benchmark);
+  askBiology();
+}
+function fillBioQuestions() {
+  const cid = $("bio-candidate").value;
+  const allowed = (bioOverview.questions_for_candidate || {})[cid];
+  const ids = (allowed && allowed.length) ? allowed : Object.keys(bioOverview.questions);
+  const qsel = clear($("bio-question"));
+  for (const qid of ids) qsel.append(el("option", {value: qid, text: bioOverview.questions[qid]}));
+}
+async function askBiology() {
+  const candidate_id = $("bio-candidate").value, question_id = $("bio-question").value;
+  if (!candidate_id || !question_id) return;
+  const a = await call("/api/helios/biology/answer", {method: "POST", body: JSON.stringify({candidate_id, question_id})});
+  if (a) renderBiology(a);
+}
+const endpointBadge = ep => {
+  const m = {newly_detected: ["ok", "newly detected"], pre_existing_then_increase: ["warn", "pre-existing → increase"],
+             present_after_vaccination: ["warn", "present after (baseline unknown)"], tested_negative: ["warn", "tested negative"],
+             unknown: ["muted", "unknown"]};
+  const [cls, label] = m[ep] || ["muted", ep]; return tag(cls, label);
+};
+function sourceCard(s, lead) {
+  const doi = s.doi ? link(s.doi_url, s.doi) : document.createTextNode("no DOI");
+  const scope = `${s.cancer_type || "—"} · ${s.study_population || "—"} · assay: ${s.assay || "—"} · timing: ${s.timing || "—"}`;
+  return el("div", {class: "mc-decision"},
+    el("div", {class: "mc-pickrow"}, el("b", {text: lead || s.citation}), s.verbatim ? tag("ok", "verbatim") : tag("muted", "paraphrase")),
+    el("div", {class: "fine"}, el("b", {text: "Source: "}), s.citation + " ", el("span", {}, "(", doi, ")")),
+    s.exact_passage ? el("blockquote", {class: "fine", style: "border-left:3px solid var(--line);margin:4px 0;padding-left:8px"},
+      `“${s.exact_passage}” `, el("span", {class: "fine", style: "color:var(--muted)", text: "[" + (s.passage_location || "") + "]"})) : null,
+    el("div", {class: "fine", style: "color:var(--muted)"}, scope),
+    (s.exceptions && s.exceptions.length) ? el("div", {class: "fine"}, el("b", {text: "Exceptions: "}), s.exceptions.join(" ")) : null);
+}
+function renderBiology(a) {
+  const box = clear($("bio-answer"));
+  const m = a.measured_in_this_patient || {}, o = m.measured_outcome || {};
+  box.append(el("h3", {text: a.question}));
+  box.append(el("div", {class: "mc-decision"},
+    el("div", {class: "mc-pickrow"}, el("b", {text: "Answer"}), endpointBadge(o.endpoint),
+      ...(a.evidence_rules_applied || []).map(f => tag("warn", f.replace(/_/g, " ")))),
+    el("p", {text: a.plain_answer})));
+  // what was measured in this patient
+  box.append(el("div", {class: "mc-decision"}, el("b", {text: "Measured in this patient (coded case)"}),
+    el("div", {class: "fine"}, `${m.candidate_id} — source gene ${m.source_gene}; ${m.arm || "arm n/a"}; HLA ${m.hla_allele || "—"}; ` +
+      `DNA ${m.dna || "—"}; RNA ${m.rna_expression || "—"}` + (m.predicted_binding_nM ? `; predicted binding ${m.predicted_binding_nM} nM` : "")),
+    el("div", {class: "fine"}, el("b", {text: "Outcome: "}), `${o.endpoint} — ${o.reason}`)));
+  // what comes from other research
+  const other = el("div", {}, el("b", {text: "From other research"}));
+  for (const s of (a.from_other_research || []).slice(0, 2)) other.append(sourceCard(s, s.citation));
+  box.append(other);
+  // remains unknown
+  box.append(el("div", {class: "mc-decision"}, el("b", {text: "Remains unknown"}),
+    (a.remains_unknown && a.remains_unknown.length) ? el("ul", {class: "tight"}, ...a.remains_unknown.map(u => el("li", {text: u})))
+      : el("div", {class: "fine", text: "Nothing material is flagged unknown for this question and candidate."})));
+  // exact source
+  box.append(el("div", {}, el("b", {text: "Exact source"}), sourceCard(a.exact_source, "Cited passage")));
+  box.append(el("p", {class: "fine", style: "color:var(--muted)", text: a.research_use_only || ""}));
+}
+function renderBioBenchmark(b) {
+  const box = clear($("bio-benchmark"));
+  if (!b) { box.append(el("p", {class: "fine", text: "Run `python src/helios_biology.py benchmark` to populate the comparison."})); return; }
+  for (const split of ["dev", "test"]) {
+    box.append(el("p", {class: "helios-sub", text: split === "dev" ? "Development questions (weights fit here):" : "Held-out trials (test):"}));
+    const t = el("table", {class: "grid"});
+    t.append(el("tr", {}, el("th", {text: "Method"}), el("th", {text: "acc@1"}), el("th", {text: "acc@3"}), el("th", {text: "MRR"})));
+    for (const method of ["keyword", "untrained", "trained"]) {
+      const o = b[split][method];
+      t.append(el("tr", {}, el("td", {text: method}), el("td", {text: o["acc@1"]}), el("td", {text: o["acc@3"]}), el("td", {text: o.mrr})));
+    }
+    box.append(t);
+  }
+  const imp = (b.trained_corrected_over_keyword || {}).dev || [];
+  if (imp.length) box.append(el("p", {class: "fine"}, el("b", {text: "Training corrected over keyword (dev): "}), imp.join(", ")));
 }
 document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => show(button.dataset.tab)));
 $("sp-lock").addEventListener("click", lockShortlist);

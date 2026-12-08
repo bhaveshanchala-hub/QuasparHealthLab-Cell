@@ -1,0 +1,61 @@
+{
+ "format": "qhl-vaccine-biology-ranker/1",
+ "seed": 1904,
+ "kb_version": "1.0.0",
+ "feature_names": [
+  "bias",
+  "cosine",
+  "concept_overlap",
+  "endpoint_match",
+  "endpoint_mismatch",
+  "temporal_match",
+  "negation_match"
+ ],
+ "weights": [
+  -0.0,
+  2.557081,
+  1.043559,
+  0.897888,
+  0.016274,
+  0.395839,
+  -0.025936
+ ],
+ "l2": 0.15,
+ "iters": 600,
+ "lr": 0.5,
+ "hard_example_weight": 2.0,
+ "trained_on": {
+  "split": "dev",
+  "n_questions": 20,
+  "question_ids": [
+   "q_dna",
+   "q_rna",
+   "q_count",
+   "q_lowburden",
+   "q_netmhc",
+   "q_class",
+   "q_cd4freq",
+   "q_exvivo",
+   "q_diversity",
+   "q_rules",
+   "q_pooled",
+   "q_autologous",
+   "q_intratumoral_hard",
+   "q_newly_hard",
+   "q_preexist_hard",
+   "q_nobaseline_hard",
+   "q_class2_hard",
+   "q_cd8_hard",
+   "q_steroid_hard",
+   "q_checkpoint_hard"
+  ]
+ },
+ "held_out_trials_excluded_from_training": [
+  "10.1038/nature23003",
+  "10.1038/s41586-018-0810-y",
+  "10.1038/s41591-020-01206-4"
+ ],
+ "what_it_learned": "Highest-magnitude learned weights (on dev questions): cosine (+2.56), concept_overlap (+1.04), endpoint_match (+0.90), temporal_match (+0.40). The endpoint features carry the pre-existing vs newly-detected distinction that pure lexical overlap cannot.",
+ "questions_sha256": "be49e84f00129507",
+ "kb_sha256": "b6299a90235c1a43"
+}
