@@ -1,0 +1,27 @@
+{
+ "format": "qhl-kalaora-rna/1",
+ "input_kind": "rna",
+ "source": {
+  "citation": "Kalaora et al. 2018, Cancer Discovery 8(11):1366-1375",
+  "doi": "10.1158/2159-8290.CD-17-1418",
+  "table": "Supplementary Table S15 (RNA-seq)",
+  "figure": "Supplementary Fig. S12",
+  "note": "Exact per-gene RNA-seq values live in the publisher-licensed Supplementary Table S15, kept local and not committed."
+ },
+ "measurement_level": "whole_gene",
+ "measurement_note": "RNA-seq reports gene-level expression. The mutated (altered) copy is NOT separately quantified in this table, so altered-copy expression is not established here.",
+ "patient": "12",
+ "specimen": "12T",
+ "specimen_type": "patient_derived_cell_line",
+ "records": [
+  {"candidate_id": "MED15_P>S", "gene": "MED15", "gene_expressed": true,
+   "altered_copy_measured": false,
+   "detail": "Gene expressed (RNA-seq, Supp Table S15). Neoantigen genes were reported expressed (Supp Fig. S12). Gene-level only; mutant allele not separately quantified."},
+  {"candidate_id": "NCAPH2_S>Y", "gene": "NCAPH2", "gene_expressed": true,
+   "altered_copy_measured": false,
+   "detail": "Gene expressed (RNA-seq, Supp Table S15). Gene-level only; mutant allele not separately quantified."},
+  {"candidate_id": "TPD52L2_S>L", "gene": "TPD52L2", "gene_expressed": true,
+   "altered_copy_measured": false,
+   "detail": "Gene expressed (RNA-seq, Supp Table S15). Gene-level only; mutant allele not separately quantified."}
+ ]
+}

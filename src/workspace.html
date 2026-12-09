@@ -239,6 +239,14 @@ C05,Abemaciclib,2,120</textarea></label>
 <div id="bio-benchmark"></div>
 <p class="fine">This measures evidence selection and hygiene, kept <b>separate</b> from patient-level prediction accuracy (experiments/vaccine-induced-1). Whole trials and their follow-ups (Sahin 2017, Hilf 2019, Hu 2021) are reserved for the test split.</p>
 </details>
+
+<hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
+<h3 id="dr-title">Display vs recognition — a published case <span class="mc-pill">retrospective reconstruction</span></h3>
+<p class="helios-sub">For one published tumor case: which altered genes were <b>expressed</b>, which peptides were actually <b>displayed</b> on HLA, and did the patient's own T cells <b>recognize</b> and <b>kill</b> the tumor? Display and recognition can disagree. Each cell shows the result, what was tested, and the exact figure/table. States: <span class="tag ok">detected</span> <span class="tag bad">tested — not detected</span> <span class="tag held">unknown</span> <span class="tag pub">group-level</span>.</p>
+<div class="mc-pickrow">
+<button id="dr-load" class="primary" type="button">Load published case (12T — Kalaora 2018)</button>
+</div>
+<div id="dr-view"></div>
 </section>
 
 <section id="panel-compare" class="panel pad" hidden aria-labelledby="cmp-title"
@@ -2229,6 +2237,57 @@ async function loadBiology() {
   $("bio-ask").addEventListener("click", askBiology);
   renderBioBenchmark(bioOverview.benchmark);
   askBiology();
+  $("dr-load").addEventListener("click", loadDisplayRecognition);
+}
+let drLoaded = false;
+async function loadDisplayRecognition() {
+  const m = await call("/api/helios/display-recognition");
+  if (!m) return;
+  drLoaded = true;
+  renderDisplayRecognition(m);
+}
+const drBadge = st => {
+  const map = {detected: ["ok", "detected"], tested_not_detected: ["bad", "tested — not detected"],
+               unknown: ["held", "unknown"], group: ["pub", "group-level"], predicted: ["pred", "predicted"]};
+  const [cls, label] = map[st] || ["held", st]; return tag(cls, label);
+};
+function drCell(c) {
+  const td = el("td", {});
+  td.append(drBadge(c.state));
+  td.append(el("div", {class: "fine", text: c.result || ""}));
+  if (c.what_tested) td.append(el("div", {class: "fine", style: "color:var(--muted)", text: "Tested: " + c.what_tested}));
+  if (c.source) td.append(el("div", {class: "fine", style: "color:var(--muted)", text: "Source: " + c.source}));
+  return td;
+}
+function renderDisplayRecognition(m) {
+  const box = clear($("dr-view"));
+  const vb = el("div", {class: "mc-banner " + (m.verified_against_reference ? "ok" : "warn")});
+  vb.append(el("b", {text: m.verified_against_reference ? "Verified against the hand-made reference table. " : "Does not match the reference table. "}),
+    document.createTextNode(`Case ${m.case_id} — patient ${m.patient}, specimen ${m.specimen} (${(m.specimen_type || "").replace(/_/g, " ")}). `),
+    link(m.source.doi_url, m.source.citation));
+  box.append(vb);
+  if (m.partial) box.append(el("div", {class: "mc-banner warn", text: "Partial report — missing inputs: " + (m.missing_inputs || []).join(", ") + ". Columns without an input are left unknown, not guessed."}));
+  const t = el("table", {class: "grid"});
+  const hr = el("tr", {}, el("th", {text: "Candidate"}));
+  for (const col of m.columns) hr.append(el("th", {text: col.label}));
+  t.append(hr);
+  for (const row of m.rows) {
+    const tr = el("tr", {}, el("td", {}, el("b", {text: row.candidate_id})));
+    for (const col of m.columns) tr.append(drCell(row[col.key]));
+    t.append(tr);
+  }
+  box.append(t);
+  for (const g of (m.killing_groups || [])) {
+    box.append(el("div", {class: "mc-decision"}, el("b", {text: "Group-level killing — " + g.group_id}),
+      el("div", {class: "fine", text: "Members: " + (g.members || []).join(", ") + (g.dominant_member ? " (dominant: " + g.dominant_member + ")" : "")}),
+      el("div", {class: "fine", text: g.result || g.note || ""}),
+      el("div", {class: "fine", style: "color:var(--muted)", text: "Source: " + (g.figure || "")})));
+  }
+  if ((m.dropped_records || []).length) box.append(el("div", {class: "mc-banner warn"},
+    el("b", {text: "Dropped records (not merged): "}), document.createTextNode(m.dropped_records.map(d => `${d.candidate_id} (${d.reason})`).join(", "))));
+  const n = m.notes || {};
+  box.append(el("ul", {class: "tight fine"}, ...Object.values(n).map(v => el("li", {text: v}))));
+  box.append(el("p", {class: "fine", style: "color:var(--muted)", text: m.research_use_only || ""}));
 }
 function fillBioQuestions() {
   const cid = $("bio-candidate").value;
@@ -2244,7 +2303,7 @@ async function askBiology() {
   if (a) renderBiology(a);
 }
 const endpointBadge = ep => {
-  const m = {newly_detected: ["ok", "newly detected"], pre_existing_then_increase: ["warn", "pre-existing → increase"],
+  const m = {newly_detected: ["ok", "newly detected"], pre_existing: ["warn", "pre-existing (no measured increase)"], pre_existing_then_increase: ["warn", "pre-existing → increase"],
              present_after_vaccination: ["warn", "present after (baseline unknown)"], tested_negative: ["warn", "tested negative"],
              unknown: ["muted", "unknown"]};
   const [cls, label] = m[ep] || ["muted", ep]; return tag(cls, label);

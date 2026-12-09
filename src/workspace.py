@@ -63,6 +63,7 @@ import helios_shortlist2 as h2  # noqa: E402
 import helios_case as hcase  # noqa: E402
 import helios_neo as hneo  # noqa: E402
 import helios_biology as hbio  # noqa: E402
+import helios_display_recognition as hdr  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
@@ -1699,6 +1700,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, hneo.demo_payload())
         elif url.path == "/api/helios/biology":
             self._json(200, hbio.biology_overview())
+        elif url.path == "/api/helios/display-recognition":
+            self._json(200, hdr.product_payload())
         elif url.path == "/api/cell-pick/comparison":
             self._json(200, cell_pick_comparison())
         elif url.path == "/api/examples":

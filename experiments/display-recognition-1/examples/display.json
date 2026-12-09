@@ -1,0 +1,24 @@
+{
+ "format": "qhl-kalaora-hla-display/1",
+ "input_kind": "hla_display",
+ "source": {
+  "citation": "Kalaora et al. 2018, Cancer Discovery 8(11):1366-1375",
+  "doi": "10.1158/2159-8290.CD-17-1418",
+  "method": "HLA peptidomics (LC-MS/MS) of the 12T HLA-I peptidome",
+  "table": "Supplementary Table S9 (neoantigen peptides; NetMHCpan)",
+  "results_section": "Results: 'TILs Exhibit High Specificity toward Autologous Melanoma Cells' and 'Combining HLA Peptidomic and Antigen Prediction...'",
+  "note": "Exact peptide sequences live in the publisher-licensed Supplementary Table S9, kept local and not committed.",
+  "paper_statement": "12T presented three neoantigens, two of which induced T-cell reactivity."
+ },
+ "patient": "12",
+ "specimen": "12T",
+ "specimen_type": "patient_derived_cell_line",
+ "records": [
+  {"candidate_id": "MED15_P>S",   "gene": "MED15",   "aa_change": "P>S", "displayed": true, "hla_class": "HLA-I",
+   "detail": "Mutant peptide identified in the 12T HLA-I peptidome by LC-MS/MS."},
+  {"candidate_id": "NCAPH2_S>Y",  "gene": "NCAPH2",  "aa_change": "S>Y", "displayed": true, "hla_class": "HLA-I",
+   "detail": "Mutant peptide identified in the 12T HLA-I peptidome by LC-MS/MS."},
+  {"candidate_id": "TPD52L2_S>L", "gene": "TPD52L2", "aa_change": "S>L", "displayed": true, "hla_class": "HLA-I",
+   "detail": "Mutant peptide identified in the 12T HLA-I peptidome by LC-MS/MS (one of the three presented 12T neoantigens)."}
+ ]
+}

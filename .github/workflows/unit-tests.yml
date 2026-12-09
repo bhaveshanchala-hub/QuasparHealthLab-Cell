@@ -72,6 +72,9 @@ jobs:
           python src/helios_biology.py kb
           python src/helios_biology.py benchmark
           python src/helios_biology.py score
+          python tests/test_display_recognition.py
+          python src/helios_display_recognition.py verify
+          python src/helios_display_recognition.py ablate
           python tests/test_helios_neo.py
           python tests/test_cell_pick.py
           python tests/test_vaccine_induced.py

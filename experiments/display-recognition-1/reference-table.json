@@ -1,0 +1,54 @@
+{
+ "format": "qhl-display-recognition-reference/1",
+ "purpose": "Hand-made reference table built directly from the publication, BEFORE running the importer. The verifier compares the rendered page and CLI output against this table cell by cell. Any disagreement is reported.",
+ "case": "12T",
+ "source": {
+  "citation": "Kalaora et al. 2018, Combined Analysis of Antigen Presentation and T-cell Recognition Reveals Restricted Immune Responses in Melanoma. Cancer Discovery 8(11):1366-1375",
+  "doi": "10.1158/2159-8290.CD-17-1418",
+  "pmid": "30209080",
+  "pmcid": "PMC6453138"
+ },
+ "specimen_note": "12T is a patient-derived melanoma cell line (established 2006) with matched TILs (12TIL); it is not a fresh biopsy. Recognition and killing assays were run on the 12T cell line.",
+ "rna_note": "RNA-seq (Supp Table S15) reports whole-gene expression; the altered (mutant) copy is not separately quantified.",
+ "candidates": [
+  {
+   "candidate_id": "MED15_P>S",
+   "rna":        {"state": "detected", "result": "gene expressed (whole-gene)", "altered_copy": "not measured", "source": "Supp Table S15; Supp Fig. S12"},
+   "hla_display":{"state": "detected", "result": "displayed on HLA-I", "source": "HLA peptidomics; Supp Table S9"},
+   "peptide_tcell": {"state": "detected", "result": "IFNgamma+ (mutant peptide only; WT negative); 2.5% tetramer+", "source": "Fig. 3A, 3D; Supp Fig. S11"},
+   "autologous_recognition": {"state": "detected", "result": "4-1BB+ on autologous 12T coculture (MFI 8,824)", "source": "Fig. 3E"},
+   "killing": {"state": "group", "result": "contributes to neoantigen-enriched killing of autologous 12T (group-level)", "group_id": "neoantigen_enriched", "source": "Fig. 3C; abstract"}
+  },
+  {
+   "candidate_id": "NCAPH2_S>Y",
+   "rna":        {"state": "detected", "result": "gene expressed (whole-gene)", "altered_copy": "not measured", "source": "Supp Table S15; Supp Fig. S12"},
+   "hla_display":{"state": "detected", "result": "displayed on HLA-I", "source": "HLA peptidomics; Supp Table S9"},
+   "peptide_tcell": {"state": "detected", "result": "IFNgamma+ (mutant peptide only; WT negative); 65.5% tetramer+", "source": "Fig. 3A, 3D; Supp Fig. S11"},
+   "autologous_recognition": {"state": "detected", "result": "4-1BB+ on autologous 12T coculture (MFI 9,782); dominant reactive population", "source": "Fig. 3E"},
+   "killing": {"state": "group", "result": "dominant member of neoantigen-enriched killing of autologous 12T (group-level); two NCAPH2 clones among the clonotypes killing ~90%", "group_id": "neoantigen_enriched", "source": "Fig. 3C; Fig. 4B; abstract"}
+  },
+  {
+   "candidate_id": "TPD52L2_S>L",
+   "rna":        {"state": "detected", "result": "gene expressed (whole-gene)", "altered_copy": "not measured", "source": "Supp Table S15; Supp Fig. S12"},
+   "hla_display":{"state": "detected", "result": "displayed on HLA-I", "source": "HLA peptidomics; Supp Table S9"},
+   "peptide_tcell": {"state": "tested_not_detected", "result": "displayed peptide did NOT induce a detectable IFNgamma response", "source": "Results ('Combining HLA Peptidomic...'): 'Two neoantigens (TPD52L2 S>L from 12T and TAS2R43 s>f from 86B) did not induce a detectable IFNgamma response'"},
+   "autologous_recognition": {"state": "unknown", "result": "not tested (no tetramer / autologous-recognition assay reported for this candidate)", "source": "not reported for TPD52L2"},
+   "killing": {"state": "unknown", "result": "not attributable (no reactivity; not part of the neoantigen-enriched killing group)", "source": "not reported for TPD52L2"}
+  }
+ ],
+ "group_killing": {
+  "neoantigen_enriched": {
+   "members": ["MED15_P>S", "NCAPH2_S>Y"],
+   "result": "The neoantigen-enriched TIL population killed autologous 12T cells better than the bulk or neoantigen-negative populations; two neoantigen-specific clonotypes killed ~90% of autologous cells in vitro and in vivo.",
+   "level": "group",
+   "dominant_member": "NCAPH2_S>Y",
+   "source": "Fig. 3C; abstract/Discussion"
+  }
+ },
+ "headline": {
+  "displayed": ["MED15_P>S", "NCAPH2_S>Y", "TPD52L2_S>L"],
+  "peptide_reactive": ["MED15_P>S", "NCAPH2_S>Y"],
+  "displayed_not_reactive": ["TPD52L2_S>L"],
+  "killing_attribution_level": "group (neoantigen-enriched TILs; dominant NCAPH2)"
+ }
+}

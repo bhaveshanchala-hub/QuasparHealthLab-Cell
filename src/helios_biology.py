@@ -510,6 +510,21 @@ def _case_candidate(case, candidate_id):
     raise KeyError(candidate_id)
 
 
+def _magnitude_increase(pre, post):
+    """True only when a magnitude RISE from pre to post is actually measured, not inferred from two
+    binary positives. Accepts an explicit post['increase_measured'] flag, or numeric level fields on
+    both pre and post with post strictly greater."""
+    if not isinstance(post, dict):
+        return False
+    if post.get("increase_measured") is True:
+        return True
+    for key in ("level", "magnitude", "value", "spots", "percent"):
+        pv, qv = (pre or {}).get(key), post.get(key)
+        if isinstance(pv, (int, float)) and isinstance(qv, (int, float)):
+            return qv > pv
+    return False
+
+
 def classify_candidate_outcome(cand):
     """Apply the two evidence rules to a candidate's measurements and return a structured outcome.
 
@@ -551,9 +566,17 @@ def classify_candidate_outcome(cand):
                                            "(paired pre/post)"),
                                 ("flags", flags)])
         if pre.get("status") == "positive":
-            return OrderedDict([("endpoint", "pre_existing_then_increase"),
-                                ("reason", "detectable before vaccination; a paired post-vaccination rise is an "
-                                           "increase of a pre-existing response, not a newly detected one"),
+            # Two binary positives (detectable before AND after) do NOT by themselves establish an
+            # increase. An "increase" is claimed only when a magnitude rise is actually measured
+            # (post.increase_measured, or numeric pre/post levels showing post > pre).
+            if _magnitude_increase(pre, post):
+                return OrderedDict([("endpoint", "pre_existing_then_increase"),
+                                    ("reason", "detectable before vaccination and a measured post-vaccination rise; "
+                                               "an increase of a pre-existing response, not a newly detected one"),
+                                    ("flags", flags)])
+            return OrderedDict([("endpoint", "pre_existing"),
+                                ("reason", "detectable both before and after vaccination; with two binary positives "
+                                           "and no measured magnitude change, an increase cannot be claimed"),
                                 ("flags", flags)])
 
     if post_status == "negative" and individually:
@@ -657,8 +680,11 @@ def _compose_answer(question_id, cand, outcome, cited):
                    f"candidate's outcome is left unknown until the pool is deconvoluted.")
             unknown.append("the individual candidate's outcome (only pooled evidence available)")
         elif ep == "pre_existing_then_increase":
-            ans = (f"No. {gene} was already detectable before vaccination, so the post-vaccination signal is an "
-                   f"increase of a pre-existing response, not a newly detected one.")
+            ans = (f"No. {gene} was already detectable before vaccination, and a magnitude rise was measured, so "
+                   f"the post-vaccination signal is an increase of a pre-existing response, not a newly detected one.")
+        elif ep == "pre_existing":
+            ans = (f"No. {gene} was detectable both before and after vaccination. With two binary positives and no "
+                   f"measured magnitude change, this is a pre-existing response — an increase cannot be claimed.")
         elif ep == "tested_negative":
             ans = f"No. {gene} was individually tested after vaccination and was not recognized."
         else:

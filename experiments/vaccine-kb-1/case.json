@@ -70,7 +70,8 @@
       "measurements": {
         "pre_vaccination": {"status": "positive", "detail": "a low-level response was detectable before vaccination"},
         "post_vaccination": {"status": "positive", "individually_tested": true, "pooled_only": false,
-                              "detail": "individually positive after vaccination, higher than baseline"},
+                              "increase_measured": true,
+                              "detail": "individually positive after vaccination, with a measured rise above the baseline level"},
         "autologous_tumor_recognition": "not_assessed"
       }
     },

@@ -1,0 +1,55 @@
+{
+ "format": "qhl-kalaora-tcell/1",
+ "input_kind": "tcell",
+ "source": {
+  "citation": "Kalaora et al. 2018, Cancer Discovery 8(11):1366-1375",
+  "doi": "10.1158/2159-8290.CD-17-1418",
+  "figure": "Figure 3 (A, C, D, E, F); Supplementary Figs. S9-S11; Figure 4",
+  "note": "Immune assays for sample 12T and its matched tumor-infiltrating lymphocytes (12TIL)."
+ },
+ "patient": "12",
+ "til": "12TIL",
+ "specimen": "12T",
+ "specimen_type": "patient_derived_cell_line",
+ "assays": {
+  "peptide_ifn_gamma": {
+   "figure": "Fig. 3A; Supp Fig. S11B-C",
+   "what_tested": "IFNgamma release after overnight coculture of 12TILs with EBV-transformed B cells pulsed with the HLA-peptidomics peptide (mutant vs wild-type)",
+   "paper_statement": "Only the mutated peptides stimulated TIL release of IFNgamma; the wild-type peptides elicited no response."
+  },
+  "tetramer": {
+   "figure": "Fig. 3D",
+   "what_tested": "percent tetramer-positive cells in bulk 12TILs"
+  },
+  "autologous_recognition_4_1BB": {
+   "figure": "Fig. 3E",
+   "what_tested": "4-1BB activation on tetramer-positive T cells after 24 h coculture with autologous 12T melanoma cells (patient-derived cell line)",
+   "specimen": "12T patient-derived cell line",
+   "paper_statement": "NCAPH2 MFI 9,782 and MED15 MFI 8,824 exceeded tetramer-negative MFI 5,086; the TIL fraction reactive against the melanoma cells was 81%."
+  },
+  "killing": {
+   "figure": "Fig. 3C; Supp Figs. S9-S10",
+   "what_tested": "fluorescence-based in vitro (and in vivo) killing of autologous 12T GFP-tagged melanoma cells",
+   "level": "group",
+   "paper_statement": "The neoantigen-enriched TIL population killed autologous 12T cells better than the bulk or neoantigen-negative populations (Fig. 3C). Two neoantigen-specific clonotypes killed ~90% of autologous melanoma cells in vitro and in vivo (abstract/Discussion)."
+  }
+ },
+ "records": [
+  {"candidate_id": "MED15_P>S",   "peptide_ifn_gamma": "positive_mutant_only", "tetramer_pct": 2.5,
+   "autologous_4_1BB_mfi": 8824, "tcr_clones": ["clone 3", "clone 4"],
+   "detail": "Mutant MED15 peptide elicited IFNgamma; WT did not. 2.5% tetramer+ in bulk 12TILs; 4-1BB MFI 8,824 on autologous coculture."},
+  {"candidate_id": "NCAPH2_S>Y",  "peptide_ifn_gamma": "positive_mutant_only", "tetramer_pct": 65.5,
+   "autologous_4_1BB_mfi": 9782, "tcr_clones": ["clone 1", "clone 11"],
+   "detail": "Mutant NCAPH2 peptide elicited IFNgamma; WT did not. 65.5% tetramer+ in bulk 12TILs; 4-1BB MFI 9,782 on autologous coculture; two immunodominant clones."},
+  {"candidate_id": "TPD52L2_S>L", "peptide_ifn_gamma": "tested_negative", "tetramer_pct": null,
+   "autologous_4_1BB_mfi": null, "tcr_clones": [],
+   "detail": "The displayed TPD52L2 S>L peptide did NOT induce a detectable IFNgamma response in 12TILs. No tetramer or autologous-recognition assay was reported for this candidate."}
+ ],
+ "killing_groups": [
+  {"group_id": "neoantigen_enriched", "members": ["MED15_P>S", "NCAPH2_S>Y"],
+   "result": "killed autologous 12T cells better than bulk or neoantigen-negative TILs; two neoantigen-specific clonotypes killed ~90% of autologous cells",
+   "dominant_member": "NCAPH2_S>Y",
+   "figure": "Fig. 3C; abstract/Discussion",
+   "note": "Killing was measured for the neoantigen-enriched TIL population as a group. The dominant contributor is NCAPH2 (65.5% tetramer+, two immunodominant clones, highest 4-1BB), but the killing assay itself is group-level."}
+ ]
+}
