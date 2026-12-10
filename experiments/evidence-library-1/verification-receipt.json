@@ -1,0 +1,54 @@
+{
+ "format": "qhl-evidence-library-receipt/1",
+ "library_version": "1.0.0",
+ "built": "2026-12-10",
+ "input_files": [
+  {
+   "file": "claims_A.json",
+   "n": 36
+  }
+ ],
+ "counts": {
+  "claims_drafted": 36,
+  "claims_dropped": 0,
+  "literature_claims_verified": 36,
+  "pathway_claims_verified": 6,
+  "claims_added_and_verified": 42,
+  "distinct_publications": 36,
+  "distinct_study_families": 38,
+  "families_with_more_than_one_publication": 2,
+  "primary_research_claims": 33,
+  "review_or_secondary_claims": 9,
+  "claims_with_contradictory_findings_recorded": 18,
+  "contradictory_findings_recorded": 25,
+  "contradictory_findings_with_a_pubmed_resolved_source": 25,
+  "contradictory_citations_that_did_not_resolve": 0,
+  "by_domain": {
+   "tumor_genetics_expression": 18,
+   "rna_protein_measurement": 18,
+   "tumor_heterogeneity": 0,
+   "antigen_presentation": 3,
+   "immune_recognition": 2,
+   "tumor_microenvironment": 1,
+   "immune_response_measurement": 0,
+   "clinical_endpoints": 0
+  },
+  "by_publication_type": {
+   "primary_research": 33,
+   "review": 2,
+   "meta_analysis": 1,
+   "consensus_guideline": 0,
+   "database_resource": 6
+  },
+  "by_evidence_strength": {
+   "established": 18,
+   "replicated": 18,
+   "single_study": 1,
+   "contested": 4,
+   "preliminary": 1
+  },
+  "dropped_by_reason": {}
+ },
+ "dropped": [],
+ "library_sha256": "4a8b6ae85cdef9043fc9e469789baae4769ddf4e71ccc8f14ab33e66cc43044b"
+}

@@ -1,0 +1,2845 @@
+{
+ "format": "qhl-evidence-library/1",
+ "version": "1.0.0",
+ "built": "2026-12-10",
+ "about": "Sourced, machine-checked biological and methodological claims for tumor-specific immune research. Research use only; not a treatment recommendation.",
+ "sources": {
+  "PubMed": "NCBI E-utilities efetch (db=pubmed), retrieved 2026-12-10",
+  "Reactome": "ContentService, release 98"
+ },
+ "sources_not_reachable_from_the_build_environment": [
+  "UniProt REST (rest.uniprot.org) - blocked by the network policy; no UniProt entry is claimed as checked",
+  "NCI (www.cancer.gov) - blocked by the network policy; no NCI page is claimed as checked"
+ ],
+ "verification_rule": "literature: supporting quote found verbatim in the PubMed abstract of the cited PMID, DOI equals PubMed's, not retracted. pathway: Reactome id resolves and every listed gene is a participant. Statement-versus-quote fidelity is NOT machine-checked.",
+ "domains": [
+  "tumor_genetics_expression",
+  "rna_protein_measurement",
+  "tumor_heterogeneity",
+  "antigen_presentation",
+  "immune_recognition",
+  "tumor_microenvironment",
+  "immune_response_measurement",
+  "clinical_endpoints"
+ ],
+ "counts": {
+  "claims_drafted": 36,
+  "claims_dropped": 0,
+  "literature_claims_verified": 36,
+  "pathway_claims_verified": 6,
+  "claims_added_and_verified": 42,
+  "distinct_publications": 36,
+  "distinct_study_families": 38,
+  "families_with_more_than_one_publication": 2,
+  "primary_research_claims": 33,
+  "review_or_secondary_claims": 9,
+  "claims_with_contradictory_findings_recorded": 18,
+  "contradictory_findings_recorded": 25,
+  "contradictory_findings_with_a_pubmed_resolved_source": 25,
+  "contradictory_citations_that_did_not_resolve": 0,
+  "by_domain": {
+   "tumor_genetics_expression": 18,
+   "rna_protein_measurement": 18,
+   "tumor_heterogeneity": 0,
+   "antigen_presentation": 3,
+   "immune_recognition": 2,
+   "tumor_microenvironment": 1,
+   "immune_response_measurement": 0,
+   "clinical_endpoints": 0
+  },
+  "by_publication_type": {
+   "primary_research": 33,
+   "review": 2,
+   "meta_analysis": 1,
+   "consensus_guideline": 0,
+   "database_resource": 6
+  },
+  "by_evidence_strength": {
+   "established": 18,
+   "replicated": 18,
+   "single_study": 1,
+   "contested": 4,
+   "preliminary": 1
+  },
+  "dropped_by_reason": {}
+ },
+ "study_families": {
+  "alexandrov2013_signatures_7042_cancers": {
+   "publications": [
+    "23945592"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "blueprint_pdl1_ihc_phase1": {
+   "publications": [
+    "27913228"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "cieslik2015_capture_rnaseq_mi_oncoseq": {
+   "publications": [
+    "26253700"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "cpi1000_meta_analysis_litchfield2021": {
+   "publications": [
+    "33508232"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "meta_analysis"
+   ]
+  },
+  "degner2009_ase_mapping_bias": {
+   "publications": [
+    "19808877"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "edfors2016_prm_rna_protein": {
+   "publications": [
+    "27951527"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "fernandez2022_her2_low_ihc_concordance": {
+   "publications": [
+    "35113160"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "gygi1999_yeast_mrna_protein": {
+   "publications": [
+    "10022859"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "hpa_29_tissue_proteome_atlas_wang2019": {
+   "publications": [
+    "30777892"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "ingolia2009_ribosome_profiling_yeast": {
+   "publications": [
+    "19213877"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "jones2015_815_tumor_normal": {
+   "publications": [
+    "25877891"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "keynote158_nct02628067": {
+   "publications": [
+    "32919526"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "mcgrail2021_tcga_plus_published_icb_cohorts": {
+   "publications": [
+    "33736924"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "mcgranahan2016_clonal_neoantigens": {
+   "publications": [
+    "26940869"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "michalski2011_dda_undersampling": {
+   "publications": [
+    "21309581"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "mortazavi2008_rnaseq_mouse": {
+   "publications": [
+    "18516045"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "msk_impact_ici_samstein2019": {
+   "publications": [
+    "30643254"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "mutect_benchmark_2013": {
+   "publications": [
+    "23396013"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "mutsigcv_3083_tumor_normal_pairs": {
+   "publications": [
+    "23770567"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "nmdetective_lindeboom2019": {
+   "publications": [
+    "31659324"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "patel2014_gbm_single_cell": {
+   "publications": [
+    "24925914"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "pcawg": {
+   "publications": [
+    "32025019"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "reactome_r_hsa_1236975": {
+   "publications": [
+    "R-HSA-1236975"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "database_resource"
+   ]
+  },
+  "reactome_r_hsa_202403": {
+   "publications": [
+    "R-HSA-202403"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "database_resource"
+   ]
+  },
+  "reactome_r_hsa_2132295": {
+   "publications": [
+    "R-HSA-2132295"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "database_resource"
+   ]
+  },
+  "reactome_r_hsa_389948": {
+   "publications": [
+    "R-HSA-389948"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "database_resource"
+   ]
+  },
+  "reactome_r_hsa_877300": {
+   "publications": [
+    "R-HSA-877300"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "database_resource"
+   ]
+  },
+  "reactome_r_hsa_983169": {
+   "publications": [
+    "R-HSA-983169"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "database_resource"
+   ]
+  },
+  "review_liu2016_protein_mrna_dependency": {
+   "publications": [
+    "27104977"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "review"
+   ]
+  },
+  "review_vogelstein2013_cancer_genome_landscapes": {
+   "publications": [
+    "23539594"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "review"
+   ]
+  },
+  "rimm2017_pdl1_assay_comparison": {
+   "publications": [
+    "28278348"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "schwanhausser2011_mammalian_cells": {
+   "publications": [
+    "21593866"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "seqc_maqc3": {
+   "publications": [
+    "25150838"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "shlien2016_breast_23_wgs_rnaseq": {
+   "publications": [
+    "27498871"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "stoeckius2017_cite_seq": {
+   "publications": [
+    "28759029"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "tcga_pancancer": {
+   "publications": [
+    "25043054",
+    "26634437",
+    "28694034",
+    "32217756"
+   ],
+   "n_claims": 4,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "tracerx_lung": {
+   "publications": [
+    "29107330",
+    "30894752"
+   ],
+   "n_claims": 2,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "yang2019_hnscc_fusion_neoantigen": {
+   "publications": [
+    "31011208"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  }
+ },
+ "claims": [
+  {
+   "id": "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+   "domain": "tumor_genetics_expression",
+   "statement": "Tumors enriched for clonal neoantigens (present in all tumor cells) were more sensitive to PD-1 and CTLA-4 blockade than tumors whose neoantigen burden was largely subclonal, suggesting that neoantigen clonality, not just number, matters.",
+   "quote": "Sensitivity to PD-1 and CTLA-4 blockade in patients with advanced NSCLC and melanoma was enhanced in tumors enriched for clonal neoantigens.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "26940869",
+    "doi": "10.1126/science.aaf1490",
+    "pmcid": "PMC4984254",
+    "citation": "McGranahan et al. 2016, Science",
+    "title": "Clonal neoantigens elicit T cell immunoreactivity and sensitivity to immune checkpoint blockade.",
+    "journal": "Science"
+   },
+   "publication_date": "2016-Mar",
+   "publication_year": 2016,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Primary lung adenocarcinomas for survival analysis; early-stage NSCLC tumors for T-cell reactivity; previously published checkpoint-inhibitor-treated advanced NSCLC and melanoma cohorts (numbers not given in abstract)",
+   "cancer_type": "non-small cell lung cancer; melanoma",
+   "measurement_type": "whole-exome sequencing with clonality inference; neoantigen prediction; neoantigen-reactive T-cell detection; clinical benefit from checkpoint blockade",
+   "evidence_strength": "replicated",
+   "strength_rationale": "The clonal-versus-subclonal distinction was later supported by a meta-analysis of more than 1,000 CPI-treated patients.",
+   "limitations": [
+    "Small, retrospective checkpoint-inhibitor cohorts re-analysed from earlier publications",
+    "Clonality from a single biopsy can misclassify subclonal mutations as clonal (the \"illusion of clonality\")",
+    "Neoantigens were mostly predicted in silico; only a few were confirmed as T-cell targets"
+   ],
+   "contradictory_findings": [],
+   "study_family": "mcgranahan2016_clonal_neoantigens",
+   "same_patients_as": [],
+   "entities": [
+    "clonal neoantigen",
+    "subclonal neoantigen",
+    "intratumor heterogeneity",
+    "PD-1 blockade",
+    "CTLA-4 blockade",
+    "non-small cell lung cancer",
+    "melanoma",
+    "tumor-infiltrating lymphocytes"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "b704b594a20232097da208f93ba1e8a069adf0d35885469eecb0d5bb06184aaa"
+   }
+  },
+  {
+   "id": "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+   "domain": "tumor_genetics_expression",
+   "statement": "In a pooled analysis of over 1,000 checkpoint-inhibitor-treated patients, clonal TMB was the strongest predictor of response, ahead of total TMB and CXCL9 expression, whereas subclonal TMB, somatic copy-number alteration burden and HLA evolutionary divergence did not reach pan-cancer significance.",
+   "quote": "Clonal tumor mutation burden (TMB) was the strongest predictor of CPI response, followed by total TMB and CXCL9 expression. Subclonal TMB, somatic copy alteration burden, and histocompatibility leukocyte antigen (HLA) evolutionary divergence failed to attain pan-cancer significance.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "33508232",
+    "doi": "10.1016/j.cell.2021.01.002",
+    "pmcid": "PMC7933824",
+    "citation": "Litchfield et al. 2021, Cell",
+    "title": "Meta-analysis of tumor- and T cell-intrinsic mechanisms of sensitization to checkpoint inhibition.",
+    "journal": "Cell"
+   },
+   "publication_date": "2021-Feb",
+   "publication_year": 2021,
+   "publication_type": "meta_analysis",
+   "publication_type_basis": "pubmed",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": false,
+   "study_population": "Whole-exome and transcriptomic data for >1,000 checkpoint-inhibitor-treated patients across seven tumor types, collated from multiple studies and reprocessed with a uniform pipeline",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "whole-exome sequencing (clonal/subclonal TMB, copy number); bulk and single-cell RNA-seq; response to checkpoint inhibition",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Large harmonised re-analysis of many independent cohorts; consistent with the earlier clonal-neoantigen report from the same research group (PMID 26940869).",
+   "limitations": [
+    "Pools published cohorts, so it is not independent of the original studies it re-analyses",
+    "Seven tumor types only; effect sizes for every biomarker were modest and do not classify individual patients reliably",
+    "Several previously reported biomarkers failing here may reflect limited power rather than true absence of effect"
+   ],
+   "contradictory_findings": [],
+   "study_family": "cpi1000_meta_analysis_litchfield2021",
+   "same_patients_as": [],
+   "entities": [
+    "clonal TMB",
+    "subclonal TMB",
+    "tumor mutational burden",
+    "CXCL9",
+    "checkpoint inhibitor",
+    "HLA evolutionary divergence",
+    "copy number alteration burden",
+    "meta-analysis"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "4300cb68486cbadf14ef3dc470a3cc6b2278a2e4621226562936712498ebb35e"
+   }
+  },
+  {
+   "id": "copy_number_alterations_drive_allele_specific_expression",
+   "domain": "tumor_genetics_expression",
+   "statement": "In matched tumour genomes and transcriptomes, somatic copy-number alterations were the main genomic cause of variation in both total gene expression and allele-specific expression, so the expressed fraction of an allele depends on its copy-number context.",
+   "quote": "Somatic copy-number alterations were the major drivers of variations in total gene and allele-specific expression.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "32025019",
+    "doi": "10.1038/s41586-020-1970-0",
+    "pmcid": "PMC7054216",
+    "citation": "PCAWG Transcriptome Core Group et al. 2020, Nature",
+    "title": "Genomic basis for RNA alterations in cancer.",
+    "journal": "Nature"
+   },
+   "publication_date": "2020-Feb",
+   "publication_year": 2020,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Dataset",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Tumour transcriptomes from 1,188 donors of the PCAWG Consortium with matched whole-genome sequencing",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "RNA sequencing with matched whole-genome sequencing; allele-specific expression analysis",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Large consortium analysis, concordant with an independent method (MBASED, PMID 25315065) that found allele-specific expression in cancer samples to be mainly driven by copy-number alterations.",
+   "limitations": [
+    "Associations are statistical across tumours; they do not resolve the cause of allelic imbalance for an individual gene in an individual tumour",
+    "Bulk RNA-seq mixes tumour and non-tumour cells, which dilutes tumour-specific allelic signals",
+    "Only donors with both RNA-seq and WGS (1,188) were included"
+   ],
+   "contradictory_findings": [],
+   "study_family": "pcawg",
+   "same_patients_as": [],
+   "entities": [
+    "allele-specific expression",
+    "somatic copy-number alteration",
+    "PCAWG",
+    "RNA sequencing",
+    "whole-genome sequencing",
+    "gene fusion",
+    "cis-regulatory mutation",
+    "splicing alteration"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "1949cfeadfb962a768e76b49471917e6f43226110fb7f0356a20c59018a62053"
+   }
+  },
+  {
+   "id": "driver_gene_calls_confounded_by_mutation_rate_heterogeneity",
+   "domain": "tumor_genetics_expression",
+   "statement": "Calling a gene a cancer driver simply because it is mutated more often than a uniform background expectation produces many false positives as cohorts grow; background mutation rate varies across patients and across the genome (with replication timing and transcriptional activity) and must be modelled.",
+   "quote": "Here we describe a fundamental problem with cancer genome studies: as the sample size increases, the list of putatively significant genes produced by current analytical methods burgeons into the hundreds. The list includes many implausible genes (such as those encoding olfactory receptors and the muscle protein titin), suggesting extensive false-positive findings that overshadow true driver events.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "23770567",
+    "doi": "10.1038/nature12213",
+    "pmcid": "PMC3919509",
+    "citation": "Lawrence et al. 2013, Nature",
+    "title": "Mutational heterogeneity in cancer and the search for new cancer-associated genes.",
+    "journal": "Nature"
+   },
+   "publication_date": "2013-Jul",
+   "publication_year": 2013,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Intramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Exome sequences from 3,083 tumour-normal pairs across multiple cancer types",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "whole-exome sequencing; statistical significance analysis of recurrently mutated genes (MutSigCV)",
+   "evidence_strength": "established",
+   "strength_rationale": "The gene-specific background-rate correction introduced here was adopted by essentially all subsequent driver-discovery pipelines.",
+   "limitations": [
+    "Statistical recurrence identifies candidate driver genes, not the functional effect of an individual mutation",
+    "Power to detect rarely mutated drivers remains limited by cohort size",
+    "Covariate model (replication timing, expression) is itself approximate"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "Even with corrected methods, combining 26 tools across 9,423 exomes gave 299 driver genes and experimental validation confirmed only 60%-85% of predicted driver mutations.",
+     "pmid": "29625053",
+     "citation": "Bailey et al. 2018, Cell",
+     "doi": "10.1016/j.cell.2018.02.060"
+    }
+   ],
+   "study_family": "mutsigcv_3083_tumor_normal_pairs",
+   "same_patients_as": [],
+   "entities": [
+    "driver gene discovery",
+    "MutSigCV",
+    "background mutation rate",
+    "replication timing",
+    "false positives",
+    "whole-exome sequencing",
+    "passenger mutation",
+    "mutational heterogeneity"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "205a7baf2700c4e27c5d5dd4c5f5ba9d9c4dec2101802fb3c6421e525440a6a0"
+   }
+  },
+  {
+   "id": "driver_vs_passenger_mutations",
+   "domain": "tumor_genetics_expression",
+   "statement": "Most somatic mutations in a tumor are passengers that confer no selective growth advantage; a typical tumor carries only a handful (about two to eight) of driver-gene mutations.",
+   "quote": "A typical tumor contains two to eight of these \"driver gene\" mutations; the remaining mutations are passengers that confer no selective growth advantage.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "23539594",
+    "doi": "10.1126/science.1235122",
+    "pmcid": "PMC3749880",
+    "citation": "Vogelstein et al. 2013, Science",
+    "title": "Cancer genome landscapes.",
+    "journal": "Science"
+   },
+   "publication_date": "2013-Mar",
+   "publication_year": 2013,
+   "publication_type": "review",
+   "publication_type_basis": "pubmed",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ],
+   "is_primary_research": false,
+   "study_population": "review; no single population",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "synthesis of exome/genome sequencing studies of human cancers",
+   "evidence_strength": "established",
+   "strength_rationale": "Highly cited synthesis whose driver/passenger distinction is a consensus framework, although the exact number of driver genes has since been revised upward.",
+   "limitations": [
+    "Review; the counts (about 140 driver genes, two to eight drivers per tumor) reflect 2013-era data and intragenic mutations only",
+    "Driver status is inferred statistically from recurrence and mutation pattern, not demonstrated functionally for each mutation",
+    "Whether a mutation is a driver says nothing by itself about whether it is expressed or immunogenic"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "A later PanCancer analysis of 9,423 tumor exomes with 26 computational tools catalogued 299 driver genes, roughly double the ~140 cited in this review.",
+     "pmid": "29625053",
+     "citation": "Bailey et al. 2018, Cell",
+     "doi": "10.1016/j.cell.2018.02.060"
+    },
+    {
+     "statement": "Ultradeep sequencing of physiologically normal sun-exposed skin found positively selected cancer-driver mutations in 18 to 32% of cells, so the presence of a driver mutation does not by itself indicate a cancer.",
+     "pmid": "25999502",
+     "citation": "Martincorena et al. 2015, Science",
+     "doi": "10.1126/science.aaa6806"
+    }
+   ],
+   "study_family": "review_vogelstein2013_cancer_genome_landscapes",
+   "same_patients_as": [],
+   "entities": [
+    "driver mutation",
+    "passenger mutation",
+    "driver gene",
+    "tumorigenesis",
+    "selective growth advantage",
+    "cancer genome sequencing",
+    "signaling pathways"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "918a75cd6363a4c8553e647df3d1c77647b71b580c8bcd7e02ad5bf1e7d9e240"
+   }
+  },
+  {
+   "id": "frameshift_indels_enriched_for_predicted_neoantigens",
+   "domain": "tumor_genetics_expression",
+   "statement": "Frameshift insertions and deletions create novel open reading frames and, per mutation, generate more predicted high-affinity and mutant-specific neoantigens than non-synonymous SNVs; renal cell carcinomas carry the highest proportion of indels, and frameshift indel count was associated with checkpoint-inhibitor response in melanoma cohorts.",
+   "quote": "Evidence suggests indels are a highly immunogenic mutational class, which can trigger an increased abundance of neoantigens and greater mutant-binding specificity.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "28694034",
+    "doi": "10.1016/S1470-2045(17)30516-8",
+    "pmcid": "",
+    "citation": "Turajlic et al. 2017, Lancet Oncol",
+    "title": "Insertion-and-deletion-derived tumour-specific neoantigens and the immunogenic phenotype: a pan-cancer analysis.",
+    "journal": "Lancet Oncol"
+   },
+   "publication_date": "2017-Aug",
+   "publication_year": 2017,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Whole-exome sequencing from 5,777 solid tumours across 19 TCGA cancer types; RNA-seq in 392 renal clear cell carcinomas; four checkpoint-inhibitor datasets (three melanoma cohorts for the response association)",
+   "cancer_type": "pan-cancer; renal cell carcinoma; melanoma",
+   "measurement_type": "whole-exome sequencing; in silico HLA-binding neoantigen prediction; RNA-seq immune gene expression; checkpoint-inhibitor response",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Indel/frameshift neoantigen enrichment has been reported by other groups, but immunogenicity here is predicted, not measured, and later work qualified which frameshifts matter.",
+   "limitations": [
+    "Neoantigens are in silico binding predictions; no direct T-cell recognition was measured",
+    "Does not account for nonsense-mediated decay, which removes many frameshift transcripts before translation",
+    "Response association shown only in melanoma cohorts that have been re-used in several other biomarker papers"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "Only frameshifted transcripts predicted to escape nonsense-mediated decay were associated with immunotherapy response; frameshifts that trigger NMD were not, which qualifies raw frameshift-indel counts as a biomarker.",
+     "pmid": "31659324",
+     "citation": "Lindeboom et al. 2019, Nat Genet",
+     "doi": "10.1038/s41588-019-0517-5"
+    }
+   ],
+   "study_family": "tcga_pancancer",
+   "same_patients_as": [
+    "32217756",
+    "26634437",
+    "25043054"
+   ],
+   "entities": [
+    "frameshift indel",
+    "neoantigen",
+    "insertion and deletion",
+    "renal cell carcinoma",
+    "HLA binding prediction",
+    "checkpoint inhibitor response",
+    "novel open reading frame",
+    "TCGA"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "b4cf6ccaba578b9f1a8653a9d03628ada1647190af6aefe5b6cd8fc96be385f3"
+   }
+  },
+  {
+   "id": "gene_fusion_neoantigen_response_despite_low_tmb",
+   "domain": "tumor_genetics_expression",
+   "statement": "Gene fusions can generate immunogenic neoantigens: a head and neck cancer patient had a complete response to checkpoint inhibition despite low mutational load, and a fusion detected by whole-genome and RNA sequencing produced a neoantigen that elicited a cytotoxic T-cell response. Low TMB therefore does not exclude a neoantigen-directed response.",
+   "quote": "We identified an exceptional responder with metastatic head and neck cancer who experienced a complete response to immune checkpoint inhibitor therapy, despite a low mutational load and minimal pre-treatment immune infiltration in the tumor. Using whole-genome sequencing and RNA sequencing, we identified a novel gene fusion and demonstrated that it produces a neoantigen that can specifically elicit a host cytotoxic T cell response.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "31011208",
+    "doi": "10.1038/s41591-019-0434-2",
+    "pmcid": "PMC6558662",
+    "citation": "Yang et al. 2019, Nat Med",
+    "title": "Immunogenic neoantigens derived from gene fusions stimulate T cell responses.",
+    "journal": "Nat Med"
+   },
+   "publication_date": "2019-May",
+   "publication_year": 2019,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Case Reports",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "One exceptional responder with metastatic head and neck cancer, plus a cohort of low-mutation-burden head and neck tumors with gene fusions and additional fusion-positive datasets",
+   "cancer_type": "head and neck",
+   "measurement_type": "whole-genome sequencing; RNA sequencing fusion detection; T-cell reactivity assays against fusion-derived peptides",
+   "evidence_strength": "preliminary",
+   "strength_rationale": "Proof of principle anchored on a single exceptional responder with functional T-cell validation; not a population-level estimate.",
+   "limitations": [
+    "Index finding is one patient; causality between the fusion neoantigen and the clinical response is inferred",
+    "Fusion detection and neoantigen prediction from short-read RNA-seq have appreciable false-positive rates",
+    "Frequency of immunogenic fusion neoantigens across cancers is not established here"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "At the population level, higher TMB is associated with better survival after checkpoint inhibitors in most histologies, so response in a low-TMB tumor is the exception rather than the rule.",
+     "pmid": "30643254",
+     "citation": "Samstein et al. 2019, Nat Genet",
+     "doi": "10.1038/s41588-018-0312-8"
+    }
+   ],
+   "study_family": "yang2019_hnscc_fusion_neoantigen",
+   "same_patients_as": [],
+   "entities": [
+    "gene fusion",
+    "fusion neoantigen",
+    "low tumor mutational burden",
+    "head and neck cancer",
+    "cytotoxic T cell response",
+    "exceptional responder",
+    "RNA sequencing",
+    "whole-genome sequencing"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "3e07a4613797362c607899297ee8c099a5055a28129b980afaa3de1891481e10"
+   }
+  },
+  {
+   "id": "hla_loh_frequent_in_nsclc_immune_escape",
+   "domain": "tumor_genetics_expression",
+   "statement": "Loss of heterozygosity at the HLA locus, detectable with allele-specific copy-number analysis, occurred in about 40% of non-small-cell lung cancers and was associated with high subclonal neoantigen burden; neoantigens predicted to bind a lost HLA allele cannot be presented by tumor cells, so HLA LOH must be considered in neoantigen prediction.",
+   "quote": "Using LOHHLA, we find that HLA LOH occurs in 40% of non-small-cell lung cancers (NSCLCs) and is associated with a high subclonal neoantigen burden, APOBEC-mediated mutagenesis, upregulation of cytolytic activity, and PD-L1 positivity.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "29107330",
+    "doi": "10.1016/j.cell.2017.10.001",
+    "pmcid": "PMC5720478",
+    "citation": "McGranahan et al. 2017, Cell",
+    "title": "Allele-Specific HLA Loss and Immune Escape in Lung Cancer Evolution.",
+    "journal": "Cell"
+   },
+   "publication_date": "2017-Nov",
+   "publication_year": 2017,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article"
+   ],
+   "is_primary_research": true,
+   "study_population": "Non-small-cell lung cancers analysed with the LOHHLA tool (multi-region TRACERx cohort and additional datasets; n not stated in abstract)",
+   "cancer_type": "non-small cell lung cancer",
+   "measurement_type": "whole-exome sequencing; HLA allele-specific copy number (LOHHLA)",
+   "evidence_strength": "replicated",
+   "strength_rationale": "HLA LOH as a recurrent immune-escape event has since been confirmed in other cohorts and cancer types with independent tools.",
+   "limitations": [
+    "Standard copy-number callers miss HLA LOH because the locus is highly polymorphic; detection requires accurate HLA typing and adequate purity/coverage",
+    "Functional consequence (loss of presentation of specific neoantigens) is inferred, not measured by immunopeptidomics",
+    "Frequency estimate is specific to NSCLC; prevalence differs by cancer type"
+   ],
+   "contradictory_findings": [],
+   "study_family": "tracerx_lung",
+   "same_patients_as": [
+    "30894752"
+   ],
+   "entities": [
+    "HLA loss of heterozygosity",
+    "LOHHLA",
+    "HLA class I",
+    "immune escape",
+    "allele-specific copy number",
+    "non-small cell lung cancer",
+    "subclonal neoantigen",
+    "TRACERx"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "2df5a6a57a4fac15375cf6b885f7ba3e079b8a6398b48ea5078ee917dec90d96"
+   }
+  },
+  {
+   "id": "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+   "domain": "tumor_genetics_expression",
+   "statement": "In a prospective biomarker analysis of a single-arm phase 2 trial, tumours with at least 10 mutations per megabase had a higher objective response rate to pembrolizumab (29%) than tumours below that threshold (6%); this identifies a subgroup that could respond, not a guarantee of response.",
+   "quote": "tTMB-high status identifies a subgroup of patients who could have a robust tumour response to pembrolizumab monotherapy.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "32919526",
+    "doi": "10.1016/S1470-2045(20)30445-9",
+    "pmcid": "",
+    "citation": "Marabelle et al. 2020, Lancet Oncol",
+    "title": "Association of tumour mutational burden with outcomes in patients with advanced solid tumours treated with pembrolizumab: prospective biomarker analysis of the multicohort, open-label, phase 2 KEYNOTE-158 study.",
+    "journal": "Lancet Oncol"
+   },
+   "publication_date": "2020-Oct",
+   "publication_year": 2020,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Clinical Trial, Phase II",
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "790 TMB-evaluable patients with previously treated advanced solid tumours in ten tumour-type cohorts (anal, biliary, cervical, endometrial, mesothelioma, neuroendocrine, salivary, small-cell lung, thyroid, vulvar) of KEYNOTE-158 (NCT02628067); 102 were tTMB-high",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "FoundationOne CDx tissue tumor mutational burden on FFPE tumour; RECIST v1.1 objective response by central review",
+   "evidence_strength": "contested",
+   "strength_rationale": "Prospectively planned and the basis of a tumor-agnostic regulatory approval, but non-randomised and its generalisation to all tumor types is disputed by later analyses.",
+   "limitations": [
+    "Single-arm, non-randomised: cannot separate predictive from prognostic effects",
+    "Only 102 tTMB-high patients, concentrated in a few tumour types; many common cancers were not included",
+    "About 71% of tTMB-high patients did not have an objective response",
+    "Industry-funded; a single assay and a single fixed cutoff (10 mutations per megabase) were used"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "A pooled analysis concluded that TMB-high status is not supported as a biomarker for ICB in all solid cancer types; in breast, prostate and glioma-like categories TMB-high tumors had a 15.3% response rate.",
+     "pmid": "33736924",
+     "citation": "McGrail et al. 2021, Ann Oncol",
+     "doi": "10.1016/j.annonc.2021.02.006"
+    },
+    {
+     "statement": "In MSK-IMPACT data the TMB cutpoints associated with improved survival varied markedly between cancer types, arguing against one universal definition of high TMB.",
+     "pmid": "30643254",
+     "citation": "Samstein et al. 2019, Nat Genet",
+     "doi": "10.1038/s41588-018-0312-8"
+    }
+   ],
+   "study_family": "keynote158_nct02628067",
+   "same_patients_as": [],
+   "entities": [
+    "tumor mutational burden",
+    "pembrolizumab",
+    "KEYNOTE-158",
+    "FoundationOne CDx",
+    "objective response rate",
+    "PD-1 blockade",
+    "10 mutations per megabase",
+    "tumor-agnostic biomarker"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "8f1d9ef1d0b416d3f51342c877cc1008712515170f35da3f40645050f9f37e02"
+   }
+  },
+  {
+   "id": "mutational_signatures_reflect_processes_many_unknown",
+   "domain": "tumor_genetics_expression",
+   "statement": "The catalogue of somatic mutations in a cancer genome can be decomposed into mutational signatures that reflect the processes that generated them (for example APOBEC activity, age, mutagen exposure or DNA-repair defects), but the cause of many signatures is unknown.",
+   "quote": "Certain signatures are associated with age of the patient at cancer diagnosis, known mutagenic exposures or defects in DNA maintenance, but many are of cryptic origin.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "23945592",
+    "doi": "10.1038/nature12477",
+    "pmcid": "PMC3776390",
+    "citation": "Alexandrov et al. 2013, Nature",
+    "title": "Signatures of mutational processes in human cancer.",
+    "journal": "Nature"
+   },
+   "publication_date": "2013-Aug",
+   "publication_year": 2013,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "4,938,362 somatic mutations from 7,042 cancers",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "exome and whole-genome sequencing; mathematical extraction of mutational signatures",
+   "evidence_strength": "established",
+   "strength_rationale": "Signature analysis has been reproduced and extended in much larger datasets, including the PCAWG whole-genome analysis.",
+   "limitations": [
+    "Signatures are statistical decompositions; attribution of a signature to an aetiology is associative for most signatures",
+    "Signature assignment in a single tumor is unreliable when the mutation count is low (e.g. small panels or low-TMB tumors)",
+    "A signature reports the history of mutagenesis, not whether a process is still active"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "The larger PCAWG analysis (4,645 whole genomes and 19,184 exomes) revised the catalogue to 49 single-base-substitution, 11 doublet-base, 4 clustered-base and 17 indel signatures and split earlier signatures into components; many remain of unknown cause.",
+     "pmid": "32025018",
+     "citation": "Alexandrov et al. 2020, Nature",
+     "doi": "10.1038/s41586-020-1943-3"
+    }
+   ],
+   "study_family": "alexandrov2013_signatures_7042_cancers",
+   "same_patients_as": [],
+   "entities": [
+    "mutational signatures",
+    "APOBEC",
+    "kataegis",
+    "somatic mutation",
+    "DNA repair deficiency",
+    "mutagen exposure",
+    "whole-genome sequencing"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "20576065600840ee3d6188807aad7f0964232160b8cc6ef9fd7e92167400f52d"
+   }
+  },
+  {
+   "id": "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+   "domain": "tumor_genetics_expression",
+   "statement": "A neoantigenic DNA mutation is not necessarily expressed: in immune-infiltrated regions of untreated lung cancers, neoantigens were depleted at the RNA level, and promoter hypermethylation of genes carrying neoantigenic mutations was identified as a mechanism; other tumors lost neoantigens by copy-number loss or HLA LOH.",
+   "quote": "Immune-infiltrated tumour regions exhibited ongoing immunoediting, with either loss of heterozygosity in human leukocyte antigens or depletion of expressed neoantigens. We identified promoter hypermethylation of genes that contain neoantigenic mutations as an epigenetic mechanism of immunoediting.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "30894752",
+    "doi": "10.1038/s41586-019-1032-7",
+    "pmcid": "PMC6954100",
+    "citation": "Rosenthal et al. 2019, Nature",
+    "title": "Neoantigen-directed immune escape in lung cancer evolution.",
+    "journal": "Nature"
+   },
+   "publication_date": "2019-Mar",
+   "publication_year": 2019,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "258 tumour regions from 88 early-stage, untreated non-small-cell lung cancers (TRACERx)",
+   "cancer_type": "non-small cell lung cancer",
+   "measurement_type": "multi-region RNA sequencing; whole-exome sequencing; histopathology TIL estimates; methylation analysis",
+   "evidence_strength": "single_study",
+   "strength_rationale": "Detailed multi-region study from one cohort; the general point that many mutations are not expressed is independently supported, but the specific immunoediting mechanisms await replication.",
+   "limitations": [
+    "Neoantigens are computational predictions; depletion is a statistical enrichment, not a per-neoantigen demonstration",
+    "Early-stage, untreated NSCLC only",
+    "RNA-level expression of a mutation still does not establish translation or HLA presentation"
+   ],
+   "contradictory_findings": [],
+   "study_family": "tracerx_lung",
+   "same_patients_as": [
+    "29107330"
+   ],
+   "entities": [
+    "neoantigen expression",
+    "immunoediting",
+    "promoter hypermethylation",
+    "HLA loss of heterozygosity",
+    "RNA sequencing",
+    "TRACERx",
+    "non-small cell lung cancer",
+    "copy-number loss"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "a7fd5f0d82c20498c40690fb097a3a4dc243ae4fd6bde75fdcd86bfe15577f9b"
+   }
+  },
+  {
+   "id": "nmd_escape_determines_whether_frameshifts_predict_response",
+   "domain": "tumor_genetics_expression",
+   "statement": "A premature termination codon can lead either to a truncated protein or to degradation of the mRNA by nonsense-mediated decay, so a frameshift mutation in DNA does not guarantee an expressed neo-peptide; only frameshifted transcripts predicted to escape NMD were associated with immunotherapy response.",
+   "quote": "Finally, NMD is a determinant of the efficacy of cancer immunotherapy, with only frameshifted transcripts that escape NMD predicting a response.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "31659324",
+    "doi": "10.1038/s41588-019-0517-5",
+    "pmcid": "PMC6858879",
+    "citation": "Lindeboom et al. 2019, Nat Genet",
+    "title": "The impact of nonsense-mediated mRNA decay on genetic disease, gene editing and cancer immunotherapy.",
+    "journal": "Nat Genet"
+   },
+   "publication_date": "2019-Nov",
+   "publication_year": 2019,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Genome-wide application of NMD rules (NMDetective) to human genetic disease, CRISPR-Cas9 gene-editing and cancer immunotherapy datasets; cohort sizes not given in the abstract",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "rule-based NMD efficiency prediction from exome and transcriptome data; immunotherapy response",
+   "evidence_strength": "replicated",
+   "strength_rationale": "NMD rules were learned from thousands of tumors in the group's earlier work and the NMD-escape/response link has been reported by more than one group, but in overlapping retrospective cohorts.",
+   "limitations": [
+    "NMD escape is predicted from transcript position rules, not measured per tumor; NMD efficiency is incomplete and variable",
+    "Immunotherapy association is retrospective, in published checkpoint-inhibitor cohorts",
+    "Escaping NMD does not prove the frameshift peptide is translated, processed or HLA-presented"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "An earlier pan-cancer analysis associated total frameshift indel count (without NMD filtering) with checkpoint-inhibitor response across three melanoma cohorts.",
+     "pmid": "28694034",
+     "citation": "Turajlic et al. 2017, Lancet Oncol",
+     "doi": "10.1016/S1470-2045(17)30516-8"
+    }
+   ],
+   "study_family": "nmdetective_lindeboom2019",
+   "same_patients_as": [],
+   "entities": [
+    "nonsense-mediated decay",
+    "premature termination codon",
+    "frameshift",
+    "NMDetective",
+    "neoantigen expression",
+    "cancer immunotherapy",
+    "mRNA degradation",
+    "exon junction complex"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "04fa53c4920d0b3fa3042e5573472663f90bf4321172992a7b67ada5b6c914db"
+   }
+  },
+  {
+   "id": "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+   "domain": "tumor_genetics_expression",
+   "statement": "Only a fraction of somatic substitutions found in tumor DNA are detectable in tumor RNA (59% in a breast cancer series), and nonsense mutations are expressed at lower levels than expected, consistent with nonsense-mediated decay.",
+   "quote": "Overall, 59% of substitutions were expressed. Nonsense mutations showed lower expression levels than expected, with patterns characteristic of nonsense-mediated decay.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "27498871",
+    "doi": "10.1016/j.celrep.2016.07.028",
+    "pmcid": "PMC4987284",
+    "citation": "Shlien et al. 2016, Cell Rep",
+    "title": "Direct Transcriptional Consequences of Somatic Mutation in Breast Cancer.",
+    "journal": "Cell Rep"
+   },
+   "publication_date": "2016-Aug",
+   "publication_year": 2016,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article"
+   ],
+   "is_primary_research": true,
+   "study_population": "23 breast cancers with whole-genome sequencing and RNA sequencing",
+   "cancer_type": "breast",
+   "measurement_type": "whole-genome sequencing integrated with RNA sequencing; mutant-allele read detection",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Small cohort, but similar proportions were seen elsewhere: 563 of 962 non-synonymous mutations lay in expressed genes in B16F10 mouse melanoma (PMID 22237626), and DNA-RNA allelic imbalance with nonsense-mediated decay is common across >2,000 TCGA tumors (PMID 28490743).",
+   "limitations": [
+    "Only 23 tumors of one cancer type",
+    "Absence of mutant reads in RNA-seq can reflect low gene expression, low purity or limited read depth rather than true silencing",
+    "Expression at RNA level does not establish protein expression or antigen presentation"
+   ],
+   "contradictory_findings": [],
+   "study_family": "shlien2016_breast_23_wgs_rnaseq",
+   "same_patients_as": [],
+   "entities": [
+    "expressed mutation",
+    "RNA sequencing",
+    "whole-genome sequencing",
+    "nonsense-mediated decay",
+    "breast cancer",
+    "mutant allele expression",
+    "somatic substitution"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "d86a7443d0365721c7373ae2c9989e348018bffa0a47726a25e5c3cbd7567a3a"
+   }
+  },
+  {
+   "id": "panel_tmb_estimates_vary_between_assays",
+   "domain": "tumor_genetics_expression",
+   "statement": "TMB estimated from targeted gene panels varies between laboratories and panels, and the variability grows as the underlying exome TMB increases; panel size, gene content and bioinformatics pipeline all contribute, so a TMB value is assay-dependent.",
+   "quote": "Study results demonstrated that variability within and between panel TMB values increases as the WES TMB values increase.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "32217756",
+    "doi": "10.1136/jitc-2019-000147",
+    "pmcid": "PMC7174078",
+    "citation": "Merino et al. 2020, J Immunother Cancer",
+    "title": "Establishing guidelines to harmonize tumor mutational burden (TMB): in silico assessment of variation in TMB quantification across diagnostic platforms: phase I of the Friends of Cancer Research TMB Harmonization Project.",
+    "journal": "J Immunother Cancer"
+   },
+   "publication_date": "2020-Mar",
+   "publication_year": 2020,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Clinical Trial, Phase I",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "In silico comparison by eleven laboratories using TCGA MC3 whole-exome data restricted to each laboratory's panel genes, 32 cancer types",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "in silico panel-based tumor mutational burden versus whole-exome TMB",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Multi-laboratory harmonisation study whose central finding (panel- and pipeline-dependence of TMB) agrees with other cross-assay comparisons.",
+   "limitations": [
+    "In silico only: wet-lab sources of variation (FFPE artefacts, coverage, tumor purity, tumor-only germline filtering) are not captured, so real-world variability is likely larger",
+    "Uses TCGA exome calls as the reference, which is itself one pipeline's estimate",
+    "Variability differed by cancer type (greater in uterine, bladder and colon cancers)"
+   ],
+   "contradictory_findings": [],
+   "study_family": "tcga_pancancer",
+   "same_patients_as": [
+    "28694034",
+    "26634437",
+    "25043054"
+   ],
+   "entities": [
+    "tumor mutational burden",
+    "targeted sequencing panel",
+    "whole-exome sequencing",
+    "assay harmonization",
+    "inter-laboratory variability",
+    "TCGA MC3",
+    "bioinformatics pipeline"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "a70c9b9e00a75220528e799734cf1c3316388e73714c6602ff1ce88c0f0a1576"
+   }
+  },
+  {
+   "id": "somatic_calling_misses_low_allele_fraction",
+   "domain": "tumor_genetics_expression",
+   "statement": "Somatic point-mutation callers tend to miss mutations present at low allelic fraction, i.e. mutations carried by only a subset of the sequenced cells because of subclonality or normal-cell contamination; sensitivity depends on sequencing depth, base quality and allelic fraction.",
+   "quote": "However, existing methods typically miss low-allelic-fraction mutations that occur in only a subset of the sequenced cells owing to either tumor heterogeneity or contamination by normal cells.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "23396013",
+    "doi": "10.1038/nbt.2514",
+    "pmcid": "PMC3833702",
+    "citation": "Cibulskis et al. 2013, Nat Biotechnol",
+    "title": "Sensitive detection of somatic point mutations in impure and heterogeneous cancer samples.",
+    "journal": "Nat Biotechnol"
+   },
+   "publication_date": "2013-Mar",
+   "publication_year": 2013,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ],
+   "is_primary_research": true,
+   "study_population": "Method development and benchmarking of the MuTect caller on real (not simulated) exome and genome sequencing data; no patient cohort size given in the abstract",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "whole-exome and whole-genome sequencing; somatic single-nucleotide variant calling",
+   "evidence_strength": "established",
+   "strength_rationale": "The dependence of somatic-call sensitivity on allele fraction, depth and purity is a basic, repeatedly confirmed property of short-read variant calling and MuTect became a field-standard caller.",
+   "limitations": [
+    "Addresses point substitutions only; indels, structural variants and fusions are not covered",
+    "Benchmark is from the tool developers; absolute sensitivity figures depend on depth, purity and the caller version used",
+    "A mutation that is not called is not evidence that the mutation is absent, particularly in low-purity or subclonal settings"
+   ],
+   "contradictory_findings": [],
+   "study_family": "mutect_benchmark_2013",
+   "same_patients_as": [],
+   "entities": [
+    "somatic mutation calling",
+    "MuTect",
+    "variant allele fraction",
+    "tumor purity",
+    "subclonal mutation",
+    "whole-exome sequencing",
+    "sequencing depth",
+    "sensitivity"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "e05c6b6b159b9fcfdc1833fd442d7d2141d0234b28572db1dd4263a8c54fd7d0"
+   }
+  },
+  {
+   "id": "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+   "domain": "tumor_genetics_expression",
+   "statement": "Across many cancer types, higher tumor mutational burden measured by a targeted panel was associated with longer overall survival after immune checkpoint inhibitor therapy, but the TMB cutpoint associated with benefit differed markedly between cancer types, so there may be no single universal definition of high TMB.",
+   "quote": "The TMB cutpoints associated with improved survival varied markedly between cancer types. These data indicate that TMB is associated with improved survival in patients receiving ICI across a wide variety of cancer types, but that there may not be one universal definition of high TMB.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "30643254",
+    "doi": "10.1038/s41588-018-0312-8",
+    "pmcid": "PMC6365097",
+    "citation": "Samstein et al. 2019, Nat Genet",
+    "title": "Tumor mutational load predicts survival after immunotherapy across multiple cancer types.",
+    "journal": "Nat Genet"
+   },
+   "publication_date": "2019-Feb",
+   "publication_year": 2019,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "1,662 advanced cancer patients treated with immune checkpoint inhibitors and 5,371 non-ICI-treated patients, tumors sequenced with MSK-IMPACT (single institution)",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "targeted next-generation sequencing panel (MSK-IMPACT) tumor mutational burden; overall survival",
+   "evidence_strength": "replicated",
+   "strength_rationale": "An association between TMB and checkpoint-inhibitor outcome has been seen in several independent cohorts and trials, but its generality across tumor types is disputed.",
+   "limitations": [
+    "Retrospective, single-centre, non-randomised; TMB-high defined as the top 20% within each histology rather than a fixed threshold",
+    "Panel-based TMB is an estimate of exome TMB and varies between assays",
+    "Association with survival is not proof that TMB predicts benefit from ICI specifically; the abstract notes the association was not seen in every histology (\"for most cancer histologies\")"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "A pooled analysis found that in cancer types where CD8 T-cell levels do not correlate with neoantigen load (e.g. breast, prostate, glioma) TMB-high tumors had an objective response rate of only 15.3%, lower than TMB-low tumors, and concluded TMB-H is not supported as a biomarker in all solid cancers.",
+     "pmid": "33736924",
+     "citation": "McGrail et al. 2021, Ann Oncol",
+     "doi": "10.1016/j.annonc.2021.02.006"
+    }
+   ],
+   "study_family": "msk_impact_ici_samstein2019",
+   "same_patients_as": [],
+   "entities": [
+    "tumor mutational burden",
+    "immune checkpoint inhibitor",
+    "MSK-IMPACT",
+    "overall survival",
+    "predictive biomarker",
+    "targeted sequencing panel",
+    "TMB cutoff"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "de7b60dc218dc41f39c21f57dd256a66763630967b582c4fcbe012458b29714c"
+   }
+  },
+  {
+   "id": "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+   "domain": "tumor_genetics_expression",
+   "statement": "High TMB did not predict response to immune checkpoint blockade in all cancer types: in cancer types where CD8 T-cell levels did not track with neoantigen load (such as breast cancer, prostate cancer and glioma) TMB-high tumors did not reach a 20% response rate and responded less often than TMB-low tumors.",
+   "quote": "Our analysis failed to support application of TMB-H as a biomarker for treatment with ICB in all solid cancer types.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "33736924",
+    "doi": "10.1016/j.annonc.2021.02.006",
+    "pmcid": "PMC8053682",
+    "citation": "McGrail et al. 2021, Ann Oncol",
+    "title": "High tumor mutation burden fails to predict immune checkpoint blockade response across all cancer types.",
+    "journal": "Ann Oncol"
+   },
+   "publication_date": "2021-May",
+   "publication_year": 2021,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "More than 10,000 TCGA tumors for TMB/neoantigen/CD8 T-cell analyses; ICB-treated patients with objective response data (N = 1551) and overall survival data (N = 1936)",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "tumor mutational burden (exome and panel-derived); objective response rate; overall survival",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Negative finding from a large pooled analysis that is consistent with other reports of weak or absent TMB-outcome association in specific histologies, but it conflicts with the prospective KEYNOTE-158 analysis that supported a tumor-agnostic approval.",
+   "limitations": [
+    "Retrospective pooling of heterogeneous, previously published ICB-treated cohorts with different assays and treatments; patients may overlap with other published TMB analyses",
+    "Grouping of cancer types by CD8 T-cell/neoantigen correlation was derived from TCGA, not from the treated patients",
+    "Small numbers of TMB-high tumors in several of the cancer types where TMB failed"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "The prospective KEYNOTE-158 biomarker analysis reported objective responses in 29% of tTMB-high versus 6% of non-tTMB-high patients across ten tumour-type cohorts and concluded tTMB could be a useful predictive biomarker for pembrolizumab monotherapy.",
+     "pmid": "32919526",
+     "citation": "Marabelle et al. 2020, Lancet Oncol",
+     "doi": "10.1016/S1470-2045(20)30445-9"
+    },
+    {
+     "statement": "In 1,662 ICI-treated patients higher TMB (top 20% per histology) was associated with better overall survival for most cancer histologies.",
+     "pmid": "30643254",
+     "citation": "Samstein et al. 2019, Nat Genet",
+     "doi": "10.1038/s41588-018-0312-8"
+    }
+   ],
+   "study_family": "mcgrail2021_tcga_plus_published_icb_cohorts",
+   "same_patients_as": [],
+   "entities": [
+    "tumor mutational burden",
+    "TMB-high",
+    "immune checkpoint blockade",
+    "objective response rate",
+    "CD8 T cells",
+    "neoantigen load",
+    "negative biomarker result",
+    "FoundationOne CDx"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "e658cc2e2e699a0d3ff1bc860d831982bc958b5339601e0350830333066256bc"
+   }
+  },
+  {
+   "id": "tumor_only_sequencing_cannot_separate_germline_from_somatic",
+   "domain": "tumor_genetics_expression",
+   "statement": "Sequencing tumor tissue without matched normal DNA cannot reliably distinguish somatic from germline variants: tumor-only analysis produced false-positive \"somatic\" calls making up 31% (targeted panel) and 65% (exome) of reported alterations, and could not definitively identify germline cancer-predisposition variants.",
+   "quote": "In contrast, a tumor-only sequencing approach could not definitively identify germline changes in cancer-predisposing genes and led to additional false-positive findings comprising 31% and 65% of alterations identified in targeted and exome analyses, respectively, including in potentially actionable genes.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "25877891",
+    "doi": "10.1126/scitranslmed.aaa7161",
+    "pmcid": "PMC4442685",
+    "citation": "Jones et al. 2015, Sci Transl Med",
+    "title": "Personalized genomic analyses for cancer mutation discovery and interpretation.",
+    "journal": "Sci Transl Med"
+   },
+   "publication_date": "2015-Apr",
+   "publication_year": 2015,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "815 tumor-normal paired samples from patients with 15 tumor types",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "whole-exome sequencing and 111-gene targeted sequencing of matched tumor and normal DNA",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Large paired comparison; inflation of apparent somatic calls in tumor-only pipelines has been observed repeatedly, though the size of the effect depends on germline-filtering databases.",
+   "limitations": [
+    "False-positive fraction depends on the population databases and filters used; larger modern germline databases reduce but do not eliminate the problem",
+    "Residual germline contamination is greater for patients of ancestries under-represented in reference databases",
+    "Germline alterations in predisposition genes were found in 3% of apparently sporadic cancers in this series; rates vary with cancer type and gene list"
+   ],
+   "contradictory_findings": [],
+   "study_family": "jones2015_815_tumor_normal",
+   "same_patients_as": [],
+   "entities": [
+    "germline variant",
+    "somatic mutation",
+    "matched normal",
+    "tumor-only sequencing",
+    "false positive",
+    "cancer predisposition genes",
+    "whole-exome sequencing",
+    "targeted gene panel"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "2e7be53d1e6de32deebc4794dfc6880b4924f84efa65ada336e597be812787e6"
+   }
+  },
+  {
+   "id": "cptac_colorectal_mrna_does_not_predict_protein_differences",
+   "domain": "rna_protein_measurement",
+   "statement": "In colorectal tumours profiled by both TCGA transcriptomics and CPTAC mass-spectrometry proteomics, mRNA abundance did not reliably predict differences in protein abundance between tumours, and relatively few copy-number effects on mRNA extended to the protein level.",
+   "quote": "Messenger RNA transcript abundance did not reliably predict protein abundance differences between tumours.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "25043054",
+    "doi": "10.1038/nature13438",
+    "pmcid": "PMC4249766",
+    "citation": "Zhang et al. 2014, Nature",
+    "title": "Proteogenomic characterization of human colon and rectal cancer.",
+    "journal": "Nature"
+   },
+   "publication_date": "2014-Sep",
+   "publication_year": 2014,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Colon and rectal tumours previously characterized by TCGA, analysed by CPTAC (n not stated in abstract)",
+   "cancer_type": "colorectal",
+   "measurement_type": "label-free shotgun mass-spectrometry proteomics integrated with RNA-seq, copy number and mutation data",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Modest and gene-dependent mRNA-protein correlation across tumours has been reproduced in subsequent CPTAC proteogenomic studies of other cancers.",
+   "limitations": [
+    "Label-free spectral-count proteomics with limited depth and precision; measurement noise lowers observed correlations",
+    "Single-amino-acid variant peptides were rarely detected, so mutant protein expression was mostly not confirmed directly",
+    "Bulk tissue; tumour purity and stromal content also affect both measurements"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "Using targeted proteomics, transcript and protein levels correlated well once a gene-specific RNA-to-protein conversion factor was applied, which qualifies how much discordance is biological versus gene-specific scaling.",
+     "pmid": "27951527",
+     "citation": "Edfors et al. 2016, Mol Syst Biol",
+     "doi": "10.15252/msb.20167144"
+    }
+   ],
+   "study_family": "tcga_pancancer",
+   "same_patients_as": [
+    "28694034",
+    "32217756",
+    "26634437"
+   ],
+   "entities": [
+    "CPTAC",
+    "proteogenomics",
+    "mRNA-protein correlation",
+    "colorectal cancer",
+    "mass-spectrometry proteomics",
+    "copy number alteration",
+    "TCGA",
+    "protein abundance"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "c689dea122d4aab179689bd070b9c96a0aa5ac9e8a422c01bdff1fcd9f732973"
+   }
+  },
+  {
+   "id": "dda_shotgun_proteomics_samples_minority_of_peptides",
+   "domain": "rna_protein_measurement",
+   "statement": "In standard data-dependent shotgun proteomics runs, most detectable peptide species are never selected for fragmentation (only about 16% in this analysis), so the identified proteome is an incomplete, abundance-biased sample of what is present.",
+   "quote": "This resulted in more than 100,000 likely peptide features, of which only about 16% had been targeted for MS/MS.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "21309581",
+    "doi": "10.1021/pr101060v",
+    "pmcid": "",
+    "citation": "Michalski et al. 2011, J Proteome Res",
+    "title": "More than 100,000 detectable peptide species elute in single shotgun proteomics runs but the majority is inaccessible to data-dependent LC-MS/MS.",
+    "journal": "J Proteome Res"
+   },
+   "publication_date": "2011-Apr",
+   "publication_year": 2011,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Standard LC-MS runs of cell lysate analysed with MaxQuant",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "data-dependent LC-MS/MS shotgun proteomics (high-resolution MS)",
+   "evidence_strength": "established",
+   "strength_rationale": "Undersampling in data-dependent acquisition is a well-characterised, repeatedly documented property of shotgun proteomics.",
+   "limitations": [
+    "Reflects 2011-era instruments; newer instruments and data-independent acquisition sample far more deeply, though undersampling of low-abundance peptides persists",
+    "Cell lysate, not clinical tumor tissue",
+    "A peptide not identified in a shotgun run cannot be taken as absent from the sample"
+   ],
+   "contradictory_findings": [],
+   "study_family": "michalski2011_dda_undersampling",
+   "same_patients_as": [],
+   "entities": [
+    "shotgun proteomics",
+    "data-dependent acquisition",
+    "LC-MS/MS",
+    "peptide identification",
+    "undersampling",
+    "detection limit",
+    "precursor ion fraction"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "bf5995c509ada5a1cb7cb6df781c290ac57a07441e9aa913f172a7418e95965d"
+   }
+  },
+  {
+   "id": "gene_specific_rna_to_protein_ratio_improves_prediction",
+   "domain": "rna_protein_measurement",
+   "statement": "Across human tissues and cell lines, transcript and protein levels did not correlate well unless a gene-specific RNA-to-protein conversion factor was applied; the ratio ranged from a few hundred to several hundred thousand protein copies per mRNA molecule depending on the gene, so one RNA scale cannot be read as protein amount across genes.",
+   "quote": "The study shows that the transcript and protein levels do not correlate well unless a gene-specific RNA-to-protein (RTP) conversion factor independent of the tissue type is introduced, thus significantly enhancing the predictability of protein copy numbers from RNA levels.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "27951527",
+    "doi": "10.15252/msb.20167144",
+    "pmcid": "PMC5081484",
+    "citation": "Edfors et al. 2016, Mol Syst Biol",
+    "title": "Gene-specific correlation of RNA and protein levels in human cells and tissues.",
+    "journal": "Mol Syst Biol"
+   },
+   "publication_date": "2016-Oct",
+   "publication_year": 2016,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Comparative Study",
+    "Journal Article"
+   ],
+   "is_primary_research": true,
+   "study_population": "A set of human non-secreted proteins measured across human tissues and cell lines at steady state (number of proteins not given in the abstract)",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "targeted proteomics by parallel reaction monitoring with absolute quantification; RNA-seq transcriptomics",
+   "evidence_strength": "contested",
+   "strength_rationale": "Single targeted study on a limited protein set; its optimistic conclusion that RNA can predict protein copy number is qualified by larger atlases reporting strong mRNA-protein differences within and across tissues.",
+   "limitations": [
+    "Limited, selected set of non-secreted proteins",
+    "Healthy tissues and cell lines at steady state; not tumors, where regulation and protein turnover may be altered",
+    "Requires a previously measured gene-specific factor, which is unavailable for mutant or novel proteins"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "A proteome and transcriptome atlas of 29 healthy human tissues reported strong differences between mRNA and protein quantities within and across tissues and hundreds of proteins undetected even for highly expressed mRNAs.",
+     "pmid": "30777892",
+     "citation": "Wang et al. 2019, Mol Syst Biol",
+     "doi": "10.15252/msb.20188503"
+    },
+    {
+     "statement": "Across colorectal tumours, mRNA abundance did not reliably predict protein abundance differences between tumours.",
+     "pmid": "25043054",
+     "citation": "Zhang et al. 2014, Nature",
+     "doi": "10.1038/nature13438"
+    }
+   ],
+   "study_family": "edfors2016_prm_rna_protein",
+   "same_patients_as": [],
+   "entities": [
+    "RNA-to-protein ratio",
+    "targeted proteomics",
+    "parallel reaction monitoring",
+    "protein copy number",
+    "mRNA-protein correlation",
+    "Human Protein Atlas",
+    "transcriptomics"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "21f04d77b4c3083c00567ce7780e98b27e45798d2f621676d74910deeb2ec48a"
+   }
+  },
+  {
+   "id": "her2_ihc_low_range_scoring_poor_concordance",
+   "domain": "rna_protein_measurement",
+   "statement": "Semi-quantitative IHC scoring is unreliable at the low end of the range: for ERBB2 (HER2), 18 pathologists reading the same breast cancer slides had only 26% concordance between scores 0 and 1+, versus 58% between 2+ and 3+.",
+   "quote": "When 18 pathologists read the scanned slides from a selected set of breast cancer biopsies using a 4-point scale, there was only 26% concordance between 0 and 1+ compared with 58% concordance between 2+ and 3+.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "35113160",
+    "doi": "10.1001/jamaoncol.2021.7239",
+    "pmcid": "PMC8814969",
+    "citation": "Fernandez et al. 2022, JAMA Oncol",
+    "title": "Examination of Low ERBB2 Protein Expression in Breast Cancer Tissue.",
+    "journal": "JAMA Oncol"
+   },
+   "publication_date": "2022-Apr",
+   "publication_year": 2022,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ],
+   "is_primary_research": true,
+   "study_population": "College of American Pathologists survey data (1,391 to 1,452 laboratories) and a Yale concordance study of 18 pathologists reading 170 breast cancer biopsies",
+   "cancer_type": "breast",
+   "measurement_type": "ERBB2 (HER2) immunohistochemistry scored on a 4-point scale",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Two complementary datasets (national proficiency surveys and a multi-reader study) in one report; low-range HER2 IHC discordance has been noted in other studies.",
+   "limitations": [
+    "Biopsy set was selected, not consecutive",
+    "Scanned-slide reading; one standard assay",
+    "Assay was designed to detect HER2 amplification-level overexpression, not to quantify low expression"
+   ],
+   "contradictory_findings": [],
+   "study_family": "fernandez2022_her2_low_ihc_concordance",
+   "same_patients_as": [],
+   "entities": [
+    "ERBB2",
+    "HER2-low",
+    "immunohistochemistry",
+    "inter-observer concordance",
+    "semi-quantitative scoring",
+    "breast cancer",
+    "trastuzumab deruxtecan"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "666c1ac26a95958f0057a797e0fc82052a4f510121e7b63936ae7323d1ec20dd"
+   }
+  },
+  {
+   "id": "mrna_insufficient_to_predict_protein_yeast_classic",
+   "domain": "rna_protein_measurement",
+   "statement": "In the classic yeast comparison, mRNA abundance was insufficient to predict protein abundance: genes with the same mRNA level had protein levels differing by more than 20-fold.",
+   "quote": "We found that the correlation between mRNA and protein levels was insufficient to predict protein expression levels from quantitative mRNA data. Indeed, for some genes, while the mRNA levels were of the same value the protein levels varied by more than 20-fold.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "10022859",
+    "doi": "10.1128/MCB.19.3.1720",
+    "pmcid": "PMC83965",
+    "citation": "Gygi et al. 1999, Mol Cell Biol",
+    "title": "Correlation between protein and mRNA abundance in yeast.",
+    "journal": "Mol Cell Biol"
+   },
+   "publication_date": "1999-Mar",
+   "publication_year": 1999,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Research Support, U.S. Gov't, P.H.S."
+   ],
+   "is_primary_research": true,
+   "study_population": "Saccharomyces cerevisiae at mid-log phase; over 150 protein spots from 2D gels compared with SAGE mRNA frequencies",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "2D gel electrophoresis with LC-MS/MS identification and metabolic-label quantification; SAGE mRNA counts",
+   "evidence_strength": "contested",
+   "strength_rationale": "Landmark early study; later genome-scale measurements with better technology found substantially higher mRNA-protein correlation, so the strength of the conclusion is debated.",
+   "limitations": [
+    "Yeast, not human or tumor tissue",
+    "Only ~150 mostly abundant proteins; 1990s 2D-gel and SAGE technology with substantial measurement error",
+    "Measurement noise in both mRNA and protein lowers the observed correlation below the true one"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "A genome-scale mammalian study with absolute quantification of >5,000 genes reported that mRNA and protein levels correlated better than previously thought.",
+     "pmid": "21593866",
+     "citation": "Schwanhäusser et al. 2011, Nature",
+     "doi": "10.1038/nature10098"
+    },
+    {
+     "statement": "Re-analysis correcting for measurement error estimated that mRNA levels explain at least 56% (and by a second approach ~81%) of the variance in protein abundance in mammalian cells.",
+     "pmid": "24688849",
+     "citation": "Li et al. 2014, PeerJ",
+     "doi": "10.7717/peerj.270"
+    }
+   ],
+   "study_family": "gygi1999_yeast_mrna_protein",
+   "same_patients_as": [],
+   "entities": [
+    "mRNA-protein correlation",
+    "protein abundance",
+    "SAGE",
+    "2D gel electrophoresis",
+    "LC-MS/MS",
+    "Saccharomyces cerevisiae",
+    "post-transcriptional regulation"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "b3e1a3d67943ffe7d3230f53f6756f9d43d908151a5a3c5a098b905d9f82728d"
+   }
+  },
+  {
+   "id": "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+   "domain": "rna_protein_measurement",
+   "statement": "Deep mass-spectrometry proteomics detects only a small minority of DNA-encoded amino-acid variants at the protein level (238 of 9,848 in a 29-tissue atlas), and many proteins are not detected even when their mRNA is highly expressed; failure to detect a variant peptide by MS is therefore weak evidence that the variant protein is absent.",
+   "quote": "Only 238 of 9,848 amino acid variants found by exome sequencing could be confidently detected at the protein level showing that proteogenomics remains challenging, needs better computational methods and requires rigorous validation.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "30777892",
+    "doi": "10.15252/msb.20188503",
+    "pmcid": "PMC6379049",
+    "citation": "Wang et al. 2019, Mol Syst Biol",
+    "title": "A deep proteome and transcriptome abundance atlas of 29 healthy human tissues.",
+    "journal": "Mol Syst Biol"
+   },
+   "publication_date": "2019-Feb",
+   "publication_year": 2019,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "29 paired healthy human tissues from the Human Protein Atlas project; 18,072 transcripts and 13,640 proteins",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "quantitative LC-MS/MS shotgun proteomics; RNA-seq; exome sequencing",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Low variant-peptide detection rates are a consistent observation across proteogenomic studies, including CPTAC tumor analyses.",
+   "limitations": [
+    "Healthy tissue germline variants, not somatic tumor mutations (which are additionally diluted by purity and subclonality)",
+    "Detection depends on whether the variant falls in a tryptic peptide that ionises and fragments well",
+    "Stringent validation was required because variant-peptide identifications are prone to false positives"
+   ],
+   "contradictory_findings": [],
+   "study_family": "hpa_29_tissue_proteome_atlas_wang2019",
+   "same_patients_as": [],
+   "entities": [
+    "mass-spectrometry proteomics",
+    "proteogenomics",
+    "amino acid variant",
+    "detection limit",
+    "mRNA-protein correlation",
+    "Human Protein Atlas",
+    "variant peptide",
+    "exome sequencing"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "49a9f0d000a676123544a677c8edef43897aab097a202b7e5dd0716948e53cf5"
+   }
+  },
+  {
+   "id": "pdl1_ihc_assays_not_interchangeable_blueprint",
+   "domain": "rna_protein_measurement",
+   "statement": "PD-L1 immunohistochemistry results depend on the assay and scoring system: in 38 lung cancers stained with four trial assays, 37% of cases would have received a different PD-L1 classification depending on the assay/cutoff, and the SP142 assay stained fewer tumor cells than 22C3, 28-8 and SP263.",
+   "quote": "For 14 of the 38 cases (37%), a different PD-L1 classification would be made depending on which assay/scoring system was used.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "27913228",
+    "doi": "10.1016/j.jtho.2016.11.2228",
+    "pmcid": "",
+    "citation": "Hirsch et al. 2017, J Thorac Oncol",
+    "title": "PD-L1 Immunohistochemistry Assays for Lung Cancer: Results from Phase 1 of the Blueprint PD-L1 IHC Assay Comparison Project.",
+    "journal": "J Thorac Oncol"
+   },
+   "publication_date": "2017-Feb",
+   "publication_year": 2017,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Clinical Trial, Phase I",
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ],
+   "is_primary_research": true,
+   "study_population": "39 NSCLC tumors stained with four PD-L1 IHC assays (22C3, 28-8, SP142, SP263) and read by three expert pathologists",
+   "cancer_type": "non-small cell lung cancer",
+   "measurement_type": "PD-L1 immunohistochemistry (tumor-cell and immune-cell percentage scoring)",
+   "evidence_strength": "replicated",
+   "strength_rationale": "The lower sensitivity of SP142 and cutoff-dependent discordance were reproduced in Blueprint phase 2 and in an independent multi-institutional comparison.",
+   "limitations": [
+    "Only 39 tumors and three readers, each an expert in a particular assay",
+    "Industry-academic collaboration; samples were not linked to treatment outcome",
+    "Compares analytical concordance, not which assay better predicts benefit"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "Blueprint phase 2 (81 real-world lung cancer specimens, five assays) consolidated analytical interchangeability of 22C3, 28-8 and SP263 for tumor-cell scoring while confirming lower sensitivity of SP142 and poor reliability of immune-cell scoring.",
+     "pmid": "29800747",
+     "citation": "Tsao et al. 2018, J Thorac Oncol",
+     "doi": "10.1016/j.jtho.2018.05.013"
+    },
+    {
+     "statement": "An independent 90-tumor, 13-pathologist study concluded that for tumor-cell assessment three of four tests are concordant and reproducible, with SP142 an outlier.",
+     "pmid": "28278348",
+     "citation": "Rimm et al. 2017, JAMA Oncol",
+     "doi": "10.1001/jamaoncol.2017.0013"
+    }
+   ],
+   "study_family": "blueprint_pdl1_ihc_phase1",
+   "same_patients_as": [],
+   "entities": [
+    "PD-L1",
+    "immunohistochemistry",
+    "22C3",
+    "28-8",
+    "SP142",
+    "SP263",
+    "assay concordance",
+    "tumor proportion score"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "6ff9bbce16026a34a82f79ecc21afc63b5bf2cedf59e3d29c4adf8c390cd0bb1"
+   }
+  },
+  {
+   "id": "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+   "domain": "rna_protein_measurement",
+   "statement": "Pathologists agree well when scoring PD-L1 on tumor cells but poorly when scoring PD-L1 on immune cells, regardless of antibody; the SP142 assay detected significantly less PD-L1 than the other assays.",
+   "quote": "The pathologists showed excellent concordance when scoring tumor cells stained with any antibody but poor concordance for scoring immune cells stained with any antibody.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "28278348",
+    "doi": "10.1001/jamaoncol.2017.0013",
+    "pmcid": "PMC5650234",
+    "citation": "Rimm et al. 2017, JAMA Oncol",
+    "title": "A Prospective, Multi-institutional, Pathologist-Based Assessment of 4 Immunohistochemistry Assays for PD-L1 Expression in Non-Small Cell Lung Cancer.",
+    "journal": "JAMA Oncol"
+   },
+   "publication_date": "2017-Aug",
+   "publication_year": 2017,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Multicenter Study"
+   ],
+   "is_primary_research": true,
+   "study_population": "90 archival non-small cell lung cancers stained with four PD-L1 assays (28-8, 22c3, SP142, E1L3N) at three sites and scored by 13 pathologists",
+   "cancer_type": "non-small cell lung cancer",
+   "measurement_type": "PD-L1 immunohistochemistry; intraclass correlation of pathologist scores",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Poor inter-reader reliability for immune-cell PD-L1 scoring was independently reproduced in Blueprint phase 2.",
+   "limitations": [
+    "Archival resection specimens from 2008-2010; small biopsies may behave differently",
+    "Scoring on scanned slides; no outcome data",
+    "IHC percentage scores are semi-quantitative visual estimates"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In a 39-tumor comparison, despite similar analytical performance of three assays, 37% of cases changed PD-L1 classification depending on the assay/scoring system used.",
+     "pmid": "27913228",
+     "citation": "Hirsch et al. 2017, J Thorac Oncol",
+     "doi": "10.1016/j.jtho.2016.11.2228"
+    }
+   ],
+   "study_family": "rimm2017_pdl1_assay_comparison",
+   "same_patients_as": [],
+   "entities": [
+    "PD-L1",
+    "immunohistochemistry",
+    "inter-observer variability",
+    "intraclass correlation",
+    "immune cell scoring",
+    "SP142",
+    "22C3",
+    "E1L3N"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "622b9938a3e973893e98e4562576ed813fb6f6abbcfbcaa0e4af5d906c091544"
+   }
+  },
+  {
+   "id": "polya_rnaseq_limited_on_degraded_ffpe_rna",
+   "domain": "rna_protein_measurement",
+   "statement": "Poly(A)-selection RNA-seq performs poorly when input RNA is degraded, which is typical of clinical and especially formalin-fixed samples; exome-capture RNA-seq retained accurate expression estimates and fusion detection on degraded and FFPE RNA.",
+   "quote": "Unfortunately, the utility of poly(A) libraries is greatly limited when the input RNA is degraded, which is the norm for research tissues and clinical samples, especially when specimens are formalin-fixed.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "26253700",
+    "doi": "10.1101/gr.189621.115",
+    "pmcid": "PMC4561495",
+    "citation": "Cieslik et al. 2015, Genome Res",
+    "title": "The use of exome capture RNA-seq for highly degraded RNA with application to clinical cancer sequencing.",
+    "journal": "Genome Res"
+   },
+   "publication_date": "2015-Sep",
+   "publication_year": 2015,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Validation against poly(A) and Ribo-Zero libraries from intact RNA; a cohort of prostate cancer patients and a set of clinical FFPE samples; one solitary fibrous tumor case (MI-ONCOSEQ)",
+   "cancer_type": "pan-cancer; prostate",
+   "measurement_type": "exome-capture RNA-seq versus poly(A) and rRNA-depletion RNA-seq on intact and degraded/FFPE RNA",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Degradation-dependent bias of poly(A) libraries and the relative robustness of capture or rRNA-depletion protocols have been confirmed by other groups.",
+   "limitations": [
+    "Developed and validated by a single centre",
+    "Capture RNA-seq is restricted to targeted (annotated exonic) regions",
+    "Degree of FFPE degradation varies with fixation and storage, so performance on very old blocks is not guaranteed"
+   ],
+   "contradictory_findings": [],
+   "study_family": "cieslik2015_capture_rnaseq_mi_oncoseq",
+   "same_patients_as": [],
+   "entities": [
+    "FFPE",
+    "RNA degradation",
+    "poly(A) selection",
+    "exome-capture RNA-seq",
+    "RNA quality",
+    "gene fusion detection",
+    "clinical sequencing"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "7a85a50c4fbb16e66c95e3e7ac081e348d33e5452c6bc72cf16c828d8d43232a"
+   }
+  },
+  {
+   "id": "protein_abundance_controlled_mainly_at_translation_schwanhausser",
+   "domain": "rna_protein_measurement",
+   "statement": "Parallel absolute quantification of mRNA and protein abundance and turnover for more than 5,000 genes in mammalian cells led the authors to conclude that cellular protein abundance is predominantly controlled at the level of translation rather than fully determined by mRNA level.",
+   "quote": "We find that the cellular abundance of proteins is predominantly controlled at the level of translation.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "21593866",
+    "doi": "10.1038/nature10098",
+    "pmcid": "",
+    "citation": "Schwanhäusser et al. 2011, Nature",
+    "title": "Global quantification of mammalian gene expression control.",
+    "journal": "Nature"
+   },
+   "publication_date": "2011-May",
+   "publication_year": 2011,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "More than 5,000 genes measured in mammalian cells (a mouse fibroblast cell line) by parallel metabolic pulse labelling",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "pulsed SILAC mass-spectrometry proteomics and metabolic RNA labelling with RNA-seq; quantitative modelling of synthesis and degradation rates",
+   "evidence_strength": "contested",
+   "strength_rationale": "Highly influential dataset, but its quantitative conclusion about the dominance of translation was challenged by a re-analysis that attributed much of the unexplained variance to measurement error.",
+   "limitations": [
+    "One cultured mouse cell line at steady state; not tumor tissue",
+    "Translation rates were inferred from a model, not directly measured",
+    "Protein abundance scaling in the original data was later corrected (corrigendum) and re-analysed"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "Re-analysis of these data concluded that protein abundances and the role of transcription were underestimated: mRNA levels explain at least 56% (second strategy ~81%) of protein-level differences, and directly measured translation-rate variance is only 12% of that inferred.",
+     "pmid": "24688849",
+     "citation": "Li et al. 2014, PeerJ",
+     "doi": "10.7717/peerj.270"
+    }
+   ],
+   "study_family": "schwanhausser2011_mammalian_cells",
+   "same_patients_as": [],
+   "entities": [
+    "mRNA-protein correlation",
+    "translation rate",
+    "protein turnover",
+    "pulsed SILAC",
+    "mRNA half-life",
+    "absolute quantification",
+    "gene expression control"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "f3eb661d44a9e24a50ae7555794f4fc7077d0fbced38c964337486c1eb631eb0"
+   }
+  },
+  {
+   "id": "reference_mapping_bias_in_allele_specific_rnaseq",
+   "domain": "rna_protein_measurement",
+   "statement": "Allele-specific read counts from RNA-seq are biased toward the reference allele because reads carrying the alternative allele map less efficiently; even after masking known SNPs some sites remain inherently biased, so apparent allelic imbalance (or under-representation of a non-reference allele) can be a mapping artefact.",
+   "quote": "When we mapped these reads to the human genome we found that, at heterozygous SNPs, there was a significant bias toward higher mapping rates of the allele in the reference sequence, compared with the alternative allele.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "19808877",
+    "doi": "10.1093/bioinformatics/btp579",
+    "pmcid": "PMC2788925",
+    "citation": "Degner et al. 2009, Bioinformatics",
+    "title": "Effect of read-mapping biases on detecting allele-specific expression from RNA-sequencing data.",
+    "journal": "Bioinformatics"
+   },
+   "publication_date": "2009-Dec",
+   "publication_year": 2009,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "16 million 35-bp mRNA reads from each of two HapMap Yoruba individuals, plus simulated reads",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "RNA-seq allele-specific read counting at heterozygous SNPs",
+   "evidence_strength": "established",
+   "strength_rationale": "Reference-allele mapping bias has been confirmed repeatedly and is addressed in all best-practice allelic-expression pipelines.",
+   "limitations": [
+    "Very short 35-bp reads and 2009 aligners; bias is smaller but not absent with longer reads and variant-aware alignment",
+    "Germline SNPs in two normal individuals, not somatic tumor mutations",
+    "Bias is larger for indels and clustered variants than for isolated SNVs"
+   ],
+   "contradictory_findings": [],
+   "study_family": "degner2009_ase_mapping_bias",
+   "same_patients_as": [],
+   "entities": [
+    "allele-specific expression",
+    "reference mapping bias",
+    "RNA-seq",
+    "heterozygous SNP",
+    "read alignment",
+    "allelic imbalance",
+    "mutant allele detection"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "db4ea489d7a1db524e4d94110664d88527ccc93f4143a26532f0567b25b794ee"
+   }
+  },
+  {
+   "id": "ribosome_profiling_measures_translation_reveals_translational_control",
+   "domain": "rna_protein_measurement",
+   "statement": "Ribosome profiling (deep sequencing of ribosome-protected mRNA fragments) measures which sequences are being translated genome-wide and revealed extensive translational control of protein abundance, i.e. translation can differ from what mRNA levels alone indicate.",
+   "quote": "These studies defined the protein sequences being translated and found extensive translational control in both determining absolute protein abundance and responding to environmental stress.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "19213877",
+    "doi": "10.1126/science.1168978",
+    "pmcid": "PMC2746483",
+    "citation": "Ingolia et al. 2009, Science",
+    "title": "Genome-wide analysis in vivo of translation with nucleotide resolution using ribosome profiling.",
+    "journal": "Science"
+   },
+   "publication_date": "2009-Apr",
+   "publication_year": 2009,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Budding yeast under rich and starvation conditions",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "ribosome profiling (sequencing of ribosome-protected mRNA fragments) alongside mRNA sequencing",
+   "evidence_strength": "established",
+   "strength_rationale": "Foundational method that has been reproduced in many organisms and is the standard readout of translation.",
+   "limitations": [
+    "Yeast; not tumor tissue",
+    "Ribosome occupancy indicates translation, not protein stability or final protein abundance",
+    "Requires substantial fresh or frozen material and is rarely feasible on clinical FFPE samples"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "A re-analysis found that variance in translation rates directly measured by ribosome profiling in mammalian cells was only 12% of that inferred by modelling, arguing that translation contributes less to protein-level differences than some studies implied.",
+     "pmid": "24688849",
+     "citation": "Li et al. 2014, PeerJ",
+     "doi": "10.7717/peerj.270"
+    }
+   ],
+   "study_family": "ingolia2009_ribosome_profiling_yeast",
+   "same_patients_as": [],
+   "entities": [
+    "ribosome profiling",
+    "translation",
+    "translational control",
+    "ribosome-protected fragments",
+    "protein abundance",
+    "Ribo-seq",
+    "non-AUG initiation"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "c65c37d5d75bfb2b859bfa160adb1df6984a1feb37f9e0cafb089776d2f699b9"
+   }
+  },
+  {
+   "id": "rnaseq_counts_reads_as_measure_of_transcript_prevalence",
+   "domain": "rna_protein_measurement",
+   "statement": "Bulk RNA-seq quantifies transcripts by counting how often sequenced reads map to each gene, giving a digital measure of transcript presence and relative prevalence with a wide linear range; it measures RNA in the pooled sample, not protein and not individual cells.",
+   "quote": "We have mapped and quantified mouse transcriptomes by deeply sequencing them and recording how frequently each gene is represented in the sequence sample (RNA-Seq). This provides a digital measure of the presence and prevalence of transcripts from known and previously unknown genes.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "18516045",
+    "doi": "10.1038/nmeth.1226",
+    "pmcid": "PMC13303166",
+    "citation": "Mortazavi et al. 2008, Nat Methods",
+    "title": "Mapping and quantifying mammalian transcriptomes by RNA-Seq.",
+    "journal": "Nat Methods"
+   },
+   "publication_date": "2008-Jul",
+   "publication_year": 2008,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Poly(A)-selected RNA from adult mouse brain, liver and skeletal muscle; 41-52 million mapped 25-bp reads per tissue",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "bulk poly(A) RNA sequencing",
+   "evidence_strength": "established",
+   "strength_rationale": "Foundational RNA-seq method paper; read-count-based quantification is the basis of all subsequent RNA-seq practice.",
+   "limitations": [
+    "Mouse normal tissues with short 25-bp reads; early protocol",
+    "Poly(A) selection omits non-polyadenylated RNA and performs poorly on degraded RNA",
+    "Gene-level counts do not distinguish alleles or isoforms unless reads cover the distinguishing positions"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "A multi-site quality-control study found RNA-seq relative expression measurements accurate and reproducible, but absolute measurements inaccurate with gene-specific biases on all platforms.",
+     "pmid": "25150838",
+     "citation": "SEQC/MAQC-III Consortium 2014, Nat Biotechnol",
+     "doi": "10.1038/nbt.2957"
+    }
+   ],
+   "study_family": "mortazavi2008_rnaseq_mouse",
+   "same_patients_as": [],
+   "entities": [
+    "RNA-seq",
+    "bulk RNA sequencing",
+    "read counts",
+    "transcript quantification",
+    "RPKM",
+    "poly(A) selection",
+    "dynamic range"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "e37b3c2d98cc66c595c82e10408973dc6bb57cef14b31fcba48d621a97014fca"
+   }
+  },
+  {
+   "id": "rnaseq_relative_expression_reliable_absolute_not",
+   "domain": "rna_protein_measurement",
+   "statement": "RNA-seq measurements of relative expression are accurate and reproducible across sites and platforms when appropriate filters are used, but RNA-seq (like microarrays and qPCR) does not give accurate absolute expression levels, and results depend on platform and analysis pipeline.",
+   "quote": "We find that measurements of relative expression are accurate and reproducible across sites and platforms if specific filters are used. In contrast, RNA-seq and microarrays do not provide accurate absolute measurements, and gene-specific biases are observed for all examined platforms, including qPCR.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "25150838",
+    "doi": "10.1038/nbt.2957",
+    "pmcid": "PMC4321899",
+    "citation": "SEQC/MAQC-III Consortium 2014, Nat Biotechnol",
+    "title": "A comprehensive assessment of RNA-seq accuracy, reproducibility and information content by the Sequencing Quality Control Consortium.",
+    "journal": "Nat Biotechnol"
+   },
+   "publication_date": "2014-Sep",
+   "publication_year": 2014,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, N.I.H., Intramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "Reference RNA samples with built-in controls sequenced on Illumina HiSeq, Life Technologies SOLiD and Roche 454 platforms at multiple laboratory sites (>100 billion reads)",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "bulk RNA-seq compared with microarray and qPCR",
+   "evidence_strength": "established",
+   "strength_rationale": "FDA-coordinated multi-site, multi-platform consortium study; the standard reference for RNA-seq reproducibility.",
+   "limitations": [
+    "High-quality reference RNA, not degraded clinical or FFPE material",
+    "Transcript-level (isoform) quantification showed large variation",
+    "Platforms and pipelines evaluated are from 2014"
+   ],
+   "contradictory_findings": [],
+   "study_family": "seqc_maqc3",
+   "same_patients_as": [],
+   "entities": [
+    "RNA-seq",
+    "reproducibility",
+    "relative expression",
+    "absolute quantification",
+    "SEQC",
+    "qPCR",
+    "microarray",
+    "analysis pipeline"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "bb149c828eda4bf6507b5b4b424f7c5f5db13dfc1bff1aa1a08b20dd9058f63b"
+   }
+  },
+  {
+   "id": "scrnaseq_does_not_measure_surface_protein",
+   "domain": "rna_protein_measurement",
+   "statement": "Single-cell RNA sequencing by itself does not provide protein-level phenotypic information such as cell-surface protein levels; measuring protein in the same cells requires an added modality such as oligonucleotide-labelled antibodies (CITE-seq).",
+   "quote": "High-throughput single-cell RNA sequencing has transformed our understanding of complex cell populations, but it does not provide phenotypic information such as cell-surface protein levels.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "28759029",
+    "doi": "10.1038/nmeth.4380",
+    "pmcid": "PMC5669064",
+    "citation": "Stoeckius et al. 2017, Nat Methods",
+    "title": "Simultaneous epitope and transcriptome measurement in single cells.",
+    "journal": "Nat Methods"
+   },
+   "publication_date": "2017-Sep",
+   "publication_year": 2017,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Evaluation Study",
+    "Journal Article"
+   ],
+   "is_primary_research": true,
+   "study_population": "Method development (CITE-seq) on single cells; sample details not given in the abstract",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "single-cell RNA sequencing combined with oligonucleotide-labelled antibody detection (CITE-seq)",
+   "evidence_strength": "established",
+   "strength_rationale": "The limitation is inherent to the assay and the multimodal solution has been widely adopted and reproduced.",
+   "limitations": [
+    "Method paper with limited antibody panel; antibody-derived tags are restricted to surface epitopes with validated antibodies",
+    "Abstract states the limitation as motivation rather than quantifying RNA-protein discordance"
+   ],
+   "contradictory_findings": [],
+   "study_family": "stoeckius2017_cite_seq",
+   "same_patients_as": [],
+   "entities": [
+    "single-cell RNA-seq",
+    "CITE-seq",
+    "cell-surface protein",
+    "antibody-derived tags",
+    "multimodal single-cell",
+    "protein measurement",
+    "transcriptome"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "4745d6fa0e0a24d208a96297345d263b87494cb3a88e904d2bbf7c333ec35d65"
+   }
+  },
+  {
+   "id": "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk",
+   "domain": "rna_protein_measurement",
+   "statement": "Single-cell RNA-seq shows that cells within one tumour differ in their transcriptional programmes: established bulk-derived glioblastoma subtype classifiers were variably expressed across individual cells of the same tumour, so a bulk profile is an average over heterogeneous cells.",
+   "quote": "Finally, we show that established glioblastoma subtype classifiers are variably expressed across individual cells within a tumor and demonstrate the potential prognostic implications of such intratumoral heterogeneity.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "24925914",
+    "doi": "10.1126/science.1254257",
+    "pmcid": "PMC4123637",
+    "citation": "Patel et al. 2014, Science",
+    "title": "Single-cell RNA-seq highlights intratumoral heterogeneity in primary glioblastoma.",
+    "journal": "Science"
+   },
+   "publication_date": "2014-Jun",
+   "publication_year": 2014,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "430 single cells from five primary glioblastomas",
+   "cancer_type": "glioblastoma",
+   "measurement_type": "single-cell RNA sequencing (full-length, plate-based)",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Intratumoral transcriptional heterogeneity at single-cell level has been reproduced in many tumor types, e.g. melanoma.",
+   "limitations": [
+    "Only five tumours and 430 cells",
+    "Single-cell RNA-seq has high technical noise and dropout, so absence of a transcript in a cell is not reliable evidence of non-expression",
+    "Dissociation and cell-capture steps can bias which cells are profiled"
+   ],
+   "contradictory_findings": [],
+   "study_family": "patel2014_gbm_single_cell",
+   "same_patients_as": [],
+   "entities": [
+    "single-cell RNA-seq",
+    "intratumoral heterogeneity",
+    "glioblastoma",
+    "bulk RNA-seq",
+    "transcriptional subtype",
+    "cell state",
+    "tumor ecosystem"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "ee0b7957ff66b8dc077bc9bd336f657273ff678d7550b959044fdc09cb12329d"
+   }
+  },
+  {
+   "id": "transcript_levels_alone_not_sufficient_to_predict_protein_review",
+   "domain": "rna_protein_measurement",
+   "statement": "Transcript levels alone are not sufficient to predict protein levels in many scenarios, particularly during dynamic transitions; the mRNA-protein relationship depends on spatial and temporal mRNA variation, translation resources and buffering at the protein level.",
+   "quote": "We conclude that transcript levels by themselves are not sufficient to predict protein levels in many scenarios and to thus explain genotype-phenotype relationships and that high-quality data quantifying different levels of gene expression are indispensable for the complete understanding of biological processes.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "27104977",
+    "doi": "10.1016/j.cell.2016.03.014",
+    "pmcid": "",
+    "citation": "Liu et al. 2016, Cell",
+    "title": "On the Dependency of Cellular Protein Levels on mRNA Abundance.",
+    "journal": "Cell"
+   },
+   "publication_date": "2016-Apr",
+   "publication_year": 2016,
+   "publication_type": "review",
+   "publication_type_basis": "pubmed",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Review"
+   ],
+   "is_primary_research": false,
+   "study_population": "review; no single population",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "synthesis of transcriptomic and mass-spectrometry proteomic profiling studies",
+   "evidence_strength": "established",
+   "strength_rationale": "Widely cited consensus review integrating many independent datasets; the qualitative conclusion is accepted even though the quantitative share explained by mRNA is debated.",
+   "limitations": [
+    "Review; conclusion is qualitative and scenario-dependent (steady state versus perturbation)",
+    "Much of the underlying data come from cell lines and model organisms rather than human tumors"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "With a gene-specific RNA-to-protein conversion factor, protein copy numbers could be predicted well from RNA levels across human tissues and cell lines, suggesting that at steady state much of the discordance is gene-specific and constant.",
+     "pmid": "27951527",
+     "citation": "Edfors et al. 2016, Mol Syst Biol",
+     "doi": "10.15252/msb.20167144"
+    },
+    {
+     "statement": "After correcting for measurement error, mRNA levels were estimated to explain most of the variance in protein abundance in a mammalian cell line.",
+     "pmid": "24688849",
+     "citation": "Li et al. 2014, PeerJ",
+     "doi": "10.7717/peerj.270"
+    }
+   ],
+   "study_family": "review_liu2016_protein_mrna_dependency",
+   "same_patients_as": [],
+   "entities": [
+    "mRNA-protein correlation",
+    "protein abundance",
+    "proteomics",
+    "transcriptomics",
+    "translational regulation",
+    "protein buffering",
+    "steady state"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "d5aec35a5154fdf76c6b8851c8c77af928d7409453ef17296044ef306ccc38b2"
+   }
+  },
+  {
+   "id": "tumor_purity_confounds_bulk_expression_analysis",
+   "domain": "rna_protein_measurement",
+   "statement": "Non-cancerous cells in a bulk tumour sample strongly influence genomic and transcriptomic measurements; tumour purity confounds expression-based correlation, clustering and differential expression unless explicitly modelled.",
+   "quote": "We demonstrate the confounding effect of tumour purity on correlating and clustering tumours with transcriptomics data.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "26634437",
+    "doi": "10.1038/ncomms9971",
+    "pmcid": "PMC4671203",
+    "citation": "Aran et al. 2015, Nat Commun",
+    "title": "Systematic pan-cancer analysis of tumour purity.",
+    "journal": "Nat Commun"
+   },
+   "publication_date": "2015-Dec",
+   "publication_year": 2015,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": ">10,000 samples across 21 cancer types from The Cancer Genome Atlas",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "tumour purity estimates from multiple modalities (copy number, expression, methylation, histology); bulk RNA-seq",
+   "evidence_strength": "established",
+   "strength_rationale": "Shown in a very large dataset and consistent with independent purity-estimation studies and single-cell data.",
+   "limitations": [
+    "Purity estimates from different methods agree only partially",
+    "Statistical adjustment for purity cannot recover which cell type expressed a given transcript",
+    "TCGA samples were selected for relatively high tumour content, so confounding may be greater in routine clinical biopsies"
+   ],
+   "contradictory_findings": [],
+   "study_family": "tcga_pancancer",
+   "same_patients_as": [
+    "28694034",
+    "32217756",
+    "25043054"
+   ],
+   "entities": [
+    "tumor purity",
+    "bulk RNA-seq",
+    "tumor microenvironment",
+    "confounding",
+    "differential expression",
+    "stromal and immune cells",
+    "TCGA"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "e2a3a5673ec4a7309768c602552355baf9149bc1b0f69a2e0bba5f04dcd790a6"
+   }
+  },
+  {
+   "id": "reactome_r_hsa_1236975",
+   "domain": "antigen_presentation",
+   "statement": "Cross-presentation is the route by which antigen taken up from outside a cell is processed and shown on HLA class I; it shares parts with the ordinary class I route (proteasome subunits, TAP, B2M).",
+   "quote": "Reactome pathway R-HSA-1236975 \"Antigen processing-Cross presentation\"; participants confirmed: B2M, TAP1, PSMB8.",
+   "source": {
+    "database": "Reactome",
+    "pmid": null,
+    "doi": null,
+    "pmcid": "",
+    "citation": "Reactome release 98, R-HSA-1236975",
+    "title": "Antigen processing-Cross presentation",
+    "journal": "Reactome",
+    "reactome_id": "R-HSA-1236975"
+   },
+   "publication_date": "release 98",
+   "publication_year": null,
+   "publication_type": "database_resource",
+   "publication_type_basis": "reactome",
+   "pubmed_publication_types": [],
+   "is_primary_research": false,
+   "study_population": "curated human pathway; no patient cohort",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "curated pathway membership",
+   "evidence_strength": "established",
+   "strength_rationale": "Expert-curated, peer-reviewed pathway knowledge base.",
+   "limitations": [
+    "Pathway membership is general biology: it does not say the pathway is intact, expressed or active in any particular tumor.",
+    "The plain-English summary is ours; only the pathway id, name and listed participants were checked against Reactome."
+   ],
+   "contradictory_findings": [],
+   "study_family": "reactome_r_hsa_1236975",
+   "same_patients_as": [],
+   "entities": [
+    "B2M",
+    "TAP1",
+    "PSMB8",
+    "Antigen processing-Cross presentation"
+   ],
+   "verification": {
+    "method": "reactome_pathway_and_participants",
+    "ok": true,
+    "match": "all_listed_genes_are_participants",
+    "reactome_release": "98",
+    "n_participants": 120
+   }
+  },
+  {
+   "id": "reactome_r_hsa_2132295",
+   "domain": "antigen_presentation",
+   "statement": "HLA class II presentation uses a different set of parts from class I: the invariant chain (CD74), the peptide-exchange factor HLA-DM, cathepsins, and the class II molecules themselves.",
+   "quote": "Reactome pathway R-HSA-2132295 \"MHC class II antigen presentation\"; participants confirmed: CD74, HLA-DMA, HLA-DRA, CTSS.",
+   "source": {
+    "database": "Reactome",
+    "pmid": null,
+    "doi": null,
+    "pmcid": "",
+    "citation": "Reactome release 98, R-HSA-2132295",
+    "title": "MHC class II antigen presentation",
+    "journal": "Reactome",
+    "reactome_id": "R-HSA-2132295"
+   },
+   "publication_date": "release 98",
+   "publication_year": null,
+   "publication_type": "database_resource",
+   "publication_type_basis": "reactome",
+   "pubmed_publication_types": [],
+   "is_primary_research": false,
+   "study_population": "curated human pathway; no patient cohort",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "curated pathway membership",
+   "evidence_strength": "established",
+   "strength_rationale": "Expert-curated, peer-reviewed pathway knowledge base.",
+   "limitations": [
+    "Pathway membership is general biology: it does not say the pathway is intact, expressed or active in any particular tumor.",
+    "The plain-English summary is ours; only the pathway id, name and listed participants were checked against Reactome."
+   ],
+   "contradictory_findings": [],
+   "study_family": "reactome_r_hsa_2132295",
+   "same_patients_as": [],
+   "entities": [
+    "CD74",
+    "HLA-DMA",
+    "HLA-DRA",
+    "CTSS",
+    "MHC class II antigen presentation"
+   ],
+   "verification": {
+    "method": "reactome_pathway_and_participants",
+    "ok": true,
+    "match": "all_listed_genes_are_participants",
+    "reactome_release": "98",
+    "n_participants": 136
+   }
+  },
+  {
+   "id": "reactome_r_hsa_983169",
+   "domain": "antigen_presentation",
+   "statement": "HLA class I presentation depends on a chain of parts: the proteasome cuts proteins into fragments, TAP moves them into the endoplasmic reticulum, ERAP trims them, and beta-2-microglobulin (B2M) is part of the HLA class I molecule that carries the fragment to the cell surface.",
+   "quote": "Reactome pathway R-HSA-983169 \"Class I MHC mediated antigen processing & presentation\"; participants confirmed: B2M, TAP1, TAP2, ERAP1, PSMB8.",
+   "source": {
+    "database": "Reactome",
+    "pmid": null,
+    "doi": null,
+    "pmcid": "",
+    "citation": "Reactome release 98, R-HSA-983169",
+    "title": "Class I MHC mediated antigen processing & presentation",
+    "journal": "Reactome",
+    "reactome_id": "R-HSA-983169"
+   },
+   "publication_date": "release 98",
+   "publication_year": null,
+   "publication_type": "database_resource",
+   "publication_type_basis": "reactome",
+   "pubmed_publication_types": [],
+   "is_primary_research": false,
+   "study_population": "curated human pathway; no patient cohort",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "curated pathway membership",
+   "evidence_strength": "established",
+   "strength_rationale": "Expert-curated, peer-reviewed pathway knowledge base.",
+   "limitations": [
+    "Pathway membership is general biology: it does not say the pathway is intact, expressed or active in any particular tumor.",
+    "The plain-English summary is ours; only the pathway id, name and listed participants were checked against Reactome."
+   ],
+   "contradictory_findings": [],
+   "study_family": "reactome_r_hsa_983169",
+   "same_patients_as": [],
+   "entities": [
+    "B2M",
+    "TAP1",
+    "TAP2",
+    "ERAP1",
+    "PSMB8",
+    "Class I MHC mediated antigen processing & presentation"
+   ],
+   "verification": {
+    "method": "reactome_pathway_and_participants",
+    "ok": true,
+    "match": "all_listed_genes_are_participants",
+    "reactome_release": "98",
+    "n_participants": 402
+   }
+  },
+  {
+   "id": "reactome_r_hsa_202403",
+   "domain": "immune_recognition",
+   "statement": "T-cell receptor signalling starts when the receptor complex (with CD3 chains) recognises a peptide-HLA complex; LCK and ZAP70 carry the signal onward. Recognition is a property of this receptor-peptide-HLA contact, not of peptide display alone.",
+   "quote": "Reactome pathway R-HSA-202403 \"TCR signaling\"; participants confirmed: CD3E, CD247, LCK, ZAP70.",
+   "source": {
+    "database": "Reactome",
+    "pmid": null,
+    "doi": null,
+    "pmcid": "",
+    "citation": "Reactome release 98, R-HSA-202403",
+    "title": "TCR signaling",
+    "journal": "Reactome",
+    "reactome_id": "R-HSA-202403"
+   },
+   "publication_date": "release 98",
+   "publication_year": null,
+   "publication_type": "database_resource",
+   "publication_type_basis": "reactome",
+   "pubmed_publication_types": [],
+   "is_primary_research": false,
+   "study_population": "curated human pathway; no patient cohort",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "curated pathway membership",
+   "evidence_strength": "established",
+   "strength_rationale": "Expert-curated, peer-reviewed pathway knowledge base.",
+   "limitations": [
+    "Pathway membership is general biology: it does not say the pathway is intact, expressed or active in any particular tumor.",
+    "The plain-English summary is ours; only the pathway id, name and listed participants were checked against Reactome."
+   ],
+   "contradictory_findings": [],
+   "study_family": "reactome_r_hsa_202403",
+   "same_patients_as": [],
+   "entities": [
+    "CD3E",
+    "CD247",
+    "LCK",
+    "ZAP70",
+    "TCR signaling"
+   ],
+   "verification": {
+    "method": "reactome_pathway_and_participants",
+    "ok": true,
+    "match": "all_listed_genes_are_participants",
+    "reactome_release": "98",
+    "n_participants": 122
+   }
+  },
+  {
+   "id": "reactome_r_hsa_389948",
+   "domain": "immune_recognition",
+   "statement": "PD-1 (PDCD1) on T cells is engaged by PD-L1 (CD274) or PD-L2 (PDCD1LG2); engagement dampens the signal that follows T-cell receptor recognition.",
+   "quote": "Reactome pathway R-HSA-389948 \"Co-inhibition by PD-1\"; participants confirmed: PDCD1, CD274, PDCD1LG2.",
+   "source": {
+    "database": "Reactome",
+    "pmid": null,
+    "doi": null,
+    "pmcid": "",
+    "citation": "Reactome release 98, R-HSA-389948",
+    "title": "Co-inhibition by PD-1",
+    "journal": "Reactome",
+    "reactome_id": "R-HSA-389948"
+   },
+   "publication_date": "release 98",
+   "publication_year": null,
+   "publication_type": "database_resource",
+   "publication_type_basis": "reactome",
+   "pubmed_publication_types": [],
+   "is_primary_research": false,
+   "study_population": "curated human pathway; no patient cohort",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "curated pathway membership",
+   "evidence_strength": "established",
+   "strength_rationale": "Expert-curated, peer-reviewed pathway knowledge base.",
+   "limitations": [
+    "Pathway membership is general biology: it does not say the pathway is intact, expressed or active in any particular tumor.",
+    "The plain-English summary is ours; only the pathway id, name and listed participants were checked against Reactome."
+   ],
+   "contradictory_findings": [],
+   "study_family": "reactome_r_hsa_389948",
+   "same_patients_as": [],
+   "entities": [
+    "PDCD1",
+    "CD274",
+    "PDCD1LG2",
+    "Co-inhibition by PD-1"
+   ],
+   "verification": {
+    "method": "reactome_pathway_and_participants",
+    "ok": true,
+    "match": "all_listed_genes_are_participants",
+    "reactome_release": "98",
+    "n_participants": 222
+   }
+  },
+  {
+   "id": "reactome_r_hsa_877300",
+   "domain": "tumor_microenvironment",
+   "statement": "Interferon-gamma signals through its receptor, JAK1 and JAK2, and STAT1; this pathway switches on antigen-presentation genes among others, which is why JAK1/JAK2 loss can blunt a tumor's response to interferon-gamma.",
+   "quote": "Reactome pathway R-HSA-877300 \"Interferon gamma signaling\"; participants confirmed: IFNG, JAK1, JAK2, STAT1, IRF1.",
+   "source": {
+    "database": "Reactome",
+    "pmid": null,
+    "doi": null,
+    "pmcid": "",
+    "citation": "Reactome release 98, R-HSA-877300",
+    "title": "Interferon gamma signaling",
+    "journal": "Reactome",
+    "reactome_id": "R-HSA-877300"
+   },
+   "publication_date": "release 98",
+   "publication_year": null,
+   "publication_type": "database_resource",
+   "publication_type_basis": "reactome",
+   "pubmed_publication_types": [],
+   "is_primary_research": false,
+   "study_population": "curated human pathway; no patient cohort",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "curated pathway membership",
+   "evidence_strength": "established",
+   "strength_rationale": "Expert-curated, peer-reviewed pathway knowledge base.",
+   "limitations": [
+    "Pathway membership is general biology: it does not say the pathway is intact, expressed or active in any particular tumor.",
+    "The plain-English summary is ours; only the pathway id, name and listed participants were checked against Reactome."
+   ],
+   "contradictory_findings": [],
+   "study_family": "reactome_r_hsa_877300",
+   "same_patients_as": [],
+   "entities": [
+    "IFNG",
+    "JAK1",
+    "JAK2",
+    "STAT1",
+    "IRF1",
+    "Interferon gamma signaling"
+   ],
+   "verification": {
+    "method": "reactome_pathway_and_participants",
+    "ok": true,
+    "match": "all_listed_genes_are_participants",
+    "reactome_release": "98",
+    "n_participants": 183
+   }
+  }
+ ]
+}

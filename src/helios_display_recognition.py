@@ -865,6 +865,81 @@ def assemble_bundle(bundle):
     return m
 
 
+# ---------------------------------------------------------------- independent comparison
+def independent_reference_path(key):
+    return PUBLISHED_DIR / key / "independent-reference.json"
+
+
+def compare_independent(key, matrix=None):
+    """Compare the RENDERED matrix of a published case with a reference table that a separate reader made
+    from the publication alone, without seeing the case bundle. Every difference is returned individually:
+    a cell whose state differs, a candidate only one side lists, or a headline that differs. Nothing is
+    reconciled here; `candidate_id_aliases` (from adjudication.json, written afterwards) only lets a
+    spelling difference in a gene symbol be reported as a naming difference instead of two missing rows."""
+    path = independent_reference_path(key)
+    if not path.exists():
+        raise ImportRefused(f"No independent reference for published case {key!r}.")
+    ref = _load(path)
+    adj_path = PUBLISHED_DIR / key / "adjudication.json"
+    adj = _load(adj_path) if adj_path.exists() else {}
+    aliases = adj.get("candidate_id_aliases", {})            # independent id -> helios id
+    m = matrix or build_published_matrix(key)
+    rows = {r["candidate_id"]: r for r in m["rows"]}
+    ref_rows = {aliases.get(c["candidate_id"], c["candidate_id"]): c for c in ref["candidates"]}
+    items, agree = [], 0
+    for c in ref["candidates"]:
+        if c["candidate_id"] in aliases:
+            items.append(OrderedDict([("kind", "candidate_naming"), ("candidate_id", aliases[c["candidate_id"]]),
+                                      ("column", None), ("helios", aliases[c["candidate_id"]]),
+                                      ("independent", c["candidate_id"])]))
+    for cid in sorted(set(rows) | set(ref_rows)):
+        if cid not in ref_rows:
+            items.append(OrderedDict([("kind", "candidate_only_in_helios"), ("candidate_id", cid), ("column", None),
+                                      ("helios", "listed"), ("independent", "not listed")]))
+            continue
+        if cid not in rows:
+            items.append(OrderedDict([("kind", "candidate_only_in_independent_reference"), ("candidate_id", cid),
+                                      ("column", None), ("helios", "not listed"), ("independent", "listed")]))
+            continue
+        for col in COLUMNS:
+            mine, theirs = rows[cid][col]["state"], ref_rows[cid][col]["state"]
+            if mine == theirs:
+                agree += 1
+            else:
+                items.append(OrderedDict([("kind", "state"), ("candidate_id", cid), ("column", col),
+                                          ("helios", mine), ("independent", theirs),
+                                          ("independent_reports", ref_rows[cid][col].get("what_the_paper_reports")),
+                                          ("independent_where", ref_rows[cid][col].get("where"))]))
+    heads = OrderedDict()
+    for name, col, refkey in (("displayed", "hla_display", "headline_displayed_by_mass_spec"),
+                              ("peptide_reactive", "peptide_tcell", "headline_peptide_reactive")):
+        mine = sorted(cid for cid, r in rows.items() if r[col]["state"] == "detected")
+        theirs = sorted(aliases.get(x, x) for x in ref.get(refkey, []))
+        heads[name] = OrderedDict([("helios", mine), ("independent", theirs), ("agree", mine == theirs)])
+        if mine != theirs:
+            items.append(OrderedDict([("kind", "headline"), ("candidate_id", None), ("column", name),
+                                      ("helios", mine), ("independent", theirs)]))
+    rulings = {(a.get("kind"), a.get("candidate_id"), a.get("column")): a for a in adj.get("items", [])}
+    for it in items:
+        r = rulings.get((it["kind"], it["candidate_id"], it["column"]))
+        it["ruling"] = r.get("ruling") if r else None
+        it["ruling_note"] = r.get("note") if r else None
+    shared = sorted(set(rows) & set(ref_rows))
+    return OrderedDict([
+        ("case", key), ("doi", ref.get("doi")),
+        ("candidates_helios", len(rows)), ("candidates_independent", len(ref_rows)),
+        ("cells_compared", len(shared) * len(COLUMNS)), ("cells_agree", agree),
+        ("headlines", heads), ("discrepancies", items),
+        ("reported_but_outside_the_five_columns", ref.get("things_the_paper_reports_that_do_not_fit_the_five_columns", [])),
+        ("independent_reader_uncertainties", ref.get("reader_uncertainties", [])),
+        ("not_represented", (_load(PUBLISHED_DIR / key / "bundle.json").get("not_represented") or [])),
+    ])
+
+
+def compare_independent_all():
+    return [compare_independent(k) for k in published_cases() if independent_reference_path(k).exists()]
+
+
 # ---------------------------------------------------------------- verification
 def _src_key(refs):
     return sorted((str(r.get("doi") or ""), str(r.get("location") or "")) for r in (refs or []))
@@ -1188,6 +1263,21 @@ def command_verify(args):
     return worst
 
 
+def command_compare_independent(args):
+    out = compare_independent_all() if not args.case else [compare_independent(args.case)]
+    if args.json:
+        print(json.dumps(out, indent=1, ensure_ascii=False))
+        return 0
+    for c in out:
+        print(f"== {c['case']}: {c['cells_agree']}/{c['cells_compared']} cells agree with the independent reader; "
+              f"{len(c['discrepancies'])} discrepancies")
+        for d in c["discrepancies"]:
+            where = f"{d['candidate_id'] or ''} {d['column'] or ''}".strip()
+            print(f"   - [{d['kind']}] {where}: helios={d['helios']} independent={d['independent']}"
+                  + (f"  -> {d['ruling']}" if d.get("ruling") else ""))
+    return 0
+
+
 def command_ablate(args):
     res = run_ablations()
     print(json.dumps(res, indent=1))
@@ -1211,9 +1301,13 @@ def main(argv=None):
     p = sub.add_parser("verify")
     p.add_argument("--case", default=None, help="verify one bundled case (default: all)")
     sub.add_parser("ablate")
+    p = sub.add_parser("compare-independent")
+    p.add_argument("--case", default=None)
+    p.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     return {"show": command_show, "cases": command_cases, "import": command_import,
-            "verify": command_verify, "ablate": command_ablate}[args.cmd](args)
+            "verify": command_verify, "ablate": command_ablate,
+            "compare-independent": command_compare_independent}[args.cmd](args)
 
 
 if __name__ == "__main__":

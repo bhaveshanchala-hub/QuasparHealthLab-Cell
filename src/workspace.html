@@ -241,6 +241,25 @@ C05,Abemaciclib,2,120</textarea></label>
 </details>
 
 <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
+<h3 id="ev-title">Evidence library <span class="mc-pill">sourced claims</span></h3>
+<p class="helios-sub">Ask a question about tumor genetics, RNA and protein measurements, heterogeneity, antigen presentation, immune recognition, the tumor microenvironment, immune assays or clinical endpoints. Helios answers only from claims whose supporting sentence was checked against the cited source, shows the study population, measurement, strength of evidence, limitations and any contradictory finding, and says so when the library has no answer.</p>
+<div class="mc-banner" id="ev-head" role="note"></div>
+<div class="mc-pickrow">
+<input id="ev-query" type="text" maxlength="600" size="60" aria-label="Question for the evidence library" placeholder="e.g. Does a high mutation count predict benefit in every cancer type?">
+<label class="fine">Topic <select id="ev-domain" aria-label="Topic"><option value="">All topics</option></select></label>
+<label class="fine"><input id="ev-primary" type="checkbox"> Primary research only</label>
+<button id="ev-ask" class="primary" type="button">Search the library</button>
+</div>
+<div id="ev-flag" class="syn-flag" role="note" hidden></div>
+<div id="ev-results"></div>
+<details class="panel pad" style="margin-top:12px"><summary>How often does it find the right evidence? (questions about studies held out from all fitting)</summary>
+<div id="ev-benchmark"></div>
+</details>
+<details class="panel pad" style="margin-top:8px"><summary>What a prospective, blinded test of Helios would need</summary>
+<div id="ev-audit"></div>
+</details>
+
+<hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
 <h3 id="dr-title">Display vs recognition — a published case <span class="mc-pill">retrospective reconstruction</span></h3>
 <p class="helios-sub">For one tumor case: which altered genes were <b>expressed</b>, which peptides were actually <b>displayed</b> on HLA, and did the patient's own T cells <b>recognize</b> and <b>kill</b> the tumor? Display and recognition can disagree. Each measurement is bound to its coded <b>patient, specimen and source</b> — a shared candidate id never transfers evidence — and each cell shows which specimen supplied it. States: <span class="tag ok">detected</span> <span class="tag bad">tested — not detected</span> <span class="tag held">unknown</span> <span class="tag pub">group-level</span> <span class="tag warn">measured (uninterpreted)</span> <span class="tag bad">conflict</span>.</p>
 <div class="mc-pickrow">
@@ -2242,9 +2261,75 @@ async function loadBiology() {
   $("bio-ask").addEventListener("click", askBiology);
   renderBioBenchmark(bioOverview.benchmark);
   askBiology();
+  loadEvidenceLibrary();
   fillDisplayRecognitionCases();
   $("dr-load").addEventListener("click", loadDisplayRecognition);
   $("dr-import").addEventListener("click", loadUploadedDisplayRecognition);
+}
+async function loadEvidenceLibrary() {
+  const o = await call("/api/helios/evidence");
+  if (!o) return;
+  const c = o.counts, head = $("ev-head");
+  head.className = "mc-banner ok";
+  clear(head).append(el("b", {text: `Evidence library v${o.version}: ${c.claims_added_and_verified} checked claims `}),
+    document.createTextNode(`from ${c.distinct_publications} publications in ${c.distinct_study_families} study families ` +
+      `(${c.primary_research_claims} from primary research, ${c.review_or_secondary_claims} from reviews, meta-analyses or curated databases). ` +
+      `${c.claims_dropped} drafted claims were dropped because they failed the check. ` + o.verification_rule));
+  const sel = $("ev-domain");
+  for (const d of o.domains) sel.append(el("option", {value: d.id, text: `${d.label} (${d.n})`}));
+  $("ev-ask").addEventListener("click", askEvidence);
+  $("ev-query").addEventListener("keydown", e => { if (e.key === "Enter") askEvidence(); });
+  const bb = clear($("ev-benchmark")), ev = o.evaluation;
+  if (!ev) bb.append(el("p", {class: "fine", text: "The evaluation has not been run in this checkout."}));
+  else {
+    bb.append(el("p", {class: "fine", text: `${ev.test_questions} test questions; ${ev.held_out_families} study families were held out from all fitting. In use here: ${ev.method_in_use}.`}));
+    const t = el("table", {class: "grid"});
+    t.append(el("tr", {}, ...["Method", "Correct", "95% interval", "Right paper cited", "Unsupported conclusions", "Said \u201cno answer\u201d when there was none"].map(h => el("th", {text: h}))));
+    const pct = v => v === null || v === undefined ? "\u2014" : Math.round(v * 100) + "%";
+    for (const r of ev.table) t.append(el("tr", {}, el("td", {}, r.method, r.in_use ? tag("ok", "in use") : null), el("td", {text: pct(r.correct_rate)}),
+      el("td", {text: r.correct_rate_ci95 ? pct(r.correct_rate_ci95[0]) + "\u2013" + pct(r.correct_rate_ci95[1]) : "\u2014"}),
+      el("td", {text: pct(r.citation_accuracy)}), el("td", {text: pct(r.unsupported_conclusion_rate)}), el("td", {text: pct(r.abstention_recall)})));
+    bb.append(el("div", {class: "scrollx"}, t), el("p", {class: "fine", style: "color:var(--muted)", text: ev.caveat}));
+  }
+  const ab = clear($("ev-audit")), au = o.prospective_benchmark_audit;
+  if (au) ab.append(el("p", {text: au.headline}), el("b", {text: `Still missing (${au.n_sources_audited} sources audited):`}),
+    el("ul", {class: "tight"}, ...au.what_is_missing.map(x => el("li", {text: x}))));
+}
+function evFlag(msg, cls) {
+  const f = $("ev-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || "";
+}
+async function askEvidence() {
+  evFlag("");
+  const box = clear($("ev-results"));
+  const query = $("ev-query").value.trim();
+  if (!query) { evFlag("Type a question first."); return; }
+  let r;
+  try {
+    const resp = await fetch("/api/helios/evidence/search", {method: "POST", headers: {"Content-Type": "application/json", "X-QHL-Workspace": "1"},
+      body: JSON.stringify({query, domain: $("ev-domain").value || null, primary_only: $("ev-primary").checked})});
+    r = await resp.json();
+    if (!resp.ok) { evFlag(r.error || "The search could not be run."); return; }
+  } catch (e) { evFlag("The search could not be run: " + e.message); return; }
+  if (r.abstained) evFlag(r.reason, "warn");
+  const strength = {established: "ok", replicated: "ok", single_study: "pub", contested: "warn", preliminary: "warn"};
+  for (const c of r.results) {
+    const card = el("div", {class: "mc-decision"},
+      el("div", {class: "mc-pickrow"}, tag(strength[c.evidence_strength] || "held", c.evidence_strength.replace(/_/g, " ")),
+        tag(c.is_primary_research ? "pub" : "held", c.is_primary_research ? "primary research" : c.publication_type.replace(/_/g, " ")),
+        el("span", {class: "fine", style: "color:var(--muted)", text: c.domain.replace(/_/g, " ")})),
+      el("p", {text: c.statement}),
+      el("blockquote", {class: "fine", style: "border-left:3px solid var(--line);margin:4px 0;padding-left:8px", text: "\u201c" + c.quote + "\u201d"}),
+      el("div", {class: "fine"}, el("b", {text: "Source: "}), c.url ? el("a", {href: c.url, target: "_blank", rel: "noopener", text: c.citation}) : c.citation,
+        ` \u2014 ${c.title}` + (c.pmid ? ` (${c.database} ${c.pmid}; ${c.publication_date})` : ` (${c.database}; ${c.publication_date})`)),
+      el("div", {class: "fine"}, el("b", {text: "Studied: "}), `${c.study_population}; ${c.cancer_type}. `, el("b", {text: "Measured by: "}), c.measurement_type),
+      c.strength_rationale ? el("div", {class: "fine"}, el("b", {text: "Why this strength: "}), c.strength_rationale) : null,
+      (c.limitations && c.limitations.length) ? el("div", {class: "fine"}, el("b", {text: "Limitations: "}), c.limitations.join(" ")) : null,
+      (c.contradictory_findings && c.contradictory_findings.length) ? el("div", {class: "fine"}, el("b", {text: "Contradictory or qualifying findings: "}),
+        ...c.contradictory_findings.map(x => el("div", {text: "\u2022 " + x.statement + (x.citation ? ` (${x.citation}${x.pmid ? ", PubMed " + x.pmid : ""})` : "")}))) : null,
+      c.same_patients_as_result ? el("div", {class: "fine"}, tag("warn", "same patients"), " Reports the same patients as a result above; this is not independent confirmation.") : null);
+    box.append(card);
+  }
+  box.append(el("p", {class: "fine", style: "color:var(--muted)", text: (r.results.length ? `${r.results.length} entries from ${r.independent_study_families} independent study families. ` : "") + r.research_use_only}));
 }
 function drFlag(msg, cls) {
   const f = $("dr-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || "";

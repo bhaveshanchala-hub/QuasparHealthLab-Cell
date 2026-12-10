@@ -64,6 +64,7 @@ import helios_case as hcase  # noqa: E402
 import helios_neo as hneo  # noqa: E402
 import helios_biology as hbio  # noqa: E402
 import helios_display_recognition as hdr  # noqa: E402
+import helios_evidence as hev  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
@@ -1700,6 +1701,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, hneo.demo_payload())
         elif url.path == "/api/helios/biology":
             self._json(200, hbio.biology_overview())
+        elif url.path == "/api/helios/evidence":
+            self._json(200, hev.overview())
         elif url.path == "/api/helios/display-recognition/cases":
             self._json(200, {"cases": hdr.published_index()})
         elif url.path == "/api/helios/display-recognition":
@@ -1926,6 +1929,29 @@ class Handler(BaseHTTPRequestHandler):
         out = hbio.biology_answer(cid, qid)
         self._json(200 if "error" not in out else 400, out)
 
+    def _helios_evidence_search(self):
+        """Evidence library (src/helios_evidence.py): answer a free-text question from the sourced claims, or
+        say plainly that the library has no answer. Read-only over committed artifacts; nothing is persisted and
+        nothing leaves the machine."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        query = payload.get("query") if isinstance(payload, dict) else None
+        if not isinstance(query, str) or not query.strip():
+            self._json(400, {"error": "Provide a 'query' (a question in plain words)."})
+            return
+        if len(query) > 600:
+            self._json(400, {"error": "The question is too long (600 characters at most)."})
+            return
+        domain = payload.get("domain") or None
+        if domain is not None and domain not in hev.load_library()["domains"]:
+            self._json(400, {"error": f"Unknown domain {domain!r}."})
+            return
+        self._json(200, hev.search(query, k=5, domain=domain, primary_only=payload.get("primary_only") is True))
+
     def _helios_display_recognition_import(self):
         """Display-vs-recognition import (src/helios_display_recognition.py): assemble an UPLOADED case
         (its own case id, patient, specimen and source) into the evidence matrix. Every measurement is
@@ -2131,6 +2157,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/api/helios/biology/answer":
             self._helios_biology()
+            return
+        if url.path == "/api/helios/evidence/search":
+            self._helios_evidence_search()
             return
         if url.path == "/api/helios/display-recognition/import":
             self._helios_display_recognition_import()

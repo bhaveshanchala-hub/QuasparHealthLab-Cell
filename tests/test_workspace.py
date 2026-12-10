@@ -1223,5 +1223,53 @@ class DisplayRecognitionApi(Case):
                 self.assertIn("error", payload)
 
 
+@unittest.skipUnless((ROOT / "experiments" / "evidence-library-1" / "benchmark.json").exists(),
+                     "evidence-library evaluation artifacts are not built yet (work in progress)")
+class EvidenceLibraryApi(Case):
+    """The evidence library through the real HTTP API: sourced answers, plain abstention, refused bad input."""
+
+    def test_overview_counts_and_evaluation(self):
+        with serving() as server:
+            status, o = call(server, "GET", "/api/helios/evidence")
+            self.assertEqual(status, 200, o)
+            lib = json.loads((ROOT / "experiments" / "evidence-library-1" / "library.json").read_text())
+            self.assertEqual(o["counts"]["claims_added_and_verified"], len(lib["claims"]))
+            self.assertEqual(sum(d["n"] for d in o["domains"]), len(lib["claims"]))
+            self.assertIn("not evidence of predictive value", o["evaluation"]["caveat"])
+            self.assertIn("NOT", o["prospective_benchmark_audit"]["headline"])
+
+    def test_search_answers_with_a_source_and_abstains_without_one(self):
+        lib = json.loads((ROOT / "experiments" / "evidence-library-1" / "library.json").read_text())
+        claim = next(c for c in lib["claims"] if c["source"]["database"] == "PubMed")
+        with serving() as server:
+            status, r = call(server, "POST", "/api/helios/evidence/search",
+                             json.dumps({"query": claim["statement"]}).encode())
+            self.assertEqual(status, 200, r)
+            self.assertFalse(r["abstained"])
+            top = r["results"][0]
+            self.assertEqual(top["id"], claim["id"])
+            self.assertEqual(top["pmid"], claim["source"]["pmid"])
+            self.assertTrue(top["url"].endswith(claim["source"]["doi"]))
+            self.assertTrue(top["limitations"] and top["quote"] and top["study_population"])
+            status, r = call(server, "POST", "/api/helios/evidence/search",
+                             json.dumps({"query": "What is the boiling point of tungsten carbide in a vacuum furnace?"}).encode())
+            self.assertEqual(status, 200, r)
+            self.assertTrue(r["abstained"])
+            self.assertIn("Nothing is inferred", r["reason"])
+            status, r = call(server, "POST", "/api/helios/evidence/search",
+                             json.dumps({"query": claim["statement"], "domain": claim["domain"], "primary_only": True}).encode())
+            self.assertEqual(status, 200, r)
+            self.assertTrue(all(c["domain"] == claim["domain"] and c["is_primary_research"] for c in r["results"]))
+
+    def test_bad_search_requests_are_refused(self):
+        with serving() as server:
+            for body in (b"{}", b'{"query": ""}', b'{"query": 7}', b"not json", b'["a"]',
+                         json.dumps({"query": "x" * 601}).encode(),
+                         json.dumps({"query": "tumor heterogeneity", "domain": "astrology"}).encode()):
+                status, r = call(server, "POST", "/api/helios/evidence/search", body)
+                self.assertEqual(status, 400, (body[:40], r))
+                self.assertIn("error", r)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
