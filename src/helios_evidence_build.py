@@ -143,6 +143,62 @@ def _text(el):
     return "".join(el.itertext()) if el is not None else ""
 
 
+EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+
+
+def _title_key(t):
+    import html
+    t = html.unescape(html.unescape(str(t or "")))
+    t = re.sub(r"</?[a-zA-Z][^>]*>", "", t)              # Europe PMC keeps <i>/<sup> markup in titles
+    return re.sub(r"[^a-z0-9]+", "", unicodedata.normalize("NFKD", t).lower())
+
+
+def fetch_europepmc(pmids):
+    """Second, independent bibliographic source: the Europe PMC record of each PMID (DOI and title)."""
+    out = {}
+    ids = sorted({str(p) for p in pmids})
+    for i in range(0, len(ids), 40):
+        chunk = ids[i:i + 40]
+        q = "SRC:MED AND EXT_ID:(" + " OR ".join(chunk) + ")"
+        url = EUROPEPMC + "?" + urllib.parse.urlencode({"query": q, "format": "json", "resultType": "lite",
+                                                         "pageSize": "100"})
+        data = json.loads(_get(url))
+        for r in (data.get("resultList") or {}).get("result") or []:
+            if r.get("pmid"):
+                out[str(r["pmid"])] = {"doi": (r.get("doi") or ""), "title": r.get("title") or ""}
+        time.sleep(0.25)
+    return out
+
+
+def apply_statement_checks(kept, claims_dir):
+    """An independent second reader compared every literature statement with its verified quotation
+    (fidelity_out_*.json in the build directory). A statement it found stronger than the quotation is
+    replaced by the reader's corrected wording, and the entry records that. Automated; not expert review."""
+    verdicts = {}
+    for p in sorted(Path(claims_dir).glob("fidelity_out_*.json")):
+        for v in json.loads(p.read_text()):
+            verdicts[v["id"]] = v
+    n = {"checked": 0, "faithful": 0, "revised": 0, "not_checked": 0}
+    for c in kept:
+        if c["source"]["database"] != "PubMed":
+            continue
+        v = verdicts.get(c["id"])
+        if not v:
+            c["statement_check"] = {"checked": False}
+            n["not_checked"] += 1
+            continue
+        n["checked"] += 1
+        if v["verdict"] == "faithful" or not v.get("suggested_statement"):
+            c["statement_check"] = {"checked": True, "verdict": v["verdict"], "revised": False}
+            n["faithful"] += 1 if v["verdict"] == "faithful" else 0
+        else:
+            c["statement_check"] = {"checked": True, "verdict": v["verdict"], "revised": True,
+                                    "problem_found": v.get("problem")}
+            c["statement"] = " ".join(str(v["suggested_statement"]).split())
+            n["revised"] += 1
+    return n
+
+
 def fetch_pubmed(pmids):
     """-> {pmid: record}. Records come from NCBI E-utilities efetch (db=pubmed, XML)."""
     out = {}
@@ -400,6 +456,23 @@ def build(claims_dir, write=True):
 
     kept = assign_families(kept)
 
+    # Second source: the Europe PMC record of every cited PMID must exist and agree on DOI and title.
+    epmc = fetch_europepmc({c["source"]["pmid"] for c in kept})
+    for c in kept:
+        e = epmc.get(c["source"]["pmid"])
+        if e is None:
+            c["verification"]["europe_pmc"] = {"found": False}
+            continue
+        c["verification"]["europe_pmc"] = {
+            "found": True,
+            "doi_agrees": (e["doi"] or "").lower() == (c["source"]["doi"] or "").lower() if c["source"]["doi"] else None,
+            "title_agrees": _title_key(e["title"]) == _title_key(c["source"]["title"])}
+        if not c["source"]["doi"] and e["doi"]:
+            # PubMed lists no DOI for this (older) record; Europe PMC does. Use it and say where it came from.
+            c["source"]["doi"] = e["doi"]
+            c["verification"]["doi_supplied_by"] = "Europe PMC"
+    statement_checks = apply_statement_checks(kept, claims_dir)
+
     # Every PMID cited as a contradictory finding must itself resolve in PubMed; its citation is taken from PubMed.
     contra = {x["pmid"] for c in kept for x in c["contradictory_findings"] if x["pmid"]}
     contra_recs = fetch_pubmed(contra - set(records)) if contra - set(records) else {}
@@ -479,6 +552,14 @@ def build(claims_dir, write=True):
         "by_publication_type": {t: sum(1 for c in kept if c["publication_type"] == t) for t in PUB_TYPES},
         "by_evidence_strength": {s: sum(1 for c in kept if c["evidence_strength"] == s) for s in STRENGTHS},
         "dropped_by_reason": {},
+        "europe_pmc_second_source": {
+            "publications_checked": len({c["source"]["pmid"] for c in lit}),
+            "found": len({c["source"]["pmid"] for c in lit if c["verification"]["europe_pmc"]["found"]}),
+            "doi_agrees": len({c["source"]["pmid"] for c in lit if c["verification"]["europe_pmc"].get("doi_agrees")}),
+            "doi_absent_in_pubmed_supplied_by_europe_pmc": len(
+                {c["source"]["pmid"] for c in lit if c["verification"].get("doi_supplied_by") == "Europe PMC"}),
+            "title_agrees": len({c["source"]["pmid"] for c in lit if c["verification"]["europe_pmc"].get("title_agrees")})},
+        "statement_fidelity_second_reader": statement_checks,
     }
     for d in dropped:
         counts["dropped_by_reason"][d["reason"]] = counts["dropped_by_reason"].get(d["reason"], 0) + 1
@@ -488,13 +569,17 @@ def build(claims_dir, write=True):
         "about": "Sourced, machine-checked biological and methodological claims for tumor-specific immune "
                  "research. Research use only; not a treatment recommendation.",
         "sources": {"PubMed": f"NCBI E-utilities efetch (db=pubmed), retrieved {today}",
+                    "Europe PMC": f"REST search (SRC:MED), second bibliographic source, retrieved {today}",
                     "Reactome": f"ContentService, release {reactome_version}"},
         "sources_not_reachable_from_the_build_environment": [
             "UniProt REST (rest.uniprot.org) - blocked by the network policy; no UniProt entry is claimed as checked",
             "NCI (www.cancer.gov) - blocked by the network policy; no NCI page is claimed as checked"],
         "verification_rule": "literature: supporting quote found verbatim in the PubMed abstract of the cited PMID, "
                              "DOI equals PubMed's, not retracted. pathway: Reactome id resolves and every listed "
-                             "gene is a participant. Statement-versus-quote fidelity is NOT machine-checked.",
+                             "gene is a participant. Each publication record is also looked up in Europe PMC. "
+                             "Whether a statement is faithful to its quotation is not machine-checkable; an "
+                             "independent automated second reader compared each pair and its corrections were "
+                             "applied (statement_check on each entry). That is not expert review.",
         "domains": DOMAINS, "counts": counts, "study_families": fam_out, "claims": kept,
     }
     receipt = {"format": "qhl-evidence-library-receipt/1", "library_version": LIB_VERSION, "built": today,
@@ -517,7 +602,8 @@ def recheck():
         r = recs.get(c["source"]["pmid"])
         if r is None or quote_in(c["quote"], r["abstract_variants"]) is None:
             bad.append((c["id"], "quote"))
-        elif (r["doi"] or "").lower() != (c["source"]["doi"] or "").lower():
+        elif (c["verification"].get("doi_supplied_by") != "Europe PMC"
+              and (r["doi"] or "").lower() != (c["source"]["doi"] or "").lower()):
             bad.append((c["id"], "doi"))
         elif any("retract" in t.lower() for t in r["publication_types"]):
             bad.append((c["id"], "retracted"))
