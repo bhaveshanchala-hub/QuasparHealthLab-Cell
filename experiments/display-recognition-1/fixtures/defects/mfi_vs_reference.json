@@ -1,0 +1,17 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC. A fluorescence reading with a comparator but NO documented interpretation must be shown as measured-but-uninterpreted, whatever the numbers are. R_ZERO: MFI 0 vs reference 4800. R_EQUAL: MFI 4800 vs 4800. R_BELOW: MFI 3000 vs 4800. R_ABOVE: MFI 9000 vs 4800 (still no documented call -> still uninterpreted). R_CALLED: MFI 9000 vs 4800 with a documented call. R_CONTRA: a documented 'activated' call whose reading does not exceed its own reference -> flagged for reconciliation, never shown as recognition.",
+ "case_id": "CASE-MFI", "patient": "P-MFI", "specimen": "S-MFI", "specimen_type": "patient_derived_cell_line",
+ "source": {"citation": "Synthetic test fixture (CASE-MFI)", "location": "synthetic"},
+ "tcell": {"input_kind": "tcell",
+  "source": {"citation": "Synthetic immune assays", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "R_ZERO_m",  "autologous_recognition": {"assay": "4-1BB activation", "mfi": 0,    "reference": "tetramer-negative control", "reference_mfi": 4800}},
+   {"candidate_id": "R_EQUAL_m", "autologous_recognition": {"assay": "4-1BB activation", "mfi": 4800, "reference": "tetramer-negative control", "reference_mfi": 4800}},
+   {"candidate_id": "R_BELOW_m", "autologous_recognition": {"assay": "4-1BB activation", "mfi": 3000, "reference": "tetramer-negative control", "reference_mfi": 4800}},
+   {"candidate_id": "R_ABOVE_m", "autologous_recognition": {"assay": "4-1BB activation", "mfi": 9000, "reference": "tetramer-negative control", "reference_mfi": 4800}},
+   {"candidate_id": "R_CALLED_m","autologous_recognition": {"assay": "4-1BB activation", "mfi": 9000, "reference": "tetramer-negative control", "reference_mfi": 4800, "call": "activated", "basis": "MFI 9,000 exceeds the tetramer-negative control 4,800 (assay sheet, row 5)"}},
+   {"candidate_id": "R_CONTRA_m","autologous_recognition": {"assay": "4-1BB activation", "mfi": 3000, "reference": "tetramer-negative control", "reference_mfi": 4800, "call": "activated", "basis": "call recorded as activated"}}
+  ]}
+}

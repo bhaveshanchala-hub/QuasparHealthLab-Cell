@@ -1,0 +1,23 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC. Missing or null gene_expressed / displayed must stay UNKNOWN; an explicit false is a tested negative. G_NULL: both fields null. G_MISSING: both fields absent. G_FALSE: both explicitly false. G_TRUE: both true.",
+ "case_id": "CASE-NULLS", "patient": "P-NUL", "specimen": "S-NUL", "specimen_type": "tumor_biopsy",
+ "source": {"citation": "Synthetic test fixture (CASE-NULLS)", "location": "synthetic"},
+ "rna": {"input_kind": "rna",
+  "sources": {"wg": {"citation": "Synthetic RNA-seq", "location": "synthetic", "measurement": "whole_gene"}},
+  "records": [
+   {"candidate_id": "G_NULL_m", "gene_expressed": null, "gene_expression_source": "wg"},
+   {"candidate_id": "G_MISSING_m", "gene_expression_source": "wg"},
+   {"candidate_id": "G_FALSE_m", "gene_expressed": false, "gene_expression_source": "wg"},
+   {"candidate_id": "G_TRUE_m", "gene_expressed": true, "gene_expression_source": "wg"}
+  ]},
+ "display": {"input_kind": "hla_display",
+  "source": {"citation": "Synthetic HLA peptidomics", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "G_NULL_m", "displayed": null},
+   {"candidate_id": "G_MISSING_m"},
+   {"candidate_id": "G_FALSE_m", "displayed": false},
+   {"candidate_id": "G_TRUE_m", "displayed": true, "hla_class": "HLA-I"}
+  ]}
+}

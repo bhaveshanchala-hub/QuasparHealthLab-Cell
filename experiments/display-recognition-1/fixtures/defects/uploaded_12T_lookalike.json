@@ -1,0 +1,9 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC. An upload that reuses the bundled case's id (12T), patient (12) and specimen (12T) with DIFFERENT content and no source. It must never receive the bundled case's verification status or citation because its id matches.",
+ "case_id": "12T", "patient": "12", "specimen": "12T", "specimen_type": "patient_derived_cell_line",
+ "display": {"input_kind": "hla_display",
+  "records": [{"candidate_id": "MED15_P>S", "displayed": false},
+              {"candidate_id": "FAKE_X>Y", "displayed": true, "hla_class": "HLA-I"}]}
+}

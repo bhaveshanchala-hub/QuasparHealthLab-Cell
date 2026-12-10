@@ -1,0 +1,10 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC. An upload that declares NO source anywhere must be shown as having no declared source. It must never inherit the bundled publication.",
+ "case_id": "CASE-NOSRC", "patient": "P-NOS", "specimen": "S-NOS", "specimen_type": "tumor_biopsy",
+ "display": {"input_kind": "hla_display",
+  "records": [{"candidate_id": "N1_m", "displayed": true, "hla_class": "HLA-I"}]},
+ "tcell": {"input_kind": "tcell",
+  "records": [{"candidate_id": "N1_m", "peptide_ifn_gamma": "tested_negative"}]}
+}
