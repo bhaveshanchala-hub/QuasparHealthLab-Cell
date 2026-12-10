@@ -296,6 +296,57 @@ test files plus `verify`, `ablate`, and a CLI `import` of the UP-1 fixture. Brow
 verified 12T case — **0 console errors, 0 carryover leaks**, and a refused upload clears the previous case
 from the screen.
 
+## 10. Three further published cases, checked by an independent reader
+
+Three more coded cases from different studies and cancer types are rendered with the same framework. Each
+bundle (`experiments/display-recognition-1/published/<key>/bundle.json`) was built from the open-access full
+text. No peptide sequence and no quotation from the papers is stored.
+
+| Case | Cancer type | Publication | Candidates |
+|---|---|---|---|
+| 4095 | metastatic colorectal cancer | Tran et al. 2016, N Engl J Med — [doi:10.1056/NEJMoa1609279](https://doi.org/10.1056/NEJMoa1609279) | 1 |
+| 4136 | metastatic breast cancer | Zacharakis et al. 2018, Nat Med — [doi:10.1038/s41591-018-0040-8](https://doi.org/10.1038/s41591-018-0040-8) | 6 |
+| Mel15 | metastatic melanoma | Bassani-Sternberg et al. 2016, Nat Commun — [doi:10.1038/ncomms13404](https://doi.org/10.1038/ncomms13404) | 7 |
+
+**How the check was kept independent.** A separate reader was given only the publication and the definition
+of the five columns, never the bundle, and produced a reference table per case
+(`independent-reference.json`). `compare-independent` then compares the rendered matrix with that table cell
+by cell and lists every difference. The first comparison was saved before anything was ruled on or changed.
+
+```
+python src/helios_display_recognition.py compare-independent          # the comparison as it stands
+python src/helios_display_recognition.py compare-independent --write  # rewrite the committed report
+python tests/test_published_cases.py                                  # 11 checks
+```
+
+**First pass (before any ruling): 50 of 55 compared cells agreed; 10 differences.**
+
+| Case | Cells agreeing | Differences | What they were |
+|---|---|---|---|
+| 4095 | 5 / 5 | 0 | — |
+| 4136 | 20 / 20 | 2 | Helios lists two named tested-negative peptides (TMEM53, ZC3H3) that the reader left out. The figure legend names both; Helios is supported. |
+| Mel15 | 25 / 30 | 8 | **Five were Helios errors**: recognition of the patient's own tumour was entered as "tested — not detected" for five candidates on the strength of an experiment that used peptide-pulsed target cells, not the patient's tumour. The paper reports no such test, so the correct state is unknown. The other three all come from one gene-symbol spelling (the article prints MAPK3K9; the approved symbol is MAP3K9); that row had the same error and was not compared in the first pass. |
+
+**After correction: 59 of 60 cells agree; 5 differences remain**, each with a ruling in
+`published/<key>/adjudication.json` and in `published/independent-comparison.json`:
+
+1. 4136 — TMEM53 listed by Helios only (supported by the paper).
+2. 4136 — ZC3H3 listed by Helios only (supported by the paper).
+3. Mel15 — MAP3K9 vs MAPK3K9 (spelling only).
+4. Mel15 — NCAPG2, peptide-specific T-cell response: Helios shows **conflict**, the reader shows detected.
+   Blood-derived T cells responded; expanded tumour-infiltrating T cells did not. Helios enters each result on
+   its own specimen and has no field for where the T cells came from, so it shows a conflict where the
+   authors' summary counts a response. This difference was introduced by the correction and is kept visible.
+5. Mel15 — the peptide-reactive headline differs for the same reason (Helios: SYTL4; reader: SYTL4 and NCAPG2).
+
+**What this does and does not show.** Six cells were wrong in the first bundle and were found only because a
+second reader worked from the paper alone. The `reference-table.json` files of these three cases are
+regression locks written from the corrected matrix; they catch silent changes and are not an independent
+check. The reader and the adjudication were automated, not expert review. Sixteen things the papers report
+do not fit the five columns (for example clinical response, T-cell subset, killing measured on cells that are
+not the patient's tumour) and are listed per case under "not represented" rather than forced into a cell.
+None of this is predictive validation: every result was already published.
+
 ---
 
 ## Answer for a researcher
