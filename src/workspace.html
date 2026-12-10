@@ -2389,7 +2389,11 @@ function renderDisplayRecognition(m) {
   if (bundled && (m.verified_against_reference === true || m.verified_against_reference === false)) {
     hb = el("div", {class: "mc-banner " + (m.verified_against_reference ? "ok" : "warn")});
     const vs = m.verification_summary || {};
-    hb.append(el("b", {text: m.verified_against_reference
+    const ic = m.independent_comparison;
+    if (m.reference_kind === "regression_lock" && ic) hb.append(el("b", {text: m.verified_against_reference
+      ? `Compared with an independent reader of the paper: ${ic.cells_agree} of ${ic.cells_compared} cells agree, ${ic.discrepancies.length} difference${ic.discrepancies.length === 1 ? "" : "s"} listed below. `
+      : `Rendering changed since it was locked (${vs.disagreements || 0} disagreements) — reconcile before use. `}));
+    else hb.append(el("b", {text: m.verified_against_reference
       ? `Verified against the hand-made reference table (${vs.comparisons || 0} comparisons: states, measurements, sources, specimens, attribution). `
       : `Does NOT match the reference table (${vs.disagreements || 0} disagreements) — reconcile before use. `}));
   } else {
@@ -2433,6 +2437,15 @@ function renderDisplayRecognition(m) {
   const fb = drRejectRows("Foreign killing groups / members — not attributed", m.foreign_groups,
     d => `${d.group_id}: ${d.reason}` + (d.group_specimen ? ` (specimen ${d.group_specimen})` : "") + (d.foreign_members ? ` (${d.foreign_members.join(", ")})` : ""));
   if (fb) box.append(fb);
+  if (m.independent_comparison) {
+    const ic = m.independent_comparison, fp = ic.first_pass || {};
+    const d = el("details", {class: "fine", id: "dr-independent"}, el("summary", {text: `Independent comparison — ${ic.discrepancies.length} difference${ic.discrepancies.length === 1 ? "" : "s"}; what the matrix cannot hold (${(ic.not_represented || []).length})`}));
+    d.append(el("p", {text: `A separate reader built a table from the publication alone, without seeing this case file. First pass: ${fp.cells_agree} of ${fp.cells_compared} cells agreed, ${fp.discrepancies} differences` + (ic.corrected_after_first_pass ? `; ${ic.corrected_after_first_pass} of them were errors in this case file and were corrected.` : ".") + ` Now: ${ic.cells_agree} of ${ic.cells_compared} cells agree.`}));
+    if (ic.discrepancies.length) d.append(el("ul", {class: "tight"}, ...ic.discrepancies.map(x => el("li", {}, el("b", {text: [x.candidate_id, x.column].filter(Boolean).join(" · ").replace(/_/g, " ") + ": "}), document.createTextNode(`here ${Array.isArray(x.helios) ? x.helios.join(", ") : String(x.helios).replace(/_/g, " ")}; independent reader ${Array.isArray(x.independent) ? x.independent.join(", ") : String(x.independent).replace(/_/g, " ")}. ${x.note || ""}`)))));
+    if ((ic.not_represented || []).length) d.append(el("p", {}, el("b", {text: "Reported in the paper but not held by the five columns:"})), el("ul", {class: "tight"}, ...ic.not_represented.map(t => el("li", {text: t}))));
+    d.append(el("p", {style: "color:var(--muted)", text: ic.caveat}));
+    box.append(d);
+  }
   const n = m.notes || {};
   box.append(el("ul", {class: "tight fine"}, ...Object.values(n).map(v => el("li", {text: v}))));
   box.append(el("p", {class: "fine", style: "color:var(--muted)", text: m.research_use_only || ""}));

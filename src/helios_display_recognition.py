@@ -1243,6 +1243,32 @@ def product_payload(matrix=None):
     out["verified_against_reference"] = verified
     out["verification_summary"] = summary
     out["headline"] = headline
+    # What the reference IS matters: the first case has a hand-made table; the further cases have a
+    # regression lock written from the matrix (not an independent check) plus a comparison with a table a
+    # separate reader made from the publication alone.
+    out["reference_kind"] = None
+    out["independent_comparison"] = None
+    key = matrix.get("published_key")
+    if matrix.get("origin") == ORIGIN_BUNDLED and key in published_cases():
+        info = published_cases()[key]
+        locked = info["bundle"] is not None and _load(info["reference"]).get("kind") == "regression_lock_from_adjudicated_matrix"
+        out["reference_kind"] = "regression_lock" if locked else "hand_made"
+        if independent_reference_path(key).exists():
+            c = compare_independent(key, matrix=matrix)
+            adj = _load(PUBLISHED_DIR / key / "adjudication.json")
+            out["independent_comparison"] = OrderedDict([
+                ("cells_compared", c["cells_compared"]), ("cells_agree", c["cells_agree"]),
+                ("discrepancies", [OrderedDict([("kind", d["kind"]), ("candidate_id", d["candidate_id"]),
+                                                ("column", d["column"]), ("helios", d["helios"]),
+                                                ("independent", d["independent"]), ("ruling", d["ruling"]),
+                                                ("note", d["ruling_note"])]) for d in c["discrepancies"]]),
+                ("first_pass", adj.get("first_pass_summary")),
+                ("corrected_after_first_pass", sum(1 for d in adj.get("first_pass", [])
+                                                   if d["ruling"] == "helios_wrong_corrected")),
+                ("not_represented", c["not_represented"]),
+                ("caveat", "The independent reader and the adjudication were automated, not expert review. "
+                           "This compares a rendering with a publication; it is not predictive validation."),
+            ])
     return out
 
 

@@ -1214,6 +1214,32 @@ class DisplayRecognitionApi(Case):
             status, _ = call(server, "GET", "/api/helios/display-recognition?case=NOPE")
             self.assertEqual(status, 404)
 
+    def test_further_published_cases_show_the_independent_comparison_not_a_hand_made_check(self):
+        with serving() as server:
+            status, index = call(server, "GET", "/api/helios/display-recognition/cases")
+            keys = [c["key"] for c in index["cases"]]
+            self.assertLessEqual({"12T", "4095", "4136", "Mel15"}, set(keys))
+            status, first = call(server, "GET", "/api/helios/display-recognition?case=12T")
+            self.assertEqual((first["reference_kind"], first["independent_comparison"]), ("hand_made", None))
+            want = {"4095": (5, 5, 0), "4136": (20, 20, 2), "Mel15": (34, 35, 3)}
+            for key, (agree, compared, differences) in want.items():
+                status, m = call(server, "GET", f"/api/helios/display-recognition?case={key}")
+                self.assertEqual(status, 200, key)
+                self.assertEqual(m["reference_kind"], "regression_lock", key)
+                ic = m["independent_comparison"]
+                self.assertEqual((ic["cells_agree"], ic["cells_compared"], len(ic["discrepancies"])),
+                                 (agree, compared, differences), key)
+                self.assertIn("not predictive validation", ic["caveat"])
+                self.assertIn("not expert review", ic["caveat"])
+                for d in ic["discrepancies"]:
+                    self.assertTrue(d["ruling"] and d["note"], (key, d))
+            # untested recognition of the patient's own tumour stays unknown through the API
+            rows = {r["candidate_id"]: r for r in m["rows"]}
+            self.assertEqual(rows["AKAP6_M1482I"]["autologous_recognition"]["state"], "unknown")
+            self.assertEqual(rows["SYTL4_S363F"]["autologous_recognition"]["state"], "detected")
+            self.assertEqual(ic["first_pass"], {"cells_compared": 30, "cells_agree": 25, "discrepancies": 8})
+            self.assertEqual(ic["corrected_after_first_pass"], 5)
+
     def test_malformed_upload_is_refused_not_crashed(self):
         with serving() as server:
             for body in (b"[1, 2]", b'{"case_id": "X", "patient": "P", "display": "oops"}',
