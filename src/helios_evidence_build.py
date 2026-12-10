@@ -171,31 +171,45 @@ def fetch_europepmc(pmids):
 
 
 def apply_statement_checks(kept, claims_dir):
-    """An independent second reader compared every literature statement with its verified quotation
-    (fidelity_out_*.json in the build directory). A statement it found stronger than the quotation is
-    replaced by the reader's corrected wording, and the entry records that. Automated; not expert review."""
-    verdicts = {}
-    for p in sorted(Path(claims_dir).glob("fidelity_out_*.json")):
-        for v in json.loads(p.read_text()):
-            verdicts[v["id"]] = v
-    n = {"checked": 0, "faithful": 0, "revised": 0, "not_checked": 0}
+    """Two independent automated readers checked every literature statement.
+
+    Reader 1 saw only the statement and its stored, machine-verified quotation (fidelity_out_*.json).
+    Statements it found fully supported by the quotation are marked `supported_by_quotation`. For the rest,
+    reader 2 was given the whole PubMed abstract (fidelity2_out_*.json): a statement whose extra details are
+    all in the abstract is kept and marked `supported_by_abstract_beyond_quotation`; one that is stronger
+    than the abstract is REPLACED by the reader's corrected wording and marked `revised`. Neither reader is an
+    expert; this is not expert review. The abstracts are not stored."""
+    def load(pattern):
+        out = {}
+        for p in sorted(Path(claims_dir).glob(pattern)):
+            for v in json.loads(p.read_text()):
+                out[v["id"]] = v
+        return out
+    first, second = load("fidelity_out_*.json"), load("fidelity2_out_*.json")
+    n = {"statements_checked": 0, "supported_by_quotation": 0, "supported_by_abstract_beyond_quotation": 0,
+         "revised": 0, "not_checked": 0}
     for c in kept:
         if c["source"]["database"] != "PubMed":
             continue
-        v = verdicts.get(c["id"])
-        if not v:
+        v1, v2 = first.get(c["id"]), second.get(c["id"])
+        if not v1:
             c["statement_check"] = {"checked": False}
             n["not_checked"] += 1
             continue
-        n["checked"] += 1
-        if v["verdict"] == "faithful" or not v.get("suggested_statement"):
-            c["statement_check"] = {"checked": True, "verdict": v["verdict"], "revised": False}
-            n["faithful"] += 1 if v["verdict"] == "faithful" else 0
-        else:
-            c["statement_check"] = {"checked": True, "verdict": v["verdict"], "revised": True,
-                                    "problem_found": v.get("problem")}
-            c["statement"] = " ".join(str(v["suggested_statement"]).split())
-            n["revised"] += 1
+        n["statements_checked"] += 1
+        if v1["verdict"] == "faithful":
+            result, new_text, problem = "supported_by_quotation", None, None
+        elif v2 and v2["verdict"] == "supported_by_abstract":
+            result, new_text, problem = "supported_by_abstract_beyond_quotation", None, None
+        elif v2 and v2.get("final_statement"):
+            result, new_text, problem = "revised", v2["final_statement"], v2.get("problem")
+        else:                                   # no second reading: fall back to the quotation-only wording
+            result, new_text, problem = "revised", v1.get("suggested_statement"), v1.get("problem")
+        c["statement_check"] = {"checked": True, "result": result, "revised": bool(new_text)}
+        if new_text:
+            c["statement_check"]["problem_found"] = problem
+            c["statement"] = " ".join(str(new_text).split())
+        n[result] += 1
     return n
 
 
