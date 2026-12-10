@@ -274,6 +274,10 @@ For the same drug, dose and 24-hour exposure, how close is each model to the mea
 
 Details: [docs/gene-response.md](docs/gene-response.md). Results on one page: [experiments/helios-response-1/results.md](experiments/helios-response-1/results.md).
 
+## Evidence library (Helios Lab): sourced claims on tumour biology, and how well Helios finds and cites them
+
+`experiments/evidence-library-1/` holds 149 claims (143 from 136 publications, 6 Reactome pathway entries) across eight topic areas from tumour genetics to clinical endpoints. Each claim stores its source, date, study population, measurement, evidence strength, limitations and contradictory findings, and is kept only if its quotation is found verbatim in the PubMed abstract of the cited record. Publications about the same patients are grouped, and primary research is kept apart from reviews. On 63 questions about study families held out from all fitting, the method in use was correct for 41 (95% interval 53% to 76%). It put the right entry first for 39 of the 42 questions the library can answer, and declined for only 3 of the 21 it cannot. Training did not help on held-out studies. Questions, answer key and scoring are automated: this is not expert review and not evidence of predictive value for any patient. Details: [docs/evidence-library.md](docs/evidence-library.md). Published-case reconstructions checked by an independent reader: [docs/display-recognition.md](docs/display-recognition.md). What a prospective blinded test would need: [docs/prospective-benchmark-audit.md](docs/prospective-benchmark-audit.md).
+
 ## Literature evidence (development): can published experiments improve the cell-state prediction?
 
 `src/literature_corpus.py`, `src/literature_extract.py` and `src/literature_benchmark.py` test one question. For the 131 Tahoe compounds, do previously published experiments improve prediction of the 24-hour change in cycling-cell fraction?

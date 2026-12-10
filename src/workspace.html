@@ -2326,7 +2326,7 @@ async function askEvidence() {
         ` \u2014 ${c.title}` + (c.pmid ? ` (${c.database} ${c.pmid}; ${c.publication_date})` : ` (${c.database}; ${c.publication_date})`)),
       el("div", {class: "fine"}, el("b", {text: "Studied: "}), `${c.study_population}; ${c.cancer_type}. `, el("b", {text: "Measured by: "}), c.measurement_type),
       c.strength_rationale ? el("div", {class: "fine"}, el("b", {text: "Why this strength: "}), c.strength_rationale) : null,
-      (c.limitations && c.limitations.length) ? el("div", {class: "fine"}, el("b", {text: "Limitations: "}), c.limitations.join(" ")) : null,
+      (c.limitations && c.limitations.length) ? el("div", {class: "fine"}, el("b", {text: "Limitations: "}), c.limitations.map(x => x.replace(/[.;\s]+$/, "")).join("; ") + ".") : null,
       (c.contradictory_findings && c.contradictory_findings.length) ? el("div", {class: "fine"}, el("b", {text: "Contradictory or qualifying findings: "}),
         ...c.contradictory_findings.map(x => el("div", {text: "\u2022 " + x.statement + (x.citation ? ` (${x.citation}${x.pmid ? ", PubMed " + x.pmid : ""})` : "")}))) : null,
       c.statement_check ? el("div", {class: "fine", style: "color:var(--muted)"}, el("b", {text: "Wording check (automated): "}), c.statement_check) : null,
