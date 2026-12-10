@@ -6,35 +6,43 @@
   {
    "file": "claims_A.json",
    "n": 36
+  },
+  {
+   "file": "claims_C1.json",
+   "n": 18
+  },
+  {
+   "file": "claims_C2.json",
+   "n": 18
   }
  ],
  "counts": {
-  "claims_drafted": 36,
+  "claims_drafted": 72,
   "claims_dropped": 0,
-  "literature_claims_verified": 36,
+  "literature_claims_verified": 72,
   "pathway_claims_verified": 6,
-  "claims_added_and_verified": 42,
-  "distinct_publications": 36,
-  "distinct_study_families": 38,
-  "families_with_more_than_one_publication": 2,
-  "primary_research_claims": 33,
+  "claims_added_and_verified": 78,
+  "distinct_publications": 71,
+  "distinct_study_families": 71,
+  "families_with_more_than_one_publication": 3,
+  "primary_research_claims": 69,
   "review_or_secondary_claims": 9,
-  "claims_with_contradictory_findings_recorded": 18,
-  "contradictory_findings_recorded": 25,
-  "contradictory_findings_with_a_pubmed_resolved_source": 25,
+  "claims_with_contradictory_findings_recorded": 32,
+  "contradictory_findings_recorded": 41,
+  "contradictory_findings_with_a_pubmed_resolved_source": 41,
   "contradictory_citations_that_did_not_resolve": 0,
   "by_domain": {
    "tumor_genetics_expression": 18,
    "rna_protein_measurement": 18,
    "tumor_heterogeneity": 0,
    "antigen_presentation": 3,
-   "immune_recognition": 2,
-   "tumor_microenvironment": 1,
+   "immune_recognition": 20,
+   "tumor_microenvironment": 19,
    "immune_response_measurement": 0,
    "clinical_endpoints": 0
   },
   "by_publication_type": {
-   "primary_research": 33,
+   "primary_research": 69,
    "review": 2,
    "meta_analysis": 1,
    "consensus_guideline": 0,
@@ -42,13 +50,13 @@
   },
   "by_evidence_strength": {
    "established": 18,
-   "replicated": 18,
-   "single_study": 1,
+   "replicated": 21,
+   "single_study": 29,
    "contested": 4,
-   "preliminary": 1
+   "preliminary": 6
   },
   "dropped_by_reason": {}
  },
  "dropped": [],
- "library_sha256": "4a8b6ae85cdef9043fc9e469789baae4769ddf4e71ccc8f14ab33e66cc43044b"
+ "library_sha256": "1db05151737db0aa1ff9ed100b260f3947a5f60569d179cced32855768fed7e3"
 }

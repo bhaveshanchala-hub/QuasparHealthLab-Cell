@@ -933,11 +933,105 @@ def compare_independent(key, matrix=None):
         ("reported_but_outside_the_five_columns", ref.get("things_the_paper_reports_that_do_not_fit_the_five_columns", [])),
         ("independent_reader_uncertainties", ref.get("reader_uncertainties", [])),
         ("not_represented", (_load(PUBLISHED_DIR / key / "bundle.json").get("not_represented") or [])),
+        ("first_pass", adj.get("first_pass")),
+        ("adjudication", adj.get("adjudicated_by")),
     ])
 
 
 def compare_independent_all():
     return [compare_independent(k) for k in published_cases() if independent_reference_path(k).exists()]
+
+
+INDEPENDENT_REPORT_PATH = PUBLISHED_DIR / "independent-comparison.json"
+
+
+def independent_report():
+    """The committed record of the independent comparison: the first pass exactly as it came out (before
+    any ruling or correction), every ruling, and the comparison as it stands now."""
+    final = compare_independent_all()
+    first = OrderedDict()
+    tf = OrderedDict([("cells_compared", 0), ("cells_agree", 0), ("discrepancies", 0)])
+    for c in final:
+        adj = _load(PUBLISHED_DIR / c["case"] / "adjudication.json")
+        first[c["case"]] = OrderedDict([("summary", adj["first_pass_summary"]), ("discrepancies", adj["first_pass"])])
+        for k in tf:
+            tf[k] += adj["first_pass_summary"][k]
+    tl = OrderedDict([("cells_compared", sum(c["cells_compared"] for c in final)),
+                      ("cells_agree", sum(c["cells_agree"] for c in final)),
+                      ("discrepancies", sum(len(c["discrepancies"]) for c in final))])
+    corrected = sum(1 for v in first.values() for d in v["discrepancies"] if d["ruling"] == "helios_wrong_corrected")
+    uncompared = sum(1 for v in first.values() for d in v["discrepancies"]
+                     if d["kind"] == "candidate_only_in_helios" and d["ruling"] == "naming_only")
+    return OrderedDict([
+        ("format", "qhl-display-recognition-independent-comparison/1"),
+        ("what_this_is", "Three further published coded cases from different studies and cancer types were "
+                         "reconstructed with the display-vs-recognition evidence framework. A separate reader, "
+                         "given only the publication, made a reference table for each without seeing the case "
+                         "bundle. The rendered matrix was then compared with that table cell by cell."),
+        ("what_this_is_not", "Not predictive validation and not expert review. It measures whether Helios "
+                             "renders what a publication reports, for cases whose results were already "
+                             "published. The reader and the adjudication were automated; a scientist has not "
+                             "reviewed them."),
+        ("cases", OrderedDict((c["case"], OrderedDict([("doi", c["doi"]),
+                                                       ("label", published_cases()[c["case"]]["label"]),
+                                                       ("cancer_type", published_cases()[c["case"]]["cancer_type"])]))
+                              for c in final)),
+        ("totals", OrderedDict([("first_pass", tf), ("final", tl),
+                                ("helios_errors_found_and_corrected", corrected + uncompared),
+                                ("helios_errors_note",
+                                 f"{corrected} cells differed from the independent reader in the first pass because "
+                                 f"Helios had entered a tested negative where the paper reports no such test; "
+                                 f"{uncompared} more cell with the same error sat in a row that was not compared in "
+                                 f"the first pass because of a gene-symbol spelling difference. All were corrected "
+                                 f"to unknown.")])),
+        ("first_pass", first),
+        ("final", final),
+    ])
+
+
+def lock_reference(key):
+    """Write published/<key>/reference-table.json FROM the adjudicated matrix. This is a regression lock: it
+    makes `verify` fail if the rendering of a published case ever changes silently. It is NOT an independent
+    check of the case (the matrix is compared with itself at the time of locking); the independent check is
+    `compare-independent`, against a table a separate reader made from the publication alone. The hand-made
+    reference of the bundled case can never be overwritten this way."""
+    cases = published_cases()
+    if key not in cases or cases[key]["bundle"] is None:
+        raise ImportRefused(f"{key!r} is not a further published case; its reference is hand-made and is not locked from the matrix.")
+    m = build_published_matrix(key)
+    if m.get("rejected_records") or m.get("foreign_groups"):
+        raise ImportRefused(f"Published case {key!r} has rejected or foreign records; fix the bundle before locking.")
+    cands = []
+    for row in m["rows"]:
+        c = OrderedDict([("candidate_id", row["candidate_id"])])
+        for col in COLUMNS:
+            cell = row[col]
+            c[col] = OrderedDict([("state", cell["state"]), ("result", cell.get("result")),
+                                  ("specimen", cell.get("specimen")),
+                                  ("sources", [OrderedDict([("doi", r.get("doi")), ("location", r.get("location"))])
+                                               for r in (cell.get("source_refs") or [])]),
+                                  ("measurements", cell.get("measurements") or OrderedDict())])
+        cands.append(c)
+    ref = OrderedDict([
+        ("format", "qhl-display-recognition-reference/3"),
+        ("purpose", "Regression lock written from the adjudicated matrix of this published case. It makes the "
+                    "verifier fail if the rendering changes silently. It is not an independent check: the "
+                    "independent check is independent-reference.json, made by a separate reader from the "
+                    "publication alone, and every difference found there is listed in adjudication.json."),
+        ("kind", "regression_lock_from_adjudicated_matrix"),
+        ("case", key), ("source", m.get("source")),
+        ("candidates", cands),
+        ("headline", OrderedDict([
+            ("displayed", sorted(r["candidate_id"] for r in m["rows"] if r["hla_display"]["state"] == "detected")),
+            ("peptide_reactive", sorted(r["candidate_id"] for r in m["rows"] if r["peptide_tcell"]["state"] == "detected"))])),
+        ("case_expect", OrderedDict([
+            ("patient", m.get("patient")), ("specimen", m.get("specimen")), ("specimen_type", m.get("specimen_type")),
+            ("accepted_specimens", sorted(a["specimen"] for a in m.get("accepted_specimens", []))),
+            ("source_doi", (m.get("source") or {}).get("doi"))])),
+    ])
+    path = cases[key]["reference"]
+    path.write_text(json.dumps(ref, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
 
 
 # ---------------------------------------------------------------- verification
@@ -1258,12 +1352,19 @@ def command_verify(args):
                 print("   -", json.dumps(d))
             worst = 1
         else:
-            print(f"  {key}: agrees with the hand-made reference table on every state, measurement, source, "
+            locked = _load(published_cases()[key]["reference"]).get("kind") == "regression_lock_from_adjudicated_matrix"
+            what = ("its regression lock (written from the adjudicated matrix; not an independent check — see "
+                    "compare-independent)" if locked else "the hand-made reference table")
+            print(f"  {key}: agrees with {what} on every state, measurement, source, "
                   f"specimen and attribution ({len(rows)} comparisons) and on both headlines.")
     return worst
 
 
 def command_compare_independent(args):
+    if getattr(args, "write", False):
+        INDEPENDENT_REPORT_PATH.write_text(json.dumps(independent_report(), indent=1, ensure_ascii=False) + "\n",
+                                           encoding="utf-8")
+        print(f"wrote {INDEPENDENT_REPORT_PATH.relative_to(ROOT)}")
     out = compare_independent_all() if not args.case else [compare_independent(args.case)]
     if args.json:
         print(json.dumps(out, indent=1, ensure_ascii=False))
@@ -1275,6 +1376,16 @@ def command_compare_independent(args):
             where = f"{d['candidate_id'] or ''} {d['column'] or ''}".strip()
             print(f"   - [{d['kind']}] {where}: helios={d['helios']} independent={d['independent']}"
                   + (f"  -> {d['ruling']}" if d.get("ruling") else ""))
+    return 0
+
+
+def command_lock_reference(args):
+    try:
+        path = lock_reference(args.case)
+    except ImportRefused as e:
+        print(f"REFUSED: {e}", file=sys.stderr)
+        return 2
+    print(f"wrote {path.relative_to(ROOT)} (regression lock; not an independent check)")
     return 0
 
 
@@ -1304,8 +1415,11 @@ def main(argv=None):
     p = sub.add_parser("compare-independent")
     p.add_argument("--case", default=None)
     p.add_argument("--json", action="store_true")
+    p.add_argument("--write", action="store_true", help="rewrite the committed comparison report")
+    p = sub.add_parser("lock-reference", help="write the regression lock of a further published case")
+    p.add_argument("--case", required=True)
     args = ap.parse_args(argv)
-    return {"show": command_show, "cases": command_cases, "import": command_import,
+    return {"lock-reference": command_lock_reference, "show": command_show, "cases": command_cases, "import": command_import,
             "verify": command_verify, "ablate": command_ablate,
             "compare-independent": command_compare_independent}[args.cmd](args)
 

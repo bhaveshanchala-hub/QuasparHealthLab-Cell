@@ -74,7 +74,9 @@ jobs:
           python src/helios_biology.py score
           python tests/test_display_recognition.py
           python tests/test_display_recognition_defects.py
+          python tests/test_published_cases.py
           python src/helios_display_recognition.py verify
+          python src/helios_display_recognition.py compare-independent
           python src/helios_display_recognition.py ablate
           python src/helios_display_recognition.py import --bundle experiments/display-recognition-1/fixtures/upload_incomplete.json
           python tests/test_helios_neo.py

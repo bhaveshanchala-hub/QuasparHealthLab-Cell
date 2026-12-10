@@ -1,0 +1,90 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "label": "4095 — colorectal cancer (Tran 2016)",
+ "cancer_type": "metastatic colorectal cancer",
+ "case_id": "4095",
+ "patient": "Patient 4095",
+ "specimen": "lung_mets_pretreatment",
+ "specimen_type": "resected lung metastasis (pre-treatment)",
+ "source": {
+  "citation": "Tran et al. 2016, N Engl J Med 375(23):2255-2262",
+  "doi": "10.1056/NEJMoa1609279",
+  "doi_url": "https://doi.org/10.1056/NEJMoa1609279",
+  "pmid": "27959684",
+  "location": "T-Cell Transfer Therapy Targeting Mutant KRAS in Cancer (Case Report; Results)"
+ },
+ "rna": {
+  "input_kind": "rna",
+  "source": {
+   "citation": "Tran et al. 2016, N Engl J Med 375(23):2255-2262",
+   "doi": "10.1056/NEJMoa1609279",
+   "doi_url": "https://doi.org/10.1056/NEJMoa1609279",
+   "location": "Results, Genetic Analysis of Tumors (Table S3)",
+   "method": "whole-exome and transcriptome (RNA) sequencing of resected lung metastases"
+  },
+  "sources": {
+   "wg": {
+    "citation": "Tran et al. 2016, N Engl J Med 375(23):2255-2262",
+    "doi": "10.1056/NEJMoa1609279",
+    "doi_url": "https://doi.org/10.1056/NEJMoa1609279",
+    "location": "Results, Genetic Analysis of Tumors (Table S3)",
+    "measurement": "whole_gene",
+    "method": "transcriptome (RNA) sequencing — KRAS mutation expressed by the tumor"
+   },
+   "at": {
+    "citation": "Tran et al. 2016, N Engl J Med 375(23):2255-2262",
+    "doi": "10.1056/NEJMoa1609279",
+    "doi_url": "https://doi.org/10.1056/NEJMoa1609279",
+    "location": "Results, Genetic Analysis of Tumors (Table S3)",
+    "measurement": "altered_transcript_detected",
+    "method": "transcriptome (RNA) sequencing — mutant KRAS G12D allele present in the transcript"
+   }
+  },
+  "records": [
+   {"candidate_id": "KRAS_G12D", "gene": "KRAS", "aa_change": "G12D",
+    "gene_expressed": true, "gene_expression_source": "wg",
+    "altered_transcript_detected": true, "altered_transcript_source": "at",
+    "detail": "Whole-exome and transcriptome sequencing showed the tumor (including the sole progressing lesion) expressed the KRAS G12D mutation; mutant allele present in the transcript. Altered-copy abundance was not separately quantified (left unknown)."}
+  ]
+ },
+ "display": {
+  "input_kind": "hla_display",
+  "source": {
+   "citation": "Tran et al. 2016, N Engl J Med 375(23):2255-2262",
+   "doi": "10.1056/NEJMoa1609279",
+   "doi_url": "https://doi.org/10.1056/NEJMoa1609279",
+   "location": "Results, Specificity and Sensitivity of KRAS G12D-Reactive T-Cell Receptors (Fig. 2B, 2C)",
+   "method": "no mass-spectrometry immunopeptidomics; HLA-C*08:02 restriction mapped functionally only"
+  },
+  "records": [
+   {"candidate_id": "KRAS_G12D", "gene": "KRAS", "aa_change": "G12D",
+    "displayed": null, "hla_class": "HLA-I (HLA-C*08:02)",
+    "assay": "no mass spectrometry; functional HLA-C*08:02 restriction mapping (peptide titration; allogeneic HLA-matched surrogate lines)",
+    "detail": "No immunopeptidomics was performed, so display of the KRAS G12D peptide on HLA was not measured (left unknown). HLA-C*08:02 restriction was determined functionally with the T-cell receptors and minimal epitopes (a 9mer and a 10mer) were mapped by peptide titration, not by MS detection on HLA."}
+  ]
+ },
+ "tcell": {
+  "input_kind": "tcell",
+  "peptide_assay": "IFN-gamma ELISPOT and flow cytometry (4-1BB / OX40 activation markers) on the patient's own T cells expressing the four cloned KRAS G12D-reactive T-cell receptors; peptide titration (mutant vs wild-type KRAS)",
+  "source": {
+   "citation": "Tran et al. 2016, N Engl J Med 375(23):2255-2262",
+   "doi": "10.1056/NEJMoa1609279",
+   "doi_url": "https://doi.org/10.1056/NEJMoa1609279",
+   "location": "Results, Specificity and Sensitivity of KRAS G12D-Reactive T-Cell Receptors (Fig. 2B)",
+   "method": "IFN-gamma ELISPOT and 4-1BB / OX40 flow cytometry on autologous TCR-transduced T cells"
+  },
+  "records": [
+   {"candidate_id": "KRAS_G12D", "peptide_ifn_gamma": "positive_mutant_only",
+    "peptide_figure": "Fig. 2B",
+    "autologous_recognition": null,
+    "detail": "A polyclonal CD8+ response against mutant KRAS G12D was found in the patient's TILs; four cloned TCRs were expressed in autologous T cells and recognized the mutant KRAS G12D 9mer/10mer peptides but not wild-type KRAS peptides. No autologous tumor cell line was available, so recognition of the patient's own tumor cells was not tested (left unknown)."}
+  ]
+ },
+ "not_represented": [
+  "Surrogate recognition: the KRAS G12D-reactive TCRs recognized allogeneic KRAS G12D+/HLA-C*08:02+ pancreatic-cancer cell lines (MDA-Panc48, HPAC) only when both the mutation and HLA-C*08:02 were expressed (Fig. 2C). These are allogeneic surrogate targets, not the patient's own tumor cells; the framework's autologous-recognition column cannot represent allogeneic-surrogate recognition.",
+  "The infusion-product CD8+ T cells showed cytolytic potential (CD107a degranulation plus IFN-gamma/TNF/IL-2) after coculture with KRAS G12D peptide-pulsed autologous dendritic cells (Fig. 1A). Degranulation against peptide-pulsed DCs is not killing of the patient's own tumor cells; no cytotoxicity assay against tumor cells was reported, so killing is left unknown.",
+  "Clinical in-vivo outcome: objective regression of all seven lung metastases, a 9-month partial response (RECIST), then progression of one lesion; this clinical/radiographic response has no cell in the display-vs-recognition matrix.",
+  "Immune evasion: the sole progressing lesion retained KRAS G12D but lost the chromosome-6 haplotype encoding HLA-C*08:02 (loss of heterozygosity; Fig. 3) — a genomic immune-escape mechanism the matrix cannot represent.",
+  "CD4 vs CD8: the response was mediated by CD8+ T cells; the framework has no field for T-cell subset."
+ ]
+}

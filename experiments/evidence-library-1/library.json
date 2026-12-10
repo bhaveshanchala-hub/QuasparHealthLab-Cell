@@ -23,32 +23,32 @@
   "clinical_endpoints"
  ],
  "counts": {
-  "claims_drafted": 36,
+  "claims_drafted": 72,
   "claims_dropped": 0,
-  "literature_claims_verified": 36,
+  "literature_claims_verified": 72,
   "pathway_claims_verified": 6,
-  "claims_added_and_verified": 42,
-  "distinct_publications": 36,
-  "distinct_study_families": 38,
-  "families_with_more_than_one_publication": 2,
-  "primary_research_claims": 33,
+  "claims_added_and_verified": 78,
+  "distinct_publications": 71,
+  "distinct_study_families": 71,
+  "families_with_more_than_one_publication": 3,
+  "primary_research_claims": 69,
   "review_or_secondary_claims": 9,
-  "claims_with_contradictory_findings_recorded": 18,
-  "contradictory_findings_recorded": 25,
-  "contradictory_findings_with_a_pubmed_resolved_source": 25,
+  "claims_with_contradictory_findings_recorded": 32,
+  "contradictory_findings_recorded": 41,
+  "contradictory_findings_with_a_pubmed_resolved_source": 41,
   "contradictory_citations_that_did_not_resolve": 0,
   "by_domain": {
    "tumor_genetics_expression": 18,
    "rna_protein_measurement": 18,
    "tumor_heterogeneity": 0,
    "antigen_presentation": 3,
-   "immune_recognition": 2,
-   "tumor_microenvironment": 1,
+   "immune_recognition": 20,
+   "tumor_microenvironment": 19,
    "immune_response_measurement": 0,
    "clinical_endpoints": 0
   },
   "by_publication_type": {
-   "primary_research": 33,
+   "primary_research": 69,
    "review": 2,
    "meta_analysis": 1,
    "consensus_guideline": 0,
@@ -56,10 +56,10 @@
   },
   "by_evidence_strength": {
    "established": 18,
-   "replicated": 18,
-   "single_study": 1,
+   "replicated": 21,
+   "single_study": 29,
    "contested": 4,
-   "preliminary": 1
+   "preliminary": 6
   },
   "dropped_by_reason": {}
  },
@@ -73,9 +73,63 @@
     "primary_research"
    ]
   },
+  "ayers_2017_tcell_inflamed_gep": {
+   "publications": [
+    "28650338"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "balachandran_2017_pdac_survivors": {
+   "publications": [
+    "29132146"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
   "blueprint_pdl1_ihc_phase1": {
    "publications": [
     "27913228"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "brahmer_2015_checkmate017": {
+   "publications": [
+    "26028407"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "cabrita_2020_tls_melanoma": {
+   "publications": [
+    "31942071"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "cameron_2013_mage_a3_tcr": {
+   "publications": [
+    "23926201"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "chang_2015_metabolic_competition": {
+   "publications": [
+    "26321679"
    ],
    "n_claims": 1,
    "publication_types": [
@@ -109,6 +163,15 @@
     "primary_research"
    ]
   },
+  "denardo_2011_leukocyte_breast": {
+   "publications": [
+    "22039576"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
   "edfors2016_prm_rna_protein": {
    "publications": [
     "27951527"
@@ -127,9 +190,27 @@
     "primary_research"
    ]
   },
+  "gros_2016_melanoma_pd1_blood": {
+   "publications": [
+    "26901407"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
   "gygi1999_yeast_mrna_protein": {
    "publications": [
     "10022859"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "helmink_2020_bcells_tls": {
+   "publications": [
+    "31942075"
    ],
    "n_claims": 1,
    "publication_types": [
@@ -172,6 +253,51 @@
     "primary_research"
    ]
   },
+  "lee_2022_microbiome_melanoma": {
+   "publications": [
+    "35228751"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "lowery_2022_neotcr_signatures": {
+   "publications": [
+    "35113651"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "luksza_2017_fitness_model": {
+   "publications": [
+    "29132144"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "mariathasan_2018_urothelial_tgfb": {
+   "publications": [
+    "29443960"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "matsushita_2012_mouse_sarcoma": {
+   "publications": [
+    "22318521"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
   "mcgrail2021_tcga_plus_published_icb_cohorts": {
    "publications": [
     "33736924"
@@ -184,6 +310,15 @@
   "mcgranahan2016_clonal_neoantigens": {
    "publications": [
     "26940869"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "mclaughlin_2016_pdl1_heterogeneity": {
+   "publications": [
+    "26562159"
    ],
    "n_claims": 1,
    "publication_types": [
@@ -235,9 +370,82 @@
     "primary_research"
    ]
   },
+  "nci_sb_breast_til": {
+   "publications": [
+    "29867227"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "nci_sb_cholangio_erbb2ip": {
+   "publications": [
+    "24812403"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "nci_sb_gi_til": {
+   "publications": [
+    "27959684",
+    "31164343"
+   ],
+   "n_claims": 2,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "nci_sb_ovarian_til": {
+   "publications": [
+    "29853601"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "newman_2015_cibersort": {
+   "publications": [
+    "25822800"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
   "nmdetective_lindeboom2019": {
    "publications": [
     "31659324"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "oliveira_2021_melanoma_tcr": {
+   "publications": [
+    "34290406"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "ozdemir_2014_caf_depletion": {
+   "publications": [
+    "24856586"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "pages_2018_immunoscore": {
+   "publications": [
+    "29754777"
    ],
    "n_claims": 1,
    "publication_types": [
@@ -256,6 +464,15 @@
   "pcawg": {
    "publications": [
     "32025019"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "petitprez_2020_bcells_sarcoma": {
+   "publications": [
+    "31942077"
    ],
    "n_claims": 1,
    "publication_types": [
@@ -343,6 +560,33 @@
     "primary_research"
    ]
   },
+  "robbins_2013_melanoma_til_exome": {
+   "publications": [
+    "23644516"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "saito_2016_foxp3_crc": {
+   "publications": [
+    "27111280"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "scheper_2019_intratumoral_tcr": {
+   "publications": [
+    "30510250"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
   "schwanhausser2011_mammalian_cells": {
    "publications": [
     "21593866"
@@ -370,9 +614,45 @@
     "primary_research"
    ]
   },
+  "simoni_2018_bystander_til": {
+   "publications": [
+    "29769722"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "spranger_2015_beta_catenin": {
+   "publications": [
+    "25970248"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
   "stoeckius2017_cite_seq": {
    "publications": [
     "28759029"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "stronen_2016_donor_tcr": {
+   "publications": [
+    "27198675"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "sturm_2019_deconvolution_benchmark": {
+   "publications": [
+    "31510660"
    ],
    "n_claims": 1,
    "publication_types": [
@@ -394,9 +674,28 @@
   "tracerx_lung": {
    "publications": [
     "29107330",
-    "30894752"
+    "30894752",
+    "32461698"
    ],
-   "n_claims": 2,
+   "n_claims": 4,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "tumeh_2014_melanoma_pd1": {
+   "publications": [
+    "25428505"
+   ],
+   "n_claims": 1,
+   "publication_types": [
+    "primary_research"
+   ]
+  },
+  "verdegaal_2016_melanoma_dynamics": {
+   "publications": [
+    "27350335"
+   ],
+   "n_claims": 1,
    "publication_types": [
     "primary_research"
    ]
@@ -2793,6 +3092,1053 @@
    }
   },
   {
+   "id": "rec_breast_til_mutant_proteins_complete_regression",
+   "domain": "immune_recognition",
+   "statement": "One patient with chemorefractory hormone receptor-positive metastatic breast cancer received TIL reactive against mutant versions of four proteins (SLC3A2, KIAA0368, CADPS2 and CTSB). Transfer of these TIL together with IL-2 and checkpoint blockade mediated a complete durable regression that was ongoing at more than 22 months.",
+   "quote": "We present a patient with chemorefractory hormone receptor (HR)-positive metastatic breast cancer who was treated with tumor-infiltrating lymphocytes (TILs) reactive against mutant versions of four proteins-SLC3A2, KIAA0368, CADPS2 and CTSB. Adoptive transfer of these mutant-protein-specific TILs in conjunction with interleukin (IL)-2 and checkpoint blockade mediated the complete durable regression of metastatic breast cancer, which is now ongoing for >22 months, and it represents a new immunotherapy approach for the treatment of these patients.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "29867227",
+    "doi": "10.1038/s41591-018-0040-8",
+    "pmcid": "PMC6348479",
+    "citation": "Zacharakis et al. 2018, Nat Med",
+    "title": "Immune recognition of somatic mutations leading to complete durable regression in metastatic breast cancer.",
+    "journal": "Nat Med"
+   },
+   "publication_date": "2018-Jun",
+   "publication_year": 2018,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Clinical Trial, Phase II",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "1 patient with chemorefractory HR-positive metastatic breast cancer treated with mutant-protein-specific TIL plus IL-2 and checkpoint blockade; human",
+   "cancer_type": "breast",
+   "measurement_type": "TIL reactivity against mutant proteins; clinical tumor regression after adoptive cell transfer",
+   "evidence_strength": "preliminary",
+   "strength_rationale": "Single patient reported from a phase 2 trial.",
+   "limitations": [
+    "Single patient",
+    "TIL were given together with IL-2 and checkpoint blockade, so the effect of the mutation-reactive TIL alone cannot be isolated",
+    "Follow-up was a little over 22 months at the time of the report"
+   ],
+   "contradictory_findings": [],
+   "study_family": "nci_sb_breast_til",
+   "same_patients_as": [],
+   "entities": [
+    "SLC3A2",
+    "KIAA0368",
+    "CADPS2",
+    "CTSB",
+    "tumor-infiltrating lymphocytes",
+    "adoptive cell transfer",
+    "interleukin-2",
+    "checkpoint blockade",
+    "breast cancer",
+    "neoantigen"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "b23ea78c8dea28f0d0129845226c864581c9406e1fd20f0bbce62055fdbf3f01"
+   }
+  },
+  {
+   "id": "rec_bystander_cd8_til_lack_cd39",
+   "domain": "immune_recognition",
+   "statement": "CD8+ TILs in human lung and colorectal cancer are not all tumor-specific: some recognize epitopes unrelated to cancer, such as those from Epstein-Barr virus, cytomegalovirus or influenza virus. These bystander cells have diverse phenotypes that overlap with tumor-specific cells but lack CD39 expression.",
+   "quote": "Here we show that human lung and colorectal cancer CD8+ TILs can not only be specific for tumour antigens (for example, neoantigens), but also recognize a wide range of epitopes unrelated to cancer (such as those from Epstein-Barr virus, human cytomegalovirus or influenza virus). We found that these bystander CD8+ TILs have diverse phenotypes that overlap with tumour-specific cells, but lack CD39 expression.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "29769722",
+    "doi": "10.1038/s41586-018-0130-2",
+    "pmcid": "",
+    "citation": "Simoni et al. 2018, Nature",
+    "title": "Bystander CD8+ T cells are abundant and phenotypically distinct in human tumour infiltrates.",
+    "journal": "Nature"
+   },
+   "publication_date": "2018-May",
+   "publication_year": 2018,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "human lung and colorectal cancer CD8+ TILs; n not stated in abstract",
+   "cancer_type": "lung and colorectal",
+   "measurement_type": "antigen-specificity and phenotypic profiling of CD8+ TILs, including CD39 expression (assay platform not stated in abstract)",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study; patient numbers not given in the abstract.",
+   "limitations": [
+    "Number of patients not stated in abstract",
+    "Lung and colorectal tumors only",
+    "Apart from CD39, bystander and tumor-specific phenotypes overlapped, so other markers did not separate them"
+   ],
+   "contradictory_findings": [],
+   "study_family": "simoni_2018_bystander_til",
+   "same_patients_as": [],
+   "entities": [
+    "bystander T cells",
+    "CD39",
+    "CD8+ T cells",
+    "tumor-infiltrating lymphocytes",
+    "Epstein-Barr virus",
+    "cytomegalovirus",
+    "influenza virus",
+    "neoantigen"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "15a85aa837ae12b10042c6e684d99326f182a4098c2136d1c4414c36ba53f350"
+   }
+  },
+  {
+   "id": "rec_cd4_th1_mutation_specific_til_cholangiocarcinoma",
+   "domain": "immune_recognition",
+   "statement": "In one patient with metastatic cholangiocarcinoma, adoptive transfer of TIL containing about 25% mutation-specific polyfunctional T helper 1 cells was followed by a decrease in target lesions and prolonged disease stabilization. After the disease progressed, retreatment with a >95% pure population of mutation-reactive T helper 1 cells was again followed by tumor regression.",
+   "quote": "After adoptive transfer of TIL containing about 25% mutation-specific polyfunctional T(H)1 cells, the patient achieved a decrease in target lesions with prolonged stabilization of disease. Upon disease progression, the patient was retreated with a >95% pure population of mutation-reactive T(H)1 cells and again experienced tumor regression.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "24812403",
+    "doi": "10.1126/science.1251102",
+    "pmcid": "PMC6686185",
+    "citation": "Tran et al. 2014, Science",
+    "title": "Cancer immunotherapy based on mutation-specific CD4+ T cells in a patient with epithelial cancer.",
+    "journal": "Science"
+   },
+   "publication_date": "2014-May",
+   "publication_year": 2014,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Intramural"
+   ],
+   "is_primary_research": true,
+   "study_population": "1 patient with metastatic cholangiocarcinoma whose TIL contained CD4+ Th1 cells recognizing a mutation in ERBB2IP; human",
+   "cancer_type": "cholangiocarcinoma",
+   "measurement_type": "whole-exome sequencing; TIL reactivity testing against mutated antigen; clinical tumor response after adoptive cell transfer",
+   "evidence_strength": "preliminary",
+   "strength_rationale": "Single-patient report without a control.",
+   "limitations": [
+    "Single patient, so the result cannot be generalized to cholangiocarcinoma or epithelial cancers as a group",
+    "The first infusion gave lesion shrinkage and disease stabilization followed by progression, not a durable complete response",
+    "Uncontrolled treatment, so the contribution of the mutation-specific cells cannot be fully separated from other components of therapy"
+   ],
+   "contradictory_findings": [],
+   "study_family": "nci_sb_cholangio_erbb2ip",
+   "same_patients_as": [],
+   "entities": [
+    "ERBB2IP",
+    "CD4+ T cells",
+    "T helper 1",
+    "tumor-infiltrating lymphocytes",
+    "adoptive cell transfer",
+    "whole-exome sequencing",
+    "cholangiocarcinoma",
+    "neoantigen"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "12f5dc0e7684a483ee825bc48cfb91cc99c0673d1bb5ccef6fe9ca84d8644ac9"
+   }
+  },
+  {
+   "id": "rec_donor_repertoire_neoantigen_reactivity",
+   "domain": "immune_recognition",
+   "statement": "Naive T cells from healthy blood donors responded to 11 of 57 predicted HLA-A*02:01-binding neoantigen epitopes from three patients. Many of these epitopes had been neglected in vivo by the patients' own tumor-infiltrating lymphocytes.",
+   "quote": "We found that naïve T cell repertoires of healthy blood donors provide a source of neoantigen-specific T cells, responding to 11 of 57 predicted human leukocyte antigen (HLA)-A*02:01-binding epitopes from three patients. Many of the T cell reactivities involved epitopes that in vivo were neglected by patient autologous tumor-infiltrating lymphocytes.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "27198675",
+    "doi": "10.1126/science.aaf2288",
+    "pmcid": "",
+    "citation": "Strønen et al. 2016, Science",
+    "title": "Targeting of cancer neoantigens with donor-derived T cell receptor repertoires.",
+    "journal": "Science"
+   },
+   "publication_date": "2016-Jun",
+   "publication_year": 2016,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "57 predicted HLA-A*02:01-binding epitopes from 3 patients (melanoma), tested against naive T cells of healthy blood donors; human",
+   "cancer_type": "melanoma",
+   "measurement_type": "induction of neoantigen-specific T-cell responses from healthy-donor naive T-cell repertoires against predicted epitopes; comparison with autologous TIL reactivity",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study using epitopes from three patients.",
+   "limitations": [
+    "Epitopes came from only three patients and one HLA allele (HLA-A*02:01)",
+    "Even with donor repertoires, only 11 of the 57 predicted epitopes elicited a response",
+    "In vitro recognition of patient-derived melanoma cells; no clinical testing"
+   ],
+   "contradictory_findings": [],
+   "study_family": "stronen_2016_donor_tcr",
+   "same_patients_as": [],
+   "entities": [
+    "neoantigen",
+    "donor-derived T cells",
+    "T cell receptor",
+    "HLA-A*02:01",
+    "naive T cell repertoire",
+    "tumor-infiltrating lymphocytes",
+    "melanoma",
+    "epitope prediction"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "cd6a1723319c4fe86964c8c5b5c469692717beff3bfc4731696bce1e35dfdb70"
+   }
+  },
+  {
+   "id": "rec_exome_mining_mutated_antigens_melanoma",
+   "domain": "immune_recognition",
+   "statement": "Screening candidate epitopes derived from tumor whole-exome sequence data identified mutated antigens, expressed on autologous tumor cells, that were recognized by bulk TIL lines from three melanoma patients. These TIL lines were associated with objective tumor regressions after adoptive transfer.",
+   "quote": "Using this approach, we identified mutated antigens expressed on autologous tumor cells that were recognized by three bulk TIL lines from three individuals with melanoma that were associated with objective tumor regressions following adoptive transfer.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "23644516",
+    "doi": "10.1038/nm.3161",
+    "pmcid": "PMC3757932",
+    "citation": "Robbins et al. 2013, Nat Med",
+    "title": "Mining exomic sequencing data to identify mutated antigens recognized by adoptively transferred tumor-reactive T cells.",
+    "journal": "Nat Med"
+   },
+   "publication_date": "2013-Jun",
+   "publication_year": 2013,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article"
+   ],
+   "is_primary_research": true,
+   "study_population": "3 individuals with melanoma whose bulk TIL lines were associated with objective regression after adoptive transfer; human",
+   "cancer_type": "melanoma",
+   "measurement_type": "whole-exome sequencing; MHC-binding algorithm epitope prediction; synthetic candidate epitope recognition assays with bulk TIL",
+   "evidence_strength": "preliminary",
+   "strength_rationale": "Proof-of-concept screening approach shown in three selected patients in one report.",
+   "limitations": [
+    "Only three patients, all selected because their TIL were associated with objective regression",
+    "Candidate epitopes were pre-filtered with an MHC-binding algorithm, so antigens missed by the prediction would not be detected",
+    "Recognition of a mutated antigen by TIL is associated with, not shown to cause, the regressions"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In a 75-patient gastrointestinal cancer series, in vitro T-cell recognition assays found that only 1.6% of gene products encoded by somatic nonsynonymous mutations were immunogenic, so most sequenced mutations are not T-cell targets.",
+     "pmid": "31164343",
+     "citation": "Parkhurst et al. 2019, Cancer Discov",
+     "doi": "10.1158/2159-8290.CD-18-1494"
+    }
+   ],
+   "study_family": "robbins_2013_melanoma_til_exome",
+   "same_patients_as": [],
+   "entities": [
+    "neoantigen",
+    "mutated antigens",
+    "whole-exome sequencing",
+    "MHC binding prediction",
+    "tumor-infiltrating lymphocytes",
+    "adoptive cell transfer",
+    "melanoma"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "294b5842951d5b7983e4cf6595a5c776db1e01ad44d9f4e6ba6d8aaa5fb69c79"
+   }
+  },
+  {
+   "id": "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+   "domain": "immune_recognition",
+   "statement": "In gastrointestinal cancers, 124 neoantigen-reactive TIL populations were identified and all but one of the neoantigenic determinants were unique. Only 1.6% of the gene products encoded by somatic nonsynonymous mutations were immunogenic in in vitro T-cell recognition assays.",
+   "quote": "In total, 124 neoantigen-reactive TIL populations were identified, and all but one of the neoantigenic determinants were unique. The results of in vitro T-cell recognition assays demonstrated that 1.6% of the gene products encoded by somatic nonsynonymous mutations were immunogenic.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "31164343",
+    "doi": "10.1158/2159-8290.CD-18-1494",
+    "pmcid": "PMC7138461",
+    "citation": "Parkhurst et al. 2019, Cancer Discov",
+    "title": "Unique Neoantigens Arise from Somatic Mutations in Patients with Gastrointestinal Cancers.",
+    "journal": "Cancer Discov"
+   },
+   "publication_date": "2019-Aug",
+   "publication_year": 2019,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article"
+   ],
+   "is_primary_research": true,
+   "study_population": "75 patients with common gastrointestinal cancers (neoantigen-reactive TIL identified in 62, 83%); human",
+   "cancer_type": "gastrointestinal cancers",
+   "measurement_type": "whole-exome sequencing; high-throughput immunologic screening of mutant gene products; in vitro T-cell recognition assays with TIL",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One 75-patient series from a single programme.",
+   "limitations": [
+    "Recognition was measured in vitro with cultured TIL, which does not show that the cells control tumor in vivo",
+    "Series limited to gastrointestinal cancers; frequencies may differ in other tumor types",
+    "Only mutations identified by whole-exome sequencing were screened"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In ovarian and colorectal cancer, the capacity to recognize autologous tumor was limited to approximately 10% of intratumoral CD8+ T cells, and in two of four patient samples no tumor-reactive TCRs were identified despite T-cell infiltration.",
+     "pmid": "30510250",
+     "citation": "Scheper et al. 2019, Nat Med",
+     "doi": "10.1038/s41591-018-0266-5"
+    }
+   ],
+   "study_family": "nci_sb_gi_til",
+   "same_patients_as": [
+    "27959684"
+   ],
+   "entities": [
+    "neoantigen",
+    "tumor-infiltrating lymphocytes",
+    "whole-exome sequencing",
+    "somatic nonsynonymous mutations",
+    "immunogenicity",
+    "gastrointestinal cancer",
+    "private neoantigens"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "612e421e55252a9cb6352ca6d17e125f66e786498becb836764b9ab20cad28be"
+   }
+  },
+  {
+   "id": "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+   "domain": "immune_recognition",
+   "statement": "In ovarian and colorectal cancer, only about 10% of intratumoral CD8+ T cells were able to recognize autologous tumor. In two of four patient samples no tumor-reactive TCRs were identified even though the tumors were infiltrated by T cells, so T-cell infiltration alone does not establish tumor recognition.",
+   "quote": "Data obtained demonstrate that a capacity to recognize autologous tumor is limited to approximately 10% of intratumoral CD8+ T cells. Furthermore, in two of four patient samples tested, no tumor-reactive TCRs were identified, despite infiltration of their tumors by T cells.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "30510250",
+    "doi": "10.1038/s41591-018-0266-5",
+    "pmcid": "",
+    "citation": "Scheper et al. 2019, Nat Med",
+    "title": "Low and variable tumor reactivity of the intratumoral TCR repertoire in human cancers.",
+    "journal": "Nat Med"
+   },
+   "publication_date": "2019-Jan",
+   "publication_year": 2019,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "ovarian and colorectal cancer; four patient samples tested for tumor-reactive TCRs (no other n stated in abstract); human",
+   "cancer_type": "ovarian and colorectal",
+   "measurement_type": "testing of the intratumoral CD8+ TCR repertoire for recognition of autologous tumor",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study with four patient samples.",
+   "limitations": [
+    "Very small sample (four patient samples)",
+    "Only ovarian and colorectal cancer were analyzed",
+    "Reactivity was tested against autologous tumor material in vitro, so recognition that depends on in vivo conditions could be missed"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "Neoantigen-reactive TIL were identified in 62 of 75 (83%) patients with gastrointestinal cancers, which the authors interpret as the majority of common epithelial cancers eliciting immune recognition.",
+     "pmid": "31164343",
+     "citation": "Parkhurst et al. 2019, Cancer Discov",
+     "doi": "10.1158/2159-8290.CD-18-1494"
+    },
+    {
+     "statement": "In metastatic ovarian cancer, 5 of 7 patients had clear, dominant TIL responses to mutated neoantigens.",
+     "pmid": "29853601",
+     "citation": "Deniger et al. 2018, Clin Cancer Res",
+     "doi": "10.1158/1078-0432.CCR-18-0573"
+    }
+   ],
+   "study_family": "scheper_2019_intratumoral_tcr",
+   "same_patients_as": [],
+   "entities": [
+    "T cell receptor repertoire",
+    "CD8+ T cells",
+    "tumor reactivity",
+    "tumor-infiltrating lymphocytes",
+    "ovarian cancer",
+    "colorectal cancer",
+    "bystander T cells"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "ea880bb43a04f35268dc862a47a4ad7ff61bdffcd76dd0923c323c96bc438492"
+   }
+  },
+  {
+   "id": "rec_kras_g12d_til_regression_then_progression",
+   "domain": "immune_recognition",
+   "statement": "In one patient with metastatic colorectal cancer, infusion of HLA-C*08:02-restricted TIL made up of four T-cell clonotypes specific for mutant KRAS G12D was followed by objective regression of all seven lung metastases. One of these lesions had nevertheless progressed at evaluation 9 months after therapy.",
+   "quote": "We observed objective regression of all seven lung metastases after the infusion of approximately 1.11×1011 HLA-C*08:02-restricted tumor-infiltrating lymphocytes that were composed of four different T-cell clonotypes that specifically targeted KRAS G12D. However, one of these lesions had progressed on evaluation 9 months after therapy.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "27959684",
+    "doi": "10.1056/NEJMoa1609279",
+    "pmcid": "PMC5178827",
+    "citation": "Tran et al. 2016, N Engl J Med",
+    "title": "T-Cell Transfer Therapy Targeting Mutant KRAS in Cancer.",
+    "journal": "N Engl J Med"
+   },
+   "publication_date": "2016-Dec",
+   "publication_year": 2016,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Case Reports",
+    "Journal Article"
+   ],
+   "is_primary_research": true,
+   "study_population": "1 patient with metastatic colorectal cancer and seven lung metastases, treated with autologous KRAS G12D-reactive TIL; human case report",
+   "cancer_type": "colorectal",
+   "measurement_type": "TIL clonotype specificity testing; radiographic objective response of metastases after adoptive cell transfer",
+   "evidence_strength": "preliminary",
+   "strength_rationale": "One-patient case report.",
+   "limitations": [
+    "Single patient case report",
+    "Recognition depended on one HLA allele: the abstract reports that the progressing lesion had lost the chromosome 6 haplotype encoding HLA-C*08:02",
+    "Applies only to tumors that express both KRAS G12D and HLA-C*08:02; no control arm"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In the 75-patient gastrointestinal cancer series, all but one of the 124 neoantigenic determinants recognized by TIL were unique, so T-cell reactivity to a determinant shared between patients was the exception.",
+     "pmid": "31164343",
+     "citation": "Parkhurst et al. 2019, Cancer Discov",
+     "doi": "10.1158/2159-8290.CD-18-1494"
+    }
+   ],
+   "study_family": "nci_sb_gi_til",
+   "same_patients_as": [
+    "31164343"
+   ],
+   "entities": [
+    "KRAS G12D",
+    "HLA-C*08:02",
+    "CD8+ T cells",
+    "tumor-infiltrating lymphocytes",
+    "adoptive cell transfer",
+    "colorectal cancer",
+    "HLA loss",
+    "immune evasion"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "a05bf5b0bdea336592b23318b81531a29dd1fdf7e38f9da52a677504b3f6147c"
+   }
+  },
+  {
+   "id": "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+   "domain": "immune_recognition",
+   "statement": "In two patients with stage IV melanoma treated by adoptive T-cell transfer, neoantigens recognized by T cells could be selectively lost from the tumour cell population, either through overall reduced expression of the genes or loss of the mutant alleles.",
+   "quote": "The T-cell-recognized neoantigens can be selectively lost from the tumour cell population, either by overall reduced expression of the genes or loss of the mutant alleles.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "27350335",
+    "doi": "10.1038/nature18945",
+    "pmcid": "",
+    "citation": "Verdegaal et al. 2016, Nature",
+    "title": "Neoantigen landscape dynamics during human melanoma-T cell interactions.",
+    "journal": "Nature"
+   },
+   "publication_date": "2016-Aug",
+   "publication_year": 2016,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "2 patients with stage IV melanoma treated by adoptive T-cell transfer; human",
+   "cancer_type": "melanoma",
+   "measurement_type": "analysis of neoantigen-specific T-cell responses and antigen expression/allele status over time during adoptive T-cell therapy",
+   "evidence_strength": "preliminary",
+   "strength_rationale": "Detailed analysis of only two patients.",
+   "limitations": [
+    "Only two patients",
+    "Melanoma treated with adoptive T-cell transfer; may not generalize to other settings",
+    "Demonstrates antigen loss over time but does not quantify how often it drives clinical resistance"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In a colorectal cancer patient, immune evasion of a KRAS G12D-reactive response occurred not by neoantigen loss but by loss of the HLA-C*08:02 allele restricting the response.",
+     "pmid": "27959684",
+     "citation": "Tran et al. 2016, N Engl J Med",
+     "doi": "10.1056/NEJMoa1609279"
+    }
+   ],
+   "study_family": "verdegaal_2016_melanoma_dynamics",
+   "same_patients_as": [],
+   "entities": [
+    "neoantigen",
+    "immunoediting",
+    "adoptive cell transfer",
+    "antigen loss",
+    "allele loss",
+    "tumor-infiltrating lymphocytes",
+    "melanoma",
+    "immune evasion"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "afd8dc70249346e02f0000b5c8ec68e068df6a50267024a137b668a5ec47d63a"
+   }
+  },
+  {
+   "id": "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+   "domain": "immune_recognition",
+   "statement": "Among melanoma-infiltrating CD8+ T cells, non-tumour-reactive cells were enriched for viral specificities and had a non-exhausted memory phenotype. Melanoma-reactive cells were predominantly exhausted and rarely acquired memory properties.",
+   "quote": "Non-tumour-reactive T cells were enriched for viral specificities and exhibited a non-exhausted memory phenotype, whereas melanoma-reactive lymphocytes predominantly displayed an exhausted state that encompassed diverse levels of differentiation but rarely acquired memory properties.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "34290406",
+    "doi": "10.1038/s41586-021-03704-y",
+    "pmcid": "PMC9187974",
+    "citation": "Oliveira et al. 2021, Nature",
+    "title": "Phenotype, specificity and avidity of antitumour CD8+ T cells in melanoma.",
+    "journal": "Nature"
+   },
+   "publication_date": "2021-Aug",
+   "publication_year": 2021,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ],
+   "is_primary_research": true,
+   "study_population": "melanoma-infiltrating lymphocytes from patients with melanoma; n not stated in abstract",
+   "cancer_type": "melanoma",
+   "measurement_type": "single-cell linking of TCR antigen specificity to cellular phenotype of tumour-infiltrating CD8+ T cells",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One single-cell study; patient numbers not given in the abstract.",
+   "limitations": [
+    "Number of patients not stated in abstract",
+    "Melanoma only",
+    "Phenotype and specificity are linked by association in a cross-sectional analysis"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In lung and colorectal cancer, bystander (non-tumour-specific) CD8+ TILs had diverse phenotypes that overlapped with tumour-specific cells and were distinguished by lack of CD39.",
+     "pmid": "29769722",
+     "citation": "Simoni et al. 2018, Nature",
+     "doi": "10.1038/s41586-018-0130-2"
+    }
+   ],
+   "study_family": "oliveira_2021_melanoma_tcr",
+   "same_patients_as": [],
+   "entities": [
+    "T cell exhaustion",
+    "CD8+ T cells",
+    "T cell receptor",
+    "tumour specificity",
+    "viral specificity",
+    "memory phenotype",
+    "melanoma",
+    "single-cell sequencing"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "9aeb3726126910f347d300a8d803376057bc882ffe9549c0c9f9c23522b3207f"
+   }
+  },
+  {
+   "id": "rec_mouse_sarcoma_tcell_dependent_immunoediting",
+   "domain": "immune_recognition",
+   "statement": "In a mouse sarcoma (d42m1), immunoediting occurred through T-cell-dependent immunoselection that favoured outgrowth of pre-existing tumour cell clones lacking the highly antigenic mutant spectrin-beta2 and other potential strong antigens.",
+   "quote": "We also demonstrate that cancer immunoediting of d42m1 occurs via a T-cell-dependent immunoselection process that promotes outgrowth of pre-existing tumour cell clones lacking highly antigenic mutant spectrin-β2 and other potential strong antigens.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "22318521",
+    "doi": "10.1038/nature10755",
+    "pmcid": "PMC3874809",
+    "citation": "Matsushita et al. 2012, Nature",
+    "title": "Cancer exome analysis reveals a T-cell-dependent mechanism of cancer immunoediting.",
+    "journal": "Nature"
+   },
+   "publication_date": "2012-Feb",
+   "publication_year": 2012,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "methylcholanthrene-induced sarcomas derived from immunodeficient Rag2-/- mice (d42m1 line); mouse; n not stated in abstract",
+   "cancer_type": "methylcholanthrene-induced sarcoma (mouse model)",
+   "measurement_type": "massively parallel sequencing of expressed mutations; MHC class I prediction algorithms; antigen expression cloning; tumour outgrowth in mice",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One mouse study centred on a single sarcoma line.",
+   "limitations": [
+    "Mouse model; not human data",
+    "Based on one carcinogen-induced sarcoma line (d42m1)",
+    "Number of animals not stated in abstract"
+   ],
+   "contradictory_findings": [],
+   "study_family": "matsushita_2012_mouse_sarcoma",
+   "same_patients_as": [],
+   "entities": [
+    "cancer immunoediting",
+    "spectrin-beta2",
+    "rejection antigen",
+    "Rag2-/- mice",
+    "methylcholanthrene sarcoma",
+    "immunoselection",
+    "exome sequencing",
+    "MHC class I prediction"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "e23492f0724105a61417507ede187809d867c4142eac18084d5b1fe70b687659"
+   }
+  },
+  {
+   "id": "rec_neoantigen_fitness_model_predicts_survival",
+   "domain": "immune_recognition",
+   "statement": "A neoantigen fitness model based on the immune interactions of neoantigens predicted survival in anti-CTLA-4-treated melanoma patients and anti-PD-1-treated lung cancer patients.",
+   "quote": "Our model predicts survival in anti-CTLA-4-treated patients with melanoma and anti-PD-1-treated patients with lung cancer.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "29132144",
+    "doi": "10.1038/nature24473",
+    "pmcid": "PMC6137806",
+    "citation": "Łuksza et al. 2017, Nature",
+    "title": "A neoantigen fitness model predicts tumour response to checkpoint blockade immunotherapy.",
+    "journal": "Nature"
+   },
+   "publication_date": "2017-Nov",
+   "publication_year": 2017,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ],
+   "is_primary_research": true,
+   "study_population": "anti-CTLA-4-treated patients with melanoma and anti-PD-1-treated patients with lung cancer; n not stated in abstract",
+   "cancer_type": "melanoma and lung",
+   "measurement_type": "computational neoantigen fitness model (relative MHC binding affinity versus wild type; sequence similarity to known antigens) related to survival",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One modelling study applied to existing treated cohorts; cohort sizes not given in the abstract.",
+   "limitations": [
+    "Cohort sizes not stated in abstract",
+    "Presentation and T-cell recognition are estimated computationally, not measured",
+    "Retrospective association with survival; not a prospective test of the model"
+   ],
+   "contradictory_findings": [],
+   "study_family": "luksza_2017_fitness_model",
+   "same_patients_as": [],
+   "entities": [
+    "neoantigen fitness model",
+    "MHC binding affinity",
+    "checkpoint blockade",
+    "anti-CTLA-4",
+    "anti-PD-1",
+    "tumor subclones",
+    "survival",
+    "neoantigen quality"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "8e581729576e9b351f33bf6285d7b7b215002616f5594054de943138a3634a6b"
+   }
+  },
+  {
+   "id": "rec_neotcr_signature_half_of_predicted_tcrs_reactive",
+   "domain": "immune_recognition",
+   "statement": "When 73 TCR clonotypes predicted from a transcriptomic signature of neoantigen-reactive TILs were tested prospectively, half recognized tumor antigens or autologous tumors. The other half did not, so the signature alone does not establish reactivity.",
+   "quote": "Prospective prediction and testing of 73 NeoTCR signature-derived clonotypes demonstrated that half of the tested TCRs recognized tumor antigens or autologous tumors.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "35113651",
+    "doi": "10.1126/science.abl5447",
+    "pmcid": "PMC8996692",
+    "citation": "Lowery et al. 2022, Science",
+    "title": "Molecular signatures of antitumor neoantigen-reactive T cells from metastatic human cancers.",
+    "journal": "Science"
+   },
+   "publication_date": "2022-Feb",
+   "publication_year": 2022,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Intramural",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ],
+   "is_primary_research": true,
+   "study_population": "55 neoantigen-specific TCR clonotypes mapped from 10 metastatic human tumors; 73 predicted clonotypes tested prospectively; human",
+   "cancer_type": "metastatic human cancers (types not stated in abstract)",
+   "measurement_type": "single-cell transcriptomes linked to TCR clonotypes; functional testing of predicted TCRs against tumor antigens or autologous tumor",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study of 10 tumors.",
+   "limitations": [
+    "Signature derived from only 10 metastatic tumors",
+    "Half of the signature-predicted TCRs were not shown to recognize tumor antigens or autologous tumor",
+    "Tumor types are not specified in the abstract"
+   ],
+   "contradictory_findings": [],
+   "study_family": "lowery_2022_neotcr_signatures",
+   "same_patients_as": [],
+   "entities": [
+    "NeoTCR signature",
+    "T cell receptor",
+    "single-cell transcriptomics",
+    "neoantigen",
+    "tumor-infiltrating lymphocytes",
+    "T cell dysfunction",
+    "CD4+ T cells",
+    "CD8+ T cells"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "cfd1c115e3397e4a63b1433108570cbac1c658bf07989dffaa7925a5320f5360"
+   }
+  },
+  {
+   "id": "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion",
+   "domain": "immune_recognition",
+   "statement": "In early-stage untreated non-small-cell lung cancer, sparsely infiltrated tumours showed waning neoantigen editing, indicating historical immune editing, or copy-number loss of previously clonal neoantigens. Immune-infiltrated regions showed ongoing immunoediting, through either HLA loss of heterozygosity or depletion of expressed neoantigens.",
+   "quote": "Sparsely infiltrated tumours exhibited a waning of neoantigen editing during tumour evolution, indicative of historical immune editing, or copy-number loss of previously clonal neoantigens. Immune-infiltrated tumour regions exhibited ongoing immunoediting, with either loss of heterozygosity in human leukocyte antigens or depletion of expressed neoantigens.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "30894752",
+    "doi": "10.1038/s41586-019-1032-7",
+    "pmcid": "PMC6954100",
+    "citation": "Rosenthal et al. 2019, Nature",
+    "title": "Neoantigen-directed immune escape in lung cancer evolution.",
+    "journal": "Nature"
+   },
+   "publication_date": "2019-Mar",
+   "publication_year": 2019,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "258 tumour regions from 88 early-stage, untreated non-small-cell lung cancers; human (TRACERx cohort per build notes)",
+   "cancer_type": "non-small-cell lung cancer",
+   "measurement_type": "multi-region RNA sequencing; histopathology-assessed tumour-infiltrating lymphocyte estimates; neoantigen and HLA loss-of-heterozygosity analysis",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One multi-region cohort of 88 tumours.",
+   "limitations": [
+    "Immunoediting is inferred from genomic and expression patterns, not observed directly",
+    "Neoantigens are predicted, not confirmed as T-cell targets",
+    "Early-stage untreated NSCLC only"
+   ],
+   "contradictory_findings": [],
+   "study_family": "tracerx_lung",
+   "same_patients_as": [
+    "32461698"
+   ],
+   "entities": [
+    "immunoediting",
+    "HLA loss of heterozygosity",
+    "neoantigen",
+    "RNA sequencing",
+    "tumour-infiltrating lymphocytes",
+    "non-small-cell lung cancer",
+    "immune escape",
+    "copy-number loss"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "a7fd5f0d82c20498c40690fb097a3a4dc243ae4fd6bde75fdcd86bfe15577f9b"
+   }
+  },
+  {
+   "id": "rec_ovarian_til_neoantigen_responses_unique_mutations",
+   "domain": "immune_recognition",
+   "statement": "Of seven women with metastatic ovarian cancer, five had clear, dominant TIL responses to mutated neoantigens. The neoantigens were restricted by HLA class I and class II alleles and appeared to arise mainly from random somatic mutations unique to each patient.",
+   "quote": "Seven women with metastatic ovarian cancer were evaluated, and 5 patients had clear, dominant T-cell responses to mutated neoantigens, which were corroborated by comparison with the wild-type sequence, identification of the minimal epitope, human leukocyte antigen (HLA) restriction element(s), and neoantigen-specific T-cell receptor(s). Mutated neoantigens were restricted by HLA-B, -C, -DP, -DQ, and/or -DR alleles and appeared to principally arise from random, somatic mutations unique to each patient.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "29853601",
+    "doi": "10.1158/1078-0432.CCR-18-0573",
+    "pmcid": "PMC6239943",
+    "citation": "Deniger et al. 2018, Clin Cancer Res",
+    "title": "T-cell Responses to TP53 \"Hotspot\" Mutations and Unique Neoantigens Expressed by Human Ovarian Cancers.",
+    "journal": "Clin Cancer Res"
+   },
+   "publication_date": "2018-Nov",
+   "publication_year": 2018,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Intramural"
+   ],
+   "is_primary_research": true,
+   "study_population": "7 women with metastatic ovarian cancer (5 with clear, dominant neoantigen responses); human",
+   "cancer_type": "ovarian",
+   "measurement_type": "whole-exome and transcriptome sequencing; coculture of TIL fragment cultures with autologous antigen-presenting cells expressing all mutated neoepitopes; IFN-gamma secretion and 4-1BB upregulation",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One prospective series of seven patients.",
+   "limitations": [
+    "Only seven patients",
+    "Responses were measured in vitro on expanded TIL cultures, which may not reflect frequencies or function in the tumour",
+    "Most neoantigens were unique to each patient, which limits use as shared targets"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In ovarian and colorectal cancer, the capacity to recognize autologous tumor was limited to approximately 10% of intratumoral CD8+ T cells, and in two of four patient samples no tumor-reactive TCRs were identified despite T-cell infiltration.",
+     "pmid": "30510250",
+     "citation": "Scheper et al. 2019, Nat Med",
+     "doi": "10.1038/s41591-018-0266-5"
+    }
+   ],
+   "study_family": "nci_sb_ovarian_til",
+   "same_patients_as": [],
+   "entities": [
+    "TP53 hotspot mutations",
+    "neoantigen",
+    "tumor-infiltrating lymphocytes",
+    "HLA class II",
+    "IFN-gamma",
+    "4-1BB",
+    "ovarian cancer",
+    "whole-exome sequencing"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "2926759665a5c04bff0d3e2e41c45933ad7ec27bb7ff150da8f7ad43ca5042e3"
+   }
+  },
+  {
+   "id": "rec_pd1_circulating_neoantigen_specific_cd8",
+   "domain": "immune_recognition",
+   "statement": "Neoantigen-specific lymphocytes were found in the peripheral blood of three of four melanoma patients. They were present at low frequency and were found in the CD8+PD-1+ but not the CD8+PD-1- population, targeting 3, 3 and 1 unique patient-specific neoantigens.",
+   "quote": "By using a high-throughput personalized screening approach, we identified neoantigen-specific lymphocytes in the peripheral blood of three of four melanoma patients. Despite their low frequency in the circulation, we found that CD8(+)PD-1(+), but not CD8(+)PD-1(-), cell populations had lymphocytes that targeted 3, 3 and 1 unique, patient-specific neoantigens, respectively.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "26901407",
+    "doi": "10.1038/nm.4051",
+    "pmcid": "PMC7446107",
+    "citation": "Gros et al. 2016, Nat Med",
+    "title": "Prospective identification of neoantigen-specific lymphocytes in the peripheral blood of melanoma patients.",
+    "journal": "Nat Med"
+   },
+   "publication_date": "2016-Apr",
+   "publication_year": 2016,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Intramural"
+   ],
+   "is_primary_research": true,
+   "study_population": "4 melanoma patients (neoantigen-specific blood lymphocytes found in 3); human",
+   "cancer_type": "melanoma",
+   "measurement_type": "high-throughput personalized neoantigen screening of sorted CD8+PD-1+ and CD8+PD-1- peripheral blood lymphocytes",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study of four patients.",
+   "limitations": [
+    "Only four patients, and no neoantigen-specific circulating cells were identified in one of them",
+    "The cells were at low frequency in the circulation and only one to three neoantigens were detected per patient",
+    "Melanoma only; not shown for other cancer types"
+   ],
+   "contradictory_findings": [],
+   "study_family": "gros_2016_melanoma_pd1_blood",
+   "same_patients_as": [],
+   "entities": [
+    "PD-1",
+    "CD8+ T cells",
+    "peripheral blood lymphocytes",
+    "neoantigen",
+    "melanoma",
+    "T cell receptor",
+    "biomarker"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "a424ce362ce55d79fb4ef822b540daec96479513113806126ae4fca640a4d9f6"
+   }
+  },
+  {
+   "id": "rec_pdac_neoantigen_quality_not_quantity",
+   "domain": "immune_recognition",
+   "statement": "In pancreatic ductal adenocarcinoma, a neoantigen quality model (differential presentation and homology to infectious disease-derived peptides) identified long-term survivors in two independent datasets. A model based on neoantigen number alone did not.",
+   "quote": "A neoantigen quality fitness model conferring greater immunogenicity to neoantigens with differential presentation and homology to infectious disease-derived peptides identified long-term survivors in two independent datasets, whereas a neoantigen quantity model ascribing greater immunogenicity to increasing neoantigen number alone did not.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "29132146",
+    "doi": "10.1038/nature24462",
+    "pmcid": "PMC6145146",
+    "citation": "Balachandran et al. 2017, Nature",
+    "title": "Identification of unique neoantigen qualities in long-term survivors of pancreatic cancer.",
+    "journal": "Nature"
+   },
+   "publication_date": "2017-Nov",
+   "publication_year": 2017,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ],
+   "is_primary_research": true,
+   "study_population": "patients with pancreatic ductal adenocarcinoma including long-term survivors, in two independent datasets; n not stated in abstract",
+   "cancer_type": "pancreatic ductal adenocarcinoma",
+   "measurement_type": "whole-exome sequencing; in silico neoantigen prediction; neoantigen quality fitness model related to survival",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One publication, although the model was tested in two independent datasets within it.",
+   "limitations": [
+    "Dataset sizes not stated in abstract",
+    "Neoantigen quality is computed in silico; the survival analysis is an association, not a causal test",
+    "Pancreatic cancer only"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In metastatic urothelial cancer treated with atezolizumab, response was associated with high neoantigen or tumour mutation burden, i.e. a quantity measure did carry information in that setting.",
+     "pmid": "29443960",
+     "citation": "Mariathasan et al. 2018, Nature",
+     "doi": "10.1038/nature25501"
+    }
+   ],
+   "study_family": "balachandran_2017_pdac_survivors",
+   "same_patients_as": [],
+   "entities": [
+    "neoantigen quality",
+    "neoantigen burden",
+    "MUC16",
+    "molecular mimicry",
+    "pancreatic ductal adenocarcinoma",
+    "long-term survivors",
+    "whole-exome sequencing",
+    "CD8+ T cells"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "3bb1ca65eaf59689e8aadb62b6bb162e4fd1f14307e24bcdcb82ed86a1c32966"
+   }
+  },
+  {
+   "id": "rec_tcr_offtarget_cross_reactivity_preclinical_miss",
+   "domain": "immune_recognition",
+   "statement": "Preclinical in vitro analysis of an affinity-enhanced MAGE A3 TCR did not reveal off-target activity, but post-event investigations showed cross-recognition of an off-target peptide. Amino acid scanning identified a peptide from the muscle protein Titin as the alternative target and the most likely cause of the observed in vivo toxicity.",
+   "quote": "We present a description of the preclinical in vitro functional analysis of the MAGE A3 TCR, which failed to reveal any evidence of off-target activity, and a full analysis of the post-SAE in vitro investigations, which reveal cross-recognition of an off-target peptide. Using an amino acid scanning approach, a peptide from the muscle protein Titin (ESDPIVAQY) was identified as an alternative target for the MAGE A3 TCR and the most likely cause of in vivo toxicity.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "23926201",
+    "doi": "10.1126/scitranslmed.3006034",
+    "pmcid": "PMC6002776",
+    "citation": "Cameron et al. 2013, Sci Transl Med",
+    "title": "Identification of a Titin-derived HLA-A1-presented peptide as a cross-reactive target for engineered MAGE A3-directed T cells.",
+    "journal": "Sci Transl Med"
+   },
+   "publication_date": "2013-Aug",
+   "publication_year": 2013,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "engineered T cells expressing an affinity-enhanced HLA-A*01-restricted MAGE A3 TCR, given to patients (n not stated in abstract); human plus in vitro assays",
+   "cancer_type": "not cancer-specific (MAGE A3-targeted engineered T cells)",
+   "measurement_type": "in vitro functional TCR assays; amino acid scanning to map the cross-reactive peptide",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One report analysing an engineered TCR and its off-target reactivity.",
+   "limitations": [
+    "Standard preclinical in vitro assays did not detect the cross-reactivity, limiting their predictive value",
+    "Patient numbers not stated in abstract",
+    "Findings concern one specific affinity-enhanced TCR and may not generalize to other engineered TCRs"
+   ],
+   "contradictory_findings": [],
+   "study_family": "cameron_2013_mage_a3_tcr",
+   "same_patients_as": [],
+   "entities": [
+    "MAGE A3",
+    "Titin",
+    "affinity-enhanced TCR",
+    "cross-reactivity",
+    "HLA-A*01",
+    "engineered T cells",
+    "off-target toxicity",
+    "cancer-testis antigen"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "65c2350fa0576e458be8f79c940162d5afe228576374718ff96af48edb84b445"
+   }
+  },
+  {
    "id": "reactome_r_hsa_877300",
    "domain": "tumor_microenvironment",
    "statement": "Interferon-gamma signals through its receptor, JAK1 and JAK2, and STAT1; this pathway switches on antigen-presentation genes among others, which is why JAK1/JAK2 loss can blunt a tumor's response to interferon-gamma.",
@@ -2839,6 +4185,1049 @@
     "match": "all_listed_genes_are_participants",
     "reactome_release": "98",
     "n_participants": 183
+   }
+  },
+  {
+   "id": "tme_b_cell_markers_differentiate_icb_responders",
+   "domain": "tumor_microenvironment",
+   "statement": "In immune checkpoint blockade-treated melanoma, B cell markers were the most differentially expressed genes in the tumours of responders versus non-responders, and B cells localized within tertiary lymphoid structures.",
+   "quote": "here we performed bulk RNA sequencing and found that B cell markers were the most differentially expressed genes in the tumours of responders versus non-responders.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "31942075",
+    "doi": "10.1038/s41586-019-1922-8",
+    "pmcid": "PMC8762581",
+    "citation": "Helmink et al. 2020, Nature",
+    "title": "B cells and tertiary lymphoid structures promote immunotherapy response.",
+    "journal": "Nature"
+   },
+   "publication_date": "2020-Jan",
+   "publication_year": 2020,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ],
+   "is_primary_research": true,
+   "study_population": "patients with melanoma (and renal cell carcinoma in corroborating cohorts) treated with immune checkpoint blockade; n not stated in abstract; human",
+   "cancer_type": "melanoma",
+   "measurement_type": "bulk and single-cell RNA sequencing; computational immune composition (MCP-counter); histology; mass cytometry",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study, corroborated internally across two additional ICB cohorts.",
+   "limitations": [
+    "Patient numbers not stated in abstract",
+    "Mainly melanoma; generalization to other cancers not established",
+    "Associative gene expression findings; functional role of B cells inferred, not proven"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In soft-tissue sarcoma, B cells were reported to be the strongest prognostic factor even accounting for CD8+ T cells and cytotoxic content.",
+     "pmid": "31942077",
+     "citation": "Petitprez et al. 2020, Nature",
+     "doi": "10.1038/s41586-019-1906-8"
+    }
+   ],
+   "study_family": "helmink_2020_bcells_tls",
+   "same_patients_as": [],
+   "entities": [
+    "B cells",
+    "tertiary lymphoid structures",
+    "immune checkpoint blockade",
+    "RNA sequencing",
+    "mass cytometry",
+    "melanoma",
+    "switched memory B cells",
+    "MCP-counter"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "37604cb6055bd8bd0e1ff579b69ce14300a8967ba01bd81d07a347e8f4666e1b"
+   }
+  },
+  {
+   "id": "tme_b_cells_strongest_prognostic_factor_sarcoma",
+   "domain": "tumor_microenvironment",
+   "statement": "In soft-tissue sarcoma, an immune-high class defined by tertiary lymphoid structures rich in B cells had improved outcomes, and B cells were the strongest prognostic factor even in the context of high or low CD8+ T cells and cytotoxic content.",
+   "quote": "B cells are the strongest prognostic factor even in the context of high or low CD8+ T cells and cytotoxic contents.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "31942077",
+    "doi": "10.1038/s41586-019-1906-8",
+    "pmcid": "",
+    "citation": "Petitprez et al. 2020, Nature",
+    "title": "B cells are associated with survival and immunotherapy response in sarcoma.",
+    "journal": "Nature"
+   },
+   "publication_date": "2020-Jan",
+   "publication_year": 2020,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "608 soft-tissue sarcoma tumours classified by tumour microenvironment, with an independent validation cohort and a phase 2 pembrolizumab trial; human",
+   "cancer_type": "soft-tissue sarcoma",
+   "measurement_type": "gene expression profiling with immune-based classification; in situ validation; response to PD-1 blockade in a phase 2 trial",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study across subtypes with in situ validation and a phase 2 response readout.",
+   "limitations": [
+    "Soft-tissue sarcoma comprises many subtypes, limiting per-subtype conclusions",
+    "The phase 2 pembrolizumab response data involve small numbers",
+    "Prognostic associations are correlative"
+   ],
+   "contradictory_findings": [],
+   "study_family": "petitprez_2020_bcells_sarcoma",
+   "same_patients_as": [],
+   "entities": [
+    "B cells",
+    "tertiary lymphoid structures",
+    "soft-tissue sarcoma",
+    "immune classification",
+    "CD8+ T cells",
+    "PD-1 blockade",
+    "prognosis",
+    "pembrolizumab"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "dd1fbef161f66bf0dcb5355d18604c63d5f5b5305770540df24744780debbc4c"
+   }
+  },
+  {
+   "id": "tme_beta_catenin_t_cell_exclusion_resistance",
+   "domain": "tumor_microenvironment",
+   "statement": "In melanoma, tumour-intrinsic active WNT/beta-catenin signalling correlated with absence of a T-cell gene expression signature in human samples, and in autochthonous mouse models it caused T-cell exclusion and resistance to anti-PD-L1/anti-CTLA-4 therapy.",
+   "quote": "Using autochthonous mouse melanoma models we identified the mechanism by which tumour-intrinsic active β-catenin signalling results in T-cell exclusion and resistance to anti-PD-L1/anti-CTLA-4 monoclonal antibody therapy.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "25970248",
+    "doi": "10.1038/nature14404",
+    "pmcid": "",
+    "citation": "Spranger et al. 2015, Nature",
+    "title": "Melanoma-intrinsic β-catenin signalling prevents anti-tumour immunity.",
+    "journal": "Nature"
+   },
+   "publication_date": "2015-Jul",
+   "publication_year": 2015,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "human metastatic melanoma samples and autochthonous mouse melanoma models; n not stated in abstract; human and mouse",
+   "cancer_type": "melanoma",
+   "measurement_type": "molecular analysis of human melanoma gene expression; autochthonous mouse melanoma models of T-cell exclusion and checkpoint-therapy resistance",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study combining a human correlation with a mouse mechanism.",
+   "limitations": [
+    "Human data are correlative; causal mechanism shown in mouse models",
+    "Melanoma only",
+    "Patient numbers not stated in abstract"
+   ],
+   "contradictory_findings": [],
+   "study_family": "spranger_2015_beta_catenin",
+   "same_patients_as": [],
+   "entities": [
+    "WNT signalling",
+    "beta-catenin",
+    "T-cell exclusion",
+    "CD8+ T cells",
+    "anti-PD-L1",
+    "anti-CTLA-4",
+    "melanoma",
+    "immune evasion"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "63bf9698fda6616d8b06d71728245170df5108473f386e6d2cc60649144c58d7"
+   }
+  },
+  {
+   "id": "tme_cibersort_deconvolution_from_expression",
+   "domain": "tumor_microenvironment",
+   "statement": "CIBERSORT estimates the cellular composition of complex tissues, including solid tumors, from bulk gene expression profiles, and outperformed other methods for noise, unknown mixture content and closely related cell types.",
+   "quote": "We introduce CIBERSORT, a method for characterizing cell composition of complex tissues from their gene expression profiles. When applied to enumeration of hematopoietic subsets in RNA mixtures from fresh, frozen and fixed tissues, including solid tumors, CIBERSORT outperformed other methods with respect to noise, unknown mixture content and closely related cell types.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "25822800",
+    "doi": "10.1038/nmeth.3337",
+    "pmcid": "PMC4739640",
+    "citation": "Newman et al. 2015, Nat Methods",
+    "title": "Robust enumeration of cell subsets from tissue expression profiles.",
+    "journal": "Nat Methods"
+   },
+   "publication_date": "2015-May",
+   "publication_year": 2015,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ],
+   "is_primary_research": true,
+   "study_population": "method validation on RNA mixtures from fresh, frozen and fixed tissues including solid tumors; not a patient cohort; human samples and reference profiles",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "computational deconvolution (CIBERSORT) of bulk gene expression into hematopoietic cell subsets",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One method-introduction paper with internal benchmarking.",
+   "limitations": [
+    "A computational estimate, not a direct cell count",
+    "Accuracy depends on the reference gene signatures used",
+    "Performance on closely related or poorly defined cell types is harder"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "A systematic benchmark found transcriptome-based deconvolution is accurate only for well-defined cell-type signatures, and that fuzzy signatures need improvement.",
+     "pmid": "31510660",
+     "citation": "Sturm et al. 2019, Bioinformatics",
+     "doi": "10.1093/bioinformatics/btz363"
+    }
+   ],
+   "study_family": "newman_2015_cibersort",
+   "same_patients_as": [],
+   "entities": [
+    "CIBERSORT",
+    "deconvolution",
+    "gene expression",
+    "immune cell composition",
+    "RNA mixtures",
+    "solid tumors",
+    "cell subsets",
+    "bioinformatics"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "4e608991f4ece00af5a3f6fd9c8902921ac8c96fb9040f8cdbdbfda5f3d0ebe2"
+   }
+  },
+  {
+   "id": "tme_deconvolution_accuracy_depends_on_signatures",
+   "domain": "tumor_microenvironment",
+   "statement": "A systematic benchmark of transcriptome-based cell-type quantification methods showed that computational deconvolution is accurate for well-defined cell-type signatures but that fuzzy cell-type signatures need improvement, qualifying how far these estimates can be trusted.",
+   "quote": "We demonstrate that computational deconvolution performs at high accuracy for well-defined cell-type signatures and propose how fuzzy cell-type signatures can be improved.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "31510660",
+    "doi": "10.1093/bioinformatics/btz363",
+    "pmcid": "PMC6612828",
+    "citation": "Sturm et al. 2019, Bioinformatics",
+    "title": "Comprehensive evaluation of transcriptome-based cell-type quantification methods for immuno-oncology.",
+    "journal": "Bioinformatics"
+   },
+   "publication_date": "2019-Jul",
+   "publication_year": 2019,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "benchmark using a single-cell RNA-seq dataset of about 11,000 tumor-microenvironment cells to simulate bulk samples, across 7 methods, 9 cell types and about 1800 samples; not a patient cohort",
+   "cancer_type": "not cancer-specific",
+   "measurement_type": "benchmarking of seven transcriptome-based immune-cell deconvolution methods against simulated and gold-standard estimates",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One systematic benchmarking study.",
+   "limitations": [
+    "Relies partly on simulated bulk samples derived from single-cell data",
+    "Accuracy is cell-type dependent, low for poorly defined signatures",
+    "Evaluates estimation accuracy, not clinical utility"
+   ],
+   "contradictory_findings": [],
+   "study_family": "sturm_2019_deconvolution_benchmark",
+   "same_patients_as": [],
+   "entities": [
+    "deconvolution",
+    "immuno-oncology",
+    "RNA sequencing",
+    "cell-type quantification",
+    "immune cell composition",
+    "benchmarking",
+    "gene signatures",
+    "bioinformatics"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "f2f0ceaee69d7252a5546474dfa06d7a63a973e424efbc45a4355b94580c7ba6"
+   }
+  },
+  {
+   "id": "tme_foxp3lo_nonsuppressive_better_crc_prognosis",
+   "domain": "tumor_microenvironment",
+   "statement": "In colorectal cancer, FOXP3(lo) non-suppressive T cells differ from suppressive FOXP3(hi) Treg cells, and tumours with abundant FOXP3(lo) T-cell infiltration had significantly better prognosis than those with predominantly FOXP3(hi) Treg infiltration, so FOXP3+ infiltration is not uniformly adverse.",
+   "quote": "Indeed, CRCs with abundant infiltration of FOXP3(lo) T cells showed significantly better prognosis than those with predominantly FOXP3(hi) Treg cell infiltration.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "27111280",
+    "doi": "10.1038/nm.4086",
+    "pmcid": "",
+    "citation": "Saito et al. 2016, Nat Med",
+    "title": "Two FOXP3(+)CD4(+) T cell subpopulations distinctly control the prognosis of colorectal cancers.",
+    "journal": "Nat Med"
+   },
+   "publication_date": "2016-Jun",
+   "publication_year": 2016,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "patients with colorectal cancer; n not stated in abstract; human",
+   "cancer_type": "colorectal",
+   "measurement_type": "classification of tumour-infiltrating FOXP3+ T-cell subpopulations by FOXP3 level and CD45RA; cytokine secretion; prognosis",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study distinguishing FOXP3+ subpopulations by prognosis.",
+   "limitations": [
+    "Patient numbers not stated in abstract",
+    "Colorectal cancer specific; the opposite association is reported in other cancers",
+    "Prognostic association, not a causal intervention"
+   ],
+   "contradictory_findings": [],
+   "study_family": "saito_2016_foxp3_crc",
+   "same_patients_as": [],
+   "entities": [
+    "FOXP3",
+    "regulatory T cells",
+    "colorectal cancer",
+    "CD45RA",
+    "Fusobacterium nucleatum",
+    "tumor-infiltrating lymphocytes",
+    "prognosis",
+    "IL-12"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "e00c44a2573256bca64d69ba187f8197557d1925ad06f7a1439ec70b7471bde5"
+   }
+  },
+  {
+   "id": "tme_glucose_competition_restricts_t_cells",
+   "domain": "tumor_microenvironment",
+   "statement": "In a mouse sarcoma model, glucose consumption by tumor cells metabolically restricted T cells, dampening their mTOR activity, glycolytic capacity and IFN-gamma production and allowing tumor progression; checkpoint blockade restored tumor glucose and T-cell function.",
+   "quote": "Using a mouse sarcoma model, we show that glucose consumption by tumors metabolically restricts T cells, leading to their dampened mTOR activity, glycolytic capacity, and IFN-γ production, thereby allowing tumor progression.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "26321679",
+    "doi": "10.1016/j.cell.2015.08.016",
+    "pmcid": "PMC4864363",
+    "citation": "Chang et al. 2015, Cell",
+    "title": "Metabolic Competition in the Tumor Microenvironment Is a Driver of Cancer Progression.",
+    "journal": "Cell"
+   },
+   "publication_date": "2015-Sep",
+   "publication_year": 2015,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ],
+   "is_primary_research": true,
+   "study_population": "mouse sarcoma models; n not stated in abstract; mouse",
+   "cancer_type": "sarcoma (mouse model)",
+   "measurement_type": "mouse tumor models; T-cell metabolic assays (mTOR activity, glycolysis, IFN-gamma); checkpoint blockade antibodies",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One mechanistic mouse study.",
+   "limitations": [
+    "Mouse model; not human data",
+    "Number of animals not stated in abstract",
+    "Mechanistic model may not capture the full complexity of human tumor metabolism"
+   ],
+   "contradictory_findings": [],
+   "study_family": "chang_2015_metabolic_competition",
+   "same_patients_as": [],
+   "entities": [
+    "glucose",
+    "glycolysis",
+    "mTOR",
+    "IFN-gamma",
+    "PD-L1",
+    "CTLA-4",
+    "T-cell metabolism",
+    "tumor microenvironment"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "fbb13aff306c98c850e17a8d83872253de6b3ad435734421f9e504caff96cd98"
+   }
+  },
+  {
+   "id": "tme_gut_microbiome_icb_limited_reproducibility",
+   "domain": "tumor_microenvironment",
+   "statement": "Across five cohorts of advanced melanoma patients, the gut microbiome was linked to immune checkpoint inhibitor response and progression-free survival, but microbiome-based signatures showed limited reproducibility across cohorts and no single species was a fully consistent biomarker.",
+   "quote": "A machine learning analysis confirmed the link between the microbiome and overall response rates (ORRs) and progression-free survival (PFS) with ICIs but also revealed limited reproducibility of microbiome-based signatures across cohorts.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "35228751",
+    "doi": "10.1038/s41591-022-01695-5",
+    "pmcid": "PMC8938272",
+    "citation": "Lee et al. 2022, Nat Med",
+    "title": "Cross-cohort gut microbiome associations with immune checkpoint inhibitor response in advanced melanoma.",
+    "journal": "Nat Med"
+   },
+   "publication_date": "2022-Mar",
+   "publication_year": 2022,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ],
+   "is_primary_research": true,
+   "study_population": "165 ICI-naive advanced cutaneous melanoma patients plus 147 metagenomic samples from prior studies; human",
+   "cancer_type": "melanoma",
+   "measurement_type": "shotgun metagenomic sequencing of pre-treatment stool; machine learning association with overall response rate and progression-free survival",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Cross-cohort analysis integrating five observational cohorts with prior data; the reproducibility finding is the robust conclusion.",
+   "limitations": [
+    "Observational cohorts with varied collection and clinical factors",
+    "No single consistent microbial biomarker emerged",
+    "Melanoma only; association, not causation"
+   ],
+   "contradictory_findings": [],
+   "study_family": "lee_2022_microbiome_melanoma",
+   "same_patients_as": [],
+   "entities": [
+    "gut microbiome",
+    "metagenomics",
+    "immune checkpoint inhibitors",
+    "Akkermansia muciniphila",
+    "Bifidobacterium",
+    "progression-free survival",
+    "melanoma",
+    "biomarker reproducibility"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "3d05c4460b4fd917c4c013adf653d3aa9a7a6ae41a1821aff88dcd8ba21a4f75"
+   }
+  },
+  {
+   "id": "tme_ifn_gamma_gep_necessary_not_sufficient",
+   "domain": "tumor_microenvironment",
+   "statement": "A pan-tumor T cell-inflamed gene expression profile of IFN-gamma-responsive genes (antigen presentation, chemokine expression, cytotoxic activity and adaptive immune resistance) correlated with benefit from PD-1 blockade, but these features were necessary and not always sufficient for clinical benefit.",
+   "quote": "The T cell-inflamed GEP contained IFN-γ-responsive genes related to antigen presentation, chemokine expression, cytotoxic activity, and adaptive immune resistance, and these features were necessary, but not always sufficient, for clinical benefit.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "28650338",
+    "doi": "10.1172/JCI91190",
+    "pmcid": "PMC5531419",
+    "citation": "Ayers et al. 2017, J Clin Invest",
+    "title": "IFN-γ-related mRNA profile predicts clinical response to PD-1 blockade.",
+    "journal": "J Clin Invest"
+   },
+   "publication_date": "2017-Aug",
+   "publication_year": 2017,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Clinical Trial, Phase I",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "is_primary_research": true,
+   "study_population": "pembrolizumab-treated patients: pilot of 19 melanoma patients, pan-tumor GEP defined in 220 patients across 9 cancers, independently confirmed in 96 head and neck squamous cell carcinoma patients; human",
+   "cancer_type": "pan-cancer",
+   "measurement_type": "RNA-based gene expression profiling (T cell-inflamed GEP) of baseline tumor; compared with PD-L1 immunohistochemistry; clinical benefit",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Learn-and-confirm design across several pembrolizumab studies with an independent confirmation cohort.",
+   "limitations": [
+    "A gene expression signature, not a mechanistic measurement",
+    "The signature was necessary but not sufficient, so it misclassifies some patients",
+    "All data from pembrolizumab-treated patients; may not transfer to other agents"
+   ],
+   "contradictory_findings": [],
+   "study_family": "ayers_2017_tcell_inflamed_gep",
+   "same_patients_as": [],
+   "entities": [
+    "IFN-gamma",
+    "T cell-inflamed gene expression profile",
+    "PD-1",
+    "PD-L1",
+    "antigen presentation",
+    "adaptive immune resistance",
+    "pembrolizumab",
+    "biomarker"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "72b77e30658f19031b28003d02750076a2f7f1d44aadabdc8bcd9d64f7254bf2"
+   }
+  },
+  {
+   "id": "tme_immune_cold_regions_relapse_lung_adeno",
+   "domain": "tumor_microenvironment",
+   "statement": "In lung adenocarcinoma, tumors with more than one immune cold region had a higher risk of relapse, independently of tumor size, stage and number of samples per patient, in the TRACERx cohort and an independent 970-patient cohort.",
+   "quote": "In TRACERx and in an independent multisample cohort of 970 patients with lung adenocarcinoma, tumors with more than one immune cold region had a higher risk of relapse, independently of tumor size, stage and number of samples per patient.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "32461698",
+    "doi": "10.1038/s41591-020-0900-x",
+    "pmcid": "PMC7610840",
+    "citation": "AbdulJabbar et al. 2020, Nat Med",
+    "title": "Geospatial immune variability illuminates differential evolution of lung adenocarcinoma.",
+    "journal": "Nat Med"
+   },
+   "publication_date": "2020-Jul",
+   "publication_year": 2020,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "100 non-small cell lung cancer patients from the TRACERx cohort and an independent multisample cohort of 970 lung adenocarcinoma patients; human",
+   "cancer_type": "lung adenocarcinoma",
+   "measurement_type": "multiregion exome and RNA sequencing integrated with deep-learning spatial histology mapping; relapse risk",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study, with the relapse finding replicated in an independent 970-patient cohort.",
+   "limitations": [
+    "Spatial immune classification depends on the sampling of tumor regions",
+    "Relapse association shown for lung adenocarcinoma, not squamous cell carcinoma",
+    "Observational; immune-evasion mechanism inferred"
+   ],
+   "contradictory_findings": [],
+   "study_family": "tracerx_lung",
+   "same_patients_as": [
+    "30894752"
+   ],
+   "entities": [
+    "TRACERx",
+    "immune cold regions",
+    "spatial histology",
+    "deep learning",
+    "neoantigen",
+    "lung adenocarcinoma",
+    "relapse",
+    "tumor evolution"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "02daddb1f13f9132a95eef5fa9186d53aa3057b49b534745ac9030754437cda7"
+   }
+  },
+  {
+   "id": "tme_immunoscore_predicts_colon_recurrence",
+   "domain": "tumor_microenvironment",
+   "statement": "A consensus Immunoscore based on CD3+ and CD8+ T-cell densities in the tumour and invasive margin provided a reliable estimate of the risk of recurrence in stage I-III colon cancer, supporting its implementation as a new component of a TNM-Immune classification.",
+   "quote": "The Immunoscore provides a reliable estimate of the risk of recurrence in patients with colon cancer. These results support the implementation of the consensus Immunoscore as a new component of a TNM-Immune classification of cancer.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "29754777",
+    "doi": "10.1016/S0140-6736(18)30789-X",
+    "pmcid": "",
+    "citation": "Pagès et al. 2018, Lancet",
+    "title": "International validation of the consensus Immunoscore for the classification of colon cancer: a prognostic and accuracy study.",
+    "journal": "Lancet"
+   },
+   "publication_date": "2018-May",
+   "publication_year": 2018,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "2681 of 3539 stage I-III colon cancer patients across an international consortium of 14 centres in 13 centres/countries, split into training, internal and external validation sets; human",
+   "cancer_type": "colorectal",
+   "measurement_type": "immunohistochemistry and digital pathology quantification of CD3+ and CD8+ T-cell densities; time to recurrence; Cox models",
+   "evidence_strength": "replicated",
+   "strength_rationale": "Prospectively defined assay validated in internal and external cohorts across an international consortium.",
+   "limitations": [
+    "Observational prognostic study, not a treatment trial",
+    "Colon cancer only",
+    "Requires standardized immunohistochemistry and digital pathology to reproduce"
+   ],
+   "contradictory_findings": [],
+   "study_family": "pages_2018_immunoscore",
+   "same_patients_as": [],
+   "entities": [
+    "Immunoscore",
+    "CD3",
+    "CD8",
+    "immunohistochemistry",
+    "digital pathology",
+    "colon cancer",
+    "time to recurrence",
+    "TNM classification"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "3eeaf3dbf8d24845a5da9734949761e01672a1802bf7a14f7d57a5508814a056"
+   }
+  },
+  {
+   "id": "tme_macrophage_tcell_abundance_breast_prognosis",
+   "domain": "tumor_microenvironment",
+   "statement": "In breast cancer, both macrophage abundance and T-cell abundance were prognostic indicators for recurrence-free and overall survival, and in mouse models blocking CSF1R-mediated macrophage recruitment improved response to chemotherapy in a CD8+ T-cell-dependent manner.",
+   "quote": "In this article we demonstrate that both macrophage abundance and T-cell abundance in breast cancer represent prognostic indicators for recurrence-free and overall survival.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "22039576",
+    "doi": "10.1158/2159-8274.CD-10-0028",
+    "pmcid": "PMC3203524",
+    "citation": "DeNardo et al. 2011, Cancer Discov",
+    "title": "Leukocyte complexity predicts breast cancer survival and functionally regulates response to chemotherapy.",
+    "journal": "Cancer Discov"
+   },
+   "publication_date": "2011-Jun",
+   "publication_year": 2011,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ],
+   "is_primary_research": true,
+   "study_population": "human breast cancer samples and mammary tumor-bearing mice; n not stated in abstract; human and mouse",
+   "cancer_type": "breast",
+   "measurement_type": "leukocyte quantification in breast tumors; CSF1R-signaling blockade with paclitaxel in mouse models; survival",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study combining human prognostic data with mouse intervention experiments.",
+   "limitations": [
+    "Patient numbers not stated in abstract",
+    "Causal intervention shown only in mouse models",
+    "Breast cancer only"
+   ],
+   "contradictory_findings": [],
+   "study_family": "denardo_2011_leukocyte_breast",
+   "same_patients_as": [],
+   "entities": [
+    "macrophages",
+    "CSF1R",
+    "CSF1",
+    "interleukin-34",
+    "CD8+ T cells",
+    "chemotherapy",
+    "breast cancer",
+    "tumor microenvironment"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "4b8636944674c9e127abba2ba502479304a9e97ad82fdcbe6b6196135c611be7"
+   }
+  },
+  {
+   "id": "tme_myofibroblast_depletion_worsens_pdac",
+   "domain": "tumor_microenvironment",
+   "statement": "In pancreatic cancer, genetically depleting alpha-SMA+ myofibroblasts produced more invasive, undifferentiated tumors with enhanced hypoxia, epithelial-to-mesenchymal transition and cancer stem cells, and diminished animal survival, so stromal fibroblasts can restrain rather than only promote this cancer.",
+   "quote": "Depletion starting at either noninvasive precursor (pancreatic intraepithelial neoplasia) or the PDAC stage led to invasive, undifferentiated tumors with enhanced hypoxia, epithelial-to-mesenchymal transition, and cancer stem cells, with diminished animal survival.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "24856586",
+    "doi": "10.1016/j.ccr.2014.04.005",
+    "pmcid": "PMC4180632",
+    "citation": "Özdemir et al. 2014, Cancer Cell",
+    "title": "Depletion of carcinoma-associated fibroblasts and fibrosis induces immunosuppression and accelerates pancreas cancer with reduced survival.",
+    "journal": "Cancer Cell"
+   },
+   "publication_date": "2014-Jun",
+   "publication_year": 2014,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ],
+   "is_primary_research": true,
+   "study_population": "transgenic mice able to delete alpha-SMA+ myofibroblasts in pancreatic cancer, with a correlation in PDAC patients; mouse and human; n not stated in abstract",
+   "cancer_type": "pancreatic ductal adenocarcinoma",
+   "measurement_type": "conditional genetic depletion of myofibroblasts in mouse PDAC; survival; immune profiling; human stromal density correlation",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One mouse study with a supporting patient correlation.",
+   "limitations": [
+    "Main findings from genetically engineered mice",
+    "Patient numbers not stated in abstract",
+    "Pancreatic cancer specific; alpha-SMA+ depletion may not model pharmacologic CAF targeting"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In urothelial cancer, a TGF-beta signalling signature in fibroblasts was associated with lack of response to PD-L1 blockade and T-cell exclusion.",
+     "pmid": "29443960",
+     "citation": "Mariathasan et al. 2018, Nature",
+     "doi": "10.1038/nature25501"
+    }
+   ],
+   "study_family": "ozdemir_2014_caf_depletion",
+   "same_patients_as": [],
+   "entities": [
+    "carcinoma-associated fibroblasts",
+    "alpha-SMA",
+    "myofibroblasts",
+    "regulatory T cells",
+    "epithelial-mesenchymal transition",
+    "anti-CTLA-4",
+    "pancreatic cancer",
+    "desmoplasia"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "f0a4005ba480ca10a9e58fba56de80b401317449b7d7be5364196805a0e3d646"
+   }
+  },
+  {
+   "id": "tme_pd1_blockade_requires_preexisting_cd8",
+   "domain": "tumor_microenvironment",
+   "statement": "In metastatic melanoma, tumour regression after PD-1 blockade required pre-existing CD8+ T cells that are negatively regulated by PD-1/PD-L1-mediated adaptive immune resistance.",
+   "quote": "Our findings indicate that tumour regression after therapeutic PD-1 blockade requires pre-existing CD8(+) T cells that are negatively regulated by PD-1/PD-L1-mediated adaptive immune resistance.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "25428505",
+    "doi": "10.1038/nature13954",
+    "pmcid": "PMC4246418",
+    "citation": "Tumeh et al. 2014, Nature",
+    "title": "PD-1 blockade induces responses by inhibiting adaptive immune resistance.",
+    "journal": "Nature"
+   },
+   "publication_date": "2014-Nov",
+   "publication_year": 2014,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Clinical Trial, Phase I",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "46 patients with metastatic melanoma sampled before and during anti-PD-1 therapy, with a validation cohort of 15 patients; human",
+   "cancer_type": "melanoma",
+   "measurement_type": "quantitative immunohistochemistry; multiplex immunofluorescence; next-generation TCR sequencing; RECIST radiographic response",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study with a 46-patient discovery set and a 15-patient validation set.",
+   "limitations": [
+    "Small cohorts (46 plus 15 patients)",
+    "Melanoma and anti-PD-1 (pembrolizumab) only",
+    "Predictive model based on CD8 at the invasive margin; association, not proof of mechanism in patients"
+   ],
+   "contradictory_findings": [],
+   "study_family": "tumeh_2014_melanoma_pd1",
+   "same_patients_as": [],
+   "entities": [
+    "PD-1",
+    "PD-L1",
+    "CD8+ T cells",
+    "adaptive immune resistance",
+    "invasive margin",
+    "TCR sequencing",
+    "melanoma",
+    "pembrolizumab"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "00f2e8a3ee6d78d177a1a3f86f9175c293ddd183fcf965a3aa4518760ec3b479"
+   }
+  },
+  {
+   "id": "tme_pdl1_ihc_heterogeneity_assay_discordance",
+   "domain": "tumor_microenvironment",
+   "statement": "Objective quantification of PD-L1 protein in NSCLC revealed heterogeneity within tumours and prominent interassay variability or discordance between two validated PD-L1 antibodies, which complicates PD-L1 as a standardized biomarker.",
+   "quote": "Objective determination of PD-L1 protein levels in NSCLC reveals heterogeneity within tumors and prominent interassay variability or discordance.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "26562159",
+    "doi": "10.1001/jamaoncol.2015.3638",
+    "pmcid": "PMC4941982",
+    "citation": "McLaughlin et al. 2016, JAMA Oncol",
+    "title": "Quantitative Assessment of the Heterogeneity of PD-L1 Expression in Non-Small-Cell Lung Cancer.",
+    "journal": "JAMA Oncol"
+   },
+   "publication_date": "2016-Jan",
+   "publication_year": 2016,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "49 NSCLC whole-tissue sections and a corresponding 49-case tissue microarray; human, with cell-line and placenta controls",
+   "cancer_type": "non-small-cell lung cancer",
+   "measurement_type": "chromogenic immunohistochemistry and quantitative immunofluorescence (AQUA) with two PD-L1 antibodies (E1L3N, SP142)",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One methodological comparison on 49 cases.",
+   "limitations": [
+    "Small number of cases (49)",
+    "Only two antibodies compared; other assays not evaluated",
+    "Measures assay concordance, not clinical outcome"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "In a phase 3 trial of nivolumab versus docetaxel in squamous NSCLC, PD-L1 expression was neither prognostic nor predictive of benefit.",
+     "pmid": "26028407",
+     "citation": "Brahmer et al. 2015, N Engl J Med",
+     "doi": "10.1056/NEJMoa1504627"
+    }
+   ],
+   "study_family": "mclaughlin_2016_pdl1_heterogeneity",
+   "same_patients_as": [],
+   "entities": [
+    "PD-L1",
+    "immunohistochemistry",
+    "quantitative immunofluorescence",
+    "E1L3N",
+    "SP142",
+    "tumor heterogeneity",
+    "non-small-cell lung cancer",
+    "assay concordance"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "ce3e67aba256d5feff2a0ed297a9bda1c51023cb0796b457950cbe47c43a575f"
+   }
+  },
+  {
+   "id": "tme_pdl1_not_prognostic_not_predictive_nsclc",
+   "domain": "tumor_microenvironment",
+   "statement": "In a phase 3 trial of nivolumab versus docetaxel in previously treated advanced squamous-cell NSCLC, PD-L1 expression was neither prognostic nor predictive of benefit, and the survival benefit of nivolumab held regardless of PD-L1 level.",
+   "quote": "The expression of the PD-1 ligand (PD-L1) was neither prognostic nor predictive of benefit.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "26028407",
+    "doi": "10.1056/NEJMoa1504627",
+    "pmcid": "PMC4681400",
+    "citation": "Brahmer et al. 2015, N Engl J Med",
+    "title": "Nivolumab versus Docetaxel in Advanced Squamous-Cell Non-Small-Cell Lung Cancer.",
+    "journal": "N Engl J Med"
+   },
+   "publication_date": "2015-Jul",
+   "publication_year": 2015,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Clinical Trial, Phase III",
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "272 patients with advanced, previously treated squamous-cell NSCLC randomized to nivolumab or docetaxel (CheckMate 017, NCT01642004); human",
+   "cancer_type": "non-small-cell lung cancer",
+   "measurement_type": "randomized phase 3 trial; overall survival; PD-L1 immunohistochemistry as biomarker",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One randomized phase 3 trial; the PD-L1 biomarker conclusion is from this single trial.",
+   "limitations": [
+    "Single trial; the biomarker conclusion was not pooled across studies",
+    "Squamous-cell NSCLC only",
+    "PD-L1 assay and scoring thresholds vary between studies, limiting comparability"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "An IFN-gamma / T cell-inflamed gene expression profile including PD-L1-related genes correlated with benefit from PD-1 blockade across multiple tumor types.",
+     "pmid": "28650338",
+     "citation": "Ayers et al. 2017, J Clin Invest",
+     "doi": "10.1172/JCI91190"
+    },
+    {
+     "statement": "Higher numbers of PD-L1-expressing cells at the invasive margin were associated with response to anti-PD-1 therapy in melanoma.",
+     "pmid": "25428505",
+     "citation": "Tumeh et al. 2014, Nature",
+     "doi": "10.1038/nature13954"
+    }
+   ],
+   "study_family": "brahmer_2015_checkmate017",
+   "same_patients_as": [],
+   "entities": [
+    "PD-L1",
+    "PD-1",
+    "nivolumab",
+    "docetaxel",
+    "overall survival",
+    "non-small-cell lung cancer",
+    "biomarker",
+    "randomized trial"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "7f98aabaf11a49e0e9755d036de2356fd962e049d4ecf19c6941f5873685744a"
+   }
+  },
+  {
+   "id": "tme_tgfbeta_fibroblast_t_cell_exclusion",
+   "domain": "tumor_microenvironment",
+   "statement": "In metastatic urothelial cancer treated with anti-PD-L1 (atezolizumab), response was associated with a CD8+ T-effector cell phenotype and, to a greater extent, with high neoantigen or tumour mutation burden, whereas lack of response was associated with a TGF-beta signalling signature in fibroblasts.",
+   "quote": "Response to treatment was associated with CD8+ T-effector cell phenotype and, to an even greater extent, high neoantigen or tumour mutation burden. Lack of response was associated with a signature of transforming growth factor β (TGFβ) signalling in fibroblasts.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "29443960",
+    "doi": "10.1038/nature25501",
+    "pmcid": "PMC6028240",
+    "citation": "Mariathasan et al. 2018, Nature",
+    "title": "TGFβ attenuates tumour response to PD-L1 blockade by contributing to exclusion of T cells.",
+    "journal": "Nature"
+   },
+   "publication_date": "2018-Feb",
+   "publication_year": 2018,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ],
+   "is_primary_research": true,
+   "study_population": "a large cohort of patients with metastatic urothelial cancer treated with atezolizumab, plus a mouse model; n not stated in abstract; human and mouse",
+   "cancer_type": "urothelial",
+   "measurement_type": "tumour gene expression and mutation/neoantigen burden analysis; mouse model of immune exclusion; RECIST response",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One clinical cohort with supporting mouse experiments.",
+   "limitations": [
+    "Clinical cohort size not stated in abstract",
+    "Associations in patients; causal reversal shown only in a mouse model",
+    "Metastatic urothelial cancer only"
+   ],
+   "contradictory_findings": [
+    {
+     "statement": "Depleting myofibroblasts in pancreatic cancer led to more aggressive, immunosuppressed tumors and reduced survival, indicating fibroblasts are not uniformly immunosuppressive.",
+     "pmid": "24856586",
+     "citation": "Özdemir et al. 2014, Cancer Cell",
+     "doi": "10.1016/j.ccr.2014.04.005"
+    }
+   ],
+   "study_family": "mariathasan_2018_urothelial_tgfb",
+   "same_patients_as": [],
+   "entities": [
+    "TGF-beta",
+    "fibroblasts",
+    "CD8+ T cells",
+    "tumour mutation burden",
+    "neoantigen",
+    "PD-L1",
+    "atezolizumab",
+    "T-cell exclusion"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "9d3530ea6cb54092aaf9b5a275d96c3a045a4b8a764e86eb58b9a63bd190d166"
+   }
+  },
+  {
+   "id": "tme_tls_cd8_cd20_improved_survival_melanoma",
+   "domain": "tumor_microenvironment",
+   "statement": "In metastatic melanoma, co-occurrence of tumour-associated CD8+ T cells and CD20+ B cells was associated with improved survival, independently of other clinical variables, and these tumours contained tertiary lymphoid structures.",
+   "quote": "Here we use clinical samples of metastatic melanomas to investigate the role of B cells in antitumour responses, and find that the co-occurrence of tumour-associated CD8+ T cells and CD20+ B cells is associated with improved survival, independently of other clinical variables.",
+   "source": {
+    "database": "PubMed",
+    "pmid": "31942071",
+    "doi": "10.1038/s41586-019-1914-8",
+    "pmcid": "",
+    "citation": "Cabrita et al. 2020, Nature",
+    "title": "Tertiary lymphoid structures improve immunotherapy and survival in melanoma.",
+    "journal": "Nature"
+   },
+   "publication_date": "2020-Jan",
+   "publication_year": 2020,
+   "publication_type": "primary_research",
+   "publication_type_basis": "drafted_label_no_pubmed_review_tag",
+   "pubmed_publication_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "is_primary_research": true,
+   "study_population": "clinical samples of metastatic melanoma, plus validation cohorts of patients treated with immune checkpoint blockade; n not stated in abstract; human",
+   "cancer_type": "melanoma",
+   "measurement_type": "immunofluorescence for CD20, CXCR5, CXCL13 and CD8; gene signature of tertiary lymphoid structures; digital spatial profiling; survival",
+   "evidence_strength": "single_study",
+   "strength_rationale": "One study with a derived signature tested in ICB cohorts.",
+   "limitations": [
+    "Patient numbers not stated in abstract",
+    "Melanoma only",
+    "Survival association is observational, not a demonstration that inducing TLS improves outcome"
+   ],
+   "contradictory_findings": [],
+   "study_family": "cabrita_2020_tls_melanoma",
+   "same_patients_as": [],
+   "entities": [
+    "tertiary lymphoid structures",
+    "B cells",
+    "CD20",
+    "CD8+ T cells",
+    "CXCL13",
+    "CXCR5",
+    "melanoma",
+    "survival"
+   ],
+   "verification": {
+    "method": "verbatim_quote_in_pubmed_abstract",
+    "ok": true,
+    "match": "verbatim_normalized",
+    "doi_matches_pubmed": true,
+    "abstract_sha256": "bc8414e9cb864670de56f05dabbe1737e1f97113140e57346c485e06484c1f4d"
    }
   }
  ]
