@@ -46,6 +46,7 @@ MODEL_PATH = EXP / "model.json"
 BENCHMARK_PATH = EXP / "benchmark.json"
 EMBED_PATH = EXP / "embeddings.json"
 REVIEW_PATH = EXP / "review-sheet.json"
+FIRST_RUN_PATH = EXP / "first-run.json"
 AUDIT_PATH = ROOT / "experiments" / "benchmark-audit-1" / "audit.json"
 
 LIB_FORMAT = "qhl-evidence-library/1"
@@ -285,9 +286,10 @@ class Index:
         self._legacy = None
 
     # ---- lexical
-    def _tfidf(self, toks):
+    def _tfidf(self, toks, idf=None):
+        idf = self.cos_idf if idf is None else idf
         tf = Counter(toks)
-        v = {t: (1 + math.log(f)) * self.cos_idf.get(t, 0.0) for t, f in tf.items()}
+        v = {t: (1 + math.log(f)) * idf.get(t, 0.0) for t, f in tf.items()}
         n = math.sqrt(sum(x * x for x in v.values())) or 1.0
         return {t: x / n for t, x in v.items()}
 
@@ -319,28 +321,33 @@ class Index:
             vocab = sorted({t for toks, dev in zip(self.toks, self.is_dev) if dev for t in toks})
             col = {t: j for j, t in enumerate(vocab)}
             dev_rows = [i for i in range(self.N) if self.is_dev[i]]
+            # Word weights come from development passages only, so no reserved passage influences the basis.
+            ddf = Counter()
+            for i in dev_rows:
+                ddf.update(set(self.toks[i]))
+            didf = {t: math.log((len(dev_rows) + 1) / (n + 1)) + 1.0 for t, n in ddf.items()}
             A = np.zeros((len(dev_rows), len(vocab)))
             for r, i in enumerate(dev_rows):
-                for t, x in self.vecs[i].items():
+                for t, x in self._tfidf(self.toks[i], didf).items():
                     A[r, col[t]] = x
             _, _, vt = np.linalg.svd(A, full_matrices=False)
             basis = vt[:min(k, vt.shape[0])].T                      # vocab x k
             D = np.zeros((self.N, len(vocab)))
             for i in range(self.N):                                 # reserved passages are FOLDED IN, not fitted
-                for t, x in self.vecs[i].items():
+                for t, x in self._tfidf(self.toks[i], didf).items():
                     j = col.get(t)
                     if j is not None:
                         D[i, j] = x
             P = D @ basis
             P /= (np.linalg.norm(P, axis=1, keepdims=True) + 1e-12)
-            self._lsa = {"k": k, "col": col, "basis": basis, "P": P}
+            self._lsa = {"k": k, "col": col, "basis": basis, "P": P, "idf": didf}
         return self._lsa
 
     def lsa_scores(self, query, k):
         import numpy as np
         m = self.lsa(k)
         qv = np.zeros(len(m["col"]))
-        for t, x in self._tfidf(hb.tokenize(query)).items():
+        for t, x in self._tfidf(hb.tokenize(query), m["idf"]).items():
             j = m["col"].get(t)
             if j is not None:
                 qv[j] = x
@@ -860,6 +867,8 @@ def benchmark_all(write=True):
                                 "families reserved for evaluation, plus half of the no-answer questions."),
                        ("dev", run_benchmark("dev", lib, questions, model)),
                        ("test", run_benchmark("test", lib, questions, model))])
+    if FIRST_RUN_PATH.exists():
+        res["earlier_run"] = json.loads(FIRST_RUN_PATH.read_text())
     if write:
         BENCHMARK_PATH.write_text(json.dumps(res, indent=1) + "\n")
     return res
@@ -952,6 +961,11 @@ def search(query, k=5, domain=None, primary_only=False):
     keep = [i for i in order if (not domain or index.claims[i]["domain"] == domain)
             and (not primary_only or index.claims[i]["is_primary_research"]) and s[i] > 0][:k]
     abstained = (thr is not None and conf is not None and conf < thr) or not keep
+    # Out-of-scope floor (workspace only): if too little of the question's wording appears in any entry, decline,
+    # whatever the method in use. The floor is the keyword method's development-fitted threshold.
+    floor = (model or {}).get("thresholds", {}).get("keyword")
+    out_of_scope = bool(model) and floor is not None and scores_for("keyword", index, q, model)[1] < floor
+    abstained = abstained or out_of_scope
     guard = None
     if model and method == "kg_guarded" and order and s[order[0]] > 0:
         guard = consistency_problem(index, query, order[0], model["kg"].get("guard"))

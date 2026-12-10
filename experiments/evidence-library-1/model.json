@@ -137,14 +137,14 @@
  "existing_weights_source": "experiments/vaccine-kb-1/ranker-weights.json (unchanged)",
  "thresholds": {
   "keyword": 0.22886538,
-  "semantic_lsa": 0.588241803,
+  "semantic_lsa": 0.637069238,
   "semantic_neural": 0.549609555,
   "trained_existing": 2.544113,
   "kg_assisted": null,
-  "trained_library": 6.232598614,
+  "trained_library": 5.831690293,
   "kg_guarded": null
  },
- "lsa_k": 96,
+ "lsa_k": 48,
  "kg": {
   "lambda": 0.25,
   "mu": 0.3,
@@ -161,16 +161,16 @@
    "query_coverage"
   ],
   "weights": [
-   3.303213,
-   0.840193,
-   1.990501,
-   1.304596,
-   1.211373,
-   1.852684
+   3.313706,
+   0.851837,
+   2.050945,
+   1.312093,
+   1.125736,
+   1.873943
   ],
   "l2": 0.05,
   "iters": 400,
   "lr": 0.5
  },
- "sha256": "66d4e07669d9e17adbff5b920e0ee224539a055ea2d09911e7a0dabf7c49397a"
+ "sha256": "194aa3adfae7861344949e50824cdf81862961fb7bd13d0ee1736ec467d0d598"
 }
