@@ -79,6 +79,9 @@ jobs:
           python src/helios_display_recognition.py compare-independent
           python src/helios_display_recognition.py ablate
           python src/helios_display_recognition.py import --bundle experiments/display-recognition-1/fixtures/upload_incomplete.json
+          python tests/test_helios_evidence.py
+          python src/helios_evidence.py library
+          python src/helios_evidence.py benchmark --split test
           python tests/test_helios_neo.py
           python tests/test_cell_pick.py
           python tests/test_vaccine_induced.py

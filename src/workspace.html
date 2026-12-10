@@ -2284,13 +2284,14 @@ async function loadEvidenceLibrary() {
   const bb = clear($("ev-benchmark")), ev = o.evaluation;
   if (!ev) bb.append(el("p", {class: "fine", text: "The evaluation has not been run in this checkout."}));
   else {
-    bb.append(el("p", {class: "fine", text: `${ev.test_questions} test questions; ${ev.held_out_families} study families were held out from all fitting. In use here: ${ev.method_in_use}.`}));
+    bb.append(el("p", {class: "fine", text: `${ev.test_questions} held-out questions (${ev.test_questions_library_can_answer} the library can answer, ${ev.test_questions_library_cannot_answer} it cannot); ${ev.held_out_families} study families were held out from all fitting. In use here: ${ev.method_in_use}.`}));
+    bb.append(el("ul", {class: "tight", id: "ev-findings"}, ...ev.findings.map(x => el("li", {text: x}))));
     const t = el("table", {class: "grid"});
-    t.append(el("tr", {}, ...["Method", "Correct", "95% interval", "Right paper cited", "Unsupported conclusions", "Said \u201cno answer\u201d when there was none"].map(h => el("th", {text: h}))));
+    t.append(el("tr", {}, ...["Method", "Correct on held-out questions", "95% interval", "Right entry first when an answer exists", "Declined when there is no answer", "Unsupported conclusions", "Correct on tuning questions"].map(h => el("th", {text: h}))));
     const pct = v => v === null || v === undefined ? "\u2014" : Math.round(v * 100) + "%";
-    for (const r of ev.table) t.append(el("tr", {}, el("td", {}, r.method, r.in_use ? tag("ok", "in use") : null), el("td", {text: pct(r.correct_rate)}),
+    for (const r of ev.table) t.append(el("tr", {}, el("td", {}, r.method, r.in_use ? tag("ok", "in use") : null), el("td", {text: `${r.correct} of ${r.n} (${pct(r.correct_rate)})`}),
       el("td", {text: r.correct_rate_ci95 ? pct(r.correct_rate_ci95[0]) + "\u2013" + pct(r.correct_rate_ci95[1]) : "\u2014"}),
-      el("td", {text: pct(r.citation_accuracy)}), el("td", {text: pct(r.unsupported_conclusion_rate)}), el("td", {text: pct(r.abstention_recall)})));
+      el("td", {text: pct(r.right_entry_first_when_answer_exists)}), el("td", {text: pct(r.abstention_recall)}), el("td", {text: pct(r.unsupported_conclusion_rate)}), el("td", {text: pct(r.development_correct_rate)})));
     bb.append(el("div", {class: "scrollx"}, t), el("p", {class: "fine", style: "color:var(--muted)", text: ev.caveat}));
   }
   const ab = clear($("ev-audit")), au = o.prospective_benchmark_audit;

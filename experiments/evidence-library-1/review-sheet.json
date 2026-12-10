@@ -1,0 +1,1006 @@
+{
+ "format": "qhl-evidence-library-review-sheet/1",
+ "status": "UNFILLED",
+ "for": "A domain scientist. Kept separate from the automated benchmark: no automated score appears here and nothing here feeds the automated benchmark.",
+ "reviewer": null,
+ "date": null,
+ "items": [
+  {
+   "question_id": "q1_001",
+   "category": "direct",
+   "question": "Of the somatic mutations a typical tumour carries, roughly how many are genuine drivers and what are the remainder considered to be?",
+   "answer_key_claims": [
+    {
+     "id": "driver_vs_passenger_mutations",
+     "statement": "A typical tumor contains two to eight driver-gene mutations; the remaining mutations are passengers that confer no selective growth advantage.",
+     "citation": "Vogelstein et al. 2013, Science"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_003",
+   "category": "direct",
+   "question": "What do mutational signatures extracted from a tumour's mutation catalogue represent, and is the underlying cause known for each of them?",
+   "answer_key_claims": [
+    {
+     "id": "mutational_signatures_reflect_processes_many_unknown",
+     "statement": "The somatic mutations in a cancer genome bear the signatures of the mutational processes that produced them; an analysis of 7,042 cancers extracted more than 20 distinct signatures, including one attributed to the APOBEC family of cytidine deaminases. Certain signatures are associated with the patient's age at diagnosis, known mutagenic exposures or defects in DNA maintenance, but the origin of many is unknown.",
+     "citation": "Alexandrov et al. 2013, Nature"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_004",
+   "category": "direct",
+   "question": "Across tumours, what is the principal genomic source of imbalance in how strongly a gene's two alleles are transcribed?",
+   "answer_key_claims": [
+    {
+     "id": "copy_number_alterations_drive_allele_specific_expression",
+     "statement": "In matched tumour genomes and transcriptomes, somatic copy-number alterations were the main genomic cause of variation in both total gene expression and allele-specific expression, so the expressed fraction of an allele depends on its copy-number context.",
+     "citation": "PCAWG Transcriptome Core Group et al. 2020, Nature"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_005",
+   "category": "direct",
+   "question": "Why do standard somatic variant callers tend to overlook point mutations that are present in just a minor share of the sampled cells?",
+   "answer_key_claims": [
+    {
+     "id": "somatic_calling_misses_low_allele_fraction",
+     "statement": "Somatic point-mutation calling methods that existed before MuTect typically missed low-allelic-fraction mutations, i.e. mutations carried by only a subset of the sequenced cells because of tumor heterogeneity or contamination by normal cells. MuTect, benchmarked for sensitivity and specificity as a function of sequencing depth, base quality and allelic fraction, had higher sensitivity with similar specificity, especially at allelic fractions of 0.1 and below.",
+     "citation": "Cibulskis et al. 2013, Nat Biotechnol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_007",
+   "category": "direct",
+   "question": "How consistently do different pathologists tell apart HER2 immunostaining scores of 0 and 1+ when they score identical breast biopsy slides?",
+   "answer_key_claims": [
+    {
+     "id": "her2_ihc_low_range_scoring_poor_concordance",
+     "statement": "With a current standard ERBB2 (HER2) immunohistochemistry assay, scoring accuracy in the low range (0 and 1+) was poor: when 18 pathologists read scanned slides from a selected set of breast cancer biopsies on a 4-point scale, concordance was only 26% between scores 0 and 1+, compared with 58% between 2+ and 3+.",
+     "citation": "Fernandez et al. 2022, JAMA Oncol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_009",
+   "category": "direct",
+   "question": "Could apparent allelic imbalance at heterozygous sites in RNA-seq simply come from reads with the non-reference allele aligning less efficiently?",
+   "answer_key_claims": [
+    {
+     "id": "reference_mapping_bias_in_allele_specific_rnaseq",
+     "statement": "In an RNA-seq study of two human individuals using 35-bp reads, heterozygous SNPs showed a significant bias toward higher mapping rates for the reference allele than for the alternative allele. Masking known SNP positions removed this reference bias, but about 5-10% of SNPs still had an inherent mapping bias toward one allele, and filtering them out removed 40% of the top allele-specific expression signals, so apparent allelic imbalance can reflect a mapping bias.",
+     "citation": "Degner et al. 2009, Bioinformatics"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_010",
+   "category": "direct",
+   "question": "How much can admixed non-malignant cells distort sample clustering or differential-expression calls made from bulk tumour transcriptomes?",
+   "answer_key_claims": [
+    {
+     "id": "tumor_purity_confounds_bulk_expression_analysis",
+     "statement": "Non-cancerous cells in a tumour sample have a strong influence on its genomic analysis. Across more than 10,000 TCGA samples from 21 cancer types, tumour purity had a confounding effect on correlating and clustering tumours with transcriptomic data, and a differential expression method that accounts for purity found an immunotherapy gene signature in several cancer types that traditional analyses did not detect.",
+     "citation": "Aran et al. 2015, Nat Commun"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_013",
+   "category": "direct",
+   "question": "Did preclinical laboratory testing flag the cross-reactivity behind the toxicity of the affinity-engineered T-cell receptor against MAGE-A3, and what was the unintended target?",
+   "answer_key_claims": [
+    {
+     "id": "rec_tcr_offtarget_cross_reactivity_preclinical_miss",
+     "statement": "Preclinical in vitro analysis of an affinity-enhanced MAGE A3 TCR did not reveal off-target activity, but post-event investigations showed cross-recognition of an off-target peptide. Amino acid scanning identified a peptide from the muscle protein Titin as the alternative target and the most likely cause of the observed in vivo toxicity.",
+     "citation": "Cameron et al. 2013, Sci Transl Med"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_017",
+   "category": "direct",
+   "question": "How reproducible across independent melanoma cohorts are stool-metagenome predictors of benefit from checkpoint inhibitors?",
+   "answer_key_claims": [
+    {
+     "id": "tme_gut_microbiome_icb_limited_reproducibility",
+     "statement": "Across five cohorts of advanced melanoma patients, the gut microbiome was linked to immune checkpoint inhibitor response and progression-free survival, but microbiome-based signatures showed limited reproducibility across cohorts and no single species was a fully consistent biomarker.",
+     "citation": "Lee et al. 2022, Nat Med"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_019",
+   "category": "contradictory_measurements",
+   "question": "Is the raw number of frameshift indels enough to flag likely checkpoint responders, or does it matter whether the altered transcripts survive nonsense-mediated decay?",
+   "answer_key_claims": [
+    {
+     "id": "frameshift_indels_enriched_for_predicted_neoantigens",
+     "statement": "Frameshift insertions and deletions create novel open reading frames and, per mutation, generate more predicted high-affinity and mutant-specific neoantigens than non-synonymous SNVs; renal cell carcinomas carry the highest proportion of indels, and frameshift indel count was associated with checkpoint-inhibitor response in melanoma cohorts.",
+     "citation": "Turajlic et al. 2017, Lancet Oncol"
+    },
+    {
+     "id": "nmd_escape_determines_whether_frameshifts_predict_response",
+     "statement": "A premature termination codon can lead either to a truncated protein or to degradation of the mRNA by nonsense-mediated decay, so a frameshift mutation in DNA does not guarantee an expressed neo-peptide; only frameshifted transcripts predicted to escape NMD were associated with immunotherapy response.",
+     "citation": "Lindeboom et al. 2019, Nat Genet"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_020",
+   "category": "contradictory_measurements",
+   "question": "Does calling a tumour TMB-high at ten mutations per megabase work as a checkpoint-response marker across every solid tumour type, or does it break down in some?",
+   "answer_key_claims": [
+    {
+     "id": "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+     "statement": "In a prospective, prespecified biomarker analysis of the multi-cohort, non-randomised phase 2 KEYNOTE-158 trial in previously treated advanced solid tumours, objective responses to pembrolizumab were seen in 29% of patients whose tumours had at least 10 mutations per megabase (30 of 102) versus 6% of those below that threshold (43 of 688). High tissue tumour mutational burden identifies a subgroup of patients who could have a robust response, not a guarantee of response.",
+     "citation": "Marabelle et al. 2020, Lancet Oncol"
+    },
+    {
+     "id": "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+     "statement": "Across many cancer types, higher tumor mutational burden measured by a targeted panel was associated with longer overall survival after immune checkpoint inhibitor therapy, but the TMB cutpoint associated with benefit differed markedly between cancer types, so there may be no single universal definition of high TMB.",
+     "citation": "Samstein et al. 2019, Nat Genet"
+    },
+    {
+     "id": "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+     "statement": "High TMB did not predict response to immune checkpoint blockade in all cancer types: in cancer types where CD8 T-cell levels did not track with neoantigen load (such as breast cancer, prostate cancer and glioma) TMB-high tumors did not reach a 20% response rate and responded less often than TMB-low tumors.",
+     "citation": "McGrail et al. 2021, Ann Oncol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_021",
+   "category": "contradictory_measurements",
+   "question": "Can protein amounts be inferred from transcript levels once a per-gene scaling factor is used, or does mRNA still fail to track protein differences among colorectal tumours?",
+   "answer_key_claims": [
+    {
+     "id": "cptac_colorectal_mrna_does_not_predict_protein_differences",
+     "statement": "In colon and rectal tumours previously characterised by The Cancer Genome Atlas (TCGA) and then profiled by proteomics, mRNA transcript abundance did not reliably predict differences in protein abundance between tumours. Copy-number alterations had strong effects on mRNA abundance, but relatively few of these extended to the protein level.",
+     "citation": "Zhang et al. 2014, Nature"
+    },
+    {
+     "id": "gene_specific_rna_to_protein_ratio_improves_prediction",
+     "statement": "Across human tissues and cell lines, transcript and protein levels did not correlate well unless a gene-specific RNA-to-protein conversion factor was applied; the ratio ranged from a few hundred to several hundred thousand protein copies per mRNA molecule depending on the gene, so one RNA scale cannot be read as protein amount across genes.",
+     "citation": "Edfors et al. 2016, Mol Syst Biol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_023",
+   "category": "contradictory_measurements",
+   "question": "Can the different PD-L1 antibody assays be swapped for one another when scoring lung tumour cells, or does the call depend on which clone is used?",
+   "answer_key_claims": [
+    {
+     "id": "pdl1_ihc_assays_not_interchangeable_blueprint",
+     "statement": "PD-L1 immunohistochemistry results depend on the assay and scoring system: in the Blueprint comparison, 39 non-small-cell lung cancers were stained with four clinical-trial assays, and for 14 of 38 cases (37%) a different PD-L1 classification would be made depending on which assay/scoring system was used. The SP142 assay stained fewer tumor cells overall, whereas 22C3, 28-8 and SP263 were comparable.",
+     "citation": "Hirsch et al. 2017, J Thorac Oncol"
+    },
+    {
+     "id": "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+     "statement": "Pathologists agree well when scoring PD-L1 on tumor cells but poorly when scoring PD-L1 on immune cells, regardless of antibody; the SP142 assay detected significantly less PD-L1 than the other assays.",
+     "citation": "Rimm et al. 2017, JAMA Oncol"
+    },
+    {
+     "id": "tme_pdl1_ihc_heterogeneity_assay_discordance",
+     "statement": "Objective measurement of PD-L1 protein in 49 non-small-cell lung cancer cases using two rabbit monoclonal antibodies (E1L3N and SP142) revealed heterogeneity within tumours and prominent interassay variability or discordance. The authors suggest this could be due to different antibody affinities, limited specificity or distinct target epitopes.",
+     "citation": "McLaughlin et al. 2016, JAMA Oncol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_026",
+   "category": "contradictory_measurements",
+   "question": "Do most patients with ovarian or gastrointestinal cancers carry infiltrating lymphocytes that react to their tumour's mutations, or are tumour-reactive receptors often missing despite infiltration?",
+   "answer_key_claims": [
+    {
+     "id": "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+     "statement": "In gastrointestinal cancers, 124 neoantigen-reactive TIL populations were identified and all but one of the neoantigenic determinants were unique. Only 1.6% of the gene products encoded by somatic nonsynonymous mutations were immunogenic in in vitro T-cell recognition assays.",
+     "citation": "Parkhurst et al. 2019, Cancer Discov"
+    },
+    {
+     "id": "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+     "statement": "In ovarian and colorectal cancer, only about 10% of intratumoral CD8+ T cells were able to recognize autologous tumor. In two of four patient samples no tumor-reactive TCRs were identified even though the tumors were infiltrated by T cells, so T-cell infiltration alone does not establish tumor recognition.",
+     "citation": "Scheper et al. 2019, Nat Med"
+    },
+    {
+     "id": "rec_ovarian_til_neoantigen_responses_unique_mutations",
+     "statement": "Of seven women with metastatic ovarian cancer, five had clear, dominant TIL responses to mutated neoantigens. The neoantigens were restricted by HLA class I and class II alleles and appeared to arise mainly from random somatic mutations unique to each patient.",
+     "citation": "Deniger et al. 2018, Clin Cancer Res"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_027",
+   "category": "contradictory_measurements",
+   "question": "Do virus-specific bystander CD8 T cells inside tumours look phenotypically distinct from tumour-reactive cells, or do the two overlap apart from a single marker?",
+   "answer_key_claims": [
+    {
+     "id": "rec_bystander_cd8_til_lack_cd39",
+     "statement": "CD8+ TILs in human lung and colorectal cancer are not all tumor-specific: some recognize epitopes unrelated to cancer, such as those from Epstein-Barr virus, cytomegalovirus or influenza virus. These bystander cells have diverse phenotypes that overlap with tumor-specific cells but lack CD39 expression.",
+     "citation": "Simoni et al. 2018, Nature"
+    },
+    {
+     "id": "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+     "statement": "Among melanoma-infiltrating CD8+ T cells, non-tumour-reactive cells were enriched for viral specificities and had a non-exhausted memory phenotype. Melanoma-reactive cells were predominantly exhausted and rarely acquired memory properties.",
+     "citation": "Oliveira et al. 2021, Nature"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_033",
+   "category": "different_specimens",
+   "question": "In human tumour biopsies, has glucose depletion by cancer cells been shown to suppress interferon-gamma output from the infiltrating T cells?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_034",
+   "category": "different_specimens",
+   "question": "In primary human tumour tissue, as opposed to cultured cell lines, is protein abundance governed mainly by the rate of translation?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_035",
+   "category": "different_specimens",
+   "question": "How well do pathologists agree on low-range HER2 immunostaining scores in gastric cancer biopsies?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_036",
+   "category": "different_specimens",
+   "question": "In melanoma, what proportion of the single-base substitutions found in tumour DNA can also be seen in reads from the tumour's RNA?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_037",
+   "category": "different_specimens",
+   "question": "In primary cutaneous melanomas that have not spread, is co-localisation of B cells with CD8 T cells linked to longer survival?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_038",
+   "category": "ambiguous_terminology",
+   "question": "Does a single-cell transcriptome alone tell us whether a T cell expresses PD-1 as protein on its surface, or is an antibody readout needed?",
+   "answer_key_claims": [
+    {
+     "id": "scrnaseq_does_not_measure_surface_protein",
+     "statement": "Single-cell RNA sequencing by itself does not provide protein-level phenotypic information such as cell-surface protein levels; measuring protein in the same cells requires an added modality such as oligonucleotide-labelled antibodies (CITE-seq).",
+     "citation": "Stoeckius et al. 2017, Nat Methods"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_047",
+   "category": "unsupported_causal",
+   "question": "Does finding that infused melanoma TIL recognised mutated antigens prove that those T cells caused the tumour regressions which followed?",
+   "answer_key_claims": [
+    {
+     "id": "rec_exome_mining_mutated_antigens_melanoma",
+     "statement": "Screening candidate epitopes derived from tumor whole-exome sequence data identified mutated antigens, expressed on autologous tumor cells, that were recognized by bulk TIL lines from three melanoma patients. These TIL lines were associated with objective tumor regressions after adoptive transfer.",
+     "citation": "Robbins et al. 2013, Nat Med"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_048",
+   "category": "unsupported_causal",
+   "question": "If a colorectal tumour is densely packed with CD8 T cells, does that prove those cells are actually recognising the cancer?",
+   "answer_key_claims": [
+    {
+     "id": "rec_bystander_cd8_til_lack_cd39",
+     "statement": "CD8+ TILs in human lung and colorectal cancer are not all tumor-specific: some recognize epitopes unrelated to cancer, such as those from Epstein-Barr virus, cytomegalovirus or influenza virus. These bystander cells have diverse phenotypes that overlap with tumor-specific cells but lack CD39 expression.",
+     "citation": "Simoni et al. 2018, Nature"
+    },
+    {
+     "id": "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+     "statement": "In ovarian and colorectal cancer, only about 10% of intratumoral CD8+ T cells were able to recognize autologous tumor. In two of four patient samples no tumor-reactive TCRs were identified even though the tumors were infiltrated by T cells, so T-cell infiltration alone does not establish tumor recognition.",
+     "citation": "Scheper et al. 2019, Nat Med"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_051",
+   "category": "unsupported_causal",
+   "question": "If mass spectrometry finds no peptide carrying a given mutation, does that prove the mutant protein is not being made?",
+   "answer_key_claims": [
+    {
+     "id": "dda_shotgun_proteomics_samples_minority_of_peptides",
+     "statement": "In standard LC-MS runs of cell lysate, more than 100,000 likely peptide features were detectable, but only about 16% had been targeted for MS/MS by data-dependent acquisition. Sequencing speed, sensitivity and precursor ion isolation were identified as the instrumental limits on identifying the rest.",
+     "citation": "Michalski et al. 2011, J Proteome Res"
+    },
+    {
+     "id": "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+     "statement": "In a quantitative proteome and transcriptome atlas of 29 healthy human tissues, only 238 of 9,848 amino-acid variants found by exome sequencing could be confidently detected at the protein level, and hundreds of proteins (particularly in testis) could not be detected even for highly expressed mRNAs. The authors conclude that proteogenomics remains challenging, needs better computational methods and requires rigorous validation.",
+     "citation": "Wang et al. 2019, Mol Syst Biol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_052",
+   "category": "unsupported_causal",
+   "question": "Does a high macrophage count in a patient's breast tumour cause poorer survival, or is the link only prognostic with causal tests confined to mice?",
+   "answer_key_claims": [
+    {
+     "id": "tme_macrophage_tcell_abundance_breast_prognosis",
+     "statement": "In breast cancer, both macrophage abundance and T-cell abundance were prognostic indicators for recurrence-free and overall survival, and in mouse models blocking CSF1R-mediated macrophage recruitment improved response to chemotherapy in a CD8+ T-cell-dependent manner.",
+     "citation": "DeNardo et al. 2011, Cancer Discov"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_054",
+   "category": "unsupported_causal",
+   "question": "Does PTEN deletion in melanoma cells cause T cells to be shut out of the tumour?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_056",
+   "category": "unsupported_causal",
+   "question": "Does irradiating a single lesion cause immune-mediated shrinkage of distant, untreated metastases in patients on checkpoint inhibitors?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_058",
+   "category": "missing_evidence",
+   "question": "How closely does mutational burden estimated from plasma cell-free DNA agree with the value measured on tumour tissue?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_059",
+   "category": "missing_evidence",
+   "question": "Is the APOBEC mutational signature linked to longer survival on checkpoint inhibitors in bladder cancer?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_060",
+   "category": "missing_evidence",
+   "question": "What proportion of endometrial carcinomas carry a mutation in the exonuclease domain of POLE?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_061",
+   "category": "missing_evidence",
+   "question": "How many protein molecules are made per transcript for CD274, the gene encoding PD-L1?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_062",
+   "category": "missing_evidence",
+   "question": "What minimum quantity of input RNA does capture-based RNA sequencing need to give dependable expression values from fixed tissue?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q1_063",
+   "category": "missing_evidence",
+   "question": "How well do antibody-derived tag counts from CITE-seq agree with flow cytometry for the same surface markers?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_004",
+   "category": "direct",
+   "question": "When a glioblastoma is sampled at several separate sites, do the fragments usually fall into one molecular subtype or different ones?",
+   "answer_key_claims": [
+    {
+     "id": "het_gbm_different_subtypes_within_one_tumor",
+     "statement": "In glioblastomas sampled at several spatially distinct sites, integrated genomic analysis found extensive intratumour heterogeneity, with most patients showing different glioblastoma subtypes within the same tumour; a subtype assigned from one fragment therefore may not describe the whole tumour.",
+     "citation": "Sottoriva et al. 2013, Proc Natl Acad Sci U S A"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_005",
+   "category": "direct",
+   "question": "Is there a reference collection of HLA-bound peptides from healthy human tissues against which tumour ligands can be checked for tumour-restricted status?",
+   "answer_key_claims": [
+    {
+     "id": "pres_benign_reference_ligandome_hla_ligand_atlas",
+     "statement": "The HLA Ligand Atlas was created as the first extensive collection of paired HLA-I and HLA-II immunopeptidomes from 227 benign human tissue samples, providing a benign reference repertoire against which tumour immunopeptidomes can be compared to identify truly tumour-restricted targets.",
+     "citation": "Marcu et al. 2021, J Immunother Cancer"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_009",
+   "category": "direct",
+   "question": "How long after antigen exposure does 4-1BB appear on responding human CD8 lymphocytes, and does its induction depend on their cytokine output?",
+   "answer_key_claims": [
+    {
+     "id": "assay_cd137_activation_marker_independent_of_cytokine_profile",
+     "statement": "On human CD8+ T cells, CD137 was undetectable without stimulation and was uniformly up-regulated 24 hours after antigen stimulation on virtually all responding cells, regardless of differentiation stage or cytokine-secretion profile. A CD137 assay therefore reads out activation after stimulation rather than one individual effector function.",
+     "citation": "Wolfl et al. 2007, Blood"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_015",
+   "category": "direct",
+   "question": "How often were encouraging phase II chemotherapy results borne out when the identical regimen went on to a phase III study?",
+   "answer_key_claims": [
+    {
+     "id": "endpoint_phase2_promise_often_not_confirmed_in_phase3",
+     "statement": "Promising phase II results frequently did not translate into \"positive\" phase III studies of the identical chemotherapy regimen, and response rates in most phase III studies were lower than in the preceding phase II studies.",
+     "citation": "Zia et al. 2005, J Clin Oncol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_016",
+   "category": "direct",
+   "question": "What trial design and statistical evidence are needed before a marker can be called predictive of benefit from a drug, not merely prognostic?",
+   "answer_key_claims": [
+    {
+     "id": "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test",
+     "statement": "Showing that a biomarker is predictive of treatment benefit requires biomarker status on all patients and both patients treated and not treated with the agent of interest, preferably in a randomized study, and the formal statistical test of the treatment-by-biomarker interaction should be significant.",
+     "citation": "Ballman 2015, J Clin Oncol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_018",
+   "category": "contradictory_measurements",
+   "question": "Are proteasome-spliced peptides a major fraction of class I HLA ligands, or do stricter reanalyses put them at only a few percent?",
+   "answer_key_claims": [
+    {
+     "id": "pres_spliced_peptide_prevalence_reestimated_low",
+     "statement": "A reanalysis using de novo sequencing and stringent false-discovery control estimated that only 2-6% of the HLA ligandome could be explained as spliced protein fragments, substantially lower than an earlier estimate of up to 30%. It cautions that it remains unproven how many arise from genuine proteasomal splicing.",
+     "citation": "Mylonas et al. 2018, Mol Cell Proteomics"
+    },
+    {
+     "id": "pres_trans_spliced_peptides_reported_frequent",
+     "statement": "A bioinformatic analysis reported that trans-spliced peptides (fusions of segments from distinct antigens) are presented by HLA class I, display canonical HLA-binding sequence features and are identified as frequently as cis-spliced peptides bound to a number of different HLA-A and HLA-B allotypes. The authors say this abundance challenges current models of proteasomal splicing that predict cis-splicing as the most probable outcome.",
+     "citation": "Faridi et al. 2018, Sci Immunol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_019",
+   "category": "contradictory_measurements",
+   "question": "Do gains in disease-free or progression-free survival reliably carry over to overall survival across oncology trials, or only in particular settings?",
+   "answer_key_claims": [
+    {
+     "id": "endpoint_dfs_os_strong_correlation_adjuvant_colon",
+     "statement": "In phase III adjuvant colon cancer trials, disease-free survival (DFS) and overall survival (OS) were highly correlated both within patients and across trials, suggesting that DFS after 3 years of median follow-up is an appropriate end point for trials of fluorouracil-based regimens, although marginally significant DFS improvements may not translate into significant OS benefits.",
+     "citation": "Sargent et al. 2005, J Clin Oncol"
+    },
+    {
+     "id": "endpoint_nonsignificant_os_after_pfs_benefit_not_proof_of_no_os_gain",
+     "statement": "In simulated two-arm trials in which overall survival (OS) is the sum of progression-free survival (PFS) and survival post-progression (SPP), a non-significant OS result after a PFS benefit does not imply that OS was not improved, especially when median SPP is long, because the variability of SPP dilutes the OS comparison.",
+     "citation": "Broglio et al. 2009, J Natl Cancer Inst"
+    },
+    {
+     "id": "endpoint_surrogates_mostly_low_trial_level_correlation_with_os",
+     "statement": "A systematic review of trial-level meta-analyses found that most validation studies of surrogate end points in oncology report low correlations with survival, and that all of these validation studies used only a subset of the available trials.",
+     "citation": "Prasad et al. 2015, JAMA Intern Med"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_021",
+   "category": "contradictory_measurements",
+   "question": "Do personalised neoantigen vaccines raise detectable T-cell reactivity in every vaccinated patient, or only in a subset depending on the trial and assay?",
+   "answer_key_claims": [
+    {
+     "id": "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+     "statement": "In a phase I trial of the individualized mRNA neoantigen vaccine autogene cevumeran given after surgery for pancreatic ductal adenocarcinoma, the vaccine induced de novo high-magnitude neoantigen-specific T cells in 8 out of 16 patients, with half targeting more than one vaccine neoantigen. By this measure the other half of the vaccinated patients did not mount such a response.",
+     "citation": "Rojas et al. 2023, Nature"
+    },
+    {
+     "id": "assay_neo_pv_01_t_cell_responses_in_all_patients",
+     "statement": "In a phase Ib trial of the personalized neoantigen vaccine NEO-PV-01 combined with PD-1 blockade, an analysis of 82 patients reported no treatment-related serious adverse events, and de novo neoantigen-specific CD4+ and CD8+ T-cell responses were observed after vaccination in all of the patients.",
+     "citation": "Ott et al. 2020, Cell"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_022",
+   "category": "contradictory_measurements",
+   "question": "How often does mutational burden measured on one lung tumour sample misrepresent the whole tumour, and do multi-region studies agree on that rate?",
+   "answer_key_claims": [
+    {
+     "id": "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+     "statement": "With a targeted sequencing panel, different regions of the same pulmonary adenocarcinoma showed considerable TMB variance in 7 of 24 cases (30%), with a maximum difference of 14.13 mutations per Mbp.",
+     "citation": "Kazdal et al. 2019, J Thorac Oncol"
+    },
+    {
+     "id": "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+     "statement": "Tumour mutation burden from a single biopsy can misclassify a tumour: 20% of lung and 52% of bladder tumours had at least one biopsy with high TMB although clonal TMB overall was low. A high TMB in one biopsy therefore does not establish that the tumour has a high clonal TMB.",
+     "citation": "Litchfield et al. 2020, Cell Rep"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_023",
+   "category": "contradictory_measurements",
+   "question": "After tumour resection, have randomised trials shown that vaccine-type immunotherapy delays relapse, or have large placebo-controlled studies been negative?",
+   "answer_key_claims": [
+    {
+     "id": "endpoint_derma_mage_a3_melanoma_not_efficacious",
+     "statement": "In the double-blind, placebo-controlled phase 3 DERMA trial in resected MAGE-A3-positive stage III melanoma, an antigen-specific immunotherapeutic given alone was not efficacious, and development of the MAGE-A3 immunotherapeutic for melanoma was stopped.",
+     "citation": "Dreno et al. 2018, Lancet Oncol"
+    },
+    {
+     "id": "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+     "statement": "In the randomised open-label phase 2b KEYNOTE-942 trial in resected high-risk melanoma, recurrence-free survival was longer with the individualised neoantigen therapy mRNA-4157 plus pembrolizumab than with pembrolizumab alone (hazard ratio for recurrence or death 0.561, 95% CI 0.309-1.017, two-sided p=0.053; 18-month recurrence-free survival 79% versus 62%); the upper bound of the confidence interval lies just above 1.",
+     "citation": "Weber et al. 2024, Lancet"
+    },
+    {
+     "id": "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit",
+     "statement": "In the randomised, placebo-controlled phase 3 MAGRIT trial, adjuvant MAGE-A3 immunotherapeutic did not increase disease-free survival compared with placebo in patients with resected MAGE-A3-positive non-small-cell lung cancer, and its development for NSCLC was stopped.",
+     "citation": "Vansteenkiste et al. 2016, Lancet Oncol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_024",
+   "category": "contradictory_measurements",
+   "question": "Are a tumour's mutations, including actionable drivers, usually present in all of its regions or frequently confined to some?",
+   "answer_key_claims": [
+    {
+     "id": "het_breast_targetable_mutations_subclonal_in_13_of_50",
+     "statement": "In multiregion whole-genome and targeted sequencing of 50 primary breast cancers, potentially targetable mutations were subclonal in 13 cancers.",
+     "citation": "Yates et al. 2015, Nat Med"
+    },
+    {
+     "id": "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+     "statement": "In 100 early-stage non-small-cell lung cancers analysed by multiregion whole-exome sequencing, driver mutations in EGFR, MET, BRAF and TP53 were almost always clonal, whereas heterogeneous driver alterations arising later in evolution were found in more than 75% of tumours and were common in PIK3CA and NF1.",
+     "citation": "Jamal-Hanjani et al. 2017, N Engl J Med"
+    },
+    {
+     "id": "het_rcc_multiregion_most_mutations_not_in_every_region",
+     "statement": "In multiregion exome sequencing of primary renal carcinomas and associated metastatic sites, phylogenetic reconstruction showed branched evolutionary tumour growth, and 63 to 69% of all somatic mutations were not detectable in every sampled tumour region.",
+     "citation": "Gerlinger et al. 2012, N Engl J Med"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_025",
+   "category": "contradictory_measurements",
+   "question": "Do proficiency panels show that T-cell assays give comparable results across laboratories, or does between-site variability persist for some methods?",
+   "answer_key_claims": [
+    {
+     "id": "assay_elispot_proficiency_panels_improved_second_round",
+     "statement": "In the Cancer Vaccine Consortium's international ELISPOT proficiency panels, each laboratory used its own protocols, materials and reagents within general guidelines, and the second panel recorded significantly improved overall performance, measured as the ability to detect all predefined responses correctly.",
+     "citation": "Janetzki et al. 2008, Cancer Immunol Immunother"
+    },
+    {
+     "id": "assay_ics_between_laboratory_cv_over_60_percent",
+     "statement": "In intracellular cytokine staining proficiency panels, the percentages of cytokine-producing T cells reported by different laboratories were highly variable, with coefficients of variation well over 60%. The variability could partially be explained by protocol-related differences in background cytokine production that led to sub-optimal signal-to-noise ratios.",
+     "citation": "Welters et al. 2012, Cancer Immunol Immunother"
+    },
+    {
+     "id": "assay_multimer_frequencies_differ_between_laboratories",
+     "statement": "In a multicenter HLA-peptide multimer proficiency panel in which laboratories used their preferred staining reagents and locally established protocols, both the performance characteristics of the assay and the reported frequencies of specific T cells differed significantly across laboratories.",
+     "citation": "Britten et al. 2009, Cancer Immunol Immunother"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_026",
+   "category": "contradictory_measurements",
+   "question": "Is greater sequence divergence between a patient's HLA class I alleles linked to checkpoint inhibitor benefit, or did that fail in pooled pan-cancer analysis?",
+   "answer_key_claims": [
+    {
+     "id": "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+     "statement": "In a pooled analysis of over 1,000 checkpoint-inhibitor-treated patients, clonal TMB was the strongest predictor of response, ahead of total TMB and CXCL9 expression, whereas subclonal TMB, somatic copy-number alteration burden and HLA evolutionary divergence did not reach pan-cancer significance.",
+     "citation": "Litchfield et al. 2021, Cell"
+    },
+    {
+     "id": "pres_hla_evolutionary_divergence_and_ici_survival",
+     "statement": "In checkpoint-inhibitor-treated cancer patients, even among those fully heterozygous at HLA-I, patients with HLA evolutionary divergence in the upper quartile responded better to therapy than patients with low divergence, suggesting HLA sequence diversity beyond simple heterozygosity relates to outcome.",
+     "citation": "Chowell et al. 2019, Nat Med"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_029",
+   "category": "different_specimens",
+   "question": "After peptide-in-adjuvant vaccination in mice, do the primed tumour-reactive CD8 cells collect inside the tumour or stay at the injection depot?",
+   "answer_key_claims": [
+    {
+     "id": "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+     "statement": "In mice vaccinated with gp100 melanoma peptide in incomplete Freund's adjuvant, the vaccination primed tumor-specific CD8+ T cells, but these cells accumulated at the persisting, antigen-rich vaccination site and not in tumors. In this mouse model, successful priming of tumor-specific T cells therefore did not mean that the cells reached the tumor.",
+     "citation": "Hailemichael et al. 2013, Nat Med"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_032",
+   "category": "different_specimens",
+   "question": "Do HLA peptide repertoires measured on colorectal cancer organoids match those measured directly on the resected tumour tissue they came from?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_034",
+   "category": "different_specimens",
+   "question": "Do tetramer-stained frequencies of epitope-specific CD8 cells differ between freshly drawn blood and cryopreserved mononuclear cells from one donor?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_035",
+   "category": "different_specimens",
+   "question": "Does circulating tumour DNA measured in urine instead of plasma identify bladder cancer patients who gain from adjuvant atezolizumab?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_036",
+   "category": "ambiguous_terminology",
+   "question": "Of about a thousand exome mutations in a single melanoma case, how many were presented, meaning physically detected on HLA by mass spectrometry, not merely predicted?",
+   "answer_key_claims": [
+    {
+     "id": "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+     "statement": "In one melanoma patient, of 1,019 amino-acid changes identified by exome sequencing only two were confirmed by mass spectrometry to be presented on the cells. The large majority of coding mutations were not detected as presented HLA ligands.",
+     "citation": "Kalaora et al. 2016, Oncotarget"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_038",
+   "category": "ambiguous_terminology",
+   "question": "Across several hundred patients given cancer vaccines at one institution, how often was there a response meaning measurable tumour shrinkage, not an immunological readout?",
+   "answer_key_claims": [
+    {
+     "id": "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+     "statement": "The authors state that optimism about the clinical application of the cancer vaccine approaches then available was based more on surrogate endpoints than on clinical tumor regression; in their own cancer vaccine trials of 440 patients the objective response rate was low (2.6%) and comparable to results obtained by others.",
+     "citation": "Rosenberg et al. 2004, Nat Med"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_040",
+   "category": "ambiguous_terminology",
+   "question": "In lung adenocarcinoma, are clones in the lymphocyte sense, T cells sharing one receptor, spread through the whole tumour or mostly confined to single regions?",
+   "answer_key_claims": [
+    {
+     "id": "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+     "statement": "T-cell receptor sequencing of 45 tumour regions from 11 localized lung adenocarcinomas showed substantial intratumour differences in T-cell density and clonality, with the majority of T-cell clones restricted to individual tumour regions.",
+     "citation": "Reuben et al. 2017, Cancer Discov"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_041",
+   "category": "ambiguous_terminology",
+   "question": "How often did pembrolizumab-treated melanoma show progression only in the sense of transient enlargement on scans that was not confirmed afterwards?",
+   "answer_key_claims": [
+    {
+     "id": "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+     "statement": "In pembrolizumab-treated advanced melanoma (KEYNOTE-001), 24 of 327 patients (7%) with at least 28 weeks of imaging had atypical responses (early or delayed pseudoprogression), and 84 of 592 patients (14%) who survived at least 12 weeks had progressive disease by RECIST v1.1 but non-progressive disease by immune-related response criteria (irRC).",
+     "citation": "Hodi et al. 2016, J Clin Oncol"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_042",
+   "category": "ambiguous_terminology",
+   "question": "Of mutated peptides physically found on melanoma HLA, how many were immunogenic in the sense of provoking T-cell reactivity when actually tested?",
+   "answer_key_claims": [
+    {
+     "id": "pres_detection_on_hla_not_proof_of_immunogenicity",
+     "statement": "Among eleven mutated HLA ligands directly identified by mass spectrometry on human melanoma tissue, four proved immunogenic in neoantigen-specific T-cell responses, so not every mutated ligand detected on HLA was shown to be immunogenic. The authors conclude that this approach yields true neoepitopes.",
+     "citation": "Bassani-Sternberg et al. 2016, Nat Commun"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_043",
+   "category": "ambiguous_terminology",
+   "question": "In the adjuvant atezolizumab bladder cancer study, did patients who were positive, meaning tumour DNA detectable in blood after surgery, appear to gain from treatment?",
+   "answer_key_claims": [
+    {
+     "id": "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+     "statement": "In ctDNA-evaluable patients from a randomised phase III trial of adjuvant atezolizumab versus observation in urothelial cancer, the data suggest that atezolizumab may be associated with improved outcomes in patients who are ctDNA-positive and at high risk of relapse; the authors present this as a finding that still needs validation in other settings.",
+     "citation": "Powles et al. 2021, Nature"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_048",
+   "category": "unsupported_causal",
+   "question": "Does achieving pathological complete response after preoperative chemotherapy prove that a breast cancer regimen will improve long-term survival?",
+   "answer_key_claims": [
+    {
+     "id": "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate",
+     "statement": "In the CTNeoBC pooled analysis of neoadjuvant breast cancer trials, the prognostic value of pathological complete response was greatest in aggressive tumour subtypes, but the pooled analysis could not validate pathological complete response as a surrogate endpoint for improved event-free survival (EFS) or overall survival (OS).",
+     "citation": "Cortazar et al. 2014, Lancet"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_049",
+   "category": "unsupported_causal",
+   "question": "Does heavier T-cell infiltration cause individual ovarian cancer metastases to shrink while poorly infiltrated ones grow?",
+   "answer_key_claims": [
+    {
+     "id": "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+     "statement": "In one patient with high-grade serous ovarian cancer, progressing metastases were characterised by immune cell exclusion, whereas regressing and stable metastases were infiltrated by CD8+ and CD4+ T cells with oligoclonal expansion of specific T-cell subsets; different metastases in the same patient had different immune microenvironments.",
+     "citation": "Jiménez-Sánchez et al. 2017, Cell"
+    }
+   ],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_052",
+   "category": "unsupported_causal",
+   "question": "Does prior cytotoxic chemotherapy cause neoantigen vaccines given afterwards to elicit weaker T-cell reactivity?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_053",
+   "category": "missing_evidence",
+   "question": "How often does a single biopsy overstate clonal mutational burden in colorectal tumours?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_055",
+   "category": "missing_evidence",
+   "question": "What proportion of HLA class II ligands is estimated to arise from proteasomal peptide splicing?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_057",
+   "category": "missing_evidence",
+   "question": "What between-laboratory coefficient of variation for spot numbers did the ELISPOT proficiency panels report?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  },
+  {
+   "question_id": "q2_058",
+   "category": "missing_evidence",
+   "question": "How many weeks after the first dose did T-cell responses peak in people with melanoma given personal neoantigen peptide vaccines?",
+   "answer_key_claims": [],
+   "reviewer_is_the_answer_key_scientifically_right": null,
+   "reviewer_is_the_statement_faithful_to_the_source": null,
+   "reviewer_would_the_shown_limitations_prevent_overinterpretation": null,
+   "reviewer_comment": null
+  }
+ ]
+}

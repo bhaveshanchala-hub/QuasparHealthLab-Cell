@@ -999,20 +999,61 @@ def overview():
                                     for d in lib["domains"]])])
     if st["bench"] and st["model"]:
         method = product_method(st["model"], st["bench"])
-        t = st["bench"]["test"]["methods"]
+        t, d = st["bench"]["test"]["methods"], st["bench"]["dev"]["methods"]
+        use, kw = t[method], t["keyword"]
+        n = st["bench"]["test"]["n_questions"]
+        n_ans, n_no = use["n_answerable"], use["n_library_has_no_answer"]
+        first = round(use["retrieval_hit_at_1"] * n_ans)
+        declined = n_no - use["answered_when_library_has_no_answer"]
+
+        def verdict(m):
+            x = t[m]["correct"]
+            return (f"{x} of {n}, " + ("more than" if x > kw["correct"] else "fewer than" if x < kw["correct"]
+                                        else "the same as") + f" keyword search ({kw['correct']} of {n})")
+        pvals = {c["method"]: c["mcnemar_exact_p"] for c in st["bench"]["test"].get("comparisons", [])
+                 if c["compared_with"] == "keyword" and c["method"] in ("trained_library", "trained_existing")}
+        helped = (t["trained_library"]["correct"] > kw["correct"] and pvals.get("trained_library", 1) < 0.05)
+        findings = [
+            f"When the library holds the answer, the method in use put an acceptable entry first for {first} of "
+            f"{n_ans} held-out questions.",
+            f"When the library holds no answer, it declined for {declined} of {n_no} held-out questions and "
+            f"showed an entry anyway for the other {n_no - declined}. Read every result against its stated "
+            f"cancer type, specimen and measurement.",
+            ("Training improved results on held-out studies" if helped else
+             "Training did not show a benefit on held-out studies")
+            + f": the re-ranker trained on this library's questions scored {verdict('trained_library')}; the "
+              f"existing trained re-ranker scored {verdict('trained_existing')}. "
+            + ("Neither difference from keyword search is statistically distinguishable at this sample size."
+               if all(p >= 0.05 for p in pvals.values()) else
+               "Exact paired p-values against keyword search: "
+               + ", ".join(f"{METHODS[m].split(' (')[0]} {p}" for m, p in pvals.items()) + "."),
+            f"The method in use was chosen and tuned on development questions, where it scored "
+            f"{d[method]['correct']} of {d[method]['n_questions']}; on held-out questions it scored "
+            f"{use['correct']} of {n}. The held-out figure is the one to rely on.",
+        ]
+        if st["bench"].get("earlier_run"):
+            findings.append("The held-out questions were scored twice: a leak test found a flaw in one method "
+                            "after the first scoring; it was fixed and everything refitted before the second. "
+                            "Both runs are in the benchmark file.")
         out["evaluation"] = OrderedDict([
             ("method_in_use", METHODS[method]),
-            ("test_questions", st["bench"]["test"]["n_questions"]),
+            ("test_questions", n), ("test_questions_library_can_answer", n_ans),
+            ("test_questions_library_cannot_answer", n_no),
             ("held_out_families", len(st["model"]["held_out_families"])),
+            ("findings", findings),
             ("table", [OrderedDict([("method", t[m]["label"]), ("in_use", m == method),
+                                    ("correct", t[m].get("correct")), ("n", t[m].get("n_questions")),
                                     ("correct_rate", t[m].get("correct_rate")),
                                     ("correct_rate_ci95", t[m].get("correct_rate_ci95")),
+                                    ("right_entry_first_when_answer_exists", t[m].get("retrieval_hit_at_1")),
                                     ("citation_accuracy", t[m].get("citation_accuracy")),
                                     ("unsupported_conclusion_rate", t[m].get("unsupported_conclusion_rate")),
-                                    ("abstention_recall", t[m].get("abstention_recall"))])
+                                    ("abstention_recall", t[m].get("abstention_recall")),
+                                    ("development_correct_rate", d[m].get("correct_rate"))])
                        for m in METHODS if t.get(m, {}).get("available", True) and "correct_rate" in t.get(m, {})]),
             ("caveat", "Automated scoring on questions about study families held out from all fitting. This "
-                       "measures finding and citing the right published claim. It is not expert review and it "
+                       "measures finding and citing the right published claim, and declining when there is "
+                       "none. Questions, answer key and scoring are automated; it is not expert review and it "
                        "is not evidence of predictive value for any patient."),
         ])
     if AUDIT_PATH.exists():

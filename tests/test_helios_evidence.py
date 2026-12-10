@@ -187,6 +187,71 @@ def test_scoring_definitions_on_a_hand_made_case():
     check(he._mcnemar_exact(0, 0) == 1.0 and he._mcnemar_exact(5, 0) == 0.0625, "exact McNemar")
 
 
+def test_answer_key_comes_from_the_independent_judges_not_the_writers():
+    stats = QS["judging_statistics"]
+    check(stats["writer_and_judge_agree_on_answerable"] <= len(QS["questions"]), "agreement count")
+    for q in QS["questions"]:
+        check(set(q["gold_claims"]) <= set(q["judged_claims"]), f"{q['id']}: an acceptable claim no judge saw")
+        check("writer_key" in q, f"{q['id']}: the writers' key must be kept for comparison")
+    narrowed = sum(1 for q in QS["questions"] if set(q["writer_key"]) - set(q["gold_claims"]))
+    check(narrowed == stats["writer_key_partly_or_fully_rejected"], "narrowed-key count does not match the record")
+
+
+def test_consistency_check_declines_only_for_a_stated_reason():
+    index = he.Index(LIB, HELD)
+    i = next(k for k, c in enumerate(index.claims) if "melanoma" in c["cancer_type"].lower()
+             and not he._cancer_groups(" ".join([c["cancer_type"], c["statement"], c["quote"],
+                                                 c["study_population"]])) - {"melanoma"})
+    why = he.consistency_problem(index, "Does this hold in pancreatic tumours?", i, "markers_and_cancer_type")
+    check(why and "pancreatic" in why and "melanoma" in why, f"cancer-type mismatch not reported: {why}")
+    why = he.consistency_problem(index, "Does loss of ZZZ99 change this in melanoma?", i, "markers_and_cancer_type")
+    check(why and "ZZZ99" in why, f"an unmentioned marker must be named: {why}")
+    check(he.consistency_problem(index, "Does this hold in melanoma?", i, "markers_and_cancer_type") is None,
+          "a question about the same cancer type must not be declined")
+    check(he.consistency_problem(index, "Does loss of ZZZ99 matter in pancreatic tumours?", i, "none") is None,
+          "with the check off nothing is declined")
+    check(he._markers("Is PD-1 or mRNA or HLA relevant to iRECIST?") == ["PD1", "IRECIST"],
+          f"marker detection: {he._markers('Is PD-1 or mRNA or HLA relevant to iRECIST?')}")
+    check(MODEL["kg"]["guard"] in he.GUARD_MODES, "the rule variant in use must be one of the listed variants")
+
+
+def test_workspace_floor_changes_no_held_out_decision():
+    """The workspace adds an out-of-scope floor on top of the benchmarked method. It must not make the workspace
+    behave differently from what was scored on held-out questions."""
+    index = he.Index(LIB, HELD)
+    floor = MODEL["thresholds"]["keyword"]
+    hit = [q["id"] for q in QS["questions"] if he.question_split(q, CSPLIT) == "test"
+           and he.scores_for("keyword", index, q, MODEL)[1] < floor]
+    check(hit == [], f"the floor would change held-out decisions for {hit}")
+
+
+def test_both_scoring_runs_are_reported_and_nothing_else_changed():
+    saved = json.loads(he.BENCHMARK_PATH.read_text())
+    first = saved["earlier_run"]
+    check(first["model_sha256"] != saved["model_sha256"], "the earlier run must be a different frozen model")
+    check("leak test" in first["what_happened"], "the reason for the second scoring must be stated")
+    for split in ("dev", "test"):
+        for m in ("keyword", "semantic_neural", "trained_existing", "kg_assisted", "kg_guarded"):
+            check(first[split][m]["correct"] == saved[split]["methods"][m]["correct"],
+                  f"{split}/{m} changed between runs although the fix did not touch it")
+    pairs = [(c["method"], c["compared_with"]) for c in saved["test"]["comparisons"]]
+    check(pairs == [p for p in he.COMPARISONS], "the reported comparisons must be exactly the pre-declared list")
+
+
+def test_overview_findings_are_computed_from_the_benchmark():
+    saved = json.loads(he.BENCHMARK_PATH.read_text())["test"]["methods"]
+    o = he.overview()["evaluation"]
+    text = " ".join(o["findings"])
+    use = next(m for m in he.METHODS if he.METHODS[m] == o["method_in_use"])
+    check(f"{saved[use]['correct']} of {saved[use]['n_questions']}" in text, "held-out score of the method in use")
+    check(f"{saved['trained_library']['correct']} of" in text and f"{saved['keyword']['correct']} of" in text,
+          "trained and keyword scores must both be stated")
+    if saved["trained_library"]["correct"] <= saved["keyword"]["correct"]:
+        check("did not show a benefit" in text, "a negative training result must be said plainly")
+    declined = saved[use]["n_library_has_no_answer"] - saved[use]["answered_when_library_has_no_answer"]
+    check(f"declined for {declined} of {saved[use]['n_library_has_no_answer']}" in text, "abstention finding")
+
+
 def test_training_is_deterministic_and_uses_development_questions_only():
     again = he.train(LIB, QS, write=False)
     check(again["sha256"] == MODEL["sha256"], "retraining does not reproduce the committed model")

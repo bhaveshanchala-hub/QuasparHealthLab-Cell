@@ -1249,8 +1249,6 @@ class DisplayRecognitionApi(Case):
                 self.assertIn("error", payload)
 
 
-@unittest.skipUnless((ROOT / "experiments" / "evidence-library-1" / "benchmark.json").exists(),
-                     "evidence-library evaluation artifacts are not built yet (work in progress)")
 class EvidenceLibraryApi(Case):
     """The evidence library through the real HTTP API: sourced answers, plain abstention, refused bad input."""
 
@@ -1263,6 +1261,25 @@ class EvidenceLibraryApi(Case):
             self.assertEqual(sum(d["n"] for d in o["domains"]), len(lib["claims"]))
             self.assertIn("not evidence of predictive value", o["evaluation"]["caveat"])
             self.assertIn("NOT", o["prospective_benchmark_audit"]["headline"])
+            # the held-out findings travel with the table, including the unflattering ones
+            bench = json.loads((ROOT / "experiments" / "evidence-library-1" / "benchmark.json").read_text())
+            row = next(r for r in o["evaluation"]["table"] if r["in_use"])
+            used = next(m for m, v in bench["test"]["methods"].items() if v["label"] == row["method"])
+            self.assertEqual(row["correct"], bench["test"]["methods"][used]["correct"])
+            self.assertEqual(len(o["evaluation"]["table"]), len(bench["test"]["methods"]))
+            self.assertTrue(any("showed an entry anyway" in f for f in o["evaluation"]["findings"]))
+            self.assertTrue(any("scored twice" in f for f in o["evaluation"]["findings"]))
+
+    def test_search_declines_and_says_why_when_the_question_names_something_the_entry_lacks(self):
+        with serving() as server:
+            status, r = call(server, "POST", "/api/helios/evidence/search",
+                             json.dumps({"query": "Does loss of STK11 cause lung adenocarcinomas to resist PD-1 blockade?"}).encode())
+            self.assertEqual(status, 200, r)
+            self.assertTrue(r["abstained"])
+            self.assertIn("STK11", r["reason"])
+            self.assertIn("Nothing is inferred", r["reason"])
+            for c in r["results"]:
+                self.assertIn("statement_check", c)
 
     def test_search_answers_with_a_source_and_abstains_without_one(self):
         lib = json.loads((ROOT / "experiments" / "evidence-library-1" / "library.json").read_text())
