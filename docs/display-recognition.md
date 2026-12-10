@@ -31,8 +31,11 @@ The acceptance question this feature is built to answer:
 - **Workspace:** the **Biology** tab in `src/workspace.py` / `src/workspace.html`, under *Display vs
   recognition — a published case*. `GET /api/helios/display-recognition` serves the bundled 12T matrix;
   `POST /api/helios/display-recognition/import` assembles an uploaded case.
-- **Tests:** `tests/test_display_recognition.py` (18 tests), wired into `.github/workflows/unit-tests.yml`
-  alongside `verify`, `ablate`, and a CLI `import` of the UP-1 fixture.
+- **Tests:** `tests/test_display_recognition.py` (18 tests) and
+  `tests/test_display_recognition_defects.py` (15 regression tests for the six defects in §8b, written and
+  committed failing before the fix), plus five live-server API tests in `tests/test_workspace.py`; all wired
+  into `.github/workflows/unit-tests.yml` alongside `verify`, `ablate`, and a CLI `import` of the UP-1
+  fixture.
 
 > Restricted/licensed source files (e.g. the publisher's Supplementary Tables with exact peptide sequences
 > and per-gene RNA values) are **kept local and never committed.** The committed example files carry only the
@@ -54,8 +57,12 @@ source)**, and each cell shows **which specimen supplied it**.
   specimen are accepted and **tagged with their own specimen**; a record on an **undeclared** specimen is
   rejected (`specimen_not_in_case`). 12T is a patient-derived cell line, not a fresh biopsy, and is labelled
   as such.
-- **Each upload keeps its own case id and source.** Nothing from the published 12T case carries into an
-  uploaded case; verification against the 12T reference applies only to the bundled 12T case.
+- **Each upload keeps its own case id and source.** Nothing from a published case carries into an uploaded
+  case. Where a case came from (`origin`) is set by the code path that loaded it — `bundled_published_case`,
+  `upload` or `local_import` — never by its id or by anything the file says about itself. Only a bundled
+  published case is compared to a reference table; an upload whose id happens to be `12T` is still an
+  unverified upload (and says so). An upload that declares no source is shown as **"no source declared"** —
+  there is no default publication.
 - **Conflicts are reported, not silently resolved.** Two records for the same `(candidate, column)` with
   different material values become a **conflict** cell and appear in `conflicts[]`; identical duplicates
   deduplicate.
@@ -73,11 +80,19 @@ source)**, and each cell shows **which specimen supplied it**.
   from the 2018 Supplementary Table S15; altered-transcript detection for **MED15** and **TPD52L2** comes
   from the earlier **2016** study (Supplementary Figure 2 / Supplementary Table 2); **NCAPH2's** altered
   transcript is **not separately confirmed** (it is not in the 2016 paper), so its RNA cell says so.
-- **Recognition requires a documented interpretation.** A raw fluorescence reading (e.g. a 4-1BB MFI) **alone
-  does not establish activation.** Such a cell is shown in a distinct state, **measured (uninterpreted)** —
-  the raw value is displayed, but recognition is **not** called. Recognition is `detected` only with a
-  documented call or a reference comparison (for MED15, 4-1BB MFI 8824 vs tetramer-negative bulk 12TILs 5086
-  → activated).
+- **Missing is not negative, and a string is not a Boolean.** `gene_expressed`, `displayed` and
+  `altered_transcript_detected` are tri-state: `true`, `false`, or absent/`null`. Absent and `null` render
+  **unknown**; only an explicit `false` renders **tested — not detected**. A wrongly typed value (the string
+  `"false"`, the number `1`, a numeric reading sent as text, a misspelt vocabulary word) is **rejected** with
+  the candidate, field, value and expected type listed — it is never coerced.
+- **Recognition requires a documented interpretation.** A fluorescence reading (e.g. a 4-1BB MFI) **does not
+  establish activation — with or without a comparator.** A reading of zero, equal to, below or above a
+  reference is shown as **measured (uninterpreted)**: both numbers are displayed, recognition is **not**
+  called. Recognition is `detected` (or `tested — not detected`) only when the record carries an explicit
+  `call` **and** says where that call comes from (`basis`, `source_figure` or `interpretation_source`). For
+  MED15 the authors' call ("activated") is recorded with its basis (4-1BB MFI 8824 vs the tetramer-negative
+  bulk 12TILs at 5086). A documented positive call whose own numbers contradict it (reading not above its
+  reference) is shown as a **conflict**, not as recognition.
 - **Abundance is not a killing share.** Killing was measured for a **mixed (neoantigen-enriched) TIL group**,
   not per candidate. The group result is shown once; each member cell says the **individual share of killing
   was not measured**. NCAPH2 is labelled the group's **most abundant** reactive member (65.5% tetramer+) —
@@ -93,10 +108,12 @@ The seven cell states: **detected**, **tested — not detected**, **unknown**, *
 CPU-only, stdlib, no network. From a clean checkout:
 
 ```bash
-python src/helios_display_recognition.py show      # bundled 12T matrix (CLI table)
-python src/helios_display_recognition.py verify    # matrix vs the hand-made reference table
-python src/helios_display_recognition.py ablate    # five ablations each withdraw one unsupported claim
-python tests/test_display_recognition.py           # 18 regression tests
+python src/helios_display_recognition.py cases              # the bundled published cases
+python src/helios_display_recognition.py show [--case KEY]  # one published case (default 12T)
+python src/helios_display_recognition.py verify [--case KEY]# every published case vs its reference table
+python src/helios_display_recognition.py ablate             # five ablations each withdraw one unsupported claim
+python tests/test_display_recognition.py                    # 18 regression tests
+python tests/test_display_recognition_defects.py            # 15 regression tests for the six defects (§8b)
 ```
 
 **Local import** — the three 12T inputs are accepted **separately**, so an RNA-only upload still produces a
@@ -137,8 +154,14 @@ never upgrades "displayed" into "recognized."
 
 ## 5. Verification and ablations
 
-`verify` compares the assembled matrix to `reference-table.json` cell by cell (15 cells) and on two headlines
-(which candidates were displayed; which elicited a peptide response) → *agrees on every cell and headline*.
+`verify` compares the assembled matrix to a hand-made reference table on **five kinds of fact**, not only
+the categorical state: the **state** of each cell, the **measurements** behind it (every number and flag),
+the **source** it is attributed to (DOI + figure/table location), the **specimen** that supplied it (and the
+case's patient / specimen / specimen type), and the **attribution** of group-level killing (members, most
+abundant member, whether an individual share was measured). The candidate set is compared in both
+directions, plus two headlines. For 12T that is 94 comparisons — specimen 19, source 16, state 15,
+measurement 36, attribution 8 — all agreeing. Changing one number (MFI 8824 → 8825), one DOI, one figure
+reference, the specimen, or the most-abundant member makes `verify` fail and name the kind of disagreement.
 
 **Five ablations** (`ablate` → `all_ok: true`), each withdrawing *exactly* the unsupported claim:
 
@@ -222,6 +245,23 @@ is the behaviour without the fix; "after" is the current behaviour, with the exa
 
 ---
 
+## 8b. Before / after — six further defects (regression tests written first)
+
+The tests in `tests/test_display_recognition_defects.py` were committed **failing** (15 of 15) before any
+fix, then made to pass. Each was also driven through the live API (`tests/test_workspace.py`) and the real
+browser (Playwright) with the same fixtures in `experiments/display-recognition-1/fixtures/defects/`.
+
+| # | defect | before | after |
+|---|---|---|---|
+| 1 | **Missing / null treated as a result** | a record with no `gene_expressed` or `displayed` (or `null`) rendered **tested — not detected** ("not expressed", "not identified"). | absent and `null` are **unknown**; explicit `false` is **tested — not detected**; `true` is **detected**. *(fixture `null_and_missing_fields`.)* |
+| 2 | **Wrongly typed Booleans accepted** | the string `"false"` is truthy, so `displayed: "false"` rendered **detected**. | the record is **rejected** and listed with candidate, field, value and expected type; numbers-as-Booleans, numeric readings sent as text and misspelt vocabulary are rejected the same way. *(fixture `string_boolean` → 4 rejected records.)* |
+| 3 | **Any reading with a comparator became "activated"** | MFI 0, equal to, or below the reference rendered **detected** whenever `reference_mfi` was present. | no explicit documented call → **measured (uninterpreted)** with both numbers shown; documented call → detected / not detected; documented positive call contradicted by its own numbers → **conflict**. *(fixture `mfi_vs_reference`.)* |
+| 4 | **Uploads inherited the Kalaora publication** | an upload with no `source` displayed the Kalaora 2018 citation, DOI and assay wording. | `source: null`, "No source declared for this case"; no Kalaora / DOI / PMID / 12TIL / NetMHCpan string anywhere in the payload; assay descriptions come from the upload or read "method not declared in the upload". *(fixture `no_source`.)* |
+| 5 | **An upload named 12T was shown as verified** | verification keyed on `case_id == "12T"`, so a look-alike upload received the green "verified" banner. | `origin` is set by the code path; an upload is never verified, whatever its id, and carries a note that its id collides with a bundled case. *(fixture `uploaded_12T_lookalike`.)* |
+| 6 | **Verification checked states only** | altering a measurement, a DOI, a figure reference, the specimen or the killing attribution left `verify` green. | `verify` compares five kinds of fact (§5); each of those alterations now fails with the kind named. |
+
+---
+
 ## 9. Test and check results
 
 ```
@@ -229,7 +269,8 @@ $ python tests/test_display_recognition.py
 All 18 display_recognition tests passed.
 
 $ python src/helios_display_recognition.py verify
-Matrix agrees with the hand-made reference table on every cell and headline.
+12T: agrees with the hand-made reference table on every state, measurement, source, specimen and
+attribution (94 comparisons) and on both headlines.
 
 $ python src/helios_display_recognition.py ablate
 { "all_ok": true, ... remove_display, peptide_only_for_tumor, mfi_only_no_interpretation,
@@ -243,10 +284,17 @@ shared-id non-transfer; documented two-specimen accept + undeclared reject; fore
 conflict vs dedup; missing/zero readings; upload identity + no-12T-carryover; RNA-only partial report;
 import refused without patient/case id; all five ablations; the two earlier logic fixes; and payload shape.
 
-The workspace locality suite (`tests/test_workspace.py`, 57 tests) and the biology suite
-(`tests/test_helios_biology.py`, 8 tests) remain green. CI runs the test file plus `verify`, `ablate`, and a
-CLI `import` of the UP-1 fixture. Browser walkthrough (Playwright, deviceScaleFactor 2): 12T → upload UP-1 →
-switch back to 12T, **0 console errors, 0 carryover leaks**.
+```
+$ python tests/test_display_recognition_defects.py      # before the fix: 15 of 15 FAILED; after:
+All 15 defect regression tests passed.
+```
+
+The workspace suite (`tests/test_workspace.py`, 62 tests including five live-server tests for these defects)
+and the biology suite (`tests/test_helios_biology.py`, 8 tests) remain green. CI runs both display-recognition
+test files plus `verify`, `ablate`, and a CLI `import` of the UP-1 fixture. Browser walkthroughs (Playwright):
+12T → upload UP-1 → switch back to 12T, and the five defect fixtures uploaded in turn after loading the
+verified 12T case — **0 console errors, 0 carryover leaks**, and a refused upload clears the previous case
+from the screen.
 
 ---
 

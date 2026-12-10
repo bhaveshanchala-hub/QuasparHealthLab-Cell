@@ -17,16 +17,21 @@ TRUST MODEL (so a researcher can trace every displayed conclusion to the right p
   * Each upload carries its own case id and source; nothing is inherited from another case.
 
 SCIENTIFIC INTERPRETATION:
-  * A missing measurement stays UNKNOWN.
-  * A numeric fluorescence reading ALONE cannot establish activation. The raw value is shown, but
-    'recognition' is only called DETECTED when the record carries a documented interpretation or comparison
-    (e.g. 4-1BB MFI vs a tetramer-negative control with an explicit call). A raw MFI with no documented
-    interpretation is reported as MEASURED-BUT-NOT-INTERPRETED, never as recognition.
-  * Killing is measured for a mixed (neoantigen-enriched) TIL group. It is shown once at group level; an
-    individual candidate's share is reported as NOT MEASURED. A candidate's abundance (e.g. tetramer %) is
-    reported as abundance, never as a measured killing share.
+  * A missing or null measurement stays UNKNOWN. An explicit negative (false) is a TESTED NEGATIVE and is
+    kept distinguishable from a missing value. Fields are strictly typed: a boolean must be a JSON boolean
+    (the string "false" or the number 1 is REJECTED and reported, never coerced); a reading must be a number;
+    a result word must come from the documented vocabulary.
+  * A numeric fluorescence reading cannot establish activation, with or without a comparator. The reading
+    and any reference value are shown, but 'recognition' is DETECTED only when the record carries an explicit
+    call AND its documentation (a stated basis or a figure/source). Otherwise the cell is
+    MEASURED-BUT-NOT-INTERPRETED. A documented positive call whose reading does not exceed its own reference
+    is flagged as a CONFLICT for reconciliation.
+  * Killing measured for a mixed T-cell group is shown once at group level; an individual candidate's share
+    is reported as NOT MEASURED unless the study measured it. A candidate's abundance is never a killing share.
   * RNA: whole-gene expression is reported as such. Detecting an ALTERED transcript (the mutant allele is
     present in the transcript) is distinguished from QUANTIFYING altered-copy abundance.
+  * An upload is shown with exactly the source and assay descriptions it declares. Nothing (citation, DOI,
+    assay wording, verification status) is inherited from a bundled published case, even when ids match.
 
 RETROSPECTIVE RECONSTRUCTION of published measurements. The bundled case is 12T from Kalaora et al. 2018,
 Cancer Discovery 8(11):1366-1375, doi:10.1158/2159-8290.CD-17-1418 (PMID 30209080, PMC6453138), with the
@@ -46,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from collections import OrderedDict
 from pathlib import Path
@@ -58,8 +64,13 @@ DISPLAY_PATH = EXAMPLES / "display.json"
 TCELL_PATH = EXAMPLES / "tcell.json"
 REFERENCE_PATH = EXP / "reference-table.json"
 
-FORMAT = "qhl-display-recognition-matrix/2"
+PUBLISHED_DIR = EXP / "published"
+
+FORMAT = "qhl-display-recognition-matrix/3"
 CASE_ID = "12T"
+ORIGIN_BUNDLED = "bundled_published_case"
+ORIGIN_UPLOAD = "upload"
+ORIGIN_LOCAL = "local_import"
 SOURCE = OrderedDict([
     ("citation", "Kalaora et al. 2018, Cancer Discovery 8(11):1366-1375"),
     ("doi", "10.1158/2159-8290.CD-17-1418"),
@@ -169,54 +180,149 @@ def accepted_specimens(header):
     return acc
 
 
-# ------------------------------------------------------------- conflict signatures
+# ------------------------------------------------------------- vocabulary / typing
+PEPTIDE_POS = ("positive", "positive_mutant_only", "reactive")
+PEPTIDE_NEG = ("tested_negative", "negative", "not_detected")
+PEPTIDE_NOT_TESTED = ("not_tested",)
+CALL_POS = ("activated", "recognized", "positive")
+CALL_NEG = ("not_activated", "negative", "no_recognition")
+_BOOL_FIELDS = {"rna": ("gene_expressed", "altered_transcript_detected", "altered_copy_quantified"),
+                "hla_display": ("displayed",), "tcell": ()}
+
+
+def _is_bool_or_none(v):
+    return v is None or isinstance(v, bool)
+
+
+def _is_num_or_none(v):
+    return v is None or (isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v))
+
+
+def _show(v):
+    """A short, JSON-style rendering of a rejected value (so "false" and false are told apart)."""
+    try:
+        return json.dumps(v)[:80]
+    except (TypeError, ValueError):
+        return repr(v)[:80]
+
+
+def validate_record(kind, rec):
+    """Strict field typing for one uploaded record. Returns a list of problems; an empty list means the
+    record may be used. Nothing is coerced: the string "false" is truthy in Python and must never become a
+    positive result, so a boolean must be a JSON boolean, a reading must be a number, and a result word must
+    come from the documented vocabulary."""
+    problems = []
+
+    def bad(field, value, expected, reason="invalid_field_type"):
+        problems.append(OrderedDict([("field", field), ("value", _show(value)), ("expected", expected),
+                                     ("reason", reason)]))
+
+    if not isinstance(rec, dict):
+        bad("record", rec, "a JSON object")
+        return problems
+    cid = rec.get("candidate_id")
+    if not isinstance(cid, str) or not cid.strip():
+        bad("candidate_id", cid, "a non-empty string")
+    for f in _BOOL_FIELDS.get(kind, ()):
+        if not _is_bool_or_none(rec.get(f)):
+            bad(f, rec.get(f), "true, false or null (a JSON boolean, not a string or number)")
+    if kind == "tcell":
+        pv = rec.get("peptide_ifn_gamma")
+        if pv is not None and pv not in PEPTIDE_POS + PEPTIDE_NEG + PEPTIDE_NOT_TESTED:
+            bad("peptide_ifn_gamma", pv, "one of " + ", ".join(PEPTIDE_POS + PEPTIDE_NEG + PEPTIDE_NOT_TESTED)
+                + ", or null", "invalid_field_value")
+        if not _is_num_or_none(rec.get("tetramer_pct")):
+            bad("tetramer_pct", rec.get("tetramer_pct"), "a number or null")
+        ar = rec.get("autologous_recognition")
+        if ar is not None and not isinstance(ar, dict):
+            bad("autologous_recognition", ar, "a JSON object or null")
+        elif isinstance(ar, dict):
+            for f in ("mfi", "reference_mfi"):
+                if not _is_num_or_none(ar.get(f)):
+                    bad("autologous_recognition." + f, ar.get(f), "a number or null (not a string)")
+            call = ar.get("call")
+            if call is not None and call not in CALL_POS + CALL_NEG:
+                bad("autologous_recognition.call", call, "one of " + ", ".join(CALL_POS + CALL_NEG) + ", or null",
+                    "invalid_field_value")
+            if not _is_bool_or_none(ar.get("higher_is_positive")):
+                bad("autologous_recognition.higher_is_positive", ar.get("higher_is_positive"),
+                    "true, false or null")
+    return problems
+
+
+# ------------------------------------------------------------- per-record evaluation
 def peptide_response_state(value):
-    """Map a reported peptide IFNg result to a state. A NEGATIVE peptide test is NEVER reactive."""
-    if value in ("positive", "positive_mutant_only", "reactive"):
+    """Map a reported peptide T-cell result to a state. A NEGATIVE peptide test is NEVER reactive; a missing
+    or 'not_tested' value is unknown."""
+    if value in PEPTIDE_POS:
         return "detected"
-    if value in ("tested_negative", "negative", "not_detected"):
+    if value in PEPTIDE_NEG:
         return "tested_not_detected"
     return "unknown"
 
 
 def recognition_eval(ar):
     """Evaluate an autologous-recognition record. Returns (state, fields).
-    A raw fluorescence value alone is MEASURED-BUT-NOT-INTERPRETED; recognition is DETECTED only with a
-    documented interpretation (an explicit call, or a reference/comparison value)."""
-    if not ar:
+
+    A fluorescence reading is never interpreted by Helios, with or without a comparator: zero, equal to,
+    below or above the reference are all MEASURED-BUT-NOT-INTERPRETED unless the record carries an explicit
+    call (activated / not_activated ...) together with its documentation (a stated basis, a figure or an
+    interpretation source). A documented positive call whose reading does not exceed its own reference
+    contradicts itself and is returned as a CONFLICT."""
+    if not isinstance(ar, dict) or not ar:
         return "unknown", OrderedDict()
-    mfi = ar.get("mfi")
-    call = ar.get("call")
-    ref_mfi = ar.get("reference_mfi")
-    interpreted = bool(call) or (ref_mfi is not None and ar.get("reference") is not None)
-    fields = OrderedDict([("mfi", mfi), ("reference", ar.get("reference")),
-                          ("reference_mfi", ref_mfi), ("call", call), ("basis", ar.get("basis")),
-                          ("assay", ar.get("assay")), ("source_figure", ar.get("source_figure"))])
-    if mfi is None and not interpreted:
-        return "unknown", fields
-    if interpreted and call in (None, "activated", "recognized", "positive", True):
-        if mfi is None:
-            # a documented positive call with no raw number is still a documented result
-            return ("detected", fields) if call else ("unknown", fields)
+    mfi, ref_mfi, call = ar.get("mfi"), ar.get("reference_mfi"), ar.get("call")
+    documented = any(isinstance(ar.get(k), str) and ar.get(k).strip()
+                     for k in ("basis", "source_figure", "interpretation_source"))
+    fields = OrderedDict([("mfi", mfi), ("reference", ar.get("reference")), ("reference_mfi", ref_mfi),
+                          ("call", call), ("basis", ar.get("basis")), ("assay", ar.get("assay")),
+                          ("source_figure", ar.get("source_figure")),
+                          ("interpretation_documented", bool(call) and documented), ("problem", None)])
+    if call is None:
+        return ("unknown" if mfi is None else "measured_uninterpreted"), fields
+    if not documented:
+        fields["problem"] = ("a call was supplied without a documented basis or source; an undocumented call "
+                             "is not accepted as an assay interpretation")
+        return ("unknown" if mfi is None else "measured_uninterpreted"), fields
+    if call in CALL_POS:
+        higher = ar.get("higher_is_positive")
+        if (higher is not False and mfi is not None and ref_mfi is not None and mfi <= ref_mfi):
+            fields["problem"] = (f"the documented call '{call}' contradicts the supplied values: reading {mfi} "
+                                 f"does not exceed the reference {ref_mfi}")
+            return "conflict", fields
         return "detected", fields
-    if interpreted and call in ("not_activated", "negative", "no_recognition", False):
+    if call in CALL_NEG:
         return "tested_not_detected", fields
-    # a raw number with no documented interpretation/comparison
-    return "measured_uninterpreted", fields
+    return ("unknown" if mfi is None else "measured_uninterpreted"), fields
+
+
+def _informative(column, rec):
+    """Does this record carry a value for this column? A record whose value is missing or null adds no
+    evidence: it neither creates a conflict nor turns a cell into a negative."""
+    if column == "rna":
+        return rec.get("gene_expressed") is not None
+    if column == "hla_display":
+        return rec.get("displayed") is not None or rec.get("predicted_binding") not in (None, "")
+    if column == "peptide_tcell":
+        return peptide_response_state(rec.get("peptide_ifn_gamma")) != "unknown"
+    if column == "autologous_recognition":
+        return recognition_eval(rec.get("autologous_recognition"))[0] != "unknown"
+    return False
 
 
 def _sig(column, rec):
-    """A material-value signature used to detect conflicting duplicate records for one (candidate, column)."""
+    """A material-value signature used to detect conflicting duplicate records for one (candidate, column).
+    Values are compared as reported (true / false / null are three different things)."""
     if column == "rna":
-        return ("rna", bool(rec.get("gene_expressed")), bool(rec.get("altered_transcript_detected")))
+        return ("rna", rec.get("gene_expressed"), rec.get("altered_transcript_detected"))
     if column == "hla_display":
-        return ("disp", bool(rec.get("displayed")), rec.get("hla_class") or None,
+        return ("disp", rec.get("displayed"), rec.get("hla_class") or None,
                 rec.get("predicted_binding") or None)
     if column == "peptide_tcell":
         return ("pep", peptide_response_state(rec.get("peptide_ifn_gamma")))
     if column == "autologous_recognition":
         state, f = recognition_eval(rec.get("autologous_recognition"))
-        return ("rec", state, f.get("call"), f.get("mfi"))
+        return ("rec", state, f.get("call"), f.get("mfi"), f.get("reference_mfi"))
     return ("?",)
 
 
@@ -225,9 +331,10 @@ def assemble_case(inputs, expected_patient=None, expected_specimen=None, bundle=
     """Join the separable inputs into a case, binding every record to (patient, specimen, source).
 
     Returns a case object with, per candidate and column, the list of ACCEPTED (record, provenance) pairs,
-    plus rejected[] (records that did not match the case) and the killing groups (with foreign groups /
-    members removed and reported). Matching is by (patient, specimen) -- a shared candidate id alone never
-    transfers evidence across patients or specimens; an undeclared specimen is rejected, not merged."""
+    plus rejected[] (records that were badly typed or did not match the case) and the killing groups (with
+    foreign groups / members removed and reported). Matching is by (patient, specimen) -- a shared candidate
+    id alone never transfers evidence across patients or specimens; an undeclared specimen is rejected, not
+    merged. The case source is exactly what the upload declares; when it declares none, the source is None."""
     header = _derive_header(inputs, bundle=bundle, expected_patient=expected_patient,
                             expected_specimen=expected_specimen)
     if not header.get("patient"):
@@ -245,6 +352,16 @@ def assemble_case(inputs, expected_patient=None, expected_specimen=None, bundle=
                 rec.get("specimen", block.get("specimen", header.get("specimen"))))
 
     def _accept(block, rec, columns, kind):
+        problems = validate_record(kind, rec)
+        if problems:
+            cid = rec.get("candidate_id") if isinstance(rec, dict) else None
+            for pr in problems:
+                rejected.append(OrderedDict([
+                    ("candidate_id", cid if isinstance(cid, str) else None), ("input", kind),
+                    ("reason", pr["reason"]), ("field", pr["field"]), ("value", pr["value"]),
+                    ("expected", pr["expected"]),
+                    ("note", "badly typed or unrecognised value; the record is rejected, nothing is coerced")]))
+            return
         rp, rs = _rec_patient_specimen(block, rec)
         cid = rec.get("candidate_id")
         if rp != header["patient"]:
@@ -262,7 +379,8 @@ def assemble_case(inputs, expected_patient=None, expected_specimen=None, bundle=
             return
         prov = OrderedDict([("specimen", rs), ("relationship", acc_spec[rs]["relationship"]),
                             ("specimen_note", acc_spec[rs].get("note")),
-                            ("source", _source_label(block))])
+                            ("source", _source_label(block)),
+                            ("peptide_assay", block.get("peptide_assay"))])
         slot = candidates.setdefault(cid, OrderedDict((c, []) for c in COLUMNS))
         for col in columns:
             slot[col].append((rec, prov))
@@ -282,12 +400,10 @@ def assemble_case(inputs, expected_patient=None, expected_specimen=None, bundle=
             _accept(tc, rec, _TCELL_COLUMNS, "tcell")
         killing_groups, foreign_groups = _bind_killing_groups(tc, header, acc_spec, candidates)
 
-    # candidates must exist from an accepted record; preserve first-seen order
     return OrderedDict([
-        ("format", "qhl-display-recognition-case/2"),
+        ("format", "qhl-display-recognition-case/3"),
         ("case_id", header["case_id"]),
-        ("retrospective_reconstruction", True),
-        ("source", header.get("source") or SOURCE),
+        ("source", header.get("source") or None),      # NEVER a default publication
         ("patient", header["patient"]),
         ("specimen", header.get("specimen")),
         ("specimen_type", header.get("specimen_type")),
@@ -301,23 +417,32 @@ def assemble_case(inputs, expected_patient=None, expected_specimen=None, bundle=
 
 
 def _source_label(block):
-    """Short label + citation for the source of an input block."""
+    """Citation of the source an input block DECLARES (all None when it declares none)."""
     src = block.get("source") or {}
-    # an rna/2 input keeps its sources under 'sources'; fall back to the first one
+    # an rna input keeps its sources under 'sources'; fall back to the first one
     if not src and block.get("sources"):
         src = next(iter(block["sources"].values()))
     return OrderedDict([("citation", src.get("citation")), ("doi", src.get("doi")),
-                        ("doi_url", src.get("doi_url")), ("location", src.get("location"))])
+                        ("doi_url", src.get("doi_url")), ("location", src.get("location")),
+                        ("method", src.get("method"))])
 
 
 def _bind_killing_groups(tc, header, acc_spec, candidates):
     """Bind each killing group to (patient, specimen); drop foreign groups and foreign members, report both."""
     kept, foreign = [], []
     for g in tc.get("killing_groups", []):
+        gid = g.get("group_id") if isinstance(g, dict) else None
+        if (not isinstance(g, dict) or not _is_bool_or_none(g.get("individual_share_measured"))
+                or not isinstance(g.get("members", []), list)
+                or not all(isinstance(m, str) for m in g.get("members", []))):
+            foreign.append(OrderedDict([("group_id", gid), ("reason", "invalid_field_type"),
+                                        ("note", "members must be a list of candidate ids and "
+                                                 "individual_share_measured a JSON boolean or null")]))
+            continue
         gp = str(g.get("patient", tc.get("patient", header["patient"])))
         gs = g.get("specimen", tc.get("specimen", header.get("specimen")))
         if gp != header["patient"] or gs not in acc_spec:
-            foreign.append(OrderedDict([("group_id", g.get("group_id")), ("reason", "foreign_group"),
+            foreign.append(OrderedDict([("group_id", gid), ("reason", "foreign_group"),
                                         ("group_patient", gp), ("group_specimen", gs),
                                         ("case_patient", header["patient"]),
                                         ("case_specimen", header.get("specimen"))]))
@@ -327,29 +452,44 @@ def _bind_killing_groups(tc, header, acc_spec, candidates):
         g2 = OrderedDict(g)
         g2["members"] = members
         g2["specimen"] = gs
+        g2["source"] = _source_label(tc)
         if foreign_members:
             g2["foreign_members"] = foreign_members
-            foreign.append(OrderedDict([("group_id", g.get("group_id")), ("reason", "foreign_members"),
+            foreign.append(OrderedDict([("group_id", gid), ("reason", "foreign_members"),
                                         ("foreign_members", foreign_members)]))
         if members:
             kept.append(g2)
         else:
-            foreign.append(OrderedDict([("group_id", g.get("group_id")), ("reason", "no_matching_members"),
+            foreign.append(OrderedDict([("group_id", gid), ("reason", "no_matching_members"),
                                         ("members", g.get("members", []))]))
     return kept, foreign
 
 
 # ---------------------------------------------------------------- cell builders
-def _cell(state, result, what_tested, sources, provenance=None, note=None):
+NOT_DECLARED = "method not declared in the upload"
+
+
+def _cell(state, result, what_tested, sources, provenance=None, note=None, measurements=None,
+          source_refs=None):
     assert state in STATES, state
     src_list = [s for s in (sources or []) if s]
     return OrderedDict([
         ("state", state), ("result", result), ("what_tested", what_tested),
         ("note", note),
         ("sources", src_list), ("source", "; ".join(src_list) if src_list else None),
+        ("source_refs", [r for r in (source_refs or []) if r and (r.get("doi") or r.get("citation")
+                                                                  or r.get("location"))]),
+        ("measurements", measurements or OrderedDict()),
         ("specimens", provenance or []),
         ("specimen", provenance[0]["specimen"] if provenance else None),
     ])
+
+
+def _ref(src, location=None):
+    """A machine-comparable source reference {citation, doi, location} from a declared source."""
+    src = src or {}
+    return OrderedDict([("citation", src.get("citation")), ("doi", src.get("doi")),
+                        ("location", location if location is not None else src.get("location"))])
 
 
 def _prov_specimens(pairs):
@@ -374,99 +514,138 @@ def _conflict_cell(column, pairs):
                  "multiple disagreeing records", [], provenance)
 
 
+def _tri_word(v, yes, no, missing):
+    return yes if v is True else no if v is False else missing
+
+
 def _describe_value(column, rec):
     if column == "rna":
-        return "expressed" if rec.get("gene_expressed") else "not expressed"
+        return _tri_word(rec.get("gene_expressed"), "expressed", "not expressed", "not reported")
     if column == "hla_display":
-        return "displayed" if rec.get("displayed") else "not displayed"
+        return _tri_word(rec.get("displayed"), "displayed", "not displayed", "not reported")
     if column == "peptide_tcell":
         return {"detected": "reactive", "tested_not_detected": "not reactive",
                 "unknown": "unknown"}[peptide_response_state(rec.get("peptide_ifn_gamma"))]
     if column == "autologous_recognition":
         state, f = recognition_eval(rec.get("autologous_recognition"))
-        return f"{state} (MFI {f.get('mfi')})"
+        return f"{state} (reading {f.get('mfi')}, reference {f.get('reference_mfi')}, call {f.get('call')})"
     return "?"
 
 
 def _rna_cell(pairs):
     if not pairs:
         return _cell("unknown", "no RNA measurement provided for this candidate/specimen",
-                     "RNA-seq expression", [])
+                     "RNA measurement", [])
     rec, _prov = pairs[0]
     provenance = _prov_specimens(pairs)
-    if not rec.get("gene_expressed"):
-        return _cell("tested_not_detected", "gene not expressed", "RNA-seq gene-level expression",
-                     [], provenance, note=rec.get("detail"))
-    sources = []
-    wg = (rec.get("_sources") or {}).get(rec.get("gene_expression_source"))
-    sources.append(_fmt_src("Whole-gene expression", wg))
-    if rec.get("altered_transcript_detected"):
-        at = (rec.get("_sources") or {}).get(rec.get("altered_transcript_source"))
-        sources.append(_fmt_src("Altered transcript detected (mutant allele present in transcript)", at))
-        result = ("gene expressed (whole-gene); altered (mutant) transcript detected; "
-                  "altered copy not separately quantified")
+    ge, at, aq = (rec.get("gene_expressed"), rec.get("altered_transcript_detected"),
+                  rec.get("altered_copy_quantified"))
+    srcs = rec.get("_sources") or {}
+    wg = srcs.get(rec.get("gene_expression_source")) or (_prov.get("source") if not srcs else None)
+    ats = srcs.get(rec.get("altered_transcript_source"))
+    meas = OrderedDict([("gene_expressed", ge), ("altered_transcript_detected", at),
+                        ("altered_copy_quantified", aq)])
+    methods = [m for m in ((wg or {}).get("method"), (ats or {}).get("method") if at is not None else None) if m]
+    what = "; ".join(methods) if methods else f"RNA measurement ({NOT_DECLARED})"
+    if ge is None:
+        return _cell("unknown", "an RNA record is present but the gene-expression result was not reported "
+                                "(missing or null) — left unknown, not read as a negative",
+                     what, [], provenance, note=rec.get("detail"), measurements=meas)
+    refs = [_ref(wg)] if wg else []
+    sources = [_fmt_src("Whole-gene expression", wg)]
+    if ge is False:
+        return _cell("tested_not_detected", "gene expression tested: not detected", what, sources,
+                     provenance, note=rec.get("detail"), measurements=meas, source_refs=refs)
+    if at is True:
+        alt = "altered (mutant) transcript detected"
+        sources.append(_fmt_src("Altered transcript detected (mutant allele present in transcript)", ats))
+        if ats:
+            refs.append(_ref(ats))
+    elif at is False:
+        alt = "altered transcript tested: not detected"
+        sources.append(_fmt_src("Altered transcript tested", ats))
+        if ats:
+            refs.append(_ref(ats))
     else:
-        result = ("gene expressed (whole-gene); altered transcript not separately confirmed; "
-                  "altered copy not quantified")
-    return _cell("detected", result, "RNA-seq (whole-gene) + cDNA sequencing where available",
-                 sources, provenance, note=rec.get("detail"))
+        alt = "altered transcript not tested or not reported"
+    copy_txt = ("altered-copy abundance quantified" if aq is True else "altered-copy abundance not quantified")
+    return _cell("detected", f"gene expressed (whole-gene); {alt}; {copy_txt}", what, sources, provenance,
+                 note=rec.get("detail"), measurements=meas, source_refs=refs)
 
 
 def _fmt_src(lead, src):
-    if not src:
+    if not src or not (src.get("citation") or src.get("location")):
         return None
     loc = src.get("location")
-    cite = src.get("citation")
+    cite = src.get("citation") or "source not cited"
     return f"{lead}: {cite}" + (f" [{loc}]" if loc else "")
 
 
 def _display_cell(pairs):
     if not pairs:
-        return _cell("unknown", "no HLA-peptidomics result provided for this candidate/specimen",
-                     "HLA peptidomics (LC-MS/MS)", [])
-    rec, _p = pairs[0]
+        return _cell("unknown", "no HLA-display result provided for this candidate/specimen",
+                     "HLA display measurement", [])
+    rec, prov0 = pairs[0]
     provenance = _prov_specimens(pairs)
     src = [_prov_src_line(provenance)]
+    refs = [_ref(prov0.get("source"))]
     note = rec.get("detail")
-    if rec.get("displayed"):
-        return _cell("detected", f"displayed on {rec.get('hla_class', 'HLA')}",
-                     "HLA peptidomics (LC-MS/MS) of the tumor cells", src, provenance, note=note)
-    if rec.get("predicted_binding"):
-        return _cell("predicted", f"predicted binder ({rec['predicted_binding']}); not observed on HLA",
-                     "NetMHCpan binding prediction (not a measured display)", src, provenance, note=note)
-    return _cell("tested_not_detected", "not identified in the HLA peptidome",
-                 "HLA peptidomics (LC-MS/MS)", src, provenance, note=note)
+    shown, pred = rec.get("displayed"), rec.get("predicted_binding")
+    meas = OrderedDict([("displayed", shown), ("hla_class", rec.get("hla_class")),
+                        ("predicted_binding", pred if pred not in ("",) else None)])
+    what = rec.get("assay") or (prov0.get("source") or {}).get("method") \
+        or f"HLA display measurement ({NOT_DECLARED})"
+    if shown is True:
+        return _cell("detected", f"displayed on {rec.get('hla_class') or 'HLA (class not declared)'}",
+                     what, src, provenance, note=note, measurements=meas, source_refs=refs)
+    if shown is False:
+        extra = f"; binding was predicted ({pred}), which is not a measured display" if pred else ""
+        return _cell("tested_not_detected", "HLA display tested: peptide not found on HLA" + extra,
+                     what, src, provenance, note=note, measurements=meas, source_refs=refs)
+    if pred:
+        return _cell("predicted", f"predicted binder ({pred}); display on HLA was not measured",
+                     rec.get("prediction_method") or f"binding prediction ({NOT_DECLARED}); not a measured display",
+                     src, provenance, note=note, measurements=meas, source_refs=refs)
+    return _cell("unknown", "an HLA-display record is present but no result was reported (missing or null) — "
+                            "left unknown, not read as a negative",
+                 what, [], provenance, note=note, measurements=meas)
 
 
 def _prov_src_line(provenance):
     if not provenance:
         return None
     s = provenance[0].get("source") or {}
-    return (s.get("citation") or "") + (f" [{s['location']}]" if s.get("location") else "")
+    line = (s.get("citation") or "") + (f" [{s['location']}]" if s.get("location") else "")
+    return line or None
 
 
 def _peptide_cell(pairs):
     if isinstance(pairs, dict):  # tolerate a bare record (used by tests)
         pairs = [(pairs, OrderedDict([("specimen", None)]))]
     if not pairs:
-        return _cell("unknown", "peptide T-cell assay not provided", "IFNgamma release to pulsed peptide", [])
-    rec, _p = pairs[0]
+        return _cell("unknown", "peptide T-cell assay not provided", "peptide T-cell assay", [])
+    rec, prov0 = pairs[0]
     provenance = _prov_specimens(pairs)
-    if "peptide_ifn_gamma" not in rec:
-        return _cell("unknown", "peptide T-cell assay not provided", "IFNgamma release to pulsed peptide",
-                     [], provenance)
-    st = peptide_response_state(rec.get("peptide_ifn_gamma"))
+    value = rec.get("peptide_ifn_gamma")
     tet = rec.get("tetramer_pct")
+    meas = OrderedDict([("peptide_ifn_gamma", value), ("tetramer_pct", tet)])
+    what = rec.get("peptide_assay") or prov0.get("peptide_assay") or f"peptide T-cell assay ({NOT_DECLARED})"
+    st = peptide_response_state(value)
+    if st == "unknown":
+        why = ("reported as not tested" if value in PEPTIDE_NOT_TESTED else
+               "no peptide T-cell result reported (missing or null)")
+        return _cell("unknown", f"peptide T-cell response unknown — {why}", what, [], provenance,
+                     note=rec.get("detail"), measurements=meas)
     fig = rec.get("peptide_figure")
+    refs = [_ref(prov0.get("source"), fig)]
     if st == "detected":
-        extra = f"; {tet}% tetramer+ (abundance)" if tet is not None else ""
-        result = f"peptide-specific IFNgamma+ (mutant only){extra}"
-    elif st == "tested_not_detected":
-        result = "tested; no detectable IFNgamma response (not reactive)"
+        scope = " (mutant peptide only)" if value == "positive_mutant_only" else ""
+        extra = f"; {tet}% multimer/tetramer-positive (abundance)" if tet is not None else ""
+        result = f"peptide-specific T-cell response detected{scope}{extra}"
     else:
-        result = "peptide T-cell response unknown"
-    return _cell(st, result, "IFNgamma release, TILs + peptide-pulsed B cells (mutant vs WT)",
-                 [fig], provenance, note=rec.get("detail"))
+        result = "tested; no detectable peptide-specific response (not reactive)"
+    return _cell(st, result, what, [fig], provenance, note=rec.get("detail"), measurements=meas,
+                 source_refs=refs)
 
 
 def _recognition_cell(pairs):
@@ -474,49 +653,60 @@ def _recognition_cell(pairs):
         pairs = [(pairs, OrderedDict([("specimen", None)]))]
     if not pairs:
         return _cell("unknown", "autologous-recognition assay not provided",
-                     "4-1BB activation on coculture with autologous tumor", [])
-    rec, _p = pairs[0]
+                     "autologous-tumor recognition assay", [])
+    rec, prov0 = pairs[0]
     provenance = _prov_specimens(pairs)
     state, f = recognition_eval(rec.get("autologous_recognition"))
-    what = f.get("assay") or "4-1BB activation after coculture with the patient's own tumor cells"
+    what = f.get("assay") or f"autologous-tumor recognition assay ({NOT_DECLARED})"
+    meas = OrderedDict((k, f.get(k)) for k in ("mfi", "reference", "reference_mfi", "call"))
+    refs = [_ref(prov0.get("source"), f.get("source_figure"))]
+    reading = f"reading {f.get('mfi')}" if f.get("mfi") is not None else "no reading supplied"
+    if f.get("reference_mfi") is not None:
+        reading += f" vs {f.get('reference') or 'reference'} {f['reference_mfi']}"
     if state == "detected":
-        comp = ""
-        if f.get("mfi") is not None and f.get("reference_mfi") is not None:
-            comp = f" — 4-1BB MFI {f['mfi']} vs {f.get('reference')} {f['reference_mfi']} → {f.get('call')}"
-        elif f.get("mfi") is not None:
-            comp = f" — documented call: {f.get('call')} (MFI {f['mfi']})"
-        return _cell("detected", "activated on autologous tumor coculture" + comp, what,
-                     [f.get("source_figure")], provenance, note=f.get("basis"))
+        return _cell("detected", f"recognition of the patient's own tumor — documented call: {f.get('call')} "
+                                 f"({reading})", what, [f.get("source_figure")], provenance,
+                     note=f.get("basis"), measurements=meas, source_refs=refs)
+    if state == "tested_not_detected":
+        return _cell("tested_not_detected", f"documented non-recognition — call: {f.get('call')} ({reading})",
+                     what, [f.get("source_figure")], provenance, note=f.get("basis"), measurements=meas,
+                     source_refs=refs)
     if state == "measured_uninterpreted":
         return _cell("measured_uninterpreted",
-                     f"raw 4-1BB MFI {f.get('mfi')} measured, but with NO documented interpretation or "
-                     f"comparison — recognition is NOT established from a fluorescence value alone",
-                     what, [f.get("source_figure")], provenance)
-    if state == "tested_not_detected":
-        return _cell("tested_not_detected",
-                     f"documented non-activation (MFI {f.get('mfi')}; {f.get('call')})", what,
-                     [f.get("source_figure")], provenance, note=f.get("basis"))
-    return _cell("unknown", "autologous-tumor recognition not tested for this candidate", what, [], provenance)
+                     f"{reading} — measured, but with no documented assay interpretation. Helios does not "
+                     f"infer activation from the numbers; recognition is NOT established",
+                     what, [f.get("source_figure")], provenance, note=f.get("problem"), measurements=meas,
+                     source_refs=refs)
+    if state == "conflict":
+        return _cell("conflict", f"{f.get('problem')} — reconcile with the assay record; not shown as recognition",
+                     what, [f.get("source_figure")], provenance, note=f.get("basis"), measurements=meas,
+                     source_refs=refs)
+    return _cell("unknown", "autologous-tumor recognition not tested or not reported for this candidate",
+                 what, [], provenance, note=f.get("problem"), measurements=meas)
 
 
 def _killing_cell(cid, killing_groups):
     for g in killing_groups:
         if cid in g.get("members", []):
-            abundant = g.get("most_abundant_member") == cid
-            result = (f"member of the '{g.get('group_id')}' neoantigen-enriched group whose killing of "
-                      f"autologous tumor was measured at GROUP level; this candidate's individual share of "
-                      f"killing was not measured")
-            if abundant:
-                result += (". This candidate is the most abundant reactive population "
-                           "(by tetramer) — abundance, not a measured killing share")
-            src = [g.get("source_figure")]
-            if g.get("individual_share_measured"):
-                src.append("individual share reported by the study")
-            return _cell("group", result,
-                         "fluorescence-based killing of autologous tumor cells (measured for a mixed TIL group)",
-                         src, [OrderedDict([("specimen", g.get("specimen")), ("relationship", "group")])])
+            share = g.get("individual_share_measured")
+            result = (f"member of the '{g.get('group_id')}' group whose tumor-cell killing was measured at "
+                      f"GROUP level; ")
+            if share is True:
+                result += "the upload states that an individual share was measured — see the group result"
+            else:
+                result += "this candidate's individual share of killing was not measured"
+            if g.get("most_abundant_member") == cid:
+                result += (". This candidate is the group's most abundant member — abundance, not a "
+                           "measured killing share")
+            meas = OrderedDict([("group_id", g.get("group_id")), ("members", list(g.get("members", []))),
+                                ("most_abundant_member", g.get("most_abundant_member")),
+                                ("individual_share_measured", share)])
+            return _cell("group", result, g.get("assay") or f"tumor-cell killing assay ({NOT_DECLARED})",
+                         [g.get("source_figure")],
+                         [OrderedDict([("specimen", g.get("specimen")), ("relationship", "group")])],
+                         measurements=meas, source_refs=[_ref(g.get("source"), g.get("source_figure"))])
     return _cell("unknown", "not attributable to this candidate (not a member of a measured killing group)",
-                 "fluorescence-based killing of autologous tumor cells", [])
+                 "tumor-cell killing assay", [])
 
 
 # ---------------------------------------------------------------- matrix
@@ -525,42 +715,51 @@ def _inject_rna_sources(inputs):
     rna = inputs.get("rna")
     if rna and rna.get("sources"):
         for rec in rna.get("records", []):
-            rec.setdefault("_sources", rna["sources"])
+            if isinstance(rec, dict):
+                rec.setdefault("_sources", rna["sources"])
 
 
-def build_matrix(case, conflicts_out=None):
-    """One row per candidate, five evidence columns, each a cell with state/result/what/sources/specimens.
-    Conflicting records surface as a 'conflict' cell and are appended to conflicts_out."""
+_BUILDERS = OrderedDict([("rna", _rna_cell), ("hla_display", _display_cell),
+                         ("peptide_tcell", _peptide_cell), ("autologous_recognition", _recognition_cell)])
+
+
+def build_matrix(case, conflicts_out=None, origin=ORIGIN_LOCAL):
+    """One row per candidate, five evidence columns, each a cell with state / result / what was tested /
+    sources / specimens plus machine-comparable measurements and source references. Conflicting records
+    surface as a 'conflict' cell and are appended to conflicts_out. `origin` records HOW the matrix was
+    built (bundled published case, upload, local import); it is set by the code path, never by the data."""
     conflicts = conflicts_out if conflicts_out is not None else []
     kg = case.get("killing_groups", [])
     rows = []
     for cid, cols in case["candidates"].items():
         row = OrderedDict([("candidate_id", cid)])
-        for col in ("rna", "hla_display", "peptide_tcell", "autologous_recognition"):
+        for col, builder in _BUILDERS.items():
             pairs = cols.get(col, [])
-            sigs = {_sig(col, rec) for rec, _p in pairs}
+            informative = [(rec, p) for rec, p in pairs if _informative(col, rec)]
+            sigs = {_sig(col, rec) for rec, _p in informative}
             if len(sigs) > 1:
                 conflicts.append(OrderedDict([("candidate_id", cid), ("column", col),
                                               ("values", sorted({_describe_value(col, rec)
-                                                                 for rec, _p in pairs}))]))
-                row[col] = _conflict_cell(col, pairs)
-            elif col == "rna":
-                row[col] = _rna_cell(pairs)
-            elif col == "hla_display":
-                row[col] = _display_cell(pairs)
-            elif col == "peptide_tcell":
-                row[col] = _peptide_cell(pairs)
-            else:
-                row[col] = _recognition_cell(pairs)
+                                                                 for rec, _p in informative}))]))
+                row[col] = _conflict_cell(col, informative)
+                continue
+            row[col] = builder(informative or pairs)
+            if row[col]["state"] == "conflict":      # a single record that contradicts itself
+                conflicts.append(OrderedDict([("candidate_id", cid), ("column", col),
+                                              ("values", [row[col]["result"]])]))
         row["killing"] = _killing_cell(cid, kg)
         rows.append(row)
     present = case.get("inputs_present", [])
     partial = sorted(set(("rna", "hla_display", "tcell")) - set(present))
+    bundled = origin == ORIGIN_BUNDLED
+    source = case.get("source") or None
     return OrderedDict([
         ("format", FORMAT),
+        ("origin", origin),
         ("case_id", case["case_id"]),
-        ("retrospective_reconstruction", True),
-        ("source", case["source"]),
+        ("retrospective_reconstruction", bundled),
+        ("source", source),
+        ("source_declared", bool(source and (source.get("citation") or source.get("doi")))),
         ("patient", case.get("patient")),
         ("specimen", case.get("specimen")),
         ("specimen_type", case.get("specimen_type")),
@@ -579,61 +778,158 @@ def build_matrix(case, conflicts_out=None):
             ("binding", "Every measurement is bound to a coded (patient, specimen, source). A shared "
                         "candidate id alone never transfers evidence; each cell shows which specimen "
                         "supplied it."),
-            ("rna_level", "RNA-seq reports whole-gene expression. Detecting an altered (mutant) transcript "
-                          "is distinguished from quantifying altered-copy abundance, which is not measured."),
-            ("recognition", "A raw fluorescence value alone does not establish activation; recognition is "
-                            "called only with a documented interpretation or comparison."),
-            ("killing", "Killing was measured for a mixed (neoantigen-enriched) TIL group. Individual "
-                        "per-candidate killing share is not measured; a candidate's abundance is not a "
+            ("missing", "A missing or null value stays unknown. An explicit negative is shown as tested — "
+                        "not detected. Badly typed values (for example the text \"false\" instead of a "
+                        "boolean) are rejected and listed, never coerced."),
+            ("rna_level", "Whole-gene expression, detection of an altered (mutant) transcript, and "
+                          "quantification of altered-copy abundance are three separate measurements."),
+            ("recognition", "A fluorescence reading does not establish activation, with or without a "
+                            "reference value; recognition is called only with an explicit, documented assay "
+                            "interpretation."),
+            ("killing", "Killing measured for a mixed T-cell group is shown at group level. An individual "
+                        "candidate's share is not measured unless the study reports it; abundance is not a "
                         "killing share."),
             ("display_vs_recognition", "Display and recognition can disagree: a peptide can be displayed "
                                        "on HLA yet elicit no detectable T-cell response."),
         ])),
-        ("research_use_only", "Retrospective reconstruction of published measurements; not a treatment "
-                              "recommendation. Kept separate from patient-level prediction accuracy."),
+        ("research_use_only",
+         ("Retrospective reconstruction of published measurements; not a treatment recommendation. Kept "
+          "separate from patient-level prediction accuracy.") if bundled else
+         ("Uploaded measurements shown as supplied, with the source the upload declares; not verified against "
+          "any publication. Research use only; not a treatment recommendation.")),
     ])
 
 
+# ---------------------------------------------------------------- published cases
+def published_cases():
+    """The bundled published cases: key -> {label, cancer_type, reference path, loader}. 12T keeps its three
+    separable example inputs; further cases live under published/<key>/{bundle,reference-table}.json."""
+    out = OrderedDict()
+    out[CASE_ID] = OrderedDict([("key", CASE_ID), ("label", "12T — melanoma (Kalaora 2016, 2018)"),
+                                ("cancer_type", "melanoma"), ("reference", REFERENCE_PATH), ("bundle", None)])
+    if PUBLISHED_DIR.is_dir():
+        for bpath in sorted(PUBLISHED_DIR.glob("*/bundle.json")):
+            b = _load(bpath)
+            key = bpath.parent.name
+            out[key] = OrderedDict([("key", key), ("label", b.get("label") or key),
+                                    ("cancer_type", b.get("cancer_type")),
+                                    ("reference", bpath.parent / "reference-table.json"), ("bundle", bpath)])
+    return out
+
+
+def build_published_matrix(key=CASE_ID):
+    cases = published_cases()
+    if key not in cases:
+        raise ImportRefused(f"No bundled published case named {key!r}.")
+    info = cases[key]
+    if info["bundle"] is None:
+        inputs = bundled_inputs()
+        _inject_rna_sources(inputs)
+        case = assemble_case(inputs, expected_patient="12", expected_specimen="12T")
+        case["source"] = OrderedDict(SOURCE)
+    else:
+        bundle = _load(info["bundle"])
+        inputs = inputs_from_bundle(bundle)
+        _inject_rna_sources(inputs)
+        case = assemble_case(inputs, bundle=bundle)
+    m = build_matrix(case, origin=ORIGIN_BUNDLED)
+    m["published_key"] = key
+    m["label"] = info["label"]
+    m["cancer_type"] = info["cancer_type"]
+    return m
+
+
 def build_bundled_matrix():
-    inputs = bundled_inputs()
-    _inject_rna_sources(inputs)
-    case = assemble_case(inputs, expected_patient="12", expected_specimen="12T")
-    return build_matrix(case)
+    return build_published_matrix(CASE_ID)
 
 
 def assemble_bundle(bundle):
-    """Assemble an uploaded bundle object (its own case_id / patient / specimen / source)."""
+    """Assemble an uploaded bundle object (its own case_id / patient / specimen / source). The result is
+    always origin='upload': whatever the upload says about itself, it is never a bundled published case and
+    never verified against a bundled reference."""
+    if not isinstance(bundle, dict):
+        raise ImportRefused("The upload must be a JSON object.")
     inputs = inputs_from_bundle(bundle)
     if not inputs:
         raise ImportRefused("The upload contains no rna / display / tcell records.")
+    for kind, block in inputs.items():
+        if not isinstance(block, dict) or not isinstance(block.get("records", []), list):
+            raise ImportRefused(f"The '{kind}' input must be an object with a 'records' list.")
     _inject_rna_sources(inputs)
     case = assemble_case(inputs, bundle=bundle)
-    return build_matrix(case)
+    m = build_matrix(case, origin=ORIGIN_UPLOAD)
+    if m["case_id"] in published_cases():
+        m["id_collision_note"] = (f"This upload uses the case id '{m['case_id']}', which is also the id of a "
+                                  f"bundled published case. It is treated as a separate, unverified upload; "
+                                  f"nothing from the published case is attached to it.")
+    return m
 
 
 # ---------------------------------------------------------------- verification
+def _src_key(refs):
+    return sorted((str(r.get("doi") or ""), str(r.get("location") or "")) for r in (refs or []))
+
+
 def verify(matrix=None, reference=None):
-    """Compare the matrix against the hand-made reference table, cell by cell, plus headlines."""
-    matrix = matrix or build_bundled_matrix()
-    reference = reference or _load(REFERENCE_PATH)
-    ref_by_id = {c["candidate_id"]: c for c in reference["candidates"]}
+    """Compare a matrix against its hand-made reference table.
+
+    Every cell is compared on five KINDS of content, not only on its categorical state:
+      state        the cell's state (detected / tested_not_detected / unknown / group ...);
+      measurement  the reported values behind it (booleans, readings, reference values, calls, percentages);
+      source       the source references (DOI + figure/table location) the cell cites;
+      specimen     which specimen supplied the evidence;
+      attribution  for killing, the group, its members, the most abundant member and whether an individual
+                   share was measured.
+    The case header (patient, specimen, specimen type, source DOI, accepted specimens), both headlines and
+    the candidate lists are compared too. Returns (ok, rows, headline, disagreements)."""
+    if matrix is None:
+        matrix = build_bundled_matrix()
+    if reference is None:
+        key = matrix.get("published_key") or CASE_ID
+        reference = _load(published_cases()[key]["reference"])
+    ref_by_id = OrderedDict((c["candidate_id"], c) for c in reference["candidates"])
     rows, disagreements = [], []
+
+    def compare(cid, col, kind, want, got):
+        ok = (want == got)
+        rows.append(OrderedDict([("candidate_id", cid), ("column", col), ("kind", kind),
+                                 ("reference", want), ("matrix", got), ("agree", ok)]))
+        if not ok:
+            disagreements.append(OrderedDict([("candidate_id", cid), ("column", col), ("kind", kind),
+                                              ("reference", want), ("matrix", got)]))
+
+    exp = reference.get("case_expect") or {}
+    msrc = matrix.get("source") or {}
+    for field, got in (("patient", matrix.get("patient")), ("specimen", matrix.get("specimen")),
+                       ("specimen_type", matrix.get("specimen_type"))):
+        compare("*", "case:" + field, "specimen", exp.get(field), got)
+    compare("*", "case:accepted_specimens", "specimen", sorted(exp.get("accepted_specimens") or []),
+            sorted(a["specimen"] for a in matrix.get("accepted_specimens", [])))
+    compare("*", "case:source_doi", "source", exp.get("source_doi"), msrc.get("doi"))
+
+    seen = set()
     for row in matrix["rows"]:
         cid = row["candidate_id"]
+        seen.add(cid)
         ref = ref_by_id.get(cid)
         if ref is None:
-            disagreements.append(OrderedDict([("candidate_id", cid), ("column", "*"),
+            disagreements.append(OrderedDict([("candidate_id", cid), ("column", "*"), ("kind", "state"),
                                               ("reason", "candidate missing from reference")]))
             continue
         for col in COLUMNS:
-            got = row[col]["state"]
-            want = ref[col].get("state")
-            ok = (got == want)
-            rows.append(OrderedDict([("candidate_id", cid), ("column", col),
-                                     ("reference", want), ("matrix", got), ("agree", ok)]))
-            if not ok:
-                disagreements.append(OrderedDict([("candidate_id", cid), ("column", col),
-                                                  ("reference", want), ("matrix", got)]))
+            cell, want = row[col], ref[col]
+            compare(cid, col, "state", want.get("state"), cell["state"])
+            compare(cid, col, "specimen", want.get("specimen"), cell.get("specimen"))
+            compare(cid, col, "source", _src_key(want.get("sources")), _src_key(cell.get("source_refs")))
+            wm, gm = want.get("measurements") or {}, cell.get("measurements") or {}
+            kind = "attribution" if col == "killing" else "measurement"
+            for k in sorted(set(wm) | set(gm)):
+                compare(cid, f"{col}.{k}", kind, wm.get(k), gm.get(k))
+    for cid in ref_by_id:
+        if cid not in seen:
+            disagreements.append(OrderedDict([("candidate_id", cid), ("column", "*"), ("kind", "state"),
+                                              ("reason", "reference candidate missing from the matrix")]))
+
     disp = sorted(r["candidate_id"] for r in matrix["rows"] if r["hla_display"]["state"] == "detected")
     react = sorted(r["candidate_id"] for r in matrix["rows"] if r["peptide_tcell"]["state"] == "detected")
     head = reference.get("headline", {})
@@ -647,6 +943,7 @@ def verify(matrix=None, reference=None):
     for k, v in headline.items():
         if not v["agree"]:
             disagreements.append(OrderedDict([("candidate_id", "*"), ("column", "headline:" + k),
+                                              ("kind", "state"),
                                               ("reference", v["reference"]), ("matrix", v["matrix"])]))
     return (len(disagreements) == 0), rows, headline, disagreements
 
@@ -663,11 +960,13 @@ def _case_from(rna=True, display=True, tcell=True, mutate=None):
     if mutate:
         mutate(inputs)
     _inject_rna_sources(inputs)
-    return assemble_case(inputs, expected_patient="12", expected_specimen="12T")
+    case = assemble_case(inputs, expected_patient="12", expected_specimen="12T")
+    case["source"] = OrderedDict(SOURCE)
+    return case
 
 
 def ablation_no_display():
-    m = build_matrix(_case_from(display=False))
+    m = build_matrix(_case_from(display=False), origin=ORIGIN_BUNDLED)
     bad = [r["candidate_id"] for r in m["rows"] if r["hla_display"]["state"] != "unknown"]
     return OrderedDict([("ablation", "remove_display_evidence"),
                         ("expected", "every HLA-display cell is 'unknown'"),
@@ -758,16 +1057,29 @@ def run_ablations():
 
 # ---------------------------------------------------------------- product payload
 def product_payload(matrix=None):
-    matrix = matrix or build_bundled_matrix()
-    # verification only applies to the bundled reference case (12T)
-    verified = None
-    headline = None
-    if matrix["case_id"] == CASE_ID:
-        verified, _rows, headline, _dis = verify(matrix)
+    """The page/API/CLI payload. Verification status belongs ONLY to a matrix this module built from its own
+    bundled published files (origin == bundled_published_case). An upload is never verified, whatever case id
+    it declares."""
+    matrix = matrix if matrix is not None else build_bundled_matrix()
+    verified = headline = summary = None
+    if matrix.get("origin") == ORIGIN_BUNDLED:
+        verified, vrows, headline, dis = verify(matrix)
+        kinds = OrderedDict()
+        for r in vrows:
+            k = kinds.setdefault(r["kind"], OrderedDict([("compared", 0), ("agree", 0)]))
+            k["compared"] += 1
+            k["agree"] += 1 if r["agree"] else 0
+        summary = OrderedDict([("comparisons", len(vrows)), ("disagreements", len(dis)), ("by_kind", kinds)])
     out = OrderedDict(matrix)
     out["verified_against_reference"] = verified
+    out["verification_summary"] = summary
     out["headline"] = headline
     return out
+
+
+def published_index():
+    return [OrderedDict([("key", v["key"]), ("label", v["label"]), ("cancer_type", v["cancer_type"])])
+            for v in published_cases().values()]
 
 
 # ---------------------------------------------------------------- CLI
@@ -777,9 +1089,15 @@ _SYM = {"detected": "YES", "tested_not_detected": "no (tested)", "unknown": "unk
 
 
 def _print_matrix(m):
-    print(f"Case {m['case_id']}  (patient {m['patient']}, specimen {m['specimen']} / {m['specimen_type']})")
-    src = m["source"]
-    print(f"Source: {src.get('citation')}  {src.get('doi_url')}")
+    print(f"Case {m['case_id']}  (patient {m['patient']}, specimen {m['specimen']} / {m['specimen_type']})"
+          f"  [{m.get('origin')}]")
+    src = m.get("source") or {}
+    if m.get("source_declared"):
+        print(f"Source: {src.get('citation')}  {src.get('doi_url') or src.get('doi') or ''}".rstrip())
+    else:
+        print("Source: no source declared for this case")
+    if m.get("id_collision_note"):
+        print("NOTE: " + m["id_collision_note"])
     if m["partial"]:
         print(f"PARTIAL report -- missing inputs: {', '.join(m['missing_inputs'])}")
     print()
@@ -806,22 +1124,31 @@ def _print_matrix(m):
 
 
 def command_show(args):
-    _print_matrix(build_bundled_matrix())
+    _print_matrix(build_published_matrix(args.case))
+    return 0
+
+
+def command_cases(args):
+    for c in published_index():
+        print(f"{c['key']:10s} {c['label']}")
     return 0
 
 
 def command_import(args):
-    if args.bundle:
-        bundle = _load(args.bundle)
-        m = assemble_bundle(bundle)
-    else:
-        inputs = load_inputs(args.rna, args.display, args.tcell)
-        if not inputs:
-            print("provide at least one of --rna / --display / --tcell, or --bundle")
-            return 2
-        _inject_rna_sources(inputs)
-        case = assemble_case(inputs, expected_patient=args.patient, expected_specimen=args.specimen)
-        m = build_matrix(case)
+    try:
+        if args.bundle:
+            m = assemble_bundle(_load(args.bundle))
+        else:
+            inputs = load_inputs(args.rna, args.display, args.tcell)
+            if not inputs:
+                print("provide at least one of --rna / --display / --tcell, or --bundle")
+                return 2
+            _inject_rna_sources(inputs)
+            case = assemble_case(inputs, expected_patient=args.patient, expected_specimen=args.specimen)
+            m = build_matrix(case, origin=ORIGIN_LOCAL)
+    except ImportRefused as exc:
+        print(f"import refused: {exc}", file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps(product_payload(m), indent=1))
     else:
@@ -830,20 +1157,35 @@ def command_import(args):
 
 
 def command_verify(args):
-    ok, rows, headline, dis = verify()
-    for r in rows:
-        mark = "ok " if r["agree"] else "XX "
-        print(f"  {mark}{r['candidate_id']:14s} {r['column']:24s} ref={r['reference']:22s} matrix={r['matrix']}")
-    for k, v in headline.items():
-        mark = "ok " if v["agree"] else "XX "
-        print(f"  {mark}headline:{k:18s} ref={v['reference']} matrix={v['matrix']}")
-    if dis:
-        print(f"\nDISAGREEMENTS: {len(dis)}")
-        for d in dis:
-            print("  -", json.dumps(d))
-        return 1
-    print("\nMatrix agrees with the hand-made reference table on every cell and headline.")
-    return 0
+    keys = [args.case] if args.case else list(published_cases())
+    worst = 0
+    for key in keys:
+        ok, rows, headline, dis = verify(build_published_matrix(key))
+        print(f"== {key}")
+        for r in rows:
+            if r["kind"] != "state" or r["candidate_id"] == "*":
+                continue
+            mark = "ok " if r["agree"] else "XX "
+            print(f"  {mark}{r['candidate_id']:16s} {r['column']:24s} ref={str(r['reference']):22s} "
+                  f"matrix={r['matrix']}")
+        for k, v in headline.items():
+            mark = "ok " if v["agree"] else "XX "
+            print(f"  {mark}headline:{k:18s} ref={v['reference']} matrix={v['matrix']}")
+        kinds = OrderedDict()
+        for r in rows:
+            c = kinds.setdefault(r["kind"], [0, 0])
+            c[0] += 1
+            c[1] += 1 if r["agree"] else 0
+        print("  compared: " + "; ".join(f"{k} {a}/{n}" for k, (n, a) in kinds.items()))
+        if dis:
+            print(f"\n  DISAGREEMENTS: {len(dis)}")
+            for d in dis:
+                print("   -", json.dumps(d))
+            worst = 1
+        else:
+            print(f"  {key}: agrees with the hand-made reference table on every state, measurement, source, "
+                  f"specimen and attribution ({len(rows)} comparisons) and on both headlines.")
+    return worst
 
 
 def command_ablate(args):
@@ -855,7 +1197,9 @@ def command_ablate(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("show")
+    p = sub.add_parser("show")
+    p.add_argument("--case", default=CASE_ID, help="bundled published case key (see 'cases')")
+    sub.add_parser("cases")
     p = sub.add_parser("import")
     p.add_argument("--rna")
     p.add_argument("--display")
@@ -864,10 +1208,11 @@ def main(argv=None):
     p.add_argument("--patient", help="expected coded patient id; records from another patient are rejected")
     p.add_argument("--specimen", help="expected specimen; records from another specimen are rejected")
     p.add_argument("--json", action="store_true")
-    sub.add_parser("verify")
+    p = sub.add_parser("verify")
+    p.add_argument("--case", default=None, help="verify one bundled case (default: all)")
     sub.add_parser("ablate")
     args = ap.parse_args(argv)
-    return {"show": command_show, "import": command_import,
+    return {"show": command_show, "cases": command_cases, "import": command_import,
             "verify": command_verify, "ablate": command_ablate}[args.cmd](args)
 
 

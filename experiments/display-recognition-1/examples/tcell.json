@@ -1,11 +1,12 @@
 {
- "format": "qhl-kalaora-tcell/2",
+ "format": "qhl-kalaora-tcell/3",
  "input_kind": "tcell",
  "case_id": "12T",
  "patient": "12",
  "til": "12TIL",
  "specimen": "12T",
  "specimen_type": "patient_derived_cell_line",
+ "peptide_assay": "IFN-gamma release, 12TILs + peptide-pulsed B cells (mutant vs wild-type peptide)",
  "source": {
   "citation": "Kalaora et al. 2018, Cancer Discovery 8(11):1366-1375",
   "doi": "10.1158/2159-8290.CD-17-1418",
@@ -38,6 +39,7 @@
  "killing_groups": [
   {"group_id": "neoantigen_enriched", "patient": "12", "specimen": "12T",
    "members": ["MED15_P>S", "NCAPH2_S>Y"], "level": "group",
+   "assay": "fluorescence-based killing of autologous 12T tumor cells (measured for a mixed, neoantigen-enriched TIL population)",
    "result": "The neoantigen-enriched TIL population killed autologous 12T cells better than the bulk or neoantigen-negative populations; two neoantigen-specific clonotypes killed ~90% of autologous cells in vitro and in vivo.",
    "most_abundant_member": "NCAPH2_S>Y",
    "most_abundant_basis": "NCAPH2 is the most abundant reactive population (65.5% tetramer+, two immunodominant clones). That is an abundance/recognition statement, NOT a measured individual share of killing.",

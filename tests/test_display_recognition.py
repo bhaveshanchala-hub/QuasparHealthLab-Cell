@@ -57,10 +57,12 @@ def _bundle(name):
 def test_matrix_agrees_with_reference_table():
     ok, rows, headline, disagreements = hdr.verify()
     _assert(ok, f"matrix disagrees with reference: {json.dumps(disagreements)}")
-    _assert(len(rows) == 3 * len(hdr.COLUMNS), f"expected 15 cell comparisons, got {len(rows)}")
+    state_rows = [r for r in rows if r["kind"] == "state"]
+    _assert(len(state_rows) == 3 * len(hdr.COLUMNS), f"expected 15 state comparisons, got {len(state_rows)}")
+    _assert(len(rows) > len(state_rows), "measurements, sources, specimens and attribution are compared too")
     _assert(headline["displayed"]["matrix"] == ["MED15_P>S", "NCAPH2_S>Y", "TPD52L2_S>L"], "displayed set wrong")
     _assert(headline["peptide_reactive"]["matrix"] == ["MED15_P>S", "NCAPH2_S>Y"], "reactive set wrong")
-    print("  ok: 15/15 cells + 2 headlines agree with the reference table")
+    print("  ok: 15/15 states (+ measurements, sources, specimens, attribution) + 2 headlines agree with the reference")
 
 
 def test_every_bundled_cell_has_specimen_provenance():
@@ -96,7 +98,8 @@ def test_recognition_requires_documented_interpretation():
     st, _f = hdr.recognition_eval({"assay": "4-1BB", "mfi": 9000})
     _assert(st == "measured_uninterpreted", f"raw MFI alone must be measured_uninterpreted, got {st}")
     st2, _f2 = hdr.recognition_eval({"assay": "4-1BB", "mfi": 9000, "reference": "ctrl",
-                                     "reference_mfi": 5000, "call": "activated"})
+                                     "reference_mfi": 5000, "call": "activated",
+                                     "basis": "exceeds the control (assay sheet)"})
     _assert(st2 == "detected", "a documented comparison must be detected")
     print("  ok: raw MFI alone is measured-but-not-interpreted; a documented comparison is detected")
 
@@ -127,10 +130,11 @@ def test_rna_two_sources_altered_transcript_vs_whole_gene():
         _assert("altered (mutant) transcript detected" in cell["result"], f"{cid} should report altered transcript")
         joined = " ".join(cell["sources"])
         _assert("2016" in joined or "Oncotarget" in joined, f"{cid} must cite the 2016 altered-transcript source")
-        _assert("whole-gene" in cell["result"] and "not separately quantified" in cell["result"],
+        _assert("whole-gene" in cell["result"] and "abundance not quantified" in cell["result"],
                 f"{cid} must keep whole-gene vs altered-copy distinction")
     nc = _row(m, "NCAPH2_S>Y")["rna"]
-    _assert("not separately confirmed" in nc["result"], "NCAPH2 altered transcript must be unconfirmed (whole-gene only)")
+    _assert("not tested or not reported" in nc["result"], "NCAPH2 altered transcript was not tested (whole-gene only)")
+    _assert(nc["measurements"]["altered_transcript_detected"] is None, "not tested is null, never false")
     _assert(not any("2016" in s or "Oncotarget" in s for s in nc["sources"]),
             "NCAPH2 must not cite the 2016 study (it is not in it)")
     print("  ok: MED15/TPD52L2 carry altered-transcript (2016); NCAPH2 whole-gene only; copy not quantified")

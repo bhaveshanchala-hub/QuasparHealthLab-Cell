@@ -16,7 +16,7 @@
   "specimen": "S-BIOPSY",
   "sources": {"wg": {"citation": "Synthetic biopsy RNA-seq", "location": "synthetic", "measurement": "whole_gene"}},
   "records": [
-   {"candidate_id": "GENE1_m", "gene": "GENE1", "gene_expressed": true, "gene_expression_source": "wg", "altered_transcript_detected": false, "altered_copy_quantified": false,
+   {"candidate_id": "GENE1_m", "gene": "GENE1", "gene_expressed": true, "gene_expression_source": "wg", "altered_transcript_detected": null, "altered_copy_quantified": false,
     "detail": "RNA measured on the BIOPSY specimen (S-BIOPSY)."}
   ]
  },

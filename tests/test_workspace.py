@@ -1139,5 +1139,89 @@ class CommittedExample(Case):
         self.assertLess(total, 40_000)
 
 
+class DisplayRecognitionApi(Case):
+    """The six reproduced display-recognition defects, exercised through the real HTTP API with the same
+    synthetic fixtures the module, CLI and browser walkthrough use."""
+
+    DEFECTS = ROOT / "experiments" / "display-recognition-1" / "fixtures" / "defects"
+
+    def _import(self, server, name):
+        status, body = call(server, "POST", "/api/helios/display-recognition/import",
+                            (self.DEFECTS / f"{name}.json").read_bytes())
+        self.assertEqual(status, 200, body)
+        return body
+
+    @staticmethod
+    def _states(matrix, column):
+        return {row["candidate_id"]: row[column]["state"] for row in matrix["rows"]}
+
+    def test_missing_null_and_wrongly_typed_fields(self):
+        with serving() as server:
+            m = self._import(server, "null_and_missing_fields")
+            rna, disp = self._states(m, "rna"), self._states(m, "hla_display")
+            for cid in ("G_NULL_m", "G_MISSING_m"):
+                self.assertEqual((rna[cid], disp[cid]), ("unknown", "unknown"))
+            self.assertEqual((rna["G_FALSE_m"], disp["G_FALSE_m"]), ("tested_not_detected", "tested_not_detected"))
+            self.assertEqual((rna["G_TRUE_m"], disp["G_TRUE_m"]), ("detected", "detected"))
+            m = self._import(server, "string_boolean")
+            self.assertNotEqual(self._states(m, "hla_display").get("G_STR_m"), "detected")
+            self.assertNotEqual(self._states(m, "hla_display").get("G_NUM_m"), "detected")
+            rejected = {(r["candidate_id"], r["field"]) for r in m["rejected_records"]
+                        if r["reason"] == "invalid_field_type"}
+            self.assertLessEqual({("G_STR_m", "displayed"), ("G_STR_m", "gene_expressed"), ("G_NUM_m", "displayed"),
+                                  ("G_OK_m", "autologous_recognition.mfi")}, rejected)
+
+    def test_reading_needs_a_documented_interpretation(self):
+        with serving() as server:
+            m = self._import(server, "mfi_vs_reference")
+            st = self._states(m, "autologous_recognition")
+            for cid in ("R_ZERO_m", "R_EQUAL_m", "R_BELOW_m", "R_ABOVE_m"):
+                self.assertEqual(st[cid], "measured_uninterpreted", cid)
+            self.assertEqual(st["R_CALLED_m"], "detected")
+            self.assertEqual(st["R_CONTRA_m"], "conflict")
+
+    def test_upload_never_inherits_source_or_verification(self):
+        with serving() as server:
+            m = self._import(server, "no_source")
+            self.assertFalse(m["source_declared"])
+            self.assertIsNone(m["source"])
+            for leak in ("Kalaora", "10.1158", "30209080", "Oncotarget"):
+                self.assertNotIn(leak, json.dumps(m))
+            m = self._import(server, "uploaded_12T_lookalike")
+            self.assertEqual((m["case_id"], m["origin"]), ("12T", "upload"))
+            self.assertIsNone(m["verified_against_reference"])
+            self.assertIsNone(m["headline"])
+            self.assertIn("id_collision_note", m)
+            self.assertNotIn("Kalaora", json.dumps(m))
+            status, bundled = call(server, "GET", "/api/helios/display-recognition")
+            self.assertEqual(status, 200)
+            self.assertEqual((bundled["origin"], bundled["verified_against_reference"]),
+                             ("bundled_published_case", True))
+            kinds = bundled["verification_summary"]["by_kind"]
+            self.assertLessEqual({"state", "measurement", "source", "specimen", "attribution"}, set(kinds))
+            self.assertEqual(bundled["verification_summary"]["disagreements"], 0)
+
+    def test_published_case_index_and_unknown_case(self):
+        with serving() as server:
+            status, index = call(server, "GET", "/api/helios/display-recognition/cases")
+            self.assertEqual(status, 200)
+            keys = [c["key"] for c in index["cases"]]
+            self.assertIn("12T", keys)
+            for key in keys:
+                status, m = call(server, "GET", f"/api/helios/display-recognition?case={key}")
+                self.assertEqual(status, 200, key)
+                self.assertTrue(m["verified_against_reference"], key)
+            status, _ = call(server, "GET", "/api/helios/display-recognition?case=NOPE")
+            self.assertEqual(status, 404)
+
+    def test_malformed_upload_is_refused_not_crashed(self):
+        with serving() as server:
+            for body in (b"[1, 2]", b'{"case_id": "X", "patient": "P", "display": "oops"}',
+                         b'{"case_id": "X", "patient": "P", "display": {"records": "oops"}}', b"{not json"):
+                status, payload = call(server, "POST", "/api/helios/display-recognition/import", body)
+                self.assertEqual(status, 400, body)
+                self.assertIn("error", payload)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

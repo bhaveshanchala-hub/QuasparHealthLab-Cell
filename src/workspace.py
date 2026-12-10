@@ -1700,8 +1700,14 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, hneo.demo_payload())
         elif url.path == "/api/helios/biology":
             self._json(200, hbio.biology_overview())
+        elif url.path == "/api/helios/display-recognition/cases":
+            self._json(200, {"cases": hdr.published_index()})
         elif url.path == "/api/helios/display-recognition":
-            self._json(200, hdr.product_payload())
+            key = (urllib.parse.parse_qs(url.query).get("case") or [hdr.CASE_ID])[0]
+            try:
+                self._json(200, hdr.product_payload(hdr.build_published_matrix(key)))
+            except hdr.ImportRefused as error:
+                self._json(404, {"error": str(error)})
         elif url.path == "/api/cell-pick/comparison":
             self._json(200, cell_pick_comparison())
         elif url.path == "/api/examples":
@@ -1939,7 +1945,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, hdr.product_payload(matrix))
         except hdr.ImportRefused as error:
             self._json(400, {"error": str(error)})
-        except (ValueError, KeyError) as error:
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
             self._json(400, {"error": f"Could not assemble the uploaded case: {error}"})
 
     def _helios_case(self, action):

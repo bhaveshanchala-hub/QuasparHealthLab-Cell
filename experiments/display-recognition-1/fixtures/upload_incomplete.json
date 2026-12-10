@@ -18,7 +18,7 @@
     "altered_transcript_detected": true, "altered_transcript_source": "at", "altered_copy_quantified": false,
     "detail": "Gene expressed (whole-gene); altered transcript detected by cDNA sequencing."},
    {"candidate_id": "GENEB_m", "gene": "GENEB", "gene_expressed": true, "gene_expression_source": "wg",
-    "altered_transcript_detected": false, "altered_copy_quantified": false,
+    "altered_transcript_detected": null, "altered_copy_quantified": false,
     "detail": "Gene expressed (whole-gene only); altered transcript not confirmed."}
   ]
  },

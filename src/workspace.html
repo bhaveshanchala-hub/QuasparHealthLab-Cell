@@ -244,11 +244,12 @@ C05,Abemaciclib,2,120</textarea></label>
 <h3 id="dr-title">Display vs recognition — a published case <span class="mc-pill">retrospective reconstruction</span></h3>
 <p class="helios-sub">For one tumor case: which altered genes were <b>expressed</b>, which peptides were actually <b>displayed</b> on HLA, and did the patient's own T cells <b>recognize</b> and <b>kill</b> the tumor? Display and recognition can disagree. Each measurement is bound to its coded <b>patient, specimen and source</b> — a shared candidate id never transfers evidence — and each cell shows which specimen supplied it. States: <span class="tag ok">detected</span> <span class="tag bad">tested — not detected</span> <span class="tag held">unknown</span> <span class="tag pub">group-level</span> <span class="tag warn">measured (uninterpreted)</span> <span class="tag bad">conflict</span>.</p>
 <div class="mc-pickrow">
-<button id="dr-load" class="primary" type="button">Load published case (12T — Kalaora 2018)</button>
+<label class="fine" for="dr-case">Published case</label> <select id="dr-case" aria-label="Published case"></select>
+<button id="dr-load" class="primary" type="button">Load published case</button>
 <input id="dr-file" type="file" accept=".json,application/json">
 <button id="dr-import" type="button">Load uploaded case</button>
 </div>
-<p class="fine" style="color:var(--muted)">Upload a JSON case file that carries its own case id, patient, specimen and source. Sample file in the repo: <code>experiments/display-recognition-1/fixtures/upload_incomplete.json</code>. A raw fluorescence value alone is shown but never called recognition; killing stays a group-level result unless the study measured an individual share.</p>
+<p class="fine" style="color:var(--muted)">Upload a JSON case file that carries its own case id, patient, specimen and source. Sample file in the repo: <code>experiments/display-recognition-1/fixtures/upload_incomplete.json</code>. A missing or null value stays unknown; a value of the wrong type (for example the text "false") is rejected and listed. A fluorescence reading is shown but never called recognition without a documented assay interpretation. An upload is shown with the source it declares and is never verified against a published case, even if it reuses that case's id.</p>
 <div id="dr-flag" class="syn-flag" role="note" hidden></div>
 <div id="dr-view"></div>
 </section>
@@ -2241,15 +2242,23 @@ async function loadBiology() {
   $("bio-ask").addEventListener("click", askBiology);
   renderBioBenchmark(bioOverview.benchmark);
   askBiology();
+  fillDisplayRecognitionCases();
   $("dr-load").addEventListener("click", loadDisplayRecognition);
   $("dr-import").addEventListener("click", loadUploadedDisplayRecognition);
 }
 function drFlag(msg, cls) {
   const f = $("dr-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || "";
 }
+async function fillDisplayRecognitionCases() {
+  const sel = $("dr-case");
+  if (sel.options.length) return;
+  const r = await call("/api/helios/display-recognition/cases");
+  for (const c of ((r && r.cases) || [])) sel.append(el("option", {value: c.key, text: c.label}));
+}
 async function loadDisplayRecognition() {
   drFlag("");
-  const m = await call("/api/helios/display-recognition");
+  const key = $("dr-case").value;
+  const m = await call("/api/helios/display-recognition" + (key ? "?case=" + encodeURIComponent(key) : ""));
   if (!m) return;
   renderDisplayRecognition(m);
 }
@@ -2260,8 +2269,8 @@ async function loadUploadedDisplayRecognition() {
   try { text = await f.text(); JSON.parse(text); }
   catch (e) { drFlag("That file is not valid JSON: " + e.message, "bad"); return; }
   const m = await call("/api/helios/display-recognition/import", {method: "POST", body: text});
-  if (!m) return;                       // call() surfaces the server error for us
-  drFlag("Loaded uploaded case " + (m.case_id || "") + " — nothing from the published 12T case carries over.", "ok");
+  if (!m) { clear($("dr-view")); return; }   // call() surfaces the server error; never leave a previous case on screen
+  drFlag("Loaded uploaded case " + (m.case_id || "") + " — shown with its own source; nothing from a published case carries over.", "ok");
   renderDisplayRecognition(m);
 }
 const drBadge = st => {
@@ -2288,18 +2297,25 @@ function drRejectRows(title, items, fmt) {
 function renderDisplayRecognition(m) {
   const box = clear($("dr-view"));
   const s = m.source || {};
-  // header: the bundled 12T case is verified against the reference; an uploaded case is not (verified is null)
+  // header: only a matrix built from the bundled published files is verified; an upload never is,
+  // whatever case id it declares (origin is set by the server code path, not by the uploaded data)
   let hb;
-  if (m.verified_against_reference === true || m.verified_against_reference === false) {
+  const bundled = m.origin === "bundled_published_case";
+  if (bundled && (m.verified_against_reference === true || m.verified_against_reference === false)) {
     hb = el("div", {class: "mc-banner " + (m.verified_against_reference ? "ok" : "warn")});
-    hb.append(el("b", {text: m.verified_against_reference ? "Verified against the hand-made reference table. " : "Does NOT match the reference table — reconcile before use. "}));
+    const vs = m.verification_summary || {};
+    hb.append(el("b", {text: m.verified_against_reference
+      ? `Verified against the hand-made reference table (${vs.comparisons || 0} comparisons: states, measurements, sources, specimens, attribution). `
+      : `Does NOT match the reference table (${vs.disagreements || 0} disagreements) — reconcile before use. `}));
   } else {
     hb = el("div", {class: "mc-banner"});
-    hb.append(el("b", {text: "Uploaded case (not a published reference). "}));
+    hb.append(el("b", {text: "Uploaded case — not verified against any publication. "}));
   }
   hb.append(document.createTextNode(`Case ${m.case_id} — patient ${m.patient}, specimen ${m.specimen}${m.specimen_type ? " (" + String(m.specimen_type).replace(/_/g, " ") + ")" : ""}. `));
-  hb.append(s.doi_url ? link(s.doi_url, s.citation || s.doi_url) : document.createTextNode("Source: " + (s.citation || "unspecified")));
+  if (!m.source_declared) hb.append(el("b", {text: "No source declared for this case."}));
+  else hb.append(s.doi_url ? link(s.doi_url, s.citation || s.doi_url) : document.createTextNode("Source: " + (s.citation || s.doi || "")));
   box.append(hb);
+  if (m.id_collision_note) box.append(el("div", {class: "mc-banner warn", text: m.id_collision_note}));
   // accepted specimens (shows a documented biopsy<->cell-line relationship when present)
   const acc = (m.accepted_specimens || []).filter(a => a.relationship && a.relationship !== "primary");
   if (acc.length) box.append(el("div", {class: "mc-banner", style: "background:var(--surface)"},
@@ -2321,10 +2337,10 @@ function renderDisplayRecognition(m) {
       el("div", {class: "fine", text: "Members: " + (g.members || []).join(", ")}),
       el("div", {class: "fine", text: g.result || ""}),
       el("div", {class: "fine", style: "color:var(--muted)", text: "Individual per-candidate killing share measured: " + (g.individual_share_measured ? "yes" : "no") + (g.most_abundant_basis ? " — " + g.most_abundant_basis : "")}),
-      el("div", {class: "fine", style: "color:var(--muted)", text: "Source: " + (g.source_figure || g.figure || "")})));
+      el("div", {class: "fine", style: "color:var(--muted)", text: (g.source_figure || g.figure) ? "Source: " + (g.source_figure || g.figure) : "Source: not declared"})));
   }
   const rb = drRejectRows("Rejected records — not merged (reconcile)", m.rejected_records,
-    d => `${d.candidate_id || "?"} [${d.input || "?"}]: ${d.reason}` + (d.record_patient ? ` (patient ${d.record_patient} ≠ case ${d.case_patient})` : "") + (d.record_specimen ? ` (specimen ${d.record_specimen} not in case)` : ""));
+    d => `${d.candidate_id || "?"} [${d.input || "?"}]: ${String(d.reason).replace(/_/g, " ")}` + (d.field ? ` — ${d.field} = ${d.value}; expected ${d.expected}` : "") + (d.record_patient ? ` (patient ${d.record_patient} ≠ case ${d.case_patient})` : "") + (d.record_specimen ? ` (specimen ${d.record_specimen} not in case)` : ""));
   if (rb) box.append(rb);
   const cb = drRejectRows("Conflicting records — reconcile before use", m.conflicts,
     d => `${d.candidate_id} / ${d.column}: ${(d.values || []).join(" vs ")}`);
