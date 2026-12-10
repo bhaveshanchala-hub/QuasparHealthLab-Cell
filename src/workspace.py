@@ -66,6 +66,18 @@ import helios_biology as hbio  # noqa: E402
 import helios_display_recognition as hdr  # noqa: E402
 import helios_evidence as hev  # noqa: E402
 
+
+def _load_evidence2():
+    """Evidence library 2 needs NumPy and the trained model file; say plainly what is missing."""
+    try:
+        import helios_evidence2 as he2
+        he2._np()
+    except ImportError as error:
+        return None, f"Evidence library 2 needs NumPy ({error}). Install the workspace requirements."
+    if not he2.MODEL_PATH.exists():
+        return None, "Evidence library 2 has no trained model in this checkout: python src/helios_evidence2.py train"
+    return he2, None
+
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
 WORK_DIR = ROOT / ".data-cache" / "workspace"
@@ -1703,6 +1715,9 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, hbio.biology_overview())
         elif url.path == "/api/helios/evidence":
             self._json(200, hev.overview())
+        elif url.path == "/api/helios/evidence2":
+            he2, err = _load_evidence2()
+            self._json(200, he2.overview()) if he2 else self._json(503, {"error": err})
         elif url.path == "/api/helios/display-recognition/cases":
             self._json(200, {"cases": hdr.published_index()})
         elif url.path == "/api/helios/display-recognition":
@@ -1928,6 +1943,43 @@ class Handler(BaseHTTPRequestHandler):
             return
         out = hbio.biology_answer(cid, qid)
         self._json(200 if "error" not in out else 400, out)
+
+    def _helios_evidence2_interpret(self):
+        """Evidence library 2 (src/helios_evidence2.py): interpret a researcher's question for a selected
+        specimen. Shows supporting and contradicting evidence, applicability, other-context evidence that was
+        not used, missing information and exact sources. A verdict is given only if the verdict method passed
+        its pre-registered test. Read-only; nothing is persisted and nothing leaves the machine."""
+        he2, err = _load_evidence2()
+        if he2 is None:
+            self._json(503, {"error": err})
+            return
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        if not isinstance(payload, dict):
+            self._json(400, {"error": "Send a JSON object."})
+            return
+        question = payload.get("question")
+        conclusion = payload.get("conclusion") or None
+        specimen = payload.get("specimen") or ""
+        if not isinstance(question, str) or not question.strip():
+            self._json(400, {"error": "Provide a 'question' (in plain words)."})
+            return
+        if len(question) > 600 or (conclusion is not None and (not isinstance(conclusion, str) or len(conclusion) > 400)):
+            self._json(400, {"error": "The question (600 characters) or conclusion (400 characters) is too long."})
+            return
+        if specimen not in he2.SPECIMEN_CHOICES:
+            self._json(400, {"error": f"Unknown specimen {specimen!r}."})
+            return
+        try:
+            out = he2.interpret(question.strip(), conclusion.strip() if conclusion else None, specimen)
+        except SystemExit as error:
+            self._json(503, {"error": str(error)})
+            return
+        self._json(200, out)
 
     def _helios_evidence_search(self):
         """Evidence library (src/helios_evidence.py): answer a free-text question from the sourced claims, or
@@ -2160,6 +2212,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/api/helios/evidence/search":
             self._helios_evidence_search()
+            return
+        if url.path == "/api/helios/evidence2/interpret":
+            self._helios_evidence2_interpret()
             return
         if url.path == "/api/helios/display-recognition/import":
             self._helios_display_recognition_import()

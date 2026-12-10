@@ -811,7 +811,8 @@ def ask(question, conclusion=None, method=None, specimen_context=None):
     index, model = st["index"], st["model"]
     if model is None:
         raise SystemExit("no trained model: python src/helios_evidence2.py train")
-    method = method or model.get("product_method", "graph")
+    st_ = product_status()
+    method = method or st_["verdict_method"] or st_["evidence_method"]
     v = View(index, question, conclusion)
     d = decide(method, index, v, model)
     return {"question": question, "conclusion": conclusion, "decision": d, "question_context": v.qctx,
@@ -853,6 +854,28 @@ def _card(index, i):
             "verification": c["verification"].get("method"), "split": c.get("split")}
 
 
+def product_status():
+    """What the Biology tab may show, decided by the pre-registered rule and the one-time test result."""
+    if not PREREG_PATH.exists():
+        return {"verdict_method": None, "evidence_method": "context",
+                "reason": "The verdict method has not been pre-registered and tested yet; evidence is shown without a verdict."}
+    if not BENCH_PATH.exists():
+        return {"verdict_method": None, "evidence_method": "context",
+                "reason": "The verdict method is pre-registered but has not been scored on the reserved questions yet; "
+                          "evidence is shown without a verdict."}
+    req = json.loads(BENCH_PATH.read_text())["registered_requirements"]
+    if req["all_passed"]:
+        return {"verdict_method": "ensemble", "evidence_method": "ensemble",
+                "reason": "The ensemble passed every pre-registered requirement on reserved test questions.",
+                "requirements": req["items"]}
+    failed = [x["id"] for x in req["items"] if not x["passed"]]
+    return {"verdict_method": None, "evidence_method": "context",
+            "reason": "No verdict is given: the ensemble did not pass its pre-registered requirements on reserved "
+                      f"test questions ({', '.join(failed)}). Evidence is ranked by the context-aware classifier and "
+                      "shown with its applicability, for you to judge.",
+            "requirements": req["items"]}
+
+
 def interpret(question, conclusion=None, specimen="", method=None):
     """Answer a free-text question with the registered method and lay out, for the researcher: the conclusion
     in plain words, supporting and contradicting evidence, whether each entry applies to the selected specimen,
@@ -864,7 +887,9 @@ def interpret(question, conclusion=None, specimen="", method=None):
         raise SystemExit("no trained model: python src/helios_evidence2.py train")
     if specimen not in SPECIMEN_CHOICES:
         raise ValueError(f"unknown specimen choice {specimen!r}")
-    method = method or model.get("product_method", "graph")
+    status = product_status()
+    withhold = method is None and status["verdict_method"] is None
+    method = method or status["verdict_method"] or status["evidence_method"]
     v = View(index, question, conclusion)
     for dim, vals in SPECIMEN_CHOICES[specimen].items():
         v.qctx[dim] = vals                      # the researcher's selected specimen overrides wording cues
@@ -920,8 +945,14 @@ def interpret(question, conclusion=None, specimen="", method=None):
     verdict = d["verdict"] if (support or against or d["decline"]) else "insufficient"
     if verdict != "insufficient" and conclusion is None:
         verdict = "supported"
+    plain = VERDICT_TEXT[verdict]
+    if withhold:
+        verdict, plain = None, status["reason"]
     return {"question": question, "conclusion": conclusion, "specimen": specimen, "method": method,
-            "method_label": METHOD_LABELS[method], "verdict": verdict, "plain_answer": VERDICT_TEXT[verdict],
+            "method_label": METHOD_LABELS[method], "verdict": verdict, "plain_answer": plain,
+            "verdict_status": status,
+            "stance_note": "Whether an entry supports or goes against the conclusion is an automated reading of the "
+                           "statement; check the quotation and source.",
             "declined": d["decline"], "reason": d.get("reason"), "measured_or_inferred": basis,
             "question_context": {k: hc.label(v_) for k, v_ in asked.items()},
             "supporting": support, "contradicting": against, "related_other_context": other_context,
@@ -929,6 +960,60 @@ def interpret(question, conclusion=None, specimen="", method=None):
             "research_use_only": "Research use only. Literature evidence, not a patient-level prediction or a "
                                  "treatment recommendation. Answer keys and checks are automated; no expert has "
                                  "reviewed them."}
+
+
+SPECIMEN_LABELS = {"": "Not specified", "tumor_tissue": "Tumour tissue", "tumor_primary": "Primary tumour tissue",
+                   "tumor_metastasis": "Metastasis tissue", "tumor_infiltrating": "Tumour-infiltrating immune cells",
+                   "blood_cells": "Peripheral blood cells", "plasma_or_serum": "Plasma or serum",
+                   "lymph_node": "Lymph node", "cultured_cells": "Cultured cells or cell lines"}
+
+
+def _table_row(name, m):
+    return {"method": name, "label": METHOD_LABELS[name],
+            **{k: m[k] for k in ("verdict_accuracy", "evidence_decision_accuracy", "accuracy_among_delivered_answers",
+                                 "unsupported_conclusion_rate_among_delivered", "correct_abstention_rate",
+                                 "incorrect_abstention_rate", "citation_accuracy_among_delivered")},
+            "answers_delivered": m["answers_delivered"]}
+
+
+def overview():
+    """Everything the Biology tab shows about library 2 and how its methods were tested."""
+    lib = load_library()
+    c = lib["counts"]
+    out = {"format": lib["format"], "version": lib["version"], "counts": {
+               "claims": len(lib["claims"]), "new_literature_claims": c.get("new_literature_claims_verified"),
+               "publications": c.get("distinct_publications"), "study_families": c.get("distinct_study_families"),
+               "reserved_test_claims": c.get("by_split", {}).get("test"),
+               "negative_or_inconclusive": c.get("negative_or_inconclusive_findings"),
+               "with_contradictions_recorded": c.get("claims_with_contradictory_findings_recorded"),
+               "by_context": c.get("by_context")},
+           "verification_rule": lib["verification_rule"],
+           "not_reachable": lib.get("sources_not_reachable_from_the_build_environment"),
+           "specimens": [{"value": k, "label": v} for k, v in SPECIMEN_LABELS.items()],
+           "status": product_status(), "methods": METHOD_LABELS}
+    audit = EXP / "claim-audit.json"
+    if audit.exists():
+        a = json.loads(audit.read_text())
+        out["claim_audit"] = {k: a[k] for k in ("what", "sample", "material_statement_error_rate",
+                                                "material_context_error_rate", "statement_verdicts")}
+    if CV_PATH.exists():
+        cv = json.loads(CV_PATH.read_text())
+        out["development_cv"] = {"n": cv["n_written"], "rows": [_table_row(m, cv["written_questions_with_a_conclusion"][m])
+                                                                for m in METHODS]}
+    if BENCH_PATH.exists():
+        b = json.loads(BENCH_PATH.read_text())
+        out["test"] = {"n": b["n_test_questions"], "key_verdicts": b["key_verdicts"],
+                       "rows": [_table_row(m, b["scientific_interpretation_and_retrieval"][m]) for m in METHODS],
+                       "paired": b["paired"], "requirements": b["registered_requirements"],
+                       "unseen_study_families": {"n": b["unseen_study_families"]["n"],
+                                                 "rows": [_table_row(m, b["unseen_study_families"]["methods"][m])
+                                                          for m in METHODS]},
+                       "by_cancer_type": b["by_cancer_type"], "by_specimen": b["by_specimen"]}
+    if PREREG_PATH.exists():
+        pr = json.loads(PREREG_PATH.read_text())
+        out["preregistration"] = {"created": pr["created"], "requirements": pr["requirements"],
+                                  "product_rule": pr["product_rule"], "comparator": pr["comparator"]}
+    return out
 
 
 # ------------------------------------------------------------------------------- question pipeline (build)
@@ -1292,8 +1377,9 @@ def preregister(write=True):
           "primary_measure": "verdict accuracy on reserved-test questions (supported / contradicted / insufficient)",
           "requirements": REQUIREMENTS,
           "product_rule": "The Biology tab gives a verdict from the ensemble only if every requirement passes. "
-                          "Otherwise it shows the retrieved evidence, its applicability to the selected specimen, "
-                          "and the missing information, and says that no verdict method passed its test.",
+                          "Otherwise it gives no verdict: it lists entries ranked by the context-aware classifier with "
+                          "their applicability to the selected specimen and the missing information, and says that "
+                          "the verdict method did not pass its test.",
           "procedure": ["test questions were written by separate automated writers who saw only reserved-test "
                         "entries; their intended answers are never used for scoring",
                         "after this file is committed: pool the top entries of all seven frozen methods for each "

@@ -33,6 +33,10 @@ footer{padding-top:8px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
 @media(max-width:820px){.qgrid{grid-template-columns:1fr}}
 .cmp-step{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}.cmp-step>h3{margin-top:0;font-size:1.06rem}.cmp-step .num-badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ece6fb;color:#4c2ba1;font-size:.8rem;margin-right:8px}
 .endpoint-box{border:1px solid var(--line);border-left:5px solid var(--meas);border-radius:12px;padding:9px 13px;margin:8px 0;background:#fbfdfd}.endpoint-box[data-endpoint=cycling]{border-left-color:#2f8f9d;background:#f8fbfc}.endpoint-box b.ep{font-size:1rem}.unit{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:#f3f1f7;border-radius:6px;padding:1px 6px}
+.ei-verdict{border:1px solid var(--line);border-left:6px solid #5a5a6c;border-radius:12px;padding:10px 14px;margin:10px 0;background:#fcfcfe}.ei-verdict[data-v=supported]{border-left-color:#1b7f5d}.ei-verdict[data-v=contradicted]{border-left-color:#a33}.ei-verdict[data-v=insufficient]{border-left-color:#b97a00}.ei-verdict .lead{margin:4px 0}
+.ei-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}.ei-col h4{margin:6px 0;font-size:.92rem}.ei-card{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:0 0 8px;overflow-wrap:anywhere}.ei-card.off{background:#faf9fc;border-style:dashed}.ei-card blockquote{border-left:3px solid var(--line);margin:4px 0;padding-left:8px}
+.ei-chips{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0}.ei-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) auto auto;gap:8px;align-items:end}.ei-form label{display:grid;gap:3px;font-size:.84rem;font-weight:600}.ei-form input,.ei-form select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;min-width:0}
+@media(max-width:820px){.ei-form{grid-template-columns:1fr}}
 .syn-flag{background:repeating-linear-gradient(135deg,#fff3d1 0 14px,#fde4a6 14px 28px);border:2px solid #b97a00;color:#5c3b00;border-radius:12px;padding:10px 14px;font-weight:750;margin:10px 0;letter-spacing:.01em}.syn-flag[hidden]{display:none}
 body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border-radius:6px}td.syn,span.syn-cell{background:repeating-linear-gradient(135deg,#fff3d1 0 7px,#fde9b8 7px 14px)}.tag.syn{border:1px solid #b97a00}
 .cmp-table td,.cmp-table th{min-width:6.5rem}.cmp-table td.reason{min-width:14rem;max-width:30rem;white-space:normal}.cmp-pick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:8px 0}.cmp-pick label{display:grid;gap:3px;font-size:.84rem;font-weight:600}.cmp-pick input[type=text],.cmp-pick input[type=number]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff}.cmp-pick input[type=text]{min-width:min(26rem,100%)}.cmp-pick input[type=number]{width:7rem}#cyc-form select{min-width:9rem}.cyc-head{font-size:1.25rem;font-weight:750;margin:10px 0 2px}.cyc-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}.cyc-box h4{margin:0 0 6px;font-size:.95rem}.cyc-box ul{margin:4px 0 0;padding-left:1.2rem}
@@ -259,6 +263,22 @@ C05,Abemaciclib,2,120</textarea></label>
 </details>
 <details class="panel pad" style="margin-top:8px"><summary>What a prospective, blinded test of Helios would need</summary>
 <div id="ev-audit"></div>
+</details>
+
+<hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
+<h3 id="ei-title">Interpret a finding in its biological context <span class="mc-pill">evidence library 2</span></h3>
+<p class="helios-sub">Ask whether a conclusion holds for a specific specimen. Helios keeps findings from different contexts apart: a mouse result is not a patient result, blood T cells are not tumour-infiltrating T cells, RNA is not protein, and an association is not a cause. For each question you see the plain-English conclusion, the supporting and contradicting evidence, whether each entry applies to the specimen you selected, related evidence from other contexts that was <b>not</b> used, what is missing, the exact sources, and whether the answer was measured or needs inference.</p>
+<div class="mc-banner" id="ei-head" role="note"></div>
+<div class="ei-form">
+<label>Question <input id="ei-question" type="text" maxlength="600" placeholder="e.g. Do tumour-infiltrating CD8 T cells in melanoma express PD-1?"></label>
+<label>Proposed conclusion (optional) <input id="ei-conclusion" type="text" maxlength="400" placeholder="e.g. Most of them express PD-1."></label>
+<label>Specimen <select id="ei-specimen" aria-label="Specimen"></select></label>
+<button id="ei-ask" class="primary" type="button">Interpret</button>
+</div>
+<div id="ei-flag" class="syn-flag" role="note" hidden></div>
+<div id="ei-result" aria-live="polite"></div>
+<details class="panel pad" style="margin-top:12px"><summary>How the seven methods were tested (pre-registered; reserved study families)</summary>
+<div id="ei-bench"></div>
 </details>
 
 <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
@@ -2264,9 +2284,101 @@ async function loadBiology() {
   renderBioBenchmark(bioOverview.benchmark);
   askBiology();
   loadEvidenceLibrary();
+  loadEvidence2();
   fillDisplayRecognitionCases();
   $("dr-load").addEventListener("click", loadDisplayRecognition);
   $("dr-import").addEventListener("click", loadUploadedDisplayRecognition);
+}
+async function loadEvidence2() {
+  const head = $("ei-head");
+  let o = null, why = "";
+  try { const resp = await fetch("/api/helios/evidence2", {headers: {"X-QHL-Workspace": "1"}}); const body = await resp.json(); if (resp.ok) o = body; else why = body.error || ""; }
+  catch (e) { why = e.message; }
+  if (!o) { head.className = "mc-banner warn"; head.textContent = "Evidence library 2 is not available in this checkout. " + why; $("ei-ask").disabled = true; return; }
+  const c = o.counts;
+  head.className = "mc-banner " + (o.status.verdict_method ? "ok" : "warn");
+  clear(head).append(el("b", {text: `Evidence library ${o.version}: ${c.claims} checked entries from ${c.publications} publications in ${c.study_families} study families` }),
+    document.createTextNode(` (${c.negative_or_inconclusive} negative or inconclusive findings; ${c.with_contradictions_recorded} with a contradiction recorded). ` + o.status.reason));
+  const sel = clear($("ei-specimen"));
+  for (const sp of o.specimens) sel.append(el("option", {value: sp.value, text: sp.label}));
+  $("ei-ask").addEventListener("click", interpretEvidence);
+  for (const id of ["ei-question", "ei-conclusion"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter") interpretEvidence(); });
+  renderEvidence2Bench(o);
+}
+const eiPct = v => v === null || v === undefined ? "\u2014" : Math.round(v * 100) + "%";
+const eiRate = r => r && r.n ? `${eiPct(r.rate)} (${r.k}/${r.n})` : "\u2014";
+function eiTable(rows) {
+  const t = el("table", {class: "grid"});
+  t.append(el("tr", {}, ...["Method", "Verdict accuracy", "Right evidence or rightly declined", "Correct among answers given", "Unsupported conclusions among answers", "Declined when no evidence", "Declined although evidence existed", "Cites applicable evidence"].map(h => el("th", {text: h}))));
+  for (const r of rows) t.append(el("tr", {}, el("td", {text: r.label}), el("td", {text: eiRate(r.verdict_accuracy)}), el("td", {text: eiRate(r.evidence_decision_accuracy)}),
+    el("td", {text: eiRate(r.accuracy_among_delivered_answers)}), el("td", {text: eiRate(r.unsupported_conclusion_rate_among_delivered)}),
+    el("td", {text: eiRate(r.correct_abstention_rate)}), el("td", {text: eiRate(r.incorrect_abstention_rate)}), el("td", {text: eiRate(r.citation_accuracy_among_delivered)})));
+  return el("div", {class: "scrollx"}, t);
+}
+function renderEvidence2Bench(o) {
+  const b = clear($("ei-bench"));
+  if (o.claim_audit) b.append(el("p", {class: "fine", text: `Library quality (automated audit of ${o.claim_audit.sample.n} random new entries against their abstracts): ` +
+    `${o.claim_audit.material_statement_error_rate.k} material statement errors (95% interval up to ${eiPct(o.claim_audit.material_statement_error_rate.ci95[1])}); ` +
+    `${o.claim_audit.material_context_error_rate.k} with a material context error (${eiPct(o.claim_audit.material_context_error_rate.ci95[0])}\u2013${eiPct(o.claim_audit.material_context_error_rate.ci95[1])}).`}));
+  if (o.preregistration) b.append(el("p", {class: "fine"}, el("b", {text: "Registered before testing: "}), o.preregistration.requirements.map(r => r.text).join("; ") + ". " + o.preregistration.product_rule));
+  if (o.test) {
+    const req = o.test.requirements;
+    b.append(el("h4", {text: `Reserved test: ${o.test.n} new questions from study families no method saw during development`}),
+      el("ul", {class: "tight"}, ...req.items.map(x => el("li", {}, tag(x.passed ? "ok" : "bad", x.passed ? "passed" : "not passed"), " " + x.id.replace(/_/g, " ")))),
+      eiTable(o.test.rows));
+  } else b.append(el("p", {class: "fine", text: "The reserved test has not been scored in this checkout."}));
+  if (o.development_cv) b.append(el("h4", {text: `Development cross-validation (${o.development_cv.n} questions, grouped by study family)`}), eiTable(o.development_cv.rows));
+  b.append(el("p", {class: "fine", style: "color:var(--muted)", text: "Questions were written by separate automated writers; answer keys were set by separate automated judges who did not see the writer's intended answer or which method proposed an entry. No expert has reviewed the keys. These numbers measure evidence retrieval and interpretation, not any patient's outcome."}));
+}
+function eiFlag(msg, cls) { const f = $("ei-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || ""; }
+function eiCard(c, off) {
+  if (c.recorded_contradiction_of) return el("div", {class: "ei-card"}, tag("bad", "recorded contradiction"), el("p", {text: c.statement}),
+    el("div", {class: "fine"}, el("b", {text: "Source: "}), c.doi ? el("a", {href: "https://doi.org/" + c.doi, target: "_blank", rel: "noopener", text: c.citation || c.doi}) : (c.citation || "") + (c.pmid ? ` (PubMed ${c.pmid})` : "")));
+  const card = el("div", {class: "ei-card" + (off ? " off" : "")});
+  const chips = el("div", {class: "ei-chips"});
+  if (c.applies === true) chips.append(tag("ok", "applies to your selection"));
+  if (c.applies === false) chips.append(tag("warn", "different context \u2014 not used"));
+  if (c.linked_as_contradicting) chips.append(tag("bad", "linked contradiction"));
+  chips.append(tag(c.causal_design ? "meas" : "held", c.causal_design ? "causal design" : "association"), tag("pub", c.evidence_strength.replace(/_/g, " ")));
+  card.append(chips, el("p", {text: c.statement}));
+  if (c.applicability && c.applicability.length) card.append(el("div", {class: "fine", style: "color:#8a4300"}, el("b", {text: "Applicability: "}), c.applicability.join(" ")));
+  card.append(el("div", {class: "fine"}, el("b", {text: "Context: "}), c.context_line || ""),
+    el("blockquote", {class: "fine", text: "\u201c" + c.quote + "\u201d"}),
+    el("div", {class: "fine"}, el("b", {text: "Studied: "}), c.study_population || ""),
+    (c.limitations && c.limitations.length) ? el("div", {class: "fine"}, el("b", {text: "Limitations: "}), c.limitations.join("; ")) : null,
+    el("div", {class: "fine"}, el("b", {text: "Source: "}), el("a", {href: c.url, target: "_blank", rel: "noopener", text: c.citation}),
+      c.title ? ` \u2014 ${c.title}` : "", c.database === "PubMed" ? ` (PubMed ${c.pmid}${c.doi ? ", doi:" + c.doi : ""})` : ` (${c.database})`));
+  return card;
+}
+async function interpretEvidence() {
+  eiFlag("");
+  const box = clear($("ei-result"));
+  const question = $("ei-question").value.trim();
+  if (!question) { eiFlag("Type a question first."); return; }
+  let r;
+  try {
+    const resp = await fetch("/api/helios/evidence2/interpret", {method: "POST", headers: {"Content-Type": "application/json", "X-QHL-Workspace": "1"},
+      body: JSON.stringify({question, conclusion: $("ei-conclusion").value.trim() || null, specimen: $("ei-specimen").value})});
+    r = await resp.json();
+    if (!resp.ok) { eiFlag(r.error || "The question could not be interpreted."); return; }
+  } catch (e) { eiFlag("The question could not be interpreted: " + e.message); return; }
+  const vlabel = {supported: ["ok", "supported"], contradicted: ["bad", "contradicted"], insufficient: ["held", "insufficient evidence"]};
+  const [vc, vt] = r.verdict ? vlabel[r.verdict] : ["warn", "no verdict given"];
+  const ctx = Object.entries(r.question_context || {}).map(([k, v]) => tag("held", k.replace(/_/g, " ") + ": " + v));
+  box.append(el("div", {class: "ei-verdict", "data-v": r.verdict || "none", id: "ei-verdict"},
+    el("div", {class: "ei-chips"}, tag(vc, vt), r.measured_or_inferred ? tag(r.measured_or_inferred === "measured" ? "meas" : "pred", r.measured_or_inferred) : null),
+    el("p", {class: "lead", text: r.plain_answer}),
+    ctx.length ? el("div", {class: "ei-chips"}, el("span", {class: "fine", text: "Read from your question and selection: "}), ...ctx) : null,
+    el("div", {class: "fine", style: "color:var(--muted)", text: "Method: " + r.method_label + ". " + r.stance_note})));
+  const col = (title, items, off, empty) => el("div", {class: "ei-col"}, el("h4", {text: `${title} (${items.length})`}),
+    ...(items.length ? items.map(c => eiCard(c, off)) : [el("p", {class: "fine", style: "color:var(--muted)", text: empty})]));
+  box.append(el("div", {class: "ei-grid"},
+    col("Supporting evidence", r.supporting, false, "None that applies."),
+    col("Contradicting evidence", r.contradicting, false, "None found in the library."),
+    col("Related evidence from other contexts (not used)", r.related_other_context, true, "None.")));
+  box.append(el("div", {class: "mc-banner warn", id: "ei-missing"}, el("b", {text: "Missing information: "}),
+    r.missing_information.length ? el("ul", {class: "tight"}, ...r.missing_information.map(x => el("li", {text: x}))) : "nothing flagged for this question."));
+  box.append(el("p", {class: "fine", style: "color:var(--muted)", text: r.research_use_only + " Literature records come from PubMed; each source links to its DOI."}));
 }
 async function loadEvidenceLibrary() {
   const o = await call("/api/helios/evidence");

@@ -1314,5 +1314,68 @@ class EvidenceLibraryApi(Case):
                 self.assertIn("error", r)
 
 
+class EvidenceLibrary2(unittest.TestCase):
+    """Biology tab: interpret a question for a selected specimen (src/helios_evidence2.py)."""
+
+    LIB2 = ROOT / "experiments" / "evidence-library-2"
+
+    def setUp(self):
+        if not (self.LIB2 / "model.json").exists():
+            self.skipTest("evidence library 2 has no trained model in this checkout")
+
+    def _tumour_claim(self):
+        lib = json.loads((self.LIB2 / "library.json").read_text())
+        return next(c for c in lib["claims"] if c["split"] == "dev" and c["source"]["database"] == "PubMed"
+                    and c["context"]["specimen"] == "tumor_tissue" and c["context"]["evidence_system"] == "human_patients")
+
+    def test_overview_reports_library_status_and_rule(self):
+        with serving() as server:
+            status, o = call(server, "GET", "/api/helios/evidence2")
+            self.assertEqual(status, 200, o)
+            self.assertGreaterEqual(o["counts"]["claims"], 1000)
+            self.assertIn("reason", o["status"])
+            self.assertTrue(any(sp["value"] == "blood_cells" for sp in o["specimens"]))
+            if o["status"]["verdict_method"] is None:
+                self.assertIn("verdict", o["status"]["reason"])
+
+    def test_answer_lays_out_evidence_sources_and_missing_information(self):
+        claim = self._tumour_claim()
+        with serving() as server:
+            status, r = call(server, "POST", "/api/helios/evidence2/interpret",
+                             json.dumps({"question": claim["statement"], "specimen": "tumor_tissue"}).encode())
+            self.assertEqual(status, 200, r)
+            for key in ("plain_answer", "supporting", "contradicting", "related_other_context", "missing_information",
+                        "measured_or_inferred", "research_use_only", "verdict_status"):
+                self.assertIn(key, r)
+            for card in r["supporting"] + r["related_other_context"]:
+                self.assertTrue(card["url"].startswith("https://"))
+                self.assertTrue(card["quote"] and card["study_population"] and card["limitations"])
+
+    def test_tumour_evidence_never_answers_a_blood_question(self):
+        claim = self._tumour_claim()
+        with serving() as server:
+            status, r = call(server, "POST", "/api/helios/evidence2/interpret",
+                             json.dumps({"question": claim["statement"], "specimen": "blood_cells"}).encode())
+            self.assertEqual(status, 200, r)
+            used = {c.get("id") for c in r["supporting"]}
+            self.assertNotIn(claim["id"], used)
+            for c in r["supporting"]:
+                self.assertTrue(c["applies"], c["id"])
+                self.assertNotEqual(c["context"]["specimen"], "tumor_tissue", c["id"])
+            for c in r["related_other_context"]:
+                self.assertFalse(c["applies"])
+                self.assertTrue(c["applicability"])
+
+    def test_bad_interpret_requests_are_refused(self):
+        with serving() as server:
+            for body in (b"{}", b'{"question": ""}', b'{"question": 7}', b"not json", b'["a"]',
+                         json.dumps({"question": "x" * 601}).encode(),
+                         json.dumps({"question": "PD-1 on T cells", "specimen": "saliva"}).encode(),
+                         json.dumps({"question": "PD-1 on T cells", "conclusion": 5}).encode()):
+                status, r = call(server, "POST", "/api/helios/evidence2/interpret", body)
+                self.assertEqual(status, 400, (body[:40], r))
+                self.assertIn("error", r)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
