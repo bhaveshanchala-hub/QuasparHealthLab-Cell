@@ -73,6 +73,20 @@
   },
   "dropped_by_reason": {
    "duplicate_quote_same_publication": 1
+  },
+  "europe_pmc_second_source": {
+   "publications_checked": 136,
+   "found": 136,
+   "doi_agrees": 135,
+   "doi_absent_in_pubmed_supplied_by_europe_pmc": 1,
+   "title_agrees": 136
+  },
+  "statement_fidelity_second_reader": {
+   "statements_checked": 143,
+   "supported_by_quotation": 97,
+   "supported_by_abstract_beyond_quotation": 17,
+   "revised": 29,
+   "not_checked": 0
   }
  },
  "dropped": [
@@ -84,5 +98,5 @@
    "detail": "same quote as hla_loh_frequent_in_nsclc_immune_escape"
   }
  ],
- "library_sha256": "df88ef8a92a21ced2a8465d630c72cb9f67554a2b9488827117decd1d1a18205"
+ "library_sha256": "6a4fdec905fd7b34c34f5f1351e053034e2b653987b9ccb71d6813d0696cfe79"
 }

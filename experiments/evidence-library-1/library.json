@@ -5,13 +5,14 @@
  "about": "Sourced, machine-checked biological and methodological claims for tumor-specific immune research. Research use only; not a treatment recommendation.",
  "sources": {
   "PubMed": "NCBI E-utilities efetch (db=pubmed), retrieved 2026-12-10",
+  "Europe PMC": "REST search (SRC:MED), second bibliographic source, retrieved 2026-12-10",
   "Reactome": "ContentService, release 98"
  },
  "sources_not_reachable_from_the_build_environment": [
   "UniProt REST (rest.uniprot.org) - blocked by the network policy; no UniProt entry is claimed as checked",
   "NCI (www.cancer.gov) - blocked by the network policy; no NCI page is claimed as checked"
  ],
- "verification_rule": "literature: supporting quote found verbatim in the PubMed abstract of the cited PMID, DOI equals PubMed's, not retracted. pathway: Reactome id resolves and every listed gene is a participant. Statement-versus-quote fidelity is NOT machine-checked.",
+ "verification_rule": "literature: supporting quote found verbatim in the PubMed abstract of the cited PMID, DOI equals PubMed's, not retracted. pathway: Reactome id resolves and every listed gene is a participant. Each publication record is also looked up in Europe PMC. Whether a statement is faithful to its quotation is not machine-checkable; an independent automated second reader compared each pair and its corrections were applied (statement_check on each entry). That is not expert review.",
  "domains": [
   "tumor_genetics_expression",
   "rna_protein_measurement",
@@ -63,6 +64,20 @@
   },
   "dropped_by_reason": {
    "duplicate_quote_same_publication": 1
+  },
+  "europe_pmc_second_source": {
+   "publications_checked": 136,
+   "found": 136,
+   "doi_agrees": 135,
+   "doi_absent_in_pubmed_supplied_by_europe_pmc": 1,
+   "title_agrees": 136
+  },
+  "statement_fidelity_second_reader": {
+   "statements_checked": 143,
+   "supported_by_quotation": 97,
+   "supported_by_abstract_beyond_quotation": 17,
+   "revised": 29,
+   "not_checked": 0
   }
  },
  "study_families": {
@@ -1269,7 +1284,7 @@
   {
    "id": "clonal_neoantigens_associated_with_checkpoint_sensitivity",
    "domain": "tumor_genetics_expression",
-   "statement": "Tumors enriched for clonal neoantigens (present in all tumor cells) were more sensitive to PD-1 and CTLA-4 blockade than tumors whose neoantigen burden was largely subclonal, suggesting that neoantigen clonality, not just number, matters.",
+   "statement": "In patients with advanced non-small cell lung cancer and melanoma, sensitivity to PD-1 and CTLA-4 blockade was enhanced in tumors enriched for clonal neoantigens. The authors say these data suggest that neoantigen heterogeneity may influence immune surveillance.",
    "quote": "Sensitivity to PD-1 and CTLA-4 blockade in patients with advanced NSCLC and melanoma was enhanced in tumors enriched for clonal neoantigens.",
    "source": {
     "database": "PubMed",
@@ -1319,7 +1334,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "b704b594a20232097da208f93ba1e8a069adf0d35885469eecb0d5bb06184aaa"
+    "abstract_sha256": "b704b594a20232097da208f93ba1e8a069adf0d35885469eecb0d5bb06184aaa",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "The abstract limits the finding to patients with advanced NSCLC and melanoma and does not state the comparison with tumors \"whose neoantigen burden was largely subclonal\", the gloss \"(present in all tumor cells)\" or the conclusion that \"neoantigen clonality, not just number, matters\"."
    }
   },
   {
@@ -1376,7 +1402,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "4300cb68486cbadf14ef3dc470a3cc6b2278a2e4621226562936712498ebb35e"
+    "abstract_sha256": "4300cb68486cbadf14ef3dc470a3cc6b2278a2e4621226562936712498ebb35e",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -1433,13 +1469,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "1949cfeadfb962a768e76b49471917e6f43226110fb7f0356a20c59018a62053"
+    "abstract_sha256": "1949cfeadfb962a768e76b49471917e6f43226110fb7f0356a20c59018a62053",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
    "id": "driver_gene_calls_confounded_by_mutation_rate_heterogeneity",
    "domain": "tumor_genetics_expression",
-   "statement": "Calling a gene a cancer driver simply because it is mutated more often than a uniform background expectation produces many false positives as cohorts grow; background mutation rate varies across patients and across the genome (with replication timing and transcriptional activity) and must be modelled.",
+   "statement": "As cancer genome studies grow in sample size, the then-current methods for finding genes mutated more often than expected by chance return hundreds of putatively significant genes, including many implausible ones, suggesting extensive false-positive findings. The authors attribute this largely to mutational heterogeneity (mutation frequency varies within cancer types and across the genome, correlating with DNA replication timing and transcriptional activity) and report that incorporating this heterogeneity (MutSigCV) eliminates most of the apparent artefacts.",
    "quote": "Here we describe a fundamental problem with cancer genome studies: as the sample size increases, the list of putatively significant genes produced by current analytical methods burgeons into the hundreds. The list includes many implausible genes (such as those encoding olfactory receptors and the muscle protein titin), suggesting extensive false-positive findings that overshadow true driver events.",
    "source": {
     "database": "PubMed",
@@ -1496,13 +1542,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "205a7baf2700c4e27c5d5dd4c5f5ba9d9c4dec2101802fb3c6421e525440a6a0"
+    "abstract_sha256": "205a7baf2700c4e27c5d5dd4c5f5ba9d9c4dec2101802fb3c6421e525440a6a0",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"a uniform background expectation\" and \"must be modelled\" are not in the abstract, and \"produces many false positives\" drops the abstract's hedge (\"suggesting extensive false-positive findings\")."
    }
   },
   {
    "id": "driver_vs_passenger_mutations",
    "domain": "tumor_genetics_expression",
-   "statement": "Most somatic mutations in a tumor are passengers that confer no selective growth advantage; a typical tumor carries only a handful (about two to eight) of driver-gene mutations.",
+   "statement": "A typical tumor contains two to eight driver-gene mutations; the remaining mutations are passengers that confer no selective growth advantage.",
    "quote": "A typical tumor contains two to eight of these \"driver gene\" mutations; the remaining mutations are passengers that confer no selective growth advantage.",
    "source": {
     "database": "PubMed",
@@ -1565,7 +1622,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "918a75cd6363a4c8553e647df3d1c77647b71b580c8bcd7e02ad5bf1e7d9e240"
+    "abstract_sha256": "918a75cd6363a4c8553e647df3d1c77647b71b580c8bcd7e02ad5bf1e7d9e240",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"Most somatic mutations in a tumor are passengers\" gives a proportion the abstract does not state (it says only that the mutations remaining after the two to eight driver-gene mutations are passengers), and \"only a handful (about ...)\" adds qualifiers that are not there."
    }
   },
   {
@@ -1631,7 +1699,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "b4cf6ccaba578b9f1a8653a9d03628ada1647190af6aefe5b6cd8fc96be385f3"
+    "abstract_sha256": "b4cf6ccaba578b9f1a8653a9d03628ada1647190af6aefe5b6cd8fc96be385f3",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
@@ -1695,13 +1773,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "3e07a4613797362c607899297ee8c099a5055a28129b980afaa3de1891481e10"
+    "abstract_sha256": "3e07a4613797362c607899297ee8c099a5055a28129b980afaa3de1891481e10",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
    "id": "hla_loh_frequent_in_nsclc_immune_escape",
    "domain": "tumor_genetics_expression",
-   "statement": "Loss of heterozygosity at the HLA locus, detectable with allele-specific copy-number analysis, occurred in about 40% of non-small-cell lung cancers and was associated with high subclonal neoantigen burden; neoantigens predicted to bind a lost HLA allele cannot be presented by tumor cells, so HLA LOH must be considered in neoantigen prediction.",
+   "statement": "Using LOHHLA, a tool that determines HLA allele-specific copy number from sequencing data, loss of heterozygosity at the HLA locus was found in 40% of non-small-cell lung cancers and was associated with a high subclonal neoantigen burden, APOBEC-mediated mutagenesis, upregulated cytolytic activity and PD-L1 positivity. The authors say that losing the ability to present neoantigens through HLA loss may facilitate immune evasion and that characterizing HLA LOH refines neoantigen prediction.",
    "quote": "Using LOHHLA, we find that HLA LOH occurs in 40% of non-small-cell lung cancers (NSCLCs) and is associated with a high subclonal neoantigen burden, APOBEC-mediated mutagenesis, upregulation of cytolytic activity, and PD-L1 positivity.",
    "source": {
     "database": "PubMed",
@@ -1751,13 +1839,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "2df5a6a57a4fac15375cf6b885f7ba3e079b8a6398b48ea5078ee917dec90d96"
+    "abstract_sha256": "2df5a6a57a4fac15375cf6b885f7ba3e079b8a6398b48ea5078ee917dec90d96",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"neoantigens predicted to bind a lost HLA allele cannot be presented by tumor cells, so HLA LOH must be considered in neoantigen prediction\" is stronger than the abstract, which says only that HLA loss \"may facilitate immune evasion\" and that characterizing HLA LOH \"refines neoantigen prediction\"."
    }
   },
   {
    "id": "keynote158_tmb_high_higher_response_rate_pembrolizumab",
    "domain": "tumor_genetics_expression",
-   "statement": "In a prospective biomarker analysis of a single-arm phase 2 trial, tumours with at least 10 mutations per megabase had a higher objective response rate to pembrolizumab (29%) than tumours below that threshold (6%); this identifies a subgroup that could respond, not a guarantee of response.",
+   "statement": "In a prospective, prespecified biomarker analysis of the multi-cohort, non-randomised phase 2 KEYNOTE-158 trial in previously treated advanced solid tumours, objective responses to pembrolizumab were seen in 29% of patients whose tumours had at least 10 mutations per megabase (30 of 102) versus 6% of those below that threshold (43 of 688). High tissue tumour mutational burden identifies a subgroup of patients who could have a robust response, not a guarantee of response.",
    "quote": "tTMB-high status identifies a subgroup of patients who could have a robust tumour response to pembrolizumab monotherapy.",
    "source": {
     "database": "PubMed",
@@ -1822,13 +1921,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "8f1d9ef1d0b416d3f51342c877cc1008712515170f35da3f40645050f9f37e02"
+    "abstract_sha256": "8f1d9ef1d0b416d3f51342c877cc1008712515170f35da3f40645050f9f37e02",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"single-arm\" is not in the abstract, which describes the trial as multi-cohort, open-label and non-randomised, and the statement omits that the patients had previously treated advanced solid tumours."
    }
   },
   {
    "id": "mutational_signatures_reflect_processes_many_unknown",
    "domain": "tumor_genetics_expression",
-   "statement": "The catalogue of somatic mutations in a cancer genome can be decomposed into mutational signatures that reflect the processes that generated them (for example APOBEC activity, age, mutagen exposure or DNA-repair defects), but the cause of many signatures is unknown.",
+   "statement": "The somatic mutations in a cancer genome bear the signatures of the mutational processes that produced them; an analysis of 7,042 cancers extracted more than 20 distinct signatures, including one attributed to the APOBEC family of cytidine deaminases. Certain signatures are associated with the patient's age at diagnosis, known mutagenic exposures or defects in DNA maintenance, but the origin of many is unknown.",
    "quote": "Certain signatures are associated with age of the patient at cancer diagnosis, known mutagenic exposures or defects in DNA maintenance, but many are of cryptic origin.",
    "source": {
     "database": "PubMed",
@@ -1883,13 +1993,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "20576065600840ee3d6188807aad7f0964232160b8cc6ef9fd7e92167400f52d"
+    "abstract_sha256": "20576065600840ee3d6188807aad7f0964232160b8cc6ef9fd7e92167400f52d",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"DNA-repair defects\" is narrower than the abstract's \"defects in DNA maintenance\", and listing age, mutagen exposure and such defects as processes that \"generated\" the signatures is causal wording where the abstract says certain signatures \"are associated with\" them."
    }
   },
   {
    "id": "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
    "domain": "tumor_genetics_expression",
-   "statement": "A neoantigenic DNA mutation is not necessarily expressed: in immune-infiltrated regions of untreated lung cancers, neoantigens were depleted at the RNA level, and promoter hypermethylation of genes carrying neoantigenic mutations was identified as a mechanism; other tumors lost neoantigens by copy-number loss or HLA LOH.",
+   "statement": "A neoantigenic DNA mutation is not necessarily expressed: in early-stage, untreated non-small-cell lung cancers, immune-infiltrated tumour regions showed ongoing immunoediting with either HLA loss of heterozygosity or depletion of expressed neoantigens, and promoter hypermethylation of genes carrying neoantigenic mutations was identified as an epigenetic mechanism of immunoediting. Sparsely infiltrated tumours instead showed a waning of neoantigen editing or copy-number loss of previously clonal neoantigens.",
    "quote": "Immune-infiltrated tumour regions exhibited ongoing immunoediting, with either loss of heterozygosity in human leukocyte antigens or depletion of expressed neoantigens. We identified promoter hypermethylation of genes that contain neoantigenic mutations as an epigenetic mechanism of immunoediting.",
    "source": {
     "database": "PubMed",
@@ -1940,7 +2061,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "a7fd5f0d82c20498c40690fb097a3a4dc243ae4fd6bde75fdcd86bfe15577f9b"
+    "abstract_sha256": "a7fd5f0d82c20498c40690fb097a3a4dc243ae4fd6bde75fdcd86bfe15577f9b",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"other tumors lost neoantigens by copy-number loss or HLA LOH\" misplaces HLA loss of heterozygosity, which the abstract reports in the immune-infiltrated regions themselves; only copy-number loss of previously clonal neoantigens is reported for the other (sparsely infiltrated) tumours."
    }
   },
   {
@@ -2002,7 +2134,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "04fa53c4920d0b3fa3042e5573472663f90bf4321172992a7b67ada5b6c914db"
+    "abstract_sha256": "04fa53c4920d0b3fa3042e5573472663f90bf4321172992a7b67ada5b6c914db",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -2055,7 +2197,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "d86a7443d0365721c7373ae2c9989e348018bffa0a47726a25e5c3cbd7567a3a"
+    "abstract_sha256": "d86a7443d0365721c7373ae2c9989e348018bffa0a47726a25e5c3cbd7567a3a",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -2115,13 +2267,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "a70c9b9e00a75220528e799734cf1c3316388e73714c6602ff1ce88c0f0a1576"
+    "abstract_sha256": "a70c9b9e00a75220528e799734cf1c3316388e73714c6602ff1ce88c0f0a1576",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
    "id": "somatic_calling_misses_low_allele_fraction",
    "domain": "tumor_genetics_expression",
-   "statement": "Somatic point-mutation callers tend to miss mutations present at low allelic fraction, i.e. mutations carried by only a subset of the sequenced cells because of subclonality or normal-cell contamination; sensitivity depends on sequencing depth, base quality and allelic fraction.",
+   "statement": "Somatic point-mutation calling methods that existed before MuTect typically missed low-allelic-fraction mutations, i.e. mutations carried by only a subset of the sequenced cells because of tumor heterogeneity or contamination by normal cells. MuTect, benchmarked for sensitivity and specificity as a function of sequencing depth, base quality and allelic fraction, had higher sensitivity with similar specificity, especially at allelic fractions of 0.1 and below.",
    "quote": "However, existing methods typically miss low-allelic-fraction mutations that occur in only a subset of the sequenced cells owing to either tumor heterogeneity or contamination by normal cells.",
    "source": {
     "database": "PubMed",
@@ -2170,7 +2332,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "e05c6b6b159b9fcfdc1833fd442d7d2141d0234b28572db1dd4263a8c54fd7d0"
+    "abstract_sha256": "e05c6b6b159b9fcfdc1833fd442d7d2141d0234b28572db1dd4263a8c54fd7d0",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"Somatic point-mutation callers tend to miss\" is broader than the abstract, which says \"existing methods\" (those before MuTect) typically miss such mutations and that MuTect has higher sensitivity, and \"sensitivity depends on sequencing depth, base quality and allelic fraction\" is given only as the axes of a benchmark, not as a result."
    }
   },
   {
@@ -2232,7 +2405,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "de7b60dc218dc41f39c21f57dd256a66763630967b582c4fcbe012458b29714c"
+    "abstract_sha256": "de7b60dc218dc41f39c21f57dd256a66763630967b582c4fcbe012458b29714c",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -2301,13 +2484,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "e658cc2e2e699a0d3ff1bc860d831982bc958b5339601e0350830333066256bc"
+    "abstract_sha256": "e658cc2e2e699a0d3ff1bc860d831982bc958b5339601e0350830333066256bc",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
    "id": "tumor_only_sequencing_cannot_separate_germline_from_somatic",
    "domain": "tumor_genetics_expression",
-   "statement": "Sequencing tumor tissue without matched normal DNA cannot reliably distinguish somatic from germline variants: tumor-only analysis produced false-positive \"somatic\" calls making up 31% (targeted panel) and 65% (exome) of reported alterations, and could not definitively identify germline cancer-predisposition variants.",
+   "statement": "In 815 tumor-normal pairs from 15 tumor types, a tumor-only sequencing approach could not definitively identify germline changes in cancer-predisposing genes and produced additional false-positive findings making up 31% (targeted panel) and 65% (exome) of the alterations identified, including in potentially actionable genes. The authors say these data suggest matched tumor-normal sequencing is essential for precise identification of somatic and germline alterations.",
    "quote": "In contrast, a tumor-only sequencing approach could not definitively identify germline changes in cancer-predisposing genes and led to additional false-positive findings comprising 31% and 65% of alterations identified in targeted and exome analyses, respectively, including in potentially actionable genes.",
    "source": {
     "database": "PubMed",
@@ -2357,13 +2550,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "2e7be53d1e6de32deebc4794dfc6880b4924f84efa65ada336e597be812787e6"
+    "abstract_sha256": "2e7be53d1e6de32deebc4794dfc6880b4924f84efa65ada336e597be812787e6",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"cannot reliably distinguish somatic from germline variants\" and false-positive \"somatic\" calls are not stated: the abstract reports only unspecified \"additional false-positive findings\" and hedges its conclusion (\"These data suggest\")."
    }
   },
   {
    "id": "cptac_colorectal_mrna_does_not_predict_protein_differences",
    "domain": "rna_protein_measurement",
-   "statement": "In colorectal tumours profiled by both TCGA transcriptomics and CPTAC mass-spectrometry proteomics, mRNA abundance did not reliably predict differences in protein abundance between tumours, and relatively few copy-number effects on mRNA extended to the protein level.",
+   "statement": "In colon and rectal tumours previously characterised by The Cancer Genome Atlas (TCGA) and then profiled by proteomics, mRNA transcript abundance did not reliably predict differences in protein abundance between tumours. Copy-number alterations had strong effects on mRNA abundance, but relatively few of these extended to the protein level.",
    "quote": "Messenger RNA transcript abundance did not reliably predict protein abundance differences between tumours.",
    "source": {
     "database": "PubMed",
@@ -2424,13 +2628,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "c689dea122d4aab179689bd070b9c96a0aa5ac9e8a422c01bdff1fcd9f732973"
+    "abstract_sha256": "c689dea122d4aab179689bd070b9c96a0aa5ac9e8a422c01bdff1fcd9f732973",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"CPTAC\" and \"mass-spectrometry\" do not appear in the abstract, which says only that proteomes of colon and rectal tumours previously characterised by TCGA were analysed."
    }
   },
   {
    "id": "dda_shotgun_proteomics_samples_minority_of_peptides",
    "domain": "rna_protein_measurement",
-   "statement": "In standard data-dependent shotgun proteomics runs, most detectable peptide species are never selected for fragmentation (only about 16% in this analysis), so the identified proteome is an incomplete, abundance-biased sample of what is present.",
+   "statement": "In standard LC-MS runs of cell lysate, more than 100,000 likely peptide features were detectable, but only about 16% had been targeted for MS/MS by data-dependent acquisition. Sequencing speed, sensitivity and precursor ion isolation were identified as the instrumental limits on identifying the rest.",
    "quote": "This resulted in more than 100,000 likely peptide features, of which only about 16% had been targeted for MS/MS.",
    "source": {
     "database": "PubMed",
@@ -2478,7 +2693,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "bf5995c509ada5a1cb7cb6df781c290ac57a07441e9aa913f172a7418e95965d"
+    "abstract_sha256": "bf5995c509ada5a1cb7cb6df781c290ac57a07441e9aa913f172a7418e95965d",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"so the identified proteome is an incomplete, abundance-biased sample of what is present\" is not stated in the abstract, which reports the 16% figure and three instrumental limits but no abundance bias of the identified proteome."
    }
   },
   {
@@ -2545,13 +2771,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "21f04d77b4c3083c00567ce7780e98b27e45798d2f621676d74910deeb2ec48a"
+    "abstract_sha256": "21f04d77b4c3083c00567ce7780e98b27e45798d2f621676d74910deeb2ec48a",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
    "id": "her2_ihc_low_range_scoring_poor_concordance",
    "domain": "rna_protein_measurement",
-   "statement": "Semi-quantitative IHC scoring is unreliable at the low end of the range: for ERBB2 (HER2), 18 pathologists reading the same breast cancer slides had only 26% concordance between scores 0 and 1+, versus 58% between 2+ and 3+.",
+   "statement": "With a current standard ERBB2 (HER2) immunohistochemistry assay, scoring accuracy in the low range (0 and 1+) was poor: when 18 pathologists read scanned slides from a selected set of breast cancer biopsies on a 4-point scale, concordance was only 26% between scores 0 and 1+, compared with 58% between 2+ and 3+.",
    "quote": "When 18 pathologists read the scanned slides from a selected set of breast cancer biopsies using a 4-point scale, there was only 26% concordance between 0 and 1+ compared with 58% concordance between 2+ and 3+.",
    "source": {
     "database": "PubMed",
@@ -2599,13 +2835,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "666c1ac26a95958f0057a797e0fc82052a4f510121e7b63936ae7323d1ec20dd"
+    "abstract_sha256": "666c1ac26a95958f0057a797e0fc82052a4f510121e7b63936ae7323d1ec20dd",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"Semi-quantitative IHC scoring is unreliable at the low end of the range\" generalises to IHC as a whole; the abstract reports poor low-range scoring accuracy only for ERBB2 IHC with a current standard assay in breast cancer biopsies."
    }
   },
   {
    "id": "mrna_insufficient_to_predict_protein_yeast_classic",
    "domain": "rna_protein_measurement",
-   "statement": "In the classic yeast comparison, mRNA abundance was insufficient to predict protein abundance: genes with the same mRNA level had protein levels differing by more than 20-fold.",
+   "statement": "In a comparison of mRNA and protein levels for selected genes in the yeast Saccharomyces cerevisiae, the correlation between mRNA and protein levels was insufficient to predict protein levels from mRNA data: for some genes with the same mRNA level, protein levels varied by more than 20-fold.",
    "quote": "We found that the correlation between mRNA and protein levels was insufficient to predict protein expression levels from quantitative mRNA data. Indeed, for some genes, while the mRNA levels were of the same value the protein levels varied by more than 20-fold.",
    "source": {
     "database": "PubMed",
@@ -2667,13 +2914,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "b3e1a3d67943ffe7d3230f53f6756f9d43d908151a5a3c5a098b905d9f82728d"
+    "abstract_sha256": "b3e1a3d67943ffe7d3230f53f6756f9d43d908151a5a3c5a098b905d9f82728d",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "The statement drops the abstract's \"for some genes\" (and \"selected genes\"), so \"genes with the same mRNA level had protein levels differing by more than 20-fold\" reads as a general rule, and \"classic\" is not in the abstract."
    }
   },
   {
    "id": "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
    "domain": "rna_protein_measurement",
-   "statement": "Deep mass-spectrometry proteomics detects only a small minority of DNA-encoded amino-acid variants at the protein level (238 of 9,848 in a 29-tissue atlas), and many proteins are not detected even when their mRNA is highly expressed; failure to detect a variant peptide by MS is therefore weak evidence that the variant protein is absent.",
+   "statement": "In a quantitative proteome and transcriptome atlas of 29 healthy human tissues, only 238 of 9,848 amino-acid variants found by exome sequencing could be confidently detected at the protein level, and hundreds of proteins (particularly in testis) could not be detected even for highly expressed mRNAs. The authors conclude that proteogenomics remains challenging, needs better computational methods and requires rigorous validation.",
    "quote": "Only 238 of 9,848 amino acid variants found by exome sequencing could be confidently detected at the protein level showing that proteogenomics remains challenging, needs better computational methods and requires rigorous validation.",
    "source": {
     "database": "PubMed",
@@ -2722,13 +2980,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "49a9f0d000a676123544a677c8edef43897aab097a202b7e5dd0716948e53cf5"
+    "abstract_sha256": "49a9f0d000a676123544a677c8edef43897aab097a202b7e5dd0716948e53cf5",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"failure to detect a variant peptide by MS is therefore weak evidence that the variant protein is absent\" is not in the abstract, which also does not mention \"deep mass-spectrometry\" and specifies that the 29 tissues were healthy."
    }
   },
   {
    "id": "pdl1_ihc_assays_not_interchangeable_blueprint",
    "domain": "rna_protein_measurement",
-   "statement": "PD-L1 immunohistochemistry results depend on the assay and scoring system: in 38 lung cancers stained with four trial assays, 37% of cases would have received a different PD-L1 classification depending on the assay/cutoff, and the SP142 assay stained fewer tumor cells than 22C3, 28-8 and SP263.",
+   "statement": "PD-L1 immunohistochemistry results depend on the assay and scoring system: in the Blueprint comparison, 39 non-small-cell lung cancers were stained with four clinical-trial assays, and for 14 of 38 cases (37%) a different PD-L1 classification would be made depending on which assay/scoring system was used. The SP142 assay stained fewer tumor cells overall, whereas 22C3, 28-8 and SP263 were comparable.",
    "quote": "For 14 of the 38 cases (37%), a different PD-L1 classification would be made depending on which assay/scoring system was used.",
    "source": {
     "database": "PubMed",
@@ -2793,7 +3062,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "6ff9bbce16026a34a82f79ecc21afc63b5bf2cedf59e3d29c4adf8c390cd0bb1"
+    "abstract_sha256": "6ff9bbce16026a34a82f79ecc21afc63b5bf2cedf59e3d29c4adf8c390cd0bb1",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"in 38 lung cancers stained with four trial assays\" does not match the abstract, which says 39 NSCLC tumors were stained and reports the classification result for 38 cases."
    }
   },
   {
@@ -2855,7 +3135,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "622b9938a3e973893e98e4562576ed813fb6f6abbcfbcaa0e4af5d906c091544"
+    "abstract_sha256": "622b9938a3e973893e98e4562576ed813fb6f6abbcfbcaa0e4af5d906c091544",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
@@ -2910,7 +3200,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "7a85a50c4fbb16e66c95e3e7ac081e348d33e5452c6bc72cf16c828d8d43232a"
+    "abstract_sha256": "7a85a50c4fbb16e66c95e3e7ac081e348d33e5452c6bc72cf16c828d8d43232a",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
@@ -2971,13 +3271,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "f3eb661d44a9e24a50ae7555794f4fc7077d0fbced38c964337486c1eb631eb0"
+    "abstract_sha256": "f3eb661d44a9e24a50ae7555794f4fc7077d0fbced38c964337486c1eb631eb0",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
    "id": "reference_mapping_bias_in_allele_specific_rnaseq",
    "domain": "rna_protein_measurement",
-   "statement": "Allele-specific read counts from RNA-seq are biased toward the reference allele because reads carrying the alternative allele map less efficiently; even after masking known SNPs some sites remain inherently biased, so apparent allelic imbalance (or under-representation of a non-reference allele) can be a mapping artefact.",
+   "statement": "In an RNA-seq study of two human individuals using 35-bp reads, heterozygous SNPs showed a significant bias toward higher mapping rates for the reference allele than for the alternative allele. Masking known SNP positions removed this reference bias, but about 5-10% of SNPs still had an inherent mapping bias toward one allele, and filtering them out removed 40% of the top allele-specific expression signals, so apparent allelic imbalance can reflect a mapping bias.",
    "quote": "When we mapped these reads to the human genome we found that, at heterozygous SNPs, there was a significant bias toward higher mapping rates of the allele in the reference sequence, compared with the alternative allele.",
    "source": {
     "database": "PubMed",
@@ -3026,7 +3336,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "db4ea489d7a1db524e4d94110664d88527ccc93f4143a26532f0567b25b794ee"
+    "abstract_sha256": "db4ea489d7a1db524e4d94110664d88527ccc93f4143a26532f0567b25b794ee",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"Allele-specific read counts from RNA-seq are biased toward the reference allele\" is worded as a general rule, whereas the abstract reports the bias for 35-bp mRNA reads from two individuals and says that masking known SNPs eliminated the reference bias, leaving about 5-10% of SNPs biased toward one allele."
    }
   },
   {
@@ -3088,13 +3409,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "c65c37d5d75bfb2b859bfa160adb1df6984a1feb37f9e0cafb089776d2f699b9"
+    "abstract_sha256": "c65c37d5d75bfb2b859bfa160adb1df6984a1feb37f9e0cafb089776d2f699b9",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
    "id": "rnaseq_counts_reads_as_measure_of_transcript_prevalence",
    "domain": "rna_protein_measurement",
-   "statement": "Bulk RNA-seq quantifies transcripts by counting how often sequenced reads map to each gene, giving a digital measure of transcript presence and relative prevalence with a wide linear range; it measures RNA in the pooled sample, not protein and not individual cells.",
+   "statement": "RNA-seq, shown here on poly(A)-selected RNA from adult mouse brain, liver and skeletal muscle, quantifies transcripts by deeply sequencing them and recording how frequently each gene is represented in the sequence sample. This gives a digital measure of the presence and prevalence of transcripts in the tissue RNA, with a linear detection range spanning five orders of magnitude.",
    "quote": "We have mapped and quantified mouse transcriptomes by deeply sequencing them and recording how frequently each gene is represented in the sequence sample (RNA-Seq). This provides a digital measure of the presence and prevalence of transcripts from known and previously unknown genes.",
    "source": {
     "database": "PubMed",
@@ -3150,13 +3481,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "e37b3c2d98cc66c595c82e10408973dc6bb57cef14b31fcba48d621a97014fca"
+    "abstract_sha256": "e37b3c2d98cc66c595c82e10408973dc6bb57cef14b31fcba48d621a97014fca",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"Bulk\", \"pooled sample\" and \"not protein and not individual cells\" are not in the abstract, and the statement does not say that the measurements were made on mouse tissues."
    }
   },
   {
    "id": "rnaseq_relative_expression_reliable_absolute_not",
    "domain": "rna_protein_measurement",
-   "statement": "RNA-seq measurements of relative expression are accurate and reproducible across sites and platforms when appropriate filters are used, but RNA-seq (like microarrays and qPCR) does not give accurate absolute expression levels, and results depend on platform and analysis pipeline.",
+   "statement": "In the SEQC project, RNA-seq measurements of relative expression were accurate and reproducible across sites and platforms if specific filters were used, but RNA-seq and microarrays did not provide accurate absolute measurements, and gene-specific biases were seen on all platforms examined, including qPCR. Measurement performance depended on the platform and data-analysis pipeline.",
    "quote": "We find that measurements of relative expression are accurate and reproducible across sites and platforms if specific filters are used. In contrast, RNA-seq and microarrays do not provide accurate absolute measurements, and gene-specific biases are observed for all examined platforms, including qPCR.",
    "source": {
     "database": "PubMed",
@@ -3207,7 +3549,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "bb149c828eda4bf6507b5b4b424f7c5f5db13dfc1bff1aa1a08b20dd9058f63b"
+    "abstract_sha256": "bb149c828eda4bf6507b5b4b424f7c5f5db13dfc1bff1aa1a08b20dd9058f63b",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"(like microarrays and qPCR)\" extends the lack of accurate absolute measurements to qPCR, for which the abstract reports only gene-specific biases."
    }
   },
   {
@@ -3260,7 +3613,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "4745d6fa0e0a24d208a96297345d263b87494cb3a88e904d2bbf7c333ec35d65"
+    "abstract_sha256": "4745d6fa0e0a24d208a96297345d263b87494cb3a88e904d2bbf7c333ec35d65",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -3315,7 +3678,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "ee0b7957ff66b8dc077bc9bd336f657273ff678d7550b959044fdc09cb12329d"
+    "abstract_sha256": "ee0b7957ff66b8dc077bc9bd336f657273ff678d7550b959044fdc09cb12329d",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -3381,13 +3754,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "d5aec35a5154fdf76c6b8851c8c77af928d7409453ef17296044ef306ccc38b2"
+    "abstract_sha256": "d5aec35a5154fdf76c6b8851c8c77af928d7409453ef17296044ef306ccc38b2",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
    "id": "tumor_purity_confounds_bulk_expression_analysis",
    "domain": "rna_protein_measurement",
-   "statement": "Non-cancerous cells in a bulk tumour sample strongly influence genomic and transcriptomic measurements; tumour purity confounds expression-based correlation, clustering and differential expression unless explicitly modelled.",
+   "statement": "Non-cancerous cells in a tumour sample have a strong influence on its genomic analysis. Across more than 10,000 TCGA samples from 21 cancer types, tumour purity had a confounding effect on correlating and clustering tumours with transcriptomic data, and a differential expression method that accounts for purity found an immunotherapy gene signature in several cancer types that traditional analyses did not detect.",
    "quote": "We demonstrate the confounding effect of tumour purity on correlating and clustering tumours with transcriptomics data.",
    "source": {
     "database": "PubMed",
@@ -3440,7 +3823,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "e2a3a5673ec4a7309768c602552355baf9149bc1b0f69a2e0bba5f04dcd790a6"
+    "abstract_sha256": "e2a3a5673ec4a7309768c602552355baf9149bc1b0f69a2e0bba5f04dcd790a6",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"confounds ... differential expression unless explicitly modelled\" is stronger than the abstract, which demonstrates confounding only for correlating and clustering and reports that a purity-aware differential expression method found a signature traditional analyses missed; \"transcriptomic measurements\" and \"bulk\" are also not in the strong-influence sentence."
    }
   },
   {
@@ -3500,7 +3894,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "8a9e8c14960df42cdbcd20c7540db88ec7d1992540b0c468806739a4dda086ae"
+    "abstract_sha256": "8a9e8c14960df42cdbcd20c7540db88ec7d1992540b0c468806739a4dda086ae",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -3572,7 +3976,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "f9ba23f9a6c3af3f8b92cf0866b16adacde08beea90c3f1e33d69f885ff47660"
+    "abstract_sha256": "f9ba23f9a6c3af3f8b92cf0866b16adacde08beea90c3f1e33d69f885ff47660",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -3635,7 +4049,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "2d5ce2e2a145aae685e3d8e76ed21a756f8548bb62395bfacf31e4470809fca7"
+    "abstract_sha256": "2d5ce2e2a145aae685e3d8e76ed21a756f8548bb62395bfacf31e4470809fca7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -3704,7 +4128,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "b704b594a20232097da208f93ba1e8a069adf0d35885469eecb0d5bb06184aaa"
+    "abstract_sha256": "b704b594a20232097da208f93ba1e8a069adf0d35885469eecb0d5bb06184aaa",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -3759,7 +4193,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "b059132a0c3d478fe54afed18f77a7f8a0a2a4bc4dfb0d98b43a9c1db24264c7"
+    "abstract_sha256": "b059132a0c3d478fe54afed18f77a7f8a0a2a4bc4dfb0d98b43a9c1db24264c7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -3814,7 +4258,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "ee0b7957ff66b8dc077bc9bd336f657273ff678d7550b959044fdc09cb12329d"
+    "abstract_sha256": "ee0b7957ff66b8dc077bc9bd336f657273ff678d7550b959044fdc09cb12329d",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -3877,7 +4331,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "c9bba96a349adc94c8b94f7747bc4150d58d2cdac145b204799d985d4b76ebde"
+    "abstract_sha256": "c9bba96a349adc94c8b94f7747bc4150d58d2cdac145b204799d985d4b76ebde",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -3944,7 +4408,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "1fbe4def53ca355b18ff47d15652d221a71dbae39e90314eed33997b6dcd8527"
+    "abstract_sha256": "1fbe4def53ca355b18ff47d15652d221a71dbae39e90314eed33997b6dcd8527",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4001,7 +4475,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "81285cc8ad8362bb050b8d3f56afa2e2a8e44c3811259001d2c886061d855576"
+    "abstract_sha256": "81285cc8ad8362bb050b8d3f56afa2e2a8e44c3811259001d2c886061d855576",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4068,7 +4552,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "ca91e30d18bc3ff182e9f592e6310bd9f2e3e6081906562f52a7b21ee00a9ee2"
+    "abstract_sha256": "ca91e30d18bc3ff182e9f592e6310bd9f2e3e6081906562f52a7b21ee00a9ee2",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4135,7 +4629,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "8272f8cf9eb85afe70cd9409ea53479d957f4f56e5ac8ee66dbba524aa9ccbd7"
+    "abstract_sha256": "8272f8cf9eb85afe70cd9409ea53479d957f4f56e5ac8ee66dbba524aa9ccbd7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4202,7 +4706,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "a7fd5f0d82c20498c40690fb097a3a4dc243ae4fd6bde75fdcd86bfe15577f9b"
+    "abstract_sha256": "a7fd5f0d82c20498c40690fb097a3a4dc243ae4fd6bde75fdcd86bfe15577f9b",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4264,7 +4778,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "76ca8e003cb40d623a3898e4b2bbb5ebbd399f8d48d7c38b3b1701b5016e5719"
+    "abstract_sha256": "76ca8e003cb40d623a3898e4b2bbb5ebbd399f8d48d7c38b3b1701b5016e5719",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4324,7 +4848,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "d918d30facc055010d4515acc45f8c293c80dda64b99c6b95fdcdaeb3aa14333"
+    "abstract_sha256": "d918d30facc055010d4515acc45f8c293c80dda64b99c6b95fdcdaeb3aa14333",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4385,7 +4919,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "5f453a08274de294d053ab59aedf7b91423a29f68ac1041cdcde44fe292173fc"
+    "abstract_sha256": "5f453a08274de294d053ab59aedf7b91423a29f68ac1041cdcde44fe292173fc",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4446,7 +4990,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "fe6a695729e6589059157b90f0a8cf9bd7604222624fe651bc87d90d5f5329ef"
+    "abstract_sha256": "fe6a695729e6589059157b90f0a8cf9bd7604222624fe651bc87d90d5f5329ef",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4514,7 +5068,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "72ae3e6366bdce9a6c13e86cb398b807077602060cf64ef2305f705b482db9f7"
+    "abstract_sha256": "72ae3e6366bdce9a6c13e86cb398b807077602060cf64ef2305f705b482db9f7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4581,13 +5145,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "fe6a695729e6589059157b90f0a8cf9bd7604222624fe651bc87d90d5f5329ef"
+    "abstract_sha256": "fe6a695729e6589059157b90f0a8cf9bd7604222624fe651bc87d90d5f5329ef",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
    "id": "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
    "domain": "antigen_presentation",
-   "statement": "Of 13 patients with B2M-mutant colorectal carcinoma who received PD-1 or PD-L1 inhibitors, 11 (85%) achieved clinical benefit defined as stable disease or partial response. A B2M antigen-presentation defect did not prevent checkpoint-inhibitor benefit in this MSI-high setting.",
+   "statement": "Of 13 patients with B2M-mutant colorectal carcinoma who received PD-1 or PD-L1 inhibitors, 11 (85%) achieved clinical benefit, defined as stable disease or partial response by RECIST. The authors conclude that most patients with B2M-mutant, MSI-high colorectal carcinoma with loss of B2M protein expression obtain clinical benefit from checkpoint inhibitors, although B2M mutations had been proposed as a cause of resistance.",
    "quote": "Of 13 patients with B2M-mutant CRC who received programmed death-1 or PD-L1 IOs, 11 (85%) achieved clinical benefit, defined as stable disease or partial response using Response Evaluation Criteria in Solid Tumors criteria.",
    "source": {
     "database": "PubMed",
@@ -4647,7 +5221,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "63652a552b2c01fe0b54596df4f3d743f2e33d3064ec8521d913ce3997498230"
+    "abstract_sha256": "63652a552b2c01fe0b54596df4f3d743f2e33d3064ec8521d913ce3997498230",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"A B2M antigen-presentation defect did not prevent checkpoint-inhibitor benefit\" is stronger than the abstract, which says most patients benefited (11 of 13), never uses the term \"antigen-presentation defect\", and does not state the MSI status of the 13 treated patients."
    }
   },
   {
@@ -4709,7 +5294,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "e9017be2c637d29c49bc96012f0e673c6cdd9791036c1b41eabe6de46b222519"
+    "abstract_sha256": "e9017be2c637d29c49bc96012f0e673c6cdd9791036c1b41eabe6de46b222519",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4770,7 +5365,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "28a674c620ac3bce9269b681fdf60e85bc47d5743a71af29b37ae58128f22848"
+    "abstract_sha256": "28a674c620ac3bce9269b681fdf60e85bc47d5743a71af29b37ae58128f22848",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -4824,13 +5429,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "114ae5b0a3b1d56852ec52183041994174c293a809faa793ab0f53a2ed0d40bb"
+    "abstract_sha256": "114ae5b0a3b1d56852ec52183041994174c293a809faa793ab0f53a2ed0d40bb",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
    "id": "pres_detection_on_hla_not_proof_of_immunogenicity",
    "domain": "antigen_presentation",
-   "statement": "Among eleven mutated HLA ligands directly identified on human melanoma tissue, only four were shown to be immunogenic in neoantigen-specific T-cell responses. Detection of a peptide on HLA is therefore not evidence that it will be recognised by T cells.",
+   "statement": "Among eleven mutated HLA ligands directly identified by mass spectrometry on human melanoma tissue, four proved immunogenic in neoantigen-specific T-cell responses, so not every mutated ligand detected on HLA was shown to be immunogenic. The authors conclude that this approach yields true neoepitopes.",
    "quote": "Four of eleven mutated ligands prove to be immunogenic by neoantigen-specific T-cell responses.",
    "source": {
     "database": "PubMed",
@@ -4876,7 +5491,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "b35b691cc8d3978fe4eaa559b9b4ec909b2857a30fdfab9b94991760ee2ecc9e"
+    "abstract_sha256": "b35b691cc8d3978fe4eaa559b9b4ec909b2857a30fdfab9b94991760ee2ecc9e",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"Detection of a peptide on HLA is therefore not evidence that it will be recognised by T cells\" is a conclusion the abstract does not draw (it concludes that the approach yields true neoepitopes), and \"only\" is added emphasis."
    }
   },
   {
@@ -4936,13 +5562,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "b35b691cc8d3978fe4eaa559b9b4ec909b2857a30fdfab9b94991760ee2ecc9e"
+    "abstract_sha256": "b35b691cc8d3978fe4eaa559b9b4ec909b2857a30fdfab9b94991760ee2ecc9e",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
    "id": "pres_few_predicted_binders_confirmed_by_ms_mouse",
    "domain": "antigen_presentation",
-   "statement": "In murine tumour models, of more than 1,300 amino-acid changes about 13% were predicted to bind MHC class I, and only a small fraction of those predicted binders were confirmed present by mass spectrometry. Predicted binding therefore overestimates what is actually presented.",
+   "statement": "In two widely used murine tumour models, of more than 1,300 amino-acid changes identified, about 13% were predicted to bind MHC class I, and only a small fraction of those predicted binders were confirmed by mass spectrometry.",
    "quote": "Of the >1,300 amino acid changes identified, ∼13% were predicted to bind MHCI, a small fraction of which were confirmed by mass spectrometry.",
    "source": {
     "database": "PubMed",
@@ -4989,7 +5625,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "8179521494003a22bbd3eadede2afd95086646b6fc7fce59034cefc321f2a1f7"
+    "abstract_sha256": "8179521494003a22bbd3eadede2afd95086646b6fc7fce59034cefc321f2a1f7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"Predicted binding therefore overestimates what is actually presented\" is a conclusion not stated in the abstract, which says only that a small fraction of the predicted binders were confirmed by mass spectrometry."
    }
   },
   {
@@ -5053,7 +5700,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "836e44ed1efd6247416a02131ac71e7eaf4c3c44a0cc444d7f56dbe097c005b7"
+    "abstract_sha256": "836e44ed1efd6247416a02131ac71e7eaf4c3c44a0cc444d7f56dbe097c005b7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -5116,7 +5773,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "c7db08c09def6ac3880133bb2f6d208acdd58d667dddb4cf95cbd5b8187438d2"
+    "abstract_sha256": "c7db08c09def6ac3880133bb2f6d208acdd58d667dddb4cf95cbd5b8187438d2",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -5177,13 +5844,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "f38b6589f8fa58fbb50d231b95d3f13342ead399ebffb26c4d644141b056afaf"
+    "abstract_sha256": "f38b6589f8fa58fbb50d231b95d3f13342ead399ebffb26c4d644141b056afaf",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
    "id": "pres_monoallelic_ms_beats_affinity_predictors",
    "domain": "antigen_presentation",
-   "statement": "Prediction algorithms trained on a large mass-spectrometry dataset of naturally eluted HLA class I ligands outperformed algorithms trained on datasets of peptides with measured binding affinities, indicating that direct immunopeptidomics captures presentation rules that in vitro affinity measurements do not.",
+   "statement": "Neural-network prediction algorithms trained on a large mass-spectrometry dataset (more than 24,000 peptides) of HLA class I-bound peptides from cell lines each expressing a single HLA allele outperformed algorithms trained on datasets of peptides with measured affinities. The authors present this as a strategy for systematically learning the rules of endogenous antigen presentation.",
    "quote": "We trained neural-network prediction algorithms with our large dataset (>24,000 peptides) and outperformed algorithms trained on datasets of peptides with measured affinities.",
    "source": {
     "database": "PubMed",
@@ -5230,7 +5907,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "f38e88dcd75995a6cb9c6d61fd113a9aa65b6131f370b9b5d271557e3818790f"
+    "abstract_sha256": "f38e88dcd75995a6cb9c6d61fd113a9aa65b6131f370b9b5d271557e3818790f",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"indicating that direct immunopeptidomics captures presentation rules that in vitro affinity measurements do not\" is an explanation the abstract does not state, and \"naturally eluted\" and \"in vitro\" are not its words (the peptides came from cell lines each expressing a single HLA allele)."
    }
   },
   {
@@ -5284,7 +5972,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "2acf5e2bb2ab707f57abd6f524d66b42395f86cd870b7a587505d1d4b24a77f8"
+    "abstract_sha256": "2acf5e2bb2ab707f57abd6f524d66b42395f86cd870b7a587505d1d4b24a77f8",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -5338,13 +6036,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "6abb78e9adc9db592e94b3d9595c69da0ee95365e0e6e94b3516552fa2fb9ffc"
+    "abstract_sha256": "6abb78e9adc9db592e94b3d9595c69da0ee95365e0e6e94b3516552fa2fb9ffc",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
    "id": "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
    "domain": "antigen_presentation",
-   "statement": "In colorectal cancer organoids, only 3 of 612 non-silent mutations encoded neoantigens detectable by mass spectrometry, whereas computational HLA binding prediction estimated that 304 mutations could generate neoantigens. Binding prediction greatly overestimates detectable presentation.",
+   "statement": "In five patient-derived colorectal cancer organoids, only 3 of 612 non-silent mutations encoded neoantigens that were detected by mass spectrometry, whereas computational HLA binding prediction estimated that 304 mutations could generate neoantigens (196 of them in expressed genes, still 65-fold more than were detected). The authors note that mass spectrometry has sensitivity limits and likely underestimated the true neoantigen burden.",
    "quote": "Only 3 out of 612 non-silent mutations encoded for neoantigens that were detected by MS. In contrast, computational HLA binding prediction estimated that 304 mutations could generate neoantigens.",
    "source": {
     "database": "PubMed",
@@ -5392,7 +6100,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "5744366bc3697a1f071860ee28814d1daaadbfd059db087c818565f735ab8160"
+    "abstract_sha256": "5744366bc3697a1f071860ee28814d1daaadbfd059db087c818565f735ab8160",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"Binding prediction greatly overestimates detectable presentation\" is a general conclusion the abstract does not draw; it instead notes that MS has sensitivity limits and likely underestimated the true neoantigen burden."
    }
   },
   {
@@ -5445,7 +6164,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "c04313b4c93db3989ea8062b59bf2bb584d64b48259328f0ec5adafc5a7ef0f4"
+    "abstract_sha256": "c04313b4c93db3989ea8062b59bf2bb584d64b48259328f0ec5adafc5a7ef0f4",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -5506,13 +6235,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "9272e059880d4f7e4c60f7259789f99f419e994611e63c0cf2d072223f2ddc4f"
+    "abstract_sha256": "9272e059880d4f7e4c60f7259789f99f419e994611e63c0cf2d072223f2ddc4f",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
    "id": "pres_trans_spliced_peptides_reported_frequent",
    "domain": "antigen_presentation",
-   "statement": "A bioinformatic analysis reported that trans-spliced peptides are presented by HLA class I with canonical binding features and are identified as frequently as cis-spliced peptides across several HLA-A and HLA-B allotypes, implying a substantial non-templated contribution to the immunopeptidome.",
+   "statement": "A bioinformatic analysis reported that trans-spliced peptides (fusions of segments from distinct antigens) are presented by HLA class I, display canonical HLA-binding sequence features and are identified as frequently as cis-spliced peptides bound to a number of different HLA-A and HLA-B allotypes. The authors say this abundance challenges current models of proteasomal splicing that predict cis-splicing as the most probable outcome.",
    "quote": "These trans-spliced peptides display canonical HLA-binding sequence features and are as frequently identified as cis-spliced peptides found bound to a number of different HLA-A and HLA-B allotypes.",
    "source": {
     "database": "PubMed",
@@ -5566,7 +6305,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "58cd3ecce2e10e7bccb60e1cdd387f68a24ba4ba55ddfe2862aa19d60115e5d6"
+    "abstract_sha256": "58cd3ecce2e10e7bccb60e1cdd387f68a24ba4ba55ddfe2862aa19d60115e5d6",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"implying a substantial non-templated contribution to the immunopeptidome\" adds a magnitude the abstract does not give; it says only that trans-spliced peptides are identified as frequently as cis-spliced ones and that their abundance challenges current models of proteasomal splicing."
    }
   },
   {
@@ -5864,7 +6614,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "b23ea78c8dea28f0d0129845226c864581c9406e1fd20f0bbce62055fdbf3f01"
+    "abstract_sha256": "b23ea78c8dea28f0d0129845226c864581c9406e1fd20f0bbce62055fdbf3f01",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -5920,7 +6680,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "15a85aa837ae12b10042c6e684d99326f182a4098c2136d1c4414c36ba53f350"
+    "abstract_sha256": "15a85aa837ae12b10042c6e684d99326f182a4098c2136d1c4414c36ba53f350",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -5975,7 +6745,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "12f5dc0e7684a483ee825bc48cfb91cc99c0673d1bb5ccef6fe9ca84d8644ac9"
+    "abstract_sha256": "12f5dc0e7684a483ee825bc48cfb91cc99c0673d1bb5ccef6fe9ca84d8644ac9",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6030,7 +6810,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "cd6a1723319c4fe86964c8c5b5c469692717beff3bfc4731696bce1e35dfdb70"
+    "abstract_sha256": "cd6a1723319c4fe86964c8c5b5c469692717beff3bfc4731696bce1e35dfdb70",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6090,7 +6880,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "294b5842951d5b7983e4cf6595a5c776db1e01ad44d9f4e6ba6d8aaa5fb69c79"
+    "abstract_sha256": "294b5842951d5b7983e4cf6595a5c776db1e01ad44d9f4e6ba6d8aaa5fb69c79",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6152,7 +6952,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "612e421e55252a9cb6352ca6d17e125f66e786498becb836764b9ab20cad28be"
+    "abstract_sha256": "612e421e55252a9cb6352ca6d17e125f66e786498becb836764b9ab20cad28be",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6219,7 +7029,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "ea880bb43a04f35268dc862a47a4ad7ff61bdffcd76dd0923c323c96bc438492"
+    "abstract_sha256": "ea880bb43a04f35268dc862a47a4ad7ff61bdffcd76dd0923c323c96bc438492",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6283,7 +7103,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "a05bf5b0bdea336592b23318b81531a29dd1fdf7e38f9da52a677504b3f6147c"
+    "abstract_sha256": "a05bf5b0bdea336592b23318b81531a29dd1fdf7e38f9da52a677504b3f6147c",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6345,7 +7175,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "afd8dc70249346e02f0000b5c8ec68e068df6a50267024a137b668a5ec47d63a"
+    "abstract_sha256": "afd8dc70249346e02f0000b5c8ec68e068df6a50267024a137b668a5ec47d63a",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6409,7 +7249,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "9aeb3726126910f347d300a8d803376057bc882ffe9549c0c9f9c23522b3207f"
+    "abstract_sha256": "9aeb3726126910f347d300a8d803376057bc882ffe9549c0c9f9c23522b3207f",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6465,7 +7315,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "e23492f0724105a61417507ede187809d867c4142eac18084d5b1fe70b687659"
+    "abstract_sha256": "e23492f0724105a61417507ede187809d867c4142eac18084d5b1fe70b687659",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6522,7 +7382,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "8e581729576e9b351f33bf6285d7b7b215002616f5594054de943138a3634a6b"
+    "abstract_sha256": "8e581729576e9b351f33bf6285d7b7b215002616f5594054de943138a3634a6b",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6578,7 +7448,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "cfd1c115e3397e4a63b1433108570cbac1c658bf07989dffaa7925a5320f5360"
+    "abstract_sha256": "cfd1c115e3397e4a63b1433108570cbac1c658bf07989dffaa7925a5320f5360",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6635,7 +7515,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "a7fd5f0d82c20498c40690fb097a3a4dc243ae4fd6bde75fdcd86bfe15577f9b"
+    "abstract_sha256": "a7fd5f0d82c20498c40690fb097a3a4dc243ae4fd6bde75fdcd86bfe15577f9b",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6697,7 +7587,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "2926759665a5c04bff0d3e2e41c45933ad7ec27bb7ff150da8f7ad43ca5042e3"
+    "abstract_sha256": "2926759665a5c04bff0d3e2e41c45933ad7ec27bb7ff150da8f7ad43ca5042e3",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6751,7 +7651,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "a424ce362ce55d79fb4ef822b540daec96479513113806126ae4fca640a4d9f6"
+    "abstract_sha256": "a424ce362ce55d79fb4ef822b540daec96479513113806126ae4fca640a4d9f6",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -6815,14 +7725,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "3bb1ca65eaf59689e8aadb62b6bb162e4fd1f14307e24bcdcb82ed86a1c32966"
+    "abstract_sha256": "3bb1ca65eaf59689e8aadb62b6bb162e4fd1f14307e24bcdcb82ed86a1c32966",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
    "id": "rec_tcr_offtarget_cross_reactivity_preclinical_miss",
    "domain": "immune_recognition",
    "statement": "Preclinical in vitro analysis of an affinity-enhanced MAGE A3 TCR did not reveal off-target activity, but post-event investigations showed cross-recognition of an off-target peptide. Amino acid scanning identified a peptide from the muscle protein Titin as the alternative target and the most likely cause of the observed in vivo toxicity.",
-   "quote": "We present a description of the preclinical in vitro functional analysis of the MAGE A3 TCR, which failed to reveal any evidence of off-target activity, and a full analysis of the post-SAE in vitro investigations, which reveal cross-recognition of an off-target peptide. Using an amino acid scanning approach, a peptide from the muscle protein Titin (ESDPIVAQY) was identified as an alternative target for the MAGE A3 TCR and the most likely cause of in vivo toxicity.",
+   "quote": "We present a description of the preclinical in vitro functional analysis of the MAGE A3 TCR, which failed to reveal any evidence of off-target activity, and a full analysis of the post-SAE in vitro investigations, which reveal cross-recognition of an off-target peptide.",
    "source": {
     "database": "PubMed",
     "pmid": "23926201",
@@ -6870,7 +7790,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "65c2350fa0576e458be8f79c940162d5afe228576374718ff96af48edb84b445"
+    "abstract_sha256": "65c2350fa0576e458be8f79c940162d5afe228576374718ff96af48edb84b445",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
@@ -6983,13 +7913,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "37604cb6055bd8bd0e1ff579b69ce14300a8967ba01bd81d07a347e8f4666e1b"
+    "abstract_sha256": "37604cb6055bd8bd0e1ff579b69ce14300a8967ba01bd81d07a347e8f4666e1b",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
    "id": "tme_b_cells_strongest_prognostic_factor_sarcoma",
    "domain": "tumor_microenvironment",
-   "statement": "In soft-tissue sarcoma, an immune-high class defined by tertiary lymphoid structures rich in B cells had improved outcomes, and B cells were the strongest prognostic factor even in the context of high or low CD8+ T cells and cytotoxic content.",
+   "statement": "In soft-tissue sarcoma, an immune-high class (class E) characterised by tertiary lymphoid structures particularly rich in B cells showed improved survival and a high response rate to PD-1 blockade with pembrolizumab in a phase 2 trial. B cells were the strongest prognostic factor even in the context of high or low CD8+ T cells and cytotoxic content.",
    "quote": "B cells are the strongest prognostic factor even in the context of high or low CD8+ T cells and cytotoxic contents.",
    "source": {
     "database": "PubMed",
@@ -7039,7 +7979,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "dd1fbef161f66bf0dcb5355d18604c63d5f5b5305770540df24744780debbc4c"
+    "abstract_sha256": "dd1fbef161f66bf0dcb5355d18604c63d5f5b5305770540df24744780debbc4c",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"an immune-high class defined by tertiary lymphoid structures rich in B cells\" overstates the abstract, where the classes are defined from gene-expression profiles of the tumour microenvironment and class E is only \"characterized by\" such structures in a validation cohort."
    }
   },
   {
@@ -7094,7 +8045,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "63bf9698fda6616d8b06d71728245170df5108473f386e6d2cc60649144c58d7"
+    "abstract_sha256": "63bf9698fda6616d8b06d71728245170df5108473f386e6d2cc60649144c58d7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
@@ -7158,7 +8119,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "4e608991f4ece00af5a3f6fd9c8902921ac8c96fb9040f8cdbdbfda5f3d0ebe2"
+    "abstract_sha256": "4e608991f4ece00af5a3f6fd9c8902921ac8c96fb9040f8cdbdbfda5f3d0ebe2",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -7213,7 +8184,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "f2f0ceaee69d7252a5546474dfa06d7a63a973e424efbc45a4355b94580c7ba6"
+    "abstract_sha256": "f2f0ceaee69d7252a5546474dfa06d7a63a973e424efbc45a4355b94580c7ba6",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -7268,7 +8249,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "e00c44a2573256bca64d69ba187f8197557d1925ad06f7a1439ec70b7471bde5"
+    "abstract_sha256": "e00c44a2573256bca64d69ba187f8197557d1925ad06f7a1439ec70b7471bde5",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
@@ -7325,7 +8316,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "fbb13aff306c98c850e17a8d83872253de6b3ad435734421f9e504caff96cd98"
+    "abstract_sha256": "fbb13aff306c98c850e17a8d83872253de6b3ad435734421f9e504caff96cd98",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
@@ -7381,7 +8382,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "3d05c4460b4fd917c4c013adf653d3aa9a7a6ae41a1821aff88dcd8ba21a4f75"
+    "abstract_sha256": "3d05c4460b4fd917c4c013adf653d3aa9a7a6ae41a1821aff88dcd8ba21a4f75",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
@@ -7437,7 +8448,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "72b77e30658f19031b28003d02750076a2f7f1d44aadabdc8bcd9d64f7254bf2"
+    "abstract_sha256": "72b77e30658f19031b28003d02750076a2f7f1d44aadabdc8bcd9d64f7254bf2",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -7495,7 +8516,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "02daddb1f13f9132a95eef5fa9186d53aa3057b49b534745ac9030754437cda7"
+    "abstract_sha256": "02daddb1f13f9132a95eef5fa9186d53aa3057b49b534745ac9030754437cda7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -7551,7 +8582,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "3eeaf3dbf8d24845a5da9734949761e01672a1802bf7a14f7d57a5508814a056"
+    "abstract_sha256": "3eeaf3dbf8d24845a5da9734949761e01672a1802bf7a14f7d57a5508814a056",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -7608,13 +8649,23 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "4b8636944674c9e127abba2ba502479304a9e97ad82fdcbe6b6196135c611be7"
+    "abstract_sha256": "4b8636944674c9e127abba2ba502479304a9e97ad82fdcbe6b6196135c611be7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
    "id": "tme_myofibroblast_depletion_worsens_pdac",
    "domain": "tumor_microenvironment",
-   "statement": "In pancreatic cancer, genetically depleting alpha-SMA+ myofibroblasts produced more invasive, undifferentiated tumors with enhanced hypoxia, epithelial-to-mesenchymal transition and cancer stem cells, and diminished animal survival, so stromal fibroblasts can restrain rather than only promote this cancer.",
+   "statement": "In transgenic mice with pancreatic cancer, depleting alpha-SMA+ myofibroblasts, starting at either the non-invasive precursor stage or the established cancer stage, led to invasive, undifferentiated tumors with enhanced hypoxia, epithelial-to-mesenchymal transition and cancer stem cells, and to diminished animal survival; in patients with pancreatic ductal adenocarcinoma, fewer myofibroblasts in the tumor also correlated with reduced survival. The authors say this underscores the need for caution in targeting carcinoma-associated fibroblasts in this cancer.",
    "quote": "Depletion starting at either noninvasive precursor (pancreatic intraepithelial neoplasia) or the PDAC stage led to invasive, undifferentiated tumors with enhanced hypoxia, epithelial-to-mesenchymal transition, and cancer stem cells, with diminished animal survival.",
    "source": {
     "database": "PubMed",
@@ -7670,13 +8721,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "f0a4005ba480ca10a9e58fba56de80b401317449b7d7be5364196805a0e3d646"
+    "abstract_sha256": "f0a4005ba480ca10a9e58fba56de80b401317449b7d7be5364196805a0e3d646",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"so stromal fibroblasts can restrain rather than only promote this cancer\" is not stated in the abstract, \"more invasive\" adds a comparison, and the statement does not say the depletion result comes from transgenic mice."
    }
   },
   {
    "id": "tme_pd1_blockade_requires_preexisting_cd8",
    "domain": "tumor_microenvironment",
-   "statement": "In metastatic melanoma, tumour regression after PD-1 blockade required pre-existing CD8+ T cells that are negatively regulated by PD-1/PD-L1-mediated adaptive immune resistance.",
+   "statement": "In 46 patients with metastatic melanoma treated with pembrolizumab, pre-treatment samples from responders showed more CD8-, PD-1- and PD-L1-expressing cells at the invasive tumour margin and inside tumours. The authors conclude that their findings indicate tumour regression after PD-1 blockade requires pre-existing CD8+ T cells that are negatively regulated by PD-1/PD-L1-mediated adaptive immune resistance.",
    "quote": "Our findings indicate that tumour regression after therapeutic PD-1 blockade requires pre-existing CD8(+) T cells that are negatively regulated by PD-1/PD-L1-mediated adaptive immune resistance.",
    "source": {
     "database": "PubMed",
@@ -7727,13 +8789,24 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "00f2e8a3ee6d78d177a1a3f86f9175c293ddd183fcf965a3aa4518760ec3b479"
+    "abstract_sha256": "00f2e8a3ee6d78d177a1a3f86f9175c293ddd183fcf965a3aa4518760ec3b479",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"required\" is stated as an observed fact, whereas the abstract reports associations in patient samples and hedges the requirement as an inference (\"Our findings indicate that ... requires\")."
    }
   },
   {
    "id": "tme_pdl1_ihc_heterogeneity_assay_discordance",
    "domain": "tumor_microenvironment",
-   "statement": "Objective quantification of PD-L1 protein in NSCLC revealed heterogeneity within tumours and prominent interassay variability or discordance between two validated PD-L1 antibodies, which complicates PD-L1 as a standardized biomarker.",
+   "statement": "Objective measurement of PD-L1 protein in 49 non-small-cell lung cancer cases using two rabbit monoclonal antibodies (E1L3N and SP142) revealed heterogeneity within tumours and prominent interassay variability or discordance. The authors suggest this could be due to different antibody affinities, limited specificity or distinct target epitopes.",
    "quote": "Objective determination of PD-L1 protein levels in NSCLC reveals heterogeneity within tumors and prominent interassay variability or discordance.",
    "source": {
     "database": "PubMed",
@@ -7791,7 +8864,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "ce3e67aba256d5feff2a0ed297a9bda1c51023cb0796b457950cbe47c43a575f"
+    "abstract_sha256": "ce3e67aba256d5feff2a0ed297a9bda1c51023cb0796b457950cbe47c43a575f",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "revised",
+    "revised": true,
+    "problem_found": "\"which complicates PD-L1 as a standardized biomarker\" is a conclusion the abstract does not state; it says only that the clinical value of the observations is still being determined."
    }
   },
   {
@@ -7863,7 +8947,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "7f98aabaf11a49e0e9755d036de2356fd962e049d4ecf19c6941f5873685744a"
+    "abstract_sha256": "7f98aabaf11a49e0e9755d036de2356fd962e049d4ecf19c6941f5873685744a",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
@@ -7925,7 +9019,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "9d3530ea6cb54092aaf9b5a275d96c3a045a4b8a764e86eb58b9a63bd190d166"
+    "abstract_sha256": "9d3530ea6cb54092aaf9b5a275d96c3a045a4b8a764e86eb58b9a63bd190d166",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -7980,7 +9084,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "bc8414e9cb864670de56f05dabbe1737e1f97113140e57346c485e06484c1f4d"
+    "abstract_sha256": "bc8414e9cb864670de56f05dabbe1737e1f97113140e57346c485e06484c1f4d",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_abstract_beyond_quotation",
+    "revised": false
    }
   },
   {
@@ -8036,7 +9150,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "34712569ba9ac3deaccb964d0b873bbef7de6d569e0c1c8003a5cec5448bb42c"
+    "abstract_sha256": "34712569ba9ac3deaccb964d0b873bbef7de6d569e0c1c8003a5cec5448bb42c",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8100,7 +9224,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "37b17b16cd35b4c545e03189046352d416552fe025f03abb2024b513a2dfbdaa"
+    "abstract_sha256": "37b17b16cd35b4c545e03189046352d416552fe025f03abb2024b513a2dfbdaa",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8179,7 +9313,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "9a5f1f7b3fc0eef6477f601af6cf4b1feed6cb992eb5bee8210fbc5f513ba624"
+    "abstract_sha256": "9a5f1f7b3fc0eef6477f601af6cf4b1feed6cb992eb5bee8210fbc5f513ba624",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8248,7 +9392,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "368946b05dea64991c078c7f1bf8aaa0d1c028226df746ef850bafa597e5baae"
+    "abstract_sha256": "368946b05dea64991c078c7f1bf8aaa0d1c028226df746ef850bafa597e5baae",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8309,7 +9463,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "f5a92b6daad0093325e2534c528fa2da1ebae42b00450f780b86a6eba8104c55"
+    "abstract_sha256": "f5a92b6daad0093325e2534c528fa2da1ebae42b00450f780b86a6eba8104c55",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8366,7 +9530,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "c97885740aa5dc87b972f040fb8a561d8d91f8b2d127707d3b5f7b979ef7dec0"
+    "abstract_sha256": "c97885740aa5dc87b972f040fb8a561d8d91f8b2d127707d3b5f7b979ef7dec0",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8434,7 +9608,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "d4559fb7e48a880e18b263136328f3505432ce2b4d9b7107dd49f7eaccc9873d"
+    "abstract_sha256": "d4559fb7e48a880e18b263136328f3505432ce2b4d9b7107dd49f7eaccc9873d",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8496,7 +9680,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "fa983532bd5c21fc628745142c00bc9a40b2767cb3e8febaa4e4aa11952a8ae7"
+    "abstract_sha256": "fa983532bd5c21fc628745142c00bc9a40b2767cb3e8febaa4e4aa11952a8ae7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8562,7 +9756,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "09aec2e2ec4731e1bba9b5a3cd8108a673086d1f965d4c7b32edc8e3c39ade5e"
+    "abstract_sha256": "09aec2e2ec4731e1bba9b5a3cd8108a673086d1f965d4c7b32edc8e3c39ade5e",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8631,7 +9835,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "7256d7a3d285b926125d71f5826907380d8272d8d691d865c546012a88ceec20"
+    "abstract_sha256": "7256d7a3d285b926125d71f5826907380d8272d8d691d865c546012a88ceec20",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8702,7 +9916,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "cb60c041fd9a766bc95ed5228b4e1f4909a4bbab46442c7407c1ae6f98020548"
+    "abstract_sha256": "cb60c041fd9a766bc95ed5228b4e1f4909a4bbab46442c7407c1ae6f98020548",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8764,7 +9988,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "eaffdbbcd882c7475e092e83f57f617d0fad3f2d23de57f14a9802016576fc0a"
+    "abstract_sha256": "eaffdbbcd882c7475e092e83f57f617d0fad3f2d23de57f14a9802016576fc0a",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8834,7 +10068,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "b72f226476c42f68272f07d2546647de7cea1f9c8cb75d1cad4452a601585650"
+    "abstract_sha256": "b72f226476c42f68272f07d2546647de7cea1f9c8cb75d1cad4452a601585650",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8906,7 +10150,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "50e97bc22f4d240e4cbed01b21f0090257df54a7be0a14982d6f86264a49e3a7"
+    "abstract_sha256": "50e97bc22f4d240e4cbed01b21f0090257df54a7be0a14982d6f86264a49e3a7",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -8979,7 +10233,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "28d2989581313ad053513436209cf5e0c84974d053d51bd4d5bcff3468b1bbab"
+    "abstract_sha256": "28d2989581313ad053513436209cf5e0c84974d053d51bd4d5bcff3468b1bbab",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9047,7 +10311,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "20f95ee85a3c60db50aefd2c4f7e905942561cdedd03baaad9c400dc206dab53"
+    "abstract_sha256": "20f95ee85a3c60db50aefd2c4f7e905942561cdedd03baaad9c400dc206dab53",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9114,7 +10388,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "d4559fb7e48a880e18b263136328f3505432ce2b4d9b7107dd49f7eaccc9873d"
+    "abstract_sha256": "d4559fb7e48a880e18b263136328f3505432ce2b4d9b7107dd49f7eaccc9873d",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9181,7 +10465,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "35c2a7539645f523bfe412007c8d0d6d7b7642c623c701ad97dfcbfb8521b58c"
+    "abstract_sha256": "35c2a7539645f523bfe412007c8d0d6d7b7642c623c701ad97dfcbfb8521b58c",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9247,7 +10541,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "fcc7c3a9c826be50388a9868ca6a74a5208c5c9ddd1cea0f59fdbc443454c690"
+    "abstract_sha256": "fcc7c3a9c826be50388a9868ca6a74a5208c5c9ddd1cea0f59fdbc443454c690",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9313,7 +10617,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "edf08341bc555587deac1564f9464370d3fea665eae1c866fa2c95ae678331fb"
+    "abstract_sha256": "edf08341bc555587deac1564f9464370d3fea665eae1c866fa2c95ae678331fb",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9382,7 +10696,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "c210d2139e42fbcbb4b2aeffa688cf4cadf7ba56cdcdda139dd23f01c7440988"
+    "abstract_sha256": "c210d2139e42fbcbb4b2aeffa688cf4cadf7ba56cdcdda139dd23f01c7440988",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9446,7 +10770,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "5e808b6d8894cc245ac31dad9e58a4af1e7b31422bb17c10071e81a411b48ede"
+    "abstract_sha256": "5e808b6d8894cc245ac31dad9e58a4af1e7b31422bb17c10071e81a411b48ede",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9501,7 +10835,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "a80d4bd60b97df1ff86f6b895e0f59b226c141ea8eae94544cabbcbb813b5cda"
+    "abstract_sha256": "a80d4bd60b97df1ff86f6b895e0f59b226c141ea8eae94544cabbcbb813b5cda",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9512,7 +10856,7 @@
    "source": {
     "database": "PubMed",
     "pmid": "6838297",
-    "doi": "",
+    "doi": "10.1001/archinte.1983.00350040143020",
     "pmcid": "",
     "citation": "Sacks et al. 1983, Arch Intern Med",
     "title": "Sensitivity and specificity of clinical trials. Randomized v historical controls.",
@@ -9557,7 +10901,18 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": false,
     "pubmed_lists_no_doi": true,
-    "abstract_sha256": "d0d0e3e6a607e7109dfaee54a4d7c5f08d2bf063ada2c6602b95458f3c58066b"
+    "abstract_sha256": "d0d0e3e6a607e7109dfaee54a4d7c5f08d2bf063ada2c6602b95458f3c58066b",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": null,
+     "title_agrees": true
+    },
+    "doi_supplied_by": "Europe PMC"
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9624,7 +10979,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "80a5717ab0f336ef55dd5f3c87972410fdea9ed0812a25fde5ed27825b13c878"
+    "abstract_sha256": "80a5717ab0f336ef55dd5f3c87972410fdea9ed0812a25fde5ed27825b13c878",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9696,7 +11061,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "5c14e7074f91103b4f7eb95102db8854828e70744478b34c6e2f46474892a0b3"
+    "abstract_sha256": "5c14e7074f91103b4f7eb95102db8854828e70744478b34c6e2f46474892a0b3",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9768,7 +11143,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "8f8ceada0f34fde84815c70dfef4c6f51cd16c17dca8e50a52abb4964bb60ba5"
+    "abstract_sha256": "8f8ceada0f34fde84815c70dfef4c6f51cd16c17dca8e50a52abb4964bb60ba5",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9846,7 +11231,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "26934dcc9821846c47e72679b010f3123e93270e70683b0e74c609c7576f1fd0"
+    "abstract_sha256": "26934dcc9821846c47e72679b010f3123e93270e70683b0e74c609c7576f1fd0",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9911,7 +11306,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "5c7d8ac34ae74e7c3b9110c66a6c0227214eeff6833b5609f01810a970d02b4a"
+    "abstract_sha256": "5c7d8ac34ae74e7c3b9110c66a6c0227214eeff6833b5609f01810a970d02b4a",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -9971,7 +11376,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "886f764f3882602d9134977eead9a40f91dbb613a9971f6a4f4f7e595c623833"
+    "abstract_sha256": "886f764f3882602d9134977eead9a40f91dbb613a9971f6a4f4f7e595c623833",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -10034,7 +11449,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "9c1d86520c124ea9f11556b58e9e0f43f3fb1d9e062f7875a6fcb682e7b3064e"
+    "abstract_sha256": "9c1d86520c124ea9f11556b58e9e0f43f3fb1d9e062f7875a6fcb682e7b3064e",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -10094,7 +11519,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "b6abe7301e12d655016e8e0edefce96f96e84c149359425643a5ad271b6d755b"
+    "abstract_sha256": "b6abe7301e12d655016e8e0edefce96f96e84c149359425643a5ad271b6d755b",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -10148,7 +11583,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "96d2de19d99d164c3aaf1e01923f5c7081fc48cb1b81450136615465873f2bbf"
+    "abstract_sha256": "96d2de19d99d164c3aaf1e01923f5c7081fc48cb1b81450136615465873f2bbf",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -10215,7 +11660,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "ac211ab85ae06e306615e077d4687ba462661ce7e501c459fa7a23f9a03dbbac"
+    "abstract_sha256": "ac211ab85ae06e306615e077d4687ba462661ce7e501c459fa7a23f9a03dbbac",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -10277,7 +11732,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "a6a559fe45d75643d1ffff3886da8f175779d0bc31420fc9ee58313bd054dfdb"
+    "abstract_sha256": "a6a559fe45d75643d1ffff3886da8f175779d0bc31420fc9ee58313bd054dfdb",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   },
   {
@@ -10345,7 +11810,17 @@
     "match": "verbatim_normalized",
     "doi_matches_pubmed": true,
     "pubmed_lists_no_doi": false,
-    "abstract_sha256": "109d5ab4d9c32cf9808a8610c23f252d592a51caaa943fb8d5cb8417d15f747f"
+    "abstract_sha256": "109d5ab4d9c32cf9808a8610c23f252d592a51caaa943fb8d5cb8417d15f747f",
+    "europe_pmc": {
+     "found": true,
+     "doi_agrees": true,
+     "title_agrees": true
+    }
+   },
+   "statement_check": {
+    "checked": true,
+    "result": "supported_by_quotation",
+    "revised": false
    }
   }
  ]
