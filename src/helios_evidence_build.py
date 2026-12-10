@@ -375,7 +375,7 @@ def build(claims_dir, write=True):
             "id": cid, "domain": c["domain"],
             "statement": " ".join(str(c["statement"]).split()),
             "quote": " ".join(str(c["quote"]).split()),
-            "source": {"database": "PubMed", "pmid": pmid, "doi": rec["doi"] or drafted_doi, "pmcid": rec["pmcid"],
+            "source": {"database": "PubMed", "pmid": pmid, "doi": rec["doi"], "pmcid": rec["pmcid"],
                        "citation": citation(rec), "title": rec["title"], "journal": rec["journal"]},
             "publication_date": (rec["year"] + ("-" + rec["month"] if rec["month"] else "")) or str(c["publication_date"]),
             "publication_year": int(rec["year"]) if rec["year"].isdigit() else None,
@@ -394,6 +394,7 @@ def build(claims_dir, write=True):
             "entities": [str(e) for e in c.get("entities") or []],
             "verification": {"method": "verbatim_quote_in_pubmed_abstract", "ok": True, "match": level,
                              "doi_matches_pubmed": bool(rec["doi"]) and (not drafted_doi or drafted_doi == rec["doi"].lower()),
+                             "pubmed_lists_no_doi": not rec["doi"],
                              "abstract_sha256": abstract_sha},
         })
 

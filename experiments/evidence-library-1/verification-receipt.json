@@ -8,55 +8,81 @@
    "n": 36
   },
   {
+   "file": "claims_B1.json",
+   "n": 18
+  },
+  {
+   "file": "claims_B2.json",
+   "n": 18
+  },
+  {
    "file": "claims_C1.json",
    "n": 18
   },
   {
    "file": "claims_C2.json",
    "n": 18
+  },
+  {
+   "file": "claims_D1.json",
+   "n": 18
+  },
+  {
+   "file": "claims_D2.json",
+   "n": 18
   }
  ],
  "counts": {
-  "claims_drafted": 72,
-  "claims_dropped": 0,
-  "literature_claims_verified": 72,
+  "claims_drafted": 144,
+  "claims_dropped": 1,
+  "literature_claims_verified": 143,
   "pathway_claims_verified": 6,
-  "claims_added_and_verified": 78,
-  "distinct_publications": 71,
-  "distinct_study_families": 71,
-  "families_with_more_than_one_publication": 3,
-  "primary_research_claims": 69,
-  "review_or_secondary_claims": 9,
-  "claims_with_contradictory_findings_recorded": 32,
-  "contradictory_findings_recorded": 41,
-  "contradictory_findings_with_a_pubmed_resolved_source": 41,
+  "claims_added_and_verified": 149,
+  "distinct_publications": 136,
+  "distinct_study_families": 132,
+  "families_with_more_than_one_publication": 6,
+  "primary_research_claims": 134,
+  "review_or_secondary_claims": 15,
+  "claims_with_contradictory_findings_recorded": 87,
+  "contradictory_findings_recorded": 124,
+  "contradictory_findings_with_a_pubmed_resolved_source": 124,
   "contradictory_citations_that_did_not_resolve": 0,
   "by_domain": {
    "tumor_genetics_expression": 18,
    "rna_protein_measurement": 18,
-   "tumor_heterogeneity": 0,
-   "antigen_presentation": 3,
+   "tumor_heterogeneity": 18,
+   "antigen_presentation": 20,
    "immune_recognition": 20,
    "tumor_microenvironment": 19,
-   "immune_response_measurement": 0,
-   "clinical_endpoints": 0
+   "immune_response_measurement": 18,
+   "clinical_endpoints": 18
   },
   "by_publication_type": {
-   "primary_research": 69,
-   "review": 2,
-   "meta_analysis": 1,
-   "consensus_guideline": 0,
+   "primary_research": 134,
+   "review": 4,
+   "meta_analysis": 2,
+   "consensus_guideline": 3,
    "database_resource": 6
   },
   "by_evidence_strength": {
-   "established": 18,
-   "replicated": 21,
-   "single_study": 29,
-   "contested": 4,
-   "preliminary": 6
+   "established": 23,
+   "replicated": 40,
+   "single_study": 69,
+   "contested": 8,
+   "preliminary": 9
   },
-  "dropped_by_reason": {}
+  "dropped_by_reason": {
+   "duplicate_quote_same_publication": 1
+  }
  },
- "dropped": [],
- "library_sha256": "1db05151737db0aa1ff9ed100b260f3947a5f60569d179cced32855768fed7e3"
+ "dropped": [
+  {
+   "id": "pres_hla_loh_frequent_in_nsclc_immune_escape",
+   "file": "claims_B2.json",
+   "pmid": "29107330",
+   "reason": "duplicate_quote_same_publication",
+   "detail": "same quote as hla_loh_frequent_in_nsclc_immune_escape"
+  }
+ ],
+ "library_sha256": "df88ef8a92a21ced2a8465d630c72cb9f67554a2b9488827117decd1d1a18205"
 }

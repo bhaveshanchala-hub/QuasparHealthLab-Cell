@@ -144,8 +144,12 @@ def validate_library(lib):
         if not (c.get("verification") or {}).get("ok"):
             problems.append(f"{cid}: not verified")
         src = c.get("source") or {}
-        if src.get("database") == "PubMed" and not (str(src.get("pmid") or "").isdigit() and src.get("doi")):
-            problems.append(f"{cid}: literature claim without pmid+doi")
+        if src.get("database") == "PubMed":
+            # A DOI is required unless PubMed itself lists none for the record (older articles); that case
+            # is recorded by the builder and the entry then links to its PubMed record.
+            no_doi_ok = (c.get("verification") or {}).get("pubmed_lists_no_doi") is True
+            if not str(src.get("pmid") or "").isdigit() or not (src.get("doi") or no_doi_ok):
+                problems.append(f"{cid}: literature claim without pmid+doi")
         if c.get("is_primary_research") != (c.get("publication_type") == "primary_research"):
             problems.append(f"{cid}: primary-research flag disagrees with publication type")
         if c.get("study_family") not in lib["study_families"]:
@@ -172,7 +176,10 @@ def doi_url(claim):
     if doi:
         return "https://doi.org/" + doi
     rid = claim["source"].get("reactome_id")
-    return ("https://reactome.org/content/detail/" + rid) if rid else None
+    if rid:
+        return "https://reactome.org/content/detail/" + rid
+    pmid = str(claim["source"].get("pmid") or "")
+    return ("https://pubmed.ncbi.nlm.nih.gov/" + pmid + "/") if pmid.isdigit() else None
 
 
 # ------------------------------------------------------------------------------- held-out study families
