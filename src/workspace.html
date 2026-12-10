@@ -2333,7 +2333,7 @@ function renderEvidence2Bench(o) {
 function eiFlag(msg, cls) { const f = $("ei-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || ""; }
 function eiCard(c, off) {
   if (c.recorded_contradiction_of) return el("div", {class: "ei-card"}, tag("bad", "recorded contradiction"), el("p", {text: c.statement}),
-    el("div", {class: "fine"}, el("b", {text: "Source: "}), c.doi ? el("a", {href: "https://doi.org/" + c.doi, target: "_blank", rel: "noopener", text: c.citation || c.doi}) : (c.citation || "") + (c.pmid ? ` (PubMed ${c.pmid})` : "")));
+    el("div", {class: "fine"}, el("b", {text: "Source: "}), c.url ? el("a", {href: c.url, target: "_blank", rel: "noopener", text: c.citation || c.doi}) : (c.citation || "") + (c.pmid ? ` (PubMed ${c.pmid})` : "")));
   const card = el("div", {class: "ei-card" + (off ? " off" : "")});
   const chips = el("div", {class: "ei-chips"});
   if (c.applies === true) chips.append(tag("ok", "applies to your selection"));

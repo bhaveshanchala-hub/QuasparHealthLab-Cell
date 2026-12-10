@@ -918,7 +918,9 @@ def interpret(question, conclusion=None, specimen="", method=None):
     for card in support + against:
         for cf in card["contradictory_findings"]:
             against.append({"recorded_contradiction_of": card["id"], "statement": cf["statement"],
-                            "citation": cf.get("citation"), "pmid": cf.get("pmid"), "doi": cf.get("doi")})
+                            "citation": cf.get("citation"), "pmid": cf.get("pmid"), "doi": cf.get("doi"),
+                            "url": (f"https://doi.org/{cf['doi']}" if cf.get("doi") else
+                                    f"https://pubmed.ncbi.nlm.nih.gov/{cf['pmid']}/" if cf.get("pmid") else None)})
     for i in cited:
         for j in sorted(index.contradicts[i]):
             if j not in cited:
