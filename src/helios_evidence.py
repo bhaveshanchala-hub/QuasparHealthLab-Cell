@@ -61,6 +61,8 @@ METHODS = OrderedDict([
     ("trained_existing", "Existing trained re-ranker (weights frozen from the vaccine knowledge base)"),
     ("kg_assisted", "Knowledge-graph-assisted search (entities, contradictions, study families)"),
     ("trained_library", "Re-ranker trained on this library's development questions"),
+    ("kg_guarded", "Knowledge-graph-assisted search with a consistency check (declines when the question names "
+                   "a marker or cancer type the best entry does not cover)"),
 ])
 
 # Fixed synonym groups for entity linking. Domain knowledge written down before any question was scored; not
@@ -456,6 +458,80 @@ def tl_features(index, query, k):
                                  index.propagate(bmn), cov)]
 
 
+# Paired comparisons reported for every split. Listed before the test questions were scored.
+COMPARISONS = [("trained_library", "keyword"), ("trained_library", "semantic_neural"),
+               ("trained_library", "kg_assisted"), ("trained_existing", "keyword"),
+               ("semantic_neural", "keyword"), ("kg_assisted", "keyword"),
+               ("kg_guarded", "kg_assisted"), ("kg_guarded", "trained_library"), ("kg_guarded", "keyword")]
+
+# Consistency check used by the guarded graph method. Fixed rules written from domain knowledge; which of the
+# rule variants is switched on is chosen on development questions only (see train()).
+CANCER_GROUPS = OrderedDict([
+    ("lung", ["lung", "nsclc", "non-small"]), ("melanoma", ["melanoma"]),
+    ("colorectal", ["colorectal", "colon", "rectal", "crc"]), ("breast", ["breast"]),
+    ("kidney", ["renal", "kidney", "rcc"]), ("bladder", ["bladder", "urothelial"]),
+    ("liver", ["hepatocellular", "liver cancer", "hcc"]), ("brain", ["glioblastoma", "glioma", "gbm"]),
+    ("ovarian", ["ovarian", "ovary"]), ("pancreatic", ["pancreatic", "pancreas"]), ("prostate", ["prostate"]),
+    ("gastric", ["gastric", "stomach"]), ("head and neck", ["head and neck", "head-and-neck"]),
+    ("bile duct", ["cholangiocarcinoma", "bile duct"]), ("leukaemia", ["leukemia", "leukaemia"]),
+    ("lymphoma", ["lymphoma"]), ("myeloma", ["myeloma"]), ("sarcoma", ["sarcoma"]), ("cervical", ["cervical"]),
+    ("endometrial", ["endometrial"]), ("oesophageal", ["esophageal", "oesophageal"]), ("thyroid", ["thyroid"]),
+    ("mesothelioma", ["mesothelioma"]), ("neuroblastoma", ["neuroblastoma"]),
+])
+GENERIC_CANCER = ("pan-cancer", "pancancer", "solid tum", "not cancer-specific", "multiple cancer",
+                  "multiple tum", "various", "across cancer", "cancer types", "tumour types", "tumor types")
+GUARD_MODES = ["none", "markers", "cancer_type", "markers_and_cancer_type"]
+
+
+def _cancer_groups(text):
+    t = text.lower()
+    return {g for g, words in CANCER_GROUPS.items() if any(re.search(r"\b" + re.escape(w), t) for w in words)}
+
+
+def _markers(text):
+    """Symbol-like tokens in a question: gene and marker names (letters with a digit, e.g. STK11, CD103, PD-1)
+    and capitalised tool or criteria names of five letters or more (e.g. CIBERSORT, iRECIST)."""
+    out = []
+    for tok in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]*", text):
+        t = tok.replace("-", "")
+        if len(t) < 3 or not t[0].isalpha():
+            continue
+        caps = sum(ch.isupper() for ch in t)
+        if (any(ch.isdigit() for ch in t) and caps >= 2) or (t.isalpha() and len(t) >= 5 and caps >= len(t) - 1):
+            if t.upper() not in out:
+                out.append(t.upper())
+    return out
+
+
+def consistency_problem(index, text, i, mode):
+    """Why the best entry (position i) does not cover what the question names, or None. Never changes the ranking;
+    it only lets the method decline to answer."""
+    if mode in (None, "none"):
+        return None
+    c = index.claims[i]
+    body = " ".join([index.texts[i], c.get("study_population", ""), c["source"].get("title", "")])
+    if mode in ("markers", "markers_and_cancer_type"):
+        flat = re.sub(r"[\s\-]", "", body.upper())
+        spelled = body.lower()
+        for m in _markers(text):
+            if m in flat:
+                continue
+            group = next((g for g in ALIASES if m.lower() in [re.sub(r"[\s\-]", "", a) for a in g]), None)
+            if group and any(a in spelled for a in group):
+                continue
+            return f"the question names {m}, which the closest entry does not mention"
+    if mode in ("cancer_type", "markers_and_cancer_type"):
+        asked = _cancer_groups(text)
+        if asked:
+            ctx = " ".join([c.get("cancer_type", ""), c["statement"], c["quote"], c.get("study_population", "")])
+            have = _cancer_groups(ctx)
+            generic = any(g in ctx.lower() for g in GENERIC_CANCER) or not have
+            if not generic and not (asked & have):
+                return (f"the question is about {' / '.join(sorted(asked))} cancer; the closest entry is about "
+                        f"{' / '.join(sorted(have))}")
+    return None
+
+
 def scores_for(method, index, question, model):
     """-> (per-claim scores, confidence used for the answer/abstain decision) or (None, None) if unavailable."""
     text = question["question"]
@@ -472,7 +548,7 @@ def scores_for(method, index, question, model):
         corpus = index.legacy_corpus()
         s = hb.rank_scores("trained", corpus, text, model["existing_weights"])
         return s, max(s)
-    if method == "kg_assisted":
+    if method in ("kg_assisted", "kg_guarded"):
         bmn = _minmax(index.bm25(text))
         ent, _ = index.entity_overlap(text)
         prop = index.propagate(bmn)
@@ -496,10 +572,14 @@ def answer(method, index, question, model, k=3):
     thr = model["thresholds"].get(method)
     abstain = thr is not None and conf < thr
     top = order[:k]
+    guard = None
+    if method == "kg_guarded" and top:
+        guard = consistency_problem(index, question["question"], top[0], model["kg"].get("guard"))
+        abstain = abstain or guard is not None
     both_sides = False
-    if method == "kg_assisted" and top:
+    if method in ("kg_assisted", "kg_guarded") and top:
         both_sides = bool(index.contradicts[top[0]])
-    return {"ranked": [index.ids[i] for i in top], "confidence": conf, "abstain": abstain,
+    return {"ranked": [index.ids[i] for i in top], "confidence": conf, "abstain": abstain, "guard": guard,
             "linked_contradictions": [index.ids[j] for j in sorted(index.contradicts[top[0]])] if top else [],
             "uses_graph_links": both_sides}
 
@@ -526,8 +606,11 @@ def _listwise_fit(examples, n_feat, l2=0.05, iters=400, lr=0.5):
 def _best_threshold(confs_correct_if_answered, should_abstain):
     """Pick the abstention threshold that maximizes correct decisions on DEVELOPMENT questions."""
     cands = sorted({c for c, _ in confs_correct_if_answered})
+    # Candidate thresholds sit midway between neighbouring observed confidences (rounded), so the stored value
+    # does not depend on the last floating-point digits of any one score and reproduces across platforms.
+    mids = [round((a + b) / 2, 9) for a, b in zip(cands, cands[1:])] + ([round(cands[-1] + 1e-6, 9)] if cands else [])
     best = (None, -1)
-    for thr in [None] + [c + 1e-9 for c in cands]:
+    for thr in [None] + mids:
         ok = 0
         for (conf, right), absn in zip(confs_correct_if_answered, should_abstain):
             abstained = thr is not None and conf < thr
@@ -583,8 +666,31 @@ def train(lib=None, questions=None, embeddings=None, write=True):
         ex.append((X, [index.pos[g] for g in q["gold_claims"] if g in index.pos]))
     model["trained_library"] = {"features": TL_FEATURES, "weights": _listwise_fit(ex, len(TL_FEATURES)),
                                 "l2": 0.05, "iters": 400, "lr": 0.5}
+    # consistency check for the guarded graph method: variant and threshold chosen together on development
+    # questions (most correct decisions; ties go to the simpler variant listed first)
+    best = (-1, None, None)
+    for mode in GUARD_MODES:
+        rows, absn, guarded = [], [], []
+        for q in dev:
+            s, conf = scores_for("kg_guarded", index, q, model)
+            top = max(range(index.N), key=lambda i: (s[i], -i))
+            guarded.append(consistency_problem(index, q["question"], top, mode) is not None)
+            rows.append((conf, bool(q.get("gold_claims")) and hit1(s, q)))
+            absn.append(not q.get("gold_claims"))
+        free = [(r, a) for r, a, g in zip(rows, absn, guarded) if not g]
+        thr = _best_threshold([r for r, _ in free], [a for _, a in free])
+        ok = sum(a for a, g in zip(absn, guarded) if g)
+        ok += sum((thr is not None and c < thr and a) or (not (thr is not None and c < thr) and not a and right)
+                  for (c, right), a in free)
+        if ok > best[0]:
+            best = (ok, mode, thr)
+    model["kg"]["guard"] = best[1]
+    model["kg"]["guard_development_correct"] = best[0]
     # abstention thresholds, per method, on development questions
     for method in METHODS:
+        if method == "kg_guarded":
+            model["thresholds"][method] = best[2]
+            continue
         rows, absn = [], []
         for q in dev:
             s, conf = scores_for(method, index, q, model)
@@ -652,7 +758,8 @@ def score_method(method, index, qs, model):
         top = a["ranked"][0]
         hit1 = top in gold
         answered = not a["abstain"]
-        other_side = set(a["ranked"][:3]) | (set(a["linked_contradictions"]) if method == "kg_assisted" else set())
+        other_side = set(a["ranked"][:3]) | (set(a["linked_contradictions"])
+                                             if method in ("kg_assisted", "kg_guarded") else set())
         out.append({
             "id": q["id"], "category": q["category"], "answerable": answerable, "answered": answered,
             "top": top, "hit1": hit1, "hit3": bool(gold & set(a["ranked"][:3])),
@@ -660,6 +767,8 @@ def score_method(method, index, qs, model):
             "citation_correct": answered and source_key(by_id[top]) in gold_src,
             "unsupported_conclusion": answered and not hit1,
             "answered_without_evidence": answered and not answerable,
+            # the top claim was never shown to a judge for this question (it is then scored as not acceptable)
+            "top_never_judged": ("judged_claims" in q) and top not in set(q["judged_claims"]),
             "both_sides_shown": (len(gold & other_side) >= 2) if q["category"] == "contradictory_measurements" and len(gold) >= 2 else None,
         })
     return out
@@ -690,6 +799,8 @@ def summarize(rows):
         ("abstention_precision", rate(sum(not r["answerable"] for r in abst), len(abst))),
         ("abstention_recall", rate(sum(not r["answered"] for r in noans), len(noans))),
         ("contradiction_questions_with_both_sides_shown", f"{sum(both)}/{len(both)}" if both else None),
+        ("answers_whose_top_claim_was_never_judged", sum(bool(r.get("top_never_judged")) and r["answered"]
+                                                         for r in rows)),
     ])
 
 
@@ -728,6 +839,14 @@ def run_benchmark(split="dev", lib=None, questions=None, model=None, embeddings=
         c = sum(1 for x, y in zip(rows, base) if y["correct"] and not x["correct"])
         out["methods"][method]["versus_keyword"] = {"better_on": b, "worse_on": c,
                                                     "mcnemar_exact_p": _mcnemar_exact(b, c)}
+    out["comparisons"] = []
+    for a, b in COMPARISONS:
+        if a in per and b in per:
+            x = sum(1 for r, t in zip(per[a], per[b]) if r["correct"] and not t["correct"])
+            y = sum(1 for r, t in zip(per[a], per[b]) if t["correct"] and not r["correct"])
+            out["comparisons"].append(OrderedDict([
+                ("method", a), ("compared_with", b), ("method_right_other_wrong", x),
+                ("other_right_method_wrong", y), ("mcnemar_exact_p", _mcnemar_exact(x, y))]))
     out["per_question"] = {m: [{k: r[k] for k in ("id", "category", "answerable", "answered", "top", "correct")}
                                for r in rows] for m, rows in per.items()}
     return out
@@ -748,7 +867,7 @@ def benchmark_all(write=True):
 
 # -------------------------------------------------------------------------------------- product: search
 
-PRODUCT_METHOD_ORDER = ["trained_library", "kg_assisted", "keyword"]
+PRODUCT_METHOD_ORDER = ["kg_guarded", "trained_library", "kg_assisted", "keyword"]
 
 
 def product_method(model, benchmark=None):
@@ -833,6 +952,10 @@ def search(query, k=5, domain=None, primary_only=False):
     keep = [i for i in order if (not domain or index.claims[i]["domain"] == domain)
             and (not primary_only or index.claims[i]["is_primary_research"]) and s[i] > 0][:k]
     abstained = (thr is not None and conf is not None and conf < thr) or not keep
+    guard = None
+    if model and method == "kg_guarded" and order and s[order[0]] > 0:
+        guard = consistency_problem(index, query, order[0], model["kg"].get("guard"))
+        abstained = abstained or guard is not None
     cards, seen_family = [], {}
     for i in keep:
         card = _claim_card(index.claims[i], index)
@@ -842,8 +965,9 @@ def search(query, k=5, domain=None, primary_only=False):
         cards.append(card)
     base.update(
         method=method, method_label=METHODS[method], abstained=abstained,
-        reason=("The library has no claim that answers this confidently. Nothing is inferred. The closest "
-                "entries are listed for reference only." if abstained else None),
+        reason=(("The library has no claim that answers this confidently"
+                 + (f": {guard}" if guard else "") + ". Nothing is inferred. The closest "
+                 "entries are listed for reference only.") if abstained else None),
         results=cards, independent_study_families=len(seen_family),
         note_on_independence="Results that come from the same patients are marked; they are not independent "
                              "confirmation of each other.")
