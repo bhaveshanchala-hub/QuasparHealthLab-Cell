@@ -1,0 +1,33 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC coded test case. One patient, two specimens: a biopsy (S-BIOPSY) with a DOCUMENTED derived-cell-line relationship to the primary specimen (S-CELLLINE). RNA from the biopsy and display from the cell line are both accepted and each tagged with its specimen. A third, UNDECLARED specimen is rejected.",
+ "case_id": "CASE-BETA",
+ "patient": "P-BETA",
+ "specimen": "S-CELLLINE",
+ "specimen_type": "patient_derived_cell_line",
+ "specimen_relationships": [
+  {"from": "S-BIOPSY", "to": "S-CELLLINE", "relationship": "derived_cell_line",
+   "note": "S-CELLLINE was derived from the S-BIOPSY metastasis.", "source": "Synthetic documented relationship"}
+ ],
+ "source": {"citation": "Synthetic test fixture (CASE-BETA)", "location": "synthetic"},
+ "rna": {
+  "input_kind": "rna",
+  "specimen": "S-BIOPSY",
+  "sources": {"wg": {"citation": "Synthetic biopsy RNA-seq", "location": "synthetic", "measurement": "whole_gene"}},
+  "records": [
+   {"candidate_id": "GENE1_m", "gene": "GENE1", "gene_expressed": true, "gene_expression_source": "wg", "altered_transcript_detected": false, "altered_copy_quantified": false,
+    "detail": "RNA measured on the BIOPSY specimen (S-BIOPSY)."}
+  ]
+ },
+ "display": {
+  "input_kind": "hla_display",
+  "specimen": "S-CELLLINE",
+  "source": {"citation": "Synthetic cell-line HLA peptidomics", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "GENE1_m", "displayed": true, "hla_class": "HLA-I", "detail": "HLA display measured on the CELL LINE (S-CELLLINE)."},
+   {"candidate_id": "GENE2_m", "specimen": "S-UNDECLARED", "displayed": true, "hla_class": "HLA-I",
+    "detail": "From an UNDECLARED specimen with no documented relationship. Must be rejected."}
+  ]
+ }
+}

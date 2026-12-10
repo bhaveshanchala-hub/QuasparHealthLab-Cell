@@ -1,0 +1,27 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC coded test case (not a real patient). Two patients share candidate id GENE1_m. A record from the other patient must be REJECTED, not transferred to this case's cell.",
+ "case_id": "CASE-ALPHA",
+ "patient": "P-ALPHA",
+ "specimen": "S-ALPHA",
+ "specimen_type": "patient_derived_cell_line",
+ "source": {"citation": "Synthetic test fixture (CASE-ALPHA)", "doi": null, "doi_url": null},
+ "rna": {
+  "input_kind": "rna",
+  "sources": {"wg": {"citation": "Synthetic test fixture", "location": "synthetic", "measurement": "whole_gene"}},
+  "records": [
+   {"candidate_id": "GENE1_m", "gene": "GENE1", "gene_expressed": true, "gene_expression_source": "wg", "altered_transcript_detected": false, "altered_copy_quantified": false},
+   {"candidate_id": "GENE2_m", "gene": "GENE2", "gene_expressed": true, "gene_expression_source": "wg", "altered_transcript_detected": false, "altered_copy_quantified": false}
+  ]
+ },
+ "display": {
+  "input_kind": "hla_display",
+  "source": {"citation": "Synthetic test fixture (CASE-ALPHA)", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "GENE1_m", "patient": "P-OTHER", "specimen": "S-OTHER", "displayed": true, "hla_class": "HLA-I",
+    "detail": "Belongs to a DIFFERENT patient (P-OTHER). Must be rejected, not merged into CASE-ALPHA."},
+   {"candidate_id": "GENE2_m", "displayed": true, "hla_class": "HLA-I", "detail": "Correct patient/specimen."}
+  ]
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC coded test case. GENEE: a raw 4-1BB MFI of 0 with NO documented interpretation -> measured-but-not-interpreted (raw value shown, recognition NOT established); its peptide field is absent -> unknown. GENEF: a 4-1BB MFI of 0 WITH a documented non-activation call vs control -> tested_not_detected. A zero is never silently read as activation or as absence.",
+ "case_id": "CASE-EPSILON",
+ "patient": "P-EPS",
+ "specimen": "S-EPS",
+ "specimen_type": "patient_derived_cell_line",
+ "source": {"citation": "Synthetic test fixture (CASE-EPSILON)", "location": "synthetic"},
+ "display": {
+  "input_kind": "hla_display",
+  "source": {"citation": "Synthetic HLA peptidomics", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "GENEE_m", "displayed": true, "hla_class": "HLA-I"},
+   {"candidate_id": "GENEF_m", "displayed": true, "hla_class": "HLA-I"}
+  ]
+ },
+ "tcell": {
+  "input_kind": "tcell",
+  "source": {"citation": "Synthetic immune assays", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "GENEE_m",
+    "autologous_recognition": {"assay": "4-1BB activation", "mfi": 0},
+    "detail": "Raw MFI 0, no reference/call. Peptide IFNg not reported (missing)."},
+   {"candidate_id": "GENEF_m", "peptide_ifn_gamma": "tested_negative",
+    "autologous_recognition": {"assay": "4-1BB activation", "mfi": 0, "reference": "tetramer-negative control", "reference_mfi": 4800, "call": "not_activated", "basis": "MFI 0 below the tetramer-negative control 4,800; documented non-activation"}}
+  ]
+ }
+}

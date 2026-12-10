@@ -1,0 +1,36 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC coded test case. A killing group from another specimen (foreign group) must be rejected. A valid group that lists a non-candidate member drops that foreign member. No candidate may receive killing from a foreign group.",
+ "case_id": "CASE-GAMMA",
+ "patient": "P-GAMMA",
+ "specimen": "S-GAMMA",
+ "specimen_type": "patient_derived_cell_line",
+ "source": {"citation": "Synthetic test fixture (CASE-GAMMA)", "location": "synthetic"},
+ "display": {
+  "input_kind": "hla_display",
+  "source": {"citation": "Synthetic HLA peptidomics", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "GENE1_m", "displayed": true, "hla_class": "HLA-I"},
+   {"candidate_id": "GENE2_m", "displayed": true, "hla_class": "HLA-I"}
+  ]
+ },
+ "tcell": {
+  "input_kind": "tcell",
+  "source": {"citation": "Synthetic immune assays", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "GENE1_m", "peptide_ifn_gamma": "positive_mutant_only",
+    "autologous_recognition": {"assay": "4-1BB", "mfi": 9000, "reference": "tet-neg", "reference_mfi": 5000, "call": "activated", "basis": "9000 > 5000"}},
+   {"candidate_id": "GENE2_m", "peptide_ifn_gamma": "positive_mutant_only",
+    "autologous_recognition": {"assay": "4-1BB", "mfi": 8000, "reference": "tet-neg", "reference_mfi": 5000, "call": "activated", "basis": "8000 > 5000"}}
+  ],
+  "killing_groups": [
+   {"group_id": "foreign_group", "patient": "P-GAMMA", "specimen": "S-OTHER-SPECIMEN",
+    "members": ["GENE1_m", "GENE2_m"], "level": "group",
+    "result": "Killing measured on a DIFFERENT specimen. Must be rejected as foreign.", "individual_share_measured": false},
+   {"group_id": "mixed_membership_group", "patient": "P-GAMMA", "specimen": "S-GAMMA",
+    "members": ["GENE1_m", "GHOST_m"], "level": "group",
+    "result": "Lists GHOST_m, which is not a candidate of this case. GHOST_m must be dropped as a foreign member.", "individual_share_measured": false}
+  ]
+ }
+}

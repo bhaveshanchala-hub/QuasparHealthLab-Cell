@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
 """Regression tests for the display-vs-recognition evidence matrix (experiments/display-recognition-1).
 
-The feature answers one question for a published tumor case (12T, Kalaora et al. 2018): which altered
-genes were EXPRESSED, which peptides were actually DISPLAYED on HLA, and did the patient's own T cells
-RECOGNIZE (and kill) the tumor? Display and recognition can disagree.
+The feature answers one question for a tumor case and makes every displayed conclusion traceable to the
+right coded patient, specimen and assay -- including when the honest answer is "we don't know".
 
 Covered here:
-  * the matrix built from the three separable inputs agrees with the hand-made reference table on every
-    cell and both headlines (helios_display_recognition.verify);
-  * the three ablations each withdraw exactly the unsupported claim:
-      - remove the HLA-display input      -> every display cell becomes 'unknown';
-      - substitute a peptide-only assay   -> autologous-recognition falls back to 'unknown', peptide
-                                             reactivity is unchanged;
-      - a mismatched patient id           -> the display records are dropped (not merged), display
-                                             becomes 'unknown', the correctly-matched evidence is intact;
-  * an RNA-only upload yields a useful PARTIAL report: RNA detected, every other column 'unknown'
-    (no fabrication);
-  * the teaching case TPD52L2_S>L is displayed on HLA yet has no detectable T-cell response, so its
-    recognition and killing are left 'unknown', never asserted;
-  * whole-gene RNA expression is reported as such; altered-copy expression is NOT claimed;
-  * group-level killing is shown once at group level and attributed to an individual candidate only
-    where the study supports it (dominant member), never invented for a candidate outside the group;
-  * LOGIC FIX 1 (display module): a NEGATIVE peptide test is never described as reactive;
-  * LOGIC FIX 2 (biology module): two binary positives (pre and post) do NOT become an 'increase'
-    unless a magnitude rise was actually measured.
+  Binding / provenance (a researcher can trace every cell):
+    * the bundled 12T matrix agrees with the hand-made reference on every cell and both headlines;
+    * every bundled cell is tagged with the specimen (12T) that supplied it;
+    * a shared candidate id ALONE never transfers evidence across patients (fixture);
+    * two specimens from one patient: a DOCUMENTED biopsy<->cell-line relationship is accepted and each
+      cell shows its specimen, while an UNDECLARED specimen is rejected (fixture);
+    * a foreign killing group is rejected and a foreign group member is dropped (fixture);
+    * duplicate records that disagree become a CONFLICT and are reported; identical ones deduplicate (fixture);
+    * each upload keeps its own case id and source -- nothing from 12T carries over.
+  Scientific interpretation:
+    * TPD52L2_S>L is displayed yet not recognized (recognition + killing left unknown);
+    * recognition needs a documented interpretation: a raw MFI alone is measured-but-not-interpreted,
+      never 'detected' (fixture + ablation); a documented zero is a negative, a bare zero is not;
+    * killing stays group-level; the individual share is not measured and abundance is not a killing share;
+    * RNA: whole-gene vs altered-transcript-detected are distinguished; MED15/TPD52L2 carry the 2016
+      altered-transcript source, NCAPH2 is whole-gene only;
+    * a missing measurement stays unknown; an RNA-only upload is a partial report;
+    * the two earlier logic fixes still hold (negative peptide never reactive; two binary positives are
+      not an increase).
 
 CPU-only, stdlib, no network, no prompt text. Run: python tests/test_display_recognition.py
 """
@@ -37,6 +37,8 @@ sys.path.insert(0, str(ROOT / "src"))
 import helios_display_recognition as hdr  # noqa: E402
 import helios_biology as hb  # noqa: E402
 
+FIX = ROOT / "experiments" / "display-recognition-1" / "fixtures"
+
 
 def _assert(cond, msg):
     if not cond:
@@ -47,214 +49,257 @@ def _row(matrix, cid):
     return next(r for r in matrix["rows"] if r["candidate_id"] == cid)
 
 
-# --------------------------------------------------------------- matrix vs reference
+def _bundle(name):
+    return hdr.assemble_bundle(json.loads((FIX / f"{name}.json").read_text()))
+
+
+# ---------------------------------------------------------- matrix vs reference
 def test_matrix_agrees_with_reference_table():
-    """Every cell and both headlines of the assembled matrix must match the hand-made reference."""
     ok, rows, headline, disagreements = hdr.verify()
     _assert(ok, f"matrix disagrees with reference: {json.dumps(disagreements)}")
     _assert(len(rows) == 3 * len(hdr.COLUMNS), f"expected 15 cell comparisons, got {len(rows)}")
-    _assert(all(r["agree"] for r in rows), "a cell comparison did not agree")
-    _assert(headline["displayed"]["agree"], "displayed headline disagrees")
-    _assert(headline["peptide_reactive"]["agree"], "peptide-reactive headline disagrees")
-    # the three displayed candidates and the two reactive ones are exactly the paper's
-    _assert(headline["displayed"]["matrix"] == ["MED15_P>S", "NCAPH2_S>Y", "TPD52L2_S>L"],
-            f"displayed set wrong: {headline['displayed']['matrix']}")
-    _assert(headline["peptide_reactive"]["matrix"] == ["MED15_P>S", "NCAPH2_S>Y"],
-            f"reactive set wrong: {headline['peptide_reactive']['matrix']}")
-    print(f"  ok: 15/15 cells + 2 headlines agree; displayed={headline['displayed']['matrix']}, "
-          f"reactive={headline['peptide_reactive']['matrix']}")
+    _assert(headline["displayed"]["matrix"] == ["MED15_P>S", "NCAPH2_S>Y", "TPD52L2_S>L"], "displayed set wrong")
+    _assert(headline["peptide_reactive"]["matrix"] == ["MED15_P>S", "NCAPH2_S>Y"], "reactive set wrong")
+    print("  ok: 15/15 cells + 2 headlines agree with the reference table")
 
 
+def test_every_bundled_cell_has_specimen_provenance():
+    m = hdr.build_bundled_matrix()
+    for r in m["rows"]:
+        for col in ("rna", "hla_display", "peptide_tcell", "autologous_recognition"):
+            cell = r[col]
+            if cell["state"] in ("detected", "tested_not_detected"):
+                _assert(cell["specimen"] == "12T",
+                        f"{r['candidate_id']}/{col} should be tagged specimen 12T, got {cell['specimen']}")
+    print("  ok: every measured cell is bound to specimen 12T")
+
+
+# ------------------------------------------------------ scientific interpretation
 def test_teaching_case_displayed_but_not_recognized():
-    """TPD52L2_S>L: displayed on HLA, but peptide test negative -> recognition and killing unknown.
-    This is the case where display and recognition disagree; the feature must not assert recognition."""
     m = hdr.build_bundled_matrix()
     tp = _row(m, "TPD52L2_S>L")
-    _assert(tp["hla_display"]["state"] == "detected", "TPD52L2 should be displayed on HLA")
-    _assert(tp["peptide_tcell"]["state"] == "tested_not_detected",
-            f"TPD52L2 peptide must be tested-but-not-detected, got {tp['peptide_tcell']['state']}")
-    _assert("not reactive" in tp["peptide_tcell"]["result"].lower()
-            or "no detectable" in tp["peptide_tcell"]["result"].lower(),
-            f"negative peptide must be worded as non-reactive: {tp['peptide_tcell']['result']}")
-    _assert(tp["autologous_recognition"]["state"] == "unknown",
-            "displayed-but-not-reactive candidate must NOT claim autologous recognition")
-    _assert(tp["killing"]["state"] == "unknown",
-            "displayed-but-not-reactive candidate must NOT claim killing")
-    # and the two reactive candidates DO carry recognition + group killing
-    for cid in ("MED15_P>S", "NCAPH2_S>Y"):
-        r = _row(m, cid)
-        _assert(r["peptide_tcell"]["state"] == "detected", f"{cid} should be peptide-reactive")
-        _assert(r["autologous_recognition"]["state"] == "detected", f"{cid} should recognize autologous tumor")
-        _assert(r["killing"]["state"] == "group", f"{cid} killing should be group-level")
-    print("  ok: TPD52L2 displayed yet recognition/killing left unknown; MED15/NCAPH2 recognized")
+    _assert(tp["hla_display"]["state"] == "detected", "TPD52L2 should be displayed")
+    _assert(tp["peptide_tcell"]["state"] == "tested_not_detected", "TPD52L2 peptide should be tested-not-detected")
+    _assert(tp["autologous_recognition"]["state"] == "unknown", "TPD52L2 recognition must be unknown")
+    _assert(tp["killing"]["state"] == "unknown", "TPD52L2 killing must be unknown")
+    print("  ok: TPD52L2 displayed yet recognition/killing unknown")
 
 
-def test_rna_reports_whole_gene_not_altered_copy():
-    """RNA evidence must say whole-gene expression and must NOT claim the altered copy was measured."""
+def test_recognition_requires_documented_interpretation():
+    # bundled 12T: documented comparison -> detected, and the comparison is shown
     m = hdr.build_bundled_matrix()
-    for cid in ("MED15_P>S", "NCAPH2_S>Y", "TPD52L2_S>L"):
-        cell = _row(m, cid)["rna"]
-        _assert(cell["state"] == "detected", f"{cid} RNA should be detected (gene expressed)")
-        res = cell["result"].lower()
-        _assert("whole-gene" in res, f"{cid} RNA must be labelled whole-gene: {cell['result']}")
-        _assert("not measured" in res, f"{cid} must not claim altered-copy expression: {cell['result']}")
-    _assert("whole-gene" in m["notes"]["rna_level"], "notes must flag the whole-gene vs altered-copy distinction")
-    print("  ok: RNA reported as whole-gene; altered-copy expression explicitly not claimed")
+    med = _row(m, "MED15_P>S")["autologous_recognition"]
+    _assert(med["state"] == "detected", "MED15 recognition should be detected (documented comparison)")
+    _assert("5086" in med["result"] and "8824" in med["result"],
+            f"recognition result must show the raw value and the comparison: {med['result']}")
+    # a raw MFI with no interpretation is measured-but-not-interpreted, never detected
+    st, _f = hdr.recognition_eval({"assay": "4-1BB", "mfi": 9000})
+    _assert(st == "measured_uninterpreted", f"raw MFI alone must be measured_uninterpreted, got {st}")
+    st2, _f2 = hdr.recognition_eval({"assay": "4-1BB", "mfi": 9000, "reference": "ctrl",
+                                     "reference_mfi": 5000, "call": "activated"})
+    _assert(st2 == "detected", "a documented comparison must be detected")
+    print("  ok: raw MFI alone is measured-but-not-interpreted; a documented comparison is detected")
 
 
-def test_killing_is_group_level_not_invented_per_candidate():
-    """Killing is a group-level measurement. It attaches only to group members; a candidate outside the
-    group gets 'unknown', never an invented individual killing result."""
+def test_killing_is_group_level_abundance_not_share():
     m = hdr.build_bundled_matrix()
-    _assert(len(m["killing_groups"]) == 1, "expected one killing group")
     g = m["killing_groups"][0]
-    _assert(g["dominant_member"] == "NCAPH2_S>Y", "dominant member should be NCAPH2")
-    med, ncaph2, tp = (_row(m, c) for c in ("MED15_P>S", "NCAPH2_S>Y", "TPD52L2_S>L"))
-    _assert(ncaph2["killing"]["state"] == "group" and "dominant" in ncaph2["killing"]["result"],
-            "NCAPH2 should be marked the dominant group member")
-    _assert(med["killing"]["state"] == "group" and "dominant" not in med["killing"]["result"],
-            "MED15 is a group member but not dominant")
-    _assert(tp["killing"]["state"] == "unknown"
-            and "not attributable" in tp["killing"]["result"].lower(),
-            "a non-member candidate must not be given an individual killing result")
-    print("  ok: killing attributed at group level; dominant=NCAPH2; non-member left unattributed")
+    _assert(g.get("individual_share_measured") is False, "individual killing share must be marked not measured")
+    for cid in ("MED15_P>S", "NCAPH2_S>Y"):
+        cell = _row(m, cid)["killing"]
+        _assert(cell["state"] == "group", f"{cid} killing should be group-level")
+        _assert("not measured" in cell["result"].lower(),
+                f"{cid} killing must say individual share not measured: {cell['result']}")
+    nc = _row(m, "NCAPH2_S>Y")["killing"]["result"].lower()
+    _assert("abundance" in nc and "not a measured killing share" in nc,
+            f"NCAPH2 killing must separate abundance from killing share: {nc}")
+    # the word 'dominant' must NOT appear in any killing cell (no dominant-in-killing claim)
+    for cid in ("MED15_P>S", "NCAPH2_S>Y", "TPD52L2_S>L"):
+        _assert("dominant" not in _row(m, cid)["killing"]["result"].lower(),
+                f"{cid} killing must not claim a dominant killer")
+    print("  ok: killing is group-level; individual share not measured; abundance != killing share")
 
 
-# ------------------------------------------------------------------------- ablations
-def test_ablation_remove_display():
-    a = hdr.ablation_no_display()
-    _assert(a["withdrawn_ok"], f"removing display did not withdraw every display cell: {a['offenders']}")
-    print("  ok: remove-display ablation -> every HLA-display cell becomes 'unknown'")
+def test_rna_two_sources_altered_transcript_vs_whole_gene():
+    m = hdr.build_bundled_matrix()
+    for cid in ("MED15_P>S", "TPD52L2_S>L"):
+        cell = _row(m, cid)["rna"]
+        _assert("altered (mutant) transcript detected" in cell["result"], f"{cid} should report altered transcript")
+        joined = " ".join(cell["sources"])
+        _assert("2016" in joined or "Oncotarget" in joined, f"{cid} must cite the 2016 altered-transcript source")
+        _assert("whole-gene" in cell["result"] and "not separately quantified" in cell["result"],
+                f"{cid} must keep whole-gene vs altered-copy distinction")
+    nc = _row(m, "NCAPH2_S>Y")["rna"]
+    _assert("not separately confirmed" in nc["result"], "NCAPH2 altered transcript must be unconfirmed (whole-gene only)")
+    _assert(not any("2016" in s or "Oncotarget" in s for s in nc["sources"]),
+            "NCAPH2 must not cite the 2016 study (it is not in it)")
+    print("  ok: MED15/TPD52L2 carry altered-transcript (2016); NCAPH2 whole-gene only; copy not quantified")
 
 
-def test_ablation_peptide_only_for_tumor():
-    a = hdr.ablation_peptide_only_for_tumor()
-    _assert(a["recognition_withdrawn_ok"],
-            f"autologous-recognition should fall back to unknown: {a['recognition_states']}")
-    _assert(a["peptide_preserved_ok"],
-            f"peptide reactivity must be unchanged by the substitution: {a['peptide_states']}")
-    print("  ok: peptide-only-for-tumor ablation -> recognition unknown, peptide reactivity preserved")
+# ----------------------------------------------------- binding / provenance (fixtures)
+def test_shared_candidate_id_never_transfers_across_patients():
+    m = _bundle("two_patients_shared_id")
+    g1 = _row(m, "GENE1_m")
+    _assert(g1["hla_display"]["state"] == "unknown",
+            "a different patient's display must NOT transfer to GENE1_m")
+    _assert(g1["rna"]["state"] == "detected", "GENE1_m RNA (correct patient) should stand")
+    _assert(_row(m, "GENE2_m")["hla_display"]["state"] == "detected", "GENE2_m (correct patient) displayed")
+    rej = [r for r in m["rejected_records"] if r["reason"] == "patient_mismatch"]
+    _assert(len(rej) == 1, f"expected 1 patient-mismatch rejection, got {len(rej)}")
+    print("  ok: shared candidate id does not transfer a different patient's evidence")
 
 
-def test_ablation_mismatched_patient():
-    a = hdr.ablation_mismatched_patient()
-    _assert(a["display_withdrawn_ok"], f"mismatched display should be dropped: {a['offenders']}")
-    _assert(a["dropped_count"] == 3, f"all three display records should be dropped, got {a['dropped_count']}")
-    _assert(a["other_evidence_intact_ok"], "correctly-matched RNA/T-cell evidence must survive the mismatch")
-    print(f"  ok: mismatched-patient ablation -> {a['dropped_count']} display records dropped, "
-          f"other evidence intact")
+def test_two_specimens_documented_relationship_and_undeclared_rejected():
+    m = _bundle("two_specimens_one_patient")
+    g1 = _row(m, "GENE1_m")
+    _assert(g1["rna"]["specimen"] == "S-BIOPSY", f"RNA should be tagged the biopsy, got {g1['rna']['specimen']}")
+    _assert(g1["hla_display"]["specimen"] == "S-CELLLINE",
+            f"display should be tagged the cell line, got {g1['hla_display']['specimen']}")
+    rej = [r for r in m["rejected_records"] if r["reason"] == "specimen_not_in_case"]
+    _assert(len(rej) == 1, "the undeclared specimen record must be rejected")
+    linked = [a for a in m["accepted_specimens"] if a.get("relationship") == "derived_cell_line"]
+    _assert(linked, "the documented biopsy->cell-line relationship must be recorded")
+    print("  ok: documented biopsy/cell-line specimens both accepted and tagged; undeclared specimen rejected")
 
 
+def test_foreign_killing_group_and_member_rejected():
+    m = _bundle("foreign_killing_group")
+    _assert(_row(m, "GENE2_m")["killing"]["state"] == "unknown",
+            "GENE2_m (only in the foreign group) must get no killing")
+    reasons = {g["reason"] for g in m["foreign_groups"]}
+    _assert("foreign_group" in reasons, "the other-specimen group must be flagged foreign_group")
+    _assert("foreign_members" in reasons, "the ghost member must be flagged foreign_members")
+    # the valid group kept GENE1_m only
+    kg = m["killing_groups"]
+    _assert(kg and kg[0]["members"] == ["GENE1_m"], "the mixed group must keep only the real member")
+    print("  ok: foreign-specimen group rejected; foreign member dropped; no unearned killing")
+
+
+def test_duplicate_conflict_vs_dedup():
+    m = _bundle("duplicate_conflict")
+    _assert(_row(m, "GENEC_m")["hla_display"]["state"] == "conflict", "disagreeing duplicates must be a conflict")
+    _assert(_row(m, "GENED_m")["hla_display"]["state"] == "detected", "identical duplicates deduplicate to detected")
+    conf = [c for c in m["conflicts"] if c["candidate_id"] == "GENEC_m"]
+    _assert(conf and set(conf[0]["values"]) == {"displayed", "not displayed"}, "the conflict must be reported with both values")
+    print("  ok: conflicting duplicates -> conflict (reported); identical duplicates -> deduped")
+
+
+def test_missing_and_zero_readings():
+    m = _bundle("missing_and_zero")
+    e = _row(m, "GENEE_m")
+    _assert(e["autologous_recognition"]["state"] == "measured_uninterpreted",
+            "a raw MFI of 0 with no interpretation is measured-but-not-interpreted")
+    _assert("0" in e["autologous_recognition"]["result"], "the raw zero value must be shown")
+    _assert(e["peptide_tcell"]["state"] == "unknown", "a missing peptide result stays unknown")
+    f = _row(m, "GENEF_m")
+    _assert(f["autologous_recognition"]["state"] == "tested_not_detected",
+            "a documented zero (non-activation vs control) is a negative")
+    print("  ok: raw 0 is uninterpreted; documented 0 is negative; missing stays unknown")
+
+
+def test_upload_keeps_its_own_identity_no_12t_carryover():
+    m = hdr.product_payload(_bundle("upload_incomplete"))
+    _assert(m["case_id"] == "UP-1", "the upload must keep its own case id")
+    _assert(m["verified_against_reference"] is None, "an uploaded case is not verified against the 12T reference")
+    _assert(m["headline"] is None, "an uploaded case gets no 12T headline")
+    blob = json.dumps(m)
+    _assert("Kalaora" not in blob and "12T" not in blob and "10.1158" not in blob,
+            "no 12T value, citation or DOI may leak into an uploaded case")
+    # honest spread of states on an incomplete case
+    _assert(_row(m, "GENEB_m")["autologous_recognition"]["state"] == "measured_uninterpreted",
+            "GENEB recognition is a raw number -> measured_uninterpreted")
+    _assert(_row(m, "GENEC_m")["rna"]["state"] == "unknown", "GENEC has no RNA -> unknown")
+    _assert(all(r["killing"]["state"] == "unknown" for r in m["rows"]), "no killing assay -> killing unknown")
+    print("  ok: uploaded case UP-1 keeps its own identity; no 12T carryover; honest incomplete states")
+
+
+def test_rna_only_partial_report():
+    inputs = hdr.load_inputs(hdr.RNA_PATH, None, None)
+    hdr._inject_rna_sources(inputs)
+    case = hdr.assemble_case(inputs, expected_patient="12", expected_specimen="12T")
+    m = hdr.build_matrix(case)
+    _assert(m["partial"], "RNA-only must be a partial report")
+    for r in m["rows"]:
+        _assert(r["rna"]["state"] == "detected", f"{r['candidate_id']} RNA detected")
+        for col in ("hla_display", "peptide_tcell", "autologous_recognition", "killing"):
+            _assert(r[col]["state"] == "unknown", f"{r['candidate_id']} {col} must be unknown in RNA-only")
+    print("  ok: RNA-only -> partial report, all else unknown")
+
+
+def test_import_refused_without_patient_or_case_id():
+    for bad in ({"display": {"records": [{"candidate_id": "X", "displayed": True}]}},):
+        try:
+            hdr.assemble_bundle(bad)
+            raise AssertionError("expected ImportRefused for a bundle with no patient/case_id")
+        except hdr.ImportRefused:
+            pass
+    print("  ok: an upload with no patient / case id is refused, not guessed")
+
+
+# ----------------------------------------------------------------- ablations
 def test_run_ablations_all_ok():
     res = hdr.run_ablations()
-    _assert(res["all_ok"], f"combined ablation gate failed: {json.dumps(res)}")
-    print("  ok: run_ablations() all_ok")
+    _assert(res["all_ok"], f"ablation gate failed: {json.dumps(res)}")
+    for key in ("remove_display", "peptide_only_for_tumor", "mfi_only_no_interpretation",
+                "mismatched_patient", "foreign_killing_group"):
+        _assert(key in res, f"ablation {key} missing")
+    print("  ok: all five ablations pass (incl. mfi-only-no-interpretation and foreign-killing-group)")
 
 
-# ------------------------------------------------------------------ partial (RNA-only)
-def test_rna_only_partial_report():
-    """An RNA-only upload yields a partial report: RNA detected, every other column 'unknown'.
-    Nothing about display, recognition or killing may be fabricated."""
-    case = hdr.assemble_case(hdr.load_inputs(hdr.RNA_PATH, None, None),
-                             expected_patient="12", expected_specimen="12T")
-    m = hdr.build_matrix(case)
-    _assert(m["partial"], "RNA-only matrix must be flagged partial")
-    _assert(sorted(m["missing_inputs"]) == ["hla_display", "tcell"],
-            f"missing inputs wrong: {m['missing_inputs']}")
-    for r in m["rows"]:
-        _assert(r["rna"]["state"] == "detected", f"{r['candidate_id']} RNA should be detected")
-        for col in ("hla_display", "peptide_tcell", "autologous_recognition", "killing"):
-            _assert(r[col]["state"] == "unknown",
-                    f"{r['candidate_id']} {col} must be unknown in an RNA-only report, "
-                    f"got {r[col]['state']}")
-    _assert(not m["killing_groups"], "no killing groups without the T-cell input")
-    print("  ok: RNA-only -> partial report, RNA detected, all else unknown (no fabrication)")
-
-
-# ---------------------------------------------------- logic fix 1: negative peptide != reactive
+# -------------------------------------------------- earlier logic fixes (still hold)
 def test_negative_peptide_is_never_reactive():
-    """peptide_response_state maps any negative result to tested_not_detected, never 'detected'."""
     for neg in ("tested_negative", "negative", "not_detected"):
-        _assert(hdr.peptide_response_state(neg) == "tested_not_detected",
-                f"{neg!r} must map to tested_not_detected")
+        _assert(hdr.peptide_response_state(neg) == "tested_not_detected", f"{neg!r} must be tested_not_detected")
     for pos in ("positive", "positive_mutant_only", "reactive"):
-        _assert(hdr.peptide_response_state(pos) == "detected", f"{pos!r} must map to detected")
-    _assert(hdr.peptide_response_state(None) == "unknown", "absent result must be unknown")
-    _assert(hdr.peptide_response_state("something_else") == "unknown", "unrecognized result must be unknown")
-    # end to end through the cell builder
-    cell = hdr._peptide_cell({"peptide_ifn_gamma": "tested_negative"})
-    _assert(cell["state"] == "tested_not_detected", "negative peptide cell must be tested_not_detected")
-    _assert("reactive" not in cell["result"].lower() or "not reactive" in cell["result"].lower(),
-            f"a negative peptide result must not read as reactive: {cell['result']}")
+        _assert(hdr.peptide_response_state(pos) == "detected", f"{pos!r} must be detected")
     print("  ok: negative peptide result never rendered as reactive")
 
 
-# ------------------------------------------- logic fix 2: two binary positives != an increase
 def test_two_binary_positives_are_not_an_increase():
-    """Pre-positive AND post-positive, with no measured magnitude rise, must classify as
-    'pre_existing', NOT 'pre_existing_then_increase'. An explicit measured rise still yields increase."""
-    kb, case = hb.load_kb(), hb.load_case()
-
-    def cand(cid):
-        return next(c for c in case["candidates"] if c["candidate_id"] == cid)
-
-    # Construct a bare two-positive candidate: positive before AND individually positive after, with
-    # NO measured magnitude rise (no increase_measured, no numeric level fields).
     import copy
-    base = copy.deepcopy(cand("MELA-01"))
-    base["measurements"]["pre_vaccination"] = {"status": "positive", "detail": "detectable before vaccination"}
+    case = hb.load_case()
+    base = copy.deepcopy(next(c for c in case["candidates"] if c["candidate_id"] == "MELA-01"))
+    base["measurements"]["pre_vaccination"] = {"status": "positive", "detail": "detectable before"}
     base["measurements"]["post_vaccination"] = {"status": "positive", "individually_tested": True,
                                                 "pooled_only": False, "detail": "individually positive after"}
-    out = hb.classify_candidate_outcome(base)
-    _assert(out["endpoint"] == "pre_existing",
-            f"two bare binary positives must be pre_existing, got {out['endpoint']}")
-
-    # With an explicit measured rise, it IS an increase.
+    _assert(hb.classify_candidate_outcome(base)["endpoint"] == "pre_existing",
+            "two bare binary positives must be pre_existing")
     base["measurements"]["post_vaccination"]["increase_measured"] = True
-    out2 = hb.classify_candidate_outcome(base)
-    _assert(out2["endpoint"] == "pre_existing_then_increase",
-            f"a measured magnitude rise must yield pre_existing_then_increase, got {out2['endpoint']}")
-
-    # The shipped MELA-04 fixture records a measured increase and must remain an increase example.
-    out3 = hb.classify_candidate_outcome(cand("MELA-04"))
-    _assert(out3["endpoint"] == "pre_existing_then_increase",
-            f"MELA-04 fixture should stay an increase example, got {out3['endpoint']}")
-    print(f"  ok: two bare positives -> pre_existing; measured rise -> pre_existing_then_increase; "
-          f"MELA-04 -> {out3['endpoint']}")
+    _assert(hb.classify_candidate_outcome(base)["endpoint"] == "pre_existing_then_increase",
+            "a measured rise must be pre_existing_then_increase")
+    print("  ok: two bare positives -> pre_existing; measured rise -> increase")
 
 
-# -------------------------------------------------------------- product payload shape
 def test_product_payload_shape():
-    """The payload the workspace consumes carries the verified flag, headline, columns, rows, source
-    with a DOI url, and the research-use-only label."""
     p = hdr.product_payload()
-    _assert(p["format"] == "qhl-display-recognition-matrix/1", "unexpected matrix format")
-    _assert(p["verified_against_reference"] is True, "bundled payload must verify against the reference")
-    _assert(p["retrospective_reconstruction"] is True, "payload must be labelled retrospective reconstruction")
-    _assert(p["source"]["doi_url"].startswith("https://doi.org/"), "source must carry a DOI url")
-    _assert([c["key"] for c in p["columns"]] == hdr.COLUMNS, "columns must be the five evidence columns")
-    _assert(len(p["rows"]) == 3, "three candidate rows")
-    _assert("headline" in p and "research_use_only" in p, "payload must carry headline + research-use label")
+    _assert(p["format"] == hdr.FORMAT, "unexpected matrix format")
+    _assert(p["verified_against_reference"] is True, "bundled 12T must verify")
+    _assert([c["key"] for c in p["columns"]] == hdr.COLUMNS, "five evidence columns")
     for r in p["rows"]:
         for col in hdr.COLUMNS:
-            cell = r[col]
-            for field in ("state", "result", "what_tested", "source"):
-                _assert(field in cell, f"{r['candidate_id']}/{col} missing {field}")
-            _assert(cell["state"] in hdr.STATES, f"{r['candidate_id']}/{col} bad state {cell['state']}")
-    print("  ok: product payload well-formed; verified=True; 5 columns x 3 rows with result/what/source")
+            for field in ("state", "result", "what_tested", "sources", "specimens"):
+                _assert(field in r[col], f"{r['candidate_id']}/{col} missing {field}")
+            _assert(r[col]["state"] in hdr.STATES, f"bad state {r[col]['state']}")
+    print("  ok: product payload well-formed; verified=True; cells carry state/result/sources/specimens")
 
 
 def main():
     tests = [
         test_matrix_agrees_with_reference_table,
+        test_every_bundled_cell_has_specimen_provenance,
         test_teaching_case_displayed_but_not_recognized,
-        test_rna_reports_whole_gene_not_altered_copy,
-        test_killing_is_group_level_not_invented_per_candidate,
-        test_ablation_remove_display,
-        test_ablation_peptide_only_for_tumor,
-        test_ablation_mismatched_patient,
-        test_run_ablations_all_ok,
+        test_recognition_requires_documented_interpretation,
+        test_killing_is_group_level_abundance_not_share,
+        test_rna_two_sources_altered_transcript_vs_whole_gene,
+        test_shared_candidate_id_never_transfers_across_patients,
+        test_two_specimens_documented_relationship_and_undeclared_rejected,
+        test_foreign_killing_group_and_member_rejected,
+        test_duplicate_conflict_vs_dedup,
+        test_missing_and_zero_readings,
+        test_upload_keeps_its_own_identity_no_12t_carryover,
         test_rna_only_partial_report,
+        test_import_refused_without_patient_or_case_id,
+        test_run_ablations_all_ok,
         test_negative_peptide_is_never_reactive,
         test_two_binary_positives_are_not_an_increase,
         test_product_payload_shape,

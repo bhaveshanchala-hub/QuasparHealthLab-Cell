@@ -1920,6 +1920,28 @@ class Handler(BaseHTTPRequestHandler):
         out = hbio.biology_answer(cid, qid)
         self._json(200 if "error" not in out else 400, out)
 
+    def _helios_display_recognition_import(self):
+        """Display-vs-recognition import (src/helios_display_recognition.py): assemble an UPLOADED case
+        (its own case id, patient, specimen and source) into the evidence matrix. Every measurement is
+        bound to (patient, specimen, source); records that do not match are rejected, conflicts are
+        reported, and foreign killing groups are dropped. Read-only; nothing is persisted."""
+        try:
+            data = self._body()
+            bundle = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        if not isinstance(bundle, dict) or not bundle:
+            self._json(400, {"error": "Upload a JSON object with rna / display / tcell records."})
+            return
+        try:
+            matrix = hdr.assemble_bundle(bundle)
+            self._json(200, hdr.product_payload(matrix))
+        except hdr.ImportRefused as error:
+            self._json(400, {"error": str(error)})
+        except (ValueError, KeyError) as error:
+            self._json(400, {"error": f"Could not assemble the uploaded case: {error}"})
+
     def _helios_case(self, action):
         """The real-case spine (src/helios_case.py): carry a researcher's own coded case through
         rank -> plan -> lock -> export -> score. Every request is parsed in memory and not stored; nothing is
@@ -2103,6 +2125,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/api/helios/biology/answer":
             self._helios_biology()
+            return
+        if url.path == "/api/helios/display-recognition/import":
+            self._helios_display_recognition_import()
             return
         try:
             data = self._body()
