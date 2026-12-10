@@ -84,6 +84,8 @@ jobs:
           python src/helios_evidence.py benchmark --split test
           python src/helios_evidence.py posthoc
           python tests/test_helios_encoder.py
+          python tests/test_helios_context.py
+          python tests/test_helios_evidence2.py
           python tests/test_helios_neo.py
           python tests/test_cell_pick.py
           python tests/test_vaccine_induced.py

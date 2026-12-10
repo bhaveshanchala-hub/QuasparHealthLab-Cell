@@ -1,0 +1,331 @@
+{
+ "format": "qhl-evidence-library-receipt/2",
+ "library_version": "2.0.0",
+ "built": "2026-12-10",
+ "input_files": [
+  {
+   "file": "claims_00.json",
+   "n": 50,
+   "review": "review_00.json"
+  },
+  {
+   "file": "claims_01.json",
+   "n": 52,
+   "review": "review_01.json"
+  },
+  {
+   "file": "claims_02.json",
+   "n": 49,
+   "review": "review_02.json"
+  },
+  {
+   "file": "claims_03.json",
+   "n": 51,
+   "review": "review_03.json"
+  },
+  {
+   "file": "claims_04.json",
+   "n": 50,
+   "review": "review_04.json"
+  },
+  {
+   "file": "claims_05.json",
+   "n": 56,
+   "review": "review_05.json"
+  },
+  {
+   "file": "claims_06.json",
+   "n": 48,
+   "review": "review_06.json"
+  },
+  {
+   "file": "claims_07.json",
+   "n": 48,
+   "review": "review_07.json"
+  },
+  {
+   "file": "claims_08.json",
+   "n": 46,
+   "review": "review_08.json"
+  },
+  {
+   "file": "claims_09.json",
+   "n": 43,
+   "review": "review_09.json"
+  },
+  {
+   "file": "claims_10.json",
+   "n": 50,
+   "review": "review_10.json"
+  },
+  {
+   "file": "claims_11.json",
+   "n": 45,
+   "review": "review_11.json"
+  },
+  {
+   "file": "claims_12.json",
+   "n": 42,
+   "review": "review_12.json"
+  },
+  {
+   "file": "claims_13.json",
+   "n": 54,
+   "review": "review_13.json"
+  },
+  {
+   "file": "claims_14.json",
+   "n": 51,
+   "review": "review_14.json"
+  },
+  {
+   "file": "claims_15.json",
+   "n": 51,
+   "review": "review_15.json"
+  },
+  {
+   "file": "claims_16.json",
+   "n": 55,
+   "review": "review_16.json"
+  },
+  {
+   "file": "claims_17.json",
+   "n": 56,
+   "review": "review_17.json"
+  },
+  {
+   "file": "claims_18.json",
+   "n": 51,
+   "review": "review_18.json"
+  },
+  {
+   "file": "claims_19.json",
+   "n": 49,
+   "review": "review_19.json"
+  },
+  {
+   "file": "claims_20.json",
+   "n": 43,
+   "review": "review_20.json"
+  },
+  {
+   "file": "claims_21.json",
+   "n": 47,
+   "review": "review_21.json"
+  },
+  {
+   "file": "claims_22.json",
+   "n": 45,
+   "review": "review_22.json"
+  },
+  {
+   "file": "claims_23.json",
+   "n": 45,
+   "review": "review_23.json"
+  },
+  {
+   "file": "claims_24.json",
+   "n": 47,
+   "review": "review_24.json"
+  },
+  {
+   "file": "claims_25.json",
+   "n": 52,
+   "review": "review_25.json"
+  },
+  {
+   "file": "claims_26.json",
+   "n": 49,
+   "review": "review_26.json"
+  },
+  {
+   "file": "claims_27.json",
+   "n": 51,
+   "review": "review_27.json"
+  },
+  {
+   "file": "claims_28.json",
+   "n": 36,
+   "review": "review_28.json"
+  }
+ ],
+ "counts": {
+  "library1_literature_claims_carried_over": 143,
+  "new_claims_drafted": 1412,
+  "new_claims_independent_review": {
+   "supported": 1401,
+   "revise": 11,
+   "unsupported": 0,
+   "context_corrected": 100,
+   "limitations_corrected": 0
+  },
+  "new_literature_claims_verified": 1412,
+  "pathway_claims_verified": 27,
+  "claims_total": 1582,
+  "distinct_publications": 1548,
+  "distinct_study_families": 1484,
+  "by_split": {
+   "test": 534,
+   "dev": 1048
+  },
+  "families_by_split": {
+   "dev": 951,
+   "test": 533
+  },
+  "by_domain": {
+   "cancer_biology": 168,
+   "tumor_genetics_expression": 214,
+   "transcription_regulation": 42,
+   "protein_biology": 47,
+   "rna_protein_measurement": 77,
+   "tumor_heterogeneity": 91,
+   "antigen_presentation": 196,
+   "immune_recognition": 113,
+   "immunology": 88,
+   "tumor_microenvironment": 229,
+   "immune_response_measurement": 114,
+   "clinical_endpoints": 203
+  },
+  "by_publication_type": {
+   "primary_research": 1513,
+   "review": 21,
+   "database_resource": 27,
+   "meta_analysis": 12,
+   "consensus_guideline": 9
+  },
+  "by_evidence_strength": {
+   "single_study": 1135,
+   "preliminary": 230,
+   "replicated": 119,
+   "established": 87,
+   "contested": 11
+  },
+  "by_context": {
+   "cancer_type": {
+    "gastroesophageal": 29,
+    "prostate": 44,
+    "not_cancer_specific": 383,
+    "pancreatic": 61,
+    "lung": 127,
+    "leukemia": 49,
+    "multiple_cancers": 266,
+    "other_cancer": 38,
+    "bladder": 24,
+    "melanoma": 148,
+    "liver": 39,
+    "pediatric_solid": 11,
+    "breast": 70,
+    "myeloma": 14,
+    "lymphoma": 30,
+    "colorectal": 97,
+    "sarcoma": 16,
+    "ovarian": 24,
+    "brain": 57,
+    "head_and_neck": 13,
+    "kidney": 23,
+    "skin_non_melanoma": 8,
+    "gynecologic_other": 11
+   },
+   "evidence_system": {
+    "organoid_or_xenograft": 34,
+    "mixed_systems": 271,
+    "cell_line": 136,
+    "animal_model": 231,
+    "human_patients": 689,
+    "human_cells_ex_vivo": 71,
+    "curated_knowledge": 28,
+    "computational": 81,
+    "biochemical_in_vitro": 18,
+    "human_healthy_donors": 23
+   },
+   "species": {
+    "human": 1090,
+    "multiple": 204,
+    "mouse": 235,
+    "other_animal": 9,
+    "not_applicable": 44
+   },
+   "specimen": {
+    "cultured_cells": 325,
+    "multiple": 135,
+    "tumor_tissue": 574,
+    "not_applicable": 136,
+    "not_stated": 90,
+    "blood_cells": 100,
+    "plasma_or_serum": 44,
+    "bone_marrow": 9,
+    "normal_tissue": 24,
+    "other_body_fluid": 4,
+    "none_clinical_only": 132,
+    "lymph_node": 9
+   },
+   "tumor_site": {
+    "not_applicable": 538,
+    "not_stated": 883,
+    "primary_and_metastasis": 43,
+    "primary": 58,
+    "metastasis": 60
+   },
+   "immune_cell_source": {
+    "not_applicable": 998,
+    "animal": 169,
+    "engineered_or_expanded": 90,
+    "not_stated": 40,
+    "tumor_infiltrating": 145,
+    "peripheral_blood": 79,
+    "multiple": 40,
+    "healthy_donor": 18,
+    "lymph_node": 3
+   },
+   "observation_level": {
+    "experimental_replicates": 578,
+    "pooled_cohort": 753,
+    "pooled_across_studies": 69,
+    "patient_series": 110,
+    "not_applicable": 49,
+    "single_patient": 23
+   },
+   "evidence_design": {
+    "experimental_perturbation": 578,
+    "observational": 602,
+    "synthesis": 35,
+    "curated_knowledge": 28,
+    "interventional_single_arm": 118,
+    "methodological": 170,
+    "interventional_randomized": 51
+   },
+   "finding_direction": {
+    "positive": 1462,
+    "negative": 96,
+    "inconclusive": 24
+   }
+  },
+  "measurement_classes": {
+   "functional_perturbation": 512,
+   "rna_expression": 367,
+   "histology_or_imaging": 118,
+   "protein_abundance": 186,
+   "immune_cell_function": 285,
+   "dna_sequence": 326,
+   "clinical_outcome": 409,
+   "immune_cell_profile": 209,
+   "epigenetic": 46,
+   "other_measurement": 69,
+   "computational_prediction": 106,
+   "hla_presented_peptides": 64
+  },
+  "model_system_outcomes_relabelled_functional": 31,
+  "negative_or_inconclusive_findings": 120,
+  "claims_with_contradictory_findings_recorded": 95,
+  "contradictory_citations_that_did_not_resolve": 0,
+  "europe_pmc_second_source": {
+   "publications_checked": 1548,
+   "found": 1548,
+   "doi_agrees": 1526,
+   "title_agrees": 1548
+  },
+  "dropped_by_reason": {}
+ },
+ "dropped": [],
+ "library_sha256": "40dedd20e2c86b3f20c11f52110614d087407669513b02fbde6afea1127d27d2"
+}
