@@ -252,8 +252,11 @@ def fetch_pubmed(pmids):
             first = _text(authors[0].find("LastName")).strip() if authors else ""
             if not first and authors:
                 first = _text(authors[0].find("CollectiveName")).strip()
+            registry = sorted({_text(x).strip().upper() for x in a.findall("DataBankList/DataBank/AccessionNumberList/AccessionNumber")
+                               if re.fullmatch(r"NCT\d{8}", _text(x).strip().upper())}
+                              | set(re.findall(r"NCT\d{8}", " ".join(parts))))
             out[pmid] = {
-                "pmid": pmid, "doi": doi, "pmcid": pmc,
+                "pmid": pmid, "doi": doi, "pmcid": pmc, "registry_ids": registry,
                 "title": _text(a.find("ArticleTitle")).strip(),
                 "journal": _text(a.find("Journal/ISOAbbreviation")).strip() or _text(a.find("Journal/Title")).strip(),
                 "year": year, "month": month, "first_author": first, "n_authors": len(authors),

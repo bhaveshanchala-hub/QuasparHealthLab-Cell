@@ -57,7 +57,19 @@
     "measurements": {
      "peptide_ifn_gamma": "positive_mutant_only",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "detected",
+      [
+       "Fig. 1c,e,g"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -130,7 +142,19 @@
     "measurements": {
      "peptide_ifn_gamma": "positive_mutant_only",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "detected",
+      [
+       "Fig. 1d,f,h"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -203,7 +227,19 @@
     "measurements": {
      "peptide_ifn_gamma": "positive_mutant_only",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "detected",
+      [
+       "Fig. 3d,e"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -271,7 +307,19 @@
     "measurements": {
      "peptide_ifn_gamma": "positive_mutant_only",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "detected",
+      [
+       "Fig. 3d,f"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -322,7 +370,19 @@
     "measurements": {
      "peptide_ifn_gamma": "tested_negative",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "tested_not_detected",
+      [
+       "Fig. 1e"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -373,7 +433,19 @@
     "measurements": {
      "peptide_ifn_gamma": "tested_negative",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "tested_not_detected",
+      [
+       "Fig. 1f"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",

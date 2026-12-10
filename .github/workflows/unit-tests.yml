@@ -82,8 +82,37 @@ jobs:
           python tests/test_helios_evidence.py
           python src/helios_evidence.py library
           python src/helios_evidence.py benchmark --split test
+          python src/helios_evidence.py posthoc
+          python tests/test_helios_encoder.py
           python tests/test_helios_neo.py
           python tests/test_cell_pick.py
           python tests/test_vaccine_induced.py
           python src/vaccine_induced.py demo --arm cd8
           python tests/install_check.py --fresh
+
+  optional-encoder:
+    # The sentence encoder is optional. This job installs it the way a user would (one download of pinned,
+    # hash-checked public model files), then checks that fresh vectors equal the vectors saved in the
+    # repository and that encoding works with the network cut off. NumPy is the only package it needs.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install NumPy only
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy==1.26.4
+      - name: Without the encoder, nothing breaks
+        run: |
+          python src/helios_encoder.py status
+          python tests/test_helios_encoder.py
+      - name: Fetch the pinned model files
+        run: python src/helios_encoder.py fetch
+      - name: With the encoder
+        env:
+          HELIOS_REQUIRE_ENCODER: "1"
+        run: |
+          python src/helios_encoder.py selftest
+          python tests/test_helios_encoder.py

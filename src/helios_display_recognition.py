@@ -184,6 +184,19 @@ def accepted_specimens(header):
 PEPTIDE_POS = ("positive", "positive_mutant_only", "reactive")
 PEPTIDE_NEG = ("tested_negative", "negative", "not_detected")
 PEPTIDE_NOT_TESTED = ("not_tested",)
+# Where the T cells in an assay came from. A result obtained with blood-derived T cells and a result obtained
+# with tumour-derived T cells are two observations, not one: they are kept apart, each with its own source.
+T_CELL_SOURCES = ("peripheral_blood", "tumor_infiltrating", "lymph_node", "engineered_or_expanded",
+                  "healthy_donor", "not_stated")
+NON_AUTOLOGOUS_SOURCES = ("healthy_donor",)
+T_CELL_SOURCE_LABELS = OrderedDict([
+    ("peripheral_blood", "blood-derived T cells"),
+    ("tumor_infiltrating", "tumour-derived T cells (tumour-infiltrating lymphocytes)"),
+    ("lymph_node", "lymph-node-derived T cells"),
+    ("engineered_or_expanded", "engineered T cells"),
+    ("healthy_donor", "T cells from a healthy donor (not the patient's own)"),
+    ("not_stated", "T cells whose origin the record does not state"),
+])
 CALL_POS = ("activated", "recognized", "positive")
 CALL_NEG = ("not_activated", "negative", "no_recognition")
 _BOOL_FIELDS = {"rna": ("gene_expressed", "altered_transcript_detected", "altered_copy_quantified"),
@@ -233,6 +246,9 @@ def validate_record(kind, rec):
                 + ", or null", "invalid_field_value")
         if not _is_num_or_none(rec.get("tetramer_pct")):
             bad("tetramer_pct", rec.get("tetramer_pct"), "a number or null")
+        ts = rec.get("t_cell_source")
+        if ts is not None and ts not in T_CELL_SOURCES:
+            bad("t_cell_source", ts, "one of " + ", ".join(T_CELL_SOURCES) + ", or null", "invalid_field_value")
         ar = rec.get("autologous_recognition")
         if ar is not None and not isinstance(ar, dict):
             bad("autologous_recognition", ar, "a JSON object or null")
@@ -247,6 +263,10 @@ def validate_record(kind, rec):
             if not _is_bool_or_none(ar.get("higher_is_positive")):
                 bad("autologous_recognition.higher_is_positive", ar.get("higher_is_positive"),
                     "true, false or null")
+            ats = ar.get("t_cell_source")
+            if ats is not None and ats not in T_CELL_SOURCES:
+                bad("autologous_recognition.t_cell_source", ats, "one of " + ", ".join(T_CELL_SOURCES) + ", or null",
+                    "invalid_field_value")
     return problems
 
 
@@ -619,6 +639,47 @@ def _prov_src_line(provenance):
     return line or None
 
 
+def _t_cell_source(rec):
+    return rec.get("t_cell_source") or "not_stated"
+
+
+def separable_by_t_cell_source(pairs):
+    """True when records that disagree were obtained with T cells from different, stated sources and every
+    source agrees with itself. Then the disagreement is two observations, not a conflict. Records whose T-cell
+    source is not stated can never be separated: a disagreement among them stays a conflict."""
+    by = OrderedDict()
+    for rec, _prov in pairs:
+        by.setdefault(_t_cell_source(rec), set()).add(peptide_response_state(rec.get("peptide_ifn_gamma")))
+    return len(by) > 1 and "not_stated" not in by and all(len(v) == 1 for v in by.values())
+
+
+def _peptide_observations(pairs):
+    """One observation per T-cell source, each with its own result, figure, specimen and source reference."""
+    out = OrderedDict()
+    for rec, prov in pairs:
+        st = peptide_response_state(rec.get("peptide_ifn_gamma"))
+        if st == "unknown":
+            continue
+        key = _t_cell_source(rec)
+        o = out.setdefault(key, OrderedDict([
+            ("t_cell_source", key), ("t_cell_source_label", T_CELL_SOURCE_LABELS[key]),
+            ("autologous", key not in NON_AUTOLOGOUS_SOURCES), ("state", st), ("values", []), ("figures", []),
+            ("specimens", []), ("source_refs", []), ("details", [])]))
+        if st != o["state"]:
+            o["state"] = "conflict"
+        for field, value in (("values", rec.get("peptide_ifn_gamma")), ("figures", rec.get("peptide_figure")),
+                             ("specimens", prov.get("specimen")), ("details", rec.get("detail"))):
+            if value and value not in o[field]:
+                o[field].append(value)
+        ref = _ref(prov.get("source"), rec.get("peptide_figure"))
+        if (ref.get("doi") or ref.get("citation") or ref.get("location")) and ref not in o["source_refs"]:
+            o["source_refs"].append(ref)
+    return list(out.values())
+
+
+_OBS_WORDS = {"detected": "detected", "tested_not_detected": "tested, not detected", "conflict": "conflicting records"}
+
+
 def _peptide_cell(pairs):
     if isinstance(pairs, dict):  # tolerate a bare record (used by tests)
         pairs = [(pairs, OrderedDict([("specimen", None)]))]
@@ -630,6 +691,29 @@ def _peptide_cell(pairs):
     tet = rec.get("tetramer_pct")
     meas = OrderedDict([("peptide_ifn_gamma", value), ("tetramer_pct", tet)])
     what = rec.get("peptide_assay") or prov0.get("peptide_assay") or f"peptide T-cell assay ({NOT_DECLARED})"
+    obs = _peptide_observations(pairs)
+    states = {o["state"] for o in obs}
+    if len(obs) > 1 and len(states) > 1:
+        # Different T-cell sources gave different results: report each, never merge them into one call.
+        own = [o for o in obs if o["autologous"]]
+        if any(o["state"] == "detected" for o in own):
+            st = "detected"
+        elif any(o["state"] == "tested_not_detected" for o in own):
+            st = "tested_not_detected"
+        else:
+            st = "unknown"
+        parts = [f"{_OBS_WORDS[o['state']]} with {o['t_cell_source_label']}"
+                 + (f" ({'; '.join(o['figures'])})" if o["figures"] else "") for o in obs]
+        lead = {"detected": "peptide-specific T-cell response ",
+                "tested_not_detected": "no peptide-specific response with the patient's own T cells: ",
+                "unknown": "not tested with the patient's own T cells: "}[st]
+        cell = _cell(st, lead + "; ".join(parts) + ". The result depends on where the T cells came from.",
+                     what, [f for o in obs for f in o["figures"]], provenance,
+                     note=" ".join(d for o in obs for d in o["details"]) or None, measurements=meas,
+                     source_refs=[r for o in obs for r in o["source_refs"]])
+        cell["by_t_cell_source"] = obs
+        cell["differs_by_t_cell_source"] = True
+        return cell
     st = peptide_response_state(value)
     if st == "unknown":
         why = ("reported as not tested" if value in PEPTIDE_NOT_TESTED else
@@ -638,14 +722,25 @@ def _peptide_cell(pairs):
                      note=rec.get("detail"), measurements=meas)
     fig = rec.get("peptide_figure")
     refs = [_ref(prov0.get("source"), fig)]
-    if st == "detected":
+    only_donor = bool(obs) and not any(o["autologous"] for o in obs)
+    if only_donor:
+        # A response seen only with another person's T cells says nothing about this patient's own T cells.
+        cell = _cell("unknown", f"not tested with the patient's own T cells; {_OBS_WORDS[obs[0]['state']]} with "
+                                f"{obs[0]['t_cell_source_label']}", what, [fig], provenance, note=rec.get("detail"),
+                     measurements=meas, source_refs=refs)
+    elif st == "detected":
         scope = " (mutant peptide only)" if value == "positive_mutant_only" else ""
         extra = f"; {tet}% multimer/tetramer-positive (abundance)" if tet is not None else ""
         result = f"peptide-specific T-cell response detected{scope}{extra}"
+        cell = _cell(st, result, what, [fig], provenance, note=rec.get("detail"), measurements=meas,
+                     source_refs=refs)
     else:
         result = "tested; no detectable peptide-specific response (not reactive)"
-    return _cell(st, result, what, [fig], provenance, note=rec.get("detail"), measurements=meas,
-                 source_refs=refs)
+        cell = _cell(st, result, what, [fig], provenance, note=rec.get("detail"), measurements=meas,
+                     source_refs=refs)
+    cell["by_t_cell_source"] = obs
+    cell["differs_by_t_cell_source"] = False
+    return cell
 
 
 def _recognition_cell(pairs):
@@ -737,6 +832,9 @@ def build_matrix(case, conflicts_out=None, origin=ORIGIN_LOCAL):
             pairs = cols.get(col, [])
             informative = [(rec, p) for rec, p in pairs if _informative(col, rec)]
             sigs = {_sig(col, rec) for rec, _p in informative}
+            if len(sigs) > 1 and col == "peptide_tcell" and separable_by_t_cell_source(informative):
+                row[col] = _peptide_cell(informative)
+                continue
             if len(sigs) > 1:
                 conflicts.append(OrderedDict([("candidate_id", cid), ("column", col),
                                               ("values", sorted({_describe_value(col, rec)
@@ -789,6 +887,10 @@ def build_matrix(case, conflicts_out=None, origin=ORIGIN_LOCAL):
             ("killing", "Killing measured for a mixed T-cell group is shown at group level. An individual "
                         "candidate's share is not measured unless the study reports it; abundance is not a "
                         "killing share."),
+            ("t_cell_source", "Blood-derived and tumour-derived T cells are different observations. When a record "
+                              "states where the T cells came from, each source is reported separately with its "
+                              "own figure and specimen; a response seen only with a healthy donor's T cells is "
+                              "never counted as the patient's own."),
             ("display_vs_recognition", "Display and recognition can disagree: a peptide can be displayed "
                                        "on HLA yet elicit no detectable T-cell response."),
         ])),
@@ -919,6 +1021,13 @@ def compare_independent(key, matrix=None):
         if mine != theirs:
             items.append(OrderedDict([("kind", "headline"), ("candidate_id", None), ("column", name),
                                       ("helios", mine), ("independent", theirs)]))
+    by_source = OrderedDict()
+    for cid, r in sorted(rows.items()):
+        for o in r["peptide_tcell"].get("by_t_cell_source") or []:
+            by_source.setdefault(o["t_cell_source"], OrderedDict([("detected", []), ("tested_not_detected", [])]))
+            if o["state"] in ("detected", "tested_not_detected"):
+                by_source[o["t_cell_source"]][o["state"]].append(cid)
+    heads["peptide_reactive"]["helios_by_t_cell_source"] = by_source
     rulings = {(a.get("kind"), a.get("candidate_id"), a.get("column")): a for a in adj.get("items", [])}
     for it in items:
         r = rulings.get((it["kind"], it["candidate_id"], it["column"]))
@@ -934,6 +1043,7 @@ def compare_independent(key, matrix=None):
         ("independent_reader_uncertainties", ref.get("reader_uncertainties", [])),
         ("not_represented", (_load(PUBLISHED_DIR / key / "bundle.json").get("not_represented") or [])),
         ("first_pass", adj.get("first_pass")),
+        ("representation_changes", adj.get("representation_changes") or []),
         ("adjudication", adj.get("adjudicated_by")),
     ])
 
@@ -985,6 +1095,8 @@ def independent_report():
                                  f"the first pass because of a gene-symbol spelling difference. All were corrected "
                                  f"to unknown.")])),
         ("first_pass", first),
+        ("representation_changes", OrderedDict((c["case"], c["representation_changes"]) for c in final
+                                               if c["representation_changes"])),
         ("final", final),
     ])
 
@@ -1011,6 +1123,7 @@ def lock_reference(key):
                                   ("sources", [OrderedDict([("doi", r.get("doi")), ("location", r.get("location"))])
                                                for r in (cell.get("source_refs") or [])]),
                                   ("measurements", cell.get("measurements") or OrderedDict())])
+        c["peptide_tcell"]["by_t_cell_source"] = _by_source_key(row["peptide_tcell"])
         cands.append(c)
     ref = OrderedDict([
         ("format", "qhl-display-recognition-reference/3"),
@@ -1035,6 +1148,12 @@ def lock_reference(key):
 
 
 # ---------------------------------------------------------------- verification
+def _by_source_key(cell):
+    """The per-source observations of a peptide cell in a comparable form: source, result, figures, specimens."""
+    return [[o["t_cell_source"], o["state"], list(o["figures"]), list(o["specimens"])]
+            for o in (cell.get("by_t_cell_source") or [])]
+
+
 def _src_key(refs):
     return sorted((str(r.get("doi") or ""), str(r.get("location") or "")) for r in (refs or []))
 
@@ -1094,6 +1213,10 @@ def verify(matrix=None, reference=None):
             kind = "attribution" if col == "killing" else "measurement"
             for k in sorted(set(wm) | set(gm)):
                 compare(cid, f"{col}.{k}", kind, wm.get(k), gm.get(k))
+            if col == "peptide_tcell" and "by_t_cell_source" in want:
+                # each T-cell source is its own observation: source, result, figure and specimen must all hold
+                compare(cid, "peptide_tcell.by_t_cell_source", "t_cell_source", want["by_t_cell_source"],
+                        _by_source_key(cell))
     for cid in ref_by_id:
         if cid not in seen:
             disagreements.append(OrderedDict([("candidate_id", cid), ("column", "*"), ("kind", "state"),
@@ -1266,6 +1389,7 @@ def product_payload(matrix=None):
                 ("corrected_after_first_pass", sum(1 for d in adj.get("first_pass", [])
                                                    if d["ruling"] == "helios_wrong_corrected")),
                 ("not_represented", c["not_represented"]),
+                ("representation_changes", c["representation_changes"]),
                 ("caveat", "The independent reader and the adjudication were automated, not expert review. "
                            "This compares a rendering with a publication; it is not predictive validation."),
             ])
@@ -1311,6 +1435,16 @@ def _print_matrix(m):
         print(f"Group killing [{g.get('group_id')}] (specimen {g.get('specimen')}): "
               f"members {', '.join(g['members'])}; individual share measured="
               f"{g.get('individual_share_measured')}")
+    split = [(r["candidate_id"], r["peptide_tcell"]) for r in m["rows"]
+             if len(r["peptide_tcell"].get("by_t_cell_source") or []) > 1]
+    if split:
+        print("Peptide T-cell results by where the T cells came from (each is a separate observation):")
+        for cid, c in split:
+            mark = "  DIFFERS BY SOURCE" if c.get("differs_by_t_cell_source") else ""
+            print(f"  {cid}{mark}")
+            for o in c["by_t_cell_source"]:
+                print(f"     - {o['t_cell_source_label']}: {_OBS_WORDS[o['state']]}"
+                      f" [{'; '.join(o['figures'])}] specimen {', '.join(o['specimens'])}")
     for k in ("rejected_records", "conflicts", "foreign_groups"):
         if m.get(k):
             print(f"\n{k}: {len(m[k])}")

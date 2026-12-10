@@ -85,6 +85,8 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 .ev-src{font-size:.8rem;color:var(--muted)}.ev-empty{color:var(--muted)}
 .hx-metric{display:inline-flex;flex-direction:column;gap:2px;margin:0 22px 8px 0}.hx-metric .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}.hx-metric .k{font-size:.78rem;color:var(--muted)}
 .hx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:720px){.hx-two{grid-template-columns:1fr}}
+  .dr-by-source { margin: 4px 0; padding: 4px 6px; border-left: 2px solid var(--line, #d0d7de); }
+  .dr-source-line { margin: 2px 0; }
 </style>
 <header><span class="mark" aria-hidden="true">H</span><span class="brand">Helios Lab</span><span> / Quaspar Health Lab · research workspace</span></header>
 <main>
@@ -2373,6 +2375,21 @@ function drCell(c) {
   td.append(drBadge(c.state));
   if (c.specimen) td.append(tag("muted", "specimen " + c.specimen));
   td.append(el("div", {class: "fine", text: c.result || ""}));
+  const bySrc = c.by_t_cell_source || [];
+  if (bySrc.length > 1 || (bySrc.length === 1 && bySrc[0].t_cell_source !== "not_stated")) {
+    // Blood-derived and tumour-derived T cells are separate observations: one line each, with its own source.
+    const box = el("div", {class: "dr-by-source"});
+    if (c.differs_by_t_cell_source) box.append(el("div", {class: "fine", style: "font-weight:600", text: "Differs by where the T cells came from:"}));
+    for (const o of bySrc) {
+      const line = el("div", {class: "fine dr-source-line"});
+      line.append(drBadge(o.state));
+      line.append(document.createTextNode(" " + o.t_cell_source_label
+        + (o.figures.length ? " — " + o.figures.join("; ") : "")
+        + (o.specimens.length ? " · specimen " + o.specimens.join(", ") : "")));
+      box.append(line);
+    }
+    td.append(box);
+  }
   if (c.note) td.append(el("div", {class: "fine", style: "color:var(--muted)", text: c.note}));
   if (c.what_tested) td.append(el("div", {class: "fine", style: "color:var(--muted)", text: "Tested: " + c.what_tested}));
   for (const s of (c.sources || [])) td.append(el("div", {class: "fine", style: "color:var(--muted)", text: "Source: " + s}));

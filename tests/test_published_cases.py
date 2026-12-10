@@ -122,12 +122,89 @@ def test_comparison_numbers_and_individual_discrepancies():
     assert set(got) == set(NEW)
     assert (got["4095"]["cells_agree"], got["4095"]["cells_compared"], len(got["4095"]["discrepancies"])) == (5, 5, 0)
     assert (got["4136"]["cells_agree"], got["4136"]["cells_compared"], len(got["4136"]["discrepancies"])) == (20, 20, 2)
-    assert (got["Mel15"]["cells_agree"], got["Mel15"]["cells_compared"], len(got["Mel15"]["discrepancies"])) == (34, 35, 3)
+    assert (got["Mel15"]["cells_agree"], got["Mel15"]["cells_compared"], len(got["Mel15"]["discrepancies"])) == (35, 35, 1)
     for c in got.values():
         for d in c["discrepancies"]:
             assert d["ruling"] and d["ruling_note"], (c["case"], d)   # every remaining difference is explained
     kinds = sorted((d["kind"], d["candidate_id"], d["column"]) for d in got["Mel15"]["discrepancies"])
-    assert ("state", "NCAPG2_P333L", "peptide_tcell") in kinds
+    assert kinds == [("candidate_naming", "MAP3K9_E689K", None)]
+    # The agreement on NCAPG2 came from a change of representation made after the difference had been seen;
+    # the record says so and keeps the earlier numbers.
+    ch = got["Mel15"]["representation_changes"]
+    assert len(ch) == 1 and ch[0]["candidate_id"] == "NCAPG2_P333L" and "not an independent confirmation" in ch[0]["what_this_does_not_show"]
+    adj = _load(PUB / "Mel15" / "adjudication.json")
+    assert adj["first_pass_summary"] == {"cells_compared": 30, "cells_agree": 25, "discrepancies": 8}
+
+
+def test_blood_and_tumour_t_cells_are_separate_observations():
+    """Mel15 NCAPG2: blood-derived T cells responded to the peptide, tumour-derived T cells did not. The cell
+    must show both observations, each with its own figure and specimen, and must not call a conflict or merge
+    them into a single unqualified result."""
+    m = dr.build_published_matrix("Mel15")
+    rows = {r["candidate_id"]: r for r in m["rows"]}
+    cell = rows["NCAPG2_P333L"]["peptide_tcell"]
+    obs = {o["t_cell_source"]: o for o in cell["by_t_cell_source"]}
+    assert set(obs) == {"peripheral_blood", "tumor_infiltrating"}
+    assert obs["peripheral_blood"]["state"] == "detected" and obs["peripheral_blood"]["figures"] == ["Fig. 5d,e,g"]
+    assert obs["peripheral_blood"]["specimens"] == ["PBMC_serial"]
+    assert obs["tumor_infiltrating"]["state"] == "tested_not_detected" and obs["tumor_infiltrating"]["figures"] == ["Fig. 6g"]
+    assert obs["tumor_infiltrating"]["specimens"] == ["resection_day792_796"]
+    for o in obs.values():
+        assert o["source_refs"] and o["source_refs"][0]["doi"] == "10.1038/ncomms13404"
+    assert cell["differs_by_t_cell_source"] is True and cell["state"] == "detected"
+    assert "blood-derived" in cell["result"] and "tumour-derived" in cell["result"] and "not detected" in cell["result"]
+    assert not m["conflicts"]
+    # SYTL4 agrees across sources: still two observations, no difference flagged.
+    s = rows["SYTL4_S363F"]["peptide_tcell"]
+    assert len(s["by_t_cell_source"]) == 2 and s["differs_by_t_cell_source"] is False
+    # The regression lock holds the per-source observations: swapping the sources must be detected.
+    m2 = copy.deepcopy(m)
+    for r in m2["rows"]:
+        if r["candidate_id"] == "NCAPG2_P333L":
+            r["peptide_tcell"]["by_t_cell_source"].reverse()
+            a, b = r["peptide_tcell"]["by_t_cell_source"]
+            a["t_cell_source"], b["t_cell_source"] = b["t_cell_source"], a["t_cell_source"]
+    ok, _, _, dis = dr.verify(m2)
+    assert not ok and any(d["kind"] == "t_cell_source" for d in dis)
+
+
+def _mini_case(records):
+    bundle = _load(PUB / "Mel15" / "bundle.json")
+    b = copy.deepcopy(bundle)
+    b["tcell"]["records"] = records
+    inputs = dr.inputs_from_bundle(b)
+    dr._inject_rna_sources(inputs)
+    return dr.build_matrix(dr.assemble_case(inputs, bundle=b), origin=dr.ORIGIN_UPLOAD)
+
+
+def test_results_from_different_t_cell_sources_never_merge_silently():
+    pos = {"candidate_id": "NCAPG2_P333L", "specimen": "PBMC_serial", "peptide_ifn_gamma": "positive", "peptide_figure": "A"}
+    neg = {"candidate_id": "NCAPG2_P333L", "specimen": "resection_day792_796", "peptide_ifn_gamma": "tested_negative", "peptide_figure": "B"}
+    row = lambda m: [r for r in m["rows"] if r["candidate_id"] == "NCAPG2_P333L"][0]["peptide_tcell"]
+    # 1. No source stated: a disagreement cannot be separated and stays a conflict.
+    m = _mini_case([dict(pos), dict(neg)])
+    assert row(m)["state"] == "conflict" and m["conflicts"]
+    # 2. One source stated, the other not: still a conflict.
+    m = _mini_case([dict(pos, t_cell_source="peripheral_blood"), dict(neg)])
+    assert row(m)["state"] == "conflict"
+    # 3. The same source disagrees with itself: a real conflict.
+    m = _mini_case([dict(pos, t_cell_source="peripheral_blood"), dict(neg, t_cell_source="peripheral_blood")])
+    assert row(m)["state"] == "conflict"
+    # 4. Tumour-derived positive, blood-derived negative: two observations; the negative stays visible.
+    m = _mini_case([dict(pos, t_cell_source="tumor_infiltrating"), dict(neg, t_cell_source="peripheral_blood")])
+    c = row(m)
+    assert c["state"] == "detected" and c["differs_by_t_cell_source"] and not m["conflicts"]
+    assert [o["state"] for o in c["by_t_cell_source"]] == ["detected", "tested_not_detected"]
+    # 5. A response seen only with a healthy donor's T cells is never the patient's own response.
+    m = _mini_case([dict(pos, t_cell_source="healthy_donor"), dict(neg, t_cell_source="peripheral_blood")])
+    c = row(m)
+    assert c["state"] == "tested_not_detected" and "healthy donor" in c["result"]
+    m = _mini_case([dict(pos, t_cell_source="healthy_donor")])
+    c = row(m)
+    assert c["state"] == "unknown" and "not tested with the patient's own T cells" in c["result"]
+    # 6. An unknown source word is rejected, not guessed.
+    m = _mini_case([dict(pos, t_cell_source="spleen")])
+    assert any(r.get("field") == "t_cell_source" for r in m["rejected_records"]), m["rejected_records"]
 
 
 def test_first_pass_is_preserved_item_by_item():
@@ -152,7 +229,8 @@ def test_committed_report_matches_a_fresh_run():
     assert rep["final"] == fresh, "independent-comparison.json is stale; rebuild it"
     t = rep["totals"]
     assert t["first_pass"] == {"cells_compared": 55, "cells_agree": 50, "discrepancies": 10}
-    assert t["final"] == {"cells_compared": 60, "cells_agree": 59, "discrepancies": 5}
+    assert t["final"] == {"cells_compared": 60, "cells_agree": 60, "discrepancies": 3}
+    assert list(rep["representation_changes"]) == ["Mel15"]
     assert t["helios_errors_found_and_corrected"] == 6
     assert "not predictive validation" in rep["what_this_is_not"].lower()
 
@@ -176,11 +254,12 @@ def test_cli_commands():
     for k in NEW:
         assert f"{k}: agrees with its regression lock" in r.stdout
     r = run("compare-independent")
-    assert r.returncode == 0 and "Mel15: 34/35 cells agree" in r.stdout and "4095: 5/5" in r.stdout, r.stdout
+    assert r.returncode == 0 and "Mel15: 35/35 cells agree" in r.stdout and "4095: 5/5" in r.stdout, r.stdout
     r = run("lock-reference", "--case", dr.CASE_ID)
     assert r.returncode == 2 and "REFUSED" in r.stderr
     r = run("show", "--case", "Mel15")
-    assert r.returncode == 0 and "CONFLICT" in r.stdout and "SYTL4_S363F" in r.stdout
+    assert r.returncode == 0 and "DIFFERS BY SOURCE" in r.stdout and "SYTL4_S363F" in r.stdout
+    assert "blood-derived T cells: detected" in r.stdout and "tumour-infiltrating lymphocytes): tested, not detected" in r.stdout
 
 
 def main():

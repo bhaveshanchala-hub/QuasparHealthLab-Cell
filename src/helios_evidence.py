@@ -355,12 +355,21 @@ class Index:
         n = np.linalg.norm(p)
         return [0.0] * self.N if n < 1e-12 else [float(x) for x in (m["P"] @ (p / n))]
 
-    # ---- neural sentence-encoder vectors (cached; benchmark questions only unless the encoder is installed)
-    def neural_scores(self, question_id):
+    # ---- neural sentence-encoder vectors: saved vectors for benchmark questions; any other text is encoded on
+    # the spot when the optional local encoder is installed (helios_encoder), and is unavailable otherwise.
+    def neural_scores(self, question_id=None, text=None):
         e = self.embeddings
-        if not e or question_id not in e.get("questions", {}):
+        if not e:
             return None
-        qv = e["questions"][question_id]
+        qv = e.get("questions", {}).get(question_id) if question_id else None
+        if qv is None and text:
+            import helios_encoder
+            enc = helios_encoder.get()
+            if enc is None:
+                return None
+            qv = [float(x) for x in enc.encode([text])[0]]
+        if qv is None:
+            return None
         return [sum(a * b for a, b in zip(qv, e["passages"][cid])) if cid in e["passages"] else 0.0
                 for cid in self.ids]
 
@@ -549,7 +558,7 @@ def scores_for(method, index, question, model):
         s = index.lsa_scores(text, model["lsa_k"])
         return s, max(s)
     if method == "semantic_neural":
-        s = index.neural_scores(question.get("id"))
+        s = index.neural_scores(question.get("id"), text)
         return (s, max(s)) if s is not None else (None, None)
     if method == "trained_existing":
         corpus = index.legacy_corpus()
@@ -1095,6 +1104,66 @@ def review_sheet(write=True):
 
 # ------------------------------------------------------------------------------------------------------ CLI
 
+# ---------------------------------------------------------------------- a post-hoc hypothesis, kept as one
+
+POSTHOC_PATH = EXP / "posthoc-combined-abstention.json"
+
+
+def posthoc_combined_abstention(write=True):
+    """Recompute, from the SAVED per-question records only, a rule that was found after the held-out results
+    had been inspected: keep kg_guarded's ranking, but decline whenever kg_guarded OR semantic_neural declines.
+
+    It is recorded as a hypothesis. It was chosen by looking at the held-out questions, so its held-out number
+    is not a test of it, and it is not the method in use. It is tested, once, on new questions in
+    experiments/evidence-library-2.
+    """
+    bench = json.loads(BENCHMARK_PATH.read_text())
+    out = {"format": "qhl-evidence-library-posthoc/1", "status": "post-hoc hypothesis; not promoted",
+           "rule": "Use the kg_guarded ranking. Decline when kg_guarded declines or when semantic_neural declines.",
+           "why_it_is_not_evidence": (
+               "The rule was proposed after the held-out results of evidence library 1 had been read. A rule picked "
+               "by looking at a test set will look good on that test set whether or not it is better. The numbers "
+               "below reproduce the observation exactly; they do not validate it."),
+           "how_it_is_tested": "Registered as a hypothesis for the fresh evaluation in experiments/evidence-library-2, "
+                               "scored once on questions written after this record.",
+           "source_records": "experiments/evidence-library-1/benchmark.json (per_question)",
+           "model_sha256": bench["model_sha256"], "splits": {}}
+    for split in ("dev", "test"):
+        pq = bench[split]["per_question"]
+        kg = {r["id"]: r for r in pq["kg_guarded"]}
+        nn = {r["id"]: r for r in pq["semantic_neural"]}
+        rows, gained, lost = [], [], []
+        for qid, r in kg.items():
+            answered = bool(r["answered"] and nn[qid]["answered"])
+            correct = bool(answered and r["correct"]) if r["answerable"] else (not answered)
+            rows.append({"id": qid, "category": r["category"], "answerable": r["answerable"],
+                         "answered": answered, "top": r["top"] if answered else None, "correct": correct})
+            if correct and not r["correct"]:
+                gained.append(qid)
+            if r["correct"] and not correct:
+                lost.append(qid)
+        n = len(rows)
+        base = sum(bool(r["correct"]) for r in kg.values())
+        comb = sum(r["correct"] for r in rows)
+        ans = [r for r in rows if r["answerable"]]
+        noans = [r for r in rows if not r["answerable"]]
+        out["splits"][split] = {
+            "n_questions": n, "kg_guarded_correct": base, "combined_correct": comb,
+            "questions_gained": sorted(gained), "questions_lost": sorted(lost),
+            "mcnemar_exact_p": _mcnemar_exact(len(gained), len(lost)),
+            "combined_correct_ci95": _wilson(comb, n),
+            "declined_when_no_answer": [sum(not r["answered"] for r in noans), len(noans)],
+            "declined_when_an_answer_exists": [sum(not r["answered"] for r in ans), len(ans)],
+            "unsupported_conclusions": sum(r["answered"] and not r["correct"] for r in rows),
+            "by_category": {c: [sum(r["correct"] for r in rows if r["category"] == c),
+                                sum(1 for r in rows if r["category"] == c)]
+                            for c in sorted({r["category"] for r in rows})},
+            "per_question": rows}
+    if write:
+        POSTHOC_PATH.write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1110,7 +1179,17 @@ def main(argv=None):
     b = sub.add_parser("benchmark")
     b.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     sub.add_parser("review-sheet")
+    sub.add_parser("posthoc")
     a = ap.parse_args(argv)
+
+    if a.cmd == "posthoc":
+        r = posthoc_combined_abstention()
+        print(r["status"])
+        for sp, v in r["splits"].items():
+            print(f"  {sp}: kg_guarded {v['kg_guarded_correct']}/{v['n_questions']} -> combined "
+                  f"{v['combined_correct']}/{v['n_questions']} (gained {len(v['questions_gained'])}, "
+                  f"lost {len(v['questions_lost'])}, exact p={v['mcnemar_exact_p']:.4f})")
+        return 0
 
     if a.cmd == "library":
         lib = load_library()

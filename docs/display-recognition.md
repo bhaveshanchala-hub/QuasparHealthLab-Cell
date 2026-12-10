@@ -327,17 +327,38 @@ python tests/test_published_cases.py                                  # 11 check
 | 4136 | 20 / 20 | 2 | Helios lists two named tested-negative peptides (TMEM53, ZC3H3) that the reader left out. The figure legend names both; Helios is supported. |
 | Mel15 | 25 / 30 | 8 | **Five were Helios errors**: recognition of the patient's own tumour was entered as "tested — not detected" for five candidates on the strength of an experiment that used peptide-pulsed target cells, not the patient's tumour. The paper reports no such test, so the correct state is unknown. The other three all come from one gene-symbol spelling (the article prints MAPK3K9; the approved symbol is MAP3K9); that row had the same error and was not compared in the first pass. |
 
-**After correction: 59 of 60 cells agree; 5 differences remain**, each with a ruling in
+**After the first correction: 59 of 60 cells agreed; 5 differences remained.** Two of them were one finding:
+for Mel15 NCAPG2, blood-derived T cells responded to the peptide (Fig. 5d,e,g) while expanded
+tumour-infiltrating T cells did not (Fig. 6g). The matrix had no field for where the T cells came from, so it
+showed a **conflict** where the reader recorded a response.
+
+**After separating the T-cell sources: 60 of 60 cells agree; 3 differences remain**, each with a ruling in
 `published/<key>/adjudication.json` and in `published/independent-comparison.json`:
 
 1. 4136 — TMEM53 listed by Helios only (supported by the paper).
 2. 4136 — ZC3H3 listed by Helios only (supported by the paper).
 3. Mel15 — MAP3K9 vs MAPK3K9 (spelling only).
-4. Mel15 — NCAPG2, peptide-specific T-cell response: Helios shows **conflict**, the reader shows detected.
-   Blood-derived T cells responded; expanded tumour-infiltrating T cells did not. Helios enters each result on
-   its own specimen and has no field for where the T cells came from, so it shows a conflict where the
-   authors' summary counts a response. This difference was introduced by the correction and is kept visible.
-5. Mel15 — the peptide-reactive headline differs for the same reason (Helios: SYTL4; reader: SYTL4 and NCAPG2).
+
+The NCAPG2 cell now holds two observations, each with its own figure and specimen: **detected with
+blood-derived T cells** (specimen `PBMC_serial`) and **tested, not detected with tumour-derived T cells**
+(specimen `resection_day792_796`). The peptide-reactive headline lists NCAPG2 and SYTL4, and the comparison
+also reports the headline per T-cell source (tumour-derived: SYTL4 only). This agreement was reached by
+changing the representation after the difference had been seen. It is a correction, not an independent
+confirmation; the 25/30 and 34/35 figures of the earlier passes are kept in the record
+(`representation_changes` in `adjudication.json`).
+
+### Where the T cells came from
+
+A T-cell record may state `t_cell_source` (`peripheral_blood`, `tumor_infiltrating`, `lymph_node`,
+`engineered_or_expanded`, `healthy_donor` or `not_stated`); an autologous-recognition record may state it too.
+The rules:
+
+* results obtained with T cells from different stated sources are **separate observations**; the cell lists
+  each with its figure, specimen and source and says when they differ;
+* a disagreement between records whose source is not stated, or within one source, is still a **conflict**;
+* a response seen only with a healthy donor's T cells is never counted as the patient's own response;
+* a source word outside the list is rejected, not guessed;
+* the regression lock stores the per-source observations, so swapping or dropping one fails `verify`.
 
 **What this does and does not show.** Six cells were wrong in the first bundle and were found only because a
 second reader worked from the paper alone. The `reference-table.json` files of these three cases are

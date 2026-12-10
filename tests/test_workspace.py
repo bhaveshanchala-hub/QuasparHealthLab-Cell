@@ -1221,7 +1221,7 @@ class DisplayRecognitionApi(Case):
             self.assertLessEqual({"12T", "4095", "4136", "Mel15"}, set(keys))
             status, first = call(server, "GET", "/api/helios/display-recognition?case=12T")
             self.assertEqual((first["reference_kind"], first["independent_comparison"]), ("hand_made", None))
-            want = {"4095": (5, 5, 0), "4136": (20, 20, 2), "Mel15": (34, 35, 3)}
+            want = {"4095": (5, 5, 0), "4136": (20, 20, 2), "Mel15": (35, 35, 1)}
             for key, (agree, compared, differences) in want.items():
                 status, m = call(server, "GET", f"/api/helios/display-recognition?case={key}")
                 self.assertEqual(status, 200, key)

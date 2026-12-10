@@ -170,7 +170,8 @@
     "peptide_ifn_gamma": "positive_mutant_only",
     "peptide_figure": "Fig. 5c,d,h",
     "autologous_recognition": null,
-    "detail": "Recall autologous PBMC T cells (line PBMC-SYTL4-740) recognized mutant but not wild-type peptide; clone PBMC-SYTL4clone1 recognized endogenously processed mutant after minigene transfer. CD8. Responses superior to NCAPG2."
+    "detail": "Recall autologous PBMC T cells (line PBMC-SYTL4-740) recognized mutant but not wild-type peptide; clone PBMC-SYTL4clone1 recognized endogenously processed mutant after minigene transfer. CD8. Responses superior to NCAPG2.",
+    "t_cell_source": "peripheral_blood"
    },
    {
     "candidate_id": "SYTL4_S363F",
@@ -179,11 +180,13 @@
      "assay": "coculture of the autologous PBMC-derived SYTL4-specific T-cell line with cut or digested fresh autologous tumour material from the day-796 metastasis (IFN-gamma)",
      "call": "recognized",
      "basis": "the T-cell line PBMC-SYTL4-740 secreted IFN-gamma on coculture with cut (5 wells) and digested (3 wells) fresh autologous tumour material; unstimulated PBMC served as controls",
-     "source_figure": "Fig. 6f"
+     "source_figure": "Fig. 6f",
+     "t_cell_source": "peripheral_blood"
     },
     "detail": "Recognition of the patient's own fresh tumour material by the autologous SYTL4-specific T-cell line (Fig. 6f). Separately, ex vivo expanded tumour-infiltrating T cells responded to target cells pulsed with the mutant but not the wild-type peptide (Fig. 6g,h); that is a peptide-level result.",
     "peptide_ifn_gamma": "positive_mutant_only",
-    "peptide_figure": "Fig. 6g,h"
+    "peptide_figure": "Fig. 6g,h",
+    "t_cell_source": "tumor_infiltrating"
    },
    {
     "candidate_id": "NCAPG2_P333L",
@@ -191,7 +194,9 @@
     "peptide_ifn_gamma": "positive_mutant_only",
     "peptide_figure": "Fig. 5d,e,g",
     "autologous_recognition": null,
-    "detail": "Recall autologous PBMC T cells (line PBMC-NCAPG2-546) expanded and stained multimer-positive; wild-type not recognized. CD8. Response quality inferior to SYTL4."
+    "detail": "Recall autologous PBMC T cells (line PBMC-NCAPG2-546) expanded and stained multimer-positive; wild-type not recognized. CD8. Response quality inferior to SYTL4.",
+    "t_cell_source": "peripheral_blood",
+    "t_cell_source_detail": "autologous PBMC after prolonged peptide stimulation (line PBMC-NCAPG2-546); Fig. 5d,e,g"
    },
    {
     "candidate_id": "NCAPG2_P333L",
@@ -199,7 +204,9 @@
     "autologous_recognition": null,
     "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the NCAPG2 mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
     "peptide_ifn_gamma": "tested_negative",
-    "peptide_figure": "Fig. 6g"
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating",
+    "t_cell_source_detail": "ex vivo expanded tumour-infiltrating lymphocytes from the day-796 lung metastasis; Fig. 6g"
    },
    {
     "candidate_id": "AKAP6_M1482I",
@@ -207,7 +214,8 @@
     "peptide_ifn_gamma": "tested_negative",
     "peptide_figure": "Fig. 5d",
     "autologous_recognition": null,
-    "detail": "The patient's own PBMC did not expand AKAP6-specific T cells (only SYTL4 and NCAPG2 expanded). AKAP6 was immunogenic only in a matched allogeneic healthy donor (see not_represented)."
+    "detail": "The patient's own PBMC did not expand AKAP6-specific T cells (only SYTL4 and NCAPG2 expanded). AKAP6 was immunogenic only in a matched allogeneic healthy donor (see not_represented).",
+    "t_cell_source": "peripheral_blood"
    },
    {
     "candidate_id": "AKAP6_M1482I",
@@ -215,7 +223,8 @@
     "autologous_recognition": null,
     "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the AKAP6 mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
     "peptide_ifn_gamma": "tested_negative",
-    "peptide_figure": "Fig. 6g"
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating"
    },
    {
     "candidate_id": "RBPMS_P46L",
@@ -223,7 +232,8 @@
     "peptide_ifn_gamma": "tested_negative",
     "peptide_figure": "Fig. 5d",
     "autologous_recognition": null,
-    "detail": "The patient's own PBMC did not expand RBPMS-specific T cells ('but not for other peptides', Fig. 5d)."
+    "detail": "The patient's own PBMC did not expand RBPMS-specific T cells ('but not for other peptides', Fig. 5d).",
+    "t_cell_source": "peripheral_blood"
    },
    {
     "candidate_id": "RBPMS_P46L",
@@ -231,7 +241,8 @@
     "autologous_recognition": null,
     "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the RBPMS mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
     "peptide_ifn_gamma": "tested_negative",
-    "peptide_figure": "Fig. 6g"
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating"
    },
    {
     "candidate_id": "SEC23A_P52L",
@@ -239,7 +250,8 @@
     "peptide_ifn_gamma": "tested_negative",
     "peptide_figure": "Fig. 5d",
     "autologous_recognition": null,
-    "detail": "The patient's own PBMC did not expand SEC23A-specific T cells ('but not for other peptides', Fig. 5d)."
+    "detail": "The patient's own PBMC did not expand SEC23A-specific T cells ('but not for other peptides', Fig. 5d).",
+    "t_cell_source": "peripheral_blood"
    },
    {
     "candidate_id": "SEC23A_P52L",
@@ -247,7 +259,8 @@
     "autologous_recognition": null,
     "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the SEC23A mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
     "peptide_ifn_gamma": "tested_negative",
-    "peptide_figure": "Fig. 6g"
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating"
    },
    {
     "candidate_id": "MAP3K9_E689K",
@@ -255,7 +268,8 @@
     "peptide_ifn_gamma": "tested_negative",
     "peptide_figure": "Fig. 5d",
     "autologous_recognition": null,
-    "detail": "The patient's own PBMC did not expand MAP3K9-specific T cells ('but not for other peptides', Fig. 5d)."
+    "detail": "The patient's own PBMC did not expand MAP3K9-specific T cells ('but not for other peptides', Fig. 5d).",
+    "t_cell_source": "peripheral_blood"
    },
    {
     "candidate_id": "MAP3K9_E689K",
@@ -263,7 +277,8 @@
     "autologous_recognition": null,
     "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the MAP3K9 mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
     "peptide_ifn_gamma": "tested_negative",
-    "peptide_figure": "Fig. 6g"
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating"
    },
    {
     "candidate_id": "H3F3C_T4I",
@@ -271,7 +286,8 @@
     "peptide_ifn_gamma": "tested_negative",
     "peptide_figure": "Fig. 5d",
     "autologous_recognition": null,
-    "detail": "The patient's own PBMC did not expand H3F3C-specific T cells ('but not for other peptides', Fig. 5d)."
+    "detail": "The patient's own PBMC did not expand H3F3C-specific T cells ('but not for other peptides', Fig. 5d).",
+    "t_cell_source": "peripheral_blood"
    },
    {
     "candidate_id": "H3F3C_T4I",
@@ -279,7 +295,8 @@
     "autologous_recognition": null,
     "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the H3F3C mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
     "peptide_ifn_gamma": "tested_negative",
-    "peptide_figure": "Fig. 6g"
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating"
    }
   ]
  },
@@ -288,7 +305,6 @@
   "AKAP6 M1482I was immunogenic and cytotoxic only in a matched allogeneic HLA-matched healthy-donor T-cell line (HD1-AKAP6) against peptide-pulsed / minigene-transduced LCL1, with mutant and wild-type cytotoxicity comparable (Fig. 7d,e). These are allogeneic healthy-donor T cells, not the patient's own; AKAP6 drew no autologous (PBMC or TIL) response, so it is entered only as autologous tested-negative.",
   "CD4 vs CD8: the Mel15 autologous responses (SYTL4, NCAPG2) were CD8-mediated; the framework has no field for T-cell subset. No neoantigens were detected in the HLA class II immunopeptidome in this study.",
   "NetMHC prediction context: the MS-identified mutated ligands were mostly not among the top-10 NetMHC-predicted candidates (e.g. AKAP6 rank 55 for HLA-A*03:01, SYTL4 rank 18 for HLA-B*27:05). Because display here is MS-measured, these prediction ranks are not entered in the predicted-binding field; they are recorded only as context.",
-  "Clinical / in-vivo context the matrix cannot hold: prolonged clinical benefit after ipilimumab; a single remaining lung metastasis progressed and was resected at day 796, showing vital PD-L1-expressing tumor areas with T-cell infiltration confined to adjacent regions (T-cell exclusion).",
-  "Source of the T cells: the matrix has one peptide column per candidate and no field for where the T cells came from. For NCAPG2 the blood-derived T cells responded to the peptide (Fig. 5) while the expanded tumour-infiltrating T cells did not (Fig. 6g); the two results are entered on their own specimens and the cell therefore shows a conflict rather than a single call."
+  "Clinical / in-vivo context the matrix cannot hold: prolonged clinical benefit after ipilimumab; a single remaining lung metastasis progressed and was resected at day 796, showing vital PD-L1-expressing tumor areas with T-cell infiltration confined to adjacent regions (T-cell exclusion)."
  ]
 }

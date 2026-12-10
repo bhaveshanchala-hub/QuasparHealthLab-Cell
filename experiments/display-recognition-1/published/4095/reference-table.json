@@ -57,7 +57,19 @@
     "measurements": {
      "peptide_ifn_gamma": "positive_mutant_only",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "detected",
+      [
+       "Fig. 2B"
+      ],
+      [
+       "lung_mets_pretreatment"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",

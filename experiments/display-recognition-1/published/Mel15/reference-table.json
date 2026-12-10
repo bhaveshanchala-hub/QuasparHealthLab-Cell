@@ -62,7 +62,29 @@
     "measurements": {
      "peptide_ifn_gamma": "positive_mutant_only",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "detected",
+      [
+       "Fig. 5c,d,h"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "detected",
+      [
+       "Fig. 6g,h"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "detected",
@@ -115,11 +137,45 @@
     }
    },
    "peptide_tcell": {
-    "state": "conflict",
-    "result": "CONFLICTING records for this candidate and column — reconcile before use: reactive [PBMC_serial] vs not reactive [resection_day792_796]",
+    "state": "detected",
+    "result": "peptide-specific T-cell response detected with blood-derived T cells (Fig. 5d,e,g); tested, not detected with tumour-derived T cells (tumour-infiltrating lymphocytes) (Fig. 6g). The result depends on where the T cells came from.",
     "specimen": "PBMC_serial",
-    "sources": [],
-    "measurements": {}
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 5d,e,g"
+     },
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 6g"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "positive_mutant_only",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "detected",
+      [
+       "Fig. 5d,e,g"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -179,7 +235,29 @@
     "measurements": {
      "peptide_ifn_gamma": "tested_negative",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "tested_not_detected",
+      [
+       "Fig. 5d"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -239,7 +317,29 @@
     "measurements": {
      "peptide_ifn_gamma": "tested_negative",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "tested_not_detected",
+      [
+       "Fig. 5d"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -299,7 +399,29 @@
     "measurements": {
      "peptide_ifn_gamma": "tested_negative",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "tested_not_detected",
+      [
+       "Fig. 5d"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -359,7 +481,29 @@
     "measurements": {
      "peptide_ifn_gamma": "tested_negative",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "tested_not_detected",
+      [
+       "Fig. 5d"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -419,7 +563,29 @@
     "measurements": {
      "peptide_ifn_gamma": "tested_negative",
      "tetramer_pct": null
-    }
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "tested_not_detected",
+      [
+       "Fig. 5d"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
    },
    "autologous_recognition": {
     "state": "unknown",
@@ -453,6 +619,7 @@
    "SYTL4_S363F"
   ],
   "peptide_reactive": [
+   "NCAPG2_P333L",
    "SYTL4_S363F"
   ]
  },

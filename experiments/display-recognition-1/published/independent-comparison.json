@@ -27,8 +27,8 @@
   },
   "final": {
    "cells_compared": 60,
-   "cells_agree": 59,
-   "discrepancies": 5
+   "cells_agree": 60,
+   "discrepancies": 3
   },
   "helios_errors_found_and_corrected": 6,
   "helios_errors_note": "5 cells differed from the independent reader in the first pass because Helios had entered a tested negative where the paper reports no such test; 1 more cell with the same error sat in a row that was not compared in the first pass because of a gene-symbol spelling difference. All were corrected to unknown."
@@ -177,6 +177,26 @@
    ]
   }
  },
+ "representation_changes": {
+  "Mel15": [
+   {
+    "change": "T-cell source recorded per observation",
+    "candidate_id": "NCAPG2_P333L",
+    "column": "peptide_tcell",
+    "before": "conflict (the blood-derived and the tumour-derived result were two disagreeing records in one cell)",
+    "after": "detected with blood-derived T cells (Fig. 5d,e,g; specimen PBMC_serial); tested, not detected with tumour-derived T cells (Fig. 6g; specimen resection_day792_796). The two observations are listed separately in the cell, each with its own figure and specimen.",
+    "headline_before": [
+     "SYTL4_S363F"
+    ],
+    "headline_after": [
+     "NCAPG2_P333L",
+     "SYTL4_S363F"
+    ],
+    "why": "Both results are in the paper and they were obtained with T cells from different places. They are two observations, not a contradiction. Every T-cell record of this case now states where its T cells came from (peripheral_blood or tumor_infiltrating), and the matrix reports each source separately instead of merging them or calling a conflict.",
+    "what_this_does_not_show": "The matrix now agrees with the independent reader on this cell and on the peptide-reactive headline. That agreement was reached by changing the representation after the difference had been seen, so it is a correction, not an independent confirmation. The comparison of the first pass (25 of 30 cells) and of the pass after the first correction (34 of 35) are kept above and in independent-comparison.json."
+   }
+  ]
+ },
  "final": [
   {
    "case": "4095",
@@ -198,7 +218,15 @@
      "independent": [
       "KRAS_G12D"
      ],
-     "agree": true
+     "agree": true,
+     "helios_by_t_cell_source": {
+      "not_stated": {
+       "detected": [
+        "KRAS_G12D"
+       ],
+       "tested_not_detected": []
+      }
+     }
     }
    },
    "discrepancies": [],
@@ -220,6 +248,7 @@
     "CD4 vs CD8: the response was mediated by CD8+ T cells; the framework has no field for T-cell subset."
    ],
    "first_pass": [],
+   "representation_changes": [],
    "adjudication": "Automated adjudication: each first-pass difference was checked against the open-access full text of the publication after the first comparison had been saved. This is not expert review."
   },
   {
@@ -248,7 +277,21 @@
       "KIAA0368_S186F",
       "SLC3A2_K94T"
      ],
-     "agree": true
+     "agree": true,
+     "helios_by_t_cell_source": {
+      "not_stated": {
+       "detected": [
+        "CADPS2_R1266H",
+        "CTSB_D159H",
+        "KIAA0368_S186F",
+        "SLC3A2_K94T"
+       ],
+       "tested_not_detected": [
+        "TMEM53_m",
+        "ZC3H3_m"
+       ]
+      }
+     }
     }
    },
    "discrepancies": [
@@ -314,6 +357,7 @@
      "note": "The legend of Fig. 1f names it: no 4-1BB upregulation was observed when the mutant ZC3H3 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
     }
    ],
+   "representation_changes": [],
    "adjudication": "Automated adjudication: each first-pass difference was checked against the open-access full text of the publication after the first comparison had been saved. This is not expert review."
   },
   {
@@ -322,7 +366,7 @@
    "candidates_helios": 7,
    "candidates_independent": 7,
    "cells_compared": 35,
-   "cells_agree": 34,
+   "cells_agree": 35,
    "headlines": {
     "displayed": {
      "helios": [
@@ -347,13 +391,42 @@
     },
     "peptide_reactive": {
      "helios": [
+      "NCAPG2_P333L",
       "SYTL4_S363F"
      ],
      "independent": [
       "NCAPG2_P333L",
       "SYTL4_S363F"
      ],
-     "agree": false
+     "agree": true,
+     "helios_by_t_cell_source": {
+      "peripheral_blood": {
+       "detected": [
+        "NCAPG2_P333L",
+        "SYTL4_S363F"
+       ],
+       "tested_not_detected": [
+        "AKAP6_M1482I",
+        "H3F3C_T4I",
+        "MAP3K9_E689K",
+        "RBPMS_P46L",
+        "SEC23A_P52L"
+       ]
+      },
+      "tumor_infiltrating": {
+       "detected": [
+        "SYTL4_S363F"
+       ],
+       "tested_not_detected": [
+        "AKAP6_M1482I",
+        "H3F3C_T4I",
+        "MAP3K9_E689K",
+        "NCAPG2_P333L",
+        "RBPMS_P46L",
+        "SEC23A_P52L"
+       ]
+      }
+     }
     }
    },
    "discrepancies": [
@@ -365,31 +438,6 @@
      "independent": "MAPK3K9_E689K",
      "ruling": "naming_only",
      "ruling_note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
-    },
-    {
-     "kind": "state",
-     "candidate_id": "NCAPG2_P333L",
-     "column": "peptide_tcell",
-     "helios": "conflict",
-     "independent": "detected",
-     "independent_reports": "The patient's own PBMC-derived T cells responded specifically to NCAPG2 P333L (expansion of PBMC-NCAPG2-546 line, confirmed by specific multimer staining).",
-     "independent_where": "Results / Figs 5d,e,g",
-     "ruling": "both_supported_difference_kept_visible",
-     "ruling_note": "Both readings are in the paper. Blood-derived T cells responded to the NCAPG2 peptide (Fig. 5d,e,g); expanded tumour-infiltrating T cells did not (Fig. 6g). The independent reader recorded the blood result. After the correction above Helios enters each result on its own specimen and shows a conflict instead of a single call, because the matrix has no field for where the T cells came from. The authors' own summary counts NCAPG2 as eliciting a T-cell response; Helios's cell is more cautious than the authors' summary and is kept visible as a difference."
-    },
-    {
-     "kind": "headline",
-     "candidate_id": null,
-     "column": "peptide_reactive",
-     "helios": [
-      "SYTL4_S363F"
-     ],
-     "independent": [
-      "NCAPG2_P333L",
-      "SYTL4_S363F"
-     ],
-     "ruling": "both_supported_difference_kept_visible",
-     "ruling_note": "Both readings are in the paper. Blood-derived T cells responded to the NCAPG2 peptide (Fig. 5d,e,g); expanded tumour-infiltrating T cells did not (Fig. 6g). The independent reader recorded the blood result. After the correction above Helios enters each result on its own specimen and shows a conflict instead of a single call, because the matrix has no field for where the T cells came from. The authors' own summary counts NCAPG2 as eliciting a T-cell response; Helios's cell is more cautious than the authors' summary and is kept visible as a difference."
     }
    ],
    "reported_but_outside_the_five_columns": [
@@ -413,8 +461,7 @@
     "AKAP6 M1482I was immunogenic and cytotoxic only in a matched allogeneic HLA-matched healthy-donor T-cell line (HD1-AKAP6) against peptide-pulsed / minigene-transduced LCL1, with mutant and wild-type cytotoxicity comparable (Fig. 7d,e). These are allogeneic healthy-donor T cells, not the patient's own; AKAP6 drew no autologous (PBMC or TIL) response, so it is entered only as autologous tested-negative.",
     "CD4 vs CD8: the Mel15 autologous responses (SYTL4, NCAPG2) were CD8-mediated; the framework has no field for T-cell subset. No neoantigens were detected in the HLA class II immunopeptidome in this study.",
     "NetMHC prediction context: the MS-identified mutated ligands were mostly not among the top-10 NetMHC-predicted candidates (e.g. AKAP6 rank 55 for HLA-A*03:01, SYTL4 rank 18 for HLA-B*27:05). Because display here is MS-measured, these prediction ranks are not entered in the predicted-binding field; they are recorded only as context.",
-    "Clinical / in-vivo context the matrix cannot hold: prolonged clinical benefit after ipilimumab; a single remaining lung metastasis progressed and was resected at day 796, showing vital PD-L1-expressing tumor areas with T-cell infiltration confined to adjacent regions (T-cell exclusion).",
-    "Source of the T cells: the matrix has one peptide column per candidate and no field for where the T cells came from. For NCAPG2 the blood-derived T cells responded to the peptide (Fig. 5) while the expanded tumour-infiltrating T cells did not (Fig. 6g); the two results are entered on their own specimens and the cell therefore shows a conflict rather than a single call."
+    "Clinical / in-vivo context the matrix cannot hold: prolonged clinical benefit after ipilimumab; a single remaining lung metastasis progressed and was resected at day 796, showing vital PD-L1-expressing tumor areas with T-cell infiltration confined to adjacent regions (T-cell exclusion)."
    ],
    "first_pass": [
     {
@@ -512,6 +559,24 @@
      "ruling": "naming_only",
      "action": "alias recorded; the lists are the same seven candidates",
      "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+    }
+   ],
+   "representation_changes": [
+    {
+     "change": "T-cell source recorded per observation",
+     "candidate_id": "NCAPG2_P333L",
+     "column": "peptide_tcell",
+     "before": "conflict (the blood-derived and the tumour-derived result were two disagreeing records in one cell)",
+     "after": "detected with blood-derived T cells (Fig. 5d,e,g; specimen PBMC_serial); tested, not detected with tumour-derived T cells (Fig. 6g; specimen resection_day792_796). The two observations are listed separately in the cell, each with its own figure and specimen.",
+     "headline_before": [
+      "SYTL4_S363F"
+     ],
+     "headline_after": [
+      "NCAPG2_P333L",
+      "SYTL4_S363F"
+     ],
+     "why": "Both results are in the paper and they were obtained with T cells from different places. They are two observations, not a contradiction. Every T-cell record of this case now states where its T cells came from (peripheral_blood or tumor_infiltrating), and the matrix reports each source separately instead of merging them or calling a conflict.",
+     "what_this_does_not_show": "The matrix now agrees with the independent reader on this cell and on the peptide-reactive headline. That agreement was reached by changing the representation after the difference had been seen, so it is a correction, not an independent confirmation. The comparison of the first pass (25 of 30 cells) and of the pass after the first correction (34 of 35) are kept above and in independent-comparison.json."
     }
    ],
    "adjudication": "Automated adjudication: each first-pass difference was checked against the open-access full text of the publication after the first comparison had been saved. This is not expert review."
