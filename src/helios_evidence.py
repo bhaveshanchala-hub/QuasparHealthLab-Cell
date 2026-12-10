@@ -773,6 +773,21 @@ def _state():
     return _STATE
 
 
+STATEMENT_CHECK_TEXT = {
+    "supported_by_quotation": "The plain-language statement is supported by the quotation shown.",
+    "supported_by_abstract_beyond_quotation": "The plain-language statement is supported by the abstract; part of "
+                                              "it rests on sentences outside the quotation shown.",
+    "revised": "The plain-language statement was reworded after an automated reading found the draft said more "
+               "than the abstract.",
+}
+
+
+def _statement_check_text(c):
+    """One sentence on the automated wording check (not expert review); None for database entries."""
+    sc = c.get("statement_check") or {}
+    return STATEMENT_CHECK_TEXT.get(sc.get("result")) if sc.get("checked") else None
+
+
 def _claim_card(c, index):
     i = index.pos[c["id"]]
     return OrderedDict([
@@ -791,6 +806,7 @@ def _claim_card(c, index):
         ("study_family", c["study_family"]),
         ("other_claims_from_same_patients", [index.ids[j] for j in sorted(index.family_members[i])]),
         ("verification", c["verification"]["method"]),
+        ("statement_check", _statement_check_text(c)),
     ])
 
 

@@ -2274,7 +2274,9 @@ async function loadEvidenceLibrary() {
   clear(head).append(el("b", {text: `Evidence library v${o.version}: ${c.claims_added_and_verified} checked claims `}),
     document.createTextNode(`from ${c.distinct_publications} publications in ${c.distinct_study_families} study families ` +
       `(${c.primary_research_claims} from primary research, ${c.review_or_secondary_claims} from reviews, meta-analyses or curated databases). ` +
-      `${c.claims_dropped} drafted claims were dropped because they failed the check. ` + o.verification_rule));
+      `${c.claims_dropped} drafted ${c.claims_dropped === 1 ? "claim was" : "claims were"} dropped by the checks` +
+      (c.statement_fidelity_second_reader ? `; ${c.statement_fidelity_second_reader.revised} of ${c.statement_fidelity_second_reader.statements_checked} statements were reworded after an automated second reading. ` : ". ") +
+      o.verification_rule));
   const sel = $("ev-domain");
   for (const d of o.domains) sel.append(el("option", {value: d.id, text: `${d.label} (${d.n})`}));
   $("ev-ask").addEventListener("click", askEvidence);
@@ -2326,6 +2328,7 @@ async function askEvidence() {
       (c.limitations && c.limitations.length) ? el("div", {class: "fine"}, el("b", {text: "Limitations: "}), c.limitations.join(" ")) : null,
       (c.contradictory_findings && c.contradictory_findings.length) ? el("div", {class: "fine"}, el("b", {text: "Contradictory or qualifying findings: "}),
         ...c.contradictory_findings.map(x => el("div", {text: "\u2022 " + x.statement + (x.citation ? ` (${x.citation}${x.pmid ? ", PubMed " + x.pmid : ""})` : "")}))) : null,
+      c.statement_check ? el("div", {class: "fine", style: "color:var(--muted)"}, el("b", {text: "Wording check (automated): "}), c.statement_check) : null,
       c.same_patients_as_result ? el("div", {class: "fine"}, tag("warn", "same patients"), " Reports the same patients as a result above; this is not independent confirmation.") : null);
     box.append(card);
   }
