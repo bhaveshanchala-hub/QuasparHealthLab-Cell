@@ -567,12 +567,23 @@ def load_questions(path=QUESTIONS_PATH):
 
 
 def key_relevant(q):
+    """Relevance (separate from stance and from sufficiency): every entry the key marks applicable, i.e.
+    supporting or contradicting, whatever the overall verdict. Applicable entries that disagree stay relevant
+    even when the verdict is withheld as insufficient."""
     k = q["key"]
     return set(k["supports"]) | set(k["contradicts"])
 
 
+def key_conflict(q):
+    """Applicable entries that disagree with each other (both stances present)."""
+    k = q["key"]
+    return bool(k["supports"]) and bool(k["contradicts"])
+
+
 def correct_decision(q, d):
-    """Evidence decision: cite an entry the key marks supporting or contradicting, or decline when it has none."""
+    """Evidence decision (retrieval): cite an entry the key marks applicable - supporting or contradicting, also
+    when the evidence conflicts - or decline when it has none. Whether a verdict is warranted is scored
+    separately (correct_verdict)."""
     rel = key_relevant(q)
     if not rel:
         return d["decline"]
@@ -751,6 +762,7 @@ def metrics(qs, out, method):
     rows = [(q, out[q["id"]][method]) for q in qs]
     has_ev = [(q, d) for q, d in rows if key_relevant(q)]
     no_ev = [(q, d) for q, d in rows if not key_relevant(q)]
+    conflict = [(q, d) for q, d in rows if key_conflict(q)]
     delivered = [(q, d) for q, d in rows if not d["decline"]]
     ok_dec = sum(correct_decision(q, d) for q, d in rows)
     ok_ver = sum(correct_verdict(q, d) for q, d in rows)
@@ -774,6 +786,13 @@ def metrics(qs, out, method):
         "incorrect_abstention_rate": rate(sum(d["decline"] for _, d in has_ev), len(has_ev)),
         "citation_accuracy_among_delivered": rate(cite_ok, len(delivered)),
         "answers_delivered": len(delivered),
+        "questions_with_conflicting_evidence": {
+            "n": len(conflict),
+            "note": "applicable entries disagree; correct behaviour is to show them and withhold a verdict unless "
+                    "the key reaches one",
+            "evidence_shown": rate(sum(1 for q, d in conflict if not d["decline"]
+                                       and set(d["cited"][:3]) & key_relevant(q)), len(conflict)),
+            "verdict_accuracy": rate(sum(correct_verdict(q, d) for q, d in conflict), len(conflict))},
     }
 
 
@@ -1180,13 +1199,13 @@ def derive_keys(split):
             raise SystemExit(f"{jp.name}: {probs[:5]}")
         for j in judged:
             m = mapping[j["qid"]]
+            # 1. relevance and 2. stance: kept exactly as labelled, whatever the verdict
             k = {lab: sorted(m[c] for c, v in j["labels"].items() if v == lab) for lab in LABELS}
+            k["applicable"] = sorted(k["supports"] + k["contradicts"])
+            k["stance_conflict"] = bool(k["supports"]) and bool(k["contradicts"])
+            # 3. sufficiency: the verdict; "insufficient" withholds a conclusion but never hides applicable entries
             k.update(verdict=j["verdict"], directness=j.get("directness"), missing=j.get("missing"),
                      judged=sorted(m.values()))
-            if j["verdict"] == "insufficient":
-                # the judge found no applicable entry, or applicable entries that disagree: nothing to cite
-                k["conflicting_applicable"] = sorted(k["supports"] + k["contradicts"])
-                k["supports"], k["contradicts"] = [], []
             keys[j["qid"]] = k
     return keys
 
@@ -1213,8 +1232,9 @@ KEY_BASIS = {
 
 def ingest(split):
     """Turn the judge's labels into answer keys. Requires complete, valid keys that correspond exactly to the
-    questions, judging inputs and map. A supported/contradicted verdict whose labels disagree is kept as the
-    judge decided; insufficient-with-conflict keeps both as conflicting_applicable."""
+    questions, judging inputs and map, under the effective key policy. Relevance, stance and sufficiency are kept
+    separately: applicable entries stay applicable (and are positive retrieval examples) when the verdict is
+    insufficient, including when they conflict."""
     r = hi.require(f"keys:{split}")
     pools = r["info"][f"key_sources_{split}"]["pools"]
     pool_of = {it["qid"]: p.stem.replace("judge_in_", "") for p in BUILD.glob(f"judge_in_{split}_*.json")
@@ -1235,7 +1255,7 @@ def ingest(split):
         elif q["id"] in old:
             out.append(old[q["id"]])
     out.sort(key=lambda q: (q["set"], q["id"]))
-    payload = {"format": "qhl-evidence-questions/2", "library_sha256": sha(load_library()["claims"]),
+    payload = {"format": "qhl-evidence-questions/3", "library_sha256": sha(load_library()["claims"]),
                "roles": {"question_writers": "separate automated writers; test writers saw only reserved-test entries",
                          "answer_keys": "per question, see key_basis (automated judges or independent expert review)",
                          "evaluation": "this module's deterministic scoring code"},

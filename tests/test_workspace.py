@@ -1348,34 +1348,55 @@ class ExpertReviewApi(Case):
             self.assertIn(b"Independent scientific review", body)
 
     def test_review_routes_blind_and_record(self):
+        def auth(rid, code):
+            return {"X-QHL-Workspace": "1", "X-QHL-Reviewer": rid, "X-QHL-Access-Code": code}
         with serving() as server:
             server.review = self.review
             q = self.review.packets.order[0]
             body = dict(self.person, reviewer_id="rev-a")
             self.assertEqual(call(server, "POST", "/api/review/register", body, headers={})[0], 403)
-            self.assertEqual(call(server, "POST", "/api/review/register", body)[0], 200)
+            status, reg = call(server, "POST", "/api/review/register", body)
+            self.assertEqual(status, 200)
+            code_a = reg["registered"]["access_code"]
             self.assertEqual(call(server, "POST", "/api/review/register", body)[0], 409)          # duplicate id
             self.review.verify_reviewer("rev-a", "Coordinator", "checked")
-            status, st = call(server, "GET", "/api/review/state?reviewer=rev-a")
+            status, st = call(server, "GET", "/api/review/state", headers=auth("rev-a", code_a))
             self.assertEqual(status, 200)
             self.assertTrue(st["me"]["verified"])
+            self.assertNotIn("access_code_sha256", json.dumps(st))
             self.assertEqual(st["queue"][0], q)
-            status, view = call(server, "GET", f"/api/review/packet?reviewer=rev-a&qid={q}")
+            # without the access code: no identity, no packet, no recording
+            self.assertIsNone(call(server, "GET", "/api/review/state?reviewer=rev-a")[1]["me"])
+            self.assertEqual(call(server, "GET", f"/api/review/packet?reviewer=rev-a&qid={q}")[0], 401)
+            self.assertEqual(call(server, "GET", f"/api/review/packet?qid={q}", headers=auth("rev-a", "guess"))[0], 401)
+            self.assertEqual(call(server, "POST", "/api/review/submit",
+                                  dict(self.supported, reviewer="rev-a", qid=q))[0], 401)
+            status, view = call(server, "GET", f"/api/review/packet?qid={q}", headers=auth("rev-a", code_a))
             self.assertEqual(status, 200)
             self.assertNotIn("verdict", json.dumps(view["packet"]))
-            status, rec = call(server, "POST", "/api/review/submit", dict(self.supported, reviewer="rev-a", qid=q))
+            status, rec = call(server, "POST", "/api/review/submit", dict(self.supported, qid=q),
+                               headers=auth("rev-a", code_a))
             self.assertEqual(status, 200, rec)
-            bad = dict(self.supported, reviewer="rev-a", qid=q, verdict="contradicted")
-            self.assertEqual(call(server, "POST", "/api/review/submit", bad)[0], 409)
-            call(server, "POST", "/api/review/register", dict(self.person, reviewer_id="rev-b"))
-            status, other = call(server, "GET", f"/api/review/packet?reviewer=rev-b&qid={q}")
+            again = call(server, "POST", "/api/review/submit", dict(self.supported, qid=q, verdict="insufficient",
+                                                                    directness=None, missing="x"),
+                         headers=auth("rev-a", code_a))
+            self.assertEqual(again[0], 409)                                                    # original is kept
+            _, reg_b = call(server, "POST", "/api/review/register", dict(self.person, reviewer_id="rev-b"))
+            code_b = reg_b["registered"]["access_code"]
+            status, other = call(server, "GET", f"/api/review/packet?qid={q}", headers=auth("rev-b", code_b))
             self.assertIsNone(other["own_review"])                                               # independence
             self.assertNotIn("rev-a", json.dumps(other))
+            self.assertEqual(call(server, "GET", "/api/review/disagreements", headers=auth("rev-b", code_b))[1],
+                             {"disagreements": []})
             status, hist = call(server, "GET", "/api/review/history")
             self.assertTrue(hist["chain"]["ok"])
             self.assertIn(rec["recorded"], [e["hash"] for e in hist["events"]])
-            self.assertEqual(call(server, "GET", "/api/review/agreement")[0], 200)
+            self.assertNotIn("rev-a", json.dumps(hist))                                         # roles only
+            status, ag = call(server, "GET", "/api/review/agreement")
+            self.assertEqual(status, 200)
+            self.assertTrue(ag["withheld"])                                                     # too few units
             self.assertEqual(call(server, "GET", "/api/review/keys")[0], 404)                  # no automated keys
+            self.assertEqual(call(server, "POST", "/api/review/assign", {"qid": q})[0], 404)   # coordinator: CLI only
 
     def test_review_reports_missing_material(self):
         import functools

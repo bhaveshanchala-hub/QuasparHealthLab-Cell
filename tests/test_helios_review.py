@@ -28,7 +28,7 @@ INSUFFICIENT = {"labels": {"C1": "related_not_applicable", "C2": "irrelevant"}, 
 def synthetic_review(tmp):
     build, exp, lib = fx.build_fixture(tmp)
     ctx = hi.Ctx(build=build, library=copy.deepcopy(lib), legacy=copy.deepcopy(fx.LEGACY), expected=fx.EXPECTED,
-                 exp=exp, write_files=1)
+                 exp=exp, write_files=1, review_store=tmp / "review")
     return hr.Review(tmp / "review", packets=hr.Packets("dev", ctx)), build
 
 
@@ -103,14 +103,17 @@ class ExpertReview(unittest.TestCase):
         self.rv.verify_reviewer(b, "Coordinator", "checked")
         self.assertEqual(self.rv.status(self.rv.state(), q), "agreed")
 
-    def test_revision_supersedes_but_history_keeps_both(self):
+    def test_correction_is_separate_and_the_original_is_kept(self):
         a = self.reviewer("rev-a")
         q = self.qids[0]
         first = self.rv.submit(a, q, SUPPORTED)
-        second = self.rv.submit(a, q, INSUFFICIENT)
-        self.assertEqual(second["payload"]["supersedes"], first["hash"])
-        self.assertEqual(self.rv.state()["reviews"][q][a]["verdict"], "insufficient")
-        self.assertEqual(sum(e["type"] == "review_submitted" for e in self.rv.history.events()), 2)
+        with self.assertRaises(hr.ReviewRefused):
+            self.rv.submit(a, q, INSUFFICIENT)                                     # not a second original
+        second = self.rv.correct(a, q, dict(INSUFFICIENT, reason="I misread the specimen of C1."))
+        self.assertEqual(second["payload"]["corrects"], first["hash"])
+        entry = self.rv.state()["reviews"][q][a]
+        self.assertEqual((entry["original"]["verdict"], entry["current"]["verdict"]), ("supported", "insufficient"))
+        self.assertEqual([e["type"] for e in self.rv.history.events()][-2:], ["review_submitted", "review_corrected"])
 
     def test_recusal_is_recorded_and_not_counted(self):
         a, b = self.reviewer("rev-a"), self.reviewer("rev-b")
@@ -129,6 +132,8 @@ class ExpertReview(unittest.TestCase):
         self.rv.submit(a, q, SUPPORTED)
         self.rv.submit(b, q, INSUFFICIENT)
         self.assertEqual(self.rv.status(self.rv.state(), q), "disagreement")
+        self.assertEqual(self.rv.disagreements(c), [])                             # not assigned yet
+        self.rv.assign_adjudicator(q, c, by="Coordinator")
         d = self.rv.disagreements(c)[0]
         self.assertEqual(d["differs_on"], ["C1", "directness", "verdict"])
         self.assertNotIn("rev-a", json.dumps(d))                                    # anonymised
@@ -144,7 +149,7 @@ class ExpertReview(unittest.TestCase):
         self.rv.adjudicate(c, q, decision)
         self.assertEqual(self.rv.status(self.rv.state(), q), "adjudicated")
         with self.assertRaises(hr.ReviewRefused):
-            self.rv.submit(a, q, INSUFFICIENT)                                      # locked afterwards
+            self.rv.correct(a, q, dict(INSUFFICIENT, reason="second thoughts afterwards"))   # locked
 
     def test_agreement_statistics(self):
         a, b = self.reviewer("rev-a"), self.reviewer("rev-b")
@@ -201,6 +206,7 @@ class ExpertReview(unittest.TestCase):
             self.rv.submit(b, q, INSUFFICIENT if q == pool0[0] else SUPPORTED)
         out = self.rv.export_keys()
         self.assertEqual(out["written"], [])                                          # one disagreement open
+        self.rv.assign_open(by="Coordinator")
         self.rv.adjudicate(c, pool0[0], dict(INSUFFICIENT, rationale="Applicable entries are from mouse models only."))
         out = self.rv.export_keys()
         self.assertEqual(out["written"], ["judge_dev_0.json"])
@@ -222,7 +228,7 @@ class ExpertReview(unittest.TestCase):
 
     def _ctx(self):
         return hi.Ctx(build=self.build, library=copy.deepcopy(fx.make_library()), legacy=copy.deepcopy(fx.LEGACY),
-                      expected=fx.EXPECTED, exp=self.tmp / "exp", write_files=1)
+                      expected=fx.EXPECTED, exp=self.tmp / "exp", write_files=1, review_store=self.tmp / "review")
 
     def test_install_human_keys_records_sources_and_archives_automated(self):
         self.reviewer("rev-a"), self.reviewer("rev-b")

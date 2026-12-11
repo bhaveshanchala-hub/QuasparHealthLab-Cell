@@ -2151,41 +2151,54 @@ class Handler(BaseHTTPRequestHandler):
         automated answer keys are never served here. Writes go to the append-only, hash-chained history."""
         q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
         route = url.path[len("/api/review/"):]
+        # Reviewer actions need the personal access code issued at registration (header X-QHL-Access-Code).
+        # Coordinator actions are not served here at all: they are command-line only.
+        rid = str(self.headers.get("X-QHL-Reviewer") or q.get("reviewer")
+                  or (payload or {}).get("reviewer") or "").strip().lower()
+        code = self.headers.get("X-QHL-Access-Code") or ""
         try:
             rv = self._review_obj()
             if payload is None:
-                rid = (q.get("reviewer") or "").strip().lower()
                 if route == "state":
                     st = rv.state()
                     out = {"progress": rv.progress(), "chain": st["chain"],
                            "reviewers": [{"reviewer_id": k, "name": r["name"], "field": r["field_of_expertise"],
                                           "verified": bool(r.get("verified"))} for k, r in st["reviewers"].items()],
-                           "me": st["reviewers"].get(rid), "guide": {"labels": hrev.LABEL_GUIDE,
-                                                                       "verdict_rule": hrev.VERDICT_RULE}}
-                    if rid in st["reviewers"]:
+                           "me": None, "guide": {"labels": hrev.LABEL_GUIDE, "verdict_rule": hrev.VERDICT_RULE}}
+                    if rid and code:
+                        me = rv.authenticate(rid, code)
+                        out["me"] = {k: me.get(k) for k in ("reviewer_id", "name", "highest_degree",
+                                                            "field_of_expertise", "verified")}
                         out["queue"] = rv.queue(rid, 25)
                         out["my_reviews"] = sorted(qid for qid, v in st["reviews"].items() if rid in v)
+                        out["assigned_to_me"] = sorted(x for x, a in st["assigned"].items()
+                                                       if a["adjudicator"] == rid
+                                                       and rv.status(st, x) == "disagreement")
                     self._json(200, out)
                 elif route == "packet":
+                    rv.authenticate(rid, code)
                     self._json(200, rv.reviewer_view(rid, q.get("qid") or ""))
                 elif route == "disagreements":
+                    rv.authenticate(rid, code)
                     self._json(200, {"disagreements": rv.disagreements(rid)})
                 elif route == "agreement":
-                    self._json(200, rv.agreement())
+                    self._json(200, rv.agreement_public())
                 elif route == "history":
                     self._json(200, rv.history_view())
                 else:
                     self._json(404, {"error": "Not found"})
                 return
-            rid = str(payload.get("reviewer") or "").strip().lower()
             if route == "register":
                 self._json(200, {"registered": rv.register(payload)})
-            elif route == "submit":
-                self._json(200, {"recorded": rv.submit(rid, str(payload.get("qid") or ""), payload)["hash"]})
-            elif route == "adjudicate":
-                self._json(200, {"recorded": rv.adjudicate(rid, str(payload.get("qid") or ""), payload)["hash"]})
-            else:
+                return
+            if route not in ("submit", "correct", "adjudicate"):
                 self._json(404, {"error": "Not found"})
+                return
+            rv.authenticate(rid, code)
+            action = {"submit": rv.submit, "correct": rv.correct, "adjudicate": rv.adjudicate}[route]
+            self._json(200, {"recorded": action(rid, str(payload.get("qid") or ""), payload)["hash"]})
+        except hrev.NotAuthorised as error:
+            self._json(401, {"error": str(error)})
         except hrev.ReviewRefused as error:
             status = 503 if "consistent judging inputs" in str(error) else 409
             self._json(status, {"error": str(error)})

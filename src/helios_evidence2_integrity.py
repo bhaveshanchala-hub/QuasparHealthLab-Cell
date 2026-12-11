@@ -25,8 +25,15 @@ flag or digest. Each stage requires the earlier ones:
     score          train + judging:test + keys:test + frozen:test + the frozen model's digest recomputed
                    from its content + the pre-registration's library, model and test-question digests
 
-Command line: python src/helios_evidence2_integrity.py check [--stage STAGE]
-              python src/helios_evidence2_integrity.py freeze-keys dev|test
+Answer-key policy. Whether keys must come from independent expert review (not automated judges) is decided
+by the strictest of: the experiment manifest (experiments/evidence-library-2/key-policy.json, committed), a key
+ledger or pre-registration that recorded the policy, the QHL_REQUIRE_HUMAN_KEYS=1 environment variable and the
+--require-human-keys flag. An environment variable or argument can only strengthen it; once recorded, it cannot
+be weakened without editing a committed or frozen file, which the checks then report.
+
+Command line: python src/helios_evidence2_integrity.py check [--stage STAGE] [--require-human-keys]
+              python src/helios_evidence2_integrity.py freeze-keys dev|test [--require-human-keys]
+              python src/helios_evidence2_integrity.py set-policy --require-human-keys --by NAME
 """
 from __future__ import annotations
 
@@ -35,12 +42,14 @@ import hashlib
 import json
 import os
 import sys
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / ".data-cache" / "evlib2"
 EXP = ROOT / "experiments" / "evidence-library-2"
+REVIEW_STORE = ROOT / ".data-cache" / "expert-review"
 V1_QUESTIONS = ROOT / "experiments" / "evidence-library-1" / "questions.json"
 
 EXPECTED = {"dev_written": 360, "dev_legacy": 126, "test_written": 400}
@@ -67,10 +76,12 @@ def _norm(text):
 class Ctx:
     """Inputs of one check: build dir, library claims, legacy questions, expected counts, artifact paths."""
 
-    def __init__(self, build=None, library=None, legacy=None, expected=None, exp=None, write_files=None):
+    def __init__(self, build=None, library=None, legacy=None, expected=None, exp=None, write_files=None,
+                 review_store=None):
         # defaults are read when the check runs (not when this module loads), so a rehearsal can redirect them
         self.build = Path(build or BUILD)
         self.exp = Path(exp or EXP)
+        self.review_store = Path(review_store or REVIEW_STORE)
         self.library = library if library is not None else json.loads((self.exp / "library.json").read_text())
         self.claims = self.library["claims"]
         self.pos = {c["id"]: c for c in self.claims}
@@ -368,20 +379,50 @@ def ledger_files(ctx, split):
     return sorted(names)
 
 
-def freeze_keys(ctx, split, qs=None):
-    """Accept a split's keys: only after every earlier check passes. Records SHA-256 of each file."""
+def verify_human_keys(ctx, split):
+    """Human key files must be what the review history yields now, not just what an export once produced."""
+    pools = [p for p, src in ctx.info.get(f"key_sources_{split}", {}).get("pools", {}).items() if src == HUMAN]
+    if not pools:
+        return
+    if not (ctx.review_store / "history.jsonl").exists():
+        ctx.bad(f"{split} keys recorded as human expert review cannot be checked: the review history "
+                f"({ctx.review_store.name}) is not available")
+        return
+    import helios_review as hr     # imported here: helios_review itself builds on this module
+    try:
+        review = hr.Review(ctx.review_store, packets=hr.Packets(split, ctx), split=split)
+        for msg in review.verify_installed(ctx.build, pools):
+            ctx.bad(msg)
+    except hr.ReviewRefused as error:
+        ctx.bad(f"{split} human keys could not be checked against the review history: {error}")
+
+
+def freeze_keys(ctx, split, qs=None, require_human=None):
+    """Accept a split's keys: only after every earlier check passes, under the effective key policy, and never
+    over an existing ledger. Records the SHA-256 of each file and the policy in force."""
+    if ledger_path(ctx, split).exists():
+        return {"frozen": False, "problems": [f"the {split} keys are already frozen ({ledger_path(ctx, split).name}); "
+                                              "a frozen ledger is never overwritten"]}
     qs = qs if qs is not None else questions(ctx)
     judging(ctx, split, qs)
     keys(ctx, split)
+    pol = policy(ctx, require_human)
+    enforce_policy(ctx, split, pol)
+    if not ctx.problems:
+        verify_human_keys(ctx, split)
     if ctx.problems:
-        return {"frozen": False, "problems": ctx.problems}
-    led = {"format": "qhl-evidence-keys-ledger/1", "split": split,
+        return {"frozen": False, "problems": ctx.problems, "policy": pol}
+    led = {"format": "qhl-evidence-keys-ledger/2", "split": split,
+           "frozen_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "files": {n: sha_file(ctx.build / n) for n in ledger_files(ctx, split)},
            "question_digest": ctx.info["question_digest"][split],
            "key_sources": ctx.info[f"key_sources_{split}"]["questions_by_source"],
+           "policy": {"human_keys_required": pol["human_keys_required"], "because": pol["because"]},
            "basis": "per pool, see key_sources: automated judges, or exported independent expert review"}
-    ledger_path(ctx, split).write_text(json.dumps(led, indent=1) + "\n")
-    return {"frozen": True, "ledger": str(ledger_path(ctx, split)), "files": len(led["files"])}
+    fd = os.open(ledger_path(ctx, split), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)   # never overwrite
+    with os.fdopen(fd, "w") as fh:
+        fh.write(json.dumps(led, indent=1) + "\n")
+    return {"frozen": True, "ledger": str(ledger_path(ctx, split)), "files": len(led["files"]), "policy": pol}
 
 
 def frozen(ctx, split):
@@ -428,16 +469,84 @@ def model_digest(ctx, model):
 # ---------------------------------------------------------------------------------------------------- run
 
 def human_keys_required():
-    """Policy switch: QHL_REQUIRE_HUMAN_KEYS=1 makes every key stage refuse automated answer keys."""
+    """Environment switch: QHL_REQUIRE_HUMAN_KEYS=1 (it can only strengthen the recorded policy)."""
     return os.environ.get("QHL_REQUIRE_HUMAN_KEYS", "") == "1"
+
+
+def manifest_path(ctx):
+    return ctx.exp / "key-policy.json"
+
+
+def policy(ctx, require_human=None):
+    """Effective answer-key policy: the strictest of every place it can be recorded. An environment variable or
+    argument can strengthen it; nothing at run time can weaken it."""
+    because = []
+    if require_human:
+        because.append("requested for this run (argument or --require-human-keys)")
+    if human_keys_required():
+        because.append("environment QHL_REQUIRE_HUMAN_KEYS=1")
+    mp = manifest_path(ctx)
+    if mp.exists():
+        man = ctx.load(mp, "key policy manifest")
+        if man is not None:
+            if man.get("format") != "qhl-evidence-key-policy/1" or not isinstance(man.get("human_keys_required"), bool):
+                ctx.bad(f"{mp.name} is not a valid key policy manifest")
+            elif man["human_keys_required"]:
+                because.append(f"experiment manifest {mp.name} (set by {man.get('set_by')}, {man.get('set_utc')})")
+    for split in ("dev", "test"):
+        lp = ledger_path(ctx, split)
+        if lp.exists():
+            try:
+                led = json.loads(lp.read_text())
+            except ValueError:
+                continue                       # frozen() reports an unreadable ledger
+            if (led.get("policy") or {}).get("human_keys_required"):
+                because.append(f"recorded in the frozen {split} key ledger")
+    pp = ctx.exp / "preregistration.json"
+    if pp.exists():
+        try:
+            if json.loads(pp.read_text()).get("human_keys_required"):
+                because.append("recorded in the pre-registration")
+        except ValueError:
+            pass
+    return {"human_keys_required": bool(because), "because": because}
+
+
+def enforce_policy(ctx, split, pol):
+    auto = ctx.info.get(f"key_sources_{split}", {}).get("questions_by_source", {}).get(AUTOMATED, 0)
+    if pol["human_keys_required"] and auto:
+        ctx.bad(f"{auto} {split} questions have automated answer keys; the policy requires keys from independent "
+                f"expert review ({'; '.join(pol['because'])})")
+
+
+def set_policy(ctx, human_keys_required=True, by=""):
+    """Record the answer-key policy in the experiment manifest. It can be made stricter, never weaker."""
+    if not str(by).strip():
+        raise SystemExit("say who sets the policy (--by)")
+    mp = manifest_path(ctx)
+    old = json.loads(mp.read_text()) if mp.exists() else None
+    if old and old.get("human_keys_required") and not human_keys_required:
+        raise SystemExit(f"{mp.name} requires human answer keys; the policy is never weakened by this command")
+    if not human_keys_required:
+        raise SystemExit("only the stricter policy (--require-human-keys) can be recorded")
+    if old and old.get("human_keys_required"):
+        return old
+    rec = {"format": "qhl-evidence-key-policy/1", "human_keys_required": True, "set_by": str(by).strip(),
+           "set_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "meaning": "Every answer key used to freeze, ingest, train, cross-validate, pre-register or score must "
+                      "come from independent expert review; automated judge keys are refused.",
+           "how_to_change": "Only by editing this committed file, which version control records."}
+    mp.parent.mkdir(parents=True, exist_ok=True)
+    mp.write_text(json.dumps(rec, indent=1) + "\n")
+    return rec
 
 
 def check(stage="questions", ctx=None, model=None, prereg=None, require_human=None):
     """Run every check up to `stage`. Returns {"ok", "stage", "problems", "info"}."""
-    require_human = human_keys_required() if require_human is None else require_human
     if stage not in STAGES:
         raise ValueError(f"unknown stage {stage!r}; one of {STAGES}")
     ctx = ctx or Ctx()
+    pol = policy(ctx, require_human)
     upto = STAGES[:STAGES.index(stage) + 1]
     qs = questions(ctx)
     library_digests(ctx)
@@ -446,10 +555,7 @@ def check(stage="questions", ctx=None, model=None, prereg=None, require_human=No
             judging(ctx, st.split(":")[1], qs)
         elif st.startswith("keys:"):
             keys(ctx, st.split(":")[1])
-            auto = ctx.info[f"key_sources_{st.split(':')[1]}"]["questions_by_source"].get(AUTOMATED, 0)
-            if require_human and auto:
-                ctx.bad(f"{auto} {st.split(':')[1]} questions have automated answer keys; the policy requires "
-                        "keys from independent expert review")
+            enforce_policy(ctx, st.split(":")[1], pol)
         elif st.startswith("frozen:"):
             frozen(ctx, st.split(":")[1])
     if stage == "score":
@@ -464,7 +570,7 @@ def check(stage="questions", ctx=None, model=None, prereg=None, require_human=No
                     ctx.bad("the library is not the pre-registered library")
                 if prereg.get("test_questions_sha256") != ctx.info["question_digest"]["test"]:
                     ctx.bad("the reserved test questions are not the pre-registered set")
-    ctx.info["policy"] = {"human_keys_required": bool(require_human)}
+    ctx.info["policy"] = pol
     return {"ok": not ctx.problems, "stage": stage, "problems": ctx.problems, "info": ctx.info}
 
 
@@ -486,12 +592,19 @@ def main(argv=None):
     c.add_argument("--require-human-keys", action="store_true", help="refuse automated answer keys")
     f = sub.add_parser("freeze-keys")
     f.add_argument("split", choices=["dev", "test"])
+    f.add_argument("--require-human-keys", action="store_true", help="refuse automated answer keys")
+    sp = sub.add_parser("set-policy", help="record the stricter answer-key policy in the experiment manifest")
+    sp.add_argument("--require-human-keys", action="store_true", required=True)
+    sp.add_argument("--by", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "set-policy":
+        print(json.dumps(set_policy(Ctx(), True, a.by), indent=1))
+        return 0
     if a.cmd == "check":
         r = check(a.stage, require_human=a.require_human_keys or None)
         print(json.dumps(r, indent=1))
         return 0 if r["ok"] else 1
-    r = freeze_keys(Ctx(), a.split)
+    r = freeze_keys(Ctx(), a.split, require_human=a.require_human_keys or None)
     print(json.dumps(r, indent=1))
     return 0 if r["frozen"] else 1
 

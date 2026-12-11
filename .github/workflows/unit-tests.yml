@@ -89,6 +89,7 @@ jobs:
           python tests/test_helios_evidence2_integrity.py
           python tests/test_helios_evidence2_recovery.py
           python tests/test_helios_review.py
+          python tests/test_evidence2_defects.py
           python src/helios_evidence2_rehearsal.py > /dev/null
           python tests/test_helios_neo.py
           python tests/test_cell_pick.py

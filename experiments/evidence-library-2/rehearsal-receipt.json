@@ -82,6 +82,8 @@
   "test_pools_before_preregistration": "test pools need the frozen model and its pre-registration",
   "incomplete_development_keys": "benchmark integrity check 'keys:dev' failed; evaluation stopped: | - answer keys missing for dev: ['judge_dev_0.json']",
   "training_before_keys_are_frozen": "benchmark integrity check 'train' failed; evaluation stopped: | - missing key ledger for dev (run freeze-keys after the keys are complete): keys-ledger-dev.json",
+  "automated_keys_frozen_under_human_only_policy": "28 dev questions have automated answer keys; the policy requires keys from independent expert review (environment QHL_REQUIRE_HUMAN_KEYS=1)",
+  "frozen_ledger_overwritten": "the dev keys are already frozen (keys-ledger-dev.json); a frozen ledger is never overwritten",
   "score_before_test_keys": "benchmark integrity check 'score' failed; evaluation stopped: | - answer keys missing for test: ['judge_test_0.json', 'judge_test_1.json']",
   "altered_model_weights": "benchmark integrity check 'score' failed; evaluation stopped: | - model.json content does not match its recorded digest (weights or settings were altered)",
   "test_key_edited_after_freezing": "benchmark integrity check 'score' failed; evaluation stopped: | - judge_test_0.json changed after the test keys were frozen"
@@ -96,6 +98,7 @@
   "evidence_retrieval_top1",
   "evidence_retrieval_top3",
   "incorrect_abstention_rate",
+  "questions_with_conflicting_evidence",
   "unsupported_conclusion_rate_among_delivered",
   "unsupported_conclusions_per_question",
   "verdict_accuracy"

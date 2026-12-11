@@ -36,14 +36,16 @@ section[hidden]{display:none}.fine{font-size:.84rem}select{max-width:100%}.grid2
 <header><div class="mark">Q</div><span class="brand">Helios Lab</span><span>Evidence library 2 · independent scientific review</span></header>
 <main>
 <h1>Independent scientific review</h1>
-<p>Qualified researchers decide, from the evidence shown, what each benchmark question's evidence says. Your review is independent: you never see other reviewers' decisions, automated assessments or the question writer's intended answer. Every action is appended to a hash-chained history that cannot be edited.</p>
+<p>Qualified researchers decide, from the evidence shown, what each benchmark question's evidence says. Your review is independent: you never see other reviewers' decisions, automated assessments or the question writer's intended answer. Your first submission is your original review and is kept; every action is appended to a hash-chained history that cannot be edited.</p>
 <div id="chain" role="status"></div>
 <div class="panel bar">
   <label>Reviewer <select id="who"><option value="">Choose…</option></select></label>
+  <label>Access code <input type="password" id="code" autocomplete="off" size="16"></label>
+  <button class="plain" id="signin" type="button">Sign in</button>
   <span id="me"></span>
   <div class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="review" aria-selected="true">Review</button>
-    <button role="tab" data-tab="adjudicate" aria-selected="false">Disagreements</button>
+    <button role="tab" data-tab="adjudicate" aria-selected="false">Adjudication</button>
     <button role="tab" data-tab="agreement" aria-selected="false">Agreement</button>
     <button role="tab" data-tab="history" aria-selected="false">History</button>
     <button role="tab" data-tab="register" aria-selected="false">Register</button>
@@ -54,14 +56,14 @@ section[hidden]{display:none}.fine{font-size:.84rem}select{max-width:100%}.grid2
 
 <section id="tab-review">
   <div class="layout">
-    <div class="panel queue"><h3>Your queue</h3><p class="fine">Questions still needing independent reviews; half-reviewed questions first.</p><div id="queue"></div></div>
+    <div class="panel queue"><h3>Your queue</h3><p class="fine">Questions still needing independent reviews; half-reviewed questions first. The time from opening a question to recording it is stored with your review.</p><div id="queue"></div></div>
     <div id="packet" class="panel"><p>Choose your reviewer name to start. New reviewers register first; a study coordinator verifies qualifications before reviews count.</p></div>
   </div>
 </section>
 
 <section id="tab-adjudicate" hidden>
-  <div class="panel"><h2>Disagreements between independent reviews</h2>
-  <p>When two verified reviewers disagree on any candidate label, the verdict or directness, a third verified reviewer who did not review that question decides, with a written rationale. Reviews are shown without names.</p>
+  <div class="panel"><h2>Questions assigned to you for adjudication</h2>
+  <p>When two verified reviewers disagree on any candidate label, the verdict or directness (or one corrected their review), the study coordinator assigns a third verified reviewer who neither reviewed nor recused from that question. Only that adjudicator sees the original reviews, shown without names, and any corrections, and decides with a written rationale. Nobody else, including the original reviewers, sees them here.</p>
   <div id="disagreements"></div></div>
 </section>
 
@@ -70,12 +72,12 @@ section[hidden]{display:none}.fine{font-size:.84rem}select{max-width:100%}.grid2
 </section>
 
 <section id="tab-history" hidden>
-  <div class="panel"><h2>Review history</h2><p>Append-only. Each event stores the SHA-256 of the one before it; any edit, deletion or reordering breaks the chain and further recording is refused.</p><div id="history"></div></div>
+  <div class="panel"><h2>Review history</h2><p>Append-only. Each event stores the SHA-256 of the one before it; any edit, deletion or reordering breaks the chain and further recording is refused. Shown here by role and without question ids, so it cannot reveal who else reviewed a question; the coordinator's command line shows the full record.</p><div id="history"></div></div>
 </section>
 
 <section id="tab-register" hidden>
   <div class="panel"><h2>Register as a reviewer</h2>
-  <p>Your qualifications are recorded as you state them. A study coordinator confirms them from the command line before your reviews count towards the answer key.</p>
+  <p>Your qualifications are recorded as you state them. A study coordinator confirms them from the command line before your reviews count towards the answer key. Registering gives you a personal access code, shown once: keep it, because every review you record needs it.</p>
   <form id="reg" class="form">
     <label>Reviewer id (letters, digits, - or _)<input type="text" name="reviewer_id" required></label>
     <label>Full name<input type="text" name="name" required></label>
@@ -92,34 +94,39 @@ section[hidden]{display:none}.fine{font-size:.84rem}select{max-width:100%}.grid2
 "use strict";
 const LABELS=["supports","contradicts","related_not_applicable","irrelevant"];
 const LABEL_TEXT={supports:"Supports",contradicts:"Contradicts",related_not_applicable:"Related, not applicable",irrelevant:"Irrelevant"};
-let S={who:"",state:null,qid:null,packet:null,tab:"review"};
+const VERDICT_TEXT={supported:"supported",contradicted:"contradicted",insufficient:"insufficient: withhold a verdict"};
+let S={who:"",code:"",state:null,qid:null,packet:null,view:null,tab:"review",opened:0};
 const $=id=>document.getElementById(id);
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}for(const k of kids.flat()){if(k==null)continue;e.append(k instanceof Node?k:document.createTextNode(String(k)))}return e}
-async function api(path,body){const opt=body?{method:"POST",headers:{"Content-Type":"application/json","X-QHL-Workspace":"1"},body:JSON.stringify(body)}:{};const r=await fetch(path,opt);const j=await r.json().catch(()=>({error:"Unreadable reply"}));if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j}
+function store(k,v){try{if(v==null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){}}
+function recall(k){try{return sessionStorage.getItem(k)||""}catch(e){return""}}
+async function api(path,body){const headers={"X-QHL-Workspace":"1"};if(S.who&&S.code){headers["X-QHL-Reviewer"]=S.who;headers["X-QHL-Access-Code"]=S.code}
+  const opt=body?{method:"POST",headers:Object.assign(headers,{"Content-Type":"application/json"}),body:JSON.stringify(body)}:{headers};const r=await fetch(path,opt);const j=await r.json().catch(()=>({error:"Unreadable reply"}));if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j}
 function say(text,ok){const m=$("msg");m.replaceChildren();if(text)m.append(h("div",{class:ok?"okbox":"alert",text}))}
-function deriveVerdict(labels){const v=new Set(Object.values(labels));if(v.has("supports")&&!v.has("contradicts"))return"supported";if(v.has("contradicts")&&!v.has("supports"))return"contradicted";return"insufficient"}
+function suggest(labels){const v=new Set(Object.values(labels));if(v.has("supports")&&!v.has("contradicts"))return"supported";if(v.has("contradicts")&&!v.has("supports"))return"contradicted";return"insufficient"}
 function pretty(s){return String(s).replaceAll("_"," ")}
 
 async function refresh(){
-  try{S.state=await api("/api/review/state?reviewer="+encodeURIComponent(S.who))}catch(e){say(e.message);return}
+  try{S.state=await api("/api/review/state")}catch(e){say(e.message);return}
   const st=S.state,c=st.chain;
   $("chain").replaceChildren(c.ok?h("div",{class:"okbox"},`History intact: ${c.events} events, chain head `,h("span",{class:"mono",text:(c.head||"").slice(0,16)+"…"})):h("div",{class:"alert",text:"History integrity check failed: "+c.first_problem+". Recording is refused until it is restored from a backup."}));
   const sel=$("who"),cur=S.who;sel.replaceChildren(h("option",{value:""},"Choose…"),...st.reviewers.map(r=>h("option",{value:r.reviewer_id,selected:r.reviewer_id===cur},`${r.name} (${r.reviewer_id})`)));
-  const me=st.me;$("me").replaceChildren(me?(me.verified?h("span",{class:"tag ok",text:"qualifications verified"}):h("span",{class:"tag wait",text:"awaiting coordinator verification"})):"");
+  const me=st.me;$("me").replaceChildren(me?(me.verified?h("span",{class:"tag ok",text:"signed in · qualifications verified"}):h("span",{class:"tag wait",text:"signed in · awaiting coordinator verification"})):(S.who?h("span",{class:"tag neutral",text:"not signed in"}):""));
   const p=st.progress,b=p.by_status||{};
-  $("progress").textContent=`${p.questions} questions · ${b.agreed||0} agreed · ${b.adjudicated||0} adjudicated · ${b.disagreement||0} in disagreement · ${p.verified_reviewers}/${p.reviewers} reviewers verified`;
+  $("progress").textContent=`${p.questions} questions · ${b.agreed||0} agreed · ${b.adjudicated||0} adjudicated · ${b.disagreement||0} awaiting adjudication · ${p.verified_reviewers}/${p.reviewers} reviewers verified`;
   renderQueue();
 }
 function renderQueue(){
-  const q=$("queue");q.replaceChildren();const st=S.state;if(!st||!st.me){q.append(h("p",{class:"fine",text:"Choose a registered reviewer."}));return}
+  const q=$("queue");q.replaceChildren();const st=S.state;if(!st||!st.me){q.append(h("p",{class:"fine",text:"Choose your name and sign in with your access code."}));return}
   const mk=(qid,done)=>h("button",{"aria-current":qid===S.qid?"true":"false",onclick:()=>openPacket(qid)},qid,done?" ✓":"");
   (st.queue||[]).forEach(x=>q.append(mk(x,false)));
   if((st.my_reviews||[]).length){q.append(h("h3",{text:"Reviewed"}));st.my_reviews.forEach(x=>q.append(mk(x,true)))}
+  if((st.assigned_to_me||[]).length){q.append(h("p",{class:"fine",text:`${st.assigned_to_me.length} question(s) assigned to you for adjudication: see the Adjudication tab.`}))}
 }
 function contextChips(ctx){return h("div",{class:"chips"},Object.entries(ctx||{}).filter(([k,v])=>v&&v!=="not_applicable"&&k!=="context_note").map(([k,v])=>h("span",{class:"chip",title:pretty(k)},pretty(k)+": "+(Array.isArray(v)?v.map(pretty).join(", "):pretty(v)))))}
-function candidateCard(c,own,name){
+function candidateCard(c,own,name,readonly){
   const src=c.source||{};
-  const radios=h("div",{class:"choice",role:"radiogroup","aria-label":"Label for "+c.label},LABELS.map(l=>h("label",{title:S.guide?S.guide.labels[l]:""},h("input",{type:"radio",name:name+c.label,value:l,checked:own&&own.labels&&own.labels[c.label]===l,onchange:updateVerdict}),LABEL_TEXT[l])));
+  const radios=h("div",{class:"choice",role:"radiogroup","aria-label":"Label for "+c.label},LABELS.map(l=>h("label",{title:S.guide?S.guide.labels[l]:""},h("input",{type:"radio",name:name+c.label,value:l,disabled:readonly,checked:own&&own.labels&&own.labels[c.label]===l,onchange:updateVerdict}),LABEL_TEXT[l])));
   return h("article",{class:"cand"},
     h("div",{class:"cand-head"},h("b",{text:c.label}),c.publication_type?h("span",{class:"tag neutral",text:pretty(c.publication_type)}):null,c.evidence_strength?h("span",{class:"tag neutral",text:pretty(c.evidence_strength)}):null,h("span",{class:"fine",text:[src.citation,c.publication_year].filter(Boolean).join(" · ")})),
     h("p",{style:"color:var(--ink);margin:6px 0"},c.statement),
@@ -135,93 +142,118 @@ function candidateCard(c,own,name){
       c.strength_rationale?h("div",{class:"wide"},h("dt",{text:"Strength rationale"}),h("dd",{text:c.strength_rationale})):null),
     radios)
 }
-function decisionBlock(prefix,own,extra){
-  const dir=h("select",{id:prefix+"dir"},h("option",{value:""},"—"),h("option",{value:"measured",selected:own&&own.directness==="measured"},"measured: the deciding entry measured exactly what is asked"),h("option",{value:"inferred",selected:own&&own.directness==="inferred"},"inferred: needs a reasonable step beyond what was measured"));
+function decisionBlock(prefix,own,extra,readonly){
+  const dir=h("select",{id:prefix+"dir",disabled:readonly},h("option",{value:""},"—"),h("option",{value:"measured",selected:own&&own.directness==="measured"},"measured: the deciding entry measured exactly what is asked"),h("option",{value:"inferred",selected:own&&own.directness==="inferred"},"inferred: needs a reasonable step beyond what was measured"));
+  const verdict=h("select",{id:prefix+"verdict",disabled:readonly,onchange:updateVerdict},h("option",{value:""},"—"),["supported","contradicted","insufficient"].map(v=>h("option",{value:v,selected:own&&own.verdict===v},VERDICT_TEXT[v])));
   return h("div",{class:"decision"},
-    h("div",{class:"verdict-line",id:prefix+"verdict"},"Verdict: —"),
+    h("div",{class:"grid2"},h("label",{class:"fine"},"Verdict: is the applicable evidence, taken together, sufficient?",verdict),h("div",{class:"fine",id:prefix+"hint"})),
     h("p",{class:"fine",text:S.guide?S.guide.verdict_rule:""}),
     h("div",{class:"grid2"},
       h("label",{class:"fine"},"Directness (supported or contradicted only)",dir),
-      extra.confidence?h("div",{},h("span",{class:"fine",text:"Your confidence"}),h("div",{class:"choice"},["low","medium","high"].map(v=>h("label",{},h("input",{type:"radio",name:prefix+"conf",value:v,checked:own&&own.confidence===v}),v)))):h("span")),
-    h("label",{class:"fine"},"Missing evidence or remaining uncertainty (required for insufficient)",h("textarea",{id:prefix+"missing"},own&&own.missing||"")),
-    extra.comment?h("label",{class:"fine"},"Comment (optional)",h("textarea",{id:prefix+"comment"},own&&own.comment||"")):null,
+      extra.confidence?h("div",{},h("span",{class:"fine",text:"Your confidence"}),h("div",{class:"choice"},["low","medium","high"].map(v=>h("label",{},h("input",{type:"radio",name:prefix+"conf",value:v,disabled:readonly,checked:own&&own.confidence===v}),v)))):h("span")),
+    h("label",{class:"fine"},"Missing evidence or remaining uncertainty (required for insufficient)",h("textarea",{id:prefix+"missing",disabled:readonly},own&&own.missing||"")),
+    extra.comment?h("label",{class:"fine"},"Comment (required if you reach a verdict over entries that disagree)",h("textarea",{id:prefix+"comment",disabled:readonly},own&&own.comment||"")):null,
+    extra.reason?h("label",{class:"fine"},"Reason for this correction (required; your original review is kept)",h("textarea",{id:prefix+"reason"})):null,
     extra.rationale?h("label",{class:"fine"},"Adjudication rationale (required)",h("textarea",{id:prefix+"rationale"})):null)
 }
 function collect(prefix,labels){const out={};for(const l of labels){const r=document.querySelector(`input[name="${prefix}${l}"]:checked`);if(r)out[l]=r.value}return out}
 function updateVerdict(){
-  for(const prefix of ["r-","a-"]){const box=$(prefix+"verdict");if(!box)continue;const labs=prefix==="r-"?S.packet.candidates.map(c=>c.label):S.adjLabels;const got=collect(prefix,labs);
-    if(Object.keys(got).length<labs.length){box.textContent=`Verdict: label every candidate (${Object.keys(got).length}/${labs.length})`;continue}
-    const v=deriveVerdict(got);box.textContent="Verdict from your labels: "+v;const d=$(prefix+"dir");d.disabled=v==="insufficient";if(v==="insufficient")d.value=""}
+  for(const prefix of ["r-","a-"]){const sel=$(prefix+"verdict");if(!sel)continue;const hint=$(prefix+"hint");const labs=prefix==="r-"?S.packet.candidates.map(c=>c.label):S.adjLabels;const got=collect(prefix,labs);
+    const vals=new Set(Object.values(got));
+    for(const o of sel.options){if(o.value==="supported")o.disabled=!vals.has("supports");if(o.value==="contradicted")o.disabled=!vals.has("contradicts")}
+    if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled)sel.value="";
+    if(Object.keys(got).length<labs.length){hint.textContent=`Label every candidate first (${Object.keys(got).length}/${labs.length}).`}
+    else{const sg=suggest(got);if(!sel.value&&!sel.disabled)sel.value=sg;hint.textContent=(vals.has("supports")&&vals.has("contradicts"))?"Applicable entries disagree. Choose insufficient, or explain why the evidence still reaches a verdict.":"Suggested from your labels: "+sg+". Insufficient is always allowed: entries keep their labels."}
+    const d=$(prefix+"dir");if(d&&!sel.disabled){d.disabled=sel.value==="insufficient"||!sel.value;if(d.disabled)d.value=""}}
 }
+function reviewSummary(title,r,extra){return h("div",{class:"note"},h("b",{text:title}),h("div",{class:"fine",text:`${r.time_utc||""} · verdict ${r.recused?"recused":r.verdict}${r.directness?" ("+r.directness+")":""}${extra?" · "+extra:""}`}))}
 async function openPacket(qid){
-  say("");let v;try{v=await api(`/api/review/packet?qid=${encodeURIComponent(qid)}&reviewer=${encodeURIComponent(S.who)}`)}catch(e){say(e.message);return}
-  S.qid=qid;S.packet=v.packet;S.guide=v.guide;renderQueue();
+  say("");let v;try{v=await api(`/api/review/packet?qid=${encodeURIComponent(qid)}`)}catch(e){say(e.message);return}
+  S.qid=qid;S.packet=v.packet;S.view=v;S.guide=v.guide;S.opened=Date.now();renderQueue();
   const p=v.packet,own=v.own_review&&!v.own_review.recused?v.own_review:null;
+  const mode=!v.own_original?"new":(v.can_correct?"correct":"final");
+  const readonly=mode==="final";
+  const status=mode==="new"?null:mode==="correct"?h("span",{class:"tag wait",text:"your original review is recorded · you can still correct it: nobody else has reviewed this question yet"}):h("span",{class:"tag ok",text:v.locked?"adjudicated — locked":"your review is final: another reviewer has reviewed this question"});
   const box=$("packet");box.replaceChildren(
-    h("div",{class:"bar"},h("span",{class:"mono",text:p.qid}),h("span",{class:"fine",text:`question ${p.position} of ${p.of} · ${p.split==="dev"?"development set":"reserved test set"}`}),v.own_review?h("span",{class:"tag ok",text:v.own_review.recused?"you recused":"you reviewed this — submitting again supersedes, history keeps both"}):null,v.locked?h("span",{class:"tag bad",text:"adjudicated — locked"}):null),
+    h("div",{class:"bar"},h("span",{class:"mono",text:p.qid}),h("span",{class:"fine",text:`question ${p.position} of ${p.of} · ${p.split==="dev"?"development set":"reserved test set"}`}),status),
+    v.own_original?reviewSummary("Your original review (kept as recorded)",v.own_original):null,
+    ...(v.own_corrections||[]).map((c,n)=>reviewSummary(`Correction ${n+1}`,c,"reason: "+(c.correction_reason||""))),
     h("h2",{text:"Research question"}),h("div",{class:"question",text:p.question}),
     p.conclusion?h("div",{class:"conclusion"},h("div",{class:"fine",text:"Proposed conclusion to assess"}),h("div",{text:p.conclusion})):h("div",{class:"note",text:"No proposed conclusion: label an entry “supports” if it answers the question."}),
     h("details",{},h("summary",{text:"How to label"}),h("ul",{},LABELS.map(l=>h("li",{},h("b",{text:LABEL_TEXT[l]+": "}),S.guide.labels[l])))),
     h("h2",{style:"margin-top:14px",text:`Candidate evidence (${p.candidates.length})`}),
     h("p",{class:"fine",text:"Judge only from the evidence shown. Be strict about context: species, model system, specimen, immune-cell source, measurement and cancer type are not interchangeable."}),
-    h("div",{},p.candidates.map(c=>candidateCard(c,own,"r-"))),
-    decisionBlock("r-",own,{confidence:true,comment:true}),
-    h("div",{class:"bar"},h("button",{class:"primary",disabled:v.locked||!(S.state.me),onclick:submitReview},"Record independent review"),
-      h("button",{class:"plain",disabled:v.locked,onclick:recuse},"Recuse (conflict of interest)")));
+    h("div",{},p.candidates.map(c=>candidateCard(c,own,"r-",readonly))),
+    decisionBlock("r-",own,{confidence:true,comment:true,reason:mode==="correct"},readonly),
+    h("div",{class:"bar"},
+      mode==="new"?h("button",{class:"primary",disabled:!(S.state.me),onclick:()=>record("submit")},"Record independent review"):null,
+      mode==="correct"?h("button",{class:"primary",onclick:()=>record("correct")},"Record correction"):null,
+      mode==="new"?h("button",{class:"plain",onclick:recuse},"Recuse (conflict of interest)"):null));
   updateVerdict();
 }
-async function submitReview(){
+async function record(route){
   const labs=S.packet.candidates.map(c=>c.label),labels=collect("r-",labs);
   const conf=document.querySelector('input[name="r-conf"]:checked');
-  const body={reviewer:S.who,qid:S.qid,labels,verdict:Object.keys(labels).length===labs.length?deriveVerdict(labels):null,directness:$("r-dir").value||null,missing:$("r-missing").value,confidence:conf?conf.value:null,comment:$("r-comment").value};
-  try{const r=await api("/api/review/submit",body);say("Recorded in the history as event "+r.recorded.slice(0,16)+"…",true);await refresh();const nx=(S.state.queue||[])[0];if(nx)openPacket(nx)}catch(e){say(e.message)}
+  const body={qid:S.qid,labels,verdict:$("r-verdict").value||null,directness:$("r-dir").value||null,missing:$("r-missing").value,confidence:conf?conf.value:null,comment:$("r-comment").value,seconds_spent:Math.round((Date.now()-S.opened)/1000)};
+  if(route==="correct")body.reason=$("r-reason").value;
+  try{const r=await api("/api/review/"+route,body);say((route==="correct"?"Correction":"Original review")+" recorded in the history as event "+r.recorded.slice(0,16)+"…",true);await refresh();const nx=(S.state.queue||[])[0];if(nx&&route==="submit")openPacket(nx);else openPacket(S.qid)}catch(e){say(e.message)}
 }
-async function recuse(){const reason=prompt("Reason for recusal (recorded in the history):");if(!reason)return;try{await api("/api/review/submit",{reviewer:S.who,qid:S.qid,recused:true,reason});say("Recusal recorded.",true);await refresh()}catch(e){say(e.message)}}
+async function recuse(){const reason=prompt("Reason for recusal (recorded in the history; a recusal is final for this question):");if(!reason)return;try{await api("/api/review/submit",{qid:S.qid,recused:true,reason});say("Recusal recorded.",true);await refresh()}catch(e){say(e.message)}}
 
 async function loadDisagreements(){
-  const box=$("disagreements");box.replaceChildren();let d;try{d=await api("/api/review/disagreements?reviewer="+encodeURIComponent(S.who))}catch(e){say(e.message);return}
-  if(!d.disagreements.length){box.append(h("p",{text:"No open disagreements."}));return}
+  const box=$("disagreements");box.replaceChildren();
+  if(!S.state||!S.state.me){box.append(h("p",{text:"Sign in to see questions assigned to you."}));return}
+  let d;try{d=await api("/api/review/disagreements")}catch(e){say(e.message);return}
+  if(!d.disagreements.length){box.append(h("p",{text:"No questions are assigned to you for adjudication."}));return}
   for(const it of d.disagreements){
-    const labs=Object.keys(it.reviews[0].labels);
-    const rows=labs.map(l=>h("tr",{},h("td",{text:l}),it.reviews.map(r=>h("td",{class:it.differs_on.includes(l)?"diff":"",text:LABEL_TEXT[r.labels[l]]}))));
-    const tbl=h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},h("th",{text:"Candidate"}),it.reviews.map(r=>h("th",{text:r.name})))),h("tbody",{},rows,
-      h("tr",{},h("td",{text:"Verdict"}),it.reviews.map(r=>h("td",{class:it.differs_on.includes("verdict")?"diff":"",text:r.verdict}))),
-      h("tr",{},h("td",{text:"Directness"}),it.reviews.map(r=>h("td",{class:it.differs_on.includes("directness")?"diff":"",text:r.directness||"—"}))),
-      h("tr",{},h("td",{text:"Confidence"}),it.reviews.map(r=>h("td",{text:r.confidence||"—"}))),
-      h("tr",{},h("td",{text:"Notes"}),it.reviews.map(r=>h("td",{class:"fine",text:[r.missing,r.comment].filter(Boolean).join(" · ")||"—"}))))));
-    const card=h("div",{class:"cand"},h("div",{class:"cand-head"},h("b",{class:"mono",text:it.qid}),h("span",{class:"tag wait",text:"differs on: "+it.differs_on.join(", ")}),it.eligible?null:h("span",{class:"tag neutral",text:"you reviewed this question — another reviewer must adjudicate"})),tbl);
-    if(it.eligible&&S.state.me&&S.state.me.verified)card.append(h("button",{class:"plain",style:"margin-top:8px",onclick:()=>openAdjudication(it,card)},"Adjudicate this question"));
+    const labs=Object.keys(it.reviews[0].labels),cols=it.reviews.concat(it.corrections||[]);
+    const rows=labs.map(l=>h("tr",{},h("td",{text:l}),cols.map(r=>h("td",{class:it.differs_on.includes(l)?"diff":"",text:LABEL_TEXT[r.labels[l]]}))));
+    const tbl=h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},h("th",{text:"Candidate"}),cols.map(r=>h("th",{text:r.name})))),h("tbody",{},rows,
+      h("tr",{},h("td",{text:"Verdict"}),cols.map(r=>h("td",{class:it.differs_on.includes("verdict")?"diff":"",text:r.verdict}))),
+      h("tr",{},h("td",{text:"Directness"}),cols.map(r=>h("td",{class:it.differs_on.includes("directness")?"diff":"",text:r.directness||"—"}))),
+      h("tr",{},h("td",{text:"Confidence"}),cols.map(r=>h("td",{text:r.confidence||"—"}))),
+      h("tr",{},h("td",{text:"Notes"}),cols.map(r=>h("td",{class:"fine",text:[r.reason?"correction reason: "+r.reason:null,r.missing,r.comment].filter(Boolean).join(" · ")||"—"}))))));
+    const card=h("div",{class:"cand"},h("div",{class:"cand-head"},h("b",{class:"mono",text:it.qid}),h("span",{class:"tag wait",text:"differs on: "+it.differs_on.join(", ")})),
+      h("p",{class:"fine",text:"Original reviews are the reviewers' first, independent submissions; corrections were made before anyone else reviewed the question and are shown separately."}),tbl);
+    card.append(h("button",{class:"plain",style:"margin-top:8px",onclick:()=>openAdjudication(it,card)},"Adjudicate this question"));
     box.append(card);
   }
 }
 async function openAdjudication(it,card){
-  let v;try{v=await api(`/api/review/packet?qid=${encodeURIComponent(it.qid)}&reviewer=${encodeURIComponent(S.who)}`)}catch(e){say(e.message);return}
-  S.adjLabels=v.packet.candidates.map(c=>c.label);S.guide=v.guide;
+  let v;try{v=await api(`/api/review/packet?qid=${encodeURIComponent(it.qid)}`)}catch(e){say(e.message);return}
+  S.adjLabels=v.packet.candidates.map(c=>c.label);S.guide=v.guide;const opened=Date.now();
   card.append(h("h3",{text:"Evidence"}),h("div",{class:"question",text:v.packet.question}),v.packet.conclusion?h("div",{class:"conclusion",text:v.packet.conclusion}):null,
-    h("div",{},v.packet.candidates.map(c=>candidateCard(c,null,"a-"))),decisionBlock("a-",null,{rationale:true}),
-    h("button",{class:"primary",onclick:async()=>{const labels=collect("a-",S.adjLabels);try{await api("/api/review/adjudicate",{reviewer:S.who,qid:it.qid,labels,verdict:Object.keys(labels).length===S.adjLabels.length?deriveVerdict(labels):null,directness:$("a-dir").value||null,missing:$("a-missing").value,rationale:$("a-rationale").value});say("Adjudication recorded.",true);await refresh();loadDisagreements()}catch(e){say(e.message)}}},"Record adjudication"));
+    h("div",{},v.packet.candidates.map(c=>candidateCard(c,null,"a-",false))),decisionBlock("a-",null,{rationale:true},false),
+    h("button",{class:"primary",onclick:async()=>{const labels=collect("a-",S.adjLabels);try{await api("/api/review/adjudicate",{qid:it.qid,labels,verdict:$("a-verdict").value||null,directness:$("a-dir").value||null,missing:$("a-missing").value,rationale:$("a-rationale").value,seconds_spent:Math.round((Date.now()-opened)/1000)});say("Adjudication recorded.",true);await refresh();loadDisagreements()}catch(e){say(e.message)}}},"Record adjudication"));
   updateVerdict();
 }
 function fmt(x){return x==null?"—":(typeof x==="number"?x.toFixed(2):x)}
 async function loadAgreement(){
   const box=$("agreement");box.replaceChildren();let a;try{a=await api("/api/review/agreement")}catch(e){say(e.message);return}
+  box.append(h("p",{class:"fine",text:"Basis: "+a.basis+". Automated assessments are not included."}));
+  if(a.withheld){box.append(h("div",{class:"note",text:`Withheld: ${a.units} question(s) have two independent reviews; statistics are ${a.reason}.`}));return}
   const block=(title,s)=>h("div",{},h("h3",{text:title}),h("div",{class:"tiles"},
     h("div",{class:"tile"},h("div",{class:"v",text:s.units}),h("div",{class:"k",text:"units with two or more independent reviews"})),
     h("div",{class:"tile"},h("div",{class:"v",text:s.percent_all_agree==null?"—":Math.round(s.percent_all_agree*100)+"%"}),h("div",{class:"k",text:"all reviewers agree"})),
     h("div",{class:"tile"},h("div",{class:"v",text:fmt(s.krippendorff_alpha)}),h("div",{class:"k",text:"Krippendorff’s alpha (nominal)"+(s.alpha_95ci?` · 95% CI ${fmt(s.alpha_95ci[0])} to ${fmt(s.alpha_95ci[1])}`:"")}))),
     h("p",{class:"fine",text:"Distribution: "+Object.entries(s.distribution).map(([k,v])=>pretty(k)+" "+v).join(" · ")}));
-  box.append(h("p",{class:"fine",text:"Basis: "+a.basis+". Automated assessments are not included."}),block("Verdicts",a.verdict),block("Candidate labels",a.candidate_labels),
-    h("h3",{text:"Verdicts by reviewer pair"}),a.verdict_by_reviewer_pair.length?h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},["Reviewers","Questions","Agreement","Cohen’s kappa"].map(t=>h("th",{text:t})))),h("tbody",{},a.verdict_by_reviewer_pair.map(r=>h("tr",{},h("td",{text:r.reviewers.join(" · ")}),h("td",{class:"num",text:r.questions}),h("td",{class:"num",text:Math.round(r.percent_agreement*100)+"%"}),h("td",{class:"num",text:fmt(r.cohen_kappa)})))))):h("p",{text:"No pairs yet."}));
+  box.append(block("Verdicts",a.verdict),block("Candidate labels",a.candidate_labels),h("p",{class:"fine",text:"Per-reviewer-pair statistics are kept on the coordinator's command line so they cannot reveal individual decisions."}));
 }
 async function loadHistory(){
   const box=$("history");box.replaceChildren();let d;try{d=await api("/api/review/history")}catch(e){say(e.message);return}
   box.append(d.chain.ok?h("div",{class:"okbox",text:`Chain verified: ${d.chain.events} events.`}):h("div",{class:"alert",text:"Chain broken: "+d.chain.first_problem}),
-    h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},["#","Time (UTC)","Event","By","Question","Hash","Previous"].map(t=>h("th",{text:t})))),h("tbody",{},d.events.map(e=>h("tr",{},h("td",{class:"num",text:e.seq}),h("td",{class:"num",text:e.time_utc}),h("td",{text:pretty(e.type)}),h("td",{text:e.actor}),h("td",{class:"mono",text:e.qid||"—"}),h("td",{class:"mono",text:(e.hash||"").slice(0,12)}),h("td",{class:"mono",text:(e.prev||"").slice(0,12)})))))));
+    h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},["#","Time (UTC)","Event","By (role)","Hash","Previous"].map(t=>h("th",{text:t})))),h("tbody",{},d.events.map(e=>h("tr",{},h("td",{class:"num",text:e.seq}),h("td",{class:"num",text:e.time_utc}),h("td",{text:pretty(e.type)}),h("td",{text:e.actor}),h("td",{class:"mono",text:(e.hash||"").slice(0,12)}),h("td",{class:"mono",text:(e.prev||"").slice(0,12)})))))));
 }
 function show(tab){S.tab=tab;document.querySelectorAll("[role=tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab?"true":"false"));for(const t of ["review","adjudicate","agreement","history","register"])$("tab-"+t).hidden=t!==tab;say("");if(tab==="adjudicate")loadDisagreements();if(tab==="agreement")loadAgreement();if(tab==="history")loadHistory()}
 document.querySelectorAll("[role=tab]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));
-$("who").addEventListener("change",async e=>{S.who=e.target.value;S.qid=null;$("packet").replaceChildren(h("p",{text:"Choose a question from your queue."}));await refresh();const nx=(S.state.queue||[])[0];if(nx&&S.tab==="review")openPacket(nx);if(S.tab==="adjudicate")loadDisagreements()});
-$("reg").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const body=Object.fromEntries(f.entries());body.attestation=f.get("attestation")==="on";try{const r=await api("/api/review/register",body);S.who=r.registered.reviewer_id;say("Registered. A study coordinator must verify your qualifications before your reviews count.",true);e.target.reset();await refresh();show("review");const nx=(S.state.queue||[])[0];if(nx)openPacket(nx)}catch(err){say(err.message)}});
+async function signIn(){S.who=$("who").value;S.code=$("code").value.trim();S.qid=null;$("packet").replaceChildren(h("p",{text:"Choose a question from your queue."}));await refresh();
+  if(S.who&&!(S.state&&S.state.me)){say("Reviewer and access code do not match.");S.code="";store("qhl-review-"+S.who,null);return}
+  if(S.who)store("qhl-review-"+S.who,S.code);const nx=(S.state.queue||[])[0];if(nx&&S.tab==="review")openPacket(nx);if(S.tab==="adjudicate")loadDisagreements()}
+$("signin").addEventListener("click",signIn);
+$("who").addEventListener("change",e=>{const c=recall("qhl-review-"+e.target.value);$("code").value=c;if(c)signIn();else{S.who=e.target.value;S.code="";refresh()}});
+$("reg").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const body=Object.fromEntries(f.entries());body.attestation=f.get("attestation")==="on";try{const r=await api("/api/review/register",body);const rec=r.registered;e.target.reset();S.who=rec.reviewer_id;S.code=rec.access_code;store("qhl-review-"+S.who,S.code);
+  say("",true);$("msg").append(h("div",{class:"okbox"},"Registered. Your personal access code is ",h("b",{class:"mono",text:rec.access_code}),". Keep it somewhere safe: it is shown only once and every review you record needs it. A study coordinator must verify your qualifications before your reviews count."));
+  await refresh();$("code").value=S.code}catch(err){say(err.message)}});
 refresh();
 </script>
 </body>

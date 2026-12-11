@@ -9,7 +9,8 @@ The rehearsal runs the real pipeline code (src/helios_evidence2.py and src/helio
 with every path redirected to a temporary folder, so nothing in experiments/ or .data-cache/ is read as
 benchmark data or written:
 
-  questions -> development pools -> incomplete keys refused -> keys -> freeze -> ingest -> train
+  questions -> development pools -> incomplete keys refused -> keys -> automated keys refused under the
+  human-only policy -> freeze -> second freeze refused -> ingest -> train
   -> family-grouped cross-validation -> pre-registration -> reserved-test pools (refused before it)
   -> test keys -> freeze -> ingest -> score once -> rescore reproduces -> altered weights refused
   -> edited test key refused
@@ -20,6 +21,7 @@ benchmark data or written:
 import argparse
 import contextlib
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -151,6 +153,8 @@ def redirected(root, lib, legacy):
         mock.patch.object(hi, "BUILD", build), mock.patch.object(hi, "EXP", exp),
         mock.patch.object(hi, "V1_QUESTIONS", exp / "legacy-questions.json"),
         mock.patch.object(hi, "EXPECTED", dict(COUNTS)),
+        mock.patch.object(hi, "REVIEW_STORE", root / "expert-review"),
+        mock.patch.dict(os.environ, {"QHL_REQUIRE_HUMAN_KEYS": ""}),
         mock.patch.dict(he2._STATE, {}, clear=True),
     ]
     with contextlib.ExitStack() as stack:
@@ -158,6 +162,12 @@ def redirected(root, lib, legacy):
             stack.enter_context(p)
         he2._STATE.update(lib=lib, index=he2.Index(lib, None), model=None)
         yield exp, build
+
+
+def _not_frozen(split, **env):
+    with mock.patch.dict(os.environ, env):
+        r = hi.freeze_keys(hi.Ctx(), split)
+    return None if r["frozen"] else r["problems"][0][:200]
 
 
 def _refused(fn, *a, **kw):
@@ -187,7 +197,9 @@ def rehearse():
             refusals["incomplete_development_keys"] = _refused(he2.ingest, "dev")
             synthetic_judges(build, "dev", legacy)
             refusals["training_before_keys_are_frozen"] = _refused(he2.train, False)
+            refusals["automated_keys_frozen_under_human_only_policy"] = _not_frozen("dev", QHL_REQUIRE_HUMAN_KEYS="1")
             stages.append(("development keys frozen", hi.freeze_keys(hi.Ctx(), "dev")["frozen"]))
+            refusals["frozen_ledger_overwritten"] = _not_frozen("dev")
             stages.append(("development keys ingested", he2.ingest("dev")))
             model = he2.train(write=True)
             stages.append(("trained", {"model_sha256": model["sha256"][:16]}))

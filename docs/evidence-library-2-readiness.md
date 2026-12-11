@@ -90,7 +90,15 @@ The checks cover:
   weights are refused). The library and embeddings digests, and the reserved-test question digest, must
   match the pre-registration.
 - **Key sources.** Every key file is recorded as coming from an automated judge or an exported expert
-  review. With `QHL_REQUIRE_HUMAN_KEYS=1` (or `--require-human-keys`), automated keys are refused.
+  review.
+- **Human-only policy.** The effective policy is the strictest of: the `--require-human-keys` flag,
+  `QHL_REQUIRE_HUMAN_KEYS=1`, the committed manifest `experiments/evidence-library-2/key-policy.json`
+  (written with `set-policy`, which refuses to weaken it), any frozen ledger that recorded the policy,
+  and the pre-registration. Unsetting the environment variable therefore cannot weaken a registered
+  experiment. The policy is enforced in `check`, `freeze-keys`, ingestion, training, cross-validation,
+  pre-registration and scoring. Under it, `freeze-keys` also re-derives every installed expert key from
+  the current accepted review history and refuses a stale or edited export. A frozen ledger is written
+  once (exclusive create) and is never overwritten.
 
 Results on the real cache:
 
@@ -149,18 +157,33 @@ Packets are built only from judging inputs that pass the integrity checks.
 - **Labels.** The reviewer labels each candidate as supports, contradicts, related but not applicable,
   or irrelevant. They also record directness (measured or inferred), missing evidence, confidence and a
   comment.
-- **Verdict.** It must follow from the labels.
+- **Three separate judgements.** Relevance (is each entry applicable: supports or contradicts, versus
+  related-not-applicable or irrelevant), stance (does each applicable entry support or contradict), and
+  sufficiency (is the applicable evidence, taken together, enough for a verdict). `insufficient` is
+  always allowed and keeps every entry's stance, so applicable conflicting evidence stays relevant for
+  retrieval. `supported` needs at least one supporting entry and `contradicted` at least one
+  contradicting entry. Reaching a verdict over applicable entries that disagree needs a written
+  explanation. Keys carry `applicable` and `stance_conflict`; metrics report the conflicting-evidence
+  questions separately (`questions_with_conflicting_evidence`).
 - **Recusal.** A conflict of interest is recorded with its reason.
 - **Qualifications.** Registration records the degree, field, years of experience, conflicts and an
   independence attestation. Reviews count only after a study coordinator verifies the qualifications
   (`verify-reviewer`, command line only).
 - **Independent reviews.** Each question needs two independent reviews from verified reviewers.
-- **Adjudication.** Disagreements on any label, the verdict or directness go to a third verified
-  reviewer who did not review that question. They see the reviews without names and must give a
-  written rationale. After adjudication the question is locked.
+- **Original reviews are kept.** A reviewer's first submission is their original, independent review
+  and can never be replaced. A correction is a separate `review_corrected` event with a reason. It is
+  allowed only while nobody else has reviewed the question, so nobody can change an answer after the
+  other review exists. Status and agreement are computed from originals; any substantive correction
+  sends the question to adjudication, and the adjudicator sees originals and corrections side by side.
+- **Adjudication.** Disagreements on any label, the verdict or directness (or a corrected review) are
+  assigned by the coordinator (`assign-adjudicator` or `assign-open`, command line only) to a third
+  verified reviewer who neither reviewed nor recused. Only that assigned adjudicator can see the
+  reviews, without names; the original reviewers and everyone else see nothing. A written rationale is
+  required, and the question is then locked.
 
-**Agreement.** Reported for verdicts and for candidate labels, using independent reviews before
-adjudication:
+**Agreement.** Reported for verdicts and for candidate labels, using the original independent reviews
+only (never corrections or adjudications). The page withholds agreement below 10 doubly reviewed
+questions; per-pair statistics are command line only:
 
 - percent agreement;
 - Krippendorff's alpha (nominal), with a bootstrap 95% interval;
@@ -179,14 +202,28 @@ is a new event that supersedes the old one; both are kept.
 
 Limits:
 
-- The tool is local and single-machine, and reviewer identity is self-declared until the coordinator
-  verifies it.
-- A multi-site study would need authenticated hosting. That is a deployment, and nothing has been
-  deployed.
+- **Identity and authorisation limits.** Registration issues a one-time access code (only its hash is
+  stored); every reviewer action needs reviewer id plus code. This prevents casual impersonation on a
+  shared machine, not a determined local user with file access. There are no coordinator accounts:
+  coordinator actions (verification, adjudicator assignment, export, install) are command line only.
+  Qualifications are self-declared until the coordinator verifies them. The server listens on the
+  local machine without encryption. The page's history view shows roles, not reviewer ids.
+- A multi-site study would need institutional sign-in, encrypted transport and role-based access.
+  That is a deployment, and nothing has been deployed.
 - The hash chain detects changes inside the log. To detect a wholesale replacement, record the chain
   head (shown on the page and by `status`) somewhere outside the machine.
 
-Tests: `tests/test_helios_review.py` (15 tests) and the `ExpertReviewApi` tests in `tests/test_workspace.py`.
+Tests: `tests/test_helios_review.py` (15 tests), `tests/test_evidence2_defects.py` (13 regression
+tests written to reproduce the three defects below before they were fixed) and the `ExpertReviewApi`
+tests in `tests/test_workspace.py`.
+
+**Defects found after the first version, and fixed.** Each was reproduced before the fix:
+
+| Defect | Before | After |
+|---|---|---|
+| A. Reviewer independence | Any reviewer could read both decisions on a disagreement, resubmit, and turn it into "agreed"; agreement was computed from the revised review | Only the assigned adjudicator sees details; originals are immutable; corrections are separate and only allowed before another review; agreement uses originals |
+| B. Human-only keys | The env variable made `check` refuse automated keys, but `freeze-keys` froze them; a second freeze overwrote the ledger; unsetting the variable silently dropped the policy | Policy enforced at every stage and persisted (manifest, ledger, pre-registration); ledger written once; installed expert keys re-verified against review history |
+| C. Conflicting evidence | `insufficient` cleared supports and contradicts, so genuinely applicable conflicting entries became negative retrieval examples | Stances kept whatever the verdict; `key_relevant` = supports ∪ contradicts; conflict questions reported separately |
 
 ## 4. Evaluation readiness
 
@@ -212,14 +249,16 @@ exactly.
 
 **Synthetic rehearsal.** `python src/helios_evidence2_rehearsal.py` runs the real pipeline, start to
 finish, in a temporary folder. It uses a made-up library, made-up questions and made-up keys, and it
-runs in CI. It passed every stage, and six gates were observed refusing:
+runs in CI. It passed every stage, and eight gates were observed refusing:
 
 - test pools before pre-registration;
 - incomplete development keys;
 - training before the keys were frozen;
 - scoring before test keys existed;
 - altered model weights;
-- a test key edited after freezing.
+- a test key edited after freezing;
+- automated keys frozen under the human-only policy;
+- an attempt to overwrite a frozen ledger.
 
 Its receipt is `experiments/evidence-library-2/rehearsal-receipt.json`. **Its scores are synthetic and
 measure nothing.**
@@ -235,9 +274,9 @@ measure nothing.**
 3. **Qualified reviewers.** At least three verified reviewers: two independent reviewers per question
    and an adjudicator. The development set is 486 questions with 3,377 candidate entries, so about 972
    reviews plus adjudications. The reserved test needs another 800 reviews for 400 questions.
-4. **A registered agreement threshold before keys are accepted.** For example, Krippendorff's alpha on
-   verdicts of at least 0.67, with a rule for what happens below it. This is not yet enforced, and it
-   must be chosen before agreement is seen.
+4. **A registered agreement threshold before keys are accepted.** The 40-question pilot
+   (`experiments/evidence-review-pilot-1/`) registers one for the pilot; the full benchmark must
+   register its own before agreement is seen.
 5. **Freeze the development keys, then ingest, train and cross-validate by study family.** Report the
    development estimates as development estimates.
 6. **Commit the pre-registration** (frozen model digest, library digest, reserved-test question digest,
