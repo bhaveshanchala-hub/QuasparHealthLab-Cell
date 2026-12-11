@@ -180,7 +180,10 @@ def check(directory, bundle=None):
     step1 = {n for n, s in d["files"].items() if s["step"] == 1}
     later = {n for n, s in d["files"].items() if s["step"] > 1}
     for n in sorted(files & later):
-        problems.append(f"{n} is an outcome file: outcomes are shared only after predictions are locked; remove it")
+        if d["files"][n]["step"] == 2:
+            problems.append(f"{n} holds expression values, which are not needed (or shared) for feasibility; remove it")
+        else:
+            problems.append(f"{n} is an outcome file: outcomes are shared only after predictions are locked; remove it")
     for n in sorted(files - step1 - later):
         problems.append(f"{n} is not part of the feasibility package (only {', '.join(sorted(step1))})")
     for n in sorted(step1):
