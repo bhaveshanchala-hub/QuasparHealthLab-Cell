@@ -1,0 +1,585 @@
+{
+ "format": "qhl-display-recognition-independent-comparison/1",
+ "what_this_is": "Three further published coded cases from different studies and cancer types were reconstructed with the display-vs-recognition evidence framework. A separate reader, given only the publication, made a reference table for each without seeing the case bundle. The rendered matrix was then compared with that table cell by cell.",
+ "what_this_is_not": "Not predictive validation and not expert review. It measures whether Helios renders what a publication reports, for cases whose results were already published. The reader and the adjudication were automated; a scientist has not reviewed them.",
+ "cases": {
+  "4095": {
+   "doi": "10.1056/NEJMoa1609279",
+   "label": "4095 — colorectal cancer (Tran 2016)",
+   "cancer_type": "metastatic colorectal cancer"
+  },
+  "4136": {
+   "doi": "10.1038/s41591-018-0040-8",
+   "label": "4136 — breast cancer (Zacharakis 2018)",
+   "cancer_type": "metastatic breast cancer (HR+/HER2-)"
+  },
+  "Mel15": {
+   "doi": "10.1038/ncomms13404",
+   "label": "Mel15 — melanoma (Bassani-Sternberg 2016)",
+   "cancer_type": "metastatic melanoma"
+  }
+ },
+ "totals": {
+  "first_pass": {
+   "cells_compared": 55,
+   "cells_agree": 50,
+   "discrepancies": 10
+  },
+  "final": {
+   "cells_compared": 60,
+   "cells_agree": 60,
+   "discrepancies": 3
+  },
+  "helios_errors_found_and_corrected": 6,
+  "helios_errors_note": "5 cells differed from the independent reader in the first pass because Helios had entered a tested negative where the paper reports no such test; 1 more cell with the same error sat in a row that was not compared in the first pass because of a gene-symbol spelling difference. All were corrected to unknown."
+ },
+ "first_pass": {
+  "4095": {
+   "summary": {
+    "cells_compared": 5,
+    "cells_agree": 5,
+    "discrepancies": 0
+   },
+   "discrepancies": []
+  },
+  "4136": {
+   "summary": {
+    "cells_compared": 20,
+    "cells_agree": 20,
+    "discrepancies": 2
+   },
+   "discrepancies": [
+    {
+     "kind": "candidate_only_in_helios",
+     "candidate_id": "TMEM53_m",
+     "column": null,
+     "helios_first_pass": "listed",
+     "independent": "not listed",
+     "ruling": "helios_supported_by_the_paper",
+     "action": "none",
+     "note": "The legend of Fig. 1e names it: no 4-1BB upregulation was observed when the mutant TMEM53 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
+    },
+    {
+     "kind": "candidate_only_in_helios",
+     "candidate_id": "ZC3H3_m",
+     "column": null,
+     "helios_first_pass": "listed",
+     "independent": "not listed",
+     "ruling": "helios_supported_by_the_paper",
+     "action": "none",
+     "note": "The legend of Fig. 1f names it: no 4-1BB upregulation was observed when the mutant ZC3H3 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
+    }
+   ]
+  },
+  "Mel15": {
+   "summary": {
+    "cells_compared": 30,
+    "cells_agree": 25,
+    "discrepancies": 8
+   },
+   "discrepancies": [
+    {
+     "kind": "state",
+     "candidate_id": "AKAP6_M1482I",
+     "column": "autologous_recognition",
+     "helios_first_pass": "tested_not_detected",
+     "independent": "unknown",
+     "ruling": "helios_wrong_corrected",
+     "action": "bundle corrected: autologous_recognition set to unknown",
+     "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for AKAP6. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+    },
+    {
+     "kind": "state",
+     "candidate_id": "H3F3C_T4I",
+     "column": "autologous_recognition",
+     "helios_first_pass": "tested_not_detected",
+     "independent": "unknown",
+     "ruling": "helios_wrong_corrected",
+     "action": "bundle corrected: autologous_recognition set to unknown",
+     "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for H3F3C. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+    },
+    {
+     "kind": "candidate_only_in_helios",
+     "candidate_id": "MAP3K9_E689K",
+     "column": null,
+     "helios_first_pass": "listed",
+     "independent": "not listed",
+     "ruling": "naming_only",
+     "action": "alias recorded so the row is compared; its recognition cell corrected to unknown",
+     "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+    },
+    {
+     "kind": "candidate_only_in_independent_reference",
+     "candidate_id": "MAPK3K9_E689K",
+     "column": null,
+     "helios_first_pass": "not listed",
+     "independent": "listed",
+     "ruling": "naming_only",
+     "action": "alias recorded",
+     "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+    },
+    {
+     "kind": "state",
+     "candidate_id": "NCAPG2_P333L",
+     "column": "autologous_recognition",
+     "helios_first_pass": "tested_not_detected",
+     "independent": "unknown",
+     "ruling": "helios_wrong_corrected",
+     "action": "bundle corrected: autologous_recognition set to unknown",
+     "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for NCAPG2. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+    },
+    {
+     "kind": "state",
+     "candidate_id": "RBPMS_P46L",
+     "column": "autologous_recognition",
+     "helios_first_pass": "tested_not_detected",
+     "independent": "unknown",
+     "ruling": "helios_wrong_corrected",
+     "action": "bundle corrected: autologous_recognition set to unknown",
+     "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for RBPMS. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+    },
+    {
+     "kind": "state",
+     "candidate_id": "SEC23A_P52L",
+     "column": "autologous_recognition",
+     "helios_first_pass": "tested_not_detected",
+     "independent": "unknown",
+     "ruling": "helios_wrong_corrected",
+     "action": "bundle corrected: autologous_recognition set to unknown",
+     "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for SEC23A. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+    },
+    {
+     "kind": "headline",
+     "candidate_id": null,
+     "column": "displayed",
+     "helios_first_pass": [
+      "AKAP6_M1482I",
+      "H3F3C_T4I",
+      "MAP3K9_E689K",
+      "NCAPG2_P333L",
+      "RBPMS_P46L",
+      "SEC23A_P52L",
+      "SYTL4_S363F"
+     ],
+     "independent": [
+      "AKAP6_M1482I",
+      "H3F3C_T4I",
+      "MAPK3K9_E689K",
+      "NCAPG2_P333L",
+      "RBPMS_P46L",
+      "SEC23A_P52L",
+      "SYTL4_S363F"
+     ],
+     "ruling": "naming_only",
+     "action": "alias recorded; the lists are the same seven candidates",
+     "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+    }
+   ]
+  }
+ },
+ "representation_changes": {
+  "Mel15": [
+   {
+    "change": "T-cell source recorded per observation",
+    "candidate_id": "NCAPG2_P333L",
+    "column": "peptide_tcell",
+    "before": "conflict (the blood-derived and the tumour-derived result were two disagreeing records in one cell)",
+    "after": "detected with blood-derived T cells (Fig. 5d,e,g; specimen PBMC_serial); tested, not detected with tumour-derived T cells (Fig. 6g; specimen resection_day792_796). The two observations are listed separately in the cell, each with its own figure and specimen.",
+    "headline_before": [
+     "SYTL4_S363F"
+    ],
+    "headline_after": [
+     "NCAPG2_P333L",
+     "SYTL4_S363F"
+    ],
+    "why": "Both results are in the paper and they were obtained with T cells from different places. They are two observations, not a contradiction. Every T-cell record of this case now states where its T cells came from (peripheral_blood or tumor_infiltrating), and the matrix reports each source separately instead of merging them or calling a conflict.",
+    "what_this_does_not_show": "The matrix now agrees with the independent reader on this cell and on the peptide-reactive headline. That agreement was reached by changing the representation after the difference had been seen, so it is a correction, not an independent confirmation. The comparison of the first pass (25 of 30 cells) and of the pass after the first correction (34 of 35) are kept above and in independent-comparison.json."
+   }
+  ]
+ },
+ "final": [
+  {
+   "case": "4095",
+   "doi": "10.1056/NEJMoa1609279",
+   "candidates_helios": 1,
+   "candidates_independent": 1,
+   "cells_compared": 5,
+   "cells_agree": 5,
+   "headlines": {
+    "displayed": {
+     "helios": [],
+     "independent": [],
+     "agree": true
+    },
+    "peptide_reactive": {
+     "helios": [
+      "KRAS_G12D"
+     ],
+     "independent": [
+      "KRAS_G12D"
+     ],
+     "agree": true,
+     "helios_by_t_cell_source": {
+      "not_stated": {
+       "detected": [
+        "KRAS_G12D"
+       ],
+       "tested_not_detected": []
+      }
+     }
+    }
+   },
+   "discrepancies": [],
+   "reported_but_outside_the_five_columns": [
+    "Objective clinical regression of all seven lung metastases after infusion of KRAS G12D-reactive TILs (tumor regression, not an in-vitro assay)",
+    "Recognition of surrogate allogeneic KRAS G12D-positive pancreatic-cancer cell lines (MDA Panc48, HPAC) only when transfected with HLA-C*08:02 (allogeneic cell line, not autologous tumor)",
+    "HLA-C*08:02 loss via copy-neutral loss of heterozygosity of chromosome 6 in the single progressing lesion (immune evasion mechanism)",
+    "In vivo TCR clonotype tracking / engraftment of four KRAS G12D-reactive clonotypes in blood and tumor"
+   ],
+   "independent_reader_uncertainties": [
+    "KRAS_G12D hla_display: HLA-C*08:02 restriction was determined functionally (T cells + HLA-transfected allogeneic lines), with no mass spectrometry and no explicit NetMHC-type prediction in the main text, so classified unknown per the strict rule.",
+    "KRAS_G12D rna: the explicit transcriptome-expression statement in the main text is for the progressing lesion; the pre-treatment lesions underwent transcriptome sequencing 'to identify mutations expressed by the tumors' but the per-gene RNA call for them is in the Supplementary Appendix (not visible)."
+   ],
+   "not_represented": [
+    "Surrogate recognition: the KRAS G12D-reactive TCRs recognized allogeneic KRAS G12D+/HLA-C*08:02+ pancreatic-cancer cell lines (MDA-Panc48, HPAC) only when both the mutation and HLA-C*08:02 were expressed (Fig. 2C). These are allogeneic surrogate targets, not the patient's own tumor cells; the framework's autologous-recognition column cannot represent allogeneic-surrogate recognition.",
+    "The infusion-product CD8+ T cells showed cytolytic potential (CD107a degranulation plus IFN-gamma/TNF/IL-2) after coculture with KRAS G12D peptide-pulsed autologous dendritic cells (Fig. 1A). Degranulation against peptide-pulsed DCs is not killing of the patient's own tumor cells; no cytotoxicity assay against tumor cells was reported, so killing is left unknown.",
+    "Clinical in-vivo outcome: objective regression of all seven lung metastases, a 9-month partial response (RECIST), then progression of one lesion; this clinical/radiographic response has no cell in the display-vs-recognition matrix.",
+    "Immune evasion: the sole progressing lesion retained KRAS G12D but lost the chromosome-6 haplotype encoding HLA-C*08:02 (loss of heterozygosity; Fig. 3) — a genomic immune-escape mechanism the matrix cannot represent.",
+    "CD4 vs CD8: the response was mediated by CD8+ T cells; the framework has no field for T-cell subset."
+   ],
+   "first_pass": [],
+   "representation_changes": [],
+   "adjudication": "Automated adjudication: each first-pass difference was checked against the open-access full text of the publication after the first comparison had been saved. This is not expert review."
+  },
+  {
+   "case": "4136",
+   "doi": "10.1038/s41591-018-0040-8",
+   "candidates_helios": 6,
+   "candidates_independent": 4,
+   "cells_compared": 20,
+   "cells_agree": 20,
+   "headlines": {
+    "displayed": {
+     "helios": [],
+     "independent": [],
+     "agree": true
+    },
+    "peptide_reactive": {
+     "helios": [
+      "CADPS2_R1266H",
+      "CTSB_D159H",
+      "KIAA0368_S186F",
+      "SLC3A2_K94T"
+     ],
+     "independent": [
+      "CADPS2_R1266H",
+      "CTSB_D159H",
+      "KIAA0368_S186F",
+      "SLC3A2_K94T"
+     ],
+     "agree": true,
+     "helios_by_t_cell_source": {
+      "not_stated": {
+       "detected": [
+        "CADPS2_R1266H",
+        "CTSB_D159H",
+        "KIAA0368_S186F",
+        "SLC3A2_K94T"
+       ],
+       "tested_not_detected": [
+        "TMEM53_m",
+        "ZC3H3_m"
+       ]
+      }
+     }
+    }
+   },
+   "discrepancies": [
+    {
+     "kind": "candidate_only_in_helios",
+     "candidate_id": "TMEM53_m",
+     "column": null,
+     "helios": "listed",
+     "independent": "not listed",
+     "ruling": "helios_supported_by_the_paper",
+     "ruling_note": "The legend of Fig. 1e names it: no 4-1BB upregulation was observed when the mutant TMEM53 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
+    },
+    {
+     "kind": "candidate_only_in_helios",
+     "candidate_id": "ZC3H3_m",
+     "column": null,
+     "helios": "listed",
+     "independent": "not listed",
+     "ruling": "helios_supported_by_the_paper",
+     "ruling_note": "The legend of Fig. 1f names it: no 4-1BB upregulation was observed when the mutant ZC3H3 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
+    }
+   ],
+   "reported_but_outside_the_five_columns": [
+    "Complete durable clinical regression of metastatic breast cancer ongoing >22 months after TIL transfer (clinical response, not an assay)",
+    "TCR confirmation experiments used ALLOGENEIC peripheral-blood T cells transduced with the candidate TCRs (TCR K, R, J, M, O) - not autologous cells",
+    "Statement that the neoantigens 'were presented by the autologous tumor' is an inference from TMG processing, not a direct autologous-tumor-cell recognition assay",
+    "Clonality / cancer cell fraction analysis (SLC3A2 and CADPS2 clonal; CTSB and KIAA0368 subclonal)",
+    "In vivo persistence of 11 neoantigen-reactive TCR clonotypes in peripheral blood",
+    "PD-1 / PD-L1 immunohistochemistry on tumor biopsies (tumor cells PD-L1 negative)"
+   ],
+   "independent_reader_uncertainties": [
+    "SLC3A2 candidate id: the main text names one mutation (lysine>threonine) presented as three alternatively spliced peptides, with Fig. 1c giving two positions (p.Lys94Thr and p.Lys63Thr). Encoded as a single candidate SLC3A2_K94T with both positions noted.",
+    "hla_display for KIAA0368 and CADPS2 classified 'predicted' because NetMHCpan-predicted epitopes are explicitly reported; SLC3A2 and CTSB classified 'unknown' because only functional class II restriction (no prediction, no MS) is reported.",
+    "autologous_recognition for all four: all peptide recognition in the main text used peptide-pulsed or TMG-electroporated autologous APCs, never autologous tumor cells, so all classified unknown.",
+    "autologous_tumor_cells_available_for_assays set false: a fresh tumor was resected but used only for mutation identification and TIL generation, not as an assay target."
+   ],
+   "not_represented": [
+    "APC-presented recognition: all four neoantigens were screened only by presenting the mutation on autologous antigen-presenting cells (peptide-pulsed or tandem-minigene-electroporated B cells and dendritic cells), never on the patient's own tumor cells. No autologous tumor cell line was established, so recognition of the patient's own tumor cells could not be tested; this APC-presented reactivity is not autologous tumor-cell recognition.",
+    "No cytotoxicity/tumor-cell killing assay of any kind was reported (all functional readouts were IFN-gamma ELISPOT/ELISA and 4-1BB upregulation); killing is left unknown for every candidate.",
+    "CD4 vs CD8: SLC3A2 and CTSB were recognized by CD4+ (HLA class II) T cells; KIAA0368 and CADPS2 by CD8+ (HLA class I) T cells. The framework has no field for T-cell subset.",
+    "Confirmation of CADPS2, CTSB and SLC3A2 reactivities used TCRs transduced into allogeneic peripheral-blood T cells (Fig. 1g,h, Fig. 3e,f); these allogeneic confirmations (as distinct from the patient's own TILs/blood that established the primary reactivity) are not represented.",
+    "Clinical / genomic context the matrix cannot hold: complete durable regression ongoing > 22 months; mutation clonality (mutSLC3A2 and mutCADPS2 clonal, mutCTSB and mutKIAA0368 subclonal); 11 TCR clonotypes recognized the four neoantigens with 8 persisting > 17 months; tumor cells were PD-L1-negative."
+   ],
+   "first_pass": [
+    {
+     "kind": "candidate_only_in_helios",
+     "candidate_id": "TMEM53_m",
+     "column": null,
+     "helios_first_pass": "listed",
+     "independent": "not listed",
+     "ruling": "helios_supported_by_the_paper",
+     "action": "none",
+     "note": "The legend of Fig. 1e names it: no 4-1BB upregulation was observed when the mutant TMEM53 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
+    },
+    {
+     "kind": "candidate_only_in_helios",
+     "candidate_id": "ZC3H3_m",
+     "column": null,
+     "helios_first_pass": "listed",
+     "independent": "not listed",
+     "ruling": "helios_supported_by_the_paper",
+     "action": "none",
+     "note": "The legend of Fig. 1f names it: no 4-1BB upregulation was observed when the mutant ZC3H3 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
+    }
+   ],
+   "representation_changes": [],
+   "adjudication": "Automated adjudication: each first-pass difference was checked against the open-access full text of the publication after the first comparison had been saved. This is not expert review."
+  },
+  {
+   "case": "Mel15",
+   "doi": "10.1038/ncomms13404",
+   "candidates_helios": 7,
+   "candidates_independent": 7,
+   "cells_compared": 35,
+   "cells_agree": 35,
+   "headlines": {
+    "displayed": {
+     "helios": [
+      "AKAP6_M1482I",
+      "H3F3C_T4I",
+      "MAP3K9_E689K",
+      "NCAPG2_P333L",
+      "RBPMS_P46L",
+      "SEC23A_P52L",
+      "SYTL4_S363F"
+     ],
+     "independent": [
+      "AKAP6_M1482I",
+      "H3F3C_T4I",
+      "MAP3K9_E689K",
+      "NCAPG2_P333L",
+      "RBPMS_P46L",
+      "SEC23A_P52L",
+      "SYTL4_S363F"
+     ],
+     "agree": true
+    },
+    "peptide_reactive": {
+     "helios": [
+      "NCAPG2_P333L",
+      "SYTL4_S363F"
+     ],
+     "independent": [
+      "NCAPG2_P333L",
+      "SYTL4_S363F"
+     ],
+     "agree": true,
+     "helios_by_t_cell_source": {
+      "peripheral_blood": {
+       "detected": [
+        "NCAPG2_P333L",
+        "SYTL4_S363F"
+       ],
+       "tested_not_detected": [
+        "AKAP6_M1482I",
+        "H3F3C_T4I",
+        "MAP3K9_E689K",
+        "RBPMS_P46L",
+        "SEC23A_P52L"
+       ]
+      },
+      "tumor_infiltrating": {
+       "detected": [
+        "SYTL4_S363F"
+       ],
+       "tested_not_detected": [
+        "AKAP6_M1482I",
+        "H3F3C_T4I",
+        "MAP3K9_E689K",
+        "NCAPG2_P333L",
+        "RBPMS_P46L",
+        "SEC23A_P52L"
+       ]
+      }
+     }
+    }
+   },
+   "discrepancies": [
+    {
+     "kind": "candidate_naming",
+     "candidate_id": "MAP3K9_E689K",
+     "column": null,
+     "helios": "MAP3K9_E689K",
+     "independent": "MAPK3K9_E689K",
+     "ruling": "naming_only",
+     "ruling_note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+    }
+   ],
+   "reported_but_outside_the_five_columns": [
+    "AKAP6 M1482I was immunogenic only in a MATCHED HEALTHY DONOR (naive T cells, line HD1-AKAP6), not in the patient - healthy-donor response, does not count for patient columns",
+    "NOP16 P169L was a mutated ligand from a different patient (Mel8), also immunogenic only in a matched healthy donor - not a Mel15 candidate",
+    "Cytotoxicity / lysis assays (Figs 6i, 7d,e) were performed against minigene-transduced or peptide-pulsed LCL1 and T2 target cells, not against autologous tumor cells",
+    "NetMHC prediction / ranking of neoantigen candidates for Mel15 (e.g. SYTL4 rank 18 for HLA-B2705, AKAP6 rank 55 for HLA-A0301) - prediction, reported as poor ranking",
+    "Prolonged clinical benefit after Ipilimumab; progression of a single lung metastasis at ~day 796 with intense PD-L1 expression and T-cell exclusion",
+    "Detection of wild-type SYTL4 peptide in the Mel15 peptidome by MS",
+    "The paper states eight mutated peptide ligands were identified in Mel15, but only seven are named in the main text"
+   ],
+   "independent_reader_uncertainties": [
+    "The paper says 8 mutated peptide ligands were identified in Mel15 but the main text names only 7 (SYTL4, RBPMS, SEC23A, MAPK3K9, H3F3C, NCAPG2, AKAP6); the 8th is not named in the main text (likely only in Table 1 / Supplementary, not visible).",
+    "Gene symbols recorded exactly as printed: 'MAPK3K9' and 'RBPMS' (the paper also spells it 'RPBMS' once in the Discussion).",
+    "SYTL4_S363F killing: cytotoxicity WAS measured (Fig. 6i) but against transduced/pulsed LCL1, not autologous tumor cells, so killing-of-own-tumor-cells classified unknown per the strict definition (detail recorded in note).",
+    "peptide_tcell for RBPMS, SEC23A, MAPK3K9, H3F3C, AKAP6 classified tested_not_detected because Fig. 5d screened PBMC against all eight epitopes and the text states only SYTL4 and NCAPG2 expanded ('but not for other peptides').",
+    "t_cell_subset: SYTL4 (HLA-B2705, T2-B27) and NCAPG2/AKAP6 (HLA-A0301, T2-A3, CD8-gated) inferred as CD8 from restriction/target cells; others not stated."
+   ],
+   "not_represented": [
+    "SYTL4 tumor-cell killing: the SYTL4-specific TIL clone (TIL-SYTL4clone1) cytotoxicity (Fig. 6i) was measured against peptide-pulsed or minigene-transduced LCL1 lymphoblastoid cells, not the patient's Mel15 tumor cells. This is clone-level killing of non-tumor targets; no autologous tumor-cell killing assay was reported, so killing is left unknown.",
+    "AKAP6 M1482I was immunogenic and cytotoxic only in a matched allogeneic HLA-matched healthy-donor T-cell line (HD1-AKAP6) against peptide-pulsed / minigene-transduced LCL1, with mutant and wild-type cytotoxicity comparable (Fig. 7d,e). These are allogeneic healthy-donor T cells, not the patient's own; AKAP6 drew no autologous (PBMC or TIL) response, so it is entered only as autologous tested-negative.",
+    "CD4 vs CD8: the Mel15 autologous responses (SYTL4, NCAPG2) were CD8-mediated; the framework has no field for T-cell subset. No neoantigens were detected in the HLA class II immunopeptidome in this study.",
+    "NetMHC prediction context: the MS-identified mutated ligands were mostly not among the top-10 NetMHC-predicted candidates (e.g. AKAP6 rank 55 for HLA-A*03:01, SYTL4 rank 18 for HLA-B*27:05). Because display here is MS-measured, these prediction ranks are not entered in the predicted-binding field; they are recorded only as context.",
+    "Clinical / in-vivo context the matrix cannot hold: prolonged clinical benefit after ipilimumab; a single remaining lung metastasis progressed and was resected at day 796, showing vital PD-L1-expressing tumor areas with T-cell infiltration confined to adjacent regions (T-cell exclusion)."
+   ],
+   "first_pass": [
+    {
+     "kind": "state",
+     "candidate_id": "AKAP6_M1482I",
+     "column": "autologous_recognition",
+     "helios_first_pass": "tested_not_detected",
+     "independent": "unknown",
+     "ruling": "helios_wrong_corrected",
+     "action": "bundle corrected: autologous_recognition set to unknown",
+     "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for AKAP6. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+    },
+    {
+     "kind": "state",
+     "candidate_id": "H3F3C_T4I",
+     "column": "autologous_recognition",
+     "helios_first_pass": "tested_not_detected",
+     "independent": "unknown",
+     "ruling": "helios_wrong_corrected",
+     "action": "bundle corrected: autologous_recognition set to unknown",
+     "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for H3F3C. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+    },
+    {
+     "kind": "candidate_only_in_helios",
+     "candidate_id": "MAP3K9_E689K",
+     "column": null,
+     "helios_first_pass": "listed",
+     "independent": "not listed",
+     "ruling": "naming_only",
+     "action": "alias recorded so the row is compared; its recognition cell corrected to unknown",
+     "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+    },
+    {
+     "kind": "candidate_only_in_independent_reference",
+     "candidate_id": "MAPK3K9_E689K",
+     "column": null,
+     "helios_first_pass": "not listed",
+     "independent": "listed",
+     "ruling": "naming_only",
+     "action": "alias recorded",
+     "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+    },
+    {
+     "kind": "state",
+     "candidate_id": "NCAPG2_P333L",
+     "column": "autologous_recognition",
+     "helios_first_pass": "tested_not_detected",
+     "independent": "unknown",
+     "ruling": "helios_wrong_corrected",
+     "action": "bundle corrected: autologous_recognition set to unknown",
+     "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for NCAPG2. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+    },
+    {
+     "kind": "state",
+     "candidate_id": "RBPMS_P46L",
+     "column": "autologous_recognition",
+     "helios_first_pass": "tested_not_detected",
+     "independent": "unknown",
+     "ruling": "helios_wrong_corrected",
+     "action": "bundle corrected: autologous_recognition set to unknown",
+     "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for RBPMS. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+    },
+    {
+     "kind": "state",
+     "candidate_id": "SEC23A_P52L",
+     "column": "autologous_recognition",
+     "helios_first_pass": "tested_not_detected",
+     "independent": "unknown",
+     "ruling": "helios_wrong_corrected",
+     "action": "bundle corrected: autologous_recognition set to unknown",
+     "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for SEC23A. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+    },
+    {
+     "kind": "headline",
+     "candidate_id": null,
+     "column": "displayed",
+     "helios_first_pass": [
+      "AKAP6_M1482I",
+      "H3F3C_T4I",
+      "MAP3K9_E689K",
+      "NCAPG2_P333L",
+      "RBPMS_P46L",
+      "SEC23A_P52L",
+      "SYTL4_S363F"
+     ],
+     "independent": [
+      "AKAP6_M1482I",
+      "H3F3C_T4I",
+      "MAPK3K9_E689K",
+      "NCAPG2_P333L",
+      "RBPMS_P46L",
+      "SEC23A_P52L",
+      "SYTL4_S363F"
+     ],
+     "ruling": "naming_only",
+     "action": "alias recorded; the lists are the same seven candidates",
+     "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+    }
+   ],
+   "representation_changes": [
+    {
+     "change": "T-cell source recorded per observation",
+     "candidate_id": "NCAPG2_P333L",
+     "column": "peptide_tcell",
+     "before": "conflict (the blood-derived and the tumour-derived result were two disagreeing records in one cell)",
+     "after": "detected with blood-derived T cells (Fig. 5d,e,g; specimen PBMC_serial); tested, not detected with tumour-derived T cells (Fig. 6g; specimen resection_day792_796). The two observations are listed separately in the cell, each with its own figure and specimen.",
+     "headline_before": [
+      "SYTL4_S363F"
+     ],
+     "headline_after": [
+      "NCAPG2_P333L",
+      "SYTL4_S363F"
+     ],
+     "why": "Both results are in the paper and they were obtained with T cells from different places. They are two observations, not a contradiction. Every T-cell record of this case now states where its T cells came from (peripheral_blood or tumor_infiltrating), and the matrix reports each source separately instead of merging them or calling a conflict.",
+     "what_this_does_not_show": "The matrix now agrees with the independent reader on this cell and on the peptide-reactive headline. That agreement was reached by changing the representation after the difference had been seen, so it is a correction, not an independent confirmation. The comparison of the first pass (25 of 30 cells) and of the pass after the first correction (34 of 35) are kept above and in independent-comparison.json."
+    }
+   ],
+   "adjudication": "Automated adjudication: each first-pass difference was checked against the open-access full text of the publication after the first comparison had been saved. This is not expert review."
+  }
+ ]
+}

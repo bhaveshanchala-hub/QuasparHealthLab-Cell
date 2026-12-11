@@ -1,0 +1,169 @@
+{
+ "format": "qhl-evidence-claim-audit/1",
+ "what": "A separate, stricter automated reader re-checked a random sample of 60 of the 1,412 new literature claims against their PubMed abstracts after drafting and independent review. Automated audit, not expert review.",
+ "sample": {
+  "n": 60,
+  "population": "new literature claims of library 2 (origin library-2, PubMed)",
+  "seed": 20261210
+ },
+ "statement_verdicts": {
+  "accurate": 58,
+  "minor_issue": 2
+ },
+ "material_statement_error_rate": {
+  "k": 0,
+  "n": 60,
+  "ci95": [
+   0.0,
+   0.0602
+  ]
+ },
+ "any_statement_issue_rate": {
+  "k": 2,
+  "n": 60,
+  "ci95": [
+   0.0092,
+   0.1136
+  ]
+ },
+ "material_context_error_rate": {
+  "k": 2,
+  "n": 60,
+  "ci95": [
+   0.0092,
+   0.1136
+  ]
+ },
+ "any_context_error_rate": {
+  "k": 3,
+  "n": 60,
+  "ci95": [
+   0.0171,
+   0.137
+  ]
+ },
+ "limitations_problem_rate": {
+  "k": 0,
+  "n": 60,
+  "ci95": [
+   0.0,
+   0.0602
+  ]
+ },
+ "items_with_findings": [
+  {
+   "id": "kras_hla2_tcrs_cd4_cd8_recognition",
+   "statement": "accurate",
+   "context_errors": [
+    {
+     "field": "species",
+     "recorded": "multiple",
+     "correct": "human",
+     "material": false
+    }
+   ],
+   "note": "Study is entirely human ex vivo (patient-derived TCRs in donor T cells and human APCs, no in vivo data), so species 'multiple' is wrong; the statement itself is supported."
+  },
+  {
+   "id": "mage_a4_cd8_independent_tcr",
+   "statement": "minor_issue",
+   "context_errors": [],
+   "note": "Abstract says 'high-avidity' TCR; statement says 'high-affinity' - loose wording that does not change the coreceptor-independence conclusion."
+  },
+  {
+   "id": "flc_vac_dnajb1_prkaca_phase1",
+   "statement": "accurate",
+   "context_errors": [
+    {
+     "field": "measurement_classes",
+     "recorded": "clinical_outcome",
+     "correct": "clinical_outcome + immune_cell_function",
+     "material": true
+    }
+   ],
+   "note": "Numbers are correct, but the claim's antigen-specific T-cell response is an immune measurement; measurement_classes omits immune_cell_function and specimen is tagged none_clinical_only despite immune monitoring."
+  },
+  {
+   "id": "ery974_gpc3_cd3_mouse",
+   "statement": "accurate",
+   "context_errors": [
+    {
+     "field": "immune_cell_source",
+     "recorded": "animal",
+     "correct": "human",
+     "material": true
+    }
+   ],
+   "note": "The mouse model is reconstituted with human immune cells and the redirected T cells are human, so immune_cell_source 'animal' is wrong; the statement correctly says 'human immune cells'."
+  },
+  {
+   "id": "melanoma_lineage_diversification_pervasive",
+   "statement": "minor_issue",
+   "context_errors": [],
+   "note": "WGS is stated only for the single autopsy patient (13 metastases); the further seven patients had unspecified 'multi-sample analyses', so 'WGS from eight patients' is loose but does not change the pervasiveness conclusion."
+  }
+ ],
+ "corrections_applied_to_library": "none: the audit estimates the error rate; it was not used to edit the library, so the estimate stays unbiased for the unaudited claims",
+ "audited_ids": [
+  "aim_assay_gc_tfh_macaque",
+  "erap1_inhibition_nk_killing",
+  "fn_fmt_anti_pd1_mss_crc_mice",
+  "crlm_chemo_reverses_macrophage_state",
+  "ccrcc_regional_variation_biomarker_confounding",
+  "tvec_ipilimumab_phase_ib_melanoma_orr",
+  "pcawg_somatic_retrotransposition_events",
+  "cdc1_epor_deficiency_reduces_tumour_growth",
+  "hla_haplotype_loss_lung_ctl_escape",
+  "cbl_cbl_b_cdc1_cross_priming_tumour_resistance",
+  "endometrial_carcinoma_four_categories",
+  "tumor_apc_reprogramming_pib",
+  "tnbc_tdln_il4_mast_cells_th2",
+  "luad_vi_signature_biopsy",
+  "her3dxd_herthena_lung01_orr",
+  "paola1_final_os_itt_not_significant",
+  "tmb_panels_accuracy_limited",
+  "turbocar_bcma_allogeneic_mouse",
+  "tvec_pembrolizumab_baseline_cd8_not_associated",
+  "mage_a3_cd4_cd154_detection_small_cohort",
+  "pax3foxo1_brd4_dependence",
+  "longitudinal_imaging_t_cell_tumor_destruction",
+  "barcoded_pmhc_miha_tcells",
+  "mrna_vaccine_review_pdac_cevumeran",
+  "prak_deficiency_enhances_dmba_carcinogenesis",
+  "aml_flt3itd_progenitor_like_cells",
+  "coup_tfii_venular_reprogramming_mouse",
+  "dnmt3a_mutation_nsclc_icb_efficacy",
+  "nkg2a_blockade_ovarian_pd1_mouse",
+  "kras_hla2_tcrs_cd4_cd8_recognition",
+  "domatinostat_immune_signatures_melanoma_trial",
+  "atf4_mitf_low_insufficient_invasion_melanoma",
+  "mage_a4_cd8_independent_tcr",
+  "flc_vac_dnajb1_prkaca_phase1",
+  "krasg12v_tcrs_rab7b_cross_recognition",
+  "maria_hla2_presentation_auc",
+  "lag3_sustains_tox_cd94_nkg2_exhausted_cd8",
+  "tracerx_metastasis_early_divergence_25pct",
+  "apobec_mouse_breast_cd4_tumor_inhibition",
+  "mature_proteins_source_class_i_peptides_intein",
+  "mcpyv_til_fraction_mcc_survival",
+  "sialoglycan_siglec_immune_evasion_ssea4",
+  "ikka_low_ezh2_high_npc_samples",
+  "sclc_lines_defective_antigen_processing",
+  "ery974_gpc3_cd3_mouse",
+  "tcr_seq_til_glioma_dc_vaccine",
+  "hla_peptidome_tryptic_contaminants",
+  "cytohesin1_lfa1_icam1",
+  "gea_primary_metastasis_treatment_reassignment",
+  "cscc_chemo_induces_epi_imm_state_icb_pcr_preliminary",
+  "neuroblastoma_early_distant_metastatic_clones",
+  "proteasome_cleavage_motifs_lmp7_ko_mice",
+  "crc_cell_lines_resemble_primary_tumors",
+  "melanoma_lineage_diversification_pervasive",
+  "pancreatic_basal_subtype_shorter_survival",
+  "rna_lpx_melanoma_phase1_three_patients",
+  "crc_dtp_equipotent_capacity",
+  "mss_crc_case_emerging_mutation",
+  "ctla4_blockade_glycolysis_low_tumours_mouse",
+  "nkg2d_ligand_trogocytosis_nk_fratricide"
+ ]
+}

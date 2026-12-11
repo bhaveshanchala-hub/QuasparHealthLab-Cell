@@ -33,6 +33,10 @@ footer{padding-top:8px;padding-bottom:25px;color:var(--muted);font-size:.85rem}
 @media(max-width:820px){.qgrid{grid-template-columns:1fr}}
 .cmp-step{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}.cmp-step>h3{margin-top:0;font-size:1.06rem}.cmp-step .num-badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ece6fb;color:#4c2ba1;font-size:.8rem;margin-right:8px}
 .endpoint-box{border:1px solid var(--line);border-left:5px solid var(--meas);border-radius:12px;padding:9px 13px;margin:8px 0;background:#fbfdfd}.endpoint-box[data-endpoint=cycling]{border-left-color:#2f8f9d;background:#f8fbfc}.endpoint-box b.ep{font-size:1rem}.unit{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:#f3f1f7;border-radius:6px;padding:1px 6px}
+.ei-verdict{border:1px solid var(--line);border-left:6px solid #5a5a6c;border-radius:12px;padding:10px 14px;margin:10px 0;background:#fcfcfe}.ei-verdict[data-v=supported]{border-left-color:#1b7f5d}.ei-verdict[data-v=contradicted]{border-left-color:#a33}.ei-verdict[data-v=insufficient]{border-left-color:#b97a00}.ei-verdict .lead{margin:4px 0}
+.ei-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}.ei-col h4{margin:6px 0;font-size:.92rem}.ei-card{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:0 0 8px;overflow-wrap:anywhere}.ei-card.off{background:#faf9fc;border-style:dashed}.ei-card blockquote{border-left:3px solid var(--line);margin:4px 0;padding-left:8px}
+.ei-chips{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0}.ei-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) auto auto;gap:8px;align-items:end}.ei-form label{display:grid;gap:3px;font-size:.84rem;font-weight:600}.ei-form input,.ei-form select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;min-width:0}
+@media(max-width:820px){.ei-form{grid-template-columns:1fr}}
 .syn-flag{background:repeating-linear-gradient(135deg,#fff3d1 0 14px,#fde4a6 14px 28px);border:2px solid #b97a00;color:#5c3b00;border-radius:12px;padding:10px 14px;font-weight:750;margin:10px 0;letter-spacing:.01em}.syn-flag[hidden]{display:none}
 body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border-radius:6px}td.syn,span.syn-cell{background:repeating-linear-gradient(135deg,#fff3d1 0 7px,#fde9b8 7px 14px)}.tag.syn{border:1px solid #b97a00}
 .cmp-table td,.cmp-table th{min-width:6.5rem}.cmp-table td.reason{min-width:14rem;max-width:30rem;white-space:normal}.cmp-pick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:8px 0}.cmp-pick label{display:grid;gap:3px;font-size:.84rem;font-weight:600}.cmp-pick input[type=text],.cmp-pick input[type=number]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff}.cmp-pick input[type=text]{min-width:min(26rem,100%)}.cmp-pick input[type=number]{width:7rem}#cyc-form select{min-width:9rem}.cyc-head{font-size:1.25rem;font-weight:750;margin:10px 0 2px}.cyc-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}.cyc-box h4{margin:0 0 6px;font-size:.95rem}.cyc-box ul{margin:4px 0 0;padding-left:1.2rem}
@@ -58,6 +62,17 @@ body.synthetic-session main{outline:4px dashed #b97a00;outline-offset:8px;border
 .hgroup-label{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .buttons button[aria-pressed=true].hx{background:#fff;color:#0f5663;box-shadow:0 1px 4px #17677826}
 .helios-sub{margin:4px 0 14px;color:var(--muted)}
+.mc-pickrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+.mc-decision{flex:1 1 300px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mc-decision h3{margin:0 0 6px;font-size:.95rem}
+.mc-decision.supported{border-color:#1b7f5d}.mc-decision.feasible{border-color:#0f5663}
+.mc-banner{border-radius:10px;padding:10px 12px;margin:10px 0}
+.mc-banner.ok{background:#eef8f2;border:1px solid #1b7f5d}
+.mc-banner.warn{background:#fff7ec;border:1px solid #b97a00}
+.mc-pill{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin-left:6px;color:var(--muted)}
+.mc-missing{margin:8px 0;padding-left:18px}.mc-missing li{margin:3px 0}
+#mc-out code{overflow-wrap:anywhere;word-break:break-all}
+#panel-mycase .hx-two>*{min-width:0}#panel-mycase .mc-decision{overflow-wrap:anywhere}
 table.hx{border-collapse:collapse;width:100%}table.hx th,table.hx td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 table.hx th{font-size:.76rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:700}
 table.hx td.num,table.hx th.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -74,6 +89,8 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 .ev-src{font-size:.8rem;color:var(--muted)}.ev-empty{color:var(--muted)}
 .hx-metric{display:inline-flex;flex-direction:column;gap:2px;margin:0 22px 8px 0}.hx-metric .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}.hx-metric .k{font-size:.78rem;color:var(--muted)}
 .hx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:720px){.hx-two{grid-template-columns:1fr}}
+  .dr-by-source { margin: 4px 0; padding: 4px 6px; border-left: 2px solid var(--line, #d0d7de); }
+  .dr-source-line { margin: 2px 0; }
 </style>
 <header><span class="mark" aria-hidden="true">H</span><span class="brand">Helios Lab</span><span> / Quaspar Health Lab · research workspace</span></header>
 <main>
@@ -97,14 +114,54 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 </details>
 <nav class="bar panel" aria-label="Workspace sections"><div class="nav-groups">
 <span class="buttons" role="group" aria-label="Helios Lab">
-<button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="true">Candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button></span>
+<button id="tab-mycase" class="hx" data-tab="mycase" aria-pressed="true">My case</button><button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="false">Demo candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Demo study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button><button id="tab-neo" class="hx" data-tab="neo" aria-pressed="false">Neoantigens</button><button id="tab-biology" class="hx" data-tab="biology" aria-pressed="false">Biology</button></span>
 <span class="nav-sep" aria-hidden="true"></span>
 <span class="hgroup-label">Research tools</span>
 <span class="buttons" role="group" aria-label="Research tools">
 <button id="tab-compare" data-tab="compare" aria-pressed="false">Compare</button><button id="tab-drug" data-tab="drug" aria-pressed="false">Drug</button><button id="tab-samples" data-tab="samples" aria-pressed="false">Samples</button><button id="tab-plate" data-tab="plate" aria-pressed="false">Plate</button><button id="tab-results" data-tab="results" aria-pressed="false">Results · GDSC2</button><button id="tab-cellstate" data-tab="cellstate" aria-pressed="false">Cell state</button><button id="tab-generesponse" data-tab="generesponse" aria-pressed="false">Gene response</button></span>
 </div><span id="progress" class="fine"></span></nav>
 
-<section id="panel-candidates" class="panel pad helios" aria-labelledby="cand-title">
+<section id="panel-mycase" class="panel pad helios" aria-labelledby="mc-title">
+<h2 id="mc-title">My case</h2>
+<p class="helios-sub">Open your own coded case: a sample, a gene and endpoint, and 2–10 candidate compounds. Helios ranks them with the frozen <code>helios-shortlist-2</code> model where the evidence supports it, shows the strongest predicted picks beside the three that fit your bench, and carries your case id through the plan, the lock and every export. Files stay on this machine; nothing is a treatment recommendation.</p>
+<div class="syn-flag" role="note">Working on <b>your own case</b>, not the synthetic demo. <button id="mc-demo" class="plain" type="button">Load synthetic demo (HX-014)</button></div>
+<div class="hr-form" id="mc-form">
+<label>Case id <input id="mc-caseid" type="text" placeholder="e.g. CASE-2026-017" value="CASE-2026-017"></label>
+<label>Sample source <select id="mc-source"></select></label>
+<label>Cancer type <input id="mc-cancer" type="text" placeholder="any human cancer type" value="Lung"></label>
+<label>Gene <input id="mc-gene" type="text" value="FOS"></label>
+<label>Direction <select id="mc-dir"><option value="decrease">decrease</option><option value="increase">increase</option></select></label>
+<label>Dose (µM) <select id="mc-dose"><option>0.05</option><option>0.5</option><option selected>5</option></select></label>
+<label>Exposure (h) <input id="mc-hours" type="text" value="24" size="4"></label>
+<label>Cell line (benchmark line, or leave blank and paste a profile) <input id="mc-line" type="text" placeholder="A549 or CVCL_0023" value="A549"></label>
+</div>
+<div class="hx-two">
+<div><label class="hr-cands">Candidates — CSV with <code>candidate_id,token,units,cost</code> (token = Tahoe name or SMILES)
+<textarea id="mc-cands" rows="7">candidate_id,token,units,cost
+C01,Docetaxel,2,100
+C02,Rapamycin,2,100
+C03,Tofacitinib,2,110
+C04,Vinblastine (sulfate),4,140
+C05,Abemaciclib,2,120</textarea></label>
+<div class="mc-pickrow"><input id="mc-cands-file" type="file" accept=".csv,.tsv,.txt"><button id="mc-template" class="plain" type="button">Download input template</button></div>
+<div id="mc-cands-err" class="fine"></div></div>
+<div><label class="hr-cands">Coded profile (optional) — JSON <code>{gene: log2(TPM+1)}</code> or two columns; used when no benchmark line is given
+<textarea id="mc-profile" rows="7" placeholder='{"FOS": 4.2, "JUN": 3.1}'></textarea></label>
+<div class="mc-pickrow"><input id="mc-profile-file" type="file" accept=".json,.tsv,.csv,.txt"></div>
+<div id="mc-profile-err" class="fine"></div></div>
+</div>
+<button id="mc-run" class="primary" type="button">Rank &amp; plan this case</button>
+<div id="mc-out" aria-live="polite"></div>
+<details id="mc-cellpick" style="margin-top:16px">
+<summary><b>Drug-response picks (experimental)</b> — three from drug &amp; dose vs three using this cell's profile</summary>
+<p class="fine" id="cp-label"></p>
+<p class="helios-sub" id="cp-note"></p>
+<div class="hx-two" id="cp-cols"></div>
+<div id="cp-subs"></div>
+</details>
+</section>
+
+<section id="panel-candidates" class="panel pad helios" hidden aria-labelledby="cand-title">
 <h2 id="cand-title">Candidates</h2>
 <p class="helios-sub" id="cand-sub">Helios ranks the panel for the coded population by predicted signed effect on the endpoint. Select a row (click or press Enter) to read the evidence behind the number, then plan an experiment.</p>
 <div id="cand-flag" class="syn-flag" role="note" hidden></div>
@@ -158,6 +215,84 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 <p class="helios-sub">What the shortlist recovered once outcomes were read, and — when the ten-to-three benchmark has been scored and committed — how often knowing this cell's profile changed and improved Helios's top three against the simpler baselines.</p>
 <div id="sr-case"></div>
 <div id="sr-benchmark"></div>
+</section>
+
+<section id="panel-neo" class="panel pad helios" hidden aria-labelledby="neo-title">
+<h2 id="neo-title">Neoantigen shortlist <span class="mc-pill">research view</span></h2>
+<p class="helios-sub">A different endpoint from the drug-response screens: given a patient's <b>existing list of candidate neoantigens</b> and a budget of three confirmatory T-cell assays, which three to test to include at least one the patient's own T cells recognize. This is <b>existing T-cell recognition</b>, not a vaccine-induced response, and not a gene measured to change.</p>
+<div class="mc-banner warn" id="neo-coverage" role="note"></div>
+<div class="syn-flag" role="note">Showing a <b>clearly-synthetic coded case</b> (NEO-SYN-7). Paste your own coded case below to explain it in the browser; nothing is stored server-side.</div>
+<div id="neo-picks"></div>
+<div id="neo-cards"></div>
+<details class="panel pad" style="margin-top:12px"><summary>Explain a coded case of your own (JSON)</summary>
+<p class="fine">Same shape as the synthetic case: an object with <code>case_id</code>, <code>cancer_type</code>, <code>sample_source</code> and a <code>candidates</code> list (each with <code>candidate_id</code>, <code>source_gene</code>, <code>hla_allele</code>, <code>peptide</code>, and any of the features <code>net_affinity</code>, <code>tumor_abundance</code>, <code>binding_stability</code>, <code>agretopicity</code>, <code>foreignness</code>, <code>frac_hydrophobic</code>, <code>number_predicting</code>, and optionally <code>assay_outcome</code> = recognized / not_recognized / untested).</p>
+<label>Coded case JSON<textarea id="neo-input" rows="8" placeholder='{"case_id":"...","cancer_type":"...","candidates":[...]}'></textarea></label>
+<div class="mc-pickrow"><button id="neo-explain" class="primary" type="button">Explain this case</button><button id="neo-reset" class="plain" type="button">Back to synthetic case</button></div>
+<div id="neo-input-err" class="fine"></div></details>
+</section>
+
+<section id="panel-biology" class="panel pad helios" hidden aria-labelledby="bio-title">
+<h2 id="bio-title">Biology explainer <span class="mc-pill">research view</span></h2>
+<p class="helios-sub">Read a cancer-vaccine study and explain the biology of a <b>coded tumor case</b>, with evidence you can inspect. Pick a candidate and a biological question: Helios gives a plain-English answer, what was measured in <i>this</i> patient, what comes from <i>other</i> research, what remains unknown, and the exact source passage. A newly-detected claim requires a pre-vaccination baseline; when the only evidence is a pooled result, the individual candidate's outcome is left unknown.</p>
+<div class="mc-banner" id="bio-head" role="note"></div>
+<div class="mc-pickrow">
+<label>Candidate <select id="bio-candidate"></select></label>
+<label>Biological question <select id="bio-question"></select></label>
+<button id="bio-ask" class="primary" type="button">Explain</button>
+</div>
+<div id="bio-answer"></div>
+<details class="panel pad" style="margin-top:12px"><summary>How the passage-selection was measured (keyword vs untrained retrieval vs trained)</summary>
+<div id="bio-benchmark"></div>
+<p class="fine">This measures evidence selection and hygiene, kept <b>separate</b> from patient-level prediction accuracy (experiments/vaccine-induced-1). Whole trials and their follow-ups (Sahin 2017, Hilf 2019, Hu 2021) are reserved for the test split.</p>
+</details>
+
+<hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
+<h3 id="ev-title">Evidence library <span class="mc-pill">sourced claims</span></h3>
+<p class="helios-sub">Ask a question about tumor genetics, RNA and protein measurements, heterogeneity, antigen presentation, immune recognition, the tumor microenvironment, immune assays or clinical endpoints. Helios answers only from claims whose supporting sentence was checked against the cited source, shows the study population, measurement, strength of evidence, limitations and any contradictory finding, and says so when the library has no answer.</p>
+<div class="mc-banner" id="ev-head" role="note"></div>
+<div class="mc-pickrow">
+<input id="ev-query" type="text" maxlength="600" size="60" aria-label="Question for the evidence library" placeholder="e.g. Does a high mutation count predict benefit in every cancer type?">
+<label class="fine">Topic <select id="ev-domain" aria-label="Topic"><option value="">All topics</option></select></label>
+<label class="fine"><input id="ev-primary" type="checkbox"> Primary research only</label>
+<button id="ev-ask" class="primary" type="button">Search the library</button>
+</div>
+<div id="ev-flag" class="syn-flag" role="note" hidden></div>
+<div id="ev-results"></div>
+<details class="panel pad" style="margin-top:12px"><summary>How often does it find the right evidence? (questions about studies held out from all fitting)</summary>
+<div id="ev-benchmark"></div>
+</details>
+<details class="panel pad" style="margin-top:8px"><summary>What a prospective, blinded test of Helios would need</summary>
+<div id="ev-audit"></div>
+</details>
+
+<hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
+<h3 id="ei-title">Interpret a finding in its biological context <span class="mc-pill">evidence library 2</span></h3>
+<p class="helios-sub">Ask whether a conclusion holds for a specific specimen. Helios keeps findings from different contexts apart: a mouse result is not a patient result, blood T cells are not tumour-infiltrating T cells, RNA is not protein, and an association is not a cause. For each question you see the plain-English conclusion, the supporting and contradicting evidence, whether each entry applies to the specimen you selected, related evidence from other contexts that was <b>not</b> used, what is missing, the exact sources, and whether the answer was measured or needs inference.</p>
+<div class="mc-banner" id="ei-head" role="note"></div>
+<div class="ei-form">
+<label>Question <input id="ei-question" type="text" maxlength="600" placeholder="e.g. Do tumour-infiltrating CD8 T cells in melanoma express PD-1?"></label>
+<label>Proposed conclusion (optional) <input id="ei-conclusion" type="text" maxlength="400" placeholder="e.g. Most of them express PD-1."></label>
+<label>Specimen <select id="ei-specimen" aria-label="Specimen"></select></label>
+<button id="ei-ask" class="primary" type="button">Interpret</button>
+</div>
+<div id="ei-flag" class="syn-flag" role="note" hidden></div>
+<div id="ei-result" aria-live="polite"></div>
+<details class="panel pad" style="margin-top:12px"><summary>How the seven methods were tested (pre-registered; reserved study families)</summary>
+<div id="ei-bench"></div>
+</details>
+
+<hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
+<h3 id="dr-title">Display vs recognition — a published case <span class="mc-pill">retrospective reconstruction</span></h3>
+<p class="helios-sub">For one tumor case: which altered genes were <b>expressed</b>, which peptides were actually <b>displayed</b> on HLA, and did the patient's own T cells <b>recognize</b> and <b>kill</b> the tumor? Display and recognition can disagree. Each measurement is bound to its coded <b>patient, specimen and source</b> — a shared candidate id never transfers evidence — and each cell shows which specimen supplied it. States: <span class="tag ok">detected</span> <span class="tag bad">tested — not detected</span> <span class="tag held">unknown</span> <span class="tag pub">group-level</span> <span class="tag warn">measured (uninterpreted)</span> <span class="tag bad">conflict</span>.</p>
+<div class="mc-pickrow">
+<label class="fine" for="dr-case">Published case</label> <select id="dr-case" aria-label="Published case"></select>
+<button id="dr-load" class="primary" type="button">Load published case</button>
+<input id="dr-file" type="file" accept=".json,application/json">
+<button id="dr-import" type="button">Load uploaded case</button>
+</div>
+<p class="fine" style="color:var(--muted)">Upload a JSON case file that carries its own case id, patient, specimen and source. Sample file in the repo: <code>experiments/display-recognition-1/fixtures/upload_incomplete.json</code>. A missing or null value stays unknown; a value of the wrong type (for example the text "false") is rejected and listed. A fluorescence reading is shown but never called recognition without a documented assay interpretation. An upload is shown with the source it declares and is never verified against a published case, even if it reuses that case's id.</p>
+<div id="dr-flag" class="syn-flag" role="note" hidden></div>
+<div id="dr-view"></div>
 </section>
 
 <section id="panel-compare" class="panel pad" hidden aria-labelledby="cmp-title"
@@ -244,7 +379,7 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 <footer>Open-source research prototype · QuasparHealthLab. It describes assay response in laboratory samples and gives no treatment recommendation for any patient. Uploads are stored only in this machine's session folder; the page makes no outside request.</footer>
 <script nonce="__NONCE__">
 "use strict";
-let state = null, tab = "candidates", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
+let state = null, tab = "mycase", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
 const MODELS = ["E0_dose_median", "E1_tissue", "E2_expression", "E2_scaled"];
 const HUES = [258, 27, 135, 330, 212, 52];
 const swatch = (index, depth) => `hsl(${HUES[index % HUES.length]},${62 + 14 * depth}%,${88 - 16 * depth}%)`;
@@ -292,7 +427,10 @@ async function upload(kind, input) {
 }
 function show(name) {
   tab = name;
-  for (const key of ["candidates", "studyplan", "studyresults", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  for (const key of ["mycase", "candidates", "studyplan", "studyresults", "neo", "biology", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  if (name === "mycase") loadMyCase();
+  if (name === "neo") loadNeo();
+  if (name === "biology") loadBiology();
   if (name === "cellstate") loadCellState();
   if (name === "generesponse") loadGeneResponse();
   if (name === "compare") loadCompare();
@@ -1378,7 +1516,7 @@ $("gr-clear").addEventListener("click", () => grPost("clear"));
 // ---- Helios Lab views (Candidates, Study plan, Results) -------------------------------------------
 let heliosCase = null, heliosStatus = {}, heliosPicked = null, candSort = null, candHeadWired = false;
 let heliosExports = null, spOvWired = false;
-const effFmt = v => v === null || v === undefined ? "insufficient evidence" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+const mcEffFmt = v => v === null || v === undefined ? "insufficient evidence" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
 function statusOf(id) {
   if (heliosStatus[id]) return heliosStatus[id];
   const c = heliosCase;
@@ -1443,7 +1581,7 @@ function renderCandidates() {
       onclick: () => selectCandidate(cand.id),
       onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCandidate(cand.id); } } },
       el("td", { text: cand.id }),
-      el("td", { class: "num", text: insufficient ? "—" : effFmt(eff) }),
+      el("td", { class: "num", text: insufficient ? "—" : mcEffFmt(eff) }),
       el("td", { class: "num", text: insufficient ? "—" : String(rankById[cand.id] ?? "—") }),
       el("td", { text: (cand.evidence && cand.evidence.supporting_tumor_features) || "—" }),
       el("td", {}, el("span", { class: "status-chip status-" + st, text: statusLabel(st) })));
@@ -1484,8 +1622,8 @@ async function runHeliosRank() {
     tb.append(el("tr", {},
       el("td", { class: "num", text: String(r.rank) }),
       el("td", { text: r.candidate + (r.not_distinguished_from_leader ? " (tie)" : "") }),
-      el("td", { class: "num", text: effFmt(r.served_predicted_effect) }),
-      el("td", { class: "num", text: r.predicted_effect_cell_interaction == null ? "—" : effFmt(r.predicted_effect_cell_interaction) }),
+      el("td", { class: "num", text: mcEffFmt(r.served_predicted_effect) }),
+      el("td", { class: "num", text: r.predicted_effect_cell_interaction == null ? "—" : mcEffFmt(r.predicted_effect_cell_interaction) }),
       el("td", { class: "num", text: r.reliability_vs_leader == null ? "—" : (r.reliability_vs_leader * 100).toFixed(0) + "%" }),
       el("td", { text: flags })));
   }
@@ -1509,7 +1647,7 @@ function selectCandidate(id) {
     panel.append(row("Missing information", cand.reason || "no usable evidence"));
   } else {
     panel.append(el("div", { class: "ev-row" },
-      el("span", { class: "ev-effect", text: effFmt(cand.predicted_effect) }), " ",
+      el("span", { class: "ev-effect", text: mcEffFmt(cand.predicted_effect) }), " ",
       el("span", { class: "tag pred", text: "prediction" })));
     panel.append(el("div", { class: "ev-src", text: cand.predicted_effect_unit || "" }));
   }
@@ -1538,7 +1676,7 @@ function renderStudyPlan() {
   const rb = clear($("sp-rank-body"));
   for (const r of p.biological_ranking) rb.append(el("tr", {},
     el("td", { class: "num", text: String(r.rank) }), el("td", { text: r.id }),
-    el("td", { class: "num", text: effFmt(r.predicted_effect) }), el("td", { class: "num", text: String(r.units) }),
+    el("td", { class: "num", text: mcEffFmt(r.predicted_effect) }), el("td", { class: "num", text: String(r.units) }),
     el("td", { class: "num", text: money(r.cost) })));
   clear($("sp-shortlist")).append(
     el("p", {}, el("b", { text: "Shortlist: " }), sl.shortlist.join(", ") + " + " + sl.shared_control + " (shared control)"),
@@ -1546,7 +1684,7 @@ function renderStudyPlan() {
   const dropped = sl.biologically_ranked_but_dropped || [];
   clear($("sp-dropped")).append(dropped.length
     ? el("div", { class: "note" }, el("b", { text: "Biologically ranked but left off: " }),
-        ...dropped.map(d => el("p", { class: "fine", text: `${d.id} (predicted ${effFmt(d.predicted_effect)}): ${d.why}.` })))
+        ...dropped.map(d => el("p", { class: "fine", text: `${d.id} (predicted ${mcEffFmt(d.predicted_effect)}): ${d.why}.` })))
     : "");
   $("sp-lock-out").textContent = "";
   renderSwapMargins(c.swap_margins || {});
@@ -1693,6 +1831,828 @@ function renderBenchmark(b) {
     wrap.append(el("p", { class: "fine", text: `One complete held-out panel — ${we.gene || ""} in ${we.cell_line || ""}, ten candidates, ties preserved:` }), el("div", { class: "scrollx" }, t));
   }
   return wrap;
+}
+// ---- My case: a researcher's own coded case through rank -> plan -> lock -> export -> score ----------
+let mcReady = false, mcState = null, mcTemplate = null;
+async function caseCall(action, body) {
+  const r = await fetch("/api/helios/case/" + action, {
+    method: "POST", headers: {"X-QHL-Workspace": "1", "Content-Type": "application/json"},
+    body: JSON.stringify(body || {})});
+  let data = {}; try { data = await r.json(); } catch (e) {}
+  return {ok: r.ok, data};
+}
+async function loadMyCase() {
+  if (mcReady) return;
+  mcReady = true;
+  const {ok, data} = await caseCall("template", {});
+  if (ok) {
+    mcTemplate = data;
+    const sel = $("mc-source");
+    for (const s of data.sample_sources) sel.append(el("option", {value: s, text: s}));
+    sel.value = "established cell line";
+  }
+  $("mc-template").addEventListener("click", () => {
+    if (!mcTemplate) return;
+    downloadText("helios-candidates-template.csv", mcTemplate.candidates_csv, "text/csv");
+    downloadText("helios-profile-template.json", mcTemplate.profile_json, "application/json");
+  });
+  $("mc-cands-file").addEventListener("change", e => readIntoArea(e.target, "mc-cands"));
+  $("mc-profile-file").addEventListener("change", e => readIntoArea(e.target, "mc-profile"));
+  $("mc-run").addEventListener("click", runMyCase);
+  $("mc-demo").addEventListener("click", () => show("candidates"));
+  loadCellPickComparison();
+}
+async function loadCellPickComparison() {
+  const data = await call("/api/cell-pick/comparison");
+  if (!data) return;
+  $("cp-label").textContent = data.label + (data.synthetic ? " · synthetic illustrative example" : "");
+  $("cp-note").textContent = data.note || "";
+  const pickCol = (title, picks) => el("div", {},
+    el("h4", {text: title}),
+    el("ol", {class: "tight"}, picks.map(p => el("li", {},
+      el("code", {text: p.compound}),
+      el("span", {class: "fine", text: `  predicted ${fmt(p.predicted_log2fc)}`
+        + (p.measured_log2fc === null || p.measured_log2fc === undefined ? "" : `, measured ${fmt(p.measured_log2fc)}`)})))));
+  clear($("cp-cols")).append(
+    pickCol("Three picks from drug & dose", data.three_picks_from_drug_and_dose),
+    pickCol("Three picks using this cell profile", data.three_picks_using_this_cell_profile));
+  const subs = $("cp-subs"); clear(subs);
+  if (data.picks_identical) {
+    subs.append(el("p", {class: "fine", text: "The cell profile did not change the three picks on this panel."}));
+  } else {
+    subs.append(el("p", {text: "Substitutions the cell profile made:"}));
+    const ul = el("ul", {class: "tight"});
+    for (const s of data.substitutions) ul.append(el("li", {}, el("span", {text: s.reason}),
+      el("span", {class: "fine", text: "  (model explanation, not a mechanism)"})));
+    subs.append(ul);
+  }
+}
+function readIntoArea(input, areaId) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => { $(areaId).value = reader.result; input.value = ""; };
+  reader.readAsText(f);
+}
+function mcField(id) { return ($(id).value || "").trim(); }
+async function buildCase() {
+  const parsed = await caseCall("parse", {
+    candidates_text: mcField("mc-cands"), profile_text: mcField("mc-profile")});
+  if (!parsed.ok) { say(parsed.data.error || "Could not read the candidates."); return null; }
+  const ce = parsed.data.candidate_errors || [], pe = parsed.data.profile_errors || [];
+  $("mc-cands-err").textContent = ce.length ? ("Candidate rows skipped — " + ce.join("; ")) : "";
+  $("mc-profile-err").textContent = pe.length ? ("Profile rows skipped — " + pe.join("; ")) : "";
+  const profile = parsed.data.profile && Object.keys(parsed.data.profile).length ? parsed.data.profile : null;
+  return {
+    case_id: mcField("mc-caseid"), sample_source: $("mc-source").value,
+    cancer_type: mcField("mc-cancer") || "unspecified", gene: mcField("mc-gene"),
+    direction: $("mc-dir").value, dose_uM: mcField("mc-dose"), exposure_hours: mcField("mc-hours"),
+    cell_line: mcField("mc-line") || null, profile,
+    candidates: parsed.data.candidates || []};
+}
+async function runMyCase() {
+  const theCase = await buildCase(); if (!theCase) return;
+  const {ok, data} = await caseCall("lock", {case: theCase, version: 1});
+  if (!ok) {
+    const errs = data.case_errors || [data.error || "The case was refused."];
+    clear($("mc-out")).append(el("div", {class: "mc-banner warn"},
+      el("b", {text: "This case needs attention. "}),
+      el("ul", {class: "mc-missing"}, ...errs.map(e => el("li", {text: e})))));
+    return;
+  }
+  say("");
+  mcState = {case: theCase, ranking: data.ranking || (data.plan && data.plan.served_model ? null : null),
+             plan: data.plan, lock: data.lock, exports: data.exports, modelBuilt: data.model_built,
+             rankingDoc: null};
+  // the lock endpoint returns plan + lock + exports; fetch ranking detail too for the evidence view
+  const rk = await caseCall("rank", {case: theCase});
+  mcState.rankingDoc = rk.ok ? rk.data : null;
+  renderMyCase();
+}
+function renderMyCase() {
+  const s = mcState, out = clear($("mc-out"));
+  const plan = s.plan, rd = s.rankingDoc || {}, val = (rd.validation || {});
+  const supported = plan.supported_for_predictive_rank;
+  if (!s.modelBuilt) out.append(el("div", {class: "mc-banner warn", text:
+    "The helios-shortlist-2 model is not built in this checkout, so no predictive rank is available. Run `python src/helios_shortlist2.py train` to fit it locally (the model stays under .data-cache). You can still build and lock a manual plan below."}));
+  // banner: what the evidence supports
+  if (supported) {
+    out.append(el("div", {class: "mc-banner ok"},
+      el("b", {text: "Supported for a predictive rank. "}),
+      `Helios ranks these candidates with the frozen model (served model: ${rd.served_model || "candidate_only"}, cell-blind). The cell-aware effect rides along as a labelled comparison and does not change the order.`));
+  } else {
+    const missing = plan.missing_for_predictive_rank || val.missing_comparison || [];
+    out.append(el("div", {class: "mc-banner warn"},
+      el("b", {text: "No predictive rank for this sample. "}),
+      "Helios makes no ranked recommendation here; the measured genes are preserved and you build the plan by hand. Missing evidence:",
+      el("ul", {class: "mc-missing"}, ...(missing.length ? missing : ["this sample source or cancer type is outside the model's validated scope"]).map(m => el("li", {text: m})))));
+  }
+  // two decisions, side by side
+  const two = el("div", {class: "hx-two"});
+  two.append(renderPredictedDecision(supported, rd), renderFeasibleDecision(supported, plan));
+  out.append(el("h3", {text: "Two decisions, side by side"}), two);
+  // override form
+  out.append(renderCaseOverride(supported, plan));
+  // lock + exports
+  out.append(renderLockBox());
+  // outcomes + score
+  out.append(renderScoreBox());
+}
+function trainingLabel(r) {
+  if (r.candidate_in_training) return "in training";
+  if (r.scaffold_in_training) return "scaffold seen";
+  return "unfamiliar chemistry";
+}
+function renderPredictedDecision(supported, rd) {
+  const box = el("div", {class: "mc-decision supported"});
+  const c = mcState.case;
+  box.append(el("h3", {text: "Strongest predicted effect"}));
+  // endpoint, kept distinct from viability / killing / recognition
+  box.append(el("p", {class: "fine"},
+    el("b", {text: "Endpoint: "}), `signed RNA change in ${c.gene} (${c.direction}) at ${c.dose_uM} µM, ${c.exposure_hours} h. `,
+    "This is an RNA-change prediction only — not viability, tumor-cell killing or T-cell recognition, which are separate endpoints."));
+  if (!supported) {
+    box.append(el("p", {class: "fine", text: "Withheld — Helios does not rank this sample. See the missing evidence above."}));
+    const shown = (rd.displayed_candidates || []).map(c => c.candidate_id || c.candidate).join(", ");
+    if (shown) box.append(el("p", {class: "fine", text: "Candidates on file (measured genes preserved; no predicted number): " + shown}));
+    return box;
+  }
+  // which ranking uses what
+  box.append(el("p", {class: "fine"},
+    el("b", {text: "Served ranking uses drug structure alone "}), `(${rd.served_model || "candidate_only"}, cell-blind). `,
+    "The cell-aware column (cell_interaction) also uses this cell's pretreatment profile; it is shown for comparison and does not change the served order."));
+  const rows = (rd.ranking || []).slice();
+  const t = el("table", {class: "hx"}, el("thead", {}, el("tr", {},
+    el("th", {text: "Rank"}), el("th", {text: "Candidate"}),
+    el("th", {class: "num", text: "Predicted (drug only)"}), el("th", {class: "num", text: "Cell-aware (compare)"}),
+    el("th", {text: "Training"}), el("th", {text: ""}))));
+  const tb = el("tbody", {});
+  const top3 = new Set((rd.top_three || []).map(x => typeof x === "string" ? x : (x.candidate_id || x.candidate)));
+  rows.forEach((r, i) => {
+    const served = ("served_predicted_effect" in r) ? r.served_predicted_effect : r.predicted_effect_candidate_only;
+    const flags = [];
+    if (r.not_distinguished_from_leader) flags.push("tie with leader");
+    if (r.reliability_vs_leader != null) flags.push("reliability " + Number(r.reliability_vs_leader).toFixed(2));
+    tb.append(el("tr", {class: (top3.has(r.candidate_id) || top3.has(r.candidate)) ? "chosen" : ""},
+      el("td", {text: String(r.rank ?? i + 1)}), el("td", {text: `${r.candidate_id}: ${r.candidate}`}),
+      el("td", {class: "num", text: mcEffFmt(served)}),
+      el("td", {class: "num", text: r.predicted_effect_cell_interaction == null ? "—" : mcEffFmt(r.predicted_effect_cell_interaction)}),
+      el("td", {}, el("span", {class: "mc-pill", text: trainingLabel(r)})),
+      el("td", {}, flags.length ? el("span", {class: "mc-pill", text: flags.join(", ")}) : "")));
+  });
+  t.append(tb);
+  box.append(el("div", {class: "scrollx"}, t));
+  box.append(el("p", {class: "fine"},
+    el("b", {text: "Reference control: "}), "zero change (0.00). A candidate must beat this in the wanted direction to be worth a slot."));
+  if (rd.tie_note) box.append(el("p", {class: "fine", text: rd.tie_note}));
+  box.append(el("p", {class: "fine", text:
+    `Effect unit: ${mcTemplate ? mcTemplate.effect_unit : ""}. Source: frozen helios-shortlist-2 on the Tahoe-100M development benchmark (see docs/helios-shortlist-2.md). These three ignore cost and bench limits.`}));
+  return box;
+}
+function renderFeasibleDecision(supported, plan) {
+  const box = el("div", {class: "mc-decision feasible"});
+  box.append(el("h3", {text: "Three the lab can test"}));
+  const sl = supported ? (plan.override_result || plan.practical_shortlist) : plan.manual_shortlist;
+  const chosen = (sl && sl.shortlist) || [];
+  const cons = plan.constraints || {};
+  if (supported && plan.override_result) box.append(el("p", {class: "fine", text: "Shows your applied override."}));
+  box.append(el("p", {}, el("b", {text: chosen.length ? chosen.join(", ") : "(none selected yet)"}),
+    el("span", {class: "mc-pill", text: `${(sl && sl.slots_used) ?? chosen.length}/${cons.slots} slots`}),
+    el("span", {class: "mc-pill", text: `${(sl && (sl.material_units_used)) ?? "?"}/${cons.material_units} units`}),
+    el("span", {class: "mc-pill", text: `$${(sl && sl.cost_used) ?? "?"}/${cons.money}`}),
+    (sl && sl.feasible === false) ? el("span", {class: "mc-pill", text: "over budget"}) : ""));
+  if (supported) {
+    const dropped = plan.practical_shortlist && plan.practical_shortlist.dropped;
+    if (dropped && dropped.length) box.append(el("p", {class: "fine", text:
+      "Stronger picks that did not fit: " + dropped.map(d => d.id || d).join(", ") + ". The override below shows the swap arithmetic."}));
+  } else {
+    box.append(el("p", {class: "fine", text: "Manual plan — you choose the candidates; the initial selection records no reason, a later change to a locked selection does."}));
+  }
+  return box;
+}
+function renderCaseOverride(supported, plan) {
+  const wrap = el("details", {class: "hr-wrap"});
+  wrap.append(el("summary", {text: supported ? "Swap a candidate (records a reason)" : "Choose candidates / change the plan"}));
+  const ids = (mcState.case.candidates || []).map(c => c.candidate_id);
+  const curr = currentSelection();
+  const form = el("div", {class: "hr-form"});
+  const addSel = el("select", {id: "mc-ov-add"}, el("option", {value: "", text: "—"}),
+    ...ids.filter(i => !curr.includes(i)).map(i => el("option", {value: i, text: i})));
+  const remSel = el("select", {id: "mc-ov-remove"}, el("option", {value: "", text: "—"}),
+    ...curr.map(i => el("option", {value: i, text: i})));
+  form.append(el("label", {}, "Put on ", addSel), el("label", {}, "Take off ", remSel),
+    el("label", {class: "hr-cands"}, "Reason ", el("input", {id: "mc-ov-reason", type: "text",
+      placeholder: supported ? "why this change is justified" : "optional for the first selection; required to change a locked plan"})),
+    el("label", {}, "Your initials ", el("input", {id: "mc-ov-by", type: "text", size: "6"})),
+    el("button", {class: "primary", type: "button", text: "Apply", onclick: applyCaseOverride}),
+    el("button", {class: "plain", type: "button", text: "Reset to planned",
+      onclick: async () => { mcState.overrides = null; await relock(1, null); renderMyCase(); }}));
+  wrap.append(form);
+  return wrap;
+}
+function currentSelection() {
+  const plan = mcState.plan;
+  if (plan.mode === "manual") return (plan.manual_shortlist.shortlist || []).slice();
+  if (plan.override_result) return (plan.override_result.shortlist || []).slice();
+  return ((plan.practical_shortlist || {}).shortlist || []).slice();
+}
+async function applyCaseOverride() {
+  const add = $("mc-ov-add").value, rem = $("mc-ov-remove").value;
+  const reason = ($("mc-ov-reason").value || "").trim(), by = ($("mc-ov-by").value || "").trim();
+  const ov = [];
+  if (rem) ov.push({action: "remove", id: rem, reason, initials: by});
+  if (add) ov.push({action: "add", id: add, reason, initials: by});
+  if (!ov.length) { say("Pick a candidate to put on or take off."); return; }
+  const base = currentSelection();
+  const nextVersion = (mcState.lock.version || 1) + 1;
+  const r = await caseCall("lock", {case: mcState.case, overrides: ov, base_shortlist: base,
+    version: nextVersion, previous: mcState.lock.sha256});
+  if (!r.ok) { say(r.data.error || "The override was refused."); return; }
+  say("");
+  mcState.prevLock = mcState.lock;
+  mcState.plan = r.data.plan; mcState.lock = r.data.lock; mcState.exports = r.data.exports;
+  renderMyCase();
+}
+async function relock(version, overrides) {
+  const r = await caseCall("lock", {case: mcState.case, version, overrides});
+  if (r.ok) { mcState.plan = r.data.plan; mcState.lock = r.data.lock; mcState.exports = r.data.exports; mcState.prevLock = null; }
+}
+function renderLockBox() {
+  const box = el("div", {class: "sp-block"}), lk = mcState.lock, ex = mcState.exports;
+  box.append(el("h3", {text: "Lock & export"}));
+  box.append(el("p", {},
+    el("b", {text: `Lock v${lk.version} · SHA-256 `}), el("code", {text: lk.sha256}),
+    mcState.prevLock ? el("span", {class: "mc-pill", text: "previous lock preserved: " + mcState.prevLock.sha256.slice(0, 12)}) : ""));
+  box.append(el("p", {class: "fine", text: "Outcomes read after this lock cannot change the selection. An override makes a new version that references this sha and preserves it."}));
+  const fn = ex.filenames || {};
+  box.append(el("div", {class: "exp-row"},
+    el("button", {class: "plain", type: "button", text: "Study plan (JSON)",
+      onclick: () => downloadText(fn.study_plan, ex.study_plan_json, "application/json")}),
+    el("button", {class: "plain", type: "button", text: "Coded sample sheet (CSV)",
+      onclick: () => downloadText(fn.sample_sheet, ex.sample_sheet_csv, "text/csv")}),
+    el("button", {class: "plain", type: "button", text: "Blank results table (CSV)",
+      onclick: () => downloadText(fn.results_table, ex.results_table_csv, "text/csv")})));
+  box.append(el("p", {class: "fine", text: "Files are named for your case id (" + mcState.case.case_id + "), not the synthetic demo."}));
+  return box;
+}
+function renderScoreBox() {
+  const wrap = el("details", {class: "hr-wrap"});
+  wrap.append(el("summary", {text: "Import measured outcomes and score against the lock"}));
+  const fileInput = el("input", {id: "mc-outcomes-file", type: "file", accept: ".csv,.tsv,.txt"});
+  fileInput.addEventListener("change", e => readIntoArea(e.target, "mc-outcomes"));
+  wrap.append(el("p", {class: "fine", text: "Import the filled-in blank results file you exported for this case, or paste a two-column CSV candidate_id,measured_effect. A header row is read by column name, so the exported results file (which also carries its case_id) works as is. Measurements are accepted only when the case id, endpoint direction and unit match this lock; untested candidates stay unknown, never negative."}),
+    el("div", {class: "mc-pickrow"}, fileInput),
+    el("div", {class: "hr-form"},
+      el("label", {class: "hr-cands"}, "Outcomes (the exported results CSV, or candidate_id,measured_effect) ",
+        el("textarea", {id: "mc-outcomes", rows: "4", placeholder: "candidate_id,measured_effect\nC01,-0.42"})),
+      el("button", {class: "primary", type: "button", text: "Score", onclick: scoreCase})),
+    el("div", {id: "mc-score-out", "aria-live": "polite"}));
+  return wrap;
+}
+function parseOutcomeRows(text) {
+  // Accepts either the exported results CSV (header names columns: case_id, endpoint_direction,
+  // material_units, measured_effect, lock_version, lock_sha256, role, …) or a bare
+  // candidate_id,measured_effect pair. Returns {case_id, endpoint_direction, lock_version, lock_sha256, rows};
+  // each field is null when the file carries none. Blank measured cells are kept null (unknown, not tested).
+  // The shared-control row is skipped: it is not a candidate to score.
+  const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const rows = [];
+  let caseId = null, direction = null, lockVer = null, lockSha = null;
+  // A proper CSV field split: the exported results file quotes its effect_unit, which itself contains
+  // commas ("…counts per 10,000…"), so a naive split on "," would misalign every later column (measured_effect,
+  // lock_sha256). Honour double quotes and "" escapes.
+  const split = l => {
+    const out = []; let cur = "", q = false;
+    for (let i = 0; i < l.length; i++) {
+      const c = l[i];
+      if (q) { if (c === '"') { if (l[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { out.push(cur); cur = ""; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out.map(s => s.trim());
+  };
+  const header = lines.length ? split(lines[0]).map(h => h.toLowerCase()) : [];
+  const hasHeader = header.includes("candidate_id") || header.includes("measured_effect");
+  const numOrNull = v => { const m = parseFloat(v); return isNaN(m) ? null : m; };
+  if (hasHeader) {
+    const idx = n => header.indexOf(n);
+    const ci = idx("candidate_id"), mi = idx("measured_effect"), ki = idx("case_id"),
+      di = idx("endpoint_direction"), ui = idx("material_units"), lv = idx("lock_version"),
+      ls = idx("lock_sha256"), ro = idx("role");
+    for (const line of lines.slice(1)) {
+      const p = split(line);
+      const at = i => (i >= 0 ? (p[i] ?? "") : "");
+      if (ki >= 0 && at(ki)) caseId = caseId || at(ki);
+      if (di >= 0 && at(di)) direction = direction || at(di);
+      if (lv >= 0 && at(lv)) lockVer = lockVer || at(lv);
+      if (ls >= 0 && at(ls)) lockSha = lockSha || at(ls);
+      if (ro >= 0 && at(ro).toLowerCase() === "shared_control") continue;   // not a scored candidate
+      const id = at(ci);
+      if (!id) continue;
+      rows.push({candidate_id: id, measured_effect: mi >= 0 ? numOrNull(p[mi]) : null,
+        case_id: at(ki) || null, endpoint_direction: at(di) || null,
+        material_units: ui >= 0 && at(ui) !== "" ? at(ui) : null,
+        lock_version: at(lv) || null, lock_sha256: at(ls) || null});
+    }
+  } else {
+    for (const line of lines) {
+      const p = split(line);
+      const id = p[0] || "";
+      if (!id || /candidate/i.test(id)) continue;
+      rows.push({candidate_id: id, measured_effect: numOrNull(p[1])});
+    }
+  }
+  return {case_id: caseId, endpoint_direction: direction, lock_version: lockVer, lock_sha256: lockSha, rows};
+}
+async function scoreCase() {
+  const parsed = parseOutcomeRows($("mc-outcomes").value);
+  // If the file names a case_id, carry it through so a result file from the wrong case is refused on the
+  // case id; otherwise fall back to the loaded case (a bare two-column paste is taken to be for this case).
+  // The file's own lock version/digest ride along so a stale export (e.g. from before an override) is caught.
+  const outcomes = {case_id: parsed.case_id || mcState.case.case_id, endpoint_direction: mcState.case.direction,
+    effect_unit: mcTemplate ? mcTemplate.effect_unit : "", lock_version: parsed.lock_version,
+    lock_sha256: parsed.lock_sha256, rows: parsed.rows};
+  const {ok, data} = await caseCall("score", {case: mcState.case, lock: mcState.lock, outcomes});
+  const box = clear($("mc-score-out"));
+  if (!ok) { box.append(el("div", {class: "mc-banner warn", text: data.error || "Score refused."})); return; }
+  if (!data.matched) {
+    box.append(el("div", {class: "mc-banner warn"},
+      el("b", {text: "These measurements were refused. "}),
+      el("ul", {class: "mc-missing"}, ...(data.mismatches || []).map(m => el("li", {text: m})))));
+    return;
+  }
+  box.append(el("div", {class: "mc-banner ok", text:
+    `Matched to lock ${data.locked_sha256.slice(0, 12)}. Tested ${data.n_tested}, positive ${data.n_positive}, still unknown ${data.n_unknown}.`}));
+  const t = el("table", {class: "hx"}, el("thead", {}, el("tr", {},
+    el("th", {text: "Candidate"}), el("th", {text: "Status"}), el("th", {class: "num", text: "Measured effect"}))));
+  const tb = el("tbody", {});
+  for (const r of data.per_candidate) tb.append(el("tr", {},
+    el("td", {text: r.candidate_id}), el("td", {text: r.status}),
+    el("td", {class: "num", text: r.measured_effect == null ? "—" : Number(r.measured_effect).toFixed(4)})));
+  t.append(tb);
+  box.append(el("div", {class: "scrollx"}, t));
+  if (data.measured_outside_selection) box.append(el("p", {class: "fine", text:
+    "Measured but not in the locked selection (ignored for the shortlist score): " + data.measured_outside_selection.join(", ")}));
+}
+
+let neoLoaded = false;
+async function loadNeo() {
+  if (neoLoaded) return; neoLoaded = true;
+  const data = await call("/api/helios/neo");
+  if (data && data.explain) renderNeo(data.explain);
+  $("neo-explain").addEventListener("click", neoExplainPasted);
+  $("neo-reset").addEventListener("click", async () => { const d = await call("/api/helios/neo"); if (d) renderNeo(d.explain); $("neo-input").value = ""; $("neo-input-err").textContent = ""; });
+}
+async function neoExplainPasted() {
+  const text = $("neo-input").value.trim();
+  $("neo-input-err").textContent = "";
+  if (!text) { $("neo-input-err").textContent = "Paste a coded case first."; return; }
+  const out = await call("/api/helios/neo/explain", {method: "POST", body: JSON.stringify({case_text: text})});
+  if (!out) return;
+  if (out.case_errors && out.case_errors.length) $("neo-input-err").textContent = "Notes: " + out.case_errors.join("; ");
+  if (out.explain) renderNeo(out.explain);
+}
+const neoAssayBadge = o => o === "recognized" ? tag("ok", "recognized") : o === "not_recognized" ? tag("warn", "not recognized") : tag("muted", "untested (unknown)");
+function renderNeo(ex) {
+  const cov = ex.population_coverage || {};
+  const covBox = $("neo-coverage");
+  covBox.className = "mc-banner " + (cov.within_development_coverage ? "ok" : "warn");
+  clear(covBox).append(
+    el("b", {text: cov.within_development_coverage ? "Within development coverage. " : "Outside development coverage. "}),
+    document.createTextNode(`This case is ${ex.cancer_type || "an unspecified cancer type"}. The cross-patient evidence was learned from ${cov.development_patients} patients (${(cov.development_cancer_types || []).join(", ")}), measuring ${cov.endpoint}. ` + (cov.caution || "")));
+  // picks summary
+  const picks = ex.picks || {}; const conf = ex.confirmed_by_assay;
+  const methods = [["binding_baseline", "Binding baseline (established)"], ["evidence_model", "Evidence model"], ["shortlist", "Shortlist (challenger)"]];
+  const pbox = clear($("neo-picks"));
+  pbox.append(el("p", {class: "helios-sub", text: `Budget ${ex.budget}. Each method's three picks for this case` + (conf ? ", and what the assay confirmed:" : ":")}));
+  const tbl = el("table", {class: "grid"});
+  tbl.append(el("tr", {}, el("th", {text: "Method"}), el("th", {text: "Picks"}), conf ? el("th", {text: "Recognized / unknown"}) : null, conf ? el("th", {text: "≥1 hit"}) : null));
+  for (const [k, label] of methods) {
+    const c = conf ? conf[k] : null;
+    tbl.append(el("tr", {},
+      el("td", {text: label}),
+      el("td", {text: (picks[k] || []).join(", ") || "— (abstained)"}),
+      conf ? el("td", {text: `${c.recognized} / ${c.unknown_picks}`}) : null,
+      conf ? el("td", {}, c.got_at_least_one ? tag("ok", "yes") : tag("warn", "no")) : null));
+  }
+  pbox.append(tbl);
+  if (conf) pbox.append(el("p", {class: "fine", text: "On the six TESLA development patients the shortlist did not beat the binding baseline on this endpoint; see experiments/vaccine-benchmark-1/report.md. This synthetic case is an illustration of the per-candidate reasoning, not evidence."}));
+  // per-candidate cards
+  const cards = clear($("neo-cards"));
+  for (const c of ex.candidates) {
+    const ev = c.cross_patient_evidence || {};
+    const contribs = Object.entries(ev.feature_contributions || {}).filter(([, v]) => Math.abs(v) > 1e-9).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const head = el("div", {class: "mc-pickrow"},
+      el("b", {text: c.candidate_id}),
+      c.shortlisted ? tag("ok", "shortlisted") : tag("muted", "not shortlisted"),
+      neoAssayBadge(c.assay_outcome),
+      c.confident_binder ? null : tag("warn", "not a confident binder"));
+    const picked = c.picked_by || {};
+    const chips = el("div", {class: "fine"}, "picked by: ",
+      ...methods.map(([k, label]) => picked[k] ? el("span", {class: "mc-pill", text: label.split(" ")[0]}) : null).filter(Boolean),
+      Object.values(picked).some(Boolean) ? null : el("span", {class: "fine", text: "none"}));
+    const tumor = c.from_this_tumor || {};
+    const fromTumor = el("div", {class: "fine"}, el("b", {text: "From this tumor: "}),
+      `source gene ${c.source_gene} — expression ${tumor.source_gene_expression_tumor_abundance ?? "—"}; patient HLA ${c.hla_allele}`);
+    const pep = el("div", {class: "fine"}, el("b", {text: "Peptide-intrinsic: "}),
+      Object.entries(c.peptide_intrinsic || {}).map(([k, v]) => `${k.replace(/_/g, " ")} ${v ?? "—"}`).join("; "));
+    const evLine = el("div", {class: "fine"}, el("b", {text: "Cross-patient evidence: "}),
+      `score ${ev.evidence_score_relative_to_this_patient} (relative to this patient's candidates). `,
+      contribs.length ? "Top contributors: " + contribs.slice(0, 3).map(([k, v]) => `${k.replace(/_/g, " ")} ${v > 0 ? "+" : ""}${v}`).join(", ") : "no non-zero contributors");
+    const why = el("div", {class: "fine"}, el("b", {text: "Shortlist decision: "}), c.shortlist_reason);
+    const miss = c.missing_inputs && c.missing_inputs.length ? el("div", {class: "fine"}, el("b", {text: "Missing inputs: "}), c.missing_inputs.join(", ")) : null;
+    const srcNote = el("div", {class: "fine", style: "color:var(--muted)"}, c.source_gene_vs_measured_change);
+    cards.append(el("div", {class: "mc-decision"}, head, chips, fromTumor, pep, evLine, why, miss, srcNote));
+  }
+}
+let bioLoaded = false, bioOverview = null;
+async function loadBiology() {
+  if (bioLoaded) return; bioLoaded = true;
+  bioOverview = await call("/api/helios/biology");
+  if (!bioOverview) return;
+  const head = $("bio-head");
+  head.className = "mc-banner " + (bioOverview.kb_valid ? "ok" : "warn");
+  clear(head).append(el("b", {text: `Knowledge base v${bioOverview.kb_version} (${bioOverview.kb_claims} sourced claims). `}),
+    document.createTextNode(`Coded case ${bioOverview.case.case_id} — ${bioOverview.case.cancer_type}. ` + (bioOverview.case.note || "")));
+  const csel = clear($("bio-candidate"));
+  for (const c of bioOverview.case.candidates)
+    csel.append(el("option", {value: c.candidate_id, text: `${c.candidate_id} — ${c.source_gene} (${c.arm || "arm n/a"})`}));
+  fillBioQuestions();
+  csel.addEventListener("change", fillBioQuestions);
+  $("bio-ask").addEventListener("click", askBiology);
+  renderBioBenchmark(bioOverview.benchmark);
+  askBiology();
+  loadEvidenceLibrary();
+  loadEvidence2();
+  fillDisplayRecognitionCases();
+  $("dr-load").addEventListener("click", loadDisplayRecognition);
+  $("dr-import").addEventListener("click", loadUploadedDisplayRecognition);
+}
+async function loadEvidence2() {
+  const head = $("ei-head");
+  let o = null, why = "";
+  try { const resp = await fetch("/api/helios/evidence2", {headers: {"X-QHL-Workspace": "1"}}); const body = await resp.json(); if (resp.ok) o = body; else why = body.error || ""; }
+  catch (e) { why = e.message; }
+  if (!o) { head.className = "mc-banner warn"; head.textContent = "Evidence library 2 is not available in this checkout. " + why; $("ei-ask").disabled = true; return; }
+  const c = o.counts;
+  head.className = "mc-banner " + (o.status.verdict_method ? "ok" : "warn");
+  clear(head).append(el("b", {text: `Evidence library ${o.version}: ${c.claims} checked entries from ${c.publications} publications in ${c.study_families} study families` }),
+    document.createTextNode(` (${c.negative_or_inconclusive} negative or inconclusive findings; ${c.with_contradictions_recorded} with a contradiction recorded). ` + o.status.reason));
+  const sel = clear($("ei-specimen"));
+  for (const sp of o.specimens) sel.append(el("option", {value: sp.value, text: sp.label}));
+  $("ei-ask").addEventListener("click", interpretEvidence);
+  for (const id of ["ei-question", "ei-conclusion"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter") interpretEvidence(); });
+  renderEvidence2Bench(o);
+}
+const eiPct = v => v === null || v === undefined ? "\u2014" : Math.round(v * 100) + "%";
+const eiRate = r => r && r.n ? `${eiPct(r.rate)} (${r.k}/${r.n})` : "\u2014";
+function eiTable(rows) {
+  const t = el("table", {class: "grid"});
+  t.append(el("tr", {}, ...["Method", "Verdict accuracy", "Right evidence or rightly declined", "Correct among answers given", "Unsupported conclusions among answers", "Declined when no evidence", "Declined although evidence existed", "Cites applicable evidence"].map(h => el("th", {text: h}))));
+  for (const r of rows) t.append(el("tr", {}, el("td", {text: r.label}), el("td", {text: eiRate(r.verdict_accuracy)}), el("td", {text: eiRate(r.evidence_decision_accuracy)}),
+    el("td", {text: eiRate(r.accuracy_among_delivered_answers)}), el("td", {text: eiRate(r.unsupported_conclusion_rate_among_delivered)}),
+    el("td", {text: eiRate(r.correct_abstention_rate)}), el("td", {text: eiRate(r.incorrect_abstention_rate)}), el("td", {text: eiRate(r.citation_accuracy_among_delivered)})));
+  return el("div", {class: "scrollx"}, t);
+}
+function renderEvidence2Bench(o) {
+  const b = clear($("ei-bench"));
+  if (o.claim_audit) b.append(el("p", {class: "fine", text: `Library quality (automated audit of ${o.claim_audit.sample.n} random new entries against their abstracts): ` +
+    `${o.claim_audit.material_statement_error_rate.k} material statement errors (95% interval up to ${eiPct(o.claim_audit.material_statement_error_rate.ci95[1])}); ` +
+    `${o.claim_audit.material_context_error_rate.k} with a material context error (${eiPct(o.claim_audit.material_context_error_rate.ci95[0])}\u2013${eiPct(o.claim_audit.material_context_error_rate.ci95[1])}).`}));
+  if (o.preregistration) b.append(el("p", {class: "fine"}, el("b", {text: "Registered before testing: "}), o.preregistration.requirements.map(r => r.text).join("; ") + ". " + o.preregistration.product_rule));
+  if (o.test) {
+    const req = o.test.requirements;
+    b.append(el("h4", {text: `Reserved test: ${o.test.n} new questions from study families no method saw during development`}),
+      el("ul", {class: "tight"}, ...req.items.map(x => el("li", {}, tag(x.passed ? "ok" : "bad", x.passed ? "passed" : "not passed"), " " + x.id.replace(/_/g, " ")))),
+      eiTable(o.test.rows));
+  } else b.append(el("p", {class: "fine", text: "The reserved test has not been scored in this checkout."}));
+  if (o.development_cv) b.append(el("h4", {text: `Development cross-validation (${o.development_cv.n} questions, grouped by study family)`}), eiTable(o.development_cv.rows));
+  b.append(el("p", {class: "fine", style: "color:var(--muted)", text: "Questions were written by separate automated writers; answer keys were set by separate automated judges who did not see the writer's intended answer or which method proposed an entry. No expert has reviewed the keys. These numbers measure evidence retrieval and interpretation, not any patient's outcome."}));
+}
+function eiFlag(msg, cls) { const f = $("ei-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || ""; }
+function eiCard(c, off) {
+  if (c.recorded_contradiction_of) return el("div", {class: "ei-card"}, tag("bad", "recorded contradiction"), el("p", {text: c.statement}),
+    el("div", {class: "fine"}, el("b", {text: "Source: "}), c.url ? el("a", {href: c.url, target: "_blank", rel: "noopener", text: c.citation || c.doi}) : (c.citation || "") + (c.pmid ? ` (PubMed ${c.pmid})` : "")));
+  const card = el("div", {class: "ei-card" + (off ? " off" : "")});
+  const chips = el("div", {class: "ei-chips"});
+  if (c.applies === true) chips.append(tag("ok", "applies to your selection"));
+  if (c.applies === false) chips.append(tag("warn", "different context \u2014 not used"));
+  if (c.linked_as_contradicting) chips.append(tag("bad", "linked contradiction"));
+  chips.append(tag(c.causal_design ? "meas" : "held", c.causal_design ? "causal design" : "association"), tag("pub", c.evidence_strength.replace(/_/g, " ")));
+  card.append(chips, el("p", {text: c.statement}));
+  if (c.applicability && c.applicability.length) card.append(el("div", {class: "fine", style: "color:#8a4300"}, el("b", {text: "Applicability: "}), c.applicability.join(" ")));
+  card.append(el("div", {class: "fine"}, el("b", {text: "Context: "}), c.context_line || ""),
+    el("blockquote", {class: "fine", text: "\u201c" + c.quote + "\u201d"}),
+    el("div", {class: "fine"}, el("b", {text: "Studied: "}), c.study_population || ""),
+    (c.limitations && c.limitations.length) ? el("div", {class: "fine"}, el("b", {text: "Limitations: "}), c.limitations.join("; ")) : null,
+    el("div", {class: "fine"}, el("b", {text: "Source: "}), el("a", {href: c.url, target: "_blank", rel: "noopener", text: c.citation}),
+      c.title ? ` \u2014 ${c.title}` : "", c.database === "PubMed" ? ` (PubMed ${c.pmid}${c.doi ? ", doi:" + c.doi : ""})` : ` (${c.database})`));
+  return card;
+}
+async function interpretEvidence() {
+  eiFlag("");
+  const box = clear($("ei-result"));
+  const question = $("ei-question").value.trim();
+  if (!question) { eiFlag("Type a question first."); return; }
+  let r;
+  try {
+    const resp = await fetch("/api/helios/evidence2/interpret", {method: "POST", headers: {"Content-Type": "application/json", "X-QHL-Workspace": "1"},
+      body: JSON.stringify({question, conclusion: $("ei-conclusion").value.trim() || null, specimen: $("ei-specimen").value})});
+    r = await resp.json();
+    if (!resp.ok) { eiFlag(r.error || "The question could not be interpreted."); return; }
+  } catch (e) { eiFlag("The question could not be interpreted: " + e.message); return; }
+  const vlabel = {supported: ["ok", "supported"], contradicted: ["bad", "contradicted"], insufficient: ["held", "insufficient evidence"]};
+  const [vc, vt] = r.verdict ? vlabel[r.verdict] : ["warn", "no verdict given"];
+  const ctx = Object.entries(r.question_context || {}).map(([k, v]) => tag("held", k.replace(/_/g, " ") + ": " + v));
+  box.append(el("div", {class: "ei-verdict", "data-v": r.verdict || "none", id: "ei-verdict"},
+    el("div", {class: "ei-chips"}, tag(vc, vt), r.measured_or_inferred ? tag(r.measured_or_inferred === "measured" ? "meas" : "pred", r.measured_or_inferred) : null),
+    el("p", {class: "lead", text: r.plain_answer}),
+    ctx.length ? el("div", {class: "ei-chips"}, el("span", {class: "fine", text: "Read from your question and selection: "}), ...ctx) : null,
+    el("div", {class: "fine", style: "color:var(--muted)", text: "Method: " + r.method_label + ". " + r.stance_note})));
+  const col = (title, items, off, empty) => el("div", {class: "ei-col"}, el("h4", {text: `${title} (${items.length})`}),
+    ...(items.length ? items.map(c => eiCard(c, off)) : [el("p", {class: "fine", style: "color:var(--muted)", text: empty})]));
+  box.append(el("div", {class: "ei-grid"},
+    col("Supporting evidence", r.supporting, false, "None that applies."),
+    col("Contradicting evidence", r.contradicting, false, "None found in the library."),
+    col("Related evidence from other contexts (not used)", r.related_other_context, true, "None.")));
+  box.append(el("div", {class: "mc-banner warn", id: "ei-missing"}, el("b", {text: "Missing information: "}),
+    r.missing_information.length ? el("ul", {class: "tight"}, ...r.missing_information.map(x => el("li", {text: x}))) : "nothing flagged for this question."));
+  box.append(el("p", {class: "fine", style: "color:var(--muted)", text: r.research_use_only + " Literature records come from PubMed; each source links to its DOI."}));
+}
+async function loadEvidenceLibrary() {
+  const o = await call("/api/helios/evidence");
+  if (!o) return;
+  const c = o.counts, head = $("ev-head");
+  head.className = "mc-banner ok";
+  clear(head).append(el("b", {text: `Evidence library v${o.version}: ${c.claims_added_and_verified} checked claims `}),
+    document.createTextNode(`from ${c.distinct_publications} publications in ${c.distinct_study_families} study families ` +
+      `(${c.primary_research_claims} from primary research, ${c.review_or_secondary_claims} from reviews, meta-analyses or curated databases). ` +
+      `${c.claims_dropped} drafted ${c.claims_dropped === 1 ? "claim was" : "claims were"} dropped by the checks` +
+      (c.statement_fidelity_second_reader ? `; ${c.statement_fidelity_second_reader.revised} of ${c.statement_fidelity_second_reader.statements_checked} statements were reworded after an automated second reading. ` : ". ") +
+      o.verification_rule));
+  const sel = $("ev-domain");
+  for (const d of o.domains) sel.append(el("option", {value: d.id, text: `${d.label} (${d.n})`}));
+  $("ev-ask").addEventListener("click", askEvidence);
+  $("ev-query").addEventListener("keydown", e => { if (e.key === "Enter") askEvidence(); });
+  const bb = clear($("ev-benchmark")), ev = o.evaluation;
+  if (!ev) bb.append(el("p", {class: "fine", text: "The evaluation has not been run in this checkout."}));
+  else {
+    bb.append(el("p", {class: "fine", text: `${ev.test_questions} held-out questions (${ev.test_questions_library_can_answer} the library can answer, ${ev.test_questions_library_cannot_answer} it cannot); ${ev.held_out_families} study families were held out from all fitting. In use here: ${ev.method_in_use}.`}));
+    bb.append(el("ul", {class: "tight", id: "ev-findings"}, ...ev.findings.map(x => el("li", {text: x}))));
+    const t = el("table", {class: "grid"});
+    t.append(el("tr", {}, ...["Method", "Correct on held-out questions", "95% interval", "Right entry first when an answer exists", "Declined when there is no answer", "Unsupported conclusions", "Correct on tuning questions"].map(h => el("th", {text: h}))));
+    const pct = v => v === null || v === undefined ? "\u2014" : Math.round(v * 100) + "%";
+    for (const r of ev.table) t.append(el("tr", {}, el("td", {}, r.method, r.in_use ? tag("ok", "in use") : null), el("td", {text: `${r.correct} of ${r.n} (${pct(r.correct_rate)})`}),
+      el("td", {text: r.correct_rate_ci95 ? pct(r.correct_rate_ci95[0]) + "\u2013" + pct(r.correct_rate_ci95[1]) : "\u2014"}),
+      el("td", {text: pct(r.right_entry_first_when_answer_exists)}), el("td", {text: pct(r.abstention_recall)}), el("td", {text: pct(r.unsupported_conclusion_rate)}), el("td", {text: pct(r.development_correct_rate)})));
+    bb.append(el("div", {class: "scrollx"}, t), el("p", {class: "fine", style: "color:var(--muted)", text: ev.caveat}));
+  }
+  const ab = clear($("ev-audit")), au = o.prospective_benchmark_audit;
+  if (au) ab.append(el("p", {text: au.headline}), el("b", {text: `Still missing (${au.n_sources_audited} sources audited):`}),
+    el("ul", {class: "tight"}, ...au.what_is_missing.map(x => el("li", {text: x}))));
+}
+function evFlag(msg, cls) {
+  const f = $("ev-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || "";
+}
+async function askEvidence() {
+  evFlag("");
+  const box = clear($("ev-results"));
+  const query = $("ev-query").value.trim();
+  if (!query) { evFlag("Type a question first."); return; }
+  let r;
+  try {
+    const resp = await fetch("/api/helios/evidence/search", {method: "POST", headers: {"Content-Type": "application/json", "X-QHL-Workspace": "1"},
+      body: JSON.stringify({query, domain: $("ev-domain").value || null, primary_only: $("ev-primary").checked})});
+    r = await resp.json();
+    if (!resp.ok) { evFlag(r.error || "The search could not be run."); return; }
+  } catch (e) { evFlag("The search could not be run: " + e.message); return; }
+  if (r.abstained) evFlag(r.reason, "warn");
+  const strength = {established: "ok", replicated: "ok", single_study: "pub", contested: "warn", preliminary: "warn"};
+  for (const c of r.results) {
+    const card = el("div", {class: "mc-decision"},
+      el("div", {class: "mc-pickrow"}, tag(strength[c.evidence_strength] || "held", c.evidence_strength.replace(/_/g, " ")),
+        tag(c.is_primary_research ? "pub" : "held", c.is_primary_research ? "primary research" : c.publication_type.replace(/_/g, " ")),
+        el("span", {class: "fine", style: "color:var(--muted)", text: c.domain.replace(/_/g, " ")})),
+      el("p", {text: c.statement}),
+      el("blockquote", {class: "fine", style: "border-left:3px solid var(--line);margin:4px 0;padding-left:8px", text: "\u201c" + c.quote + "\u201d"}),
+      el("div", {class: "fine"}, el("b", {text: "Source: "}), c.url ? el("a", {href: c.url, target: "_blank", rel: "noopener", text: c.citation}) : c.citation,
+        ` \u2014 ${c.title}` + (c.pmid ? ` (${c.database} ${c.pmid}; ${c.publication_date})` : ` (${c.database}; ${c.publication_date})`)),
+      el("div", {class: "fine"}, el("b", {text: "Studied: "}), `${c.study_population}; ${c.cancer_type}. `, el("b", {text: "Measured by: "}), c.measurement_type),
+      c.strength_rationale ? el("div", {class: "fine"}, el("b", {text: "Why this strength: "}), c.strength_rationale) : null,
+      (c.limitations && c.limitations.length) ? el("div", {class: "fine"}, el("b", {text: "Limitations: "}), c.limitations.map(x => x.replace(/[.;\s]+$/, "")).join("; ") + ".") : null,
+      (c.contradictory_findings && c.contradictory_findings.length) ? el("div", {class: "fine"}, el("b", {text: "Contradictory or qualifying findings: "}),
+        ...c.contradictory_findings.map(x => el("div", {text: "\u2022 " + x.statement + (x.citation ? ` (${x.citation}${x.pmid ? ", PubMed " + x.pmid : ""})` : "")}))) : null,
+      c.statement_check ? el("div", {class: "fine", style: "color:var(--muted)"}, el("b", {text: "Wording check (automated): "}), c.statement_check) : null,
+      c.same_patients_as_result ? el("div", {class: "fine"}, tag("warn", "same patients"), " Reports the same patients as a result above; this is not independent confirmation.") : null);
+    box.append(card);
+  }
+  box.append(el("p", {class: "fine", style: "color:var(--muted)", text: (r.results.length ? `${r.results.length} entries from ${r.independent_study_families} independent study families. ` : "") + r.research_use_only}));
+}
+function drFlag(msg, cls) {
+  const f = $("dr-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || "";
+}
+async function fillDisplayRecognitionCases() {
+  const sel = $("dr-case");
+  if (sel.options.length) return;
+  const r = await call("/api/helios/display-recognition/cases");
+  for (const c of ((r && r.cases) || [])) sel.append(el("option", {value: c.key, text: c.label}));
+}
+async function loadDisplayRecognition() {
+  drFlag("");
+  const key = $("dr-case").value;
+  const m = await call("/api/helios/display-recognition" + (key ? "?case=" + encodeURIComponent(key) : ""));
+  if (!m) return;
+  renderDisplayRecognition(m);
+}
+async function loadUploadedDisplayRecognition() {
+  const f = $("dr-file").files && $("dr-file").files[0];
+  if (!f) { drFlag("Choose a JSON case file first.", "bad"); return; }
+  let text;
+  try { text = await f.text(); JSON.parse(text); }
+  catch (e) { drFlag("That file is not valid JSON: " + e.message, "bad"); return; }
+  const m = await call("/api/helios/display-recognition/import", {method: "POST", body: text});
+  if (!m) { clear($("dr-view")); return; }   // call() surfaces the server error; never leave a previous case on screen
+  drFlag("Loaded uploaded case " + (m.case_id || "") + " — shown with its own source; nothing from a published case carries over.", "ok");
+  renderDisplayRecognition(m);
+}
+const drBadge = st => {
+  const map = {detected: ["ok", "detected"], tested_not_detected: ["bad", "tested — not detected"],
+               unknown: ["held", "unknown"], group: ["pub", "group-level"], predicted: ["pred", "predicted"],
+               measured_uninterpreted: ["warn", "measured (uninterpreted)"], conflict: ["bad", "conflict"]};
+  const [cls, label] = map[st] || ["held", st]; return tag(cls, label);
+};
+function drCell(c) {
+  const td = el("td", {});
+  td.append(drBadge(c.state));
+  if (c.specimen) td.append(tag("muted", "specimen " + c.specimen));
+  td.append(el("div", {class: "fine", text: c.result || ""}));
+  const bySrc = c.by_t_cell_source || [];
+  if (bySrc.length > 1 || (bySrc.length === 1 && bySrc[0].t_cell_source !== "not_stated")) {
+    // Blood-derived and tumour-derived T cells are separate observations: one line each, with its own source.
+    const box = el("div", {class: "dr-by-source"});
+    if (c.differs_by_t_cell_source) box.append(el("div", {class: "fine", style: "font-weight:600", text: "Differs by where the T cells came from:"}));
+    for (const o of bySrc) {
+      const line = el("div", {class: "fine dr-source-line"});
+      line.append(drBadge(o.state));
+      line.append(document.createTextNode(" " + o.t_cell_source_label
+        + (o.figures.length ? " — " + o.figures.join("; ") : "")
+        + (o.specimens.length ? " · specimen " + o.specimens.join(", ") : "")));
+      box.append(line);
+    }
+    td.append(box);
+  }
+  if (c.note) td.append(el("div", {class: "fine", style: "color:var(--muted)", text: c.note}));
+  if (c.what_tested) td.append(el("div", {class: "fine", style: "color:var(--muted)", text: "Tested: " + c.what_tested}));
+  for (const s of (c.sources || [])) td.append(el("div", {class: "fine", style: "color:var(--muted)", text: "Source: " + s}));
+  return td;
+}
+function drRejectRows(title, items, fmt) {
+  if (!items || !items.length) return null;
+  return el("div", {class: "mc-banner warn"}, el("b", {text: title + " (" + items.length + "): "}),
+    el("ul", {class: "tight fine"}, ...items.map(d => el("li", {text: fmt(d)}))));
+}
+function renderDisplayRecognition(m) {
+  const box = clear($("dr-view"));
+  const s = m.source || {};
+  // header: only a matrix built from the bundled published files is verified; an upload never is,
+  // whatever case id it declares (origin is set by the server code path, not by the uploaded data)
+  let hb;
+  const bundled = m.origin === "bundled_published_case";
+  if (bundled && (m.verified_against_reference === true || m.verified_against_reference === false)) {
+    hb = el("div", {class: "mc-banner " + (m.verified_against_reference ? "ok" : "warn")});
+    const vs = m.verification_summary || {};
+    const ic = m.independent_comparison;
+    if (m.reference_kind === "regression_lock" && ic) hb.append(el("b", {text: m.verified_against_reference
+      ? `Compared with an independent reader of the paper: ${ic.cells_agree} of ${ic.cells_compared} cells agree, ${ic.discrepancies.length} difference${ic.discrepancies.length === 1 ? "" : "s"} listed below. `
+      : `Rendering changed since it was locked (${vs.disagreements || 0} disagreements) — reconcile before use. `}));
+    else hb.append(el("b", {text: m.verified_against_reference
+      ? `Verified against the hand-made reference table (${vs.comparisons || 0} comparisons: states, measurements, sources, specimens, attribution). `
+      : `Does NOT match the reference table (${vs.disagreements || 0} disagreements) — reconcile before use. `}));
+  } else {
+    hb = el("div", {class: "mc-banner"});
+    hb.append(el("b", {text: "Uploaded case — not verified against any publication. "}));
+  }
+  hb.append(document.createTextNode(`Case ${m.case_id} — patient ${m.patient}, specimen ${m.specimen}${m.specimen_type ? " (" + String(m.specimen_type).replace(/_/g, " ") + ")" : ""}. `));
+  if (!m.source_declared) hb.append(el("b", {text: "No source declared for this case."}));
+  else hb.append(s.doi_url ? link(s.doi_url, s.citation || s.doi_url) : document.createTextNode("Source: " + (s.citation || s.doi || "")));
+  box.append(hb);
+  if (m.id_collision_note) box.append(el("div", {class: "mc-banner warn", text: m.id_collision_note}));
+  // accepted specimens (shows a documented biopsy<->cell-line relationship when present)
+  const acc = (m.accepted_specimens || []).filter(a => a.relationship && a.relationship !== "primary");
+  if (acc.length) box.append(el("div", {class: "mc-banner", style: "background:var(--surface)"},
+    el("b", {text: "Linked specimens accepted by documented relationship: "}),
+    document.createTextNode(acc.map(a => `${a.specimen} (${a.relationship}${a.linked_to ? " of " + a.linked_to : ""})`).join("; "))));
+  if (m.partial) box.append(el("div", {class: "mc-banner warn", text: "Partial report — missing inputs: " + (m.missing_inputs || []).join(", ") + ". Columns without an input are left unknown, not guessed."}));
+  const t = el("table", {class: "grid"});
+  const hr = el("tr", {}, el("th", {text: "Candidate"}));
+  for (const col of m.columns) hr.append(el("th", {text: col.label}));
+  t.append(hr);
+  for (const row of m.rows) {
+    const tr = el("tr", {}, el("td", {}, el("b", {text: row.candidate_id})));
+    for (const col of m.columns) tr.append(drCell(row[col.key]));
+    t.append(tr);
+  }
+  box.append(t);
+  for (const g of (m.killing_groups || [])) {
+    box.append(el("div", {class: "mc-decision"}, el("b", {text: "Group-level killing — " + g.group_id + " (specimen " + (g.specimen || "?") + ")"}),
+      el("div", {class: "fine", text: "Members: " + (g.members || []).join(", ")}),
+      el("div", {class: "fine", text: g.result || ""}),
+      el("div", {class: "fine", style: "color:var(--muted)", text: "Individual per-candidate killing share measured: " + (g.individual_share_measured ? "yes" : "no") + (g.most_abundant_basis ? " — " + g.most_abundant_basis : "")}),
+      el("div", {class: "fine", style: "color:var(--muted)", text: (g.source_figure || g.figure) ? "Source: " + (g.source_figure || g.figure) : "Source: not declared"})));
+  }
+  const rb = drRejectRows("Rejected records — not merged (reconcile)", m.rejected_records,
+    d => `${d.candidate_id || "?"} [${d.input || "?"}]: ${String(d.reason).replace(/_/g, " ")}` + (d.field ? ` — ${d.field} = ${d.value}; expected ${d.expected}` : "") + (d.record_patient ? ` (patient ${d.record_patient} ≠ case ${d.case_patient})` : "") + (d.record_specimen ? ` (specimen ${d.record_specimen} not in case)` : ""));
+  if (rb) box.append(rb);
+  const cb = drRejectRows("Conflicting records — reconcile before use", m.conflicts,
+    d => `${d.candidate_id} / ${d.column}: ${(d.values || []).join(" vs ")}`);
+  if (cb) box.append(cb);
+  const fb = drRejectRows("Foreign killing groups / members — not attributed", m.foreign_groups,
+    d => `${d.group_id}: ${d.reason}` + (d.group_specimen ? ` (specimen ${d.group_specimen})` : "") + (d.foreign_members ? ` (${d.foreign_members.join(", ")})` : ""));
+  if (fb) box.append(fb);
+  if (m.independent_comparison) {
+    const ic = m.independent_comparison, fp = ic.first_pass || {};
+    const d = el("details", {class: "fine", id: "dr-independent"}, el("summary", {text: `Independent comparison — ${ic.discrepancies.length} difference${ic.discrepancies.length === 1 ? "" : "s"}; what the matrix cannot hold (${(ic.not_represented || []).length})`}));
+    d.append(el("p", {text: `A separate reader built a table from the publication alone, without seeing this case file. First pass: ${fp.cells_agree} of ${fp.cells_compared} cells agreed, ${fp.discrepancies} differences` + (ic.corrected_after_first_pass ? `; ${ic.corrected_after_first_pass} of them were errors in this case file and were corrected.` : ".") + ` Now: ${ic.cells_agree} of ${ic.cells_compared} cells agree.`}));
+    if (ic.discrepancies.length) d.append(el("ul", {class: "tight"}, ...ic.discrepancies.map(x => el("li", {}, el("b", {text: [x.candidate_id, x.column].filter(Boolean).join(" · ").replace(/_/g, " ") + ": "}), document.createTextNode(`here ${Array.isArray(x.helios) ? x.helios.join(", ") : String(x.helios).replace(/_/g, " ")}; independent reader ${Array.isArray(x.independent) ? x.independent.join(", ") : String(x.independent).replace(/_/g, " ")}. ${x.note || ""}`)))));
+    if ((ic.not_represented || []).length) d.append(el("p", {}, el("b", {text: "Reported in the paper but not held by the five columns:"})), el("ul", {class: "tight"}, ...ic.not_represented.map(t => el("li", {text: t}))));
+    d.append(el("p", {style: "color:var(--muted)", text: ic.caveat}));
+    box.append(d);
+  }
+  const n = m.notes || {};
+  box.append(el("ul", {class: "tight fine"}, ...Object.values(n).map(v => el("li", {text: v}))));
+  box.append(el("p", {class: "fine", style: "color:var(--muted)", text: m.research_use_only || ""}));
+}
+function fillBioQuestions() {
+  const cid = $("bio-candidate").value;
+  const allowed = (bioOverview.questions_for_candidate || {})[cid];
+  const ids = (allowed && allowed.length) ? allowed : Object.keys(bioOverview.questions);
+  const qsel = clear($("bio-question"));
+  for (const qid of ids) qsel.append(el("option", {value: qid, text: bioOverview.questions[qid]}));
+}
+async function askBiology() {
+  const candidate_id = $("bio-candidate").value, question_id = $("bio-question").value;
+  if (!candidate_id || !question_id) return;
+  const a = await call("/api/helios/biology/answer", {method: "POST", body: JSON.stringify({candidate_id, question_id})});
+  if (a) renderBiology(a);
+}
+const endpointBadge = ep => {
+  const m = {newly_detected: ["ok", "newly detected"], pre_existing: ["warn", "pre-existing (no measured increase)"], pre_existing_then_increase: ["warn", "pre-existing → increase"],
+             present_after_vaccination: ["warn", "present after (baseline unknown)"], tested_negative: ["warn", "tested negative"],
+             unknown: ["muted", "unknown"]};
+  const [cls, label] = m[ep] || ["muted", ep]; return tag(cls, label);
+};
+function sourceCard(s, lead) {
+  const doi = s.doi ? link(s.doi_url, s.doi) : document.createTextNode("no DOI");
+  const scope = `${s.cancer_type || "—"} · ${s.study_population || "—"} · assay: ${s.assay || "—"} · timing: ${s.timing || "—"}`;
+  return el("div", {class: "mc-decision"},
+    el("div", {class: "mc-pickrow"}, el("b", {text: lead || s.citation}), s.verbatim ? tag("ok", "verbatim") : tag("muted", "paraphrase")),
+    el("div", {class: "fine"}, el("b", {text: "Source: "}), s.citation + " ", el("span", {}, "(", doi, ")")),
+    s.exact_passage ? el("blockquote", {class: "fine", style: "border-left:3px solid var(--line);margin:4px 0;padding-left:8px"},
+      `“${s.exact_passage}” `, el("span", {class: "fine", style: "color:var(--muted)", text: "[" + (s.passage_location || "") + "]"})) : null,
+    el("div", {class: "fine", style: "color:var(--muted)"}, scope),
+    (s.exceptions && s.exceptions.length) ? el("div", {class: "fine"}, el("b", {text: "Exceptions: "}), s.exceptions.join(" ")) : null);
+}
+function renderBiology(a) {
+  const box = clear($("bio-answer"));
+  const m = a.measured_in_this_patient || {}, o = m.measured_outcome || {};
+  box.append(el("h3", {text: a.question}));
+  box.append(el("div", {class: "mc-decision"},
+    el("div", {class: "mc-pickrow"}, el("b", {text: "Answer"}), endpointBadge(o.endpoint),
+      ...(a.evidence_rules_applied || []).map(f => tag("warn", f.replace(/_/g, " ")))),
+    el("p", {text: a.plain_answer})));
+  // what was measured in this patient
+  box.append(el("div", {class: "mc-decision"}, el("b", {text: "Measured in this patient (coded case)"}),
+    el("div", {class: "fine"}, `${m.candidate_id} — source gene ${m.source_gene}; ${m.arm || "arm n/a"}; HLA ${m.hla_allele || "—"}; ` +
+      `DNA ${m.dna || "—"}; RNA ${m.rna_expression || "—"}` + (m.predicted_binding_nM ? `; predicted binding ${m.predicted_binding_nM} nM` : "")),
+    el("div", {class: "fine"}, el("b", {text: "Outcome: "}), `${o.endpoint} — ${o.reason}`)));
+  // what comes from other research
+  const other = el("div", {}, el("b", {text: "From other research"}));
+  for (const s of (a.from_other_research || []).slice(0, 2)) other.append(sourceCard(s, s.citation));
+  box.append(other);
+  // remains unknown
+  box.append(el("div", {class: "mc-decision"}, el("b", {text: "Remains unknown"}),
+    (a.remains_unknown && a.remains_unknown.length) ? el("ul", {class: "tight"}, ...a.remains_unknown.map(u => el("li", {text: u})))
+      : el("div", {class: "fine", text: "Nothing material is flagged unknown for this question and candidate."})));
+  // exact source
+  box.append(el("div", {}, el("b", {text: "Exact source"}), sourceCard(a.exact_source, "Cited passage")));
+  box.append(el("p", {class: "fine", style: "color:var(--muted)", text: a.research_use_only || ""}));
+}
+function renderBioBenchmark(b) {
+  const box = clear($("bio-benchmark"));
+  if (!b) { box.append(el("p", {class: "fine", text: "Run `python src/helios_biology.py benchmark` to populate the comparison."})); return; }
+  for (const split of ["dev", "test"]) {
+    box.append(el("p", {class: "helios-sub", text: split === "dev" ? "Development questions (weights fit here):" : "Held-out trials (test):"}));
+    const t = el("table", {class: "grid"});
+    t.append(el("tr", {}, el("th", {text: "Method"}), el("th", {text: "acc@1"}), el("th", {text: "acc@3"}), el("th", {text: "MRR"})));
+    for (const method of ["keyword", "untrained", "trained"]) {
+      const o = b[split][method];
+      t.append(el("tr", {}, el("td", {text: method}), el("td", {text: o["acc@1"]}), el("td", {text: o["acc@3"]}), el("td", {text: o.mrr})));
+    }
+    box.append(t);
+  }
+  const imp = (b.trained_corrected_over_keyword || {}).dev || [];
+  if (imp.length) box.append(el("p", {class: "fine"}, el("b", {text: "Training corrected over keyword (dev): "}), imp.join(", ")));
 }
 document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => show(button.dataset.tab)));
 $("sp-lock").addEventListener("click", lockShortlist);

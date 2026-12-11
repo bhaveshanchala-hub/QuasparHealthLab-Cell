@@ -1,0 +1,343 @@
+{
+ "format": "qhl-review-pilot-selection/1",
+ "pilot": "evidence-review-pilot-1",
+ "rule": "Eligible: the 360 written development questions (qid dev_*) whose judging input passes the benchmark integrity checks; the 126 legacy questions are excluded because they were used to build earlier methods and 34 have no study family. Strata: the evidence category (library domain) of the question's seed entry. Allocation: every domain gets 2; the remaining questions are shared in proportion to each domain's eligible count minus 2, by largest remainder (ties by domain name). Within a domain, questions are ordered by SHA-256 of 'evidence-review-pilot-1:' + qid, split by the question writer's intended verdict, and taken round-robin over supported, contradicted, insufficient, starting at the (i mod 3)-th of these for the i-th domain in name order, so each domain mixes verdict types and the pilot as a whole is balanced; a question is skipped if its study family is already in the pilot (at most one question per study family). The intended verdict is used only to balance the selection; it is not shown to reviewers, not committed per question and not used in any measure. Review order: SHA-256 of 'order:' + qid.",
+ "eligible_questions": 360,
+ "selected": 40,
+ "allocation_by_domain": {
+  "antigen_presentation": 4,
+  "cancer_biology": 4,
+  "clinical_endpoints": 4,
+  "immune_recognition": 3,
+  "immune_response_measurement": 3,
+  "immunology": 3,
+  "protein_biology": 3,
+  "rna_protein_measurement": 3,
+  "transcription_regulation": 2,
+  "tumor_genetics_expression": 4,
+  "tumor_heterogeneity": 2,
+  "tumor_microenvironment": 5
+ },
+ "eligible_by_domain": {
+  "antigen_presentation": 43,
+  "cancer_biology": 42,
+  "clinical_endpoints": 43,
+  "immune_recognition": 24,
+  "immune_response_measurement": 20,
+  "immunology": 23,
+  "protein_biology": 16,
+  "rna_protein_measurement": 17,
+  "transcription_regulation": 6,
+  "tumor_genetics_expression": 48,
+  "tumor_heterogeneity": 16,
+  "tumor_microenvironment": 62
+ },
+ "questions": [
+  {
+   "qid": "dev_1_022",
+   "domain": "immune_recognition",
+   "study_family": "pmid_40681176",
+   "pool": "dev_8",
+   "n_candidates": 5
+  },
+  {
+   "qid": "dev_2_042",
+   "domain": "protein_biology",
+   "study_family": "pmid_35948544",
+   "pool": "dev_1",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_1_037",
+   "domain": "cancer_biology",
+   "study_family": "pmid_37847561",
+   "pool": "dev_7",
+   "n_candidates": 8
+  },
+  {
+   "qid": "dev_1_030",
+   "domain": "immune_recognition",
+   "study_family": "pmid_21712812",
+   "pool": "dev_2",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_3_057",
+   "domain": "transcription_regulation",
+   "study_family": "pmid_40695292",
+   "pool": "dev_10",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_3_089",
+   "domain": "cancer_biology",
+   "study_family": "pmid_28678785",
+   "pool": "dev_10",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_0_054",
+   "domain": "antigen_presentation",
+   "study_family": "pmid_29399388",
+   "pool": "dev_10",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_3_045",
+   "domain": "protein_biology",
+   "study_family": "pmid_23318261",
+   "pool": "dev_7",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_1_064",
+   "domain": "tumor_genetics_expression",
+   "study_family": "pmid_41957035",
+   "pool": "dev_3",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_3_083",
+   "domain": "clinical_endpoints",
+   "study_family": "pmid_39904561",
+   "pool": "dev_10",
+   "n_candidates": 8
+  },
+  {
+   "qid": "dev_1_063",
+   "domain": "tumor_heterogeneity",
+   "study_family": "pmid_41407927",
+   "pool": "dev_10",
+   "n_candidates": 5
+  },
+  {
+   "qid": "dev_1_028",
+   "domain": "tumor_heterogeneity",
+   "study_family": "pmid_38141254",
+   "pool": "dev_4",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_3_079",
+   "domain": "antigen_presentation",
+   "study_family": "pmid_37027480",
+   "pool": "dev_7",
+   "n_candidates": 9
+  },
+  {
+   "qid": "dev_2_086",
+   "domain": "tumor_microenvironment",
+   "study_family": "pmid_36574614",
+   "pool": "dev_1",
+   "n_candidates": 8
+  },
+  {
+   "qid": "dev_2_039",
+   "domain": "tumor_genetics_expression",
+   "study_family": "pmid_19703394",
+   "pool": "dev_5",
+   "n_candidates": 8
+  },
+  {
+   "qid": "dev_1_040",
+   "domain": "immunology",
+   "study_family": "pmid_39210005",
+   "pool": "dev_8",
+   "n_candidates": 8
+  },
+  {
+   "qid": "dev_2_004",
+   "domain": "immunology",
+   "study_family": "pmid_11224528",
+   "pool": "dev_9",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_3_012",
+   "domain": "tumor_microenvironment",
+   "study_family": "pmid_41475845",
+   "pool": "dev_0",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_1_085",
+   "domain": "immune_response_measurement",
+   "study_family": "pmid_33419766",
+   "pool": "dev_4",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_0_076",
+   "domain": "clinical_endpoints",
+   "study_family": "pmid_41125109",
+   "pool": "dev_6",
+   "n_candidates": 5
+  },
+  {
+   "qid": "dev_0_077",
+   "domain": "tumor_genetics_expression",
+   "study_family": "pmid_41987223",
+   "pool": "dev_4",
+   "n_candidates": 8
+  },
+  {
+   "qid": "dev_0_033",
+   "domain": "rna_protein_measurement",
+   "study_family": "pmid_39127745",
+   "pool": "dev_2",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_0_016",
+   "domain": "tumor_microenvironment",
+   "study_family": "pmid_42379703",
+   "pool": "dev_4",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_1_013",
+   "domain": "antigen_presentation",
+   "study_family": "pmid_35414054",
+   "pool": "dev_5",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_0_045",
+   "domain": "immune_response_measurement",
+   "study_family": "pmid_27335502",
+   "pool": "dev_4",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_3_033",
+   "domain": "clinical_endpoints",
+   "study_family": "pmid_39150564",
+   "pool": "dev_1",
+   "n_candidates": 9
+  },
+  {
+   "qid": "dev_3_049",
+   "domain": "clinical_endpoints",
+   "study_family": "mcgrail2021_tcga_plus_published_icb_cohorts",
+   "pool": "dev_9",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_2_043",
+   "domain": "protein_biology",
+   "study_family": "pmid_37258666",
+   "pool": "dev_4",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_1_055",
+   "domain": "rna_protein_measurement",
+   "study_family": "pmid_39039053",
+   "pool": "dev_7",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_1_029",
+   "domain": "tumor_genetics_expression",
+   "study_family": "pmid_15240516",
+   "pool": "dev_8",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_0_061",
+   "domain": "antigen_presentation",
+   "study_family": "pmid_39918736",
+   "pool": "dev_0",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_2_082",
+   "domain": "tumor_microenvironment",
+   "study_family": "pmid_34230007",
+   "pool": "dev_5",
+   "n_candidates": 9
+  },
+  {
+   "qid": "dev_3_078",
+   "domain": "tumor_microenvironment",
+   "study_family": "pmid_38744443",
+   "pool": "dev_5",
+   "n_candidates": 8
+  },
+  {
+   "qid": "dev_1_042",
+   "domain": "immune_recognition",
+   "study_family": "pmid_10359807",
+   "pool": "dev_9",
+   "n_candidates": 8
+  },
+  {
+   "qid": "dev_0_037",
+   "domain": "immune_response_measurement",
+   "study_family": "pmid_30568305",
+   "pool": "dev_6",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_0_068",
+   "domain": "rna_protein_measurement",
+   "study_family": "pmid_38849569",
+   "pool": "dev_9",
+   "n_candidates": 4
+  },
+  {
+   "qid": "dev_2_010",
+   "domain": "transcription_regulation",
+   "study_family": "pmid_34893510",
+   "pool": "dev_2",
+   "n_candidates": 7
+  },
+  {
+   "qid": "dev_2_051",
+   "domain": "immunology",
+   "study_family": "pmid_24752296",
+   "pool": "dev_8",
+   "n_candidates": 9
+  },
+  {
+   "qid": "dev_1_057",
+   "domain": "cancer_biology",
+   "study_family": "pmid_40043112",
+   "pool": "dev_8",
+   "n_candidates": 6
+  },
+  {
+   "qid": "dev_2_053",
+   "domain": "cancer_biology",
+   "study_family": "pmid_37384411",
+   "pool": "dev_8",
+   "n_candidates": 7
+  }
+ ],
+ "balance": {
+  "intended_verdicts": {
+   "insufficient": 14,
+   "supported": 15,
+   "contradicted": 11
+  },
+  "domains": 12,
+  "study_families": 40,
+  "pools": {
+   "dev_0": 2,
+   "dev_1": 3,
+   "dev_10": 5,
+   "dev_2": 3,
+   "dev_3": 1,
+   "dev_4": 6,
+   "dev_5": 4,
+   "dev_6": 2,
+   "dev_7": 4,
+   "dev_8": 6,
+   "dev_9": 4
+  },
+  "candidate_entries": 276,
+  "pools_with_automated_keys_0_3_6": 5
+ },
+ "judging_items_sha256": "021109fef981c3f0a6d555579ea5d04cccec697d2957c1242f662892d86dcfe6",
+ "benchmark_question_digest": "1c0d8834dc24b9276e0540a24f2d1ba24304ab8c0ad9c44351986578da6d0ea1"
+}

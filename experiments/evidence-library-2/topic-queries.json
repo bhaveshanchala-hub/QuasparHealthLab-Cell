@@ -1,0 +1,869 @@
+{
+ "format": "qhl-evidence-library-topic-queries/1",
+ "note": "PubMed search strings used to find candidate publications for evidence library 2. Each is combined with the filters below and the journal list, and the top results by PubMed relevance are fetched. A candidate becomes a library claim only if a drafted claim passes every machine check and the independent wording check.",
+ "filters": "hasabstract AND english[la] NOT retracted publication[pt] NOT retraction of publication[pt] NOT comment[pt] NOT editorial[pt] NOT news[pt]",
+ "journals": [
+  "Nature",
+  "Science",
+  "Cell",
+  "N Engl J Med",
+  "Lancet",
+  "Lancet Oncol",
+  "J Clin Oncol",
+  "JAMA",
+  "JAMA Oncol",
+  "Ann Oncol",
+  "Nat Med",
+  "Nat Genet",
+  "Nat Immunol",
+  "Nat Cancer",
+  "Nat Biotechnol",
+  "Nat Methods",
+  "Nat Commun",
+  "Nat Cell Biol",
+  "Nat Struct Mol Biol",
+  "Cancer Cell",
+  "Cancer Discov",
+  "Cancer Res",
+  "Clin Cancer Res",
+  "Cancer Immunol Res",
+  "J Immunother Cancer",
+  "Immunity",
+  "Sci Immunol",
+  "Sci Transl Med",
+  "J Exp Med",
+  "J Clin Invest",
+  "J Immunol",
+  "Blood",
+  "Mol Cell",
+  "Genes Dev",
+  "Cell Rep",
+  "Cell Syst",
+  "Elife",
+  "Proc Natl Acad Sci U S A",
+  "Genome Biol",
+  "Genome Res",
+  "Genome Med",
+  "Mol Cell Proteomics",
+  "J Natl Cancer Inst",
+  "Gut",
+  "Gastroenterology",
+  "Neuro Oncol",
+  "Eur Urol",
+  "Oncoimmunology",
+  "Nucleic Acids Res",
+  "Mol Syst Biol",
+  "EMBO J",
+  "BMJ",
+  "Leukemia",
+  "Cell Metab",
+  "Cell Stem Cell",
+  "Dev Cell",
+  "Sci Adv",
+  "Br J Cancer"
+ ],
+ "per_query": 11,
+ "queries": [
+  [
+   "cancer_biology",
+   "TP53 mutation loss of function tumor suppressor mechanism"
+  ],
+  [
+   "cancer_biology",
+   "KRAS G12C mutant signaling dependency"
+  ],
+  [
+   "cancer_biology",
+   "MYC amplification oncogene addiction tumor maintenance"
+  ],
+  [
+   "cancer_biology",
+   "RB1 loss cell cycle CDK4/6 inhibitor resistance"
+  ],
+  [
+   "cancer_biology",
+   "BRCA1 BRCA2 homologous recombination deficiency PARP inhibitor"
+  ],
+  [
+   "cancer_biology",
+   "mismatch repair deficiency microsatellite instability tumorigenesis"
+  ],
+  [
+   "cancer_biology",
+   "epithelial-mesenchymal transition metastasis in vivo requirement"
+  ],
+  [
+   "cancer_biology",
+   "oncogene-induced senescence tumor suppression mice"
+  ],
+  [
+   "cancer_biology",
+   "apoptosis BCL-2 venetoclax resistance mechanism"
+  ],
+  [
+   "cancer_biology",
+   "PI3K PTEN loss AKT signaling tumor"
+  ],
+  [
+   "cancer_biology",
+   "tumor angiogenesis VEGF blockade resistance"
+  ],
+  [
+   "cancer_biology",
+   "Warburg effect tumor metabolism glutamine in vivo"
+  ],
+  [
+   "cancer_biology",
+   "telomerase TERT promoter mutation cancer"
+  ],
+  [
+   "cancer_biology",
+   "ferroptosis cancer cell vulnerability"
+  ],
+  [
+   "cancer_biology",
+   "cancer cell line genetic dependency CRISPR screen synthetic lethality"
+  ],
+  [
+   "cancer_biology",
+   "patient-derived xenograft organoid drug response concordance"
+  ],
+  [
+   "cancer_biology",
+   "EGFR mutation lung cancer osimertinib resistance mechanism"
+  ],
+  [
+   "cancer_biology",
+   "BRAF V600E melanoma MAPK inhibitor resistance"
+  ],
+  [
+   "tumor_genetics_expression",
+   "mutational signatures APOBEC UV tobacco cancer genomes"
+  ],
+  [
+   "tumor_genetics_expression",
+   "whole-genome doubling chromosomal instability cancer evolution"
+  ],
+  [
+   "tumor_genetics_expression",
+   "driver gene discovery pan-cancer whole-genome analysis"
+  ],
+  [
+   "tumor_genetics_expression",
+   "tumor mutational burden panel sequencing concordance exome"
+  ],
+  [
+   "tumor_genetics_expression",
+   "circulating tumor DNA minimal residual disease recurrence"
+  ],
+  [
+   "tumor_genetics_expression",
+   "germline variant cancer predisposition pan-cancer"
+  ],
+  [
+   "tumor_genetics_expression",
+   "clonal hematopoiesis confounds cell-free DNA tumor sequencing"
+  ],
+  [
+   "tumor_genetics_expression",
+   "allele-specific expression mutant allele RNA tumor"
+  ],
+  [
+   "tumor_genetics_expression",
+   "gene fusion detection RNA sequencing cancer"
+  ],
+  [
+   "tumor_genetics_expression",
+   "copy number alteration gene expression dosage cancer"
+  ],
+  [
+   "tumor_genetics_expression",
+   "structural variants extrachromosomal DNA oncogene amplification"
+  ],
+  [
+   "tumor_genetics_expression",
+   "tumor purity estimation effect on variant calling expression"
+  ],
+  [
+   "tumor_genetics_expression",
+   "noncoding mutations regulatory cancer genomes"
+  ],
+  [
+   "tumor_genetics_expression",
+   "frameshift indel neoantigen load tumor"
+  ],
+  [
+   "tumor_genetics_expression",
+   "HLA loss of heterozygosity tumor immune escape"
+  ],
+  [
+   "tumor_genetics_expression",
+   "somatic mutation variant calling FFPE artifacts"
+  ],
+  [
+   "transcription_regulation",
+   "super-enhancer oncogene transcription cancer BRD4"
+  ],
+  [
+   "transcription_regulation",
+   "DNA methylation promoter silencing tumor suppressor gene"
+  ],
+  [
+   "transcription_regulation",
+   "SWI/SNF ARID1A chromatin remodeling cancer"
+  ],
+  [
+   "transcription_regulation",
+   "alternative splicing SF3B1 mutation cancer"
+  ],
+  [
+   "transcription_regulation",
+   "nonsense-mediated decay mutant transcript frameshift tumor"
+  ],
+  [
+   "transcription_regulation",
+   "transcription factor MITF melanoma phenotype switching"
+  ],
+  [
+   "transcription_regulation",
+   "EZH2 H3K27 methylation cancer"
+  ],
+  [
+   "transcription_regulation",
+   "interferon-stimulated gene transcription STAT1 IRF1 tumor cells"
+  ],
+  [
+   "transcription_regulation",
+   "NLRC5 transactivator MHC class I gene transcription"
+  ],
+  [
+   "transcription_regulation",
+   "CIITA MHC class II transcription tumor"
+  ],
+  [
+   "transcription_regulation",
+   "transcriptional bursting single-cell gene expression noise"
+  ],
+  [
+   "transcription_regulation",
+   "RNA editing ADAR cancer"
+  ],
+  [
+   "transcription_regulation",
+   "microRNA regulation oncogene tumor"
+  ],
+  [
+   "transcription_regulation",
+   "androgen receptor estrogen receptor transcriptional program cancer"
+  ],
+  [
+   "transcription_regulation",
+   "histone deacetylase inhibitor antigen presentation gene expression tumor"
+  ],
+  [
+   "transcription_regulation",
+   "endogenous retrovirus transcription DNA methyltransferase inhibitor viral mimicry"
+  ],
+  [
+   "protein_biology",
+   "mRNA protein abundance correlation proteogenomic tumors"
+  ],
+  [
+   "protein_biology",
+   "protein half-life turnover quantitative proteomics mammalian cells"
+  ],
+  [
+   "protein_biology",
+   "translation efficiency ribosome profiling cancer"
+  ],
+  [
+   "protein_biology",
+   "ubiquitin proteasome degradation oncoprotein stability"
+  ],
+  [
+   "protein_biology",
+   "protein phosphorylation phosphoproteomics kinase activity tumor"
+  ],
+  [
+   "protein_biology",
+   "defective ribosomal products antigen presentation peptides source"
+  ],
+  [
+   "protein_biology",
+   "immunoproteasome subunits peptide repertoire"
+  ],
+  [
+   "protein_biology",
+   "protein complex stoichiometry buffering copy number proteome"
+  ],
+  [
+   "protein_biology",
+   "missense mutation protein stability misfolding cancer"
+  ],
+  [
+   "protein_biology",
+   "targeted protein degradation PROTAC cancer"
+  ],
+  [
+   "protein_biology",
+   "glycosylation tumor cell surface immune evasion"
+  ],
+  [
+   "protein_biology",
+   "non-canonical translation cryptic peptides noncoding ribosome profiling"
+  ],
+  [
+   "protein_biology",
+   "post-translationally modified peptides HLA phosphopeptides"
+  ],
+  [
+   "protein_biology",
+   "proteasomal spliced peptides HLA class I controversy"
+  ],
+  [
+   "protein_biology",
+   "chaperone HSP90 client oncoproteins"
+  ],
+  [
+   "rna_protein_measurement",
+   "RNA-seq quantification benchmark accuracy reproducibility"
+  ],
+  [
+   "rna_protein_measurement",
+   "FFPE RNA sequencing versus fresh frozen concordance"
+  ],
+  [
+   "rna_protein_measurement",
+   "single-cell RNA sequencing dropout technical noise benchmark"
+  ],
+  [
+   "rna_protein_measurement",
+   "batch effects gene expression studies confounding"
+  ],
+  [
+   "rna_protein_measurement",
+   "mass spectrometry proteomics reproducibility across laboratories"
+  ],
+  [
+   "rna_protein_measurement",
+   "immunohistochemistry PD-L1 assay concordance comparison"
+  ],
+  [
+   "rna_protein_measurement",
+   "bulk RNA deconvolution immune cell fractions validation"
+  ],
+  [
+   "rna_protein_measurement",
+   "spatial transcriptomics tumor resolution limitations"
+  ],
+  [
+   "rna_protein_measurement",
+   "CITE-seq protein RNA single cell surface markers"
+  ],
+  [
+   "rna_protein_measurement",
+   "reverse phase protein array antibody validation"
+  ],
+  [
+   "rna_protein_measurement",
+   "data-independent acquisition proteomics quantification tumor tissue"
+  ],
+  [
+   "rna_protein_measurement",
+   "tissue ischemia time gene expression phosphoproteome"
+  ],
+  [
+   "rna_protein_measurement",
+   "long-read sequencing isoform detection cancer transcriptome"
+  ],
+  [
+   "rna_protein_measurement",
+   "tumor RNA expression threshold neoantigen expression detection"
+  ],
+  [
+   "tumor_heterogeneity",
+   "intratumor heterogeneity multiregion sequencing clonal evolution"
+  ],
+  [
+   "tumor_heterogeneity",
+   "primary tumor versus metastasis genomic differences matched"
+  ],
+  [
+   "tumor_heterogeneity",
+   "clonal neoantigens subclonal immunotherapy response"
+  ],
+  [
+   "tumor_heterogeneity",
+   "single-cell RNA sequencing tumor cell states heterogeneity"
+  ],
+  [
+   "tumor_heterogeneity",
+   "spatial heterogeneity immune infiltration within tumor regions"
+  ],
+  [
+   "tumor_heterogeneity",
+   "rapid autopsy metastases heterogeneity lethal cancer"
+  ],
+  [
+   "tumor_heterogeneity",
+   "single biopsy sampling bias tumor biomarker"
+  ],
+  [
+   "tumor_heterogeneity",
+   "tumor evolution under therapy resistant subclone"
+  ],
+  [
+   "tumor_heterogeneity",
+   "neoantigen loss immunoediting evolution"
+  ],
+  [
+   "tumor_heterogeneity",
+   "heterogeneous HLA class I expression tumor cells"
+  ],
+  [
+   "tumor_heterogeneity",
+   "circulating tumor cells heterogeneity single cell"
+  ],
+  [
+   "tumor_heterogeneity",
+   "phenotypic plasticity drug-tolerant persister cells"
+  ],
+  [
+   "tumor_heterogeneity",
+   "metastatic seeding polyclonal lineage tracing"
+  ],
+  [
+   "tumor_heterogeneity",
+   "glioblastoma heterogeneity cell states single-cell"
+  ],
+  [
+   "antigen_presentation",
+   "HLA class I immunopeptidome mass spectrometry tumor tissue"
+  ],
+  [
+   "antigen_presentation",
+   "HLA binding prediction mass spectrometry trained model presentation"
+  ],
+  [
+   "antigen_presentation",
+   "beta-2-microglobulin loss resistance immunotherapy"
+  ],
+  [
+   "antigen_presentation",
+   "TAP deficiency antigen processing tumor escape"
+  ],
+  [
+   "antigen_presentation",
+   "ERAP1 peptide trimming immunopeptidome"
+  ],
+  [
+   "antigen_presentation",
+   "HLA class II neoantigen presentation tumor CD4"
+  ],
+  [
+   "antigen_presentation",
+   "cross-presentation dendritic cells cDC1 tumor antigen"
+  ],
+  [
+   "antigen_presentation",
+   "interferon gamma upregulates MHC class I tumor JAK"
+  ],
+  [
+   "antigen_presentation",
+   "HLA-E HLA-G non-classical tumor immune evasion"
+  ],
+  [
+   "antigen_presentation",
+   "HLA genotype heterozygosity checkpoint blockade survival"
+  ],
+  [
+   "antigen_presentation",
+   "peptide-MHC stability immunogenicity"
+  ],
+  [
+   "antigen_presentation",
+   "neoantigen mass spectrometry direct detection mutated peptides"
+  ],
+  [
+   "antigen_presentation",
+   "MHC class I downregulation mechanisms cancer"
+  ],
+  [
+   "antigen_presentation",
+   "tumor-associated antigens cancer-testis antigen expression presentation"
+  ],
+  [
+   "antigen_presentation",
+   "HLA allele-specific peptide binding motifs mono-allelic"
+  ],
+  [
+   "antigen_presentation",
+   "antigen presentation machinery CRISPR screen regulators MHC-I"
+  ],
+  [
+   "immune_recognition",
+   "neoantigen-specific T cells tumor-infiltrating lymphocytes identification"
+  ],
+  [
+   "immune_recognition",
+   "T-cell receptor repertoire sequencing tumor clonality"
+  ],
+  [
+   "immune_recognition",
+   "neoantigen immunogenicity prediction validation consortium"
+  ],
+  [
+   "immune_recognition",
+   "TCR cross-reactivity off-target toxicity engineered T cells"
+  ],
+  [
+   "immune_recognition",
+   "CD4 T cells neoantigen recognition tumor"
+  ],
+  [
+   "immune_recognition",
+   "KRAS neoantigen T cell receptor therapy"
+  ],
+  [
+   "immune_recognition",
+   "shared public neoantigens T-cell recognition"
+  ],
+  [
+   "immune_recognition",
+   "bystander T cells tumor infiltrate not tumor specific"
+  ],
+  [
+   "immune_recognition",
+   "T cell functional avidity antigen density killing"
+  ],
+  [
+   "immune_recognition",
+   "peripheral blood neoantigen-specific T cells detection PD-1"
+  ],
+  [
+   "immune_recognition",
+   "TCR-pMHC structure mutant peptide recognition"
+  ],
+  [
+   "immune_recognition",
+   "minor histocompatibility antigens graft-versus-leukemia T cells"
+  ],
+  [
+   "immune_recognition",
+   "tumor-reactive T cells gene signature CXCL13 CD39"
+  ],
+  [
+   "immune_recognition",
+   "neoantigen quality fitness model similarity"
+  ],
+  [
+   "immunology",
+   "T cell exhaustion TOX epigenetic chronic antigen"
+  ],
+  [
+   "immunology",
+   "TCF1 progenitor exhausted CD8 T cells checkpoint blockade"
+  ],
+  [
+   "immunology",
+   "regulatory T cells tumor suppression depletion"
+  ],
+  [
+   "immunology",
+   "tertiary lymphoid structures B cells immunotherapy response"
+  ],
+  [
+   "immunology",
+   "natural killer cells missing-self tumor MHC class I loss"
+  ],
+  [
+   "immunology",
+   "dendritic cell vaccination priming T cells cancer"
+  ],
+  [
+   "immunology",
+   "T cell memory formation after vaccination tissue-resident"
+  ],
+  [
+   "immunology",
+   "central tolerance thymic selection self antigens AIRE"
+  ],
+  [
+   "immunology",
+   "CTLA-4 blockade mechanism Treg depletion priming"
+  ],
+  [
+   "immunology",
+   "PD-1 blockade expands T cell clones clonal replacement"
+  ],
+  [
+   "immunology",
+   "cytokine IL-2 IL-15 T cell expansion therapy"
+  ],
+  [
+   "immunology",
+   "gamma delta T cells tumor recognition"
+  ],
+  [
+   "immunology",
+   "innate immune sensing cGAS STING tumor"
+  ],
+  [
+   "immunology",
+   "T cell priming tumor-draining lymph node"
+  ],
+  [
+   "tumor_microenvironment",
+   "myeloid-derived suppressor cells tumor immune suppression"
+  ],
+  [
+   "tumor_microenvironment",
+   "tumor-associated macrophages single-cell phenotype outcome"
+  ],
+  [
+   "tumor_microenvironment",
+   "cancer-associated fibroblasts T cell exclusion TGF-beta"
+  ],
+  [
+   "tumor_microenvironment",
+   "immune-excluded tumors WNT beta-catenin T cell infiltration"
+  ],
+  [
+   "tumor_microenvironment",
+   "hypoxia adenosine immune suppression tumor"
+  ],
+  [
+   "tumor_microenvironment",
+   "gut microbiome immunotherapy response"
+  ],
+  [
+   "tumor_microenvironment",
+   "immune infiltration score prognosis colorectal Immunoscore"
+  ],
+  [
+   "tumor_microenvironment",
+   "T cell-inflamed gene expression profile response pembrolizumab"
+  ],
+  [
+   "tumor_microenvironment",
+   "tumor microenvironment metabolic competition T cells glucose"
+  ],
+  [
+   "tumor_microenvironment",
+   "IDO1 inhibitor trial failure"
+  ],
+  [
+   "tumor_microenvironment",
+   "neutrophils tumor progression metastasis"
+  ],
+  [
+   "tumor_microenvironment",
+   "tumor endothelium T cell trafficking"
+  ],
+  [
+   "tumor_microenvironment",
+   "liver metastasis immunotherapy resistance systemic"
+  ],
+  [
+   "tumor_microenvironment",
+   "brain tumor microenvironment immune suppression glioma"
+  ],
+  [
+   "immune_response_measurement",
+   "ELISpot assay harmonization variability"
+  ],
+  [
+   "immune_response_measurement",
+   "peptide-MHC multimer staining combinatorial detection antigen-specific T cells"
+  ],
+  [
+   "immune_response_measurement",
+   "activation-induced marker assay antigen-specific T cells"
+  ],
+  [
+   "immune_response_measurement",
+   "in vitro stimulation expansion T cell detection sensitivity vaccine"
+  ],
+  [
+   "immune_response_measurement",
+   "immune monitoring vaccine trials correlation clinical outcome"
+  ],
+  [
+   "immune_response_measurement",
+   "single-cell TCR sequencing antigen specificity linking"
+  ],
+  [
+   "immune_response_measurement",
+   "cytokine release intracellular staining polyfunctional T cells"
+  ],
+  [
+   "immune_response_measurement",
+   "mass cytometry peripheral blood immune signature response"
+  ],
+  [
+   "immune_response_measurement",
+   "TCR sequencing blood versus tumor overlap clones"
+  ],
+  [
+   "immune_response_measurement",
+   "cryopreservation PBMC effect T cell assays"
+  ],
+  [
+   "immune_response_measurement",
+   "humanized mouse HLA transgenic immunogenicity testing"
+  ],
+  [
+   "immune_response_measurement",
+   "T cell killing assay organoid coculture autologous"
+  ],
+  [
+   "immune_response_measurement",
+   "delayed-type hypersensitivity vaccine response measurement"
+  ],
+  [
+   "immune_response_measurement",
+   "antibody response serology tumor antigens vaccination"
+  ],
+  [
+   "clinical_endpoints",
+   "personalized neoantigen vaccine clinical trial"
+  ],
+  [
+   "clinical_endpoints",
+   "mRNA cancer vaccine randomized recurrence-free survival"
+  ],
+  [
+   "clinical_endpoints",
+   "peptide vaccine cancer phase 3 trial overall survival"
+  ],
+  [
+   "clinical_endpoints",
+   "surrogate endpoints progression-free survival overall survival correlation immunotherapy"
+  ],
+  [
+   "clinical_endpoints",
+   "pathologic complete response neoadjuvant immunotherapy event-free survival"
+  ],
+  [
+   "clinical_endpoints",
+   "tumor mutational burden pembrolizumab response tissue-agnostic"
+  ],
+  [
+   "clinical_endpoints",
+   "PD-L1 expression predictive biomarker randomized trial"
+  ],
+  [
+   "clinical_endpoints",
+   "pseudoprogression immune-related response criteria"
+  ],
+  [
+   "clinical_endpoints",
+   "adoptive cell therapy tumor-infiltrating lymphocytes melanoma trial"
+  ],
+  [
+   "clinical_endpoints",
+   "CAR T cell therapy solid tumor trial"
+  ],
+  [
+   "clinical_endpoints",
+   "dendritic cell vaccine sipuleucel-T survival"
+  ],
+  [
+   "clinical_endpoints",
+   "oncolytic virus talimogene trial durable response"
+  ],
+  [
+   "clinical_endpoints",
+   "immune checkpoint inhibitor long-term survival follow-up"
+  ],
+  [
+   "clinical_endpoints",
+   "ctDNA response surrogate immunotherapy outcome"
+  ],
+  [
+   "clinical_endpoints",
+   "immune-related adverse events association efficacy"
+  ],
+  [
+   "clinical_endpoints",
+   "cancer vaccine trial negative failed to improve survival"
+  ],
+  [
+   "clinical_endpoints",
+   "vaccine combination anti-PD-1 phase 2 randomized"
+  ],
+  [
+   "clinical_endpoints",
+   "hyperprogression checkpoint inhibitor"
+  ]
+ ],
+ "relaxed": {
+  "MYC amplification oncogene addiction tumor maintenance": "MYC oncogene addiction tumor regression",
+  "Warburg effect tumor metabolism glutamine in vivo": "tumor metabolism glutamine dependence",
+  "patient-derived xenograft organoid drug response concordance": "patient-derived organoids predict drug response",
+  "mutational signatures APOBEC UV tobacco cancer genomes": "mutational signatures human cancer",
+  "driver gene discovery pan-cancer whole-genome analysis": "pan-cancer driver mutations whole genomes",
+  "tumor mutational burden panel sequencing concordance exome": "tumor mutational burden targeted panel exome",
+  "clonal hematopoiesis confounds cell-free DNA tumor sequencing": "clonal hematopoiesis cell-free DNA",
+  "tumor purity estimation effect on variant calling expression": "tumor purity estimation sequencing",
+  "frameshift indel neoantigen load tumor": "insertion deletion mutations neoantigens immunotherapy",
+  "somatic mutation variant calling FFPE artifacts": "somatic variant calling benchmark tumor",
+  "nonsense-mediated decay mutant transcript frameshift tumor": "nonsense-mediated decay cancer mutations",
+  "histone deacetylase inhibitor antigen presentation gene expression tumor": "epigenetic therapy MHC class I expression tumor",
+  "endogenous retrovirus transcription DNA methyltransferase inhibitor viral mimicry": "endogenous retrovirus viral mimicry cancer",
+  "mRNA protein abundance correlation proteogenomic tumors": "proteogenomic characterization mRNA protein correlation",
+  "protein complex stoichiometry buffering copy number proteome": "copy number proteome buffering protein complexes",
+  "glycosylation tumor cell surface immune evasion": "sialic acid glycans tumor immune evasion",
+  "non-canonical translation cryptic peptides noncoding ribosome profiling": "noncanonical open reading frames HLA peptides",
+  "post-translationally modified peptides HLA phosphopeptides": "phosphopeptides MHC tumor antigens",
+  "proteasomal spliced peptides HLA class I controversy": "proteasome spliced peptides HLA class I",
+  "RNA-seq quantification benchmark accuracy reproducibility": "RNA-seq reproducibility across laboratories",
+  "FFPE RNA sequencing versus fresh frozen concordance": "FFPE RNA sequencing fresh frozen",
+  "single-cell RNA sequencing dropout technical noise benchmark": "single-cell RNA sequencing technical noise",
+  "bulk RNA deconvolution immune cell fractions validation": "deconvolution immune cell types expression profiles",
+  "CITE-seq protein RNA single cell surface markers": "simultaneous epitope transcriptome single cells",
+  "data-independent acquisition proteomics quantification tumor tissue": "data-independent acquisition proteomics reproducibility",
+  "tissue ischemia time gene expression phosphoproteome": "ischemia phosphoproteome tumor tissue",
+  "tumor RNA expression threshold neoantigen expression detection": "mutant allele expression RNA sequencing neoantigen",
+  "primary tumor versus metastasis genomic differences matched": "matched primary metastasis genomic",
+  "rapid autopsy metastases heterogeneity lethal cancer": "autopsy metastases clonal evolution",
+  "single biopsy sampling bias tumor biomarker": "multiregion sampling biomarker heterogeneity biopsy",
+  "neoantigen loss immunoediting evolution": "immunoediting neoantigen loss",
+  "heterogeneous HLA class I expression tumor cells": "HLA class I loss heterogeneity tumor",
+  "phenotypic plasticity drug-tolerant persister cells": "drug-tolerant persister cancer cells",
+  "metastatic seeding polyclonal lineage tracing": "polyclonal metastatic seeding",
+  "HLA class I immunopeptidome mass spectrometry tumor tissue": "immunopeptidome mass spectrometry tumor",
+  "HLA binding prediction mass spectrometry trained model presentation": "HLA peptide presentation prediction mass spectrometry",
+  "ERAP1 peptide trimming immunopeptidome": "ERAP1 antigen processing",
+  "interferon gamma upregulates MHC class I tumor JAK": "JAK1 JAK2 loss interferon resistance tumor",
+  "HLA-E HLA-G non-classical tumor immune evasion": "HLA-E NKG2A tumor",
+  "HLA genotype heterozygosity checkpoint blockade survival": "HLA class I genotype immunotherapy survival",
+  "neoantigen mass spectrometry direct detection mutated peptides": "mass spectrometry neoantigens identified",
+  "HLA allele-specific peptide binding motifs mono-allelic": "mono-allelic HLA peptides mass spectrometry",
+  "antigen presentation machinery CRISPR screen regulators MHC-I": "CRISPR screen MHC class I regulators",
+  "TCR cross-reactivity off-target toxicity engineered T cells": "affinity-enhanced T cell receptor cross-reactivity",
+  "T cell functional avidity antigen density killing": "T cell antigen sensitivity avidity tumor",
+  "TCR-pMHC structure mutant peptide recognition": "T cell receptor structure neoantigen",
+  "tumor-reactive T cells gene signature CXCL13 CD39": "tumor-reactive T cells CD39",
+  "neoantigen quality fitness model similarity": "neoantigen quality survival",
+  "natural killer cells missing-self tumor MHC class I loss": "natural killer cells MHC class I deficient tumors",
+  "CTLA-4 blockade mechanism Treg depletion priming": "anti-CTLA-4 regulatory T cell depletion",
+  "PD-1 blockade expands T cell clones clonal replacement": "clonal replacement T cells PD-1 blockade",
+  "immune-excluded tumors WNT beta-catenin T cell infiltration": "beta-catenin signaling T cell exclusion",
+  "IDO1 inhibitor trial failure": "epacadostat pembrolizumab",
+  "ELISpot assay harmonization variability": "ELISPOT assay harmonization",
+  "peptide-MHC multimer staining combinatorial detection antigen-specific T cells": "MHC multimers combinatorial T cell detection",
+  "in vitro stimulation expansion T cell detection sensitivity vaccine": "vaccine-induced T cells in vitro stimulation ex vivo detection",
+  "cytokine release intracellular staining polyfunctional T cells": "polyfunctional T cells intracellular cytokine staining",
+  "TCR sequencing blood versus tumor overlap clones": "T cell clones shared blood tumor",
+  "cryopreservation PBMC effect T cell assays": "cryopreserved PBMC T cell function",
+  "T cell killing assay organoid coculture autologous": "tumor organoids autologous T cells",
+  "mRNA cancer vaccine randomized recurrence-free survival": "mRNA neoantigen vaccine pembrolizumab",
+  "tumor mutational burden pembrolizumab response tissue-agnostic": "tumour mutational burden pembrolizumab",
+  "pseudoprogression immune-related response criteria": "immune-related response criteria",
+  "ctDNA response surrogate immunotherapy outcome": "circulating tumor DNA response immunotherapy",
+  "cancer vaccine trial negative failed to improve survival": "cancer vaccine phase 3 did not improve survival",
+  "vaccine combination anti-PD-1 phase 2 randomized": "cancer vaccine nivolumab"
+ },
+ "note_relaxed": "A search that returns fewer than six records is repeated with the shorter wording under 'relaxed'; if that still returns fewer than six, it is repeated once more without the journal list."
+}

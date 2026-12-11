@@ -15,6 +15,11 @@ on:
       - "src/compare_example.py"
       - "examples/compare/**"
       - "tests/install_check.py"
+      - "src/partner_feasibility.py"
+      - "src/partner_study.py"
+      - "src/cell_pick_predict.py"
+      - "experiments/partner-validation-1/**"
+      - "tests/test_partner_feasibility.py"
       - "docs/research-beta.md"
       - ".github/workflows/install-check.yml"
   workflow_dispatch:
@@ -44,6 +49,8 @@ jobs:
           .venv/bin/python tests/install_check.py --fresh
           echo "second launch (the same install, started again):"
           .venv/bin/python tests/install_check.py --fresh
+          echo "partner package on the minimal install (no scipy):"
+          .venv/bin/python tests/test_partner_feasibility.py
       - name: Install and open the comparison (Windows PowerShell commands from the docs)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -57,3 +64,5 @@ jobs:
           .\.venv\Scripts\python.exe tests\install_check.py --fresh
           "second launch (the same install, started again):"
           .\.venv\Scripts\python.exe tests\install_check.py --fresh
+          "partner package on the minimal install (no scipy):"
+          .\.venv\Scripts\python.exe tests\test_partner_feasibility.py

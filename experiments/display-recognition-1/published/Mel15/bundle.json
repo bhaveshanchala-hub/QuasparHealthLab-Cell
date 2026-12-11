@@ -1,0 +1,310 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "label": "Mel15 — melanoma (Bassani-Sternberg 2016)",
+ "cancer_type": "metastatic melanoma",
+ "case_id": "Mel15",
+ "patient": "Mel15",
+ "specimen": "primary_tumor_tissue_4probes",
+ "specimen_type": "fresh (native) tumor tissue",
+ "source": {
+  "citation": "Bassani-Sternberg et al. 2016, Nat Commun 7:13404",
+  "doi": "10.1038/ncomms13404",
+  "doi_url": "https://doi.org/10.1038/ncomms13404",
+  "pmid": "27869121",
+  "location": "Direct identification of clinically relevant neoepitopes presented on native human melanoma tissue by mass spectrometry (Results)"
+ },
+ "specimen_relationships": [
+  {
+   "from": "primary_tumor_tissue_4probes",
+   "to": "resection_day792_796",
+   "relationship": "same patient, later progressing lung metastasis (resected day 796)",
+   "note": "SYTL4 cDNA, ex vivo expanded TIL and autologous tumor-material recognition anchor to this resected metastasis",
+   "source": {
+    "citation": "Bassani-Sternberg et al. 2016, Nat Commun 7:13404",
+    "doi": "10.1038/ncomms13404",
+    "location": "Results / Fig. 6"
+   }
+  },
+  {
+   "from": "primary_tumor_tissue_4probes",
+   "to": "PBMC_serial",
+   "relationship": "autologous peripheral blood, same patient",
+   "note": "recall peptide-specific T-cell responses from serial venipunctures after ipilimumab",
+   "source": {
+    "citation": "Bassani-Sternberg et al. 2016, Nat Commun 7:13404",
+    "doi": "10.1038/ncomms13404",
+    "location": "Results / Fig. 5"
+   }
+  }
+ ],
+ "rna": {
+  "input_kind": "rna",
+  "source": {
+   "citation": "Bassani-Sternberg et al. 2016, Nat Commun 7:13404",
+   "doi": "10.1038/ncomms13404",
+   "doi_url": "https://doi.org/10.1038/ncomms13404",
+   "location": "Results, Sanger sequencing of DNA and RNA from tumour samples of Mel15 / Fig. 6e",
+   "method": "RT-PCR and Sanger sequencing of cDNA from the day-796 metastasis"
+  },
+  "sources": {
+   "cdna_wg": {
+    "citation": "Bassani-Sternberg et al. 2016, Nat Commun 7:13404",
+    "doi": "10.1038/ncomms13404",
+    "doi_url": "https://doi.org/10.1038/ncomms13404",
+    "location": "Results / Fig. 6e",
+    "measurement": "whole_gene",
+    "method": "RT-PCR / Sanger sequencing of cDNA — transcript expressed in the day-796 biopsy"
+   },
+   "cdna_at": {
+    "citation": "Bassani-Sternberg et al. 2016, Nat Commun 7:13404",
+    "doi": "10.1038/ncomms13404",
+    "doi_url": "https://doi.org/10.1038/ncomms13404",
+    "location": "Results / Fig. 6e",
+    "measurement": "altered_transcript_detected",
+    "method": "RT-PCR / Sanger sequencing of cDNA — mutant S363F allele present in the transcript"
+   }
+  },
+  "records": [
+   {
+    "candidate_id": "SYTL4_S363F",
+    "gene": "SYTL4",
+    "aa_change": "S363F",
+    "specimen": "resection_day792_796",
+    "gene_expressed": true,
+    "gene_expression_source": "cdna_wg",
+    "altered_transcript_detected": true,
+    "altered_transcript_source": "cdna_at",
+    "detail": "SYTL4 S363F detected at genomic-DNA and reverse-transcribed cDNA level in the day-796 metastasis, confirming the altered transcript is expressed. Altered-copy abundance not quantified. No per-gene RNA assay was reported for the other MS-identified ligands (their RNA cells stay unknown)."
+   }
+  ]
+ },
+ "display": {
+  "input_kind": "hla_display",
+  "source": {
+   "citation": "Bassani-Sternberg et al. 2016, Nat Commun 7:13404",
+   "doi": "10.1038/ncomms13404",
+   "doi_url": "https://doi.org/10.1038/ncomms13404",
+   "location": "Results, Direct identification of mutated peptide ligands by MS; Table 1",
+   "method": "LC-MS/MS HLA class I immunopeptidomics (HLA peptide elution) of native tumor tissue"
+  },
+  "records": [
+   {
+    "candidate_id": "SYTL4_S363F",
+    "gene": "SYTL4",
+    "aa_change": "S363F",
+    "displayed": true,
+    "hla_class": "HLA-I (HLA-B*27:05)",
+    "assay": "LC-MS/MS HLA-I immunopeptidomics of native tumor tissue (identified in all four tissue probes); MS/MS spectrum and elution time matched the synthetic peptide",
+    "detail": "Mutant peptide directly identified on HLA by mass spectrometry in all four tumor probes; the corresponding wild-type SYTL4 peptide was also detected in the tissue."
+   },
+   {
+    "candidate_id": "NCAPG2_P333L",
+    "gene": "NCAPG2",
+    "aa_change": "P333L",
+    "displayed": true,
+    "hla_class": "HLA-I (HLA-A*03:01)",
+    "assay": "LC-MS/MS HLA-I immunopeptidomics of native tumor tissue (identified in three of four tissue probes)",
+    "detail": "Mutant peptide directly identified on HLA by mass spectrometry in three of four tumor probes."
+   },
+   {
+    "candidate_id": "AKAP6_M1482I",
+    "gene": "AKAP6",
+    "aa_change": "M1482I",
+    "displayed": true,
+    "hla_class": "HLA-I (HLA-A*03:01)",
+    "assay": "LC-MS/MS HLA-I immunopeptidomics of native tumor tissue (identified in two of four tissue probes)",
+    "detail": "Mutant peptide directly identified on HLA by mass spectrometry in two of four tumor probes; poorly ranked by NetMHC prediction (rank 55 for HLA-A*03:01)."
+   },
+   {
+    "candidate_id": "RBPMS_P46L",
+    "gene": "RBPMS",
+    "aa_change": "P46L",
+    "displayed": true,
+    "hla_class": "HLA-I",
+    "assay": "LC-MS/MS HLA-I immunopeptidomics of native tumor tissue (identified in all four tissue probes)",
+    "detail": "Mutant peptide directly identified on HLA by mass spectrometry in all four tumor probes."
+   },
+   {
+    "candidate_id": "SEC23A_P52L",
+    "gene": "SEC23A",
+    "aa_change": "P52L",
+    "displayed": true,
+    "hla_class": "HLA-I",
+    "assay": "LC-MS/MS HLA-I immunopeptidomics of native tumor tissue (identified in all four tissue probes)",
+    "detail": "Mutant peptide directly identified on HLA by mass spectrometry in all four tumor probes."
+   },
+   {
+    "candidate_id": "MAP3K9_E689K",
+    "gene": "MAP3K9",
+    "aa_change": "E689K",
+    "displayed": true,
+    "hla_class": "HLA-I",
+    "assay": "LC-MS/MS HLA-I immunopeptidomics of native tumor tissue (identified in all four tissue probes)",
+    "detail": "Mutant peptide directly identified on HLA by mass spectrometry in all four tumor probes (paper writes the gene as MAPK3K9)."
+   },
+   {
+    "candidate_id": "H3F3C_T4I",
+    "gene": "H3F3C",
+    "aa_change": "T4I",
+    "displayed": true,
+    "hla_class": "HLA-I",
+    "assay": "LC-MS/MS HLA-I immunopeptidomics of native tumor tissue (identified in all four tissue probes)",
+    "detail": "Mutant peptide directly identified on HLA by mass spectrometry in all four tumor probes."
+   }
+  ]
+ },
+ "tcell": {
+  "input_kind": "tcell",
+  "peptide_assay": "recall IFN-gamma ELISPOT / intracellular cytokine staining on autologous PBMC after prolonged peptide stimulation; HLA multimer; minigene transfer (mutant vs wild-type)",
+  "source": {
+   "citation": "Bassani-Sternberg et al. 2016, Nat Commun 7:13404",
+   "doi": "10.1038/ncomms13404",
+   "doi_url": "https://doi.org/10.1038/ncomms13404",
+   "location": "Results, Characterization of autologous neoantigen-specific T cells; Figs 5-6",
+   "method": "IFN-gamma ELISPOT/ELISA, intracellular cytokine staining, HLA multimer, minigene transfer; recall PBMC and ex vivo expanded TIL"
+  },
+  "records": [
+   {
+    "candidate_id": "SYTL4_S363F",
+    "specimen": "PBMC_serial",
+    "peptide_ifn_gamma": "positive_mutant_only",
+    "peptide_figure": "Fig. 5c,d,h",
+    "autologous_recognition": null,
+    "detail": "Recall autologous PBMC T cells (line PBMC-SYTL4-740) recognized mutant but not wild-type peptide; clone PBMC-SYTL4clone1 recognized endogenously processed mutant after minigene transfer. CD8. Responses superior to NCAPG2.",
+    "t_cell_source": "peripheral_blood"
+   },
+   {
+    "candidate_id": "SYTL4_S363F",
+    "specimen": "resection_day792_796",
+    "autologous_recognition": {
+     "assay": "coculture of the autologous PBMC-derived SYTL4-specific T-cell line with cut or digested fresh autologous tumour material from the day-796 metastasis (IFN-gamma)",
+     "call": "recognized",
+     "basis": "the T-cell line PBMC-SYTL4-740 secreted IFN-gamma on coculture with cut (5 wells) and digested (3 wells) fresh autologous tumour material; unstimulated PBMC served as controls",
+     "source_figure": "Fig. 6f",
+     "t_cell_source": "peripheral_blood"
+    },
+    "detail": "Recognition of the patient's own fresh tumour material by the autologous SYTL4-specific T-cell line (Fig. 6f). Separately, ex vivo expanded tumour-infiltrating T cells responded to target cells pulsed with the mutant but not the wild-type peptide (Fig. 6g,h); that is a peptide-level result.",
+    "peptide_ifn_gamma": "positive_mutant_only",
+    "peptide_figure": "Fig. 6g,h",
+    "t_cell_source": "tumor_infiltrating"
+   },
+   {
+    "candidate_id": "NCAPG2_P333L",
+    "specimen": "PBMC_serial",
+    "peptide_ifn_gamma": "positive_mutant_only",
+    "peptide_figure": "Fig. 5d,e,g",
+    "autologous_recognition": null,
+    "detail": "Recall autologous PBMC T cells (line PBMC-NCAPG2-546) expanded and stained multimer-positive; wild-type not recognized. CD8. Response quality inferior to SYTL4.",
+    "t_cell_source": "peripheral_blood",
+    "t_cell_source_detail": "autologous PBMC after prolonged peptide stimulation (line PBMC-NCAPG2-546); Fig. 5d,e,g"
+   },
+   {
+    "candidate_id": "NCAPG2_P333L",
+    "specimen": "resection_day792_796",
+    "autologous_recognition": null,
+    "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the NCAPG2 mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating",
+    "t_cell_source_detail": "ex vivo expanded tumour-infiltrating lymphocytes from the day-796 lung metastasis; Fig. 6g"
+   },
+   {
+    "candidate_id": "AKAP6_M1482I",
+    "specimen": "PBMC_serial",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 5d",
+    "autologous_recognition": null,
+    "detail": "The patient's own PBMC did not expand AKAP6-specific T cells (only SYTL4 and NCAPG2 expanded). AKAP6 was immunogenic only in a matched allogeneic healthy donor (see not_represented).",
+    "t_cell_source": "peripheral_blood"
+   },
+   {
+    "candidate_id": "AKAP6_M1482I",
+    "specimen": "resection_day792_796",
+    "autologous_recognition": null,
+    "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the AKAP6 mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating"
+   },
+   {
+    "candidate_id": "RBPMS_P46L",
+    "specimen": "PBMC_serial",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 5d",
+    "autologous_recognition": null,
+    "detail": "The patient's own PBMC did not expand RBPMS-specific T cells ('but not for other peptides', Fig. 5d).",
+    "t_cell_source": "peripheral_blood"
+   },
+   {
+    "candidate_id": "RBPMS_P46L",
+    "specimen": "resection_day792_796",
+    "autologous_recognition": null,
+    "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the RBPMS mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating"
+   },
+   {
+    "candidate_id": "SEC23A_P52L",
+    "specimen": "PBMC_serial",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 5d",
+    "autologous_recognition": null,
+    "detail": "The patient's own PBMC did not expand SEC23A-specific T cells ('but not for other peptides', Fig. 5d).",
+    "t_cell_source": "peripheral_blood"
+   },
+   {
+    "candidate_id": "SEC23A_P52L",
+    "specimen": "resection_day792_796",
+    "autologous_recognition": null,
+    "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the SEC23A mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating"
+   },
+   {
+    "candidate_id": "MAP3K9_E689K",
+    "specimen": "PBMC_serial",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 5d",
+    "autologous_recognition": null,
+    "detail": "The patient's own PBMC did not expand MAP3K9-specific T cells ('but not for other peptides', Fig. 5d).",
+    "t_cell_source": "peripheral_blood"
+   },
+   {
+    "candidate_id": "MAP3K9_E689K",
+    "specimen": "resection_day792_796",
+    "autologous_recognition": null,
+    "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the MAP3K9 mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating"
+   },
+   {
+    "candidate_id": "H3F3C_T4I",
+    "specimen": "PBMC_serial",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 5d",
+    "autologous_recognition": null,
+    "detail": "The patient's own PBMC did not expand H3F3C-specific T cells ('but not for other peptides', Fig. 5d).",
+    "t_cell_source": "peripheral_blood"
+   },
+   {
+    "candidate_id": "H3F3C_T4I",
+    "specimen": "resection_day792_796",
+    "autologous_recognition": null,
+    "detail": "Ex vivo expanded tumour-infiltrating T cells did not respond to target cells pulsed with the H3F3C mutated peptide (Fig. 6g). This is a peptide-level result on pulsed target cells, not a test against the patient's own tumour cells; no assay against the patient's tumour was reported for this candidate, so recognition of the patient's own tumour is unknown.",
+    "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 6g",
+    "t_cell_source": "tumor_infiltrating"
+   }
+  ]
+ },
+ "not_represented": [
+  "SYTL4 tumor-cell killing: the SYTL4-specific TIL clone (TIL-SYTL4clone1) cytotoxicity (Fig. 6i) was measured against peptide-pulsed or minigene-transduced LCL1 lymphoblastoid cells, not the patient's Mel15 tumor cells. This is clone-level killing of non-tumor targets; no autologous tumor-cell killing assay was reported, so killing is left unknown.",
+  "AKAP6 M1482I was immunogenic and cytotoxic only in a matched allogeneic HLA-matched healthy-donor T-cell line (HD1-AKAP6) against peptide-pulsed / minigene-transduced LCL1, with mutant and wild-type cytotoxicity comparable (Fig. 7d,e). These are allogeneic healthy-donor T cells, not the patient's own; AKAP6 drew no autologous (PBMC or TIL) response, so it is entered only as autologous tested-negative.",
+  "CD4 vs CD8: the Mel15 autologous responses (SYTL4, NCAPG2) were CD8-mediated; the framework has no field for T-cell subset. No neoantigens were detected in the HLA class II immunopeptidome in this study.",
+  "NetMHC prediction context: the MS-identified mutated ligands were mostly not among the top-10 NetMHC-predicted candidates (e.g. AKAP6 rank 55 for HLA-A*03:01, SYTL4 rank 18 for HLA-B*27:05). Because display here is MS-measured, these prediction ranks are not entered in the predicted-binding field; they are recorded only as context.",
+  "Clinical / in-vivo context the matrix cannot hold: prolonged clinical benefit after ipilimumab; a single remaining lung metastasis progressed and was resected at day 796, showing vital PD-L1-expressing tumor areas with T-cell infiltration confined to adjacent regions (T-cell exclusion)."
+ ]
+}

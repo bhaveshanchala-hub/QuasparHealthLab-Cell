@@ -1,0 +1,205 @@
+{
+ "format": "qhl-evidence-library-earlier-run/1",
+ "model_sha256": "66d4e07669d9e17adbff5b920e0ee224539a055ea2d09911e7a0dabf7c49397a",
+ "what_happened": "The held-out questions were first scored with this model. A leak test written beforehand then failed: the latent-semantic method weighted words using document frequencies counted over every passage, including passages from reserved study families, although it is described as fitted on development-family text only. No answer labels were involved, but the description was not true. The weights were changed to use development passages only, everything was refitted on development questions, and the held-out questions were scored a second time. Only the latent-semantic method and the re-ranker that uses it as a feature can differ between the two runs. Both runs are reported; nothing was selected using either.",
+ "dev": {
+  "keyword": {
+   "correct": 41,
+   "n_questions": 63,
+   "correct_rate": 0.651,
+   "correct_rate_ci95": [
+    0.528,
+    0.757
+   ],
+   "retrieval_hit_at_1": 0.8,
+   "citation_accuracy": 0.645,
+   "unsupported_conclusions": 22,
+   "abstentions": 1,
+   "abstention_recall": 0.077
+  },
+  "semantic_lsa": {
+   "correct": 42,
+   "n_questions": 63,
+   "correct_rate": 0.667,
+   "correct_rate_ci95": [
+    0.544,
+    0.771
+   ],
+   "retrieval_hit_at_1": 0.74,
+   "citation_accuracy": 0.761,
+   "unsupported_conclusions": 11,
+   "abstentions": 17,
+   "abstention_recall": 0.538
+  },
+  "semantic_neural": {
+   "correct": 46,
+   "n_questions": 63,
+   "correct_rate": 0.73,
+   "correct_rate_ci95": [
+    0.61,
+    0.824
+   ],
+   "retrieval_hit_at_1": 0.88,
+   "citation_accuracy": 0.745,
+   "unsupported_conclusions": 14,
+   "abstentions": 8,
+   "abstention_recall": 0.385
+  },
+  "trained_existing": {
+   "correct": 41,
+   "n_questions": 63,
+   "correct_rate": 0.651,
+   "correct_rate_ci95": [
+    0.528,
+    0.757
+   ],
+   "retrieval_hit_at_1": 0.78,
+   "citation_accuracy": 0.644,
+   "unsupported_conclusions": 21,
+   "abstentions": 4,
+   "abstention_recall": 0.231
+  },
+  "kg_assisted": {
+   "correct": 43,
+   "n_questions": 63,
+   "correct_rate": 0.683,
+   "correct_rate_ci95": [
+    0.56,
+    0.784
+   ],
+   "retrieval_hit_at_1": 0.86,
+   "citation_accuracy": 0.683,
+   "unsupported_conclusions": 20,
+   "abstentions": 0,
+   "abstention_recall": 0.0
+  },
+  "trained_library": {
+   "correct": 45,
+   "n_questions": 63,
+   "correct_rate": 0.714,
+   "correct_rate_ci95": [
+    0.593,
+    0.811
+   ],
+   "retrieval_hit_at_1": 0.86,
+   "citation_accuracy": 0.741,
+   "unsupported_conclusions": 14,
+   "abstentions": 9,
+   "abstention_recall": 0.385
+  },
+  "kg_guarded": {
+   "correct": 51,
+   "n_questions": 63,
+   "correct_rate": 0.81,
+   "correct_rate_ci95": [
+    0.696,
+    0.888
+   ],
+   "retrieval_hit_at_1": 0.86,
+   "citation_accuracy": 0.796,
+   "unsupported_conclusions": 11,
+   "abstentions": 9,
+   "abstention_recall": 0.615
+  }
+ },
+ "test": {
+  "keyword": {
+   "correct": 40,
+   "n_questions": 63,
+   "correct_rate": 0.635,
+   "correct_rate_ci95": [
+    0.511,
+    0.743
+   ],
+   "retrieval_hit_at_1": 0.952,
+   "citation_accuracy": 0.635,
+   "unsupported_conclusions": 23,
+   "abstentions": 0,
+   "abstention_recall": 0.0
+  },
+  "semantic_lsa": {
+   "correct": 35,
+   "n_questions": 63,
+   "correct_rate": 0.556,
+   "correct_rate_ci95": [
+    0.433,
+    0.672
+   ],
+   "retrieval_hit_at_1": 0.714,
+   "citation_accuracy": 0.61,
+   "unsupported_conclusions": 16,
+   "abstentions": 22,
+   "abstention_recall": 0.476
+  },
+  "semantic_neural": {
+   "correct": 45,
+   "n_questions": 63,
+   "correct_rate": 0.714,
+   "correct_rate_ci95": [
+    0.593,
+    0.811
+   ],
+   "retrieval_hit_at_1": 0.881,
+   "citation_accuracy": 0.679,
+   "unsupported_conclusions": 17,
+   "abstentions": 10,
+   "abstention_recall": 0.429
+  },
+  "trained_existing": {
+   "correct": 33,
+   "n_questions": 63,
+   "correct_rate": 0.524,
+   "correct_rate_ci95": [
+    0.403,
+    0.642
+   ],
+   "retrieval_hit_at_1": 0.81,
+   "citation_accuracy": 0.544,
+   "unsupported_conclusions": 26,
+   "abstentions": 6,
+   "abstention_recall": 0.095
+  },
+  "kg_assisted": {
+   "correct": 39,
+   "n_questions": 63,
+   "correct_rate": 0.619,
+   "correct_rate_ci95": [
+    0.496,
+    0.729
+   ],
+   "retrieval_hit_at_1": 0.929,
+   "citation_accuracy": 0.619,
+   "unsupported_conclusions": 24,
+   "abstentions": 0,
+   "abstention_recall": 0.0
+  },
+  "trained_library": {
+   "correct": 35,
+   "n_questions": 63,
+   "correct_rate": 0.556,
+   "correct_rate_ci95": [
+    0.433,
+    0.672
+   ],
+   "retrieval_hit_at_1": 0.929,
+   "citation_accuracy": 0.651,
+   "unsupported_conclusions": 15,
+   "abstentions": 20,
+   "abstention_recall": 0.333
+  },
+  "kg_guarded": {
+   "correct": 41,
+   "n_questions": 63,
+   "correct_rate": 0.651,
+   "correct_rate_ci95": [
+    0.528,
+    0.757
+   ],
+   "retrieval_hit_at_1": 0.929,
+   "citation_accuracy": 0.644,
+   "unsupported_conclusions": 21,
+   "abstentions": 4,
+   "abstention_recall": 0.143
+  }
+ }
+}

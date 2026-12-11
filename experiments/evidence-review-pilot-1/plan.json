@@ -1,0 +1,57 @@
+{
+ "format": "qhl-review-pilot-plan/1",
+ "pilot": "evidence-review-pilot-1",
+ "version": 1,
+ "purpose": "Measure, before any large expert review, whether two qualified reviewers working independently from the same evidence reach the same verdict often enough for expert keys to be usable, how long a question takes, and what is wrong with the questions.",
+ "not_purpose": [
+  "Producing answer keys for the evidence-library-2 benchmark (refused in code).",
+  "Measuring the accuracy of any Helios method.",
+  "Replacing or relaxing the full-benchmark requirements (two independent reviews per question in the benchmark's own history, adjudication, human-only key policy)."
+ ],
+ "questions": {"n": 40, "selection": "selection.json (deterministic rule recorded there and in src/helios_review_pilot.py)"},
+ "reviewers": {
+  "minimum": 3,
+  "recommended": 4,
+  "independent_reviews_per_question": 2,
+  "adjudication": "a third verified reviewer, assigned by the coordinator, who neither reviewed nor recused from the question",
+  "qualification": "PhD and/or MD with at least 3 years of research experience after the degree in cancer biology, tumour immunology or translational oncology, and first- or senior-author publications in one of these fields; not involved in writing the questions or building Helios; conflicts declared",
+  "verification": "the coordinator checks the declared qualification against a public record (institutional page, ORCID or publication list) before any review counts"
+ },
+ "recorded_per_review": ["label of every candidate entry", "verdict", "directness", "missing evidence (required for insufficient)", "confidence", "comment", "optional flag on the question itself", "seconds from opening the question to recording the review"],
+ "recorded_per_reviewer": ["free-text feedback at the end (coordinator records it with the feedback command)"],
+ "primary_measure": {
+  "name": "Krippendorff's alpha (nominal) on the verdict (supported / contradicted / insufficient)",
+  "basis": "original independent reviews only: first submission per reviewer, recusals excluded, before any correction or adjudication",
+  "interval": "percentile bootstrap over questions, 1,000 resamples, seed 0"
+ },
+ "secondary_measures": [
+  "alpha on the four candidate labels",
+  "alpha on applicability (supports or contradicts versus not applicable)",
+  "share of doubly reviewed questions whose original verdicts differ, whose labels differ, whose directness differs, and that need adjudication",
+  "median and interquartile range of minutes per review; total reviewer hours",
+  "insufficient verdicts and how many carry a missing-evidence note",
+  "question flags by type, and the number of questions flagged by both reviewers",
+  "agreement by evidence category (descriptive only; 2 to 5 questions per category is too few for inference)"
+ ],
+ "decision_rule": {
+  "minimum_questions_with_two_reviews": 36,
+  "proceed_alpha": 0.67,
+  "proceed_lower_bound": 0.50,
+  "proceed_median_minutes_per_review": 20,
+  "revise_if_flagged_by_both_at_least": 8,
+  "rethink_below_alpha": 0.40,
+  "outcomes": {
+   "incomplete": "fewer than 36 of 40 questions have two original reviews: no decision; report what happened.",
+   "proceed": "alpha >= 0.67 AND lower 95% bound >= 0.50 AND median minutes per review <= 20 AND fewer than 8 questions flagged by both reviewers: start the full development review with the same instructions and question format.",
+   "revise_and_repilot": "anything between proceed and rethink: revise the instructions or the question format using the disagreements and feedback, then run pilot 2 on 40 new development questions under a new registration. Pilot 1 data are not pooled with pilot 2 if the instructions changed.",
+   "rethink": "alpha < 0.40: the question format does not yield reproducible expert answers; do not start the full review; redesign the benchmark (for example narrower questions or fewer candidate entries) before asking experts for more time."
+  }
+ },
+ "what_the_rule_can_and_cannot_tell": "With 40 questions the 95% interval on alpha is about +/-0.2 wide. The rule reliably separates good agreement (true alpha near 0.8) from poor agreement (near 0.5 or below), but not values near the threshold, which deliberately lead to revise_and_repilot rather than to proceed. See design-operating-characteristics.json.",
+ "separation": {
+  "history": ".data-cache/expert-review-pilot-1/ (private, outside Git)",
+  "keys": "export-keys and install-keys are refused for the pilot",
+  "later_benchmark_review": "pilot participants do not review or adjudicate the 40 pilot questions again in the full benchmark review; those questions get fresh reviews there"
+ },
+ "registration": "registration.json records the SHA-256 of plan.json, plan.md and selection.json; reviews are refused until it exists and while any of the three differs from it."
+}

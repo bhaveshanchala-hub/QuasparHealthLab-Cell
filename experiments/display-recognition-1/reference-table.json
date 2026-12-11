@@ -1,0 +1,332 @@
+{
+ "format": "qhl-display-recognition-reference/3",
+ "purpose": "Hand-made reference table built directly from the publications. The verifier compares the assembled matrix against this table on every cell's STATE, its reported MEASUREMENTS, the SOURCE references it cites (DOI + figure/table), the SPECIMEN that supplied it and, for killing, the ATTRIBUTION (group, members, most abundant member, whether an individual share was measured), plus the case header and both headlines. Any disagreement is reported.",
+ "case": "12T",
+ "source": {
+  "citation": "Kalaora et al. 2018, Combined Analysis of Antigen Presentation and T-cell Recognition Reveals Restricted Immune Responses in Melanoma. Cancer Discovery 8(11):1366-1375",
+  "doi": "10.1158/2159-8290.CD-17-1418",
+  "pmid": "30209080",
+  "pmcid": "PMC6453138"
+ },
+ "earlier_source": {
+  "citation": "Kalaora et al. 2016, Use of HLA peptidomics and whole exome sequencing to identify human immunogenic neo-antigens. Oncotarget 7(5):5110-5117",
+  "doi": "10.18632/oncotarget.6960",
+  "pmid": "26819371",
+  "pmcid": "PMC4868674",
+  "used_for": "Altered (mutant) transcript detected for MED15 (P677S) and TPD52L2 (S123L) in 12T by cDNA sequencing (Supplementary Figure 2 and Supplementary Table 2). NCAPH2 is not in this earlier study."
+ },
+ "specimen_note": "12T is a patient-derived melanoma cell line (established 2006) with matched TILs (12TIL); it is not a fresh biopsy. Recognition and killing assays were run on the 12T cell line.",
+ "rna_note": "RNA-seq (2018 Supp Table S15) reports whole-gene expression. The 2016 study detected the altered transcript (mutant allele present in the transcript) for MED15 and TPD52L2; altered-copy abundance is not separately quantified in either.",
+ "recognition_note": "Autologous recognition is called only with a documented interpretation: 4-1BB MFI compared against the tetramer-negative control (5,086); MED15 8,824 and NCAPH2 9,782 exceeded it (Fig. 3E). A raw MFI alone would not establish recognition.",
+ "killing_note": "Killing was measured for the neoantigen-enriched TIL population as a GROUP (Fig. 3C). No individual per-candidate killing share was measured. NCAPH2 is the most abundant reactive population (tetramer 65.5%), which is abundance, not a measured killing share.",
+ "candidates": [
+  {
+   "candidate_id": "MED15_P>S",
+   "rna": {
+    "state": "detected",
+    "result": "gene expressed (whole-gene); altered transcript detected (2016)",
+    "altered_copy": "not quantified",
+    "source": "Supp Table S15; Supp Fig. S12 (2018); cDNA seq, Supp Fig. 2 / Supp Table 2 (2016)",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Supplementary Table S15 (RNA-seq); Supplementary Fig. S12"
+     },
+     {
+      "doi": "10.18632/oncotarget.6960",
+      "location": "Supplementary Figure 2 and Supplementary Table 2 (cDNA/Sanger sequencing of the mutation region + RNA-seq RPKM)"
+     }
+    ],
+    "measurements": {
+     "gene_expressed": true,
+     "altered_transcript_detected": true,
+     "altered_copy_quantified": false
+    }
+   },
+   "hla_display": {
+    "state": "detected",
+    "result": "displayed on HLA-I",
+    "source": "HLA peptidomics; Supp Table S9",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Supplementary Table S9 (neoantigen peptides)"
+     }
+    ],
+    "measurements": {
+     "displayed": true,
+     "hla_class": "HLA-I",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "result": "IFNgamma+ (mutant peptide only; WT negative); 2.5% tetramer+",
+    "source": "Fig. 3A, 3D; Supp Fig. S11",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Fig. 3A; Supp Fig. S11"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "positive_mutant_only",
+     "tetramer_pct": 2.5
+    }
+   },
+   "autologous_recognition": {
+    "state": "detected",
+    "result": "4-1BB+ on autologous 12T coculture (MFI 8,824 vs tetramer-negative 5,086 -> activated)",
+    "source": "Fig. 3E",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Fig. 3E"
+     }
+    ],
+    "measurements": {
+     "mfi": 8824,
+     "reference": "tetramer-negative bulk 12TILs",
+     "reference_mfi": 5086,
+     "call": "activated"
+    }
+   },
+   "killing": {
+    "state": "group",
+    "result": "member of neoantigen-enriched killing of autologous 12T (group-level); individual share not measured",
+    "group_id": "neoantigen_enriched",
+    "source": "Fig. 3C; abstract",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Fig. 3C; Fig. 4B; abstract/Discussion"
+     }
+    ],
+    "measurements": {
+     "group_id": "neoantigen_enriched",
+     "members": [
+      "MED15_P>S",
+      "NCAPH2_S>Y"
+     ],
+     "most_abundant_member": "NCAPH2_S>Y",
+     "individual_share_measured": false
+    }
+   }
+  },
+  {
+   "candidate_id": "NCAPH2_S>Y",
+   "rna": {
+    "state": "detected",
+    "result": "gene expressed (whole-gene); altered transcript not tested (NCAPH2 is not in the 2016 study)",
+    "altered_copy": "not quantified",
+    "source": "Supp Table S15; Supp Fig. S12 (2018)",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Supplementary Table S15 (RNA-seq); Supplementary Fig. S12"
+     }
+    ],
+    "measurements": {
+     "gene_expressed": true,
+     "altered_transcript_detected": null,
+     "altered_copy_quantified": false
+    }
+   },
+   "hla_display": {
+    "state": "detected",
+    "result": "displayed on HLA-I",
+    "source": "HLA peptidomics; Supp Table S9",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Supplementary Table S9 (neoantigen peptides)"
+     }
+    ],
+    "measurements": {
+     "displayed": true,
+     "hla_class": "HLA-I",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "result": "IFNgamma+ (mutant peptide only; WT negative); 65.5% tetramer+ (most abundant reactive population)",
+    "source": "Fig. 3A, 3D; Supp Fig. S11",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Fig. 3A; Supp Fig. S11"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "positive_mutant_only",
+     "tetramer_pct": 65.5
+    }
+   },
+   "autologous_recognition": {
+    "state": "detected",
+    "result": "4-1BB+ on autologous 12T coculture (MFI 9,782 vs tetramer-negative 5,086 -> activated)",
+    "source": "Fig. 3E",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Fig. 3E"
+     }
+    ],
+    "measurements": {
+     "mfi": 9782,
+     "reference": "tetramer-negative bulk 12TILs",
+     "reference_mfi": 5086,
+     "call": "activated"
+    }
+   },
+   "killing": {
+    "state": "group",
+    "result": "member of neoantigen-enriched killing of autologous 12T (group-level); most abundant reactive population by tetramer, but individual killing share not measured",
+    "group_id": "neoantigen_enriched",
+    "source": "Fig. 3C; Fig. 4B; abstract",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Fig. 3C; Fig. 4B; abstract/Discussion"
+     }
+    ],
+    "measurements": {
+     "group_id": "neoantigen_enriched",
+     "members": [
+      "MED15_P>S",
+      "NCAPH2_S>Y"
+     ],
+     "most_abundant_member": "NCAPH2_S>Y",
+     "individual_share_measured": false
+    }
+   }
+  },
+  {
+   "candidate_id": "TPD52L2_S>L",
+   "rna": {
+    "state": "detected",
+    "result": "gene expressed (whole-gene); altered transcript detected (2016)",
+    "altered_copy": "not quantified",
+    "source": "Supp Table S15; Supp Fig. S12 (2018); cDNA seq, Supp Fig. 2 / Supp Table 2 (2016)",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Supplementary Table S15 (RNA-seq); Supplementary Fig. S12"
+     },
+     {
+      "doi": "10.18632/oncotarget.6960",
+      "location": "Supplementary Figure 2 and Supplementary Table 2 (cDNA/Sanger sequencing of the mutation region + RNA-seq RPKM)"
+     }
+    ],
+    "measurements": {
+     "gene_expressed": true,
+     "altered_transcript_detected": true,
+     "altered_copy_quantified": false
+    }
+   },
+   "hla_display": {
+    "state": "detected",
+    "result": "displayed on HLA-I",
+    "source": "HLA peptidomics; Supp Table S9",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Supplementary Table S9 (neoantigen peptides)"
+     }
+    ],
+    "measurements": {
+     "displayed": true,
+     "hla_class": "HLA-I",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "result": "displayed peptide did NOT induce a detectable IFNgamma response",
+    "source": "Results ('Combining HLA Peptidomic...'): 'Two neoantigens (TPD52L2 S>L from 12T and TAS2R43 s>f from 86B) did not induce a detectable IFNgamma response'",
+    "specimen": "12T",
+    "sources": [
+     {
+      "doi": "10.1158/2159-8290.CD-17-1418",
+      "location": "Results ('Combining HLA Peptidomic...'); Fig. 3A"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "tested_negative",
+     "tetramer_pct": null
+    }
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "not tested (no tetramer / autologous-recognition assay reported for this candidate)",
+    "source": "not reported for TPD52L2",
+    "specimen": "12T",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable (no reactivity; not part of the neoantigen-enriched killing group)",
+    "source": "not reported for TPD52L2",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  }
+ ],
+ "group_killing": {
+  "neoantigen_enriched": {
+   "members": [
+    "MED15_P>S",
+    "NCAPH2_S>Y"
+   ],
+   "result": "The neoantigen-enriched TIL population killed autologous 12T cells better than the bulk or neoantigen-negative populations; two neoantigen-specific clonotypes killed ~90% of autologous cells in vitro and in vivo.",
+   "level": "group",
+   "most_abundant_member": "NCAPH2_S>Y",
+   "individual_share_measured": false,
+   "source": "Fig. 3C; Fig. 4B; abstract/Discussion"
+  }
+ },
+ "headline": {
+  "displayed": [
+   "MED15_P>S",
+   "NCAPH2_S>Y",
+   "TPD52L2_S>L"
+  ],
+  "peptide_reactive": [
+   "MED15_P>S",
+   "NCAPH2_S>Y"
+  ],
+  "displayed_not_reactive": [
+   "TPD52L2_S>L"
+  ],
+  "killing_attribution_level": "group (neoantigen-enriched TILs); individual per-candidate killing share not measured; NCAPH2 most abundant by tetramer"
+ },
+ "case_expect": {
+  "patient": "12",
+  "specimen": "12T",
+  "specimen_type": "patient_derived_cell_line",
+  "accepted_specimens": [
+   "12T"
+  ],
+  "source_doi": "10.1158/2159-8290.CD-17-1418"
+ }
+}

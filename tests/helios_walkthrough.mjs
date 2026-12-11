@@ -46,9 +46,12 @@ page.on("request", r => { const u = r.url(); if (!u.startsWith(base + "/") && !u
 
 try {
   await page.goto(base + "/");
+  await page.waitForSelector("#panel-mycase:not([hidden])");
+  check("lands on My case with Helios Lab as the primary identity",
+    (await page.locator("header .brand").textContent()) === "Helios Lab" && await page.locator("#panel-mycase").isVisible());
+  // The demo HX-014 views are reached from the "Demo candidates" tab; the rest of this walkthrough covers them.
+  await page.click("#tab-candidates");
   await page.waitForSelector("#panel-candidates:not([hidden])");
-  check("lands on Candidates with Helios Lab as the primary identity",
-    (await page.locator("header .brand").textContent()) === "Helios Lab" && await page.locator("#panel-candidates").isVisible());
   check("the existing tools are grouped under Research tools",
     (await page.locator('.hgroup-label').textContent()) === "Research tools" && await page.locator("#tab-compare").isVisible());
   const rows = await page.$$eval("#cand-body tr.cand", rs => rs.length);
@@ -122,8 +125,45 @@ try {
   check("the prediction panel answers from the model (or says it is not built)",
     hasTable || /not been built|model_built|not built/i.test(hr),
     hasTable ? "ranking table shown" : hr.replace(/\s+/g, " ").slice(0, 80));
+  // ---- My case: a researcher's own coded case through rank -> plan -> lock -> export -> score ----------
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.click("#tab-mycase");
+  await page.waitForSelector("#panel-mycase:not([hidden])");
+  await page.click("#mc-run");
+  await page.waitForSelector("#mc-out .mc-banner", { timeout: 60000 });
+  await page.waitForSelector("#mc-out .sp-block code");
+  const mcBanner = (await page.locator("#mc-out .mc-banner").first().textContent()) || "";
+  const mcLock1 = (await page.locator("#mc-out .sp-block code").textContent()) || "";
+  const mcFiles = await page.$$eval("#mc-out .exp-row button", bs => bs.map(b => b.textContent));
+  check("My case ranks a supported case and carries the case id into exports",
+    /predictive rank/i.test(mcBanner) && mcLock1.length >= 16 && mcFiles.length === 3,
+    mcBanner.replace(/\s+/g, " ").slice(0, 70));
+  // an override makes a new version that preserves the prior lock
+  await page.click("#mc-out details.hr-wrap >> nth=0");
+  const remOpts = await page.$$eval("#mc-ov-remove option", o => o.map(x => x.value).filter(Boolean));
+  const addOpts = await page.$$eval("#mc-ov-add option", o => o.map(x => x.value).filter(Boolean));
+  await page.selectOption("#mc-ov-remove", remOpts[remOpts.length - 1]);
+  if (addOpts.length) await page.selectOption("#mc-ov-add", addOpts[0]);
+  await page.fill("#mc-ov-reason", "walkthrough swap");
+  await page.fill("#mc-ov-by", "QA");
+  await page.click("#mc-out .hr-form button.primary");
+  await page.waitForFunction(() => /Lock v2/.test(document.querySelector("#mc-out .sp-block")?.textContent || ""), null, { timeout: 60000 });
+  const mcLockBox = (await page.locator("#mc-out .sp-block").textContent()) || "";
+  check("an override creates a new lock version and preserves the previous lock",
+    /Lock v2/.test(mcLockBox) && /previous lock preserved/.test(mcLockBox));
+  // unsupported sample: ranking withheld, manual plan, missing evidence named
+  await page.selectOption("#mc-source", "blood cancer population");
+  await page.fill("#mc-caseid", "CASE-LEUK-003");
+  await page.fill("#mc-line", "PATIENT-AML-coded");
+  await page.fill("#mc-gene", "MYC");
+  await page.fill("#mc-cands", "candidate_id,token,units,cost\nD1,Venetoclax,2,120\nD2,Azacitidine,2,90\nD3,Cytarabine,2,80\nD4,Midostaurin,2,130");
+  await page.click("#mc-run");
+  await page.waitForFunction(() => /No predictive rank/.test(document.querySelector("#mc-out .mc-banner")?.textContent || ""), null, { timeout: 60000 });
+  const mcMissing = await page.$$eval("#mc-out .mc-missing li", li => li.length);
+  check("an unsupported sample withholds the rank and names the missing evidence", mcMissing >= 1, `missing=${mcMissing}`);
+
   await page.setViewportSize({ width: 380, height: 780 });
-  await page.waitForSelector("#panel-candidates:not([hidden])");
+  await page.waitForSelector("#panel-mycase:not([hidden])");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check("no horizontal page scroll at 380px (phone width)", overflow <= 1, `overflow=${overflow}px`);
 

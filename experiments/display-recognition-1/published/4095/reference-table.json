@@ -1,0 +1,110 @@
+{
+ "format": "qhl-display-recognition-reference/3",
+ "purpose": "Regression lock written from the adjudicated matrix of this published case. It makes the verifier fail if the rendering changes silently. It is not an independent check: the independent check is independent-reference.json, made by a separate reader from the publication alone, and every difference found there is listed in adjudication.json.",
+ "kind": "regression_lock_from_adjudicated_matrix",
+ "case": "4095",
+ "source": {
+  "citation": "Tran et al. 2016, N Engl J Med 375(23):2255-2262",
+  "doi": "10.1056/NEJMoa1609279",
+  "doi_url": "https://doi.org/10.1056/NEJMoa1609279",
+  "pmid": "27959684",
+  "location": "T-Cell Transfer Therapy Targeting Mutant KRAS in Cancer (Case Report; Results)"
+ },
+ "candidates": [
+  {
+   "candidate_id": "KRAS_G12D",
+   "rna": {
+    "state": "detected",
+    "result": "gene expressed (whole-gene); altered (mutant) transcript detected; altered-copy abundance not quantified",
+    "specimen": "lung_mets_pretreatment",
+    "sources": [
+     {
+      "doi": "10.1056/NEJMoa1609279",
+      "location": "Results, Genetic Analysis of Tumors (Table S3)"
+     },
+     {
+      "doi": "10.1056/NEJMoa1609279",
+      "location": "Results, Genetic Analysis of Tumors (Table S3)"
+     }
+    ],
+    "measurements": {
+     "gene_expressed": true,
+     "altered_transcript_detected": true,
+     "altered_copy_quantified": null
+    }
+   },
+   "hla_display": {
+    "state": "unknown",
+    "result": "an HLA-display record is present but no result was reported (missing or null) — left unknown, not read as a negative",
+    "specimen": "lung_mets_pretreatment",
+    "sources": [],
+    "measurements": {
+     "displayed": null,
+     "hla_class": "HLA-I (HLA-C*08:02)",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "result": "peptide-specific T-cell response detected (mutant peptide only)",
+    "specimen": "lung_mets_pretreatment",
+    "sources": [
+     {
+      "doi": "10.1056/NEJMoa1609279",
+      "location": "Fig. 2B"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "positive_mutant_only",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "detected",
+      [
+       "Fig. 2B"
+      ],
+      [
+       "lung_mets_pretreatment"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "lung_mets_pretreatment",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  }
+ ],
+ "headline": {
+  "displayed": [],
+  "peptide_reactive": [
+   "KRAS_G12D"
+  ]
+ },
+ "case_expect": {
+  "patient": "Patient 4095",
+  "specimen": "lung_mets_pretreatment",
+  "specimen_type": "resected lung metastasis (pre-treatment)",
+  "accepted_specimens": [
+   "lung_mets_pretreatment"
+  ],
+  "source_doi": "10.1056/NEJMoa1609279"
+ }
+}

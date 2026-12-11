@@ -1,0 +1,1132 @@
+{
+ "format": "qhl-evidence-library-posthoc/1",
+ "status": "post-hoc hypothesis; not promoted",
+ "rule": "Use the kg_guarded ranking. Decline when kg_guarded declines or when semantic_neural declines.",
+ "why_it_is_not_evidence": "The rule was proposed after the held-out results of evidence library 1 had been read. A rule picked by looking at a test set will look good on that test set whether or not it is better. The numbers below reproduce the observation exactly; they do not validate it.",
+ "how_it_is_tested": "Registered as a hypothesis for the fresh evaluation in experiments/evidence-library-2, scored once on questions written after this record.",
+ "source_records": "experiments/evidence-library-1/benchmark.json (per_question)",
+ "model_sha256": "194aa3adfae7861344949e50824cdf81862961fb7bd13d0ee1736ec467d0d598",
+ "splits": {
+  "dev": {
+   "n_questions": 63,
+   "kg_guarded_correct": 51,
+   "combined_correct": 51,
+   "questions_gained": [
+    "q1_066",
+    "q2_056"
+   ],
+   "questions_lost": [
+    "q1_024",
+    "q1_049"
+   ],
+   "mcnemar_exact_p": 1.0,
+   "combined_correct_ci95": [
+    0.696,
+    0.888
+   ],
+   "declined_when_no_answer": [
+    10,
+    13
+   ],
+   "declined_when_an_answer_exists": [
+    3,
+    50
+   ],
+   "unsupported_conclusions": 9,
+   "by_category": {
+    "ambiguous_terminology": [
+     8,
+     11
+    ],
+    "contradictory_measurements": [
+     3,
+     6
+    ],
+    "different_specimens": [
+     9,
+     9
+    ],
+    "direct": [
+     19,
+     20
+    ],
+    "missing_evidence": [
+     6,
+     8
+    ],
+    "unsupported_causal": [
+     6,
+     9
+    ]
+   },
+   "per_question": [
+    {
+     "id": "q1_002",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "tumor_only_sequencing_cannot_separate_germline_from_somatic",
+     "correct": true
+    },
+    {
+     "id": "q1_006",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "dda_shotgun_proteomics_samples_minority_of_peptides",
+     "correct": true
+    },
+    {
+     "id": "q1_008",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "ribosome_profiling_measures_translation_reveals_translational_control",
+     "correct": true
+    },
+    {
+     "id": "q1_011",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "reactome_r_hsa_2132295",
+     "correct": true
+    },
+    {
+     "id": "q1_012",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "reactome_r_hsa_389948",
+     "correct": true
+    },
+    {
+     "id": "q1_014",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "rec_donor_repertoire_neoantigen_reactivity",
+     "correct": true
+    },
+    {
+     "id": "q1_015",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+     "correct": false
+    },
+    {
+     "id": "q1_016",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "tme_immunoscore_predicts_colon_recurrence",
+     "correct": true
+    },
+    {
+     "id": "q1_018",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "tme_immune_cold_regions_relapse_lung_adeno",
+     "correct": true
+    },
+    {
+     "id": "q1_022",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "mrna_insufficient_to_predict_protein_yeast_classic",
+     "correct": true
+    },
+    {
+     "id": "q1_024",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": false,
+     "top": null,
+     "correct": false
+    },
+    {
+     "id": "q1_025",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "tme_deconvolution_accuracy_depends_on_signatures",
+     "correct": true
+    },
+    {
+     "id": "q1_028",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "rec_pd1_circulating_neoantigen_specific_cd8",
+     "correct": false
+    },
+    {
+     "id": "q1_029",
+     "category": "different_specimens",
+     "answerable": true,
+     "answered": true,
+     "top": "polya_rnaseq_limited_on_degraded_ffpe_rna",
+     "correct": true
+    },
+    {
+     "id": "q1_030",
+     "category": "different_specimens",
+     "answerable": true,
+     "answered": true,
+     "top": "rec_pd1_circulating_neoantigen_specific_cd8",
+     "correct": true
+    },
+    {
+     "id": "q1_031",
+     "category": "different_specimens",
+     "answerable": true,
+     "answered": true,
+     "top": "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk",
+     "correct": true
+    },
+    {
+     "id": "q1_032",
+     "category": "different_specimens",
+     "answerable": true,
+     "answered": true,
+     "top": "tme_beta_catenin_t_cell_exclusion_resistance",
+     "correct": true
+    },
+    {
+     "id": "q1_039",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+     "correct": true
+    },
+    {
+     "id": "q1_040",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "rec_cd4_th1_mutation_specific_til_cholangiocarcinoma",
+     "correct": true
+    },
+    {
+     "id": "q1_041",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_ifn_gamma_remodels_hla_ligandome",
+     "correct": false
+    },
+    {
+     "id": "q1_042",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+     "correct": true
+    },
+    {
+     "id": "q1_043",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "tme_tgfbeta_fibroblast_t_cell_exclusion",
+     "correct": true
+    },
+    {
+     "id": "q1_044",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "tme_ifn_gamma_gep_necessary_not_sufficient",
+     "correct": true
+    },
+    {
+     "id": "q1_045",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "reactome_r_hsa_983169",
+     "correct": false
+    },
+    {
+     "id": "q1_046",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "reactome_r_hsa_202403",
+     "correct": true
+    },
+    {
+     "id": "q1_049",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": false,
+     "top": null,
+     "correct": false
+    },
+    {
+     "id": "q1_050",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": true,
+     "top": "gene_fusion_neoantigen_response_despite_low_tmb",
+     "correct": true
+    },
+    {
+     "id": "q1_053",
+     "category": "unsupported_causal",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_055",
+     "category": "unsupported_causal",
+     "answerable": false,
+     "answered": true,
+     "top": "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+     "correct": false
+    },
+    {
+     "id": "q1_057",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": true,
+     "top": "somatic_calling_misses_low_allele_fraction",
+     "correct": false
+    },
+    {
+     "id": "q1_064",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_065",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_066",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q2_001",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "het_ccrcc_monoclonal_primaries_spread_rapidly_heterogeneous_primaries_slowly",
+     "correct": true
+    },
+    {
+     "id": "q2_002",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+     "correct": true
+    },
+    {
+     "id": "q2_003",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+     "correct": true
+    },
+    {
+     "id": "q2_006",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_ifn_gamma_remodels_hla_ligandome",
+     "correct": true
+    },
+    {
+     "id": "q2_007",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_noncoding_regions_major_source_of_tumor_antigens",
+     "correct": true
+    },
+    {
+     "id": "q2_008",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_monoallelic_ms_beats_affinity_predictors",
+     "correct": true
+    },
+    {
+     "id": "q2_010",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_elispot_response_definition_nonparametric_test",
+     "correct": true
+    },
+    {
+     "id": "q2_011",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_elispot_vs_cytokine_flow_no_numeric_agreement",
+     "correct": true
+    },
+    {
+     "id": "q2_012",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+     "correct": true
+    },
+    {
+     "id": "q2_013",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+     "correct": true
+    },
+    {
+     "id": "q2_014",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "endpoint_historical_control_trials_favor_new_therapy",
+     "correct": true
+    },
+    {
+     "id": "q2_017",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": false,
+     "top": null,
+     "correct": false
+    },
+    {
+     "id": "q2_020",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_high_tetramer_t_cells_despite_tumor_progression",
+     "correct": true
+    },
+    {
+     "id": "q2_027",
+     "category": "different_specimens",
+     "answerable": true,
+     "answered": true,
+     "top": "het_single_biopsy_underestimates_tumor_genomic_landscape",
+     "correct": true
+    },
+    {
+     "id": "q2_028",
+     "category": "different_specimens",
+     "answerable": true,
+     "answered": true,
+     "top": "het_pdx_copy_number_evolution_differs_from_patient_tumors",
+     "correct": true
+    },
+    {
+     "id": "q2_030",
+     "category": "different_specimens",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_neovax_long_term_ex_vivo_memory_t_cells",
+     "correct": true
+    },
+    {
+     "id": "q2_031",
+     "category": "different_specimens",
+     "answerable": true,
+     "answered": true,
+     "top": "het_cell_line_strains_differ_in_drug_response",
+     "correct": true
+    },
+    {
+     "id": "q2_033",
+     "category": "different_specimens",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q2_037",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+     "correct": true
+    },
+    {
+     "id": "q2_039",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+     "correct": false
+    },
+    {
+     "id": "q2_044",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "endpoint_recist11_objective_response_and_progression",
+     "correct": true
+    },
+    {
+     "id": "q2_045",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_elispot_immune_response_associated_with_survival_e1696",
+     "correct": true
+    },
+    {
+     "id": "q2_046",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_protein_abundance_linked_to_hla_presentation",
+     "correct": true
+    },
+    {
+     "id": "q2_047",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": true,
+     "top": "tme_immune_cold_regions_relapse_lung_adeno",
+     "correct": false
+    },
+    {
+     "id": "q2_050",
+     "category": "unsupported_causal",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q2_051",
+     "category": "unsupported_causal",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q2_054",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q2_056",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q2_059",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": true,
+     "top": "endpoint_ipilimumab_os_gain_vs_gp100_comparator_no_gain_from_adding_gp100",
+     "correct": false
+    },
+    {
+     "id": "q2_060",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    }
+   ]
+  },
+  "test": {
+   "n_questions": 63,
+   "kg_guarded_correct": 41,
+   "combined_correct": 49,
+   "questions_gained": [
+    "q1_056",
+    "q1_058",
+    "q1_059",
+    "q1_060",
+    "q1_061",
+    "q1_062",
+    "q2_034",
+    "q2_057"
+   ],
+   "questions_lost": [],
+   "mcnemar_exact_p": 0.0078,
+   "combined_correct_ci95": [
+    0.661,
+    0.863
+   ],
+   "declined_when_no_answer": [
+    11,
+    21
+   ],
+   "declined_when_an_answer_exists": [
+    2,
+    42
+   ],
+   "unsupported_conclusions": 12,
+   "by_category": {
+    "ambiguous_terminology": [
+     6,
+     7
+    ],
+    "contradictory_measurements": [
+     12,
+     14
+    ],
+    "different_specimens": [
+     4,
+     9
+    ],
+    "direct": [
+     14,
+     14
+    ],
+    "missing_evidence": [
+     7,
+     10
+    ],
+    "unsupported_causal": [
+     6,
+     9
+    ]
+   },
+   "per_question": [
+    {
+     "id": "q1_001",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "driver_vs_passenger_mutations",
+     "correct": true
+    },
+    {
+     "id": "q1_003",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "mutational_signatures_reflect_processes_many_unknown",
+     "correct": true
+    },
+    {
+     "id": "q1_004",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "copy_number_alterations_drive_allele_specific_expression",
+     "correct": true
+    },
+    {
+     "id": "q1_005",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "somatic_calling_misses_low_allele_fraction",
+     "correct": true
+    },
+    {
+     "id": "q1_007",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "her2_ihc_low_range_scoring_poor_concordance",
+     "correct": true
+    },
+    {
+     "id": "q1_009",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "reference_mapping_bias_in_allele_specific_rnaseq",
+     "correct": true
+    },
+    {
+     "id": "q1_010",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "tumor_purity_confounds_bulk_expression_analysis",
+     "correct": true
+    },
+    {
+     "id": "q1_013",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "rec_tcr_offtarget_cross_reactivity_preclinical_miss",
+     "correct": true
+    },
+    {
+     "id": "q1_017",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "tme_gut_microbiome_icb_limited_reproducibility",
+     "correct": true
+    },
+    {
+     "id": "q1_019",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "nmd_escape_determines_whether_frameshifts_predict_response",
+     "correct": true
+    },
+    {
+     "id": "q1_020",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+     "correct": true
+    },
+    {
+     "id": "q1_021",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "cptac_colorectal_mrna_does_not_predict_protein_differences",
+     "correct": true
+    },
+    {
+     "id": "q1_023",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "pdl1_ihc_assays_not_interchangeable_blueprint",
+     "correct": true
+    },
+    {
+     "id": "q1_026",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+     "correct": true
+    },
+    {
+     "id": "q1_027",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "rec_bystander_cd8_til_lack_cd39",
+     "correct": true
+    },
+    {
+     "id": "q1_033",
+     "category": "different_specimens",
+     "answerable": false,
+     "answered": true,
+     "top": "tme_glucose_competition_restricts_t_cells",
+     "correct": false
+    },
+    {
+     "id": "q1_034",
+     "category": "different_specimens",
+     "answerable": false,
+     "answered": true,
+     "top": "protein_abundance_controlled_mainly_at_translation_schwanhausser",
+     "correct": false
+    },
+    {
+     "id": "q1_035",
+     "category": "different_specimens",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_036",
+     "category": "different_specimens",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_037",
+     "category": "different_specimens",
+     "answerable": false,
+     "answered": true,
+     "top": "tme_tls_cd8_cd20_improved_survival_melanoma",
+     "correct": false
+    },
+    {
+     "id": "q1_038",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": false,
+     "top": null,
+     "correct": false
+    },
+    {
+     "id": "q1_047",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": true,
+     "top": "rec_exome_mining_mutated_antigens_melanoma",
+     "correct": true
+    },
+    {
+     "id": "q1_048",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": true,
+     "top": "rec_bystander_cd8_til_lack_cd39",
+     "correct": true
+    },
+    {
+     "id": "q1_051",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": false,
+     "top": null,
+     "correct": false
+    },
+    {
+     "id": "q1_052",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": true,
+     "top": "tme_macrophage_tcell_abundance_breast_prognosis",
+     "correct": true
+    },
+    {
+     "id": "q1_054",
+     "category": "unsupported_causal",
+     "answerable": false,
+     "answered": true,
+     "top": "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+     "correct": false
+    },
+    {
+     "id": "q1_056",
+     "category": "unsupported_causal",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_058",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_059",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_060",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_061",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_062",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q1_063",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": true,
+     "top": "scrnaseq_does_not_measure_surface_protein",
+     "correct": false
+    },
+    {
+     "id": "q2_004",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "het_gbm_different_subtypes_within_one_tumor",
+     "correct": true
+    },
+    {
+     "id": "q2_005",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_benign_reference_ligandome_hla_ligand_atlas",
+     "correct": true
+    },
+    {
+     "id": "q2_009",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_cd137_activation_marker_independent_of_cytokine_profile",
+     "correct": true
+    },
+    {
+     "id": "q2_015",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "endpoint_phase2_promise_often_not_confirmed_in_phase3",
+     "correct": true
+    },
+    {
+     "id": "q2_016",
+     "category": "direct",
+     "answerable": true,
+     "answered": true,
+     "top": "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test",
+     "correct": true
+    },
+    {
+     "id": "q2_018",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_trans_spliced_peptides_reported_frequent",
+     "correct": true
+    },
+    {
+     "id": "q2_019",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "endpoint_nonsignificant_os_after_pfs_benefit_not_proof_of_no_os_gain",
+     "correct": true
+    },
+    {
+     "id": "q2_021",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+     "correct": false
+    },
+    {
+     "id": "q2_022",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+     "correct": true
+    },
+    {
+     "id": "q2_023",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit",
+     "correct": true
+    },
+    {
+     "id": "q2_024",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "tumor_only_sequencing_cannot_separate_germline_from_somatic",
+     "correct": false
+    },
+    {
+     "id": "q2_025",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_ics_between_laboratory_cv_over_60_percent",
+     "correct": true
+    },
+    {
+     "id": "q2_026",
+     "category": "contradictory_measurements",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_hla_evolutionary_divergence_and_ici_survival",
+     "correct": true
+    },
+    {
+     "id": "q2_029",
+     "category": "different_specimens",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+     "correct": true
+    },
+    {
+     "id": "q2_032",
+     "category": "different_specimens",
+     "answerable": false,
+     "answered": true,
+     "top": "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+     "correct": false
+    },
+    {
+     "id": "q2_034",
+     "category": "different_specimens",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q2_035",
+     "category": "different_specimens",
+     "answerable": false,
+     "answered": true,
+     "top": "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+     "correct": false
+    },
+    {
+     "id": "q2_036",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+     "correct": true
+    },
+    {
+     "id": "q2_038",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+     "correct": true
+    },
+    {
+     "id": "q2_040",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+     "correct": true
+    },
+    {
+     "id": "q2_041",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+     "correct": true
+    },
+    {
+     "id": "q2_042",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "pres_detection_on_hla_not_proof_of_immunogenicity",
+     "correct": true
+    },
+    {
+     "id": "q2_043",
+     "category": "ambiguous_terminology",
+     "answerable": true,
+     "answered": true,
+     "top": "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+     "correct": true
+    },
+    {
+     "id": "q2_048",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": true,
+     "top": "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate",
+     "correct": true
+    },
+    {
+     "id": "q2_049",
+     "category": "unsupported_causal",
+     "answerable": true,
+     "answered": true,
+     "top": "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+     "correct": true
+    },
+    {
+     "id": "q2_052",
+     "category": "unsupported_causal",
+     "answerable": false,
+     "answered": true,
+     "top": "gene_fusion_neoantigen_response_despite_low_tmb",
+     "correct": false
+    },
+    {
+     "id": "q2_053",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q2_055",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": true,
+     "top": "pres_spliced_peptide_prevalence_reestimated_low",
+     "correct": false
+    },
+    {
+     "id": "q2_057",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": false,
+     "top": null,
+     "correct": true
+    },
+    {
+     "id": "q2_058",
+     "category": "missing_evidence",
+     "answerable": false,
+     "answered": true,
+     "top": "assay_neovax_long_term_ex_vivo_memory_t_cells",
+     "correct": false
+    }
+   ]
+  }
+ }
+}

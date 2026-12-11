@@ -1,0 +1,109 @@
+{
+  "format": "qhl-helios-biology-case/1",
+  "case_id": "CODED-MEL-A",
+  "coded": true,
+  "cancer_type": "melanoma",
+  "platform": "synthetic long-peptide neoantigen vaccine + poly-ICLC",
+  "note": "A CODED, illustrative case built on the PUBLIC structure of the NeoVax melanoma trial (Ott et al. 2017, doi:10.1038/nature22991): de novo responses measured on a paired pre/post ELISPOT, pooled assays later deconvoluted, some candidates untested. It does not re-identify any patient; candidate genes, HLA alleles, binding values and outcomes are representative placeholders chosen to exercise the evidence rules, not transcribed from a specific individual. Research use only; not a treatment recommendation.",
+  "questions_for_candidate": {
+    "MELA-01": ["newly_detected", "cd4_or_cd8", "recognizes_tumor", "what_rna_reveals", "how_presented"],
+    "MELA-02": ["newly_detected"],
+    "MELA-03": ["newly_detected", "pre_existing"],
+    "MELA-04": ["newly_detected", "pre_existing"],
+    "MELA-05": ["newly_detected", "recognizes_tumor"],
+    "MELA-06": ["newly_detected"]
+  },
+  "candidates": [
+    {
+      "candidate_id": "MELA-01",
+      "source_gene": "coded-neoORF-1",
+      "dna": "frameshift neoORF (coded)",
+      "rna_expression": "expressed (coded TPM 48)",
+      "hla_allele": "DRB1 (class II)",
+      "predicted_binding_nM": null,
+      "arm": "CD4 (class II)",
+      "measurements": {
+        "pre_vaccination": {"status": "negative", "detail": "undetectable ex vivo before vaccination"},
+        "post_vaccination": {"status": "positive", "individually_tested": true, "pooled_only": false,
+                              "detail": "individually deconvoluted ex vivo IFN-gamma response at week 16"},
+        "autologous_tumor_recognition": "recognized"
+      }
+    },
+    {
+      "candidate_id": "MELA-02",
+      "source_gene": "coded-sSNV-2",
+      "dna": "non-synonymous SNV (coded)",
+      "rna_expression": "expressed (coded TPM 15)",
+      "hla_allele": "A*02:01 (class I)",
+      "predicted_binding_nM": 120,
+      "arm": "CD8 (class I)",
+      "measurements": {
+        "pre_vaccination": {"status": "negative", "detail": "pool undetectable before vaccination"},
+        "post_vaccination": {"status": "positive", "individually_tested": false, "pooled_only": true,
+                              "detail": "the EPT POOL was positive after vaccination but has not been deconvoluted to this peptide"},
+        "autologous_tumor_recognition": "not_assessed"
+      }
+    },
+    {
+      "candidate_id": "MELA-03",
+      "source_gene": "coded-sSNV-3",
+      "dna": "non-synonymous SNV (coded)",
+      "rna_expression": "expressed (coded TPM 30)",
+      "hla_allele": "B*07:02 (class I)",
+      "predicted_binding_nM": 85,
+      "arm": "CD8 (class I)",
+      "measurements": {
+        "pre_vaccination": null,
+        "post_vaccination": {"status": "positive", "individually_tested": true, "pooled_only": false,
+                              "detail": "individually positive after vaccination; NO pre-vaccination sample available for this candidate"},
+        "autologous_tumor_recognition": "not_assessed"
+      }
+    },
+    {
+      "candidate_id": "MELA-04",
+      "source_gene": "coded-sSNV-4",
+      "dna": "non-synonymous SNV (coded)",
+      "rna_expression": "expressed (coded TPM 60)",
+      "hla_allele": "DRB1 (class II)",
+      "predicted_binding_nM": null,
+      "arm": "CD4 (class II)",
+      "measurements": {
+        "pre_vaccination": {"status": "positive", "detail": "a low-level response was detectable before vaccination"},
+        "post_vaccination": {"status": "positive", "individually_tested": true, "pooled_only": false,
+                              "increase_measured": true,
+                              "detail": "individually positive after vaccination, with a measured rise above the baseline level"},
+        "autologous_tumor_recognition": "not_assessed"
+      }
+    },
+    {
+      "candidate_id": "MELA-05",
+      "source_gene": "coded-sSNV-5",
+      "dna": "non-synonymous SNV (coded)",
+      "rna_expression": "expressed (coded TPM 22)",
+      "hla_allele": "A*24:02 (class I)",
+      "predicted_binding_nM": 300,
+      "arm": "CD8 (class I)",
+      "measurements": {
+        "pre_vaccination": {"status": "negative", "detail": "undetectable before vaccination"},
+        "post_vaccination": {"status": "negative", "individually_tested": true, "pooled_only": false,
+                              "detail": "individually tested after vaccination and not recognized"},
+        "autologous_tumor_recognition": "not_recognized"
+      }
+    },
+    {
+      "candidate_id": "MELA-06",
+      "source_gene": "coded-sSNV-6",
+      "dna": "non-synonymous SNV (coded)",
+      "rna_expression": "expressed (coded TPM 18)",
+      "hla_allele": "A*02:01 (class I)",
+      "predicted_binding_nM": 200,
+      "arm": "CD8 (class I)",
+      "measurements": {
+        "pre_vaccination": {"status": "negative", "detail": "undetectable before vaccination"},
+        "post_vaccination": {"status": "untested", "individually_tested": false, "pooled_only": false,
+                              "detail": "this candidate was included in the vaccine but not tested post-vaccination"},
+        "autologous_tumor_recognition": "not_assessed"
+      }
+    }
+  ]
+}

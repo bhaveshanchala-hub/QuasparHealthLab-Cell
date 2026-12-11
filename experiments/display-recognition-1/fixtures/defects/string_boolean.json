@@ -1,0 +1,26 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC. Boolean fields typed as strings must be REJECTED, never coerced: the string \"false\" is truthy in Python and used to render as a positive result. G_STR: displayed is the string \"false\", gene_expressed is the string \"false\". G_NUM: displayed is the number 1. G_OK: properly typed.",
+ "case_id": "CASE-TYPES", "patient": "P-TYP", "specimen": "S-TYP", "specimen_type": "tumor_biopsy",
+ "source": {"citation": "Synthetic test fixture (CASE-TYPES)", "location": "synthetic"},
+ "rna": {"input_kind": "rna",
+  "sources": {"wg": {"citation": "Synthetic RNA-seq", "location": "synthetic", "measurement": "whole_gene"}},
+  "records": [
+   {"candidate_id": "G_STR_m", "gene_expressed": "false", "gene_expression_source": "wg"},
+   {"candidate_id": "G_OK_m", "gene_expressed": true, "gene_expression_source": "wg"}
+  ]},
+ "display": {"input_kind": "hla_display",
+  "source": {"citation": "Synthetic HLA peptidomics", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "G_STR_m", "displayed": "false"},
+   {"candidate_id": "G_NUM_m", "displayed": 1},
+   {"candidate_id": "G_OK_m", "displayed": true, "hla_class": "HLA-I"}
+  ]},
+ "tcell": {"input_kind": "tcell",
+  "source": {"citation": "Synthetic immune assays", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "G_OK_m", "peptide_ifn_gamma": "positive_mutant_only",
+    "autologous_recognition": {"assay": "4-1BB activation", "mfi": "9000", "reference": "control", "reference_mfi": 4000, "call": "activated", "basis": "string-typed MFI must be rejected"}}
+  ]}
+}

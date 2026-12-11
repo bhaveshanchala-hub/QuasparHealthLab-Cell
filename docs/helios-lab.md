@@ -13,9 +13,15 @@ Launch it with the existing workspace server:
 python src/workspace.py --models synthetic-demo serve
 ```
 
-The header reads **Helios Lab / Quaspar Health Lab · research workspace**. The navigation has three
-Helios views, then the earlier QHL screens grouped under **Research tools** (Compare, Drug, Samples, Plate,
-Results · GDSC2, Cell state, Gene response), which are unchanged.
+The header reads **Helios Lab / Quaspar Health Lab · research workspace**. The primary view is **My case** —
+a researcher's own coded case carried end to end (upload → rank → plan → lock → export → score); see
+[docs/helios-mycase.md](helios-mycase.md). The synthetic HX-014 walkthrough described below now sits behind
+**Demo candidates** / **Demo study plan**, and the earlier QHL screens are grouped under **Research tools**
+(Compare, Drug, Samples, Plate, Results · GDSC2, Cell state, Gene response), which are unchanged.
+
+For a real case the model must be built (see *Weight reproduction* in
+[docs/helios-mycase.md](helios-mycase.md)); the `--models synthetic-demo` launch above shows the demo views on
+a fresh checkout.
 
 ## The three views
 

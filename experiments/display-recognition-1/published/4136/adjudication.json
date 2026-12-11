@@ -1,0 +1,49 @@
+{
+ "format": "qhl-display-recognition-adjudication/1",
+ "case": "4136",
+ "adjudicated_by": "Automated adjudication: each first-pass difference was checked against the open-access full text of the publication after the first comparison had been saved. This is not expert review.",
+ "first_pass_summary": {
+  "cells_compared": 20,
+  "cells_agree": 20,
+  "discrepancies": 2
+ },
+ "candidate_id_aliases": {},
+ "first_pass": [
+  {
+   "kind": "candidate_only_in_helios",
+   "candidate_id": "TMEM53_m",
+   "column": null,
+   "helios_first_pass": "listed",
+   "independent": "not listed",
+   "ruling": "helios_supported_by_the_paper",
+   "action": "none",
+   "note": "The legend of Fig. 1e names it: no 4-1BB upregulation was observed when the mutant TMEM53 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
+  },
+  {
+   "kind": "candidate_only_in_helios",
+   "candidate_id": "ZC3H3_m",
+   "column": null,
+   "helios_first_pass": "listed",
+   "independent": "not listed",
+   "ruling": "helios_supported_by_the_paper",
+   "action": "none",
+   "note": "The legend of Fig. 1f names it: no 4-1BB upregulation was observed when the mutant ZC3H3 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
+  }
+ ],
+ "items": [
+  {
+   "kind": "candidate_only_in_helios",
+   "candidate_id": "TMEM53_m",
+   "column": null,
+   "ruling": "helios_supported_by_the_paper",
+   "note": "The legend of Fig. 1e names it: no 4-1BB upregulation was observed when the mutant TMEM53 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
+  },
+  {
+   "kind": "candidate_only_in_helios",
+   "candidate_id": "ZC3H3_m",
+   "column": null,
+   "ruling": "helios_supported_by_the_paper",
+   "note": "The legend of Fig. 1f names it: no 4-1BB upregulation was observed when the mutant ZC3H3 peptide was tested. Helios lists it as a named tested-negative; the independent reader listed only the four recognised candidates."
+  }
+ ]
+}

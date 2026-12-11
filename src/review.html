@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QHL · Independent scientific review</title>
+<style>
+:root{color-scheme:light;--ink:#202032;--muted:#565668;--line:#e3e1ec;--accent:#6440c9;--teal:#176778;--warn:#8a5a00;--warnbg:#fff6df;--okbg:#e4f3e7;--ok:#22622f;--badbg:#fdecec;--bad:#8a1f1f}
+*{box-sizing:border-box}body{margin:0;background:#faf9fc;color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif}
+header,main{max-width:1240px;margin:auto;padding:0 24px}header{display:flex;align-items:center;gap:12px;padding-top:22px;padding-bottom:6px;color:var(--muted);font-size:.88rem}
+.mark{width:34px;height:34px;background:var(--accent);border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700}.brand{color:var(--ink);font-weight:650}
+h1{font-size:clamp(1.7rem,3.4vw,2.4rem);margin:6px 0 2px;letter-spacing:-.04em;line-height:1.15}h2{font-size:1.15rem;margin:0 0 6px}h3{font-size:.98rem;margin:12px 0 4px}p{margin:.35rem 0;color:var(--muted)}a{color:#5634ae;text-underline-offset:3px}
+button,input,select,textarea{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:12px 0}
+.note{background:#f5f3fa;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:.9rem}.alert{background:var(--badbg);border:1px solid #f1c3c3;color:var(--bad);border-radius:12px;padding:9px 14px;margin:8px 0;font-size:.92rem}.okbox{background:var(--okbg);color:var(--ok);border-radius:12px;padding:9px 14px;margin:8px 0;font-size:.92rem}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}.bar label{font-size:.85rem;font-weight:600;display:flex;gap:6px;align-items:center}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink)}textarea{width:100%;resize:vertical;min-height:62px}
+.tabs{display:inline-flex;flex-wrap:wrap;background:#f0eef5;padding:3px;border-radius:10px}.tabs button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:.88rem;padding:8px 13px;border-radius:8px;cursor:pointer}.tabs button[aria-selected=true]{background:#fff;color:#4c2ba1;box-shadow:0 1px 4px #27203d26}
+.primary{border:0;background:var(--accent);color:#fff;font-weight:650;padding:9px 16px;border-radius:10px;cursor:pointer}.plain{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:.86rem;padding:7px 12px;border-radius:10px;cursor:pointer}.primary:disabled,.plain:disabled{opacity:.5;cursor:not-allowed}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;vertical-align:middle}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.wait{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.neutral{background:#f0eef4;color:#4a4a5c}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}.queue{position:sticky;top:10px;max-height:85vh;overflow:auto}.queue button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;margin:0 0 5px;cursor:pointer;font-size:.84rem;font-family:ui-monospace,Menlo,Consolas,monospace}.queue button[aria-current=true]{border-color:var(--accent);background:#f4f0ff}
+.question{font-size:1.12rem;font-weight:650;color:var(--ink);margin:4px 0}.conclusion{border-left:4px solid var(--accent);background:#f8f6ff;padding:8px 12px;border-radius:8px;margin:8px 0}
+.cand{border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:12px 0;background:#fff}.cand-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}.cand-head b{font-size:1rem}
+.cand blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--teal);background:#f6fafb;border-radius:6px;color:var(--ink);font-size:.93rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:6px 20px;margin:8px 0}.fields dt{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.fields dd{margin:0;font-size:.88rem;overflow-wrap:anywhere}.fields .wide{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:4px 6px}.chip{font-size:.78rem;background:#f0eef4;border-radius:6px;padding:1px 7px}
+.choice{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.choice label{border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:.86rem;cursor:pointer;display:flex;gap:6px;align-items:center}.choice label:has(input:checked){border-color:var(--accent);background:#f4f0ff;font-weight:650}
+.decision{border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:14px 0;background:#fcfbff}.verdict-line{font-weight:700;font-size:1.02rem}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.76rem;color:var(--muted);font-weight:700}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}td.diff{background:#fff4e0;font-weight:650}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;overflow-wrap:anywhere}.scroll{overflow-x:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}.tile{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:#fff}.tile .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}.tile .k{font-size:.8rem;color:var(--muted)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 16px}.form label{display:grid;gap:3px;font-size:.85rem;font-weight:600}
+section[hidden]{display:none}.fine{font-size:.84rem}select{max-width:100%}.grid2>*{min-width:0}.decision label{display:grid;gap:3px}.decision select{width:100%}.bar label{min-width:0;max-width:100%}.layout>*,.panel{min-width:0}
+@media(max-width:860px){.layout,.grid2{grid-template-columns:1fr}.queue{position:static;max-height:none}#queue{display:flex;flex-wrap:wrap;gap:5px}#queue button{width:auto;margin:0}#queue h3{flex-basis:100%}.bar label{flex-wrap:wrap}header,main{padding-left:14px;padding-right:14px}}
+</style>
+<body>
+<header><div class="mark">Q</div><span class="brand">Helios Lab</span><span id="study-name">Evidence library 2 · independent scientific review</span></header>
+<main>
+<h1>Independent scientific review</h1>
+<p>Qualified researchers decide, from the evidence shown, what each benchmark question's evidence says. Your review is independent: you never see other reviewers' decisions, automated assessments or the question writer's intended answer. Your first submission is your original review and is kept; every action is appended to a hash-chained history that cannot be edited.</p>
+<div id="study" class="note" hidden></div>
+<div id="chain" role="status"></div>
+<div class="panel bar">
+  <label>Reviewer <select id="who"><option value="">Choose…</option></select></label>
+  <label>Access code <input type="password" id="code" autocomplete="off" size="16"></label>
+  <button class="plain" id="signin" type="button">Sign in</button>
+  <span id="me"></span>
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="review" aria-selected="true">Review</button>
+    <button role="tab" data-tab="adjudicate" aria-selected="false">Adjudication</button>
+    <button role="tab" data-tab="agreement" aria-selected="false">Agreement</button>
+    <button role="tab" data-tab="history" aria-selected="false">History</button>
+    <button role="tab" data-tab="register" aria-selected="false">Register</button>
+  </div>
+  <span id="progress" class="fine"></span>
+</div>
+<div id="msg" role="alert"></div>
+
+<section id="tab-review">
+  <div class="layout">
+    <div class="panel queue"><h3>Your queue</h3><p class="fine">Questions still needing independent reviews; half-reviewed questions first. The time from opening a question to recording it is stored with your review.</p><div id="queue"></div></div>
+    <div id="packet" class="panel"><p>Choose your reviewer name to start. New reviewers register first; a study coordinator verifies qualifications before reviews count.</p></div>
+  </div>
+</section>
+
+<section id="tab-adjudicate" hidden>
+  <div class="panel"><h2>Questions assigned to you for adjudication</h2>
+  <p>When two verified reviewers disagree on any candidate label, the verdict or directness (or one corrected their review), the study coordinator assigns a third verified reviewer who neither reviewed nor recused from that question. Only that adjudicator sees the original reviews, shown without names, and any corrections, and decides with a written rationale. Nobody else, including the original reviewers, sees them here.</p>
+  <div id="disagreements"></div></div>
+</section>
+
+<section id="tab-agreement" hidden>
+  <div class="panel"><h2>Reviewer agreement</h2><div id="agreement"></div></div>
+</section>
+
+<section id="tab-history" hidden>
+  <div class="panel"><h2>Review history</h2><p>Append-only. Each event stores the SHA-256 of the one before it; any edit, deletion or reordering breaks the chain and further recording is refused. Shown here by role and without question ids, so it cannot reveal who else reviewed a question; the coordinator's command line shows the full record.</p><div id="history"></div></div>
+</section>
+
+<section id="tab-register" hidden>
+  <div class="panel"><h2>Register as a reviewer</h2>
+  <p>Your qualifications are recorded as you state them. A study coordinator confirms them from the command line before your reviews count towards the answer key. Registering gives you a personal access code, shown once: keep it, because every review you record needs it.</p>
+  <form id="reg" class="form">
+    <label>Reviewer id (letters, digits, - or _)<input type="text" name="reviewer_id" required></label>
+    <label>Full name<input type="text" name="name" required></label>
+    <label>Highest degree<input type="text" name="highest_degree" required placeholder="e.g. PhD, MD"></label>
+    <label>Field of expertise<input type="text" name="field_of_expertise" required placeholder="e.g. tumour immunology"></label>
+    <label>Years of research experience<input type="number" name="years_research_experience" min="0" max="70" required></label>
+    <label>Conflicts of interest<input type="text" name="conflicts_of_interest" required placeholder="None, or describe"></label>
+    <label style="grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;font-weight:500"><input type="checkbox" name="attestation" required> I hold the stated qualifications, will review independently without consulting other reviewers, automated assessments or the question writers, and will recuse myself from any question where I have a conflict of interest.</label>
+    <div><button class="primary" type="submit">Register</button></div>
+  </form></div>
+</section>
+</main>
+<script nonce="__NONCE__">
+"use strict";
+const LABELS=["supports","contradicts","related_not_applicable","irrelevant"];
+const LABEL_TEXT={supports:"Supports",contradicts:"Contradicts",related_not_applicable:"Related, not applicable",irrelevant:"Irrelevant"};
+const VERDICT_TEXT={supported:"supported",contradicted:"contradicted",insufficient:"insufficient: withhold a verdict"};
+let S={who:"",code:"",state:null,qid:null,packet:null,view:null,tab:"review",opened:0};
+const $=id=>document.getElementById(id);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}for(const k of kids.flat()){if(k==null)continue;e.append(k instanceof Node?k:document.createTextNode(String(k)))}return e}
+function store(k,v){try{if(v==null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){}}
+function recall(k){try{return sessionStorage.getItem(k)||""}catch(e){return""}}
+async function api(path,body){const headers={"X-QHL-Workspace":"1"};if(S.who&&S.code){headers["X-QHL-Reviewer"]=S.who;headers["X-QHL-Access-Code"]=S.code}
+  const opt=body?{method:"POST",headers:Object.assign(headers,{"Content-Type":"application/json"}),body:JSON.stringify(body)}:{headers};const r=await fetch(path,opt);const j=await r.json().catch(()=>({error:"Unreadable reply"}));if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j}
+function say(text,ok){const m=$("msg");m.replaceChildren();if(text)m.append(h("div",{class:ok?"okbox":"alert",text}))}
+function suggest(labels){const v=new Set(Object.values(labels));if(v.has("supports")&&!v.has("contradicts"))return"supported";if(v.has("contradicts")&&!v.has("supports"))return"contradicted";return"insufficient"}
+function pretty(s){return String(s).replaceAll("_"," ")}
+
+const ISSUE_TEXT={none:"No problem with the question",question_ambiguous:"The question is ambiguous",conclusion_not_testable:"The conclusion cannot be tested with entries of this kind",context_missing_from_entries:"Context needed to judge is missing from the entries",entries_misdescribed:"An entry is misdescribed compared with its source",other:"Other (say what in the comment)"};
+async function refresh(){
+  try{S.state=await api("/api/review/state")}catch(e){say(e.message);return}
+  const st=S.state,c=st.chain;
+  if(st.study){$("study-name").textContent=st.study.title+" · independent scientific review";const sb=$("study");sb.hidden=st.study.id==="evidence-library-2";sb.textContent=st.study.note||""}
+  $("chain").replaceChildren(c.ok?h("div",{class:"okbox"},`History intact: ${c.events} events, chain head `,h("span",{class:"mono",text:(c.head||"").slice(0,16)+"…"})):h("div",{class:"alert",text:"History integrity check failed: "+c.first_problem+". Recording is refused until it is restored from a backup."}));
+  const sel=$("who"),cur=S.who;sel.replaceChildren(h("option",{value:""},"Choose…"),...st.reviewers.map(r=>h("option",{value:r.reviewer_id,selected:r.reviewer_id===cur},`${r.name} (${r.reviewer_id})`)));
+  const me=st.me;$("me").replaceChildren(me?(me.verified?h("span",{class:"tag ok",text:"signed in · qualifications verified"}):h("span",{class:"tag wait",text:"signed in · awaiting coordinator verification"})):(S.who?h("span",{class:"tag neutral",text:"not signed in"}):""));
+  const p=st.progress,b=p.by_status||{};
+  $("progress").textContent=`${p.questions} questions · ${b.agreed||0} agreed · ${b.adjudicated||0} adjudicated · ${b.disagreement||0} awaiting adjudication · ${p.verified_reviewers}/${p.reviewers} reviewers verified`;
+  renderQueue();
+}
+function renderQueue(){
+  const q=$("queue");q.replaceChildren();const st=S.state;if(!st||!st.me){q.append(h("p",{class:"fine",text:"Choose your name and sign in with your access code."}));return}
+  const mk=(qid,done)=>h("button",{"aria-current":qid===S.qid?"true":"false",onclick:()=>openPacket(qid)},qid,done?" ✓":"");
+  (st.queue||[]).forEach(x=>q.append(mk(x,false)));
+  if((st.my_reviews||[]).length){q.append(h("h3",{text:"Reviewed"}));st.my_reviews.forEach(x=>q.append(mk(x,true)))}
+  if((st.assigned_to_me||[]).length){q.append(h("p",{class:"fine",text:`${st.assigned_to_me.length} question(s) assigned to you for adjudication: see the Adjudication tab.`}))}
+}
+function contextChips(ctx){return h("div",{class:"chips"},Object.entries(ctx||{}).filter(([k,v])=>v&&v!=="not_applicable"&&k!=="context_note").map(([k,v])=>h("span",{class:"chip",title:pretty(k)},pretty(k)+": "+(Array.isArray(v)?v.map(pretty).join(", "):pretty(v)))))}
+function candidateCard(c,own,name,readonly){
+  const src=c.source||{};
+  const radios=h("div",{class:"choice",role:"radiogroup","aria-label":"Label for "+c.label},LABELS.map(l=>h("label",{title:S.guide?S.guide.labels[l]:""},h("input",{type:"radio",name:name+c.label,value:l,disabled:readonly,checked:own&&own.labels&&own.labels[c.label]===l,onchange:updateVerdict}),LABEL_TEXT[l])));
+  return h("article",{class:"cand"},
+    h("div",{class:"cand-head"},h("b",{text:c.label}),c.publication_type?h("span",{class:"tag neutral",text:pretty(c.publication_type)}):null,c.evidence_strength?h("span",{class:"tag neutral",text:pretty(c.evidence_strength)}):null,h("span",{class:"fine",text:[src.citation,c.publication_year].filter(Boolean).join(" · ")})),
+    h("p",{style:"color:var(--ink);margin:6px 0"},c.statement),
+    c.passage?h("blockquote",{},c.passage,h("div",{class:"fine",text:"Supporting passage — "+c.passage_basis})):null,
+    h("dl",{class:"fields"},
+      h("div",{},h("dt",{text:"Study population"}),h("dd",{text:c.study_population||"—"})),
+      h("div",{},h("dt",{text:"Cancer type"}),h("dd",{text:c.cancer_type||"—"})),
+      h("div",{},h("dt",{text:"Measurement"}),h("dd",{text:c.measurement_type||"—"})),
+      h("div",{class:"wide"},h("dt",{text:"Experimental context"}),h("dd",{},contextChips(c.context),c.context&&c.context.context_note?h("div",{class:"fine",text:c.context.context_note}):null)),
+      h("div",{class:"wide"},h("dt",{text:"Limitations"}),h("dd",{},(c.limitations||[]).length?h("ul",{style:"margin:0;padding-left:1.1rem"},c.limitations.map(x=>h("li",{text:x}))):"None recorded")),
+      (c.contradictory_findings||[]).length?h("div",{class:"wide"},h("dt",{text:"Contradicting findings noted"}),h("dd",{},h("ul",{style:"margin:0;padding-left:1.1rem"},c.contradictory_findings.map(x=>h("li",{text:typeof x==="string"?x:(x.statement||x.finding||JSON.stringify(x))}))))):null,
+      h("div",{class:"wide"},h("dt",{text:"Original source"}),h("dd",{},src.title?h("div",{text:src.title+(src.journal?" — "+src.journal:"")}):null,h("div",{class:"chips"},(src.links||[]).map(l=>h("a",{href:l.url,target:"_blank",rel:"noopener noreferrer",text:l.label}))))),
+      c.strength_rationale?h("div",{class:"wide"},h("dt",{text:"Strength rationale"}),h("dd",{text:c.strength_rationale})):null),
+    radios)
+}
+function decisionBlock(prefix,own,extra,readonly){
+  const dir=h("select",{id:prefix+"dir",disabled:readonly},h("option",{value:""},"—"),h("option",{value:"measured",selected:own&&own.directness==="measured"},"measured: the deciding entry measured exactly what is asked"),h("option",{value:"inferred",selected:own&&own.directness==="inferred"},"inferred: needs a reasonable step beyond what was measured"));
+  const verdict=h("select",{id:prefix+"verdict",disabled:readonly,onchange:updateVerdict},h("option",{value:""},"—"),["supported","contradicted","insufficient"].map(v=>h("option",{value:v,selected:own&&own.verdict===v},VERDICT_TEXT[v])));
+  return h("div",{class:"decision"},
+    h("div",{class:"grid2"},h("label",{class:"fine"},"Verdict: is the applicable evidence, taken together, sufficient?",verdict),h("div",{class:"fine",id:prefix+"hint"})),
+    h("p",{class:"fine",text:S.guide?S.guide.verdict_rule:""}),
+    h("div",{class:"grid2"},
+      h("label",{class:"fine"},"Directness (supported or contradicted only)",dir),
+      extra.confidence?h("div",{},h("span",{class:"fine",text:"Your confidence"}),h("div",{class:"choice"},["low","medium","high"].map(v=>h("label",{},h("input",{type:"radio",name:prefix+"conf",value:v,disabled:readonly,checked:own&&own.confidence===v}),v)))):h("span")),
+    h("label",{class:"fine"},"Missing evidence or remaining uncertainty (required for insufficient)",h("textarea",{id:prefix+"missing",disabled:readonly},own&&own.missing||"")),
+    extra.comment?h("label",{class:"fine"},"Comment (required if you reach a verdict over entries that disagree)",h("textarea",{id:prefix+"comment",disabled:readonly},own&&own.comment||"")):null,
+    extra.issue?h("label",{class:"fine"},"Problem with the question itself (optional)",h("select",{id:prefix+"issue",disabled:readonly},((S.state&&S.state.guide&&S.state.guide.question_issues)||["none"]).map(v=>h("option",{value:v==="none"?"":v,selected:own&&(own.question_issue||"")===(v==="none"?"":v)},ISSUE_TEXT[v]||v)))):null,
+    extra.reason?h("label",{class:"fine"},"Reason for this correction (required; your original review is kept)",h("textarea",{id:prefix+"reason"})):null,
+    extra.rationale?h("label",{class:"fine"},"Adjudication rationale (required)",h("textarea",{id:prefix+"rationale"})):null)
+}
+function collect(prefix,labels){const out={};for(const l of labels){const r=document.querySelector(`input[name="${prefix}${l}"]:checked`);if(r)out[l]=r.value}return out}
+function updateVerdict(){
+  for(const prefix of ["r-","a-"]){const sel=$(prefix+"verdict");if(!sel)continue;const hint=$(prefix+"hint");const labs=prefix==="r-"?S.packet.candidates.map(c=>c.label):S.adjLabels;const got=collect(prefix,labs);
+    const vals=new Set(Object.values(got));
+    for(const o of sel.options){if(o.value==="supported")o.disabled=!vals.has("supports");if(o.value==="contradicted")o.disabled=!vals.has("contradicts")}
+    if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled)sel.value="";
+    if(Object.keys(got).length<labs.length){hint.textContent=`Label every candidate first (${Object.keys(got).length}/${labs.length}).`}
+    else{const sg=suggest(got);if(!sel.value&&!sel.disabled)sel.value=sg;hint.textContent=(vals.has("supports")&&vals.has("contradicts"))?"Applicable entries disagree. Choose insufficient, or explain why the evidence still reaches a verdict.":"Suggested from your labels: "+sg+". Insufficient is always allowed: entries keep their labels."}
+    const d=$(prefix+"dir");if(d&&!sel.disabled){d.disabled=sel.value==="insufficient"||!sel.value;if(d.disabled)d.value=""}}
+}
+function reviewSummary(title,r,extra){return h("div",{class:"note"},h("b",{text:title}),h("div",{class:"fine",text:`${r.time_utc||""} · verdict ${r.recused?"recused":r.verdict}${r.directness?" ("+r.directness+")":""}${extra?" · "+extra:""}`}))}
+async function openPacket(qid){
+  say("");let v;try{v=await api(`/api/review/packet?qid=${encodeURIComponent(qid)}`)}catch(e){say(e.message);return}
+  S.qid=qid;S.packet=v.packet;S.view=v;S.guide=v.guide;S.opened=Date.now();renderQueue();
+  const p=v.packet,own=v.own_review&&!v.own_review.recused?v.own_review:null;
+  const mode=!v.own_original?"new":(v.can_correct?"correct":"final");
+  const readonly=mode==="final";
+  const status=mode==="new"?null:mode==="correct"?h("span",{class:"tag wait",text:"your original review is recorded · you can still correct it: nobody else has reviewed this question yet"}):h("span",{class:"tag ok",text:v.locked?"adjudicated — locked":"your review is final: another reviewer has reviewed this question"});
+  const box=$("packet");box.replaceChildren(
+    h("div",{class:"bar"},h("span",{class:"mono",text:p.qid}),h("span",{class:"fine",text:`question ${p.position} of ${p.of} · ${p.split==="dev"?"development set":"reserved test set"}`}),status),
+    ...(v.own_original?[reviewSummary("Your original review (kept as recorded)",v.own_original)]:[]),
+    ...(v.own_corrections||[]).map((c,n)=>reviewSummary(`Correction ${n+1}`,c,"reason: "+(c.correction_reason||""))),
+    h("h2",{text:"Research question"}),h("div",{class:"question",text:p.question}),
+    p.conclusion?h("div",{class:"conclusion"},h("div",{class:"fine",text:"Proposed conclusion to assess"}),h("div",{text:p.conclusion})):h("div",{class:"note",text:"No proposed conclusion: label an entry “supports” if it answers the question."}),
+    h("details",{},h("summary",{text:"How to label"}),h("ul",{},LABELS.map(l=>h("li",{},h("b",{text:LABEL_TEXT[l]+": "}),S.guide.labels[l])))),
+    h("h2",{style:"margin-top:14px",text:`Candidate evidence (${p.candidates.length})`}),
+    h("p",{class:"fine",text:"Judge only from the evidence shown. Be strict about context: species, model system, specimen, immune-cell source, measurement and cancer type are not interchangeable."}),
+    h("div",{},p.candidates.map(c=>candidateCard(c,own,"r-",readonly))),
+    decisionBlock("r-",own,{confidence:true,comment:true,issue:true,reason:mode==="correct"},readonly),
+    h("div",{class:"bar"},
+      mode==="new"?h("button",{class:"primary",disabled:!(S.state.me),onclick:()=>record("submit")},"Record independent review"):null,
+      mode==="correct"?h("button",{class:"primary",onclick:()=>record("correct")},"Record correction"):null,
+      mode==="new"?h("button",{class:"plain",onclick:recuse},"Recuse (conflict of interest)"):null));
+  updateVerdict();
+}
+async function record(route){
+  const labs=S.packet.candidates.map(c=>c.label),labels=collect("r-",labs);
+  const conf=document.querySelector('input[name="r-conf"]:checked');
+  const body={qid:S.qid,labels,verdict:$("r-verdict").value||null,directness:$("r-dir").value||null,missing:$("r-missing").value,confidence:conf?conf.value:null,comment:$("r-comment").value,question_issue:($("r-issue")&&$("r-issue").value)||null,seconds_spent:Math.round((Date.now()-S.opened)/1000)};
+  if(route==="correct")body.reason=$("r-reason").value;
+  try{const r=await api("/api/review/"+route,body);say((route==="correct"?"Correction":"Original review")+" recorded in the history as event "+r.recorded.slice(0,16)+"…",true);await refresh();const nx=(S.state.queue||[])[0];if(nx&&route==="submit")openPacket(nx);else openPacket(S.qid)}catch(e){say(e.message)}
+}
+async function recuse(){const reason=prompt("Reason for recusal (recorded in the history; a recusal is final for this question):");if(!reason)return;try{await api("/api/review/submit",{qid:S.qid,recused:true,reason});say("Recusal recorded.",true);await refresh()}catch(e){say(e.message)}}
+
+async function loadDisagreements(){
+  const box=$("disagreements");box.replaceChildren();
+  if(!S.state||!S.state.me){box.append(h("p",{text:"Sign in to see questions assigned to you."}));return}
+  let d;try{d=await api("/api/review/disagreements")}catch(e){say(e.message);return}
+  if(!d.disagreements.length){box.append(h("p",{text:"No questions are assigned to you for adjudication."}));return}
+  for(const it of d.disagreements){
+    const labs=Object.keys(it.reviews[0].labels),cols=it.reviews.concat(it.corrections||[]);
+    const rows=labs.map(l=>h("tr",{},h("td",{text:l}),cols.map(r=>h("td",{class:it.differs_on.includes(l)?"diff":"",text:LABEL_TEXT[r.labels[l]]}))));
+    const tbl=h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},h("th",{text:"Candidate"}),cols.map(r=>h("th",{text:r.name})))),h("tbody",{},rows,
+      h("tr",{},h("td",{text:"Verdict"}),cols.map(r=>h("td",{class:it.differs_on.includes("verdict")?"diff":"",text:r.verdict}))),
+      h("tr",{},h("td",{text:"Directness"}),cols.map(r=>h("td",{class:it.differs_on.includes("directness")?"diff":"",text:r.directness||"—"}))),
+      h("tr",{},h("td",{text:"Confidence"}),cols.map(r=>h("td",{text:r.confidence||"—"}))),
+      h("tr",{},h("td",{text:"Notes"}),cols.map(r=>h("td",{class:"fine",text:[r.reason?"correction reason: "+r.reason:null,r.missing,r.comment].filter(Boolean).join(" · ")||"—"}))))));
+    const card=h("div",{class:"cand"},h("div",{class:"cand-head"},h("b",{class:"mono",text:it.qid}),h("span",{class:"tag wait",text:"differs on: "+it.differs_on.join(", ")})),
+      h("p",{class:"fine",text:"Original reviews are the reviewers' first, independent submissions; corrections were made before anyone else reviewed the question and are shown separately."}),tbl);
+    card.append(h("button",{class:"plain",style:"margin-top:8px",onclick:()=>openAdjudication(it,card)},"Adjudicate this question"));
+    box.append(card);
+  }
+}
+async function openAdjudication(it,card){
+  let v;try{v=await api(`/api/review/packet?qid=${encodeURIComponent(it.qid)}`)}catch(e){say(e.message);return}
+  S.adjLabels=v.packet.candidates.map(c=>c.label);S.guide=v.guide;const opened=Date.now();
+  card.append(h("h3",{text:"Evidence"}),h("div",{class:"question",text:v.packet.question}),v.packet.conclusion?h("div",{class:"conclusion",text:v.packet.conclusion}):null,
+    h("div",{},v.packet.candidates.map(c=>candidateCard(c,null,"a-",false))),decisionBlock("a-",null,{rationale:true},false),
+    h("button",{class:"primary",onclick:async()=>{const labels=collect("a-",S.adjLabels);try{await api("/api/review/adjudicate",{qid:it.qid,labels,verdict:$("a-verdict").value||null,directness:$("a-dir").value||null,missing:$("a-missing").value,rationale:$("a-rationale").value,seconds_spent:Math.round((Date.now()-opened)/1000)});say("Adjudication recorded.",true);await refresh();loadDisagreements()}catch(e){say(e.message)}}},"Record adjudication"));
+  updateVerdict();
+}
+function fmt(x){return x==null?"—":(typeof x==="number"?x.toFixed(2):x)}
+async function loadAgreement(){
+  const box=$("agreement");box.replaceChildren();let a;try{a=await api("/api/review/agreement")}catch(e){say(e.message);return}
+  box.append(h("p",{class:"fine",text:"Basis: "+a.basis+". Automated assessments are not included."}));
+  if(a.withheld){box.append(h("div",{class:"note",text:`Withheld: ${a.units} question(s) have two independent reviews; statistics are ${a.reason}.`}));return}
+  const block=(title,s)=>h("div",{},h("h3",{text:title}),h("div",{class:"tiles"},
+    h("div",{class:"tile"},h("div",{class:"v",text:s.units}),h("div",{class:"k",text:"units with two or more independent reviews"})),
+    h("div",{class:"tile"},h("div",{class:"v",text:s.percent_all_agree==null?"—":Math.round(s.percent_all_agree*100)+"%"}),h("div",{class:"k",text:"all reviewers agree"})),
+    h("div",{class:"tile"},h("div",{class:"v",text:fmt(s.krippendorff_alpha)}),h("div",{class:"k",text:"Krippendorff’s alpha (nominal)"+(s.alpha_95ci?` · 95% CI ${fmt(s.alpha_95ci[0])} to ${fmt(s.alpha_95ci[1])}`:"")}))),
+    h("p",{class:"fine",text:"Distribution: "+Object.entries(s.distribution).map(([k,v])=>pretty(k)+" "+v).join(" · ")}));
+  box.append(block("Verdicts",a.verdict),block("Candidate labels",a.candidate_labels),h("p",{class:"fine",text:"Per-reviewer-pair statistics are kept on the coordinator's command line so they cannot reveal individual decisions."}));
+}
+async function loadHistory(){
+  const box=$("history");box.replaceChildren();let d;try{d=await api("/api/review/history")}catch(e){say(e.message);return}
+  box.append(d.chain.ok?h("div",{class:"okbox",text:`Chain verified: ${d.chain.events} events.`}):h("div",{class:"alert",text:"Chain broken: "+d.chain.first_problem}),
+    h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},["#","Time (UTC)","Event","By (role)","Hash","Previous"].map(t=>h("th",{text:t})))),h("tbody",{},d.events.map(e=>h("tr",{},h("td",{class:"num",text:e.seq}),h("td",{class:"num",text:e.time_utc}),h("td",{text:pretty(e.type)}),h("td",{text:e.actor}),h("td",{class:"mono",text:(e.hash||"").slice(0,12)}),h("td",{class:"mono",text:(e.prev||"").slice(0,12)})))))));
+}
+function show(tab){S.tab=tab;document.querySelectorAll("[role=tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab?"true":"false"));for(const t of ["review","adjudicate","agreement","history","register"])$("tab-"+t).hidden=t!==tab;say("");if(tab==="adjudicate")loadDisagreements();if(tab==="agreement")loadAgreement();if(tab==="history")loadHistory()}
+document.querySelectorAll("[role=tab]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));
+async function signIn(){S.who=$("who").value;S.code=$("code").value.trim();S.qid=null;$("packet").replaceChildren(h("p",{text:"Choose a question from your queue."}));await refresh();
+  if(S.who&&!(S.state&&S.state.me)){say("Reviewer and access code do not match.");S.code="";store("qhl-review-"+S.who,null);return}
+  if(S.who)store("qhl-review-"+S.who,S.code);const nx=(S.state.queue||[])[0];if(nx&&S.tab==="review")openPacket(nx);if(S.tab==="adjudicate")loadDisagreements()}
+$("signin").addEventListener("click",signIn);
+$("who").addEventListener("change",e=>{const c=recall("qhl-review-"+e.target.value);$("code").value=c;if(c)signIn();else{S.who=e.target.value;S.code="";refresh()}});
+$("reg").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const body=Object.fromEntries(f.entries());body.attestation=f.get("attestation")==="on";try{const r=await api("/api/review/register",body);const rec=r.registered;e.target.reset();S.who=rec.reviewer_id;S.code=rec.access_code;store("qhl-review-"+S.who,S.code);
+  say("",true);$("msg").append(h("div",{class:"okbox"},"Registered. Your personal access code is ",h("b",{class:"mono",text:rec.access_code}),". Keep it somewhere safe: it is shown only once and every review you record needs it. A study coordinator must verify your qualifications before your reviews count."));
+  await refresh();$("code").value=S.code}catch(err){say(err.message)}});
+refresh();
+</script>
+</body>
+</html>

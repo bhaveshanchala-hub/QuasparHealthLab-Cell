@@ -1,0 +1,637 @@
+{
+ "format": "qhl-display-recognition-reference/3",
+ "purpose": "Regression lock written from the adjudicated matrix of this published case. It makes the verifier fail if the rendering changes silently. It is not an independent check: the independent check is independent-reference.json, made by a separate reader from the publication alone, and every difference found there is listed in adjudication.json.",
+ "kind": "regression_lock_from_adjudicated_matrix",
+ "case": "Mel15",
+ "source": {
+  "citation": "Bassani-Sternberg et al. 2016, Nat Commun 7:13404",
+  "doi": "10.1038/ncomms13404",
+  "doi_url": "https://doi.org/10.1038/ncomms13404",
+  "pmid": "27869121",
+  "location": "Direct identification of clinically relevant neoepitopes presented on native human melanoma tissue by mass spectrometry (Results)"
+ },
+ "candidates": [
+  {
+   "candidate_id": "SYTL4_S363F",
+   "rna": {
+    "state": "detected",
+    "result": "gene expressed (whole-gene); altered (mutant) transcript detected; altered-copy abundance not quantified",
+    "specimen": "resection_day792_796",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Results / Fig. 6e"
+     },
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Results / Fig. 6e"
+     }
+    ],
+    "measurements": {
+     "gene_expressed": true,
+     "altered_transcript_detected": true,
+     "altered_copy_quantified": null
+    }
+   },
+   "hla_display": {
+    "state": "detected",
+    "result": "displayed on HLA-I (HLA-B*27:05)",
+    "specimen": "primary_tumor_tissue_4probes",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Results, Direct identification of mutated peptide ligands by MS; Table 1"
+     }
+    ],
+    "measurements": {
+     "displayed": true,
+     "hla_class": "HLA-I (HLA-B*27:05)",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "result": "peptide-specific T-cell response detected (mutant peptide only)",
+    "specimen": "PBMC_serial",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 5c,d,h"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "positive_mutant_only",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "detected",
+      [
+       "Fig. 5c,d,h"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "detected",
+      [
+       "Fig. 6g,h"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "detected",
+    "result": "recognition of the patient's own tumor — documented call: recognized (no reading supplied)",
+    "specimen": "resection_day792_796",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 6f"
+     }
+    ],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": "recognized"
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "NCAPG2_P333L",
+   "rna": {
+    "state": "unknown",
+    "result": "no RNA measurement provided for this candidate/specimen",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   },
+   "hla_display": {
+    "state": "detected",
+    "result": "displayed on HLA-I (HLA-A*03:01)",
+    "specimen": "primary_tumor_tissue_4probes",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Results, Direct identification of mutated peptide ligands by MS; Table 1"
+     }
+    ],
+    "measurements": {
+     "displayed": true,
+     "hla_class": "HLA-I (HLA-A*03:01)",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "result": "peptide-specific T-cell response detected with blood-derived T cells (Fig. 5d,e,g); tested, not detected with tumour-derived T cells (tumour-infiltrating lymphocytes) (Fig. 6g). The result depends on where the T cells came from.",
+    "specimen": "PBMC_serial",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 5d,e,g"
+     },
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 6g"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "positive_mutant_only",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "detected",
+      [
+       "Fig. 5d,e,g"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "PBMC_serial",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "AKAP6_M1482I",
+   "rna": {
+    "state": "unknown",
+    "result": "no RNA measurement provided for this candidate/specimen",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   },
+   "hla_display": {
+    "state": "detected",
+    "result": "displayed on HLA-I (HLA-A*03:01)",
+    "specimen": "primary_tumor_tissue_4probes",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Results, Direct identification of mutated peptide ligands by MS; Table 1"
+     }
+    ],
+    "measurements": {
+     "displayed": true,
+     "hla_class": "HLA-I (HLA-A*03:01)",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "result": "tested; no detectable peptide-specific response (not reactive)",
+    "specimen": "PBMC_serial",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 5d"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "tested_negative",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "tested_not_detected",
+      [
+       "Fig. 5d"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "PBMC_serial",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "RBPMS_P46L",
+   "rna": {
+    "state": "unknown",
+    "result": "no RNA measurement provided for this candidate/specimen",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   },
+   "hla_display": {
+    "state": "detected",
+    "result": "displayed on HLA-I",
+    "specimen": "primary_tumor_tissue_4probes",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Results, Direct identification of mutated peptide ligands by MS; Table 1"
+     }
+    ],
+    "measurements": {
+     "displayed": true,
+     "hla_class": "HLA-I",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "result": "tested; no detectable peptide-specific response (not reactive)",
+    "specimen": "PBMC_serial",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 5d"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "tested_negative",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "tested_not_detected",
+      [
+       "Fig. 5d"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "PBMC_serial",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "SEC23A_P52L",
+   "rna": {
+    "state": "unknown",
+    "result": "no RNA measurement provided for this candidate/specimen",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   },
+   "hla_display": {
+    "state": "detected",
+    "result": "displayed on HLA-I",
+    "specimen": "primary_tumor_tissue_4probes",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Results, Direct identification of mutated peptide ligands by MS; Table 1"
+     }
+    ],
+    "measurements": {
+     "displayed": true,
+     "hla_class": "HLA-I",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "result": "tested; no detectable peptide-specific response (not reactive)",
+    "specimen": "PBMC_serial",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 5d"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "tested_negative",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "tested_not_detected",
+      [
+       "Fig. 5d"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "PBMC_serial",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "MAP3K9_E689K",
+   "rna": {
+    "state": "unknown",
+    "result": "no RNA measurement provided for this candidate/specimen",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   },
+   "hla_display": {
+    "state": "detected",
+    "result": "displayed on HLA-I",
+    "specimen": "primary_tumor_tissue_4probes",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Results, Direct identification of mutated peptide ligands by MS; Table 1"
+     }
+    ],
+    "measurements": {
+     "displayed": true,
+     "hla_class": "HLA-I",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "result": "tested; no detectable peptide-specific response (not reactive)",
+    "specimen": "PBMC_serial",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 5d"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "tested_negative",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "tested_not_detected",
+      [
+       "Fig. 5d"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "PBMC_serial",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "H3F3C_T4I",
+   "rna": {
+    "state": "unknown",
+    "result": "no RNA measurement provided for this candidate/specimen",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   },
+   "hla_display": {
+    "state": "detected",
+    "result": "displayed on HLA-I",
+    "specimen": "primary_tumor_tissue_4probes",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Results, Direct identification of mutated peptide ligands by MS; Table 1"
+     }
+    ],
+    "measurements": {
+     "displayed": true,
+     "hla_class": "HLA-I",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "result": "tested; no detectable peptide-specific response (not reactive)",
+    "specimen": "PBMC_serial",
+    "sources": [
+     {
+      "doi": "10.1038/ncomms13404",
+      "location": "Fig. 5d"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "tested_negative",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "peripheral_blood",
+      "tested_not_detected",
+      [
+       "Fig. 5d"
+      ],
+      [
+       "PBMC_serial"
+      ]
+     ],
+     [
+      "tumor_infiltrating",
+      "tested_not_detected",
+      [
+       "Fig. 6g"
+      ],
+      [
+       "resection_day792_796"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "PBMC_serial",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  }
+ ],
+ "headline": {
+  "displayed": [
+   "AKAP6_M1482I",
+   "H3F3C_T4I",
+   "MAP3K9_E689K",
+   "NCAPG2_P333L",
+   "RBPMS_P46L",
+   "SEC23A_P52L",
+   "SYTL4_S363F"
+  ],
+  "peptide_reactive": [
+   "NCAPG2_P333L",
+   "SYTL4_S363F"
+  ]
+ },
+ "case_expect": {
+  "patient": "Mel15",
+  "specimen": "primary_tumor_tissue_4probes",
+  "specimen_type": "fresh (native) tumor tissue",
+  "accepted_specimens": [
+   "PBMC_serial",
+   "primary_tumor_tissue_4probes",
+   "resection_day792_796"
+  ],
+  "source_doi": "10.1038/ncomms13404"
+ }
+}

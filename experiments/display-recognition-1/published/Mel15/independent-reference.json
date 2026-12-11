@@ -1,0 +1,271 @@
+{
+ "format": "qhl-display-recognition-independent-reference/1",
+ "made_by": "A separate reader working only from the publication's full text (PubMed Central), without access to the case bundle or to the extraction it was built from.",
+ "withheld": "Verbatim full-text quotations and peptide sequences are kept local and are not committed; states, locations and the reader's notes are unchanged.",
+ "original_sha256": "a62d38fdaa8bed7277a51c71d6c35696706ca128872626330214c50d6661c1ad",
+ "case": "Mel15",
+ "doi": "10.1038/ncomms13404",
+ "patient": "Mel15",
+ "cancer_type": "metastatic malignant melanoma",
+ "tumor_specimens": [
+  {
+   "name": "Mel15 snap-frozen melanoma tumour tissue (four tissue sections processed in parallel)",
+   "type": "fresh/native tumor tissue (snap-frozen)",
+   "used_for": "HLA class I/II peptide elution and LC-MS/MS immunopeptidomics; exome sequencing (FFPE used for gDNA)"
+  },
+  {
+   "name": "single lung metastasis resected at day 796 (metastasectomy, ~day 792/796)",
+   "type": "resected metastasis / fresh tumor tissue",
+   "used_for": "Sanger sequencing of gDNA and cDNA for SYTL4; ex vivo TIL expansion; fresh-tumor T-cell recognition assays (cut and digested tumor)"
+  }
+ ],
+ "autologous_tumor_cells_available_for_assays": true,
+ "candidates": [
+  {
+   "candidate_id": "SYTL4_S363F",
+   "gene": "SYTL4",
+   "aa_change": "S363F",
+   "t_cell_subset": "CD8",
+   "rna": {
+    "state": "detected",
+    "what_the_paper_reports": "The SYTL4 S363F mutation was detected at the reverse-transcribed coding DNA (cDNA) level in the day-796 tumor biopsy, confirming transcript expression.",
+    "where": "Results (Characterization of autologous neoantigen-specific T cells) / Fig. 6e"
+   },
+   "hla_display": {
+    "state": "detected",
+    "what_the_paper_reports": "SYTL4 S363F was directly identified as a mutated HLA-presented peptide ligand on native Mel15 tumour tissue by mass spectrometry, detected in all four tissue probes.",
+    "where": "Results (Direct identification of mutated peptide ligands by MS) / Table 1"
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "what_the_paper_reports": "The patient's own PBMC-derived T cells responded specifically to SYTL4 S363F peptide (ELISpot as early as day 2; expansion of specific T-cell lines; clone PBMC-SYTL4clone1), and TILs also recognized it.",
+    "where": "Results / Figs 5c-f,h, 6g"
+   },
+   "autologous_recognition": {
+    "state": "detected",
+    "what_the_paper_reports": "Patient peripheral-blood-derived SYTL4 S363F-specific T-cell lines (from day 740) recognized freshly removed autologous tumour material (cut and digested fresh tumor), measured by IFN-g secretion.",
+    "where": "Results / Fig. 6f"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "Cytotoxicity was measured for the SYTL4-specific TIL clone, but against minigene-transduced or peptide-pulsed LCL1 targets, not against the patient's own tumor cells; killing of autologous tumor cells was not measured.",
+    "where": "Results / Fig. 6i"
+   }
+  },
+  {
+   "candidate_id": "RBPMS_P46L",
+   "gene": "RBPMS",
+   "aa_change": "P46L",
+   "t_cell_subset": "not stated",
+   "rna": {
+    "state": "unknown",
+    "what_the_paper_reports": "Mutations in Mel15 were called from exome sequencing and matched to MS data; no RNA/cDNA expression measurement for RBPMS is reported in the main text.",
+    "where": "not visible in main text"
+   },
+   "hla_display": {
+    "state": "detected",
+    "what_the_paper_reports": "RBPMS P46L was directly identified as a mutated HLA-presented peptide ligand on native Mel15 tumour tissue by mass spectrometry, detected in all four tissue probes.",
+    "where": "Results (Direct identification of mutated peptide ligands by MS) / Table 1"
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "what_the_paper_reports": "Patient PBMC were stimulated and screened against all eight identified Mel15 mutated epitopes over time; only SYTL4 and NCAPG2 expanded specific T cells, not the other peptides (including RBPMS).",
+    "where": "Results / Fig. 5d"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "No autologous tumor-cell recognition assay is reported for RBPMS; TILs exclusively recognized SYTL4 among the mutated ligands.",
+    "where": "not visible in main text"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "No killing assay against the patient's own tumor cells is reported for RBPMS.",
+    "where": "not visible in main text"
+   }
+  },
+  {
+   "candidate_id": "SEC23A_P52L",
+   "gene": "SEC23A",
+   "aa_change": "P52L",
+   "t_cell_subset": "not stated",
+   "rna": {
+    "state": "unknown",
+    "what_the_paper_reports": "No RNA/cDNA expression measurement for SEC23A is reported in the main text.",
+    "where": "not visible in main text"
+   },
+   "hla_display": {
+    "state": "detected",
+    "what_the_paper_reports": "SEC23A P52L was directly identified as a mutated HLA-presented peptide ligand on native Mel15 tumour tissue by mass spectrometry, detected in all four tissue probes.",
+    "where": "Results (Direct identification of mutated peptide ligands by MS) / Table 1"
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "what_the_paper_reports": "Patient PBMC were screened against all eight Mel15 mutated epitopes; only SYTL4 and NCAPG2 gave specific T-cell expansion, not SEC23A.",
+    "where": "Results / Fig. 5d"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "No autologous tumor-cell recognition assay is reported for SEC23A.",
+    "where": "not visible in main text"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "No killing assay against the patient's own tumor cells is reported for SEC23A.",
+    "where": "not visible in main text"
+   }
+  },
+  {
+   "candidate_id": "MAPK3K9_E689K",
+   "gene": "MAPK3K9",
+   "aa_change": "E689K",
+   "t_cell_subset": "not stated",
+   "rna": {
+    "state": "unknown",
+    "what_the_paper_reports": "No RNA/cDNA expression measurement for this gene is reported in the main text.",
+    "where": "not visible in main text"
+   },
+   "hla_display": {
+    "state": "detected",
+    "what_the_paper_reports": "MAPK3K9 E689K (gene symbol as printed in the paper) was directly identified as a mutated HLA-presented peptide ligand on native Mel15 tumour tissue by mass spectrometry, detected in all four tissue probes.",
+    "where": "Results (Direct identification of mutated peptide ligands by MS) / Table 1"
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "what_the_paper_reports": "Patient PBMC were screened against all eight Mel15 mutated epitopes; only SYTL4 and NCAPG2 gave specific T-cell expansion, not this peptide.",
+    "where": "Results / Fig. 5d"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "No autologous tumor-cell recognition assay is reported for this candidate.",
+    "where": "not visible in main text"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "No killing assay against the patient's own tumor cells is reported for this candidate.",
+    "where": "not visible in main text"
+   }
+  },
+  {
+   "candidate_id": "H3F3C_T4I",
+   "gene": "H3F3C",
+   "aa_change": "T4I",
+   "t_cell_subset": "not stated",
+   "rna": {
+    "state": "unknown",
+    "what_the_paper_reports": "No RNA/cDNA expression measurement for H3F3C is reported in the main text.",
+    "where": "not visible in main text"
+   },
+   "hla_display": {
+    "state": "detected",
+    "what_the_paper_reports": "H3F3C T4I was directly identified as a mutated HLA-presented peptide ligand on native Mel15 tumour tissue by mass spectrometry, detected in all four tissue probes.",
+    "where": "Results (Direct identification of mutated peptide ligands by MS) / Table 1"
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "what_the_paper_reports": "Patient PBMC were screened against all eight Mel15 mutated epitopes; only SYTL4 and NCAPG2 gave specific T-cell expansion, not H3F3C.",
+    "where": "Results / Fig. 5d"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "No autologous tumor-cell recognition assay is reported for H3F3C.",
+    "where": "not visible in main text"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "No killing assay against the patient's own tumor cells is reported for H3F3C.",
+    "where": "not visible in main text"
+   }
+  },
+  {
+   "candidate_id": "NCAPG2_P333L",
+   "gene": "NCAPG2",
+   "aa_change": "P333L",
+   "t_cell_subset": "CD8",
+   "rna": {
+    "state": "unknown",
+    "what_the_paper_reports": "No RNA/cDNA expression measurement for NCAPG2 is reported in the main text.",
+    "where": "not visible in main text"
+   },
+   "hla_display": {
+    "state": "detected",
+    "what_the_paper_reports": "NCAPG2 P333L was directly identified as a mutated HLA-presented peptide ligand on native Mel15 tumour tissue by mass spectrometry, detected in three of four tissue probes.",
+    "where": "Results (Direct identification of mutated peptide ligands by MS) / Table 1"
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "what_the_paper_reports": "The patient's own PBMC-derived T cells responded specifically to NCAPG2 P333L (expansion of PBMC-NCAPG2-546 line, confirmed by specific multimer staining).",
+    "where": "Results / Figs 5d,e,g"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "No autologous tumor-cell recognition assay is reported for NCAPG2; only SYTL4-specific T cells were tested against fresh tumor, and TILs exclusively recognized SYTL4.",
+    "where": "not visible in main text"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "No killing assay against the patient's own tumor cells is reported for NCAPG2.",
+    "where": "not visible in main text"
+   }
+  },
+  {
+   "candidate_id": "AKAP6_M1482I",
+   "gene": "AKAP6",
+   "aa_change": "M1482I",
+   "t_cell_subset": "CD8",
+   "rna": {
+    "state": "unknown",
+    "what_the_paper_reports": "No RNA/cDNA expression measurement for AKAP6 is reported in the main text.",
+    "where": "not visible in main text"
+   },
+   "hla_display": {
+    "state": "detected",
+    "what_the_paper_reports": "AKAP6 M1482I was directly identified as a mutated HLA-presented peptide ligand on native Mel15 tumour tissue by mass spectrometry, detected in two of four tissue probes.",
+    "where": "Results (Direct identification of mutated peptide ligands by MS) / Table 1"
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "what_the_paper_reports": "The patient's own PBMC did not expand AKAP6-specific T cells (only SYTL4 and NCAPG2 responded). AKAP6 M1482I was immunogenic only in a matched HEALTHY DONOR (line HD1-AKAP6), which does not count for the patient's own columns.",
+    "where": "Results / Figs 5d, 7a-e"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "No autologous tumor-cell recognition assay is reported for AKAP6 (and no autologous patient response was found at all).",
+    "where": "not visible in main text"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "No killing of the patient's own tumor cells is reported; the AKAP6 cytotoxicity experiments (Fig. 7e) used a healthy-donor T-cell line against minigene-transduced / peptide-pulsed LCL1, not the patient's tumor.",
+    "where": "not visible in main text"
+   }
+  }
+ ],
+ "headline_displayed_by_mass_spec": [
+  "SYTL4_S363F",
+  "RBPMS_P46L",
+  "SEC23A_P52L",
+  "MAPK3K9_E689K",
+  "H3F3C_T4I",
+  "NCAPG2_P333L",
+  "AKAP6_M1482I"
+ ],
+ "headline_peptide_reactive": [
+  "SYTL4_S363F",
+  "NCAPG2_P333L"
+ ],
+ "things_the_paper_reports_that_do_not_fit_the_five_columns": [
+  "AKAP6 M1482I was immunogenic only in a MATCHED HEALTHY DONOR (naive T cells, line HD1-AKAP6), not in the patient - healthy-donor response, does not count for patient columns",
+  "NOP16 P169L was a mutated ligand from a different patient (Mel8), also immunogenic only in a matched healthy donor - not a Mel15 candidate",
+  "Cytotoxicity / lysis assays (Figs 6i, 7d,e) were performed against minigene-transduced or peptide-pulsed LCL1 and T2 target cells, not against autologous tumor cells",
+  "NetMHC prediction / ranking of neoantigen candidates for Mel15 (e.g. SYTL4 rank 18 for HLA-B2705, AKAP6 rank 55 for HLA-A0301) - prediction, reported as poor ranking",
+  "Prolonged clinical benefit after Ipilimumab; progression of a single lung metastasis at ~day 796 with intense PD-L1 expression and T-cell exclusion",
+  "Detection of wild-type SYTL4 peptide in the Mel15 peptidome by MS",
+  "The paper states eight mutated peptide ligands were identified in Mel15, but only seven are named in the main text"
+ ],
+ "reader_uncertainties": [
+  "The paper says 8 mutated peptide ligands were identified in Mel15 but the main text names only 7 (SYTL4, RBPMS, SEC23A, MAPK3K9, H3F3C, NCAPG2, AKAP6); the 8th is not named in the main text (likely only in Table 1 / Supplementary, not visible).",
+  "Gene symbols recorded exactly as printed: 'MAPK3K9' and 'RBPMS' (the paper also spells it 'RPBMS' once in the Discussion).",
+  "SYTL4_S363F killing: cytotoxicity WAS measured (Fig. 6i) but against transduced/pulsed LCL1, not autologous tumor cells, so killing-of-own-tumor-cells classified unknown per the strict definition (detail recorded in note).",
+  "peptide_tcell for RBPMS, SEC23A, MAPK3K9, H3F3C, AKAP6 classified tested_not_detected because Fig. 5d screened PBMC against all eight epitopes and the text states only SYTL4 and NCAPG2 expanded ('but not for other peptides').",
+  "t_cell_subset: SYTL4 (HLA-B2705, T2-B27) and NCAPG2/AKAP6 (HLA-A0301, T2-A3, CD8-gated) inferred as CD8 from restriction/target cells; others not stated."
+ ]
+}

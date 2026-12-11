@@ -1,0 +1,68 @@
+{
+ "format": "qhl-vaccine-benchmark-weights/1",
+ "made_utc": "2026-12-07T15:39:56Z",
+ "k_median_number_predicting": 8.0,
+ "fold_weights_lopo": {
+  "3": {
+   "bias": -3.418,
+   "net_affinity": 0.5112,
+   "measured_affinity": 0.2931,
+   "tumor_abundance": 0.4653,
+   "binding_stability": 0.2615,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "2": {
+   "bias": -3.259,
+   "net_affinity": 0.755,
+   "measured_affinity": 0.4512,
+   "tumor_abundance": 0.5991,
+   "binding_stability": 0.1787,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "1": {
+   "bias": -3.2264,
+   "net_affinity": 0.5327,
+   "measured_affinity": 0.306,
+   "tumor_abundance": 0.2801,
+   "binding_stability": 0.2824,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "12": {
+   "bias": -3.1813,
+   "net_affinity": 0.7434,
+   "measured_affinity": 0.3238,
+   "tumor_abundance": 0.4551,
+   "binding_stability": 0.2187,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "16": {
+   "bias": -3.0699,
+   "net_affinity": 0.7331,
+   "measured_affinity": 0.3907,
+   "tumor_abundance": 0.4387,
+   "binding_stability": 0.2194,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "10": {
+   "bias": -3.1077,
+   "net_affinity": 0.519,
+   "measured_affinity": 0.4126,
+   "tumor_abundance": 0.5631,
+   "binding_stability": 0.1709,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  }
+ },
+ "note": "Non-negative weights on sign-oriented features; a 0 means the data did not support the published direction in that fold. Fit leave-one-patient-out."
+}

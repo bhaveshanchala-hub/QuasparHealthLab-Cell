@@ -1,0 +1,88 @@
+{
+ "format": "qhl-partner-sap/1",
+ "study": "partner-validation-1",
+ "status": "draft for partner review; becomes binding when its SHA-256 is written into the prediction lock record",
+ "question": "For tumour models from donors Helios has never seen, does choosing 3 of a laboratory's 10 planned compounds from each model's untreated RNA profile give a stronger measured response at about 0.625 uM than choosing them from compound and dose alone?",
+ "hypothesis_origin": "cell-pick-1 registered sensitivity analysis at PRISM dose code 2: RNA minus drug-and-dose -0.0070 [-0.0126, -0.0012] log2FC on 66 development donor groups. Five methods were compared at that dose in development; only the one frozen model below is tested here.",
+ "frozen_model": {
+  "bundle_format": "qhl-cell-pick-model/1",
+  "arrays_sha256": "35f95bdb65d6f9dcf2d641042e7adbc82f9fedf60b965241f2dbd2ca78fba182",
+  "gene_ids_sha256": "30129d7871360fde5121e2e665537dfa6b546ac9d871e36822f632d584df3ca0",
+  "method": "FamilyFit E2 expression model, three strongest predicted responses",
+  "units": "log2(TPM+1)",
+  "nothing_refit": true
+ },
+ "unit_of_analysis": "donor group (all models from one donor are averaged first)",
+ "eligibility": {
+  "overlaps_training_donors": "no",
+  "profile_present": true,
+  "min_gene_share": 0.9,
+  "primary_concentration_um": 0.625,
+  "concentration_tolerance": 0.1,
+  "panel_size": 10,
+  "min_replicate_wells": 2,
+  "compounds_supported_by_model_at_dose": true
+ },
+ "panel_rule": "If a model has more than 10 eligible compounds at the primary concentration, the 10 used are the first 10 by SHA-256 of 'panel:' + model_code + ':' + compound_id, fixed before any outcome exists.",
+ "methods": {
+  "rna": "frozen expression model on the model's own profile",
+  "drug_and_dose": "compound-and-dose training median (cell-blind); the comparator",
+  "constant_profile": "frozen expression model on one profile shared by all models (the gene-wise mean of all eligible partner profiles); falsification control",
+  "wrong_donor": "frozen expression model on the profile of a model from another donor group, assigned by a fixed derangement (donor groups ordered by SHA-256 of their code, each takes the next group's first model); falsification control"
+ },
+ "outcome": {
+  "file": "tumour_response.csv",
+  "value": "log2_fold_change: log2(treated / vehicle), same model and plate, median over replicate wells",
+  "qc": "rows with qc_pass = no are excluded; QC is decided by the laboratory before release",
+  "complete_panel_required": "a model enters only if all 10 panel compounds have a QC-passing outcome, so every method is scored on the same compounds"
+ },
+ "primary": {
+  "endpoint": "per donor group: mean log2FC of the RNA picks minus mean log2FC of the drug-and-dose picks (negative = RNA picks responded more strongly)",
+  "estimate": "mean over donor groups with a two-sided 95% t interval",
+  "mcid": 0.05,
+  "decision": [
+   {
+    "if": "fewer than 20 scored donor groups",
+    "then": "pilot only: report estimates, no conclusion"
+   },
+   {
+    "if": "95% interval upper bound < 0 and both falsification controls also have upper bound < 0",
+    "then": "RNA-guided picking is better"
+   },
+   {
+    "if": "95% interval upper bound < 0 but a falsification control does not exclude 0",
+    "then": "picks differ but the benefit is not shown to come from the donor's own profile"
+   },
+   {
+    "if": "90% interval lies inside (-0.05, +0.05)",
+    "then": "no practically meaningful benefit (equivalence)"
+   },
+   {
+    "if": "95% interval lower bound > 0",
+    "then": "RNA-guided picking is worse"
+   },
+   {
+    "else": "inconclusive"
+   }
+  ],
+  "practical_reading": "A 'better' result whose point estimate is above -0.05 is reported as statistically better but smaller than the minimum difference a laboratory would act on."
+ },
+ "secondary": [
+  "falsification contrasts: RNA minus constant-profile, RNA minus wrong-donor (95% t intervals) [scored by partner_study.py]",
+  "share of donor groups with at least one active pick (log2FC <= -1), per method [scored]",
+  "regret: mean of each method's 3 minus mean of the measured best 3 of 10, per method [scored]",
+  "sign test on donor-level differences (counts of negative, positive and identical) [counts scored; test computed from them]",
+  "detectable benefit at the observed SD, so a null result states what it could have detected [scored]",
+  "the same primary analysis at 10 uM when the panel includes it (cell-pick-1's registered primary, where RNA did not help) [not yet implemented: needs a second predict at dose code 0 before outcomes are released]",
+  "sensitivity excluding models with exposure more than 24 h from 120 h [not yet implemented]",
+  "descriptive only, no inference: per lineage, per model type [not yet implemented]"
+ ],
+ "separate_domains": {
+  "tumour_cell_response": "this plan",
+  "immune_recognition": "optional separate sub-study with its own plan; never pooled with tumour-cell response",
+  "retrospective_observations": "analysed only as a labelled retrospective replay, never as evidence for the primary question",
+  "clinical_outcomes": "not requested and refused"
+ },
+ "multiplicity": "One primary comparison. Secondary analyses are reported with unadjusted intervals and labelled secondary.",
+ "deviations": "Any change after the lock is recorded with its reason and reported next to the pre-specified result, which is always shown."
+}

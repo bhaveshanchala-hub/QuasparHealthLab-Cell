@@ -1,0 +1,97 @@
+{
+  "experiment_id": "qhl-vaccine-induced-1",
+  "endpoint": "vaccine-induced T-cell response: newly detected OR increased after vaccination vs a pre-vaccination baseline, per individually tested candidate (immunizing peptide)",
+  "distinct_from": "This is NOT pre-existing recognition (the TESLA / vaccine-feasibility-1 endpoint) and NOT a post-treatment tumor gene-expression change (helios-response-1 / GSE243545).",
+  "anchor_study": {
+    "name": "Ott et al. 2017, Nature (NeoVax)",
+    "title": "An immunogenic personal neoantigen vaccine for patients with melanoma",
+    "pmid": "28678778",
+    "pmcid": "PMC5577644",
+    "doi": "10.1038/nature22991",
+    "trial": "NCT01970358",
+    "source_access": "PMC open-access full text used for all counts below; Nature Excel/PDF supplementary files (Supplementary Information 1-7) are publisher-licensed and were NOT downloaded or committed.",
+    "attribution": "Facts retrieved via PubMed; cite DOI https://doi.org/10.1038/nature22991"
+  },
+  "patient_flow": {
+    "enrolled": 10,
+    "vaccines_generated": 8,
+    "vaccinated_and_immunogenicity_analyzed": 6,
+    "source": "Results para 1-2: 'Of the 10 patients enrolled, 8 ... 13-20 immunizing long peptides (IMP) per patient ... Six patients initiated vaccination ... each completed the full series of 5 priming and 2 booster vaccinations.' Extended Data Table 1 lists patients 1-6 (vaccinated) and 7-10 (not vaccinated)."
+  },
+  "candidate_unit": "immunizing long peptide (IMP, 15-30 aa). Assay peptides (ASP, 15-16mer) map to IMP for CD4; predicted class-I epitope peptides (EPT, 9-10mer) map to IMP for CD8.",
+  "individually_tested_candidates": {
+    "cd4_arm": {
+      "assay_peptides_tested": 297,
+      "imp_covered": 97,
+      "source": "Results: 'we tested 297 ASP across 6 patients, corresponding to 97 IMP'"
+    },
+    "cd8_arm": {
+      "epitope_peptides_tested": 173,
+      "imp_covered": 91,
+      "source": "Results: 'Of 173 9-10mer EPT tested, derived from 91 IMP'"
+    },
+    "unique_imp_across_patients": 97,
+    "note": "97 is the unique-IMP denominator used in the abstract ('97 unique neoantigens used across patients'). The CD8 arm covers 91 of these IMP via EPT."
+  },
+  "outcome_vaccine_induced": {
+    "cd4_responders_imp": {
+      "total": 58,
+      "of": 97,
+      "pct": 60,
+      "ex_vivo": 19,
+      "after_prestimulation_additional": 39,
+      "source": "Results: 'responses against ASP from 19 IMP ex vivo, and an additional 39 IMP after one round of pre-stimulation, for a total of 58 (60%) IMP'"
+    },
+    "cd8_responders_imp": {
+      "total": 15,
+      "of": 91,
+      "pct": 16,
+      "per_patient_range": "2-4",
+      "source": "Results: 'CD8+ T cells were reactive against EPT from 15 (16%) immunizing peptides (2-4 immunogenic peptides per patient)'"
+    },
+    "both_cd4_and_cd8": {
+      "pct_of_imp": 10,
+      "source": "Results: 'Notably, 10% of IMP elicited both CD8+ and CD4+ T cell responses.'"
+    }
+  },
+  "paired_pre_post_measurement": {
+    "present": true,
+    "nature": "de novo / newly detected: pre-vaccination responses were undetectable and became detectable post-vaccination.",
+    "sources": [
+      "Results: 'Ex vivo responses to these peptide pools were undetectable before vaccination but were already evident at the time of earliest sampling'",
+      "Results (CD8): 'Responses against these EPT pools were absent in pre-stimulated samples collected prior to vaccination, indicating the generation of new circulating CD8+ T cell responses following vaccination'",
+      "Extended Data Fig. 6a: 'matched pre- and 16 weeks post-vaccination samples for Patients 1-6' (per-ASP IFN-gamma ELISPOT)"
+    ],
+    "implication_for_modeling": "Because pre-vax per-candidate responses are essentially uniformly negative, a pre-vaccination T-cell measurement carries almost no predictive variance for this endpoint. The usable PRETREATMENT evidence is the tumor/sequence-derived inputs (predicted HLA binding, RNA expression, mutation class), not a pre-existing immune signal."
+  },
+  "pretreatment_inputs_per_candidate": {
+    "predicted_hla_binding": {
+      "predictor": "NetMHCpan v2.4 (class I); peptides prioritized by predicted affinity (<150 nM, then 150-500 nM)",
+      "is_the_standard_ranking": true,
+      "machine_readable_public": false,
+      "where": "Selection criteria in Methods ('Identification of target epitopes'); per-candidate IC50 shown only as a heatmap ring in Extended Data Fig. 8b (ring 1) and in Nature Excel supplements (Supplementary Information 5/6), not as open-access machine-readable per-row values."
+    },
+    "tumor_rna_expression": {
+      "unit": "TPM of the mutated allele (RNA-Seq); only expressed mutated alleles were eligible",
+      "machine_readable_public": false,
+      "where": "Methods ('Only sSNVs that demonstrated expression of the mutated allele were used'); per-candidate TPM shown as heatmap ring in Extended Data Fig. 8b (ring 2); exact values in licensed supplements."
+    },
+    "mutation_class": {
+      "values": ["neoORF", "sSNV anchor-residue", "sSNV non-anchor", "oncogene flag"],
+      "machine_readable_public": "partial",
+      "where": "Methods ranked selection criteria; per-candidate mapping in Extended Data Fig. 5 and Supplementary Information 5/6 (licensed)."
+    }
+  },
+  "sequencing_accession": {
+    "dbgap": "stated as 'currently applying for an accession number' at publication (Data availability statement); WES/RNA-Seq under dbGaP, controlled access.",
+    "note": "Raw sequencing is controlled-access; it is not needed for a retrospective candidate-level ranking if per-candidate inputs+outcome are obtained."
+  },
+  "pooled_or_untested_marked_unknown": {
+    "rule": "Pool-level (ASP-pool / EPT-pool) ELISPOT results and any IMP not individually deconvoluted are marked UNKNOWN, never scored as a confirmed negative. Only deconvoluted per-IMP calls (the 97 CD4 / 91 CD8 denominators) are usable candidate-level labels.",
+    "post_pd1_responses_excluded": "The additional responses reported for Patients 2 and 6 after pembrolizumab (Fig. 4c) are post-checkpoint, not vaccine-induced-only, and are excluded from the vaccine-induced endpoint."
+  },
+  "known_overlaps": {
+    "hu_2021_natmed": "Hu et al. 2021 Nat Med (PMID 33479501, DOI 10.1038/s41591-020-01206-4) is the long-term follow-up of THESE SAME NeoVax patients (overlap to be confirmed by the cohort audit). Treated as a follow-up report of the anchor cohort: must be kept out of any held-out test and out of training/retrieval if the anchor patients are held out."
+  },
+  "feasibility_note": "Candidate-level outcome labels for the vaccine-induced endpoint are derivable from the open record (counts above), but the per-candidate numeric PRETREATMENT inputs (binding IC50, expression TPM) are only in publisher-licensed supplements / figure heatmaps. A real ranking comparison therefore requires those per-candidate inputs to be placed under .data-cache/ by the user (never committed), exactly as for TESLA. n=6 patients also caps statistical power."
+}

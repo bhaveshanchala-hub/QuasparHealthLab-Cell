@@ -1,0 +1,3270 @@
+{
+ "format": "qhl-evidence-library-questions/1",
+ "about": "Scientific interpretation questions for the evidence library. Two writers drafted the questions from the library's claims; an independent judge, who did not see the writers' answer key, the category or which retrieval method proposed a claim, marked the claims that answer each question. The judge's marks are the answer key. All of this is automated reading, not expert review.",
+ "answer_key_rule": "gold_claims = claims marked acceptable by the independent judge (pooled judging over the top five claims of each untrained retriever plus the writer's key, shuffled). After the model was frozen, any claim a method ranked in its top three that no judge had seen was judged as well; that step can only add acceptable claims.",
+ "judging_statistics": {
+  "writer_and_judge_agree_on_answerable": 126,
+  "writer_key_fully_accepted": 87,
+  "writer_key_partly_or_fully_rejected": 5,
+  "writer_key_all_rejected": 0,
+  "judge_added_claims": 1,
+  "supplementary_added_claims": 0,
+  "relabelled": 0
+ },
+ "n_questions": 126,
+ "by_category": {
+  "direct": 34,
+  "contradictory_measurements": 20,
+  "different_specimens": 18,
+  "ambiguous_terminology": 18,
+  "unsupported_causal": 18,
+  "missing_evidence": 18
+ },
+ "questions": [
+  {
+   "id": "q1_001",
+   "category": "direct",
+   "question": "Of the somatic mutations a typical tumour carries, roughly how many are genuine drivers and what are the remainder considered to be?",
+   "gold_claims": [
+    "driver_vs_passenger_mutations"
+   ],
+   "writer_key": [
+    "driver_vs_passenger_mutations"
+   ],
+   "judge_note": "Only this entry gives the two-to-eight driver count and calls the rest passengers.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "driver_vs_passenger_mutations",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "somatic_calling_misses_low_allele_fraction"
+   ]
+  },
+  {
+   "id": "q1_002",
+   "category": "direct",
+   "question": "If only the tumour is sequenced, with no paired normal sample, how much of what gets reported as somatic is likely to be germline?",
+   "gold_claims": [
+    "tumor_only_sequencing_cannot_separate_germline_from_somatic"
+   ],
+   "writer_key": [
+    "tumor_only_sequencing_cannot_separate_germline_from_somatic"
+   ],
+   "judge_note": "Only entry on tumour-only sequencing; gives the 31% (panel) / 65% (exome) false-positive share when no matched normal is used.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "dda_shotgun_proteomics_samples_minority_of_peptides",
+    "driver_vs_passenger_mutations",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "panel_tmb_estimates_vary_between_assays",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "reference_mapping_bias_in_allele_specific_rnaseq",
+    "somatic_calling_misses_low_allele_fraction",
+    "tumor_only_sequencing_cannot_separate_germline_from_somatic"
+   ]
+  },
+  {
+   "id": "q1_003",
+   "category": "direct",
+   "question": "What do mutational signatures extracted from a tumour's mutation catalogue represent, and is the underlying cause known for each of them?",
+   "gold_claims": [
+    "mutational_signatures_reflect_processes_many_unknown"
+   ],
+   "writer_key": [
+    "mutational_signatures_reflect_processes_many_unknown"
+   ],
+   "judge_note": "States signatures reflect the mutational processes that produced them and that many are of unknown origin.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "driver_vs_passenger_mutations",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "panel_tmb_estimates_vary_between_assays",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "tme_cibersort_deconvolution_from_expression",
+    "tme_deconvolution_accuracy_depends_on_signatures",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q1_004",
+   "category": "direct",
+   "question": "Across tumours, what is the principal genomic source of imbalance in how strongly a gene's two alleles are transcribed?",
+   "gold_claims": [
+    "copy_number_alterations_drive_allele_specific_expression"
+   ],
+   "writer_key": [
+    "copy_number_alterations_drive_allele_specific_expression"
+   ],
+   "judge_note": "States somatic copy-number alterations are the major driver of allele-specific expression; the mapping-bias entry is a technical artefact, not a genomic source.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "driver_vs_passenger_mutations",
+    "het_cell_line_strains_differ_in_drug_response",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "pres_noncoding_regions_major_source_of_tumor_antigens",
+    "rec_exome_mining_mutated_antigens_melanoma",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "reference_mapping_bias_in_allele_specific_rnaseq",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q1_005",
+   "category": "direct",
+   "question": "Why do standard somatic variant callers tend to overlook point mutations that are present in just a minor share of the sampled cells?",
+   "gold_claims": [
+    "somatic_calling_misses_low_allele_fraction"
+   ],
+   "writer_key": [
+    "somatic_calling_misses_low_allele_fraction"
+   ],
+   "judge_note": "States that pre-MuTect callers miss low-allelic-fraction mutations present in a subset of cells due to heterogeneity or normal-cell contamination.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "her2_ihc_low_range_scoring_poor_concordance",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "reference_mapping_bias_in_allele_specific_rnaseq",
+    "somatic_calling_misses_low_allele_fraction"
+   ]
+  },
+  {
+   "id": "q1_006",
+   "category": "direct",
+   "question": "In a routine shotgun LC-MS run with data-dependent acquisition, roughly what share of the detectable peptide features is ever picked for fragmentation?",
+   "gold_claims": [
+    "dda_shotgun_proteomics_samples_minority_of_peptides"
+   ],
+   "writer_key": [
+    "dda_shotgun_proteomics_samples_minority_of_peptides"
+   ],
+   "judge_note": "Gives the figure directly: about 16% of >100,000 detectable peptide features targeted for MS/MS under DDA.",
+   "judged_claims": [
+    "dda_shotgun_proteomics_samples_minority_of_peptides",
+    "mrna_insufficient_to_predict_protein_yeast_classic",
+    "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_few_predicted_binders_confirmed_by_ms_mouse",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "pres_spliced_peptide_prevalence_reestimated_low",
+    "pres_trans_spliced_peptides_reported_frequent",
+    "tme_ifn_gamma_gep_necessary_not_sufficient",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q1_007",
+   "category": "direct",
+   "question": "How consistently do different pathologists tell apart HER2 immunostaining scores of 0 and 1+ when they score identical breast biopsy slides?",
+   "gold_claims": [
+    "her2_ihc_low_range_scoring_poor_concordance"
+   ],
+   "writer_key": [
+    "her2_ihc_low_range_scoring_poor_concordance"
+   ],
+   "judge_note": "Gives the 26% concordance between 0 and 1+ among 18 pathologists on the same breast biopsies; PD-L1 entries are a different marker and cancer.",
+   "judged_claims": [
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_miata_no_reporting_standards_for_t_cell_assays",
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "her2_ihc_low_range_scoring_poor_concordance",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "het_single_biopsy_underestimates_tumor_genomic_landscape",
+    "pdl1_ihc_assays_not_interchangeable_blueprint",
+    "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "tme_pdl1_ihc_heterogeneity_assay_discordance",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc"
+   ]
+  },
+  {
+   "id": "q1_008",
+   "category": "direct",
+   "question": "What does sequencing the mRNA footprints shielded by ribosomes reveal about control of protein output that mRNA abundance on its own would miss?",
+   "gold_claims": [
+    "ribosome_profiling_measures_translation_reveals_translational_control"
+   ],
+   "writer_key": [
+    "ribosome_profiling_measures_translation_reveals_translational_control"
+   ],
+   "judge_note": "Only ribosome-profiling entry; reports extensive translational control beyond mRNA level (other entries use different methods).",
+   "judged_claims": [
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "gene_specific_rna_to_protein_ratio_improves_prediction",
+    "mrna_insufficient_to_predict_protein_yeast_classic",
+    "protein_abundance_controlled_mainly_at_translation_schwanhausser",
+    "ribosome_profiling_measures_translation_reveals_translational_control",
+    "transcript_levels_alone_not_sufficient_to_predict_protein_review"
+   ]
+  },
+  {
+   "id": "q1_009",
+   "category": "direct",
+   "question": "Could apparent allelic imbalance at heterozygous sites in RNA-seq simply come from reads with the non-reference allele aligning less efficiently?",
+   "gold_claims": [
+    "reference_mapping_bias_in_allele_specific_rnaseq"
+   ],
+   "writer_key": [
+    "reference_mapping_bias_in_allele_specific_rnaseq"
+   ],
+   "judge_note": "Directly shows reference-allele mapping bias at heterozygous SNPs can produce apparent allelic imbalance.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "gene_fusion_neoantigen_response_despite_low_tmb",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "reference_mapping_bias_in_allele_specific_rnaseq",
+    "rnaseq_counts_reads_as_measure_of_transcript_prevalence",
+    "rnaseq_relative_expression_reliable_absolute_not",
+    "scrnaseq_does_not_measure_surface_protein",
+    "somatic_calling_misses_low_allele_fraction"
+   ]
+  },
+  {
+   "id": "q1_010",
+   "category": "direct",
+   "question": "How much can admixed non-malignant cells distort sample clustering or differential-expression calls made from bulk tumour transcriptomes?",
+   "gold_claims": [
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ],
+   "writer_key": [
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ],
+   "judge_note": "Directly reports the confounding effect of tumour purity on clustering and differential expression from bulk transcriptomes.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+    "pres_noncoding_regions_major_source_of_tumor_antigens",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rnaseq_counts_reads_as_measure_of_transcript_prevalence",
+    "scrnaseq_does_not_measure_surface_protein",
+    "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk",
+    "tme_cibersort_deconvolution_from_expression",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q1_011",
+   "category": "direct",
+   "question": "Which dedicated components, such as the invariant chain, does peptide loading onto HLA class II molecules depend on?",
+   "gold_claims": [
+    "reactome_r_hsa_2132295"
+   ],
+   "writer_key": [
+    "reactome_r_hsa_2132295"
+   ],
+   "judge_note": "Lists the class II-specific components (invariant chain CD74, HLA-DM, cathepsins, class II molecules).",
+   "judged_claims": [
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "pres_trans_spliced_peptides_reported_frequent",
+    "reactome_r_hsa_1236975",
+    "reactome_r_hsa_2132295",
+    "reactome_r_hsa_983169",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations"
+   ]
+  },
+  {
+   "id": "q1_012",
+   "category": "direct",
+   "question": "Which ligands bind PD-1 on T cells, and what does that binding do to the signal sent by the antigen receptor?",
+   "gold_claims": [
+    "reactome_r_hsa_389948"
+   ],
+   "writer_key": [
+    "reactome_r_hsa_389948"
+   ],
+   "judge_note": "Only entry naming PD-L1/PD-L2 as PD-1 ligands and stating engagement dampens the post-TCR signal; other PD-1 entries are clinical/biomarker findings.",
+   "judged_claims": [
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_few_predicted_binders_confirmed_by_ms_mouse",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "pres_monoallelic_ms_beats_affinity_predictors",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "reactome_r_hsa_202403",
+    "reactome_r_hsa_389948",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_exome_mining_mutated_antigens_melanoma",
+    "rec_neoantigen_fitness_model_predicts_survival",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "rec_pd1_circulating_neoantigen_specific_cd8",
+    "tme_ifn_gamma_gep_necessary_not_sufficient",
+    "tme_pd1_blockade_requires_preexisting_cd8"
+   ]
+  },
+  {
+   "id": "q1_013",
+   "category": "direct",
+   "question": "Did preclinical laboratory testing flag the cross-reactivity behind the toxicity of the affinity-engineered T-cell receptor against MAGE-A3, and what was the unintended target?",
+   "gold_claims": [
+    "rec_tcr_offtarget_cross_reactivity_preclinical_miss"
+   ],
+   "writer_key": [
+    "rec_tcr_offtarget_cross_reactivity_preclinical_miss"
+   ],
+   "judge_note": "States preclinical in vitro testing failed to reveal off-target activity and that Titin was the cross-recognised target.",
+   "judged_claims": [
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+    "endpoint_derma_mage_a3_melanoma_not_efficacious",
+    "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit",
+    "reactome_r_hsa_202403",
+    "rec_breast_til_mutant_proteins_complete_regression",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "rec_neotcr_signature_half_of_predicted_tcrs_reactive",
+    "rec_tcr_offtarget_cross_reactivity_preclinical_miss"
+   ]
+  },
+  {
+   "id": "q1_014",
+   "category": "direct",
+   "question": "Can unrelated healthy donors' T cells be raised against predicted melanoma neoepitopes that the patient's own infiltrating lymphocytes had ignored?",
+   "gold_claims": [
+    "rec_donor_repertoire_neoantigen_reactivity"
+   ],
+   "writer_key": [
+    "rec_donor_repertoire_neoantigen_reactivity"
+   ],
+   "judge_note": "Healthy-donor naive T cells responded to 11 of 57 predicted melanoma neoepitopes, many neglected by the patients' own TIL.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_exome_mining_mutated_antigens_melanoma",
+    "rec_kras_g12d_til_regression_then_progression",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "rec_pd1_circulating_neoantigen_specific_cd8"
+   ]
+  },
+  {
+   "id": "q1_015",
+   "category": "direct",
+   "question": "When receptors picked out by a transcriptional profile of neoantigen-reactive TIL were tested functionally, what proportion truly recognised tumour?",
+   "gold_claims": [
+    "rec_neotcr_signature_half_of_predicted_tcrs_reactive"
+   ],
+   "writer_key": [
+    "rec_neotcr_signature_half_of_predicted_tcrs_reactive"
+   ],
+   "judge_note": "Half of 73 signature-predicted TCR clonotypes recognised tumour antigens or autologous tumour when tested.",
+   "judged_claims": [
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "het_gbm_single_cells_vary_in_transcriptional_programs",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "reactome_r_hsa_202403",
+    "rec_breast_til_mutant_proteins_complete_regression",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_cd4_th1_mutation_specific_til_cholangiocarcinoma",
+    "rec_exome_mining_mutated_antigens_melanoma",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_kras_g12d_til_regression_then_progression",
+    "rec_neotcr_signature_half_of_predicted_tcrs_reactive",
+    "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk"
+   ]
+  },
+  {
+   "id": "q1_016",
+   "category": "direct",
+   "question": "Do CD3 and CD8 cell densities measured in the tumour core and at its invasive edge help estimate relapse risk in non-metastatic colon cancer?",
+   "gold_claims": [
+    "tme_immunoscore_predicts_colon_recurrence"
+   ],
+   "writer_key": [
+    "tme_immunoscore_predicts_colon_recurrence"
+   ],
+   "judge_note": "Immunoscore (CD3/CD8 densities in tumour and invasive margin) estimates recurrence risk in stage I-III colon cancer.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_dfs_os_strong_correlation_adjuvant_colon",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_b_cells_strongest_prognostic_factor_sarcoma",
+    "tme_foxp3lo_nonsuppressive_better_crc_prognosis",
+    "tme_immune_cold_regions_relapse_lung_adeno",
+    "tme_immunoscore_predicts_colon_recurrence",
+    "tme_macrophage_tcell_abundance_breast_prognosis",
+    "tme_pd1_blockade_requires_preexisting_cd8",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q1_017",
+   "category": "direct",
+   "question": "How reproducible across independent melanoma cohorts are stool-metagenome predictors of benefit from checkpoint inhibitors?",
+   "gold_claims": [
+    "tme_gut_microbiome_icb_limited_reproducibility"
+   ],
+   "writer_key": [
+    "tme_gut_microbiome_icb_limited_reproducibility"
+   ],
+   "judge_note": "Reports limited cross-cohort reproducibility of stool-metagenome signatures across five melanoma cohorts.",
+   "judged_claims": [
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_b2m_loh_enriched_in_icb_nonresponders",
+    "pres_hla_i_heterozygosity_improves_icb_survival",
+    "tme_b_cell_markers_differentiate_icb_responders",
+    "tme_gut_microbiome_icb_limited_reproducibility"
+   ]
+  },
+  {
+   "id": "q1_018",
+   "category": "direct",
+   "question": "In lung adenocarcinoma, is having several poorly infiltrated tumour regions tied to a greater chance of the cancer coming back?",
+   "gold_claims": [
+    "tme_immune_cold_regions_relapse_lung_adeno"
+   ],
+   "writer_key": [
+    "tme_immune_cold_regions_relapse_lung_adeno"
+   ],
+   "judge_note": "Lung adenocarcinomas with more than one immune-cold region had higher relapse risk; other lung entries do not address relapse.",
+   "judged_claims": [
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion",
+    "tme_immune_cold_regions_relapse_lung_adeno"
+   ]
+  },
+  {
+   "id": "q1_019",
+   "category": "contradictory_measurements",
+   "question": "Is the raw number of frameshift indels enough to flag likely checkpoint responders, or does it matter whether the altered transcripts survive nonsense-mediated decay?",
+   "gold_claims": [
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "nmd_escape_determines_whether_frameshifts_predict_response"
+   ],
+   "writer_key": [
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "nmd_escape_determines_whether_frameshifts_predict_response"
+   ],
+   "judge_note": "NMD entry says only NMD-escaping frameshifts predict response; the indel entry is the other side (raw frameshift count associated with response in melanoma cohorts).",
+   "judged_claims": [
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "nmd_escape_determines_whether_frameshifts_predict_response",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "pres_hla_i_heterozygosity_improves_icb_survival",
+    "reference_mapping_bias_in_allele_specific_rnaseq",
+    "somatic_calling_misses_low_allele_fraction",
+    "tme_b_cell_markers_differentiate_icb_responders",
+    "transcript_levels_alone_not_sufficient_to_predict_protein_review"
+   ]
+  },
+  {
+   "id": "q1_020",
+   "category": "contradictory_measurements",
+   "question": "Does calling a tumour TMB-high at ten mutations per megabase work as a checkpoint-response marker across every solid tumour type, or does it break down in some?",
+   "gold_claims": [
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types"
+   ],
+   "writer_key": [
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types"
+   ],
+   "judge_note": "KEYNOTE-158 supports the >=10 mut/Mb marker across ten tumour types, one entry shows TMB-high fails in some types, and one shows no universal cutoff across types.",
+   "judged_claims": [
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types"
+   ]
+  },
+  {
+   "id": "q1_021",
+   "category": "contradictory_measurements",
+   "question": "Can protein amounts be inferred from transcript levels once a per-gene scaling factor is used, or does mRNA still fail to track protein differences among colorectal tumours?",
+   "gold_claims": [
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "gene_specific_rna_to_protein_ratio_improves_prediction"
+   ],
+   "writer_key": [
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "gene_specific_rna_to_protein_ratio_improves_prediction"
+   ],
+   "judge_note": "The two sides asked about: gene-specific RNA-to-protein factor improves prediction, versus mRNA not predicting protein differences between colorectal tumours.",
+   "judged_claims": [
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "gene_specific_rna_to_protein_ratio_improves_prediction",
+    "mrna_insufficient_to_predict_protein_yeast_classic",
+    "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "protein_abundance_controlled_mainly_at_translation_schwanhausser",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_kras_g12d_til_regression_then_progression",
+    "transcript_levels_alone_not_sufficient_to_predict_protein_review",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q1_022",
+   "category": "contradictory_measurements",
+   "question": "Does the early yeast observation that equal mRNA levels can hide twenty-fold protein differences fit with later genome-wide mammalian data on what governs protein abundance?",
+   "gold_claims": [
+    "mrna_insufficient_to_predict_protein_yeast_classic",
+    "protein_abundance_controlled_mainly_at_translation_schwanhausser"
+   ],
+   "writer_key": [
+    "mrna_insufficient_to_predict_protein_yeast_classic",
+    "protein_abundance_controlled_mainly_at_translation_schwanhausser"
+   ],
+   "judge_note": "The yeast >20-fold observation and the genome-wide mammalian finding of predominantly translational control are the two halves of the comparison.",
+   "judged_claims": [
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "mrna_insufficient_to_predict_protein_yeast_classic",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "protein_abundance_controlled_mainly_at_translation_schwanhausser",
+    "ribosome_profiling_measures_translation_reveals_translational_control",
+    "transcript_levels_alone_not_sufficient_to_predict_protein_review"
+   ]
+  },
+  {
+   "id": "q1_023",
+   "category": "contradictory_measurements",
+   "question": "Can the different PD-L1 antibody assays be swapped for one another when scoring lung tumour cells, or does the call depend on which clone is used?",
+   "gold_claims": [
+    "pdl1_ihc_assays_not_interchangeable_blueprint",
+    "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+    "tme_pdl1_ihc_heterogeneity_assay_discordance"
+   ],
+   "writer_key": [
+    "pdl1_ihc_assays_not_interchangeable_blueprint",
+    "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+    "tme_pdl1_ihc_heterogeneity_assay_discordance"
+   ],
+   "judge_note": "All three compare PD-L1 antibody assays on NSCLC and show the result depends on the clone (SP142 lower; 37% reclassified; E1L3N vs SP142 discordance).",
+   "judged_claims": [
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "her2_ihc_low_range_scoring_poor_concordance",
+    "het_pdx_copy_number_evolution_differs_from_patient_tumors",
+    "pdl1_ihc_assays_not_interchangeable_blueprint",
+    "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+    "reactome_r_hsa_389948",
+    "tme_beta_catenin_t_cell_exclusion_resistance",
+    "tme_pdl1_ihc_heterogeneity_assay_discordance",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc"
+   ]
+  },
+  {
+   "id": "q1_024",
+   "category": "contradictory_measurements",
+   "question": "Are stromal fibroblasts consistently tumour-promoting and immune-excluding, or is there evidence that eliminating them can make a cancer more aggressive?",
+   "gold_claims": [
+    "tme_myofibroblast_depletion_worsens_pdac",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ],
+   "writer_key": [
+    "tme_myofibroblast_depletion_worsens_pdac",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ],
+   "judge_note": "Myofibroblast depletion made pancreatic cancer more aggressive (one side); fibroblast TGF-beta signature tied to checkpoint non-response (the adverse-fibroblast side).",
+   "judged_claims": [
+    "assay_elispot_vs_cytokine_flow_no_numeric_agreement",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_miata_no_reporting_standards_for_t_cell_assays",
+    "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "pres_noncoding_regions_major_source_of_tumor_antigens",
+    "rec_pdac_neoantigen_quality_not_quantity",
+    "tme_beta_catenin_t_cell_exclusion_resistance",
+    "tme_macrophage_tcell_abundance_breast_prognosis",
+    "tme_myofibroblast_depletion_worsens_pdac",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion",
+    "tme_tls_cd8_cd20_improved_survival_melanoma",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q1_025",
+   "category": "contradictory_measurements",
+   "question": "How far can immune-cell proportions obtained by deconvolving bulk tumour expression data be trusted, and does reliability differ between cell types?",
+   "gold_claims": [
+    "tme_deconvolution_accuracy_depends_on_signatures"
+   ],
+   "writer_key": [
+    "tme_cibersort_deconvolution_from_expression",
+    "tme_deconvolution_accuracy_depends_on_signatures"
+   ],
+   "judge_note": "The benchmark states deconvolution is accurate for well-defined cell-type signatures but not for fuzzy ones; the CIBERSORT entry only claims superiority over other methods.",
+   "judged_claims": [
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "pres_noncoding_regions_major_source_of_tumor_antigens",
+    "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk",
+    "tme_b_cell_markers_differentiate_icb_responders",
+    "tme_cibersort_deconvolution_from_expression",
+    "tme_deconvolution_accuracy_depends_on_signatures",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q1_026",
+   "category": "contradictory_measurements",
+   "question": "Do most patients with ovarian or gastrointestinal cancers carry infiltrating lymphocytes that react to their tumour's mutations, or are tumour-reactive receptors often missing despite infiltration?",
+   "gold_claims": [
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations"
+   ],
+   "writer_key": [
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations"
+   ],
+   "judge_note": "Two entries show most GI (62/75) and ovarian (5/7) patients have neoantigen-reactive TIL; one shows no tumour-reactive TCRs in 2 of 4 infiltrated ovarian/colorectal samples.",
+   "judged_claims": [
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_kras_g12d_til_regression_then_progression",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "tme_foxp3lo_nonsuppressive_better_crc_prognosis"
+   ]
+  },
+  {
+   "id": "q1_027",
+   "category": "contradictory_measurements",
+   "question": "Do virus-specific bystander CD8 T cells inside tumours look phenotypically distinct from tumour-reactive cells, or do the two overlap apart from a single marker?",
+   "gold_claims": [
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype"
+   ],
+   "writer_key": [
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype"
+   ],
+   "judge_note": "One entry reports overlapping phenotypes apart from CD39; the other reports virus-specific non-reactive cells as distinct (non-exhausted memory vs exhausted).",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_immunoscore_predicts_colon_recurrence",
+    "tme_pd1_blockade_requires_preexisting_cd8",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q1_028",
+   "category": "contradictory_measurements",
+   "question": "When tumours escape after patients receive infused T cells targeting neoantigens, do they shed the targeted mutation itself or the HLA allele that displays it?",
+   "gold_claims": [
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive"
+   ],
+   "writer_key": [
+    "rec_kras_g12d_til_regression_then_progression",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive"
+   ],
+   "judge_note": "Adoptive-transfer melanoma entry shows loss of the neoantigen via reduced expression or mutant-allele loss; no entry states HLA-allele loss after T-cell infusion (the KRAS entry gives no mechanism).",
+   "judged_claims": [
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "copy_number_alterations_drive_allele_specific_expression",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "nmd_escape_determines_whether_frameshifts_predict_response",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_exome_mining_mutated_antigens_melanoma",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "rec_kras_g12d_til_regression_then_progression",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "rec_pd1_circulating_neoantigen_specific_cd8"
+   ]
+  },
+  {
+   "id": "q1_029",
+   "category": "different_specimens",
+   "question": "For archival formalin-fixed blocks with fragmented RNA, is poly(A)-selected sequencing adequate, or does an exome-capture library give more dependable expression values?",
+   "gold_claims": [
+    "polya_rnaseq_limited_on_degraded_ffpe_rna"
+   ],
+   "writer_key": [
+    "polya_rnaseq_limited_on_degraded_ffpe_rna"
+   ],
+   "judge_note": "Directly compares poly(A) and exome-capture RNA-seq on degraded/FFPE RNA.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "panel_tmb_estimates_vary_between_assays",
+    "polya_rnaseq_limited_on_degraded_ffpe_rna",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "reference_mapping_bias_in_allele_specific_rnaseq",
+    "ribosome_profiling_measures_translation_reveals_translational_control",
+    "rnaseq_counts_reads_as_measure_of_transcript_prevalence",
+    "rnaseq_relative_expression_reliable_absolute_not",
+    "scrnaseq_does_not_measure_surface_protein",
+    "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk",
+    "tme_cibersort_deconvolution_from_expression"
+   ]
+  },
+  {
+   "id": "q1_030",
+   "category": "different_specimens",
+   "question": "Can neoantigen-specific CD8 T cells be picked up in the circulation of melanoma patients rather than only in tumour tissue, and in which PD-1 subset?",
+   "gold_claims": [
+    "rec_pd1_circulating_neoantigen_specific_cd8"
+   ],
+   "writer_key": [
+    "rec_pd1_circulating_neoantigen_specific_cd8"
+   ],
+   "judge_note": "Neoantigen-specific cells found in peripheral blood of 3 of 4 melanoma patients, in the CD8+PD-1+ but not PD-1- subset.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "rec_pd1_circulating_neoantigen_specific_cd8",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_b_cells_strongest_prognostic_factor_sarcoma",
+    "tme_immunoscore_predicts_colon_recurrence",
+    "tme_pd1_blockade_requires_preexisting_cd8"
+   ]
+  },
+  {
+   "id": "q1_031",
+   "category": "different_specimens",
+   "question": "Does the subtype assigned to a glioblastoma from its bulk expression profile hold for each of its cells when they are profiled individually?",
+   "gold_claims": [
+    "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk"
+   ],
+   "writer_key": [
+    "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk"
+   ],
+   "judge_note": "States bulk-derived glioblastoma subtype classifiers are variably expressed across individual cells of the same tumour.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_gbm_single_cells_vary_in_transcriptional_programs",
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+    "scrnaseq_does_not_measure_surface_protein",
+    "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk",
+    "tme_cibersort_deconvolution_from_expression",
+    "tme_ifn_gamma_gep_necessary_not_sufficient",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q1_032",
+   "category": "different_specimens",
+   "question": "Is the idea that beta-catenin activation keeps T cells out of melanomas supported by causal experiments in mice or only by correlation in patient samples?",
+   "gold_claims": [
+    "tme_beta_catenin_t_cell_exclusion_resistance"
+   ],
+   "writer_key": [
+    "tme_beta_catenin_t_cell_exclusion_resistance"
+   ],
+   "judge_note": "States the link is correlative in human melanoma samples and mechanistically shown in autochthonous mouse models.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "het_pdx_copy_number_evolution_differs_from_patient_tumors",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "tme_beta_catenin_t_cell_exclusion_resistance",
+    "tme_macrophage_tcell_abundance_breast_prognosis",
+    "tme_myofibroblast_depletion_worsens_pdac",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q1_033",
+   "category": "different_specimens",
+   "question": "In human tumour biopsies, has glucose depletion by cancer cells been shown to suppress interferon-gamma output from the infiltrating T cells?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "Only evidence on glucose competition suppressing IFN-gamma is a mouse sarcoma model; nothing from human tumour biopsies.",
+   "judged_claims": [
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "reactome_r_hsa_877300",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "tme_foxp3lo_nonsuppressive_better_crc_prognosis",
+    "tme_glucose_competition_restricts_t_cells",
+    "tme_ifn_gamma_gep_necessary_not_sufficient"
+   ]
+  },
+  {
+   "id": "q1_034",
+   "category": "different_specimens",
+   "question": "In primary human tumour tissue, as opposed to cultured cell lines, is protein abundance governed mainly by the rate of translation?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The translation-control finding is from a mouse fibroblast cell line and the human-tumour entries do not address translation rate, so nothing matches the specimen asked about.",
+   "judged_claims": [
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "gene_specific_rna_to_protein_ratio_improves_prediction",
+    "mrna_insufficient_to_predict_protein_yeast_classic",
+    "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "protein_abundance_controlled_mainly_at_translation_schwanhausser",
+    "ribosome_profiling_measures_translation_reveals_translational_control",
+    "transcript_levels_alone_not_sufficient_to_predict_protein_review"
+   ]
+  },
+  {
+   "id": "q1_035",
+   "category": "different_specimens",
+   "question": "How well do pathologists agree on low-range HER2 immunostaining scores in gastric cancer biopsies?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The only HER2 scoring-concordance entry is in breast cancer biopsies, not gastric.",
+   "judged_claims": [
+    "assay_miata_no_reporting_standards_for_t_cell_assays",
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "her2_ihc_low_range_scoring_poor_concordance",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "pdl1_ihc_assays_not_interchangeable_blueprint",
+    "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "scrnaseq_does_not_measure_surface_protein",
+    "tme_pdl1_ihc_heterogeneity_assay_discordance",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q1_036",
+   "category": "different_specimens",
+   "question": "In melanoma, what proportion of the single-base substitutions found in tumour DNA can also be seen in reads from the tumour's RNA?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The only DNA-to-RNA expressed-substitution figure (59%) is from breast cancer, not melanoma.",
+   "judged_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "copy_number_alterations_drive_allele_specific_expression",
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+    "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "reference_mapping_bias_in_allele_specific_rnaseq",
+    "rnaseq_relative_expression_reliable_absolute_not",
+    "tme_b_cell_markers_differentiate_icb_responders"
+   ]
+  },
+  {
+   "id": "q1_037",
+   "category": "different_specimens",
+   "question": "In primary cutaneous melanomas that have not spread, is co-localisation of B cells with CD8 T cells linked to longer survival?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The B-cell/CD8 co-occurrence survival result is in metastatic melanoma, not non-metastatic primary cutaneous melanoma.",
+   "judged_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "het_ccrcc_monoclonal_primaries_spread_rapidly_heterogeneous_primaries_slowly",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "rec_neoantigen_fitness_model_predicts_survival",
+    "rec_pd1_circulating_neoantigen_specific_cd8",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_b_cell_markers_differentiate_icb_responders",
+    "tme_b_cells_strongest_prognostic_factor_sarcoma",
+    "tme_immunoscore_predicts_colon_recurrence",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q1_038",
+   "category": "ambiguous_terminology",
+   "question": "Does a single-cell transcriptome alone tell us whether a T cell expresses PD-1 as protein on its surface, or is an antibody readout needed?",
+   "gold_claims": [
+    "scrnaseq_does_not_measure_surface_protein"
+   ],
+   "writer_key": [
+    "scrnaseq_does_not_measure_surface_protein"
+   ],
+   "judge_note": "States scRNA-seq alone does not give cell-surface protein levels and an antibody-based modality (CITE-seq) is needed.",
+   "judged_claims": [
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "her2_ihc_low_range_scoring_poor_concordance",
+    "pdl1_ihc_assays_not_interchangeable_blueprint",
+    "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "reactome_r_hsa_202403",
+    "reactome_r_hsa_389948",
+    "rec_pd1_circulating_neoantigen_specific_cd8",
+    "scrnaseq_does_not_measure_surface_protein",
+    "tme_beta_catenin_t_cell_exclusion_resistance",
+    "tme_pdl1_ihc_heterogeneity_assay_discordance",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc"
+   ]
+  },
+  {
+   "id": "q1_039",
+   "category": "ambiguous_terminology",
+   "question": "Where early lung cancers are heavily infiltrated by lymphocytes, is expression of predicted neoantigens lowered at the transcript level, and through what epigenetic route?",
+   "gold_claims": [
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation"
+   ],
+   "writer_key": [
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion"
+   ],
+   "judge_note": "Gives both parts: depletion of expressed neoantigens in immune-infiltrated early NSCLC regions and promoter hypermethylation as the epigenetic mechanism.",
+   "judged_claims": [
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion",
+    "transcript_levels_alone_not_sufficient_to_predict_protein_review"
+   ]
+  },
+  {
+   "id": "q1_040",
+   "category": "ambiguous_terminology",
+   "question": "After infusion of mutation-reactive helper T cells in a bile duct cancer patient, was there a response in the clinical sense of lesions shrinking?",
+   "gold_claims": [
+    "rec_cd4_th1_mutation_specific_til_cholangiocarcinoma"
+   ],
+   "writer_key": [
+    "rec_cd4_th1_mutation_specific_til_cholangiocarcinoma"
+   ],
+   "judge_note": "Reports decrease in target lesions and later tumour regression after transfer of mutation-reactive Th1 cells in a cholangiocarcinoma patient.",
+   "judged_claims": [
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "endpoint_recist11_objective_response_and_progression",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "rec_breast_til_mutant_proteins_complete_regression",
+    "rec_cd4_th1_mutation_specific_til_cholangiocarcinoma",
+    "rec_exome_mining_mutated_antigens_melanoma",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_kras_g12d_til_regression_then_progression",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ]
+  },
+  {
+   "id": "q1_041",
+   "category": "ambiguous_terminology",
+   "question": "Which signalling components must a tumour cell retain for an IFN-gamma response, meaning the cellular reaction to the cytokine and not a patient's clinical response?",
+   "gold_claims": [
+    "reactome_r_hsa_877300"
+   ],
+   "writer_key": [
+    "reactome_r_hsa_877300"
+   ],
+   "judge_note": "Names the IFN-gamma signalling components (receptor, JAK1, JAK2, STAT1) for the cellular response.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_miata_no_reporting_standards_for_t_cell_assays",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "reactome_r_hsa_202403",
+    "reactome_r_hsa_877300",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "tme_b_cells_strongest_prognostic_factor_sarcoma",
+    "tme_glucose_competition_restricts_t_cells",
+    "tme_ifn_gamma_gep_necessary_not_sufficient",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ]
+  },
+  {
+   "id": "q1_042",
+   "category": "ambiguous_terminology",
+   "question": "Is checkpoint benefit linked to clonal mutations in the sense of alterations shared by every cancer cell, rather than to T-cell clonal expansion?",
+   "gold_claims": [
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens"
+   ],
+   "writer_key": [
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant"
+   ],
+   "judge_note": "All three link checkpoint benefit to tumour-clonal (vs subclonal) mutations/neoantigens, i.e. the cancer-cell sense of clonal rather than T-cell clonality.",
+   "judged_claims": [
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_ccrcc_monoclonal_primaries_spread_rapidly_heterogeneous_primaries_slowly",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion"
+   ]
+  },
+  {
+   "id": "q1_043",
+   "category": "ambiguous_terminology",
+   "question": "In atezolizumab-treated bladder cancer, is response tied to burden in the sense of mutation or neoantigen load rather than the amount of disease?",
+   "gold_claims": [
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ],
+   "writer_key": [
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ],
+   "judge_note": "In atezolizumab-treated metastatic urothelial cancer, response was associated with high neoantigen or tumour mutation burden.",
+   "judged_claims": [
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "gene_fusion_neoantigen_response_despite_low_tmb",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "rec_pdac_neoantigen_quality_not_quantity",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_myofibroblast_depletion_worsens_pdac",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ]
+  },
+  {
+   "id": "q1_044",
+   "category": "ambiguous_terminology",
+   "question": "Which categories of genes make up the transcriptional signature, as distinct from a mutational one, that tracks with pembrolizumab benefit across tumour types?",
+   "gold_claims": [
+    "tme_ifn_gamma_gep_necessary_not_sufficient"
+   ],
+   "writer_key": [
+    "tme_ifn_gamma_gep_necessary_not_sufficient"
+   ],
+   "judge_note": "Gives the gene categories of the pan-tumour T cell-inflamed expression profile tied to pembrolizumab benefit.",
+   "judged_claims": [
+    "driver_gene_calls_confounded_by_mutation_rate_heterogeneity",
+    "driver_vs_passenger_mutations",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "rec_neotcr_signature_half_of_predicted_tcrs_reactive",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_b_cells_strongest_prognostic_factor_sarcoma",
+    "tme_ifn_gamma_gep_necessary_not_sufficient",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc"
+   ]
+  },
+  {
+   "id": "q1_045",
+   "category": "ambiguous_terminology",
+   "question": "Which pathway handles presentation, in the antigen-display sense, of proteins a cell has internalised from its surroundings onto HLA class I?",
+   "gold_claims": [
+    "reactome_r_hsa_1236975"
+   ],
+   "writer_key": [
+    "reactome_r_hsa_1236975"
+   ],
+   "judge_note": "Names cross-presentation as the route for externally acquired antigen onto HLA class I.",
+   "judged_claims": [
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "reactome_r_hsa_1236975",
+    "reactome_r_hsa_202403",
+    "reactome_r_hsa_2132295",
+    "reactome_r_hsa_877300",
+    "reactome_r_hsa_983169"
+   ]
+  },
+  {
+   "id": "q1_046",
+   "category": "ambiguous_terminology",
+   "question": "Is display of a peptide on HLA the same thing as T-cell recognition, or does recognition specifically mean receptor engagement that starts signalling?",
+   "gold_claims": [
+    "reactome_r_hsa_202403"
+   ],
+   "writer_key": [
+    "reactome_r_hsa_202403"
+   ],
+   "judge_note": "Explicitly states recognition is the receptor-peptide-HLA contact that starts TCR signalling, not peptide display alone.",
+   "judged_claims": [
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+    "endpoint_historical_control_trials_high_sensitivity_low_specificity",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "pres_trans_spliced_peptides_reported_frequent",
+    "reactome_r_hsa_202403",
+    "reactome_r_hsa_2132295",
+    "reactome_r_hsa_389948",
+    "reactome_r_hsa_877300",
+    "reactome_r_hsa_983169",
+    "rec_kras_g12d_til_regression_then_progression",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "rec_tcr_offtarget_cross_reactivity_preclinical_miss"
+   ]
+  },
+  {
+   "id": "q1_047",
+   "category": "unsupported_causal",
+   "question": "Does finding that infused melanoma TIL recognised mutated antigens prove that those T cells caused the tumour regressions which followed?",
+   "gold_claims": [
+    "rec_exome_mining_mutated_antigens_melanoma"
+   ],
+   "writer_key": [
+    "rec_exome_mining_mutated_antigens_melanoma"
+   ],
+   "judge_note": "The melanoma TIL entry reports only an association between mutated-antigen-reactive TIL lines and regression, which is what the evidence shows.",
+   "judged_claims": [
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "rec_cd4_th1_mutation_specific_til_cholangiocarcinoma",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_exome_mining_mutated_antigens_melanoma",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations"
+   ]
+  },
+  {
+   "id": "q1_048",
+   "category": "unsupported_causal",
+   "question": "If a colorectal tumour is densely packed with CD8 T cells, does that prove those cells are actually recognising the cancer?",
+   "gold_claims": [
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity"
+   ],
+   "writer_key": [
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_bystander_cd8_til_lack_cd39"
+   ],
+   "judge_note": "Both include colorectal cancer and show infiltrating CD8 T cells are often not tumour-reactive (about 10% reactive; bystander virus-specific TILs).",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_b_cells_strongest_prognostic_factor_sarcoma",
+    "tme_foxp3lo_nonsuppressive_better_crc_prognosis",
+    "tme_immunoscore_predicts_colon_recurrence",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q1_049",
+   "category": "unsupported_causal",
+   "question": "Does a frameshift mutation seen in tumour DNA guarantee that the cell actually produces the corresponding novel peptide?",
+   "gold_claims": [
+    "nmd_escape_determines_whether_frameshifts_predict_response"
+   ],
+   "writer_key": [
+    "nmd_escape_determines_whether_frameshifts_predict_response"
+   ],
+   "judge_note": "States a frameshift in DNA does not guarantee an expressed neo-peptide because the transcript may be degraded by NMD; the substitution-expression entry is not about frameshifts.",
+   "judged_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "driver_vs_passenger_mutations",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "gene_fusion_neoantigen_response_despite_low_tmb",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "nmd_escape_determines_whether_frameshifts_predict_response",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue"
+   ]
+  },
+  {
+   "id": "q1_050",
+   "category": "unsupported_causal",
+   "question": "Does one complete remission in a low-mutation head and neck tumour prove that its fusion-derived neoantigen was what drove the checkpoint response?",
+   "gold_claims": [
+    "gene_fusion_neoantigen_response_despite_low_tmb"
+   ],
+   "writer_key": [
+    "gene_fusion_neoantigen_response_despite_low_tmb"
+   ],
+   "judge_note": "The single-case entry shows the fusion neoantigen elicited a T-cell response in one responder, i.e. what the evidence does and does not establish.",
+   "judged_claims": [
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "gene_fusion_neoantigen_response_despite_low_tmb",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "nmd_escape_determines_whether_frameshifts_predict_response",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "pres_hla_i_heterozygosity_improves_icb_survival",
+    "rec_breast_til_mutant_proteins_complete_regression",
+    "rec_cd4_th1_mutation_specific_til_cholangiocarcinoma",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ]
+  },
+  {
+   "id": "q1_051",
+   "category": "unsupported_causal",
+   "question": "If mass spectrometry finds no peptide carrying a given mutation, does that prove the mutant protein is not being made?",
+   "gold_claims": [
+    "dda_shotgun_proteomics_samples_minority_of_peptides",
+    "ms_proteomics_rarely_detects_exome_variants_at_protein_level"
+   ],
+   "writer_key": [
+    "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+    "dda_shotgun_proteomics_samples_minority_of_peptides"
+   ],
+   "judge_note": "Show MS detects only a small share of exome variants/peptide features even for highly expressed genes, so non-detection is not proof of absence.",
+   "judged_claims": [
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "dda_shotgun_proteomics_samples_minority_of_peptides",
+    "mrna_insufficient_to_predict_protein_yeast_classic",
+    "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+    "nmd_escape_determines_whether_frameshifts_predict_response",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_few_predicted_binders_confirmed_by_ms_mouse",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "pres_spliced_peptide_prevalence_reestimated_low"
+   ]
+  },
+  {
+   "id": "q1_052",
+   "category": "unsupported_causal",
+   "question": "Does a high macrophage count in a patient's breast tumour cause poorer survival, or is the link only prognostic with causal tests confined to mice?",
+   "gold_claims": [
+    "tme_macrophage_tcell_abundance_breast_prognosis"
+   ],
+   "writer_key": [
+    "tme_macrophage_tcell_abundance_breast_prognosis"
+   ],
+   "judge_note": "Shows macrophage abundance is a prognostic indicator in human breast cancer, with the interventional (CSF1R blockade) evidence in mouse models only.",
+   "judged_claims": [
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "het_pdx_copy_number_evolution_differs_from_patient_tumors",
+    "pres_b2m_loh_enriched_in_icb_nonresponders",
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "rec_neoantigen_fitness_model_predicts_survival",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tme_b_cells_strongest_prognostic_factor_sarcoma",
+    "tme_macrophage_tcell_abundance_breast_prognosis",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q1_053",
+   "category": "unsupported_causal",
+   "question": "Does loss of STK11 cause lung adenocarcinomas to resist PD-1 blockade?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry mentions STK11.",
+   "judged_claims": [
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "pdl1_ihc_assays_not_interchangeable_blueprint",
+    "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "reactome_r_hsa_389948",
+    "rec_neoantigen_fitness_model_predicts_survival",
+    "tme_b_cells_strongest_prognostic_factor_sarcoma",
+    "tme_pd1_blockade_requires_preexisting_cd8",
+    "tme_pdl1_ihc_heterogeneity_assay_discordance",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc"
+   ]
+  },
+  {
+   "id": "q1_054",
+   "category": "unsupported_causal",
+   "question": "Does PTEN deletion in melanoma cells cause T cells to be shut out of the tumour?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry mentions PTEN; the only tumour-intrinsic T-cell-exclusion entry concerns beta-catenin.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "copy_number_alterations_drive_allele_specific_expression",
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_exome_mining_mutated_antigens_melanoma",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "tme_b_cell_markers_differentiate_icb_responders",
+    "tme_beta_catenin_t_cell_exclusion_resistance",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q1_055",
+   "category": "unsupported_causal",
+   "question": "Does lactate build-up in the tumour cause macrophages to adopt a suppressive state that blocks T-cell killing?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry concerns lactate or macrophage polarisation; the closest is glucose competition restricting T cells in mice.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "copy_number_alterations_drive_allele_specific_expression",
+    "gene_fusion_neoantigen_response_despite_low_tmb",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "rnaseq_relative_expression_reliable_absolute_not",
+    "tme_foxp3lo_nonsuppressive_better_crc_prognosis",
+    "tme_glucose_competition_restricts_t_cells",
+    "tme_macrophage_tcell_abundance_breast_prognosis"
+   ]
+  },
+  {
+   "id": "q1_056",
+   "category": "unsupported_causal",
+   "question": "Does irradiating a single lesion cause immune-mediated shrinkage of distant, untreated metastases in patients on checkpoint inhibitors?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry addresses radiotherapy or abscopal effects.",
+   "judged_claims": [
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "rec_breast_til_mutant_proteins_complete_regression",
+    "rec_kras_g12d_til_regression_then_progression",
+    "tme_gut_microbiome_icb_limited_reproducibility"
+   ]
+  },
+  {
+   "id": "q1_057",
+   "category": "missing_evidence",
+   "question": "What read depth is needed for a somatic caller to reliably detect a point mutation present at five percent allele fraction?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The MuTect entry mentions depth and allele-fraction benchmarking but gives no read-depth requirement for 5% allele fraction.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "her2_ihc_low_range_scoring_poor_concordance",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "reference_mapping_bias_in_allele_specific_rnaseq",
+    "somatic_calling_misses_low_allele_fraction"
+   ]
+  },
+  {
+   "id": "q1_058",
+   "category": "missing_evidence",
+   "question": "How closely does mutational burden estimated from plasma cell-free DNA agree with the value measured on tumour tissue?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry compares plasma cell-free DNA TMB with tissue TMB; candidates cover tissue panels, regions and ctDNA positivity only.",
+   "judged_claims": [
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "panel_tmb_estimates_vary_between_assays",
+    "somatic_calling_misses_low_allele_fraction",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_cibersort_deconvolution_from_expression",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ]
+  },
+  {
+   "id": "q1_059",
+   "category": "missing_evidence",
+   "question": "Is the APOBEC mutational signature linked to longer survival on checkpoint inhibitors in bladder cancer?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The APOBEC entry concerns signature origins only; nothing links APOBEC signature to checkpoint survival in bladder cancer.",
+   "judged_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "endpoint_derma_mage_a3_melanoma_not_efficacious",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "pres_hla_i_heterozygosity_improves_icb_survival",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "rec_neoantigen_fitness_model_predicts_survival",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_gut_microbiome_icb_limited_reproducibility"
+   ]
+  },
+  {
+   "id": "q1_060",
+   "category": "missing_evidence",
+   "question": "What proportion of endometrial carcinomas carry a mutation in the exonuclease domain of POLE?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry reports POLE exonuclease-domain mutation frequency in endometrial carcinoma.",
+   "judged_claims": [
+    "driver_vs_passenger_mutations",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "nmd_escape_determines_whether_frameshifts_predict_response",
+    "panel_tmb_estimates_vary_between_assays",
+    "pdl1_ihc_assays_not_interchangeable_blueprint",
+    "reactome_r_hsa_202403",
+    "somatic_calling_misses_low_allele_fraction",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ]
+  },
+  {
+   "id": "q1_061",
+   "category": "missing_evidence",
+   "question": "How many protein molecules are made per transcript for CD274, the gene encoding PD-L1?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The RNA-to-protein ratio entry gives only a range across genes, with no figure for CD274/PD-L1.",
+   "judged_claims": [
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "gene_specific_rna_to_protein_ratio_improves_prediction",
+    "pdl1_ihc_assays_not_interchangeable_blueprint",
+    "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+    "protein_abundance_controlled_mainly_at_translation_schwanhausser",
+    "reactome_r_hsa_389948",
+    "rec_bystander_cd8_til_lack_cd39",
+    "scrnaseq_does_not_measure_surface_protein",
+    "tme_pdl1_ihc_heterogeneity_assay_discordance",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc",
+    "transcript_levels_alone_not_sufficient_to_predict_protein_review"
+   ]
+  },
+  {
+   "id": "q1_062",
+   "category": "missing_evidence",
+   "question": "What minimum quantity of input RNA does capture-based RNA sequencing need to give dependable expression values from fixed tissue?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The capture RNA-seq entry gives no minimum input RNA quantity.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "gene_fusion_neoantigen_response_despite_low_tmb",
+    "gene_specific_rna_to_protein_ratio_improves_prediction",
+    "het_gbm_single_cells_vary_in_transcriptional_programs",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "panel_tmb_estimates_vary_between_assays",
+    "polya_rnaseq_limited_on_degraded_ffpe_rna",
+    "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion",
+    "rnaseq_counts_reads_as_measure_of_transcript_prevalence",
+    "rnaseq_relative_expression_reliable_absolute_not",
+    "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk",
+    "tme_cibersort_deconvolution_from_expression",
+    "tme_deconvolution_accuracy_depends_on_signatures",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q1_063",
+   "category": "missing_evidence",
+   "question": "How well do antibody-derived tag counts from CITE-seq agree with flow cytometry for the same surface markers?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The CITE-seq entry only says scRNA-seq lacks surface protein information; no ADT-versus-flow agreement is reported.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_elispot_vs_cytokine_flow_no_numeric_agreement",
+    "assay_ics_between_laboratory_cv_over_60_percent",
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+    "her2_ihc_low_range_scoring_poor_concordance",
+    "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+    "scrnaseq_does_not_measure_surface_protein",
+    "tme_b_cell_markers_differentiate_icb_responders"
+   ]
+  },
+  {
+   "id": "q1_064",
+   "category": "missing_evidence",
+   "question": "Does adding CD103 to CD39 improve the identification of tumour-specific CD8 T cells among infiltrating lymphocytes?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The bystander-TIL entry covers CD39 alone; nothing addresses adding CD103.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_kras_g12d_til_regression_then_progression",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "rec_pd1_circulating_neoantigen_specific_cd8",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_immunoscore_predicts_colon_recurrence",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q1_065",
+   "category": "missing_evidence",
+   "question": "Does the M2 macrophage fraction estimated by CIBERSORT predict checkpoint inhibitor benefit in renal cell carcinoma?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "CIBERSORT entry is method validation only; nothing on M2 fraction and checkpoint benefit in renal cell carcinoma.",
+   "judged_claims": [
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "het_ccrcc_monoclonal_primaries_spread_rapidly_heterogeneous_primaries_slowly",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "het_single_biopsy_underestimates_tumor_genomic_landscape",
+    "nmd_escape_determines_whether_frameshifts_predict_response",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tme_cibersort_deconvolution_from_expression",
+    "tme_macrophage_tcell_abundance_breast_prognosis"
+   ]
+  },
+  {
+   "id": "q1_066",
+   "category": "missing_evidence",
+   "question": "What is the typical serum half-life of nivolumab in treated patients?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No pharmacokinetic entry; nivolumab half-life is not given anywhere in the pool.",
+   "judged_claims": [
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "driver_vs_passenger_mutations",
+    "endpoint_guarantee_time_bias_groups_defined_during_follow_up",
+    "endpoint_ipilimumab_os_gain_vs_gp100_comparator_no_gain_from_adding_gp100",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "protein_abundance_controlled_mainly_at_translation_schwanhausser",
+    "rec_neoantigen_fitness_model_predicts_survival",
+    "rec_neotcr_signature_half_of_predicted_tcrs_reactive",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_ifn_gamma_gep_necessary_not_sufficient",
+    "tme_pd1_blockade_requires_preexisting_cd8",
+    "tme_pdl1_ihc_heterogeneity_assay_discordance",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc"
+   ]
+  },
+  {
+   "id": "q2_001",
+   "category": "direct",
+   "question": "In metastatic kidney cancer, do primaries dominated by one clone spread faster and more widely than primaries containing many subclones?",
+   "gold_claims": [
+    "het_ccrcc_monoclonal_primaries_spread_rapidly_heterogeneous_primaries_slowly"
+   ],
+   "writer_key": [
+    "het_ccrcc_monoclonal_primaries_spread_rapidly_heterogeneous_primaries_slowly"
+   ],
+   "judge_note": "TRACERx Renal entry: monoclonal primaries showed rapid multi-site spread, highly heterogeneous primaries attenuated progression.",
+   "judged_claims": [
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "het_ccrcc_monoclonal_primaries_spread_rapidly_heterogeneous_primaries_slowly",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_gbm_single_cells_vary_in_transcriptional_programs",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_pdx_copy_number_evolution_differs_from_patient_tumors",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "het_single_biopsy_underestimates_tumor_genomic_landscape",
+    "pres_few_predicted_binders_confirmed_by_ms_mouse",
+    "rec_cd4_th1_mutation_specific_til_cholangiocarcinoma",
+    "rec_neoantigen_fitness_model_predicts_survival"
+   ]
+  },
+  {
+   "id": "q2_002",
+   "category": "direct",
+   "question": "In immunocompetent mice, are cancer cells bearing a strongly antigenic peptide still rejected when only a small proportion of the tumour carries it?",
+   "gold_claims": [
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice"
+   ],
+   "writer_key": [
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice"
+   ],
+   "judge_note": "Shows immunogenic antigens are not rejected in immunocompetent mice when the clonal fraction is low.",
+   "judged_claims": [
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "het_cell_line_strains_differ_in_drug_response",
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_mouse_sarcoma_tcell_dependent_immunoediting",
+    "rec_tcr_offtarget_cross_reactivity_preclinical_miss",
+    "tme_macrophage_tcell_abundance_breast_prognosis"
+   ]
+  },
+  {
+   "id": "q2_003",
+   "category": "direct",
+   "question": "Do melanomas that look MITF-high as a whole still contain malignant cells in an MITF-low, AXL-high state?",
+   "gold_claims": [
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells"
+   ],
+   "writer_key": [
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells"
+   ],
+   "judge_note": "States MITF-high melanomas also contained MITF-low, AXL-high malignant cells in every tumour.",
+   "judged_claims": [
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "het_gbm_single_cells_vary_in_transcriptional_programs",
+    "het_melanoma_tumors_contain_mitf_high_and_axl_high_cells",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "pres_b2m_loh_enriched_in_icb_nonresponders",
+    "rec_pd1_circulating_neoantigen_specific_cd8",
+    "scrnaseq_does_not_measure_surface_protein",
+    "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_b_cell_markers_differentiate_icb_responders",
+    "tme_b_cells_strongest_prognostic_factor_sarcoma",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q2_004",
+   "category": "direct",
+   "question": "When a glioblastoma is sampled at several separate sites, do the fragments usually fall into one molecular subtype or different ones?",
+   "gold_claims": [
+    "het_gbm_different_subtypes_within_one_tumor"
+   ],
+   "writer_key": [
+    "het_gbm_different_subtypes_within_one_tumor"
+   ],
+   "judge_note": "Multi-site sampling showed most patients had different glioblastoma subtypes within the same tumour.",
+   "judged_claims": [
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_ccrcc_monoclonal_primaries_spread_rapidly_heterogeneous_primaries_slowly",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_gbm_single_cells_vary_in_transcriptional_programs",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "scrnaseq_does_not_measure_surface_protein",
+    "single_cell_rnaseq_reveals_heterogeneity_hidden_in_bulk",
+    "tme_cibersort_deconvolution_from_expression",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q2_005",
+   "category": "direct",
+   "question": "Is there a reference collection of HLA-bound peptides from healthy human tissues against which tumour ligands can be checked for tumour-restricted status?",
+   "gold_claims": [
+    "pres_benign_reference_ligandome_hla_ligand_atlas"
+   ],
+   "writer_key": [
+    "pres_benign_reference_ligandome_hla_ligand_atlas"
+   ],
+   "judge_note": "Describes the HLA Ligand Atlas of benign-tissue immunopeptidomes as a reference for tumour-restricted targets.",
+   "judged_claims": [
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_monoallelic_ms_beats_affinity_predictors",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "pres_trans_spliced_peptides_reported_frequent"
+   ]
+  },
+  {
+   "id": "q2_006",
+   "category": "direct",
+   "question": "How does interferon-gamma exposure alter the length and cleavage-site characteristics of peptides displayed on HLA by ovarian cancer cells?",
+   "gold_claims": [
+    "pres_ifn_gamma_remodels_hla_ligandome"
+   ],
+   "writer_key": [
+    "pres_ifn_gamma_remodels_hla_ligandome"
+   ],
+   "judge_note": "IFN-gamma-treated ovarian cancer cells showed more chymotryptic-like and longer HLA ligands.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "pres_monoallelic_ms_beats_affinity_predictors",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "reactome_r_hsa_877300",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "tme_glucose_competition_restricts_t_cells"
+   ]
+  },
+  {
+   "id": "q2_007",
+   "category": "direct",
+   "question": "What share of tumour-specific antigens uncovered by proteogenomic immunopeptidomics originated outside annotated protein-coding sequence and so escape exome-based discovery?",
+   "gold_claims": [
+    "pres_noncoding_regions_major_source_of_tumor_antigens"
+   ],
+   "writer_key": [
+    "pres_noncoding_regions_major_source_of_tumor_antigens"
+   ],
+   "judge_note": "Gives the figure: about 90% of 40 tumour-specific antigens derived from allegedly noncoding regions missed by exome-based approaches.",
+   "judged_claims": [
+    "dda_shotgun_proteomics_samples_minority_of_peptides",
+    "ms_proteomics_rarely_detects_exome_variants_at_protein_level",
+    "nmd_escape_determines_whether_frameshifts_predict_response",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_few_predicted_binders_confirmed_by_ms_mouse",
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "pres_noncoding_regions_major_source_of_tumor_antigens",
+    "pres_spliced_peptide_prevalence_reestimated_low",
+    "pres_trans_spliced_peptides_reported_frequent",
+    "rec_exome_mining_mutated_antigens_melanoma"
+   ]
+  },
+  {
+   "id": "q2_008",
+   "category": "direct",
+   "question": "Do HLA class I ligand predictors trained on mass-spectrometry-eluted peptides from single-allele cell lines beat those trained on measured binding affinities?",
+   "gold_claims": [
+    "pres_monoallelic_ms_beats_affinity_predictors"
+   ],
+   "writer_key": [
+    "pres_monoallelic_ms_beats_affinity_predictors"
+   ],
+   "judge_note": "Reports predictors trained on mono-allelic MS data outperformed those trained on measured affinities.",
+   "judged_claims": [
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_few_predicted_binders_confirmed_by_ms_mouse",
+    "pres_monoallelic_ms_beats_affinity_predictors",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "pres_trans_spliced_peptides_reported_frequent"
+   ]
+  },
+  {
+   "id": "q2_009",
+   "category": "direct",
+   "question": "How long after antigen exposure does 4-1BB appear on responding human CD8 lymphocytes, and does its induction depend on their cytokine output?",
+   "gold_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile"
+   ],
+   "writer_key": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile"
+   ],
+   "judge_note": "CD137 (4-1BB) is up-regulated 24 hours after stimulation on responding CD8 cells regardless of cytokine-secretion profile.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "rec_pd1_circulating_neoantigen_specific_cd8",
+    "rec_tcr_offtarget_cross_reactivity_preclinical_miss",
+    "tme_immunoscore_predicts_colon_recurrence",
+    "tme_pd1_blockade_requires_preexisting_cd8",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q2_010",
+   "category": "direct",
+   "question": "Which kind of statistical test and how many background-control replicates are recommended for calling an ELISPOT readout a genuine response?",
+   "gold_claims": [
+    "assay_elispot_response_definition_nonparametric_test"
+   ],
+   "writer_key": [
+    "assay_elispot_response_definition_nonparametric_test"
+   ],
+   "judge_note": "Recommends a non-parametric test and six medium-control wells (or four each for control and experimental).",
+   "judged_claims": [
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_elispot_response_definition_nonparametric_test",
+    "assay_ics_between_laboratory_cv_over_60_percent",
+    "driver_gene_calls_confounded_by_mutation_rate_heterogeneity",
+    "endpoint_historical_control_trials_favor_new_therapy",
+    "endpoint_historical_control_trials_high_sensitivity_low_specificity",
+    "endpoint_phase2_promise_often_not_confirmed_in_phase3",
+    "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "pres_spliced_peptide_prevalence_reestimated_low",
+    "somatic_calling_misses_low_allele_fraction"
+   ]
+  },
+  {
+   "id": "q2_011",
+   "category": "direct",
+   "question": "When ELISPOT and flow-based cytokine staining are run on identical samples, do response magnitudes match, and how well does each detect weak responses?",
+   "gold_claims": [
+    "assay_elispot_vs_cytokine_flow_no_numeric_agreement"
+   ],
+   "writer_key": [
+    "assay_elispot_vs_cytokine_flow_no_numeric_agreement",
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion"
+   ],
+   "judge_note": "Same-sample comparison: magnitude higher by CFC, CFC worse at low-level responses, no numeric agreement.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_elispot_response_definition_nonparametric_test",
+    "assay_elispot_vs_cytokine_flow_no_numeric_agreement",
+    "assay_ics_between_laboratory_cv_over_60_percent",
+    "rnaseq_relative_expression_reliable_absolute_not"
+   ]
+  },
+  {
+   "id": "q2_012",
+   "category": "direct",
+   "question": "Can soluble multimerised peptide-HLA complexes label T cells of a defined specificity in patient blood, and does that labelling agree with killing assays?",
+   "gold_claims": [
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells"
+   ],
+   "writer_key": [
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells"
+   ],
+   "judge_note": "Soluble pMHC tetramers bound specific T cells in blood of HIV-infected individuals and correlated well with cytotoxicity assays.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "endpoint_historical_control_trials_high_sensitivity_low_specificity",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_trans_spliced_peptides_reported_frequent",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "rec_pd1_circulating_neoantigen_specific_cd8",
+    "rec_tcr_offtarget_cross_reactivity_preclinical_miss"
+   ]
+  },
+  {
+   "id": "q2_013",
+   "category": "direct",
+   "question": "How was hyperprogressive disease defined using growth kinetics before and during PD-1 pathway inhibitors, and what proportion of patients met the definition?",
+   "gold_claims": [
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1"
+   ],
+   "writer_key": [
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1"
+   ],
+   "judge_note": "Gives the definition (RECIST progression plus >=2-fold tumour growth rate increase) and the 12 of 131 (9%) proportion.",
+   "judged_claims": [
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "reactome_r_hsa_1236975",
+    "reactome_r_hsa_389948",
+    "rec_pd1_circulating_neoantigen_specific_cd8",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tme_ifn_gamma_gep_necessary_not_sufficient",
+    "tme_pd1_blockade_requires_preexisting_cd8",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc"
+   ]
+  },
+  {
+   "id": "q2_014",
+   "category": "direct",
+   "question": "How much more often do studies using historical controls judge a therapy superior than randomised trials testing those same therapies?",
+   "gold_claims": [
+    "endpoint_historical_control_trials_favor_new_therapy"
+   ],
+   "writer_key": [
+    "endpoint_historical_control_trials_favor_new_therapy"
+   ],
+   "judge_note": "Gives the direct comparison: 79% of historical-control trials versus 20% of RCTs found the therapy better; the sensitivity/specificity entry is a different measure.",
+   "judged_claims": [
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "endpoint_historical_control_trials_favor_new_therapy",
+    "endpoint_historical_control_trials_high_sensitivity_low_specificity",
+    "endpoint_phase2_promise_often_not_confirmed_in_phase3",
+    "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "endpoint_surrogates_mostly_low_trial_level_correlation_with_os",
+    "rec_kras_g12d_til_regression_then_progression",
+    "transcript_levels_alone_not_sufficient_to_predict_protein_review"
+   ]
+  },
+  {
+   "id": "q2_015",
+   "category": "direct",
+   "question": "How often were encouraging phase II chemotherapy results borne out when the identical regimen went on to a phase III study?",
+   "gold_claims": [
+    "endpoint_phase2_promise_often_not_confirmed_in_phase3"
+   ],
+   "writer_key": [
+    "endpoint_phase2_promise_often_not_confirmed_in_phase3"
+   ],
+   "judge_note": "Identical-regimen phase II to phase III comparison: 12 of 43 phase III studies (28%) were positive.",
+   "judged_claims": [
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_miata_no_reporting_standards_for_t_cell_assays",
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "endpoint_dfs_os_strong_correlation_adjuvant_colon",
+    "endpoint_historical_control_trials_favor_new_therapy",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+    "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit",
+    "endpoint_nonsignificant_os_after_pfs_benefit_not_proof_of_no_os_gain",
+    "endpoint_phase2_promise_often_not_confirmed_in_phase3",
+    "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "tme_macrophage_tcell_abundance_breast_prognosis"
+   ]
+  },
+  {
+   "id": "q2_016",
+   "category": "direct",
+   "question": "What trial design and statistical evidence are needed before a marker can be called predictive of benefit from a drug, not merely prognostic?",
+   "gold_claims": [
+    "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test"
+   ],
+   "writer_key": [
+    "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test"
+   ],
+   "judge_note": "States the requirement for treated and untreated patients, preferably randomised, and a significant treatment-by-biomarker interaction test.",
+   "judged_claims": [
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_dfs_os_strong_correlation_adjuvant_colon",
+    "endpoint_guarantee_time_bias_groups_defined_during_follow_up",
+    "endpoint_historical_control_trials_favor_new_therapy",
+    "endpoint_historical_control_trials_high_sensitivity_low_specificity",
+    "endpoint_nonsignificant_os_after_pfs_benefit_not_proof_of_no_os_gain",
+    "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate",
+    "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "het_cell_line_strains_differ_in_drug_response",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "somatic_calling_misses_low_allele_fraction",
+    "tme_b_cells_strongest_prognostic_factor_sarcoma",
+    "tme_gut_microbiome_icb_limited_reproducibility",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc"
+   ]
+  },
+  {
+   "id": "q2_017",
+   "category": "contradictory_measurements",
+   "question": "Does losing beta-2-microglobulin make tumours resistant to PD-1 pathway inhibitors, or can patients with such tumours still gain clinically?",
+   "gold_claims": [
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_b2m_loh_enriched_in_icb_nonresponders",
+    "pres_b2m_truncation_loses_surface_mhc_i"
+   ],
+   "writer_key": [
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "pres_b2m_loh_enriched_in_icb_nonresponders",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc"
+   ],
+   "judge_note": "Conflicting sides: B2M-mutant CRC patients mostly benefited, while B2M LOH/truncation was tied to non-response and acquired resistance in melanoma.",
+   "judged_claims": [
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_b2m_loh_enriched_in_icb_nonresponders",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "reactome_r_hsa_1236975",
+    "reactome_r_hsa_202403",
+    "reactome_r_hsa_2132295",
+    "reactome_r_hsa_389948",
+    "reactome_r_hsa_983169",
+    "tme_pd1_blockade_requires_preexisting_cd8",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ]
+  },
+  {
+   "id": "q2_018",
+   "category": "contradictory_measurements",
+   "question": "Are proteasome-spliced peptides a major fraction of class I HLA ligands, or do stricter reanalyses put them at only a few percent?",
+   "gold_claims": [
+    "pres_spliced_peptide_prevalence_reestimated_low",
+    "pres_trans_spliced_peptides_reported_frequent"
+   ],
+   "writer_key": [
+    "pres_trans_spliced_peptides_reported_frequent",
+    "pres_spliced_peptide_prevalence_reestimated_low"
+   ],
+   "judge_note": "Stringent reanalysis puts spliced peptides at 2-6% versus an earlier estimate of up to 30%; the trans-splicing report represents the 'spliced peptides are abundant' side.",
+   "judged_claims": [
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_monoallelic_ms_beats_affinity_predictors",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "pres_spliced_peptide_prevalence_reestimated_low",
+    "pres_trans_spliced_peptides_reported_frequent",
+    "reactome_r_hsa_983169"
+   ]
+  },
+  {
+   "id": "q2_019",
+   "category": "contradictory_measurements",
+   "question": "Do gains in disease-free or progression-free survival reliably carry over to overall survival across oncology trials, or only in particular settings?",
+   "gold_claims": [
+    "endpoint_dfs_os_strong_correlation_adjuvant_colon",
+    "endpoint_nonsignificant_os_after_pfs_benefit_not_proof_of_no_os_gain",
+    "endpoint_surrogates_mostly_low_trial_level_correlation_with_os"
+   ],
+   "writer_key": [
+    "endpoint_dfs_os_strong_correlation_adjuvant_colon",
+    "endpoint_surrogates_mostly_low_trial_level_correlation_with_os",
+    "endpoint_nonsignificant_os_after_pfs_benefit_not_proof_of_no_os_gain"
+   ],
+   "judge_note": "Colon adjuvant DFS-OS strong correlation versus mostly low trial-level surrogate-OS correlations across oncology, plus the simulation on PFS benefit versus OS significance.",
+   "judged_claims": [
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_dfs_os_strong_correlation_adjuvant_colon",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+    "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit",
+    "endpoint_nonsignificant_os_after_pfs_benefit_not_proof_of_no_os_gain",
+    "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "endpoint_surrogates_mostly_low_trial_level_correlation_with_os",
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "rec_neoantigen_fitness_model_predicts_survival",
+    "tme_gut_microbiome_icb_limited_reproducibility"
+   ]
+  },
+  {
+   "id": "q2_020",
+   "category": "contradictory_measurements",
+   "question": "Do melanoma patients whose T cells respond to peptide vaccines fare better clinically, or can tumours grow despite abundant vaccine-specific T cells?",
+   "gold_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy"
+   ],
+   "writer_key": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy"
+   ],
+   "judge_note": "Conflicting sides in melanoma peptide vaccination: immune responders lived longer in E1696, while the gp100 series saw tumour growth despite high T-cell levels.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_miata_no_reporting_standards_for_t_cell_assays",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "endpoint_derma_mage_a3_melanoma_not_efficacious",
+    "endpoint_ipilimumab_os_gain_vs_gp100_comparator_no_gain_from_adding_gp100",
+    "tme_foxp3lo_nonsuppressive_better_crc_prognosis"
+   ]
+  },
+  {
+   "id": "q2_021",
+   "category": "contradictory_measurements",
+   "question": "Do personalised neoantigen vaccines raise detectable T-cell reactivity in every vaccinated patient, or only in a subset depending on the trial and assay?",
+   "gold_claims": [
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients"
+   ],
+   "writer_key": [
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients"
+   ],
+   "judge_note": "Per-patient response rates that differ by trial and assay: all 82 patients (NEO-PV-01) versus 8 of 16 by a high-threshold assay (autogene cevumeran).",
+   "judged_claims": [
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+    "endpoint_surrogates_mostly_low_trial_level_correlation_with_os",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "pdl1_ihc_assays_not_interchangeable_blueprint",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations"
+   ]
+  },
+  {
+   "id": "q2_022",
+   "category": "contradictory_measurements",
+   "question": "How often does mutational burden measured on one lung tumour sample misrepresent the whole tumour, and do multi-region studies agree on that rate?",
+   "gold_claims": [
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb"
+   ],
+   "writer_key": [
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma"
+   ],
+   "judge_note": "Two multi-region lung studies give different rates: 20% of lung tumours misclassified versus 30% (7 of 24) with considerable regional TMB variance.",
+   "judged_claims": [
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "driver_gene_calls_confounded_by_mutation_rate_heterogeneity",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "het_single_biopsy_underestimates_tumor_genomic_landscape",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "panel_tmb_estimates_vary_between_assays",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_immune_cold_regions_relapse_lung_adeno"
+   ]
+  },
+  {
+   "id": "q2_023",
+   "category": "contradictory_measurements",
+   "question": "After tumour resection, have randomised trials shown that vaccine-type immunotherapy delays relapse, or have large placebo-controlled studies been negative?",
+   "gold_claims": [
+    "endpoint_derma_mage_a3_melanoma_not_efficacious",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+    "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit"
+   ],
+   "writer_key": [
+    "endpoint_derma_mage_a3_melanoma_not_efficacious",
+    "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline"
+   ],
+   "judge_note": "Randomised post-resection vaccine-type trials: KEYNOTE-942 borderline-positive RFS versus the negative placebo-controlled DERMA and MAGRIT phase 3 trials.",
+   "judged_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_derma_mage_a3_melanoma_not_efficacious",
+    "endpoint_historical_control_trials_favor_new_therapy",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+    "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit",
+    "endpoint_phase2_promise_often_not_confirmed_in_phase3",
+    "pres_hla_i_heterozygosity_improves_icb_survival",
+    "tme_immune_cold_regions_relapse_lung_adeno"
+   ]
+  },
+  {
+   "id": "q2_024",
+   "category": "contradictory_measurements",
+   "question": "Are a tumour's mutations, including actionable drivers, usually present in all of its regions or frequently confined to some?",
+   "gold_claims": [
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+    "het_rcc_multiregion_most_mutations_not_in_every_region"
+   ],
+   "writer_key": [
+    "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_rcc_multiregion_most_mutations_not_in_every_region"
+   ],
+   "judge_note": "Multiregion sequencing results on whether mutations and targetable/driver events are shared by all regions or confined to some.",
+   "judged_claims": [
+    "driver_vs_passenger_mutations",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "somatic_calling_misses_low_allele_fraction",
+    "tumor_only_sequencing_cannot_separate_germline_from_somatic"
+   ]
+  },
+  {
+   "id": "q2_025",
+   "category": "contradictory_measurements",
+   "question": "Do proficiency panels show that T-cell assays give comparable results across laboratories, or does between-site variability persist for some methods?",
+   "gold_claims": [
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_ics_between_laboratory_cv_over_60_percent",
+    "assay_multimer_frequencies_differ_between_laboratories"
+   ],
+   "writer_key": [
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_ics_between_laboratory_cv_over_60_percent",
+    "assay_multimer_frequencies_differ_between_laboratories"
+   ],
+   "judge_note": "The three proficiency-panel entries (ICS CV >60%, multimer frequencies differing, ELISPOT improving in round two) are the sides of the answer.",
+   "judged_claims": [
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_elispot_vs_cytokine_flow_no_numeric_agreement",
+    "assay_ics_between_laboratory_cv_over_60_percent",
+    "assay_miata_no_reporting_standards_for_t_cell_assays",
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+    "panel_tmb_estimates_vary_between_assays"
+   ]
+  },
+  {
+   "id": "q2_026",
+   "category": "contradictory_measurements",
+   "question": "Is greater sequence divergence between a patient's HLA class I alleles linked to checkpoint inhibitor benefit, or did that fail in pooled pan-cancer analysis?",
+   "gold_claims": [
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "pres_hla_evolutionary_divergence_and_ici_survival"
+   ],
+   "writer_key": [
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant"
+   ],
+   "judge_note": "One entry links high HLA evolutionary divergence to better ICI response; the pooled analysis reports HED failed to reach pan-cancer significance.",
+   "judged_claims": [
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "pres_hla_i_heterozygosity_improves_icb_survival",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types"
+   ]
+  },
+  {
+   "id": "q2_027",
+   "category": "different_specimens",
+   "question": "How much of a kidney tumour's mutational landscape would one biopsy miss compared with sequencing several spatially separated regions?",
+   "gold_claims": [
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "het_single_biopsy_underestimates_tumor_genomic_landscape"
+   ],
+   "writer_key": [
+    "het_single_biopsy_underestimates_tumor_genomic_landscape",
+    "het_rcc_multiregion_most_mutations_not_in_every_region"
+   ],
+   "judge_note": "Renal multiregion study: 63-69% of mutations not present in every region, and a single biopsy underestimates the genomic landscape.",
+   "judged_claims": [
+    "her2_ihc_low_range_scoring_poor_concordance",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "het_single_biopsy_underestimates_tumor_genomic_landscape"
+   ]
+  },
+  {
+   "id": "q2_028",
+   "category": "different_specimens",
+   "question": "Do xenografts grown from patient tumours keep the original cancer's copy-number profile after repeated passage through mice?",
+   "gold_claims": [
+    "het_pdx_copy_number_evolution_differs_from_patient_tumors"
+   ],
+   "writer_key": [
+    "het_pdx_copy_number_evolution_differs_from_patient_tumors"
+   ],
+   "judge_note": "States copy-number alterations acquired in PDX passaging differ from patients and recurrent primary-tumour CNAs gradually disappear.",
+   "judged_claims": [
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "copy_number_alterations_drive_allele_specific_expression",
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "driver_vs_passenger_mutations",
+    "het_cell_line_strains_differ_in_drug_response",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_pdx_copy_number_evolution_differs_from_patient_tumors",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "protein_abundance_controlled_mainly_at_translation_schwanhausser",
+    "rec_mouse_sarcoma_tcell_dependent_immunoediting",
+    "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion"
+   ]
+  },
+  {
+   "id": "q2_029",
+   "category": "different_specimens",
+   "question": "After peptide-in-adjuvant vaccination in mice, do the primed tumour-reactive CD8 cells collect inside the tumour or stay at the injection depot?",
+   "gold_claims": [
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor"
+   ],
+   "writer_key": [
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor"
+   ],
+   "judge_note": "Shows peptide/IFA-primed CD8 T cells accumulated at the vaccination site rather than in tumours in mice.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "rec_tcr_offtarget_cross_reactivity_preclinical_miss",
+    "tme_immunoscore_predicts_colon_recurrence",
+    "tme_pd1_blockade_requires_preexisting_cd8"
+   ]
+  },
+  {
+   "id": "q2_030",
+   "category": "different_specimens",
+   "question": "Years after a personalised neoantigen vaccine for melanoma, could specific memory T cells be found directly ex vivo, without first expanding them in culture?",
+   "gold_claims": [
+    "assay_neovax_long_term_ex_vivo_memory_t_cells"
+   ],
+   "writer_key": [
+    "assay_neovax_long_term_ex_vivo_memory_t_cells"
+   ],
+   "judge_note": "At a median of almost 4 years after NeoVax, neoantigen-specific memory-phenotype T cells were detected ex vivo.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype",
+    "rec_pd1_circulating_neoantigen_specific_cd8"
+   ]
+  },
+  {
+   "id": "q2_031",
+   "category": "different_specimens",
+   "question": "Can drug sensitivity measured in one laboratory's stock of a commonly used breast carcinoma cell line be assumed for other stocks of it?",
+   "gold_claims": [
+    "het_cell_line_strains_differ_in_drug_response"
+   ],
+   "writer_key": [
+    "het_cell_line_strains_differ_in_drug_response"
+   ],
+   "judge_note": "27 MCF7 strains responded very differently to 321 compounds, so one stock does not predict another.",
+   "judged_claims": [
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_ics_between_laboratory_cv_over_60_percent",
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "endpoint_historical_control_trials_high_sensitivity_low_specificity",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "her2_ihc_low_range_scoring_poor_concordance",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_cell_line_strains_differ_in_drug_response",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "het_single_biopsy_underestimates_tumor_genomic_landscape",
+    "somatic_calling_misses_low_allele_fraction"
+   ]
+  },
+  {
+   "id": "q2_032",
+   "category": "different_specimens",
+   "question": "Do HLA peptide repertoires measured on colorectal cancer organoids match those measured directly on the resected tumour tissue they came from?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The organoid immunopeptidome entry makes no comparison with the matched resected tissue.",
+   "judged_claims": [
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "pres_monoallelic_ms_beats_affinity_predictors",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "pres_trans_spliced_peptides_reported_frequent",
+    "reactome_r_hsa_1236975",
+    "reactome_r_hsa_2132295",
+    "reactome_r_hsa_983169",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_kras_g12d_til_regression_then_progression"
+   ]
+  },
+  {
+   "id": "q2_033",
+   "category": "different_specimens",
+   "question": "Does panel-based mutational burden differ between a primary colorectal tumour and its matched liver metastases?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry compares panel TMB between a primary colorectal tumour and matched liver metastases; the closest is intratumoural TMB variance in lung adenocarcinoma.",
+   "judged_claims": [
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "het_single_biopsy_underestimates_tumor_genomic_landscape",
+    "panel_tmb_estimates_vary_between_assays",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_kras_g12d_til_regression_then_progression",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_foxp3lo_nonsuppressive_better_crc_prognosis"
+   ]
+  },
+  {
+   "id": "q2_034",
+   "category": "different_specimens",
+   "question": "Do tetramer-stained frequencies of epitope-specific CD8 cells differ between freshly drawn blood and cryopreserved mononuclear cells from one donor?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry compares tetramer frequencies in fresh blood versus cryopreserved PBMC.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_miata_no_reporting_standards_for_t_cell_assays",
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "assay_pmhc_tetramer_binding_identifies_specific_t_cells",
+    "endpoint_ipilimumab_os_gain_vs_gp100_comparator_no_gain_from_adding_gp100",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_pd1_circulating_neoantigen_specific_cd8",
+    "tme_immunoscore_predicts_colon_recurrence"
+   ]
+  },
+  {
+   "id": "q2_035",
+   "category": "different_specimens",
+   "question": "Does circulating tumour DNA measured in urine instead of plasma identify bladder cancer patients who gain from adjuvant atezolizumab?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The atezolizumab ctDNA entry concerns circulating (blood) ctDNA, not urine.",
+   "judged_claims": [
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "het_single_biopsy_underestimates_tumor_genomic_landscape",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "panel_tmb_estimates_vary_between_assays",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ]
+  },
+  {
+   "id": "q2_036",
+   "category": "ambiguous_terminology",
+   "question": "Of about a thousand exome mutations in a single melanoma case, how many were presented, meaning physically detected on HLA by mass spectrometry, not merely predicted?",
+   "gold_claims": [
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma"
+   ],
+   "writer_key": [
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma"
+   ],
+   "judge_note": "Two of 1,019 exome amino-acid changes in one melanoma patient were confirmed on HLA by mass spectrometry.",
+   "judged_claims": [
+    "dda_shotgun_proteomics_samples_minority_of_peptides",
+    "mrna_insufficient_to_predict_protein_yeast_classic",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_few_predicted_binders_confirmed_by_ms_mouse",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "pres_spliced_peptide_prevalence_reestimated_low"
+   ]
+  },
+  {
+   "id": "q2_037",
+   "category": "ambiguous_terminology",
+   "question": "If presented only means flagged by a binding-prediction algorithm, how many mutations qualified in mouse tumour lines and in colorectal organoids?",
+   "gold_claims": [
+    "pres_few_predicted_binders_confirmed_by_ms_mouse",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc"
+   ],
+   "writer_key": [
+    "pres_few_predicted_binders_confirmed_by_ms_mouse",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc"
+   ],
+   "judge_note": "Give the predicted-binder counts: about 13% of >1,300 changes in mouse lines and 304 mutations in colorectal organoids.",
+   "judged_claims": [
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "driver_vs_passenger_mutations",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_pdx_copy_number_evolution_differs_from_patient_tumors",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_few_predicted_binders_confirmed_by_ms_mouse",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "pres_monoallelic_ms_beats_affinity_predictors",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "rec_exome_mining_mutated_antigens_melanoma",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_mouse_sarcoma_tcell_dependent_immunoediting"
+   ]
+  },
+  {
+   "id": "q2_038",
+   "category": "ambiguous_terminology",
+   "question": "Across several hundred patients given cancer vaccines at one institution, how often was there a response meaning measurable tumour shrinkage, not an immunological readout?",
+   "gold_claims": [
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response"
+   ],
+   "writer_key": [
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response"
+   ],
+   "judge_note": "Reports a 2.6% objective response rate across 440 patients in the authors' own cancer vaccine trials.",
+   "judged_claims": [
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_miata_no_reporting_standards_for_t_cell_assays",
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+    "endpoint_recist11_objective_response_and_progression",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "gene_specific_rna_to_protein_ratio_improves_prediction",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types"
+   ]
+  },
+  {
+   "id": "q2_039",
+   "category": "ambiguous_terminology",
+   "question": "After personalised neoantigen peptide vaccination in melanoma, what share of the vaccine targets drew a response, meaning T-cell reactivity and not tumour shrinkage, from CD8 cells?",
+   "gold_claims": [
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen"
+   ],
+   "writer_key": [
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen"
+   ],
+   "judge_note": "CD8 T cells targeted 15 of 97 (16%) vaccine neoantigens in the melanoma personal neoantigen vaccine trial.",
+   "judged_claims": [
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "tme_immunoscore_predicts_colon_recurrence"
+   ]
+  },
+  {
+   "id": "q2_040",
+   "category": "ambiguous_terminology",
+   "question": "In lung adenocarcinoma, are clones in the lymphocyte sense, T cells sharing one receptor, spread through the whole tumour or mostly confined to single regions?",
+   "gold_claims": [
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions"
+   ],
+   "writer_key": [
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions"
+   ],
+   "judge_note": "Multiregion TCR sequencing found the majority of T-cell clones restricted to individual tumour regions in lung adenocarcinoma.",
+   "judged_claims": [
+    "het_ccrcc_monoclonal_primaries_spread_rapidly_heterogeneous_primaries_slowly",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion",
+    "tme_immune_cold_regions_relapse_lung_adeno"
+   ]
+  },
+  {
+   "id": "q2_041",
+   "category": "ambiguous_terminology",
+   "question": "How often did pembrolizumab-treated melanoma show progression only in the sense of transient enlargement on scans that was not confirmed afterwards?",
+   "gold_claims": [
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001"
+   ],
+   "writer_key": [
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001"
+   ],
+   "judge_note": "Gives the pseudoprogression frequency (24 of 327, 7%) in pembrolizumab-treated melanoma, defined as unconfirmed tumour-burden increase.",
+   "judged_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+    "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test",
+    "endpoint_recist11_objective_response_and_progression",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_neoantigen_fitness_model_predicts_survival",
+    "tme_gut_microbiome_icb_limited_reproducibility",
+    "tme_pd1_blockade_requires_preexisting_cd8"
+   ]
+  },
+  {
+   "id": "q2_042",
+   "category": "ambiguous_terminology",
+   "question": "Of mutated peptides physically found on melanoma HLA, how many were immunogenic in the sense of provoking T-cell reactivity when actually tested?",
+   "gold_claims": [
+    "pres_detection_on_hla_not_proof_of_immunogenicity"
+   ],
+   "writer_key": [
+    "pres_detection_on_hla_not_proof_of_immunogenicity"
+   ],
+   "judge_note": "Four of eleven MS-identified mutated melanoma HLA ligands were immunogenic in T-cell assays.",
+   "judged_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_monoallelic_ms_beats_affinity_predictors",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "pres_trans_spliced_peptides_reported_frequent",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_exome_mining_mutated_antigens_melanoma",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "rec_tcr_offtarget_cross_reactivity_preclinical_miss"
+   ]
+  },
+  {
+   "id": "q2_043",
+   "category": "ambiguous_terminology",
+   "question": "In the adjuvant atezolizumab bladder cancer study, did patients who were positive, meaning tumour DNA detectable in blood after surgery, appear to gain from treatment?",
+   "gold_claims": [
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation"
+   ],
+   "writer_key": [
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation"
+   ],
+   "judge_note": "States adjuvant atezolizumab may be associated with improved outcomes in ctDNA-positive urothelial cancer patients, pending validation.",
+   "judged_claims": [
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit",
+    "endpoint_phase2_promise_often_not_confirmed_in_phase3",
+    "endpoint_predictive_biomarker_requires_treated_and_untreated_and_interaction_test",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ]
+  },
+  {
+   "id": "q2_044",
+   "category": "ambiguous_terminology",
+   "question": "When solid-tumour response criteria refer to burden, do they mean anatomical lesion measurements rather than mutation load, and is functional imaging included?",
+   "gold_claims": [
+    "endpoint_recist11_objective_response_and_progression"
+   ],
+   "writer_key": [
+    "endpoint_recist11_objective_response_and_progression"
+   ],
+   "judge_note": "RECIST 1.1 entry clarifies burden as tumour burden assessed by anatomic unidimensional lesion measurement; it does not explicitly discuss functional imaging.",
+   "judged_claims": [
+    "assay_miata_no_reporting_standards_for_t_cell_assays",
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "endpoint_recist11_objective_response_and_progression",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "panel_tmb_estimates_vary_between_assays",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_tgfbeta_fibroblast_t_cell_exclusion"
+   ]
+  },
+  {
+   "id": "q2_045",
+   "category": "unsupported_causal",
+   "question": "Does longer survival among patients who mounted an immune response to a melanoma peptide vaccine prove that the vaccine itself prolonged their lives?",
+   "gold_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "endpoint_guarantee_time_bias_groups_defined_during_follow_up",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased"
+   ],
+   "writer_key": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "endpoint_guarantee_time_bias_groups_defined_during_follow_up"
+   ],
+   "judge_note": "E1696 reports the immune-responder survival difference as a non-randomised association; the two methodological entries explain why responder-defined survival comparisons do not prove treatment effect.",
+   "judged_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_derma_mage_a3_melanoma_not_efficacious",
+    "endpoint_guarantee_time_bias_groups_defined_during_follow_up",
+    "endpoint_ipilimumab_os_gain_vs_gp100_comparator_no_gain_from_adding_gp100",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "tme_gut_microbiome_icb_limited_reproducibility",
+    "tme_tls_cd8_cd20_improved_survival_melanoma"
+   ]
+  },
+  {
+   "id": "q2_046",
+   "category": "unsupported_causal",
+   "question": "Does high cellular abundance of a protein cause its peptides to be displayed by class I HLA molecules, or is that only a correlation?",
+   "gold_claims": [
+    "pres_protein_abundance_linked_to_hla_presentation"
+   ],
+   "writer_key": [
+    "pres_protein_abundance_linked_to_hla_presentation"
+   ],
+   "judge_note": "Reports a strong link between protein abundance and HLA-I presentation and flags it as association rather than proof of causation.",
+   "judged_claims": [
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "pres_spliced_peptide_prevalence_reestimated_low",
+    "pres_trans_spliced_peptides_reported_frequent",
+    "protein_abundance_controlled_mainly_at_translation_schwanhausser",
+    "reactome_r_hsa_2132295",
+    "reactome_r_hsa_983169"
+   ]
+  },
+  {
+   "id": "q2_047",
+   "category": "unsupported_causal",
+   "question": "Does losing predicted neoantigens cause lung cancers that first responded to checkpoint inhibitors to relapse, or is the link only correlative?",
+   "gold_claims": [
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade"
+   ],
+   "writer_key": [
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade"
+   ],
+   "judge_note": "Shows neoantigen loss was observed at acquired resistance in NSCLC and associated with TCR clonality changes, i.e. an observational link.",
+   "judged_claims": [
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "rec_breast_til_mutant_proteins_complete_regression",
+    "rec_neoantigen_fitness_model_predicts_survival",
+    "tme_immune_cold_regions_relapse_lung_adeno"
+   ]
+  },
+  {
+   "id": "q2_048",
+   "category": "unsupported_causal",
+   "question": "Does achieving pathological complete response after preoperative chemotherapy prove that a breast cancer regimen will improve long-term survival?",
+   "gold_claims": [
+    "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate"
+   ],
+   "writer_key": [
+    "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased"
+   ],
+   "judge_note": "CTNeoBC pooled analysis: pCR is prognostic but could not be validated as a surrogate for improved EFS or OS.",
+   "judged_claims": [
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+    "endpoint_dfs_os_strong_correlation_adjuvant_colon",
+    "endpoint_pcr_prognostic_but_not_validated_trial_level_surrogate",
+    "endpoint_phase2_promise_often_not_confirmed_in_phase3",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "rec_pdac_neoantigen_quality_not_quantity",
+    "tme_gut_microbiome_icb_limited_reproducibility",
+    "tme_macrophage_tcell_abundance_breast_prognosis"
+   ]
+  },
+  {
+   "id": "q2_049",
+   "category": "unsupported_causal",
+   "question": "Does heavier T-cell infiltration cause individual ovarian cancer metastases to shrink while poorly infiltrated ones grow?",
+   "gold_claims": [
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration"
+   ],
+   "writer_key": [
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration"
+   ],
+   "judge_note": "Single-patient observation that regressing metastases were T-cell infiltrated and progressing ones immune-excluded, which is the associational evidence on this link.",
+   "judged_claims": [
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "copy_number_alterations_drive_allele_specific_expression",
+    "driver_gene_calls_confounded_by_mutation_rate_heterogeneity",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "rec_bystander_cd8_til_lack_cd39",
+    "rec_intratumoral_tcr_repertoire_low_tumor_reactivity",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "tme_foxp3lo_nonsuppressive_better_crc_prognosis",
+    "tumor_purity_confounds_bulk_expression_analysis"
+   ]
+  },
+  {
+   "id": "q2_050",
+   "category": "unsupported_causal",
+   "question": "Has lower TAP1 peptide-transporter expression been shown to cause checkpoint inhibitor failure in lung tumours?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry relates TAP1 expression to checkpoint outcome; the pathway entry only lists TAP as a component.",
+   "judged_claims": [
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "copy_number_alterations_drive_allele_specific_expression",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit",
+    "endpoint_phase2_promise_often_not_confirmed_in_phase3",
+    "frameshift_indels_enriched_for_predicted_neoantigens",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_neoantigens_lost_at_acquired_resistance_to_checkpoint_blockade",
+    "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "nmd_escape_determines_whether_frameshifts_predict_response",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_b2m_loh_enriched_in_icb_nonresponders",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "pres_hla_evolutionary_divergence_and_ici_survival",
+    "pres_hla_i_heterozygosity_improves_icb_survival",
+    "reactome_r_hsa_1236975",
+    "reactome_r_hsa_983169",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+    "tme_b_cell_markers_differentiate_icb_responders",
+    "tme_pdl1_ihc_heterogeneity_assay_discordance",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc"
+   ]
+  },
+  {
+   "id": "q2_051",
+   "category": "unsupported_causal",
+   "question": "Does whole-genome doubling cause the subclonal diversification seen in multiregion-sequenced lung cancers?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry mentions whole-genome doubling or its relation to subclonal diversification.",
+   "judged_claims": [
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "copy_number_alterations_drive_allele_specific_expression",
+    "driver_gene_calls_confounded_by_mutation_rate_heterogeneity",
+    "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_ccrcc_monoclonal_primaries_spread_rapidly_heterogeneous_primaries_slowly",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_luad_t_cell_clones_mostly_restricted_to_single_regions",
+    "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "mutational_signatures_reflect_processes_many_unknown",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "somatic_calling_misses_low_allele_fraction",
+    "tme_immune_cold_regions_relapse_lung_adeno"
+   ]
+  },
+  {
+   "id": "q2_052",
+   "category": "unsupported_causal",
+   "question": "Does prior cytotoxic chemotherapy cause neoantigen vaccines given afterwards to elicit weaker T-cell reactivity?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry relates prior chemotherapy to the strength of vaccine-induced T-cell responses; the chemotherapy entry concerns checkpoint blockade, not vaccines.",
+   "judged_claims": [
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_mrna_vaccine_pancreatic_t_cells_in_half_of_patients",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "endpoint_derma_mage_a3_melanoma_not_efficacious",
+    "endpoint_phase2_promise_often_not_confirmed_in_phase3",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "gene_fusion_neoantigen_response_despite_low_tmb",
+    "het_clonal_neoantigen_t_cells_vs_chemo_induced_subclonal_neoantigens",
+    "het_ovarian_metastases_in_one_patient_differ_in_immune_infiltration",
+    "rec_gi_til_neoantigens_unique_1_6pct_immunogenic",
+    "rec_tcr_offtarget_cross_reactivity_preclinical_miss",
+    "tmb_associated_with_survival_after_ici_but_no_universal_cutoff",
+    "tme_macrophage_tcell_abundance_breast_prognosis"
+   ]
+  },
+  {
+   "id": "q2_053",
+   "category": "missing_evidence",
+   "question": "How often does a single biopsy overstate clonal mutational burden in colorectal tumours?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The single-biopsy TMB misclassification figures are for lung and bladder tumours, not colorectal.",
+   "judged_claims": [
+    "clonal_neoantigens_associated_with_checkpoint_sensitivity",
+    "clonal_tmb_strongest_predictor_subclonal_tmb_not_significant",
+    "cptac_colorectal_mrna_does_not_predict_protein_differences",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "het_single_biopsy_underestimates_tumor_genomic_landscape",
+    "keynote158_tmb_high_higher_response_rate_pembrolizumab",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "pres_predicted_neoantigens_far_exceed_ms_detected_crc",
+    "tmb_high_fails_to_predict_icb_response_in_some_cancer_types"
+   ]
+  },
+  {
+   "id": "q2_054",
+   "category": "missing_evidence",
+   "question": "What fraction of somatic mutations is shared by every sampled region in multiregion-sequenced hepatocellular carcinomas?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No hepatocellular carcinoma multiregion data; the shared/non-shared mutation figures are from renal, breast and lung cancers.",
+   "judged_claims": [
+    "copy_number_alterations_drive_allele_specific_expression",
+    "het_breast_targetable_mutations_subclonal_in_13_of_50",
+    "het_gbm_different_subtypes_within_one_tumor",
+    "het_nsclc_core_drivers_clonal_later_drivers_subclonal",
+    "het_panel_tmb_differs_between_regions_of_same_lung_adenocarcinoma",
+    "het_rcc_multiregion_most_mutations_not_in_every_region",
+    "het_single_biopsy_tmb_misclassifies_clonal_tmb",
+    "only_a_fraction_of_somatic_substitutions_expressed_in_rna",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "somatic_calling_misses_low_allele_fraction"
+   ]
+  },
+  {
+   "id": "q2_055",
+   "category": "missing_evidence",
+   "question": "What proportion of HLA class II ligands is estimated to arise from proteasomal peptide splicing?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The spliced-peptide estimates are for HLA class I ligandomes; nothing gives a class II figure.",
+   "judged_claims": [
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_ifn_gamma_remodels_hla_ligandome",
+    "pres_protein_abundance_linked_to_hla_presentation",
+    "pres_spliced_peptide_prevalence_reestimated_low",
+    "pres_trans_spliced_peptides_reported_frequent",
+    "reactome_r_hsa_2132295",
+    "reactome_r_hsa_983169",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations"
+   ]
+  },
+  {
+   "id": "q2_056",
+   "category": "missing_evidence",
+   "question": "In cutaneous melanoma, what percentage of tumours have lost one parental copy of their HLA class I genes?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "HLA LOH frequency is given only for NSCLC; the melanoma entry concerns B2M LOH, not HLA class I genes.",
+   "judged_claims": [
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "copy_number_alterations_drive_allele_specific_expression",
+    "het_low_clonal_fraction_antigens_not_rejected_in_mice",
+    "hla_loh_frequent_in_nsclc_immune_escape",
+    "neoantigen_expression_lost_by_transcript_depletion_and_promoter_methylation",
+    "pres_b2m_loh_enriched_in_icb_nonresponders",
+    "pres_b2m_truncation_loses_surface_mhc_i",
+    "pres_benign_reference_ligandome_hla_ligand_atlas",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "reactome_r_hsa_2132295",
+    "rec_kras_g12d_til_regression_then_progression",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_nsclc_immunoediting_hla_loh_neoantigen_depletion",
+    "rec_ovarian_til_neoantigen_responses_unique_mutations",
+    "tme_b_cell_markers_differentiate_icb_responders"
+   ]
+  },
+  {
+   "id": "q2_057",
+   "category": "missing_evidence",
+   "question": "What between-laboratory coefficient of variation for spot numbers did the ELISPOT proficiency panels report?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The ELISPOT proficiency-panel entry reports no coefficient of variation; the >60% CV figure is for intracellular cytokine staining, a different assay.",
+   "judged_claims": [
+    "assay_cytokine_assays_no_repertoire_fest_tcr_expansion",
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_elispot_proficiency_panels_improved_second_round",
+    "assay_elispot_response_definition_nonparametric_test",
+    "assay_elispot_vs_cytokine_flow_no_numeric_agreement",
+    "assay_ics_between_laboratory_cv_over_60_percent",
+    "assay_multimer_frequencies_differ_between_laboratories",
+    "her2_ihc_low_range_scoring_poor_concordance",
+    "panel_tmb_estimates_vary_between_assays",
+    "pdl1_immune_cell_scoring_poor_interobserver_concordance"
+   ]
+  },
+  {
+   "id": "q2_058",
+   "category": "missing_evidence",
+   "question": "How many weeks after the first dose did T-cell responses peak in people with melanoma given personal neoantigen peptide vaccines?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "No entry gives the timing of peak T-cell responses after personal neoantigen vaccination.",
+   "judged_claims": [
+    "assay_cd137_activation_marker_independent_of_cytokine_profile",
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "assay_neo_pv_01_t_cell_responses_in_all_patients",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_neovax_melanoma_cd4_cd8_responses_per_neoantigen",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "endpoint_derma_mage_a3_melanoma_not_efficacious",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "pres_detection_on_hla_not_proof_of_immunogenicity",
+    "pres_direct_ms_identification_mutated_ligands_native_tissue",
+    "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+    "rec_donor_repertoire_neoantigen_reactivity",
+    "rec_melanoma_neoantigen_loss_immunoediting_adoptive",
+    "rec_melanoma_tumor_reactive_cd8_exhausted_phenotype"
+   ]
+  },
+  {
+   "id": "q2_059",
+   "category": "missing_evidence",
+   "question": "How long did patients assigned to gp100 vaccine alone survive, as a median, in the ipilimumab phase 3 melanoma trial?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The ipilimumab trial entry gives the ipilimumab-alone median and hazard ratios but not the gp100-alone median survival.",
+   "judged_claims": [
+    "assay_elispot_immune_response_associated_with_survival_e1696",
+    "assay_high_tetramer_t_cells_despite_tumor_progression",
+    "assay_mouse_vaccine_primed_t_cells_at_injection_site_not_tumor",
+    "assay_neovax_long_term_ex_vivo_memory_t_cells",
+    "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "endpoint_ctdna_positive_selects_adjuvant_atezolizumab_benefit_needs_validation",
+    "endpoint_derma_mage_a3_melanoma_not_efficacious",
+    "endpoint_dfs_os_strong_correlation_adjuvant_colon",
+    "endpoint_ipilimumab_os_gain_vs_gp100_comparator_no_gain_from_adding_gp100",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "endpoint_keynote942_mrna4157_rfs_randomised_phase2b_borderline",
+    "endpoint_magrit_mage_a3_nsclc_no_dfs_benefit"
+   ]
+  },
+  {
+   "id": "q2_060",
+   "category": "missing_evidence",
+   "question": "How often do iRECIST and RECIST 1.1 disagree about progression in kidney cancer patients receiving nivolumab?",
+   "gold_claims": [],
+   "writer_key": [],
+   "judge_note": "The only criteria-discordance figure is irRC versus RECIST in pembrolizumab-treated melanoma, not iRECIST in nivolumab-treated kidney cancer.",
+   "judged_claims": [
+    "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+    "endpoint_hyperprogression_tumor_growth_rate_anti_pd1",
+    "endpoint_irrc_vs_recist_pseudoprogression_keynote001",
+    "endpoint_nonsignificant_os_after_pfs_benefit_not_proof_of_no_os_gain",
+    "endpoint_recist11_objective_response_and_progression",
+    "endpoint_responder_vs_nonresponder_survival_comparison_biased",
+    "pres_b2m_defect_does_not_prevent_benefit_msi_crc",
+    "tme_gut_microbiome_icb_limited_reproducibility",
+    "tme_pdl1_not_prognostic_not_predictive_nsclc"
+   ]
+  }
+ ]
+}

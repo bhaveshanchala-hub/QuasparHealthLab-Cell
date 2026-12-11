@@ -1,0 +1,8 @@
+{
+ "format": "qhl-evidence-key-policy/1",
+ "human_keys_required": true,
+ "set_by": "Helios maintainers (recorded recommendation: expert keys only)",
+ "set_utc": "2026-12-11T05:44:37Z",
+ "meaning": "Every answer key used to freeze, ingest, train, cross-validate, pre-register or score must come from independent expert review; automated judge keys are refused.",
+ "how_to_change": "Only by editing this committed file, which version control records."
+}

@@ -21,6 +21,7 @@ import io
 import json
 import math
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -1137,6 +1138,338 @@ class CommittedExample(Case):
         self.assertTrue(session.acceptance["sealed_before_outcomes"])
         total = sum((committed / name).stat().st_size for name in ws.EXAMPLE_FILES)
         self.assertLess(total, 40_000)
+
+
+class DisplayRecognitionApi(Case):
+    """The six reproduced display-recognition defects, exercised through the real HTTP API with the same
+    synthetic fixtures the module, CLI and browser walkthrough use."""
+
+    DEFECTS = ROOT / "experiments" / "display-recognition-1" / "fixtures" / "defects"
+
+    def _import(self, server, name):
+        status, body = call(server, "POST", "/api/helios/display-recognition/import",
+                            (self.DEFECTS / f"{name}.json").read_bytes())
+        self.assertEqual(status, 200, body)
+        return body
+
+    @staticmethod
+    def _states(matrix, column):
+        return {row["candidate_id"]: row[column]["state"] for row in matrix["rows"]}
+
+    def test_missing_null_and_wrongly_typed_fields(self):
+        with serving() as server:
+            m = self._import(server, "null_and_missing_fields")
+            rna, disp = self._states(m, "rna"), self._states(m, "hla_display")
+            for cid in ("G_NULL_m", "G_MISSING_m"):
+                self.assertEqual((rna[cid], disp[cid]), ("unknown", "unknown"))
+            self.assertEqual((rna["G_FALSE_m"], disp["G_FALSE_m"]), ("tested_not_detected", "tested_not_detected"))
+            self.assertEqual((rna["G_TRUE_m"], disp["G_TRUE_m"]), ("detected", "detected"))
+            m = self._import(server, "string_boolean")
+            self.assertNotEqual(self._states(m, "hla_display").get("G_STR_m"), "detected")
+            self.assertNotEqual(self._states(m, "hla_display").get("G_NUM_m"), "detected")
+            rejected = {(r["candidate_id"], r["field"]) for r in m["rejected_records"]
+                        if r["reason"] == "invalid_field_type"}
+            self.assertLessEqual({("G_STR_m", "displayed"), ("G_STR_m", "gene_expressed"), ("G_NUM_m", "displayed"),
+                                  ("G_OK_m", "autologous_recognition.mfi")}, rejected)
+
+    def test_reading_needs_a_documented_interpretation(self):
+        with serving() as server:
+            m = self._import(server, "mfi_vs_reference")
+            st = self._states(m, "autologous_recognition")
+            for cid in ("R_ZERO_m", "R_EQUAL_m", "R_BELOW_m", "R_ABOVE_m"):
+                self.assertEqual(st[cid], "measured_uninterpreted", cid)
+            self.assertEqual(st["R_CALLED_m"], "detected")
+            self.assertEqual(st["R_CONTRA_m"], "conflict")
+
+    def test_upload_never_inherits_source_or_verification(self):
+        with serving() as server:
+            m = self._import(server, "no_source")
+            self.assertFalse(m["source_declared"])
+            self.assertIsNone(m["source"])
+            for leak in ("Kalaora", "10.1158", "30209080", "Oncotarget"):
+                self.assertNotIn(leak, json.dumps(m))
+            m = self._import(server, "uploaded_12T_lookalike")
+            self.assertEqual((m["case_id"], m["origin"]), ("12T", "upload"))
+            self.assertIsNone(m["verified_against_reference"])
+            self.assertIsNone(m["headline"])
+            self.assertIn("id_collision_note", m)
+            self.assertNotIn("Kalaora", json.dumps(m))
+            status, bundled = call(server, "GET", "/api/helios/display-recognition")
+            self.assertEqual(status, 200)
+            self.assertEqual((bundled["origin"], bundled["verified_against_reference"]),
+                             ("bundled_published_case", True))
+            kinds = bundled["verification_summary"]["by_kind"]
+            self.assertLessEqual({"state", "measurement", "source", "specimen", "attribution"}, set(kinds))
+            self.assertEqual(bundled["verification_summary"]["disagreements"], 0)
+
+    def test_published_case_index_and_unknown_case(self):
+        with serving() as server:
+            status, index = call(server, "GET", "/api/helios/display-recognition/cases")
+            self.assertEqual(status, 200)
+            keys = [c["key"] for c in index["cases"]]
+            self.assertIn("12T", keys)
+            for key in keys:
+                status, m = call(server, "GET", f"/api/helios/display-recognition?case={key}")
+                self.assertEqual(status, 200, key)
+                self.assertTrue(m["verified_against_reference"], key)
+            status, _ = call(server, "GET", "/api/helios/display-recognition?case=NOPE")
+            self.assertEqual(status, 404)
+
+    def test_further_published_cases_show_the_independent_comparison_not_a_hand_made_check(self):
+        with serving() as server:
+            status, index = call(server, "GET", "/api/helios/display-recognition/cases")
+            keys = [c["key"] for c in index["cases"]]
+            self.assertLessEqual({"12T", "4095", "4136", "Mel15"}, set(keys))
+            status, first = call(server, "GET", "/api/helios/display-recognition?case=12T")
+            self.assertEqual((first["reference_kind"], first["independent_comparison"]), ("hand_made", None))
+            want = {"4095": (5, 5, 0), "4136": (20, 20, 2), "Mel15": (35, 35, 1)}
+            for key, (agree, compared, differences) in want.items():
+                status, m = call(server, "GET", f"/api/helios/display-recognition?case={key}")
+                self.assertEqual(status, 200, key)
+                self.assertEqual(m["reference_kind"], "regression_lock", key)
+                ic = m["independent_comparison"]
+                self.assertEqual((ic["cells_agree"], ic["cells_compared"], len(ic["discrepancies"])),
+                                 (agree, compared, differences), key)
+                self.assertIn("not predictive validation", ic["caveat"])
+                self.assertIn("not expert review", ic["caveat"])
+                for d in ic["discrepancies"]:
+                    self.assertTrue(d["ruling"] and d["note"], (key, d))
+            # untested recognition of the patient's own tumour stays unknown through the API
+            rows = {r["candidate_id"]: r for r in m["rows"]}
+            self.assertEqual(rows["AKAP6_M1482I"]["autologous_recognition"]["state"], "unknown")
+            self.assertEqual(rows["SYTL4_S363F"]["autologous_recognition"]["state"], "detected")
+            self.assertEqual(ic["first_pass"], {"cells_compared": 30, "cells_agree": 25, "discrepancies": 8})
+            self.assertEqual(ic["corrected_after_first_pass"], 5)
+
+    def test_malformed_upload_is_refused_not_crashed(self):
+        with serving() as server:
+            for body in (b"[1, 2]", b'{"case_id": "X", "patient": "P", "display": "oops"}',
+                         b'{"case_id": "X", "patient": "P", "display": {"records": "oops"}}', b"{not json"):
+                status, payload = call(server, "POST", "/api/helios/display-recognition/import", body)
+                self.assertEqual(status, 400, body)
+                self.assertIn("error", payload)
+
+
+class EvidenceLibraryApi(Case):
+    """The evidence library through the real HTTP API: sourced answers, plain abstention, refused bad input."""
+
+    def test_overview_counts_and_evaluation(self):
+        with serving() as server:
+            status, o = call(server, "GET", "/api/helios/evidence")
+            self.assertEqual(status, 200, o)
+            lib = json.loads((ROOT / "experiments" / "evidence-library-1" / "library.json").read_text())
+            self.assertEqual(o["counts"]["claims_added_and_verified"], len(lib["claims"]))
+            self.assertEqual(sum(d["n"] for d in o["domains"]), len(lib["claims"]))
+            self.assertIn("not evidence of predictive value", o["evaluation"]["caveat"])
+            self.assertIn("NOT", o["prospective_benchmark_audit"]["headline"])
+            # the held-out findings travel with the table, including the unflattering ones
+            bench = json.loads((ROOT / "experiments" / "evidence-library-1" / "benchmark.json").read_text())
+            row = next(r for r in o["evaluation"]["table"] if r["in_use"])
+            used = next(m for m, v in bench["test"]["methods"].items() if v["label"] == row["method"])
+            self.assertEqual(row["correct"], bench["test"]["methods"][used]["correct"])
+            self.assertEqual(len(o["evaluation"]["table"]), len(bench["test"]["methods"]))
+            self.assertTrue(any("showed an entry anyway" in f for f in o["evaluation"]["findings"]))
+            self.assertTrue(any("scored twice" in f for f in o["evaluation"]["findings"]))
+
+    def test_search_declines_and_says_why_when_the_question_names_something_the_entry_lacks(self):
+        with serving() as server:
+            status, r = call(server, "POST", "/api/helios/evidence/search",
+                             json.dumps({"query": "Does loss of STK11 cause lung adenocarcinomas to resist PD-1 blockade?"}).encode())
+            self.assertEqual(status, 200, r)
+            self.assertTrue(r["abstained"])
+            self.assertIn("STK11", r["reason"])
+            self.assertIn("Nothing is inferred", r["reason"])
+            for c in r["results"]:
+                self.assertIn("statement_check", c)
+
+    def test_search_answers_with_a_source_and_abstains_without_one(self):
+        lib = json.loads((ROOT / "experiments" / "evidence-library-1" / "library.json").read_text())
+        claim = next(c for c in lib["claims"] if c["source"]["database"] == "PubMed")
+        with serving() as server:
+            status, r = call(server, "POST", "/api/helios/evidence/search",
+                             json.dumps({"query": claim["statement"]}).encode())
+            self.assertEqual(status, 200, r)
+            self.assertFalse(r["abstained"])
+            top = r["results"][0]
+            self.assertEqual(top["id"], claim["id"])
+            self.assertEqual(top["pmid"], claim["source"]["pmid"])
+            self.assertTrue(top["url"].endswith(claim["source"]["doi"]))
+            self.assertTrue(top["limitations"] and top["quote"] and top["study_population"])
+            status, r = call(server, "POST", "/api/helios/evidence/search",
+                             json.dumps({"query": "What is the boiling point of tungsten carbide in a vacuum furnace?"}).encode())
+            self.assertEqual(status, 200, r)
+            self.assertTrue(r["abstained"])
+            self.assertIn("Nothing is inferred", r["reason"])
+            status, r = call(server, "POST", "/api/helios/evidence/search",
+                             json.dumps({"query": claim["statement"], "domain": claim["domain"], "primary_only": True}).encode())
+            self.assertEqual(status, 200, r)
+            self.assertTrue(all(c["domain"] == claim["domain"] and c["is_primary_research"] for c in r["results"]))
+
+    def test_bad_search_requests_are_refused(self):
+        with serving() as server:
+            for body in (b"{}", b'{"query": ""}', b'{"query": 7}', b"not json", b'["a"]',
+                         json.dumps({"query": "x" * 601}).encode(),
+                         json.dumps({"query": "tumor heterogeneity", "domain": "astrology"}).encode()):
+                status, r = call(server, "POST", "/api/helios/evidence/search", body)
+                self.assertEqual(status, 400, (body[:40], r))
+                self.assertIn("error", r)
+
+
+class ExpertReviewApi(Case):
+    """Independent expert review page and routes (src/helios_review.py) on a synthetic benchmark."""
+
+    def setUp(self):
+        super().setUp()
+        sys.path.insert(0, str(ROOT / "tests"))
+        import helios_review as hrev
+        import test_helios_review as tr
+        self.hrev = hrev
+        self.tmp_review = Path(tempfile.mkdtemp())
+        self.review, _ = tr.synthetic_review(self.tmp_review)
+        self.person = tr.PERSON
+        self.supported = tr.SUPPORTED
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_review, ignore_errors=True)
+        super().tearDown()
+
+    def test_review_page_reaches_nothing_outside(self):
+        import re
+        page = (ROOT / "src" / "review.html").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"https?://", page), [])
+        self.assertNotIn("@import", page)
+        source = (ROOT / "src" / "helios_review.py").read_text(encoding="utf-8")
+        for banned in ("urllib.request", "import requests", "http.client", "urlopen", "webbrowser"):
+            self.assertNotIn(banned, source)
+        with serving() as server:
+            status, headers, body = call(server, "GET", "/review", raw=True)
+            self.assertEqual(status, 200)
+            self.assertIn("script-src 'nonce-", headers["Content-Security-Policy"])
+            self.assertIn(b"Independent scientific review", body)
+
+    def test_review_routes_blind_and_record(self):
+        def auth(rid, code):
+            return {"X-QHL-Workspace": "1", "X-QHL-Reviewer": rid, "X-QHL-Access-Code": code}
+        with serving() as server:
+            server.review = self.review
+            q = self.review.packets.order[0]
+            body = dict(self.person, reviewer_id="rev-a")
+            self.assertEqual(call(server, "POST", "/api/review/register", body, headers={})[0], 403)
+            status, reg = call(server, "POST", "/api/review/register", body)
+            self.assertEqual(status, 200)
+            code_a = reg["registered"]["access_code"]
+            self.assertEqual(call(server, "POST", "/api/review/register", body)[0], 409)          # duplicate id
+            self.review.verify_reviewer("rev-a", "Coordinator", "checked")
+            status, st = call(server, "GET", "/api/review/state", headers=auth("rev-a", code_a))
+            self.assertEqual(status, 200)
+            self.assertTrue(st["me"]["verified"])
+            self.assertNotIn("access_code_sha256", json.dumps(st))
+            self.assertEqual(st["queue"][0], q)
+            # without the access code: no identity, no packet, no recording
+            self.assertIsNone(call(server, "GET", "/api/review/state?reviewer=rev-a")[1]["me"])
+            self.assertEqual(call(server, "GET", f"/api/review/packet?reviewer=rev-a&qid={q}")[0], 401)
+            self.assertEqual(call(server, "GET", f"/api/review/packet?qid={q}", headers=auth("rev-a", "guess"))[0], 401)
+            self.assertEqual(call(server, "POST", "/api/review/submit",
+                                  dict(self.supported, reviewer="rev-a", qid=q))[0], 401)
+            status, view = call(server, "GET", f"/api/review/packet?qid={q}", headers=auth("rev-a", code_a))
+            self.assertEqual(status, 200)
+            self.assertNotIn("verdict", json.dumps(view["packet"]))
+            status, rec = call(server, "POST", "/api/review/submit", dict(self.supported, qid=q),
+                               headers=auth("rev-a", code_a))
+            self.assertEqual(status, 200, rec)
+            again = call(server, "POST", "/api/review/submit", dict(self.supported, qid=q, verdict="insufficient",
+                                                                    directness=None, missing="x"),
+                         headers=auth("rev-a", code_a))
+            self.assertEqual(again[0], 409)                                                    # original is kept
+            _, reg_b = call(server, "POST", "/api/review/register", dict(self.person, reviewer_id="rev-b"))
+            code_b = reg_b["registered"]["access_code"]
+            status, other = call(server, "GET", f"/api/review/packet?qid={q}", headers=auth("rev-b", code_b))
+            self.assertIsNone(other["own_review"])                                               # independence
+            self.assertNotIn("rev-a", json.dumps(other))
+            self.assertEqual(call(server, "GET", "/api/review/disagreements", headers=auth("rev-b", code_b))[1],
+                             {"disagreements": []})
+            status, hist = call(server, "GET", "/api/review/history")
+            self.assertTrue(hist["chain"]["ok"])
+            self.assertIn(rec["recorded"], [e["hash"] for e in hist["events"]])
+            self.assertNotIn("rev-a", json.dumps(hist))                                         # roles only
+            status, ag = call(server, "GET", "/api/review/agreement")
+            self.assertEqual(status, 200)
+            self.assertTrue(ag["withheld"])                                                     # too few units
+            self.assertEqual(call(server, "GET", "/api/review/keys")[0], 404)                  # no automated keys
+            self.assertEqual(call(server, "POST", "/api/review/assign", {"qid": q})[0], 404)   # coordinator: CLI only
+
+    def test_review_reports_missing_material(self):
+        import functools
+        with serving() as server:
+            server.review = self.hrev.Review(self.tmp_review / "other")
+            real = self.hrev.hi.Ctx
+            with mock.patch.object(self.hrev.hi, "Ctx", functools.partial(real, build=self.tmp_review / "missing")):
+                status, payload = call(server, "GET", "/api/review/state")
+            self.assertEqual(status, 503, payload)
+            self.assertIn("consistent judging inputs", payload["error"])
+
+
+class EvidenceLibrary2(unittest.TestCase):
+    """Biology tab: interpret a question for a selected specimen (src/helios_evidence2.py)."""
+
+    LIB2 = ROOT / "experiments" / "evidence-library-2"
+
+    def setUp(self):
+        if not (self.LIB2 / "model.json").exists():
+            self.skipTest("evidence library 2 has no trained model in this checkout")
+
+    def _tumour_claim(self):
+        lib = json.loads((self.LIB2 / "library.json").read_text())
+        return next(c for c in lib["claims"] if c["split"] == "dev" and c["source"]["database"] == "PubMed"
+                    and c["context"]["specimen"] == "tumor_tissue" and c["context"]["evidence_system"] == "human_patients")
+
+    def test_overview_reports_library_status_and_rule(self):
+        with serving() as server:
+            status, o = call(server, "GET", "/api/helios/evidence2")
+            self.assertEqual(status, 200, o)
+            self.assertGreaterEqual(o["counts"]["claims"], 1000)
+            self.assertIn("reason", o["status"])
+            self.assertTrue(any(sp["value"] == "blood_cells" for sp in o["specimens"]))
+            if o["status"]["verdict_method"] is None:
+                self.assertIn("verdict", o["status"]["reason"])
+
+    def test_answer_lays_out_evidence_sources_and_missing_information(self):
+        claim = self._tumour_claim()
+        with serving() as server:
+            status, r = call(server, "POST", "/api/helios/evidence2/interpret",
+                             json.dumps({"question": claim["statement"], "specimen": "tumor_tissue"}).encode())
+            self.assertEqual(status, 200, r)
+            for key in ("plain_answer", "supporting", "contradicting", "related_other_context", "missing_information",
+                        "measured_or_inferred", "research_use_only", "verdict_status"):
+                self.assertIn(key, r)
+            for card in r["supporting"] + r["related_other_context"]:
+                self.assertTrue(card["url"].startswith("https://"))
+                self.assertTrue(card["quote"] and card["study_population"] and card["limitations"])
+
+    def test_tumour_evidence_never_answers_a_blood_question(self):
+        claim = self._tumour_claim()
+        with serving() as server:
+            status, r = call(server, "POST", "/api/helios/evidence2/interpret",
+                             json.dumps({"question": claim["statement"], "specimen": "blood_cells"}).encode())
+            self.assertEqual(status, 200, r)
+            used = {c.get("id") for c in r["supporting"]}
+            self.assertNotIn(claim["id"], used)
+            for c in r["supporting"]:
+                self.assertTrue(c["applies"], c["id"])
+                self.assertNotEqual(c["context"]["specimen"], "tumor_tissue", c["id"])
+            for c in r["related_other_context"]:
+                self.assertFalse(c["applies"])
+                self.assertTrue(c["applicability"])
+
+    def test_bad_interpret_requests_are_refused(self):
+        with serving() as server:
+            for body in (b"{}", b'{"question": ""}', b'{"question": 7}', b"not json", b'["a"]',
+                         json.dumps({"question": "x" * 601}).encode(),
+                         json.dumps({"question": "PD-1 on T cells", "specimen": "saliva"}).encode(),
+                         json.dumps({"question": "PD-1 on T cells", "conclusion": 5}).encode()):
+                status, r = call(server, "POST", "/api/helios/evidence2/interpret", body)
+                self.assertEqual(status, 400, (body[:40], r))
+                self.assertIn("error", r)
 
 
 if __name__ == "__main__":

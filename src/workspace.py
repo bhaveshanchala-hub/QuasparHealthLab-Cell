@@ -60,9 +60,28 @@ import known_drug_bundle as kb  # noqa: E402
 import workspace_intake as wi  # noqa: E402
 import helios_plan as hp  # noqa: E402
 import helios_shortlist2 as h2  # noqa: E402
+import helios_case as hcase  # noqa: E402
+import helios_neo as hneo  # noqa: E402
+import helios_biology as hbio  # noqa: E402
+import helios_display_recognition as hdr  # noqa: E402
+import helios_evidence as hev  # noqa: E402
+import helios_review as hrev  # noqa: E402
+
+
+def _load_evidence2():
+    """Evidence library 2 needs NumPy and the trained model file; say plainly what is missing."""
+    try:
+        import helios_evidence2 as he2
+        he2._np()
+    except ImportError as error:
+        return None, f"Evidence library 2 needs NumPy ({error}). Install the workspace requirements."
+    if not he2.MODEL_PATH.exists():
+        return None, "Evidence library 2 has no trained model in this checkout: python src/helios_evidence2.py train"
+    return he2, None
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
+REVIEW_PAGE = Path(__file__).resolve().parent / "review.html"
 WORK_DIR = ROOT / ".data-cache" / "workspace"
 CHECKPOINT_ROOT = ROOT / ".data-cache" / "checkpoints"
 FROZEN_VERSION = "qhl-hts002-equation-candidate-0.3.0-{equation}"
@@ -1527,6 +1546,82 @@ SHORTLIST_DIR = ROOT / ".data-cache" / "helios-shortlist-1"
 SHORTLIST_PUBLIC = ROOT / "experiments" / "helios-shortlist-1"
 
 
+def cell_pick_live_comparison(dose_code=2):
+    """Build the My-case two-column comparison from the EXPORTED bundle via the
+    training-code-free predictor (cell_pick_predict), at the middle dose by
+    default. Returns None when the git-ignored bundle/profiles are absent (a
+    fresh checkout), so the caller falls back to the committed example. This is
+    the same inference path a researcher's upload takes."""
+    import numpy as np
+    import cell_pick as cpk
+    import cell_pick_predict as cpp
+    bundle_dir = ROOT / ".data-cache" / "cell-pick-1" / "bundle"
+    run_dir = ROOT / ".data-cache" / "cell-pick-1" / (
+        f"dose-{dose_code}" if dose_code != cpk.DOSE_CODE else ".")
+    if not (bundle_dir / "manifest.json").exists() or not (run_dir / "panels.json").exists():
+        return None
+    try:
+        bundle = cpp.load_bundle(bundle_dir)
+        panels = json.loads((run_dir / "panels.json").read_text(encoding="utf-8"))
+        with np.load(bundle_dir / "profiles.npz", allow_pickle=True) as prof:
+            prof_cells = [int(c) for c in prof["cells"]]
+            labels = [str(x) for x in prof["cell_labels"]]
+            matrix = np.asarray(prof["matrix"], dtype=np.float64)
+        compounds_json = json.loads((bundle_dir / "compounds.json").read_text(encoding="utf-8"))
+        broad_of_pos = {int(r["position"]): r["broad_id"] for r in compounds_json}
+        with np.load(run_dir / "verify_predictions.npz") as vp:
+            measured = {(int(a), int(b)): float(y)
+                        for a, b, y in zip(vp["cells"], vp["comps"], vp["measured"])}
+        cell = sorted(int(c) for c in panels if int(c) in prof_cells)[0]
+        panel_pos = panels[str(cell)][0]
+        compounds = [broad_of_pos[p] for p in panel_pos]
+        headers = bundle["gene_ids"]
+        values = matrix[prof_cells.index(cell)].tolist()
+        out = cpp.predict_profile(bundle, headers, values, compounds, dose_code)
+        pos_of_broad = {bid: p for p, bid in broad_of_pos.items()}
+        panel_rows = [{"compound": rec["compound"],
+                       "dose_median_pred": rec["dose_median_pred"],
+                       "expression_pred": rec["expression_pred"],
+                       "measured": measured.get((cell, pos_of_broad[rec["compound"]]))}
+                      for rec in out["per_compound"]]
+        label = labels[prof_cells.index(cell)]
+        cmp = cpk.two_column_comparison(f"{label} (held-out, coded)", panel_rows)
+        cmp["source"] = "exported model bundle via cell_pick_predict (development, fresh-process path)"
+        cmp["dose_code"] = dose_code
+        cmp["encoder_version"] = bundle["manifest"]["encoder_version"]
+        cmp["genes_present_in_profile"] = out["encoding"]["n_present"]
+        # abstention / personalization provenance (never invent a pick)
+        cmp["cell_profile_personalized"] = out["cell_profile_personalized"]
+        cmp["abstained"] = out["abstained"]
+        cmp["n_picks_returned"] = out["n_picks_returned"]
+        cmp["n_compounds_supported"] = out["n_compounds_supported"]
+        cmp["n_compounds_personalized"] = out["n_compounds_personalized"]
+        if out["notes"]:
+            cmp["notes"] = out["notes"]
+        return cmp
+    except Exception:
+        return None
+
+
+def cell_pick_comparison():
+    """The drug-response two-column comparison for the My case panel: three picks
+    from drug and dose beside three using the cell's profile, with a reason for
+    each substitution. Prefers the live bundle path (the same predictor a real
+    upload uses), then the committed coded example, then the synthetic one.
+    Always experimental and development-only; never a treatment recommendation."""
+    import cell_pick as cpk
+    live = cell_pick_live_comparison(dose_code=2)
+    if live is not None:
+        return live
+    committed = ROOT / "experiments" / "cell-pick-1" / "workspace-comparison.json"
+    if committed.exists():
+        try:
+            return json.loads(committed.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return cpk.synthetic_comparison_example()
+
+
 def helios_case():
     """Assemble the Helios Lab case for the three views. The HX-014 planner case is synthetic and always
     present. The real ten-to-three benchmark summary and its one held-out ten-row table are included only
@@ -1604,18 +1699,39 @@ class Handler(BaseHTTPRequestHandler):
             return
         workspace = self.server.workspace
         url = urllib.parse.urlsplit(self.path)
-        if url.path in ("/", "/index.html"):
+        if url.path in ("/", "/index.html", "/review"):
             nonce = secrets.token_urlsafe(16)
-            page = PAGE.read_text(encoding="utf-8").replace("__NONCE__", nonce)
+            page = (REVIEW_PAGE if url.path == "/review" else PAGE).read_text(encoding="utf-8").replace("__NONCE__", nonce)
             policy = ("default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'unsafe-inline'; "
                       "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
                       "frame-ancestors 'none'")
             self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", [("Content-Security-Policy", policy)])
+        elif url.path.startswith("/api/review/"):
+            self._review(url, None)
         elif url.path == "/api/state":
             with workspace.lock:
                 self._json(200, workspace.session.state())
         elif url.path == "/api/helios/case":
             self._json(200, helios_case())
+        elif url.path == "/api/helios/neo":
+            self._json(200, hneo.demo_payload())
+        elif url.path == "/api/helios/biology":
+            self._json(200, hbio.biology_overview())
+        elif url.path == "/api/helios/evidence":
+            self._json(200, hev.overview())
+        elif url.path == "/api/helios/evidence2":
+            he2, err = _load_evidence2()
+            self._json(200, he2.overview()) if he2 else self._json(503, {"error": err})
+        elif url.path == "/api/helios/display-recognition/cases":
+            self._json(200, {"cases": hdr.published_index()})
+        elif url.path == "/api/helios/display-recognition":
+            key = (urllib.parse.parse_qs(url.query).get("case") or [hdr.CASE_ID])[0]
+            try:
+                self._json(200, hdr.product_payload(hdr.build_published_matrix(key)))
+            except hdr.ImportRefused as error:
+                self._json(404, {"error": str(error)})
+        elif url.path == "/api/cell-pick/comparison":
+            self._json(200, cell_pick_comparison())
         elif url.path == "/api/examples":
             with workspace.lock:
                 directory = example_dir(workspace.models, workspace.work_dir)
@@ -1787,6 +1903,211 @@ class Handler(BaseHTTPRequestHandler):
             "exports": hp.exports(plan, outcome, chosen["shortlist"],
                                   override_plan=chosen if overrides else None)})
 
+    def _helios_neo(self):
+        """Neoantigen shortlist explanation (src/helios_neo.py): given a coded case with an existing list of
+        candidate neoantigens, explain each candidate's tumor-derived inputs, the cross-patient evidence, why
+        it was or was not shortlisted, what was missing, and what the assay later confirmed. The case is parsed
+        in memory and not stored; coded data is not persisted server-side by this view."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        text = payload.get("case_text")
+        if text is not None:
+            case, errors = hneo.parse_case_json(text)
+            if errors and case is None:
+                self._json(400, {"error": "The case could not be parsed", "case_errors": errors})
+                return
+            out = {"explain": hneo.explain(case), "case_errors": errors}
+            self._json(200, out)
+            return
+        case = payload.get("case")
+        if not isinstance(case, dict) or not isinstance(case.get("candidates"), list):
+            self._json(400, {"error": "Provide 'case_text' (JSON) or a 'case' object with a candidates list"})
+            return
+        self._json(200, {"explain": hneo.explain(case), "case_errors": []})
+
+    def _helios_biology(self):
+        """Biology explainer (src/helios_biology.py): for the coded published case, answer one biological
+        question about one candidate with a plain answer, what was measured in this patient, what comes from
+        other research (a retrieved source passage), what remains unknown, and the exact source. Enforces the
+        baseline and pooled-evidence rules. Read-only over committed artifacts; nothing is persisted."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        cid = payload.get("candidate_id")
+        qid = payload.get("question_id")
+        if not cid or not qid:
+            self._json(400, {"error": "Provide 'candidate_id' and 'question_id'"})
+            return
+        out = hbio.biology_answer(cid, qid)
+        self._json(200 if "error" not in out else 400, out)
+
+    def _helios_evidence2_interpret(self):
+        """Evidence library 2 (src/helios_evidence2.py): interpret a researcher's question for a selected
+        specimen. Shows supporting and contradicting evidence, applicability, other-context evidence that was
+        not used, missing information and exact sources. A verdict is given only if the verdict method passed
+        its pre-registered test. Read-only; nothing is persisted and nothing leaves the machine."""
+        he2, err = _load_evidence2()
+        if he2 is None:
+            self._json(503, {"error": err})
+            return
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        if not isinstance(payload, dict):
+            self._json(400, {"error": "Send a JSON object."})
+            return
+        question = payload.get("question")
+        conclusion = payload.get("conclusion") or None
+        specimen = payload.get("specimen") or ""
+        if not isinstance(question, str) or not question.strip():
+            self._json(400, {"error": "Provide a 'question' (in plain words)."})
+            return
+        if len(question) > 600 or (conclusion is not None and (not isinstance(conclusion, str) or len(conclusion) > 400)):
+            self._json(400, {"error": "The question (600 characters) or conclusion (400 characters) is too long."})
+            return
+        if specimen not in he2.SPECIMEN_CHOICES:
+            self._json(400, {"error": f"Unknown specimen {specimen!r}."})
+            return
+        try:
+            out = he2.interpret(question.strip(), conclusion.strip() if conclusion else None, specimen)
+        except SystemExit as error:
+            self._json(503, {"error": str(error)})
+            return
+        self._json(200, out)
+
+    def _helios_evidence_search(self):
+        """Evidence library (src/helios_evidence.py): answer a free-text question from the sourced claims, or
+        say plainly that the library has no answer. Read-only over committed artifacts; nothing is persisted and
+        nothing leaves the machine."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        query = payload.get("query") if isinstance(payload, dict) else None
+        if not isinstance(query, str) or not query.strip():
+            self._json(400, {"error": "Provide a 'query' (a question in plain words)."})
+            return
+        if len(query) > 600:
+            self._json(400, {"error": "The question is too long (600 characters at most)."})
+            return
+        domain = payload.get("domain") or None
+        if domain is not None and domain not in hev.load_library()["domains"]:
+            self._json(400, {"error": f"Unknown domain {domain!r}."})
+            return
+        self._json(200, hev.search(query, k=5, domain=domain, primary_only=payload.get("primary_only") is True))
+
+    def _helios_display_recognition_import(self):
+        """Display-vs-recognition import (src/helios_display_recognition.py): assemble an UPLOADED case
+        (its own case id, patient, specimen and source) into the evidence matrix. Every measurement is
+        bound to (patient, specimen, source); records that do not match are rejected, conflicts are
+        reported, and foreign killing groups are dropped. Read-only; nothing is persisted."""
+        try:
+            data = self._body()
+            bundle = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        if not isinstance(bundle, dict) or not bundle:
+            self._json(400, {"error": "Upload a JSON object with rna / display / tcell records."})
+            return
+        try:
+            matrix = hdr.assemble_bundle(bundle)
+            self._json(200, hdr.product_payload(matrix))
+        except hdr.ImportRefused as error:
+            self._json(400, {"error": str(error)})
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            self._json(400, {"error": f"Could not assemble the uploaded case: {error}"})
+
+    def _helios_case(self, action):
+        """The real-case spine (src/helios_case.py): carry a researcher's own coded case through
+        rank -> plan -> lock -> export -> score. Every request is parsed in memory and not stored; nothing is
+        fitted and no session is changed. Unlike the HX-014 demo handler above, the case identity (case id,
+        candidate ids, sample source, cancer type, gene, endpoint, dose, exposure, model version, units) is
+        carried through every step, and export filenames are derived from the researcher's case id."""
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        try:
+            if action == "template":
+                self._json(200, {
+                    "candidates_csv": hcase.template_candidates_csv(),
+                    "profile_json": hcase.template_profile_json(),
+                    "sample_sources": list(hcase.SAMPLE_SOURCES),
+                    "model_version": hcase.MODEL_VERSION, "effect_unit": hcase.EFFECT_UNIT,
+                    "default_constraints": hcase.DEFAULT_CONSTRAINTS})
+                return
+            if action == "parse":
+                # Turn uploaded candidate/profile text into case fields, reporting row-level errors, so the
+                # browser can preview the parsed case before ranking. Nothing is ranked here.
+                out = {}
+                if "candidates_text" in payload:
+                    rows, errs = hcase.parse_candidates_csv(payload["candidates_text"])
+                    out["candidates"], out["candidate_errors"] = rows, errs
+                if "profile_text" in payload:
+                    prof, perrs = hcase.parse_profile(payload["profile_text"])
+                    out["profile"], out["profile_errors"] = prof, perrs
+                self._json(200, out)
+                return
+
+            case, errors = hcase.normalize_case(payload.get("case") or payload)
+            if errors:
+                self._json(400, {"error": "The case has problems", "case_errors": errors})
+                return
+            if not (h2.LOCAL / "model.npz").exists():
+                # A fresh checkout has no fitted model. Ranking degrades to a clear message, but the manual
+                # path (unsupported samples) still works, so plan/lock/export/score stay available.
+                model_built = False
+            else:
+                model_built = True
+
+            if action == "rank":
+                doc = hcase.rank(case)
+                doc["model_built"] = model_built
+                self._json(200, doc)
+                return
+            if action == "plan":
+                doc = hcase.rank(case)
+                plan = hcase.plan(case, doc, overrides=payload.get("overrides"),
+                                  base_shortlist=payload.get("base_shortlist"))
+                self._json(200, {"model_built": model_built, "ranking": doc, "plan": plan})
+                return
+            if action == "lock":
+                doc = hcase.rank(case)
+                plan = hcase.plan(case, doc, overrides=payload.get("overrides"),
+                                  base_shortlist=payload.get("base_shortlist"))
+                lock = hcase.lock(case, plan, version=int(payload.get("version", 1)),
+                                  previous=payload.get("previous"))
+                exports = hcase.exports(case, doc, plan, lock_doc=lock)
+                self._json(200, {"model_built": model_built, "plan": plan, "lock": lock, "exports": exports})
+                return
+            if action == "score":
+                lock = payload.get("lock")
+                if not lock:
+                    self._json(400, {"error": "score needs the lock it is matched against"})
+                    return
+                self._json(200, hcase.score(case, lock, payload.get("outcomes") or {}))
+                return
+            self._json(404, {"error": "Not found"})
+        except ValueError as error:
+            self._json(400, {"error": str(error)})
+        except Exception as error:  # a malformed request should not take the workspace down
+            self._json(400, {"error": f"Could not process this case: {error}"})
+
     def _gene_response(self, workspace, path, query):
         """Uploads of the gene-response view. A file is stored with the session's uploads and parsed; nothing is
         fitted and the comparison session is not changed."""
@@ -1816,6 +2137,76 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, view.state())
         except (gr_view.GeneResponseRefused, WorkspaceRefused) as error:
             self._json(409, {"error": str(error)})
+
+    # -- independent expert review (src/helios_review.py) ------------------------------------------------
+    def _review_obj(self):
+        server = self.server
+        with server.review_lock:
+            if server.review is None:
+                server.review = server.review_factory()
+            return server.review
+
+    def _review(self, url, payload):
+        """Expert review of the evidence-library-2 benchmark. Reviewers see one blinded packet at a time;
+        automated answer keys are never served here. Writes go to the append-only, hash-chained history."""
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
+        route = url.path[len("/api/review/"):]
+        # Reviewer actions need the personal access code issued at registration (header X-QHL-Access-Code).
+        # Coordinator actions are not served here at all: they are command-line only.
+        rid = str(self.headers.get("X-QHL-Reviewer") or q.get("reviewer")
+                  or (payload or {}).get("reviewer") or "").strip().lower()
+        code = self.headers.get("X-QHL-Access-Code") or ""
+        try:
+            rv = self._review_obj()
+            if payload is None:
+                if route == "state":
+                    st = rv.state()
+                    out = {"study": rv.study, "progress": rv.progress(), "chain": st["chain"],
+                           "reviewers": [{"reviewer_id": k, "name": r["name"], "field": r["field_of_expertise"],
+                                          "verified": bool(r.get("verified"))} for k, r in st["reviewers"].items()],
+                           "me": None, "guide": {"labels": hrev.LABEL_GUIDE, "verdict_rule": hrev.VERDICT_RULE,
+                                                  "question_issues": list(hrev.QUESTION_ISSUES)}}
+                    if rid and code:
+                        me = rv.authenticate(rid, code)
+                        out["me"] = {k: me.get(k) for k in ("reviewer_id", "name", "highest_degree",
+                                                            "field_of_expertise", "verified")}
+                        out["queue"] = rv.queue(rid, 25)
+                        out["my_reviews"] = sorted(qid for qid, v in st["reviews"].items() if rid in v)
+                        out["assigned_to_me"] = sorted(x for x, a in st["assigned"].items()
+                                                       if a["adjudicator"] == rid
+                                                       and rv.status(st, x) == "disagreement")
+                    self._json(200, out)
+                elif route == "packet":
+                    rv.authenticate(rid, code)
+                    self._json(200, rv.reviewer_view(rid, q.get("qid") or ""))
+                elif route == "disagreements":
+                    rv.authenticate(rid, code)
+                    self._json(200, {"disagreements": rv.disagreements(rid)})
+                elif route == "agreement":
+                    self._json(200, rv.agreement_public())
+                elif route == "history":
+                    self._json(200, rv.history_view())
+                else:
+                    self._json(404, {"error": "Not found"})
+                return
+            if route == "register":
+                self._json(200, {"registered": rv.register(payload)})
+                return
+            if route not in ("submit", "correct", "adjudicate"):
+                self._json(404, {"error": "Not found"})
+                return
+            rv.authenticate(rid, code)
+            action = {"submit": rv.submit, "correct": rv.correct, "adjudicate": rv.adjudicate}[route]
+            self._json(200, {"recorded": action(rid, str(payload.get("qid") or ""), payload)["hash"]})
+        except hrev.NotAuthorised as error:
+            self._json(401, {"error": str(error)})
+        except hrev.ReviewRefused as error:
+            status = 503 if "consistent judging inputs" in str(error) else 409
+            self._json(status, {"error": str(error)})
+        except SystemExit as error:   # integrity module refusing (missing library or cache)
+            self._json(503, {"error": str(error)})
+        except FileNotFoundError as error:
+            self._json(503, {"error": f"The review material is not in this checkout ({Path(str(error.filename)).name})."})
 
     def _receive_archive(self, folder):
         """Stream the request body to a file in the local work folder, hashing it on the way. Nothing else."""
@@ -1884,6 +2275,32 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/helios/plan":
             self._helios_plan()
             return
+        if url.path.startswith("/api/helios/case/"):
+            self._helios_case(url.path[len("/api/helios/case/"):])
+            return
+        if url.path == "/api/helios/neo/explain":
+            self._helios_neo()
+            return
+        if url.path == "/api/helios/biology/answer":
+            self._helios_biology()
+            return
+        if url.path == "/api/helios/evidence/search":
+            self._helios_evidence_search()
+            return
+        if url.path == "/api/helios/evidence2/interpret":
+            self._helios_evidence2_interpret()
+            return
+        if url.path.startswith("/api/review/"):
+            try:
+                payload = json.loads(self._body().decode("utf-8") or "{}")
+            except (ValueError, WorkspaceRefused):
+                self._json(400, {"error": "Send a JSON object."})
+                return
+            self._review(url, payload if isinstance(payload, dict) else {})
+            return
+        if url.path == "/api/helios/display-recognition/import":
+            self._helios_display_recognition_import()
+            return
         try:
             data = self._body()
             with workspace.lock:
@@ -1943,7 +2360,15 @@ class LoopbackServer(ThreadingHTTPServer):
         self.server_name, self.server_port = self.server_address[:2]
 
 
-def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=True):
+def review_factory(study="benchmark", store=None):
+    """The review study the /review page serves: the benchmark (default) or the separate expert-review pilot."""
+    if study == "pilot-1":
+        import helios_review_pilot as pilot
+        return lambda: pilot.PilotReview(store or pilot.STORE)
+    return lambda: hrev.Review(store or hrev.STORE)
+
+
+def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=True, review_study="benchmark"):
     """A server bound to loopback. Any other host is refused before a socket is opened."""
     if host not in LOOPBACK_HOSTS:
         raise WorkspaceRefused(f"The workspace binds to loopback only; '{host}' is refused. Uploads stay on "
@@ -1951,6 +2376,10 @@ def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=
     server = LoopbackServer(("127.0.0.1" if host == "localhost" else host, port), Handler)
     server.daemon_threads = True
     server.workspace = Workspace(models, work_dir, blinded)
+    server.review_store = hrev.STORE
+    server.review_factory = review_factory(review_study)
+    server.review = None
+    server.review_lock = threading.Lock()
     return server
 
 
@@ -1994,6 +2423,8 @@ def main(argv=None):
     p.add_argument("--host", default="127.0.0.1", help="loopback only; anything else is refused")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--open-mode", action="store_true", help="start with blinded mode off")
+    p.add_argument("--review-study", choices=("benchmark", "pilot-1"), default="benchmark",
+                   help="which expert-review study /review serves (pilot-1 never produces answer keys)")
     p = sub.add_parser("example", help="write the example files for the loaded checkpoint")
     p.add_argument("--out", required=True)
     p = sub.add_parser("published", help="the published GDSC2 experiment, computed as the page shows it")
@@ -2024,7 +2455,8 @@ def main(argv=None):
     try:
         models = load_models(args.models, args.work_dir)
         if args.command == "serve":
-            server = make_server(models, args.host, args.port, args.work_dir, blinded=not args.open_mode)
+            server = make_server(models, args.host, args.port, args.work_dir, blinded=not args.open_mode,
+                                 review_study=args.review_study)
             print(f"QHL experiment workspace: http://127.0.0.1:{server.server_address[1]}/  (this machine only)")
             print(f"Models: {models.describe()['label']}")
             print(f"Uploads stay in {Path(args.work_dir) / 'sessions'}. Press Ctrl+C to stop.", flush=True)

@@ -1,0 +1,170 @@
+{
+ "format": "qhl-display-recognition-independent-reference/1",
+ "made_by": "A separate reader working only from the publication's full text (PubMed Central), without access to the case bundle or to the extraction it was built from.",
+ "withheld": "Verbatim full-text quotations and peptide sequences are kept local and are not committed; states, locations and the reader's notes are unchanged.",
+ "original_sha256": "a7c96bee9d9db238a1becb1c7dae42e34d566fa16ef869e40d114046656dd9b9",
+ "case": "4136",
+ "doi": "10.1038/s41591-018-0040-8",
+ "patient": "4136",
+ "cancer_type": "metastatic hormone-receptor-positive (ER+/HER2-) breast cancer",
+ "tumor_specimens": [
+  {
+   "name": "right breast subcutaneous metastatic lesion (resected; ER-PR-HER2-)",
+   "type": "resected metastasis / fresh tumor tissue",
+   "used_for": "whole-exome sequencing and RNA-seq for mutation identification; generation of TIL fragments (F8, F12, F13 etc.)"
+  },
+  {
+   "name": "left chest wall mass (pre-treatment biopsy)",
+   "type": "biopsy",
+   "used_for": "immunohistochemistry for PD-1 / PD-L1 only"
+  }
+ ],
+ "autologous_tumor_cells_available_for_assays": false,
+ "candidates": [
+  {
+   "candidate_id": "SLC3A2_K94T",
+   "gene": "SLC3A2",
+   "aa_change": "p.Lys94Thr / p.Lys63Thr (lysine>threonine; three alternatively spliced peptides share the mutation)",
+   "t_cell_subset": "CD4",
+   "rna": {
+    "state": "detected",
+    "what_the_paper_reports": "All mutations selected for immunological screening (including SLC3A2) had to be present in both the tumor exome and the transcriptome with RNA VAF > 10%.",
+    "where": "Methods (WES, RNA-seq and determination of mutation clustering)"
+   },
+   "hla_display": {
+    "state": "unknown",
+    "what_the_paper_reports": "No mass-spectrometry immunopeptidomics was performed. HLA-DRB1*07:01 restriction and the minimal epitope ([peptide sequence withheld]) were established functionally (HLA-blocking antibodies / allogeneic B cells); no binding prediction is reported for this class II epitope.",
+    "where": "Results / Methods (Identification of HLA restriction)"
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "what_the_paper_reports": "Autologous TIL fragments F8 and F12 recognized the mutant SLC3A2 peptides (IFN-g ELISPOT, 4-1BB upregulation); reactivity was mediated by CD4+ T cells.",
+    "where": "Results / Fig. 1c,e"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "T-cell recognition was tested against autologous antigen-presenting cells (B cells/DCs) pulsed with peptide or electroporated with tandem minigenes, not against autologous tumor cells; no autologous tumor cell line or fresh-tumor coculture assay is reported.",
+    "where": "Results / Methods"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "No cytotoxicity / killing assay against the patient's own tumor cells is reported in the main text.",
+    "where": "not visible in main text"
+   }
+  },
+  {
+   "candidate_id": "KIAA0368_S186F",
+   "gene": "KIAA0368",
+   "aa_change": "p.Ser186Phe",
+   "t_cell_subset": "CD8",
+   "rna": {
+    "state": "detected",
+    "what_the_paper_reports": "Mutations selected for screening (including KIAA0368) were required to be present in both exome and transcriptome with RNA VAF > 10%.",
+    "where": "Methods (WES, RNA-seq and determination of mutation clustering)"
+   },
+   "hla_display": {
+    "state": "predicted",
+    "what_the_paper_reports": "No mass spectrometry was performed; a NetMHCpan-predicted 10-mer epitope ([peptide sequence withheld]) restricted by HLA-B*35:01 was reported and tested.",
+    "where": "Results"
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "what_the_paper_reports": "Autologous TIL fragment F13 recognized mutant KIAA0368 peptide (IFN-g ELISPOT, 4-1BB upregulation); reactivity was mediated by CD8+ T cells; TMG6-electroporated APCs were also recognized, showing endogenous processing.",
+    "where": "Results / Fig. 1d,f"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "Recognition was shown against autologous APCs (B cells) pulsed with peptide or electroporated with TMG6, not against autologous tumor cells; no autologous tumor-cell assay reported.",
+    "where": "Results / Methods"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "No cytotoxicity / killing assay against the patient's own tumor cells is reported in the main text.",
+    "where": "not visible in main text"
+   }
+  },
+  {
+   "candidate_id": "CADPS2_R1266H",
+   "gene": "CADPS2",
+   "aa_change": "p.Arg1266His",
+   "t_cell_subset": "CD8",
+   "rna": {
+    "state": "detected",
+    "what_the_paper_reports": "Mutations selected for screening (including CADPS2) were required to be present in both exome and transcriptome with RNA VAF > 10%.",
+    "where": "Methods (WES, RNA-seq and determination of mutation clustering)"
+   },
+   "hla_display": {
+    "state": "predicted",
+    "what_the_paper_reports": "No mass spectrometry; a NetMHCpan-predicted 9-mer epitope ([peptide sequence withheld]) restricted by HLA-C*04:01 was reported and tested.",
+    "where": "Results"
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "what_the_paper_reports": "FACS-sorted TRBV28+ cells from the patient's post-treatment peripheral blood specifically recognized mutant CADPS2 peptide (4-1BB upregulation, ELISPOT via PP6/TMG6).",
+    "where": "Results / Fig. 3d"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "Recognition was shown against autologous B cells pulsed with mutCADPS2 peptide, not against autologous tumor cells; no autologous tumor-cell assay reported.",
+    "where": "Results / Fig. 3d"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "No cytotoxicity / killing assay against the patient's own tumor cells is reported in the main text.",
+    "where": "not visible in main text"
+   }
+  },
+  {
+   "candidate_id": "CTSB_D159H",
+   "gene": "CTSB",
+   "aa_change": "p.Asp159His",
+   "t_cell_subset": "CD4",
+   "rna": {
+    "state": "detected",
+    "what_the_paper_reports": "Mutations selected for screening (including CTSB) were required to be present in both exome and transcriptome with RNA VAF > 10%.",
+    "where": "Methods (WES, RNA-seq and determination of mutation clustering)"
+   },
+   "hla_display": {
+    "state": "unknown",
+    "what_the_paper_reports": "No mass spectrometry; CTSB-specific TCRs were HLA class II (DRB1*07:01) restricted with the minimal epitope mapped functionally (within [peptide sequence withheld]); no binding prediction reported for this class II epitope.",
+    "where": "Results / Methods (Identification of HLA restriction)"
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "what_the_paper_reports": "FACS-sorted TRBV28+ cells from the patient's post-treatment peripheral blood specifically recognized mutant CTSB peptide (4-1BB upregulation).",
+    "where": "Results / Fig. 3d"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "Recognition was shown against autologous B cells pulsed with mutCTSB peptide, not against autologous tumor cells; no autologous tumor-cell assay reported.",
+    "where": "Results / Fig. 3d"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "No cytotoxicity / killing assay against the patient's own tumor cells is reported in the main text.",
+    "where": "not visible in main text"
+   }
+  }
+ ],
+ "headline_displayed_by_mass_spec": [],
+ "headline_peptide_reactive": [
+  "SLC3A2_K94T",
+  "KIAA0368_S186F",
+  "CADPS2_R1266H",
+  "CTSB_D159H"
+ ],
+ "things_the_paper_reports_that_do_not_fit_the_five_columns": [
+  "Complete durable clinical regression of metastatic breast cancer ongoing >22 months after TIL transfer (clinical response, not an assay)",
+  "TCR confirmation experiments used ALLOGENEIC peripheral-blood T cells transduced with the candidate TCRs (TCR K, R, J, M, O) - not autologous cells",
+  "Statement that the neoantigens 'were presented by the autologous tumor' is an inference from TMG processing, not a direct autologous-tumor-cell recognition assay",
+  "Clonality / cancer cell fraction analysis (SLC3A2 and CADPS2 clonal; CTSB and KIAA0368 subclonal)",
+  "In vivo persistence of 11 neoantigen-reactive TCR clonotypes in peripheral blood",
+  "PD-1 / PD-L1 immunohistochemistry on tumor biopsies (tumor cells PD-L1 negative)"
+ ],
+ "reader_uncertainties": [
+  "SLC3A2 candidate id: the main text names one mutation (lysine>threonine) presented as three alternatively spliced peptides, with Fig. 1c giving two positions (p.Lys94Thr and p.Lys63Thr). Encoded as a single candidate SLC3A2_K94T with both positions noted.",
+  "hla_display for KIAA0368 and CADPS2 classified 'predicted' because NetMHCpan-predicted epitopes are explicitly reported; SLC3A2 and CTSB classified 'unknown' because only functional class II restriction (no prediction, no MS) is reported.",
+  "autologous_recognition for all four: all peptide recognition in the main text used peptide-pulsed or TMG-electroporated autologous APCs, never autologous tumor cells, so all classified unknown.",
+  "autologous_tumor_cells_available_for_assays set false: a fresh tumor was resected but used only for mutation identification and TIL generation, not as an assay target."
+ ]
+}

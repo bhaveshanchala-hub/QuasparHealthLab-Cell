@@ -1,0 +1,100 @@
+{
+  "experiment_id": "qhl-cell-pick-3",
+  "title": "Does learning which measurements repeat help Helios pick better compounds for a held-out cell line?",
+  "status": "pre-registered before fitting",
+  "builds_on": ["experiments/cell-pick-1 (commit d49cfba)", "experiments/cell-pick-2"],
+  "research_use_only": "development data (PRISM HTS002 secondary + DepMap 24Q4); not a treatment recommendation; production default unchanged pending independent evidence",
+  "question": "A repeatability-weighted RNA correction: start from each compound's usual measured effect at the dose, add a correction learned from the cell's pretreatment RNA, and shrink that correction toward zero when the training measurements for that compound do not repeat. Does using repeatability give a lab better 3-of-10 picks for a held-out cancer cell line than (a) drug-and-dose alone, (b) the existing RNA model, and (c) the identical challenger with repeatability weighting turned off?",
+
+  "data": {
+    "responses": "PRISM Repurposing 19Q4 secondary HTS002, replicate-collapsed log2 fold change vs DMSO (lower = stronger kill)",
+    "replicate_level": ".data-cache/prism-19q4-replicate (Figshare 9393293 v4): secondary-screen-logfold-change.csv + secondary-screen-replicate-treatment-info.csv -- the per-well measurements behind each collapsed value",
+    "expression": "DepMap 24Q4, log2(TPM+1), 19193 protein-coding genes, gene id = 'SYMBOL (ENTREZ)'",
+    "dose_primary": "code 2 (~0.625 uM): the non-saturating dose where the RNA correction is non-trivial (at code 0 ~10 uM the active-pick fraction saturates near 1.0, so there is nothing for a correction to improve). Code 0 reported for completeness.",
+    "frozen_run_dir": ".data-cache/cell-pick-1/dose-2 (verify_predictions.npz carries measured, expr_pred, dose_pred per held-out (cell, compound))"
+  },
+
+  "split": {
+    "rule": "the locked cell-pick-1 donor-grouped split; all records from one donor stay together",
+    "train_donor_groups": 263,
+    "held_out": "val_donor = 66 donor groups / 67 cells; never used to fit the bundle or to estimate reliability",
+    "manifest": "partition manifest_sha256 recorded in the frozen run payloads",
+    "leakage_guard": "no eval donor appears in any fit or in reliability estimation; asserted in code"
+  },
+
+  "methods": {
+    "baseline_drug_and_dose": "prediction = dose_median[code] (the compound's usual measured effect at the dose). FROZEN comparator.",
+    "rna_model_existing": "prediction = dose_median[code] + contrib, contrib = the frozen cell-pick E2 expression correction learned from pretreatment RNA. FROZEN comparator. This is numerically identical to the challenger with repeatability weighting OFF (lambda == 1), and is reported as the ablation.",
+    "challenger_repeatability_weighted": "prediction = dose_median[code] + lambda[compound] * contrib. The correction (contrib) is REUSED unchanged from the frozen RNA model; the ONLY new ingredient is lambda[compound], a per-compound reliability in [0,1] estimated from agreement between training replicate wells. When the training measurements for a compound do not repeat, lambda -> 0 and the correction shrinks toward zero (prediction falls back to drug-and-dose).",
+    "ablation_weighting_off": "the identical challenger with lambda == 1 for every compound == rna_model_existing. Isolates the contribution of repeatability as (challenger - ablation)."
+  },
+
+  "reliability_estimator": {
+    "name": "one-way random-effects reliability ICC(1) of each compound's cross-cell response, estimated from TRAINING replicate wells only",
+    "definition": "for compound p at the dose, over training cells with >= MIN_WELLS finite replicate wells: within-cell noise variance sigma2_e (pooled across-replicate variance) and between-cell variance sigma2_a from a one-way random-effects ANOVA on the cells' replicate-well means; ICC = sigma2_a / (sigma2_a + sigma2_e), clipped to [0, 1]. lambda[p] = ICC.",
+    "intuition": "ICC is the fraction of a compound's cross-cell variation that is real signal rather than replicate noise. A low ICC means even a perfect RNA model has little reliable cross-cell signal to exploit, so its correction is down-weighted (classical reliability/attenuation shrinkage).",
+    "weak_evidence_rule": "a compound with fewer than MIN_CELLS_WITH_REPLICATES training cells carrying >= MIN_WELLS replicate wells cannot have its reliability estimated, so lambda = 0 (fully shrink the correction -> drug-and-dose). This is the pre-registered meaning of 'shrink toward zero when the evidence is weak'.",
+    "MIN_WELLS": 2,
+    "MIN_CELLS_WITH_REPLICATES": 5,
+    "no_free_hyperparameters": "lambda = clipped ICC directly; there is no tunable knob fit to the held-out data. The single design choice (ICC(1) as the reliability) is fixed here, before fitting.",
+    "fold_only_and_nested_check": "reliability uses only training-fold replicate wells. A nested stability check splits the 263 training donors into two inner halves, estimates lambda on each, and reports their agreement (correlation and sign concordance) to confirm lambda is stable and not an artifact of one subset. No eval data touches lambda."
+  },
+
+  "evaluation": {
+    "panels": "the same frozen 10-compound panels (panels.json) and the same 3-test budget for EVERY method; picks are the 3 strongest predicted (lowest log2FC) per panel",
+    "primary_metric": "donor-macro mean measured log2 fold change of the 3 picks on the held-out val_donor cells (lower = stronger kill). Macro over donor groups, not cells.",
+    "secondary_metrics": [
+      "fraction of panels with >= 1 active pick (measured <= -1.0 log2FC), reported SEPARATELY from the mean-of-3",
+      "panels that gained vs lost an active pick when repeatability changed the picks (exact counts)",
+      "abstentions: panels/compounds where a method returns fewer than 3 picks because fewer than 3 compounds are supported (the My-case abstention policy; in the all-eligible benchmark panels this is expected to be zero, and that is reported)"
+    ],
+    "uncertainty": "paired donor-group bootstrap (N_BOOT=1000, SEED=1904) for every contrast, 95% intervals, across-donor",
+    "contrasts": {
+      "challenger_vs_baseline": "challenger - drug_and_dose",
+      "challenger_vs_rna": "challenger - rna_model (== the repeatability contribution, challenger - ablation)",
+      "rna_vs_baseline": "rna_model - drug_and_dose (context)"
+    }
+  },
+
+  "minimum_worthwhile_gain": {
+    "value_log2fc": 0.02,
+    "rationale": "about 3x the ~0.0096 log2FC replicate-noise floor measured in cell-pick-2; a smaller advantage cannot be told from replicate noise",
+    "alternative": "+5 percentage points in the active-pick fraction"
+  },
+
+  "decision_rule": {
+    "repeatability_helps": "the repeatability contribution (challenger - rna_model) is below zero with a 95% donor-bootstrap interval excluding zero AND |estimate| >= MCID (0.02 log2FC)",
+    "challenger_beats_baseline": "challenger - drug_and_dose below zero with interval excluding zero",
+    "inconclusive_is_complete": "if neither interval excludes zero, or the magnitude is below the MCID, the result is reported as 'no worthwhile repeatability benefit on development data' -- an inconclusive result is a completed experiment",
+    "no_production_change": "whatever the result, the served default is unchanged pending an independent blind test"
+  },
+
+  "robustness": {
+    "replicate_rescore": "keep the frozen picks of each method and rescore their mean-of-3 on TWO disjoint replicate wells from the replicate-level release; disclose how many panels have sufficient repeats and whether any advantage repeats across the two draws (development evidence)",
+    "label": "every number here is development evidence, not a validated benefit"
+  },
+
+  "active_learning_replay": {
+    "status": "separate, retrospective, run only if the data support it (all 10 panel compounds have a stored measured value, which they do)",
+    "protocol": "budget 3 per panel. (A) STATIC: the method picks all 3 up front. (B) ADAPTIVE-model: pick the method's top-1, REVEAL only that compound's stored measured value, use the observed residual (measured - predicted) as a one-observation per-cell recalibration of the remaining predictions, then pick 2 more. (C) SIMPLE-adaptive baseline: pick top-1, reveal, then pick the 2 remaining by the drug-and-dose prediction (same information and budget, no model update).",
+    "question": "does seeing the first result actually improve the remaining two choices? i.e. does (B) beat (A) on the mean-of-3, and does (B) beat (C)?",
+    "metric": "donor-macro mean-of-3 measured log2FC, paired donor bootstrap; honest null reported if no improvement"
+  },
+
+  "external_test_feasibility": {
+    "cohort": "Beat AML (functional ex-vivo drug sensitivity + RNA-seq on primary AML specimens)",
+    "method": "audit METADATA ONLY via Claude for Science; Graphify for code navigation if available",
+    "count_before_proposing": ["paired specimens with both pretreatment RNA and drug response", "supported compounds overlapping the 688 PRISM HTS002 compounds", "dose compatibility with a PRISM 5-day code near 2 (~0.625 uM)", "usable cell/sample and compound identifiers"],
+    "sealed": "candidate-test OUTCOMES stay unread; sci-Plex 3, CTRPv2 and IMPROVE reserved outcomes stay sealed; paid compute on hold"
+  },
+
+  "deliverables": [
+    "the fitted challenger (per-compound lambda table + the challenger predictions on the held-out cells)",
+    "a fresh-process reproduction of the challenger picks that imports no training code and reads no outcomes",
+    "one decision table: which method gave a lab better 3-of-10 choices, by how much, and whether the advantage repeated on independent replicate wells",
+    "abstention counts, docs, green tests, and the draft PR #26 update (kept DRAFT)"
+  ],
+
+  "constants": {"SEED": 1904, "N_BOOT": 1000, "PICKS": 3, "PANEL_SIZE": 10, "ACTIVE_LOG2FC": -1.0, "MCID_LOG2FC": 0.02},
+  "standing_constraints": "prompts out of Git; licensed data (TESLA S4) under .data-cache (git-ignored) and never committed; sci-Plex 3, CTRPv2, IMPROVE sealed; paid compute on hold; develop only on claude/helios-case-workflow; PR #26 stays DRAFT"
+}
