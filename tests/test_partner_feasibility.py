@@ -8,6 +8,7 @@ import json
 import shutil
 import sys
 import tempfile
+import importlib.util
 import unittest
 from pathlib import Path
 
@@ -16,6 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import partner_feasibility as pf  # noqa: E402
 import partner_study as ps  # noqa: E402
 
+HAVE_SCIPY = importlib.util.find_spec("scipy") is not None
 BUNDLE = ROOT / ".data-cache" / "cell-pick-1" / "bundle"
 T0 = dt.datetime(2027, 1, 4, 9, 0, tzinfo=dt.timezone.utc)
 
@@ -90,7 +92,7 @@ class Feasibility(unittest.TestCase):
         self.assertEqual(t["confirmatory_donor_groups"], 38)
         self.assertEqual(t["minimum_useful_donor_groups"], 20)
 
-    @unittest.skipUnless(__import__("importlib").util.find_spec("scipy"), "scipy not installed (minimal install)")
+    @unittest.skipUnless(HAVE_SCIPY, "scipy not installed (minimal install)")
     def test_sample_size_reproduces_committed_file(self):
         committed = json.loads(pf.SAMPLE_SIZE_PATH.read_text())
         self.assertEqual(pf._n_paired(pf.MCID, 0.1057), committed["recommendation"]["confirmatory_donor_groups"])
