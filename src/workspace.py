@@ -65,6 +65,7 @@ import helios_neo as hneo  # noqa: E402
 import helios_biology as hbio  # noqa: E402
 import helios_display_recognition as hdr  # noqa: E402
 import helios_evidence as hev  # noqa: E402
+import helios_review as hrev  # noqa: E402
 
 
 def _load_evidence2():
@@ -80,6 +81,7 @@ def _load_evidence2():
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
+REVIEW_PAGE = Path(__file__).resolve().parent / "review.html"
 WORK_DIR = ROOT / ".data-cache" / "workspace"
 CHECKPOINT_ROOT = ROOT / ".data-cache" / "checkpoints"
 FROZEN_VERSION = "qhl-hts002-equation-candidate-0.3.0-{equation}"
@@ -1697,13 +1699,15 @@ class Handler(BaseHTTPRequestHandler):
             return
         workspace = self.server.workspace
         url = urllib.parse.urlsplit(self.path)
-        if url.path in ("/", "/index.html"):
+        if url.path in ("/", "/index.html", "/review"):
             nonce = secrets.token_urlsafe(16)
-            page = PAGE.read_text(encoding="utf-8").replace("__NONCE__", nonce)
+            page = (REVIEW_PAGE if url.path == "/review" else PAGE).read_text(encoding="utf-8").replace("__NONCE__", nonce)
             policy = ("default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'unsafe-inline'; "
                       "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
                       "frame-ancestors 'none'")
             self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", [("Content-Security-Policy", policy)])
+        elif url.path.startswith("/api/review/"):
+            self._review(url, None)
         elif url.path == "/api/state":
             with workspace.lock:
                 self._json(200, workspace.session.state())
@@ -2134,6 +2138,62 @@ class Handler(BaseHTTPRequestHandler):
         except (gr_view.GeneResponseRefused, WorkspaceRefused) as error:
             self._json(409, {"error": str(error)})
 
+    # -- independent expert review (src/helios_review.py) ------------------------------------------------
+    def _review_obj(self):
+        server = self.server
+        with server.review_lock:
+            if server.review is None:
+                server.review = hrev.Review(server.review_store)
+            return server.review
+
+    def _review(self, url, payload):
+        """Expert review of the evidence-library-2 benchmark. Reviewers see one blinded packet at a time;
+        automated answer keys are never served here. Writes go to the append-only, hash-chained history."""
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
+        route = url.path[len("/api/review/"):]
+        try:
+            rv = self._review_obj()
+            if payload is None:
+                rid = (q.get("reviewer") or "").strip().lower()
+                if route == "state":
+                    st = rv.state()
+                    out = {"progress": rv.progress(), "chain": st["chain"],
+                           "reviewers": [{"reviewer_id": k, "name": r["name"], "field": r["field_of_expertise"],
+                                          "verified": bool(r.get("verified"))} for k, r in st["reviewers"].items()],
+                           "me": st["reviewers"].get(rid), "guide": {"labels": hrev.LABEL_GUIDE,
+                                                                       "verdict_rule": hrev.VERDICT_RULE}}
+                    if rid in st["reviewers"]:
+                        out["queue"] = rv.queue(rid, 25)
+                        out["my_reviews"] = sorted(qid for qid, v in st["reviews"].items() if rid in v)
+                    self._json(200, out)
+                elif route == "packet":
+                    self._json(200, rv.reviewer_view(rid, q.get("qid") or ""))
+                elif route == "disagreements":
+                    self._json(200, {"disagreements": rv.disagreements(rid)})
+                elif route == "agreement":
+                    self._json(200, rv.agreement())
+                elif route == "history":
+                    self._json(200, rv.history_view())
+                else:
+                    self._json(404, {"error": "Not found"})
+                return
+            rid = str(payload.get("reviewer") or "").strip().lower()
+            if route == "register":
+                self._json(200, {"registered": rv.register(payload)})
+            elif route == "submit":
+                self._json(200, {"recorded": rv.submit(rid, str(payload.get("qid") or ""), payload)["hash"]})
+            elif route == "adjudicate":
+                self._json(200, {"recorded": rv.adjudicate(rid, str(payload.get("qid") or ""), payload)["hash"]})
+            else:
+                self._json(404, {"error": "Not found"})
+        except hrev.ReviewRefused as error:
+            status = 503 if "consistent judging inputs" in str(error) else 409
+            self._json(status, {"error": str(error)})
+        except SystemExit as error:   # integrity module refusing (missing library or cache)
+            self._json(503, {"error": str(error)})
+        except FileNotFoundError as error:
+            self._json(503, {"error": f"The review material is not in this checkout ({Path(str(error.filename)).name})."})
+
     def _receive_archive(self, folder):
         """Stream the request body to a file in the local work folder, hashing it on the way. Nothing else."""
         import hashlib
@@ -2216,6 +2276,14 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/helios/evidence2/interpret":
             self._helios_evidence2_interpret()
             return
+        if url.path.startswith("/api/review/"):
+            try:
+                payload = json.loads(self._body().decode("utf-8") or "{}")
+            except (ValueError, WorkspaceRefused):
+                self._json(400, {"error": "Send a JSON object."})
+                return
+            self._review(url, payload if isinstance(payload, dict) else {})
+            return
         if url.path == "/api/helios/display-recognition/import":
             self._helios_display_recognition_import()
             return
@@ -2286,6 +2354,9 @@ def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=
     server = LoopbackServer(("127.0.0.1" if host == "localhost" else host, port), Handler)
     server.daemon_threads = True
     server.workspace = Workspace(models, work_dir, blinded)
+    server.review_store = hrev.STORE
+    server.review = None
+    server.review_lock = threading.Lock()
     return server
 
 

@@ -21,6 +21,7 @@ import io
 import json
 import math
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -1312,6 +1313,79 @@ class EvidenceLibraryApi(Case):
                 status, r = call(server, "POST", "/api/helios/evidence/search", body)
                 self.assertEqual(status, 400, (body[:40], r))
                 self.assertIn("error", r)
+
+
+class ExpertReviewApi(Case):
+    """Independent expert review page and routes (src/helios_review.py) on a synthetic benchmark."""
+
+    def setUp(self):
+        super().setUp()
+        sys.path.insert(0, str(ROOT / "tests"))
+        import helios_review as hrev
+        import test_helios_review as tr
+        self.hrev = hrev
+        self.tmp_review = Path(tempfile.mkdtemp())
+        self.review, _ = tr.synthetic_review(self.tmp_review)
+        self.person = tr.PERSON
+        self.supported = tr.SUPPORTED
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_review, ignore_errors=True)
+        super().tearDown()
+
+    def test_review_page_reaches_nothing_outside(self):
+        import re
+        page = (ROOT / "src" / "review.html").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"https?://", page), [])
+        self.assertNotIn("@import", page)
+        source = (ROOT / "src" / "helios_review.py").read_text(encoding="utf-8")
+        for banned in ("urllib.request", "import requests", "http.client", "urlopen", "webbrowser"):
+            self.assertNotIn(banned, source)
+        with serving() as server:
+            status, headers, body = call(server, "GET", "/review", raw=True)
+            self.assertEqual(status, 200)
+            self.assertIn("script-src 'nonce-", headers["Content-Security-Policy"])
+            self.assertIn(b"Independent scientific review", body)
+
+    def test_review_routes_blind_and_record(self):
+        with serving() as server:
+            server.review = self.review
+            q = self.review.packets.order[0]
+            body = dict(self.person, reviewer_id="rev-a")
+            self.assertEqual(call(server, "POST", "/api/review/register", body, headers={})[0], 403)
+            self.assertEqual(call(server, "POST", "/api/review/register", body)[0], 200)
+            self.assertEqual(call(server, "POST", "/api/review/register", body)[0], 409)          # duplicate id
+            self.review.verify_reviewer("rev-a", "Coordinator", "checked")
+            status, st = call(server, "GET", "/api/review/state?reviewer=rev-a")
+            self.assertEqual(status, 200)
+            self.assertTrue(st["me"]["verified"])
+            self.assertEqual(st["queue"][0], q)
+            status, view = call(server, "GET", f"/api/review/packet?reviewer=rev-a&qid={q}")
+            self.assertEqual(status, 200)
+            self.assertNotIn("verdict", json.dumps(view["packet"]))
+            status, rec = call(server, "POST", "/api/review/submit", dict(self.supported, reviewer="rev-a", qid=q))
+            self.assertEqual(status, 200, rec)
+            bad = dict(self.supported, reviewer="rev-a", qid=q, verdict="contradicted")
+            self.assertEqual(call(server, "POST", "/api/review/submit", bad)[0], 409)
+            call(server, "POST", "/api/review/register", dict(self.person, reviewer_id="rev-b"))
+            status, other = call(server, "GET", f"/api/review/packet?reviewer=rev-b&qid={q}")
+            self.assertIsNone(other["own_review"])                                               # independence
+            self.assertNotIn("rev-a", json.dumps(other))
+            status, hist = call(server, "GET", "/api/review/history")
+            self.assertTrue(hist["chain"]["ok"])
+            self.assertIn(rec["recorded"], [e["hash"] for e in hist["events"]])
+            self.assertEqual(call(server, "GET", "/api/review/agreement")[0], 200)
+            self.assertEqual(call(server, "GET", "/api/review/keys")[0], 404)                  # no automated keys
+
+    def test_review_reports_missing_material(self):
+        import functools
+        with serving() as server:
+            server.review = self.hrev.Review(self.tmp_review / "other")
+            real = self.hrev.hi.Ctx
+            with mock.patch.object(self.hrev.hi, "Ctx", functools.partial(real, build=self.tmp_review / "missing")):
+                status, payload = call(server, "GET", "/api/review/state")
+            self.assertEqual(status, 503, payload)
+            self.assertIn("consistent judging inputs", payload["error"])
 
 
 class EvidenceLibrary2(unittest.TestCase):
