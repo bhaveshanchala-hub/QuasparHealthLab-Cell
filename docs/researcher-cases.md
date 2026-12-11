@@ -111,7 +111,86 @@ laboratory's zip has no `predictions.csv`. The plate reader's zip holds only the
 report.
 
 On one shared computer, the role switch is a display rule, not access control. The blinding itself is procedural, as
-in the study plan. In a real study, the laboratory and the coordinator use separate machines.
+in the study plan. In a real study, the laboratory and the coordinator use separate installs, described next. There,
+the blinding is structural: the laboratory's install never receives the picks before the result.
+
+## Two installs: the laboratory and the Helios coordinator
+
+Each side runs its own copy of the app on its own computer, with its own case folder. They share no folder and no
+database. Each page shows **one next action**. That is either a button that downloads exactly one file to send, an
+**Import** button for the file the other side sends, or the step to do. Files move by your usual secure route, such
+as e-mail or a shared folder. Do not unpack or edit them.
+
+| # | Who | The page says | File (SYNTHETIC- prefix on a practice case) | What it holds |
+|---|---|---|---|---|
+| 1 | Laboratory | **Send handoff to coordinator** | `<case>-step1-metadata-for-coordinator.zip` | The three coded metadata files and the laboratory's own check |
+| 2 | Coordinator | **Send verification report to lab** | `<case>-step2-verification-for-lab.zip` | The eligibility check against the frozen model |
+| – | Laboratory | **Send profiles.csv to coordinator** | your own `profiles.csv`, sent outside the app | Untreated RNA profiles; the laboratory's install never stores them |
+| 3 | Coordinator | **Send lock record to lab** | `<case>-step3-lock-for-lab.zip` | `record.json` (fingerprints only) and the plate map. **No picks** |
+| 4 | Laboratory | **Send acknowledgement to coordinator** | `<case>-step4-acknowledgement-for-coordinator.zip` | `receipt.json` |
+| 5 | Laboratory | **Send released outcomes to coordinator** | `<case>-step5-release-for-coordinator.zip` | `tumour_response.csv`, its release time, the receipt |
+| 6 | Coordinator | **Send result to lab** | `<case>-step6-result-for-lab.zip` | `result.json`, and now `predictions.csv` |
+
+The case keeps the laboratory's case id on both installs. The lock is identified by the SHA-256 of `record.json`.
+Every file in a transfer is checked against its SHA-256 on import. A file for another case, another lock or the other
+install is refused with a message naming both. Nothing is changed, and the case stays usable. Importing the same file
+again changes nothing and says so. A lock, receipt, release and result are each written once, and a restart of either
+app keeps the state.
+
+**Eligibility and study size are separate.** The check reports three milestones: 5 eligible donor groups make the
+screen technically eligible (a pilot), 20 make a useful study, and 38 are the planned confirmatory study. Without the
+frozen bundle the laboratory's own check reads *could not verify*. Its page lists what it did check, and what the
+coordinator still has to verify: compound coverage, and gene coverage of at least 90%. The count can only go down
+after that verification.
+
+### Rehearse it on one computer with invented data
+
+Use two terminals, two work folders and two browser windows: a private window for one side is enough. Do not copy
+anything between the work folders.
+
+Laboratory (no bundle):
+
+```bash
+.venv/bin/python src/workspace.py --work-dir rehearsal/lab serve --port 8801 --bundle rehearsal/no-bundle
+```
+
+Coordinator (frozen bundle at `.data-cache/cell-pick-1/bundle`, or pass `--bundle`):
+
+```bash
+.venv/bin/python src/workspace.py --work-dir rehearsal/coordinator serve --port 8802
+```
+
+1. **Laboratory**, `http://127.0.0.1:8801/cases`: choose **This is the laboratory's install**. Then **Create a case**,
+   tick **Practice with invented inputs**, and add `models.csv`, `panel.csv` and `profile_header.txt`. **Download the
+   example files** gives invented ones. Choose **Check feasibility**. The page says *Ready to send*, lists what it
+   checked and what the coordinator still verifies, then shows **Send handoff to coordinator**. Click it and send the
+   file.
+2. **Coordinator**, `http://127.0.0.1:8802/cases`: choose **This is the Helios coordinator's install**, then **Import
+   a file** with the handoff. Then choose **Verify eligibility**, then **Send verification report to lab**, and send
+   the file.
+3. **Laboratory**: import the report with **Import the verification report**. The page now says *Send profiles.csv
+   to coordinator, then import the lock record they return*. Send your invented `profiles.csv`.
+4. **Coordinator**: choose **Add profiles.csv**, then **Make and lock the picks**, which runs the frozen model once.
+   Then **Send lock record to lab**.
+5. **Laboratory**: **Import the lock record**. The page shows the lock fingerprint and the plate map. Use **Download
+   the plate map (CSV)**. The picks are not on this computer.
+6. Stop and restart both servers if you like; both pages reopen where they were.
+7. **Laboratory**: **Acknowledge this lock**, which opens the panel; add an independent timestamp
+   reference and choose **Acknowledge the lock**. Then **Send acknowledgement to
+   coordinator**. **Coordinator**: **Import the lab's acknowledgement**.
+8. **Laboratory**: **Release outcomes**, then **Release tumour_response.csv** with an invented file. Then **Send released outcomes to
+   coordinator**. **Coordinator**: **Import released outcomes**, then **Score once**, then **Send result to lab**.
+9. **Laboratory**: **Import the result**. The result is shown, labelled SYNTHETIC PRACTICE, and the picks appear.
+
+`tests/browser_two_site_rehearsal.cjs` runs these steps in two real browsers against two server processes. It
+restarts both servers after the lock, inspects every file the laboratory holds before scoring, and tries a
+wrong-case import, a wrong-install import, and repeated imports, release and scoring:
+
+```bash
+node tests/browser_two_site_rehearsal.cjs .venv/bin/python OUTDIR FIXTURES
+```
+
+FIXTURES holds invented `models.csv`, `panel.csv`, `profile_header.txt`, `profiles.csv` and `tumour_response.csv`.
 
 ## How to read the result
 
@@ -136,5 +215,11 @@ changed after the fact. A new, separately locked study with more donor groups wo
 
   With the frozen bundle present, it also checks that a case's picks are byte-identical to
   `partner_study.py predict`.
+- `tests/test_two_site.py` covers the two-install handoff without private data. The coordinator side uses a replayed
+  lock unless the frozen bundle is present, and the test says so. It checks that the laboratory's install holds no
+  picks, method names or `predictions.csv` before the result, in any role or download. It checks that wrong case,
+  wrong lock, wrong install, damaged files and mismatched outcomes are refused and change nothing, that repeated
+  imports are harmless, and that state survives a restart. It runs both installs as HTTP servers. With the bundle, it
+  checks that the coordinator's picks are byte-identical to `partner_study.predict`.
 - The browser walkthrough was run with Playwright against the actual page: the example, a restart, an incomplete
   case, and the real bundle path on practice inputs. See the pull request for what ran and where.

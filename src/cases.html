@@ -34,15 +34,17 @@ select,input[type=text],textarea{border:1px solid var(--line);border-radius:9px;
 table{border-collapse:collapse;width:100%;font-size:.84rem}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.74rem;color:var(--muted);font-weight:700}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem;overflow-wrap:anywhere}.scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
 .verdict{border:2px solid var(--accent);border-radius:14px;padding:12px 16px;background:#fcfbff;margin:8px 0}.verdict b{font-size:1.15rem}
 details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.82rem}[hidden]{display:none!important}
+.milestones td:first-child{font-weight:600}.side{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:#e6f1f3;color:var(--teal)}
+.handoffs li{margin:0 0 4px;font-size:.88rem}.handoffs .mine{font-weight:650}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#202032;color:#fff;padding:9px 16px;border-radius:10px;font-size:.9rem;max-width:90vw}
 @media(max-width:860px){.shell{grid-template-columns:1fr;padding:0 14px 30px}aside{position:static}header{padding:14px}}
 </style>
 <body>
-<header><div class="mark">Q</div><span class="brand">Helios Lab</span><span>Researcher cases · runs on this machine only</span><a href="/">Experiment workspace</a></header>
+<header><div class="mark">Q</div><span class="brand">Helios Lab</span><span>Researcher cases · runs on this machine only</span> <span class="side" id="site-tag" hidden></span><a href="/">Experiment workspace</a></header>
 <div class="shell">
 <aside aria-label="Cases">
   <h2>Cases</h2>
-  <div class="bar"><button class="plain" id="side-example" type="button">Try an example</button><button class="plain" id="side-create" type="button">Create a case</button></div>
+  <div class="bar"><button class="plain" id="side-example" type="button">Try an example</button><button class="plain" id="side-create" type="button">Create a case</button><label class="plain" id="side-import" hidden>Import a file<input type="file" id="u-import-any" accept=".zip,application/zip" hidden></label></div>
   <ul class="caselist" id="caselist"></ul>
 </aside>
 <main id="main">
@@ -51,8 +53,13 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
     <p>Describe a planned tumour-model screen of 10 compounds. QHL checks whether it can be used to compare two ways of picking 3 of the 10: one from compound and dose alone, one that also uses each model's untreated tumour RNA. If it qualifies, QHL locks its picks before you run anything, you keep a receipt, and the comparison is scored once against the registered plan.</p>
     <div class="welcome">
       <div class="panel"><h2>Try an example</h2><p>Walk through one complete <b>synthetic</b> case: check, picks, receipt, release, result. Nothing in it is real, and every screen and export says so.</p><button class="primary big" id="go-example" type="button">Try an example</button></div>
-      <div class="panel"><h2>Create a case</h2><p>Enter your own screen. You need three coded metadata files: models, the planned compound panel, and the header line of the planned RNA profile. No names, no outcomes.</p><button class="primary big" id="go-create" type="button">Create a case</button></div>
+      <div class="panel" id="w-create"><h2>Create a case</h2><p>Enter your own screen. You need three coded metadata files: models, the planned compound panel, and the header line of the planned RNA profile. No names, no outcomes.</p><button class="primary big" id="go-create" type="button">Create a case</button></div>
+      <div class="panel" id="w-import" hidden><h2 id="w-import-h">Import a file</h2><p id="w-import-p"></p><label class="primary big" style="display:inline-block">Import a file<input type="file" id="u-import-welcome" accept=".zip,application/zip" hidden></label></div>
     </div>
+    <div class="panel" id="w-site"><h2>Two installs: a laboratory and the Helios coordinator</h2>
+      <p>For a study, the laboratory and the coordinator each run their own copy of this app on their own computer. They share no folder: each install tells its operator which file to send next and which file to import. The laboratory's install never receives QHL's picks before the result exists.</p>
+      <div class="bar"><button class="plain" id="site-lab" type="button">This is the laboratory's install</button><button class="plain" id="site-coordinator" type="button">This is the Helios coordinator's install</button></div>
+      <p class="fine" id="w-site-now"></p></div>
     <p class="fine" id="hyp"></p>
   </section>
 
@@ -71,11 +78,17 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
     <h1 id="c-title"></h1>
     <div class="bar"><span id="c-stage" class="tag neutral"></span>
       <label>Viewing as <select id="role"><option value="lab">Laboratory lead</option><option value="reader">Plate reader</option><option value="coordinator">Helios coordinator</option></select></label>
-      <a class="plain" id="export" href="#">Download my record</a></div>
+      <a class="plain" id="export" href="#">Download my record</a><label class="plain" id="case-import" hidden>Import a file<input type="file" id="u-import-case" accept=".zip,application/zip" hidden></label></div>
     <p class="fine" id="role-note"></p>
     <ol class="steps" id="steps"></ol>
     <div class="next" id="next"></div>
     <div id="err" class="alert" role="alert" hidden></div>
+
+    <div class="panel" id="p-handoffs" hidden>
+      <h2>Files between the two installs</h2>
+      <p class="fine">Each file is made by one install and imported by the other, unchanged. Every file in it is checked against its SHA-256 on import; a file for another case or another lock is refused and changes nothing.</p>
+      <ul class="handoffs" id="handoffs"></ul>
+    </div>
 
     <div class="panel" id="p-describe">
       <h2>1 · Describe the screen</h2>
@@ -141,8 +154,8 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
 "use strict";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-const STEPS = [["describe","Describe"],["checked","Check"],["locked","Picks locked"],["acknowledged","Receipt"],["released","Outcomes released"],["scored","Result"]];
-let cases = [], current = null, view = null, dirty = false, saveTimer = null;
+let cases = [], current = null, view = null, dirty = false, saveTimer = null, site = null;
+const ROLE_LABEL = {lab: "Laboratory lead", reader: "Plate reader", coordinator: "Helios coordinator"};
 let role = "lab";
 try { role = localStorage.getItem("qhl-case-role") || "lab"; } catch (e) {}
 if (!["lab","reader","coordinator"].includes(role)) role = "lab";
@@ -160,7 +173,8 @@ function showError(text) { const e = $("err"); e.textContent = text || ""; e.hid
 
 async function loadList() {
   const data = await api("/api/cases");
-  cases = data.cases;
+  cases = data.cases; site = data.site;
+  renderSite();
   $("hyp").textContent = data.hypothesis; $("c-hyp").textContent = data.hypothesis;
   const ul = $("caselist"); ul.innerHTML = "";
   if (!cases.length) ul.innerHTML = '<li class="fine">No cases yet.</li>';
@@ -175,6 +189,35 @@ async function loadList() {
   }
   return data;
 }
+function renderSite() {
+  const tag = $("site-tag");
+  tag.hidden = !site; tag.textContent = site === "lab" ? "Laboratory install" : site === "coordinator" ? "Helios coordinator install" : "";
+  $("side-import").hidden = !site; $("side-create").hidden = site === "coordinator"; $("w-create").hidden = site === "coordinator";
+  $("w-import").hidden = !site;
+  $("w-import-h").textContent = site === "coordinator" ? "Import a laboratory's handoff" : "Import a file from the coordinator";
+  $("w-import-p").textContent = site === "coordinator"
+    ? "A laboratory's install makes a handoff file (step 1). Import it here to start the case under the laboratory's own case id, then verify eligibility with the frozen bundle."
+    : "Files from the coordinator (verification report, lock record, result) are imported into the case they were made for.";
+  $("w-site").hidden = !!site && cases.some(c => c.site);
+  $("w-site-now").textContent = site ? `This install is set up as the ${site === "lab" ? "laboratory's" : "Helios coordinator's"}.` : "Not set: this install runs every role on one machine, which is enough to try the workflow.";
+}
+async function setSite(s) {
+  const what = s === "lab" ? "the laboratory's install. It will never hold QHL's picks before the result exists, and the coordinator's steps happen on another computer" : "the Helios coordinator's install. Cases arrive here only as a laboratory's handoff, and the laboratory's steps happen on its own computer";
+  if (!confirm(`Set this up as ${what}?`)) return;
+  try { await api("/api/cases/site", {method: "POST", body: JSON.stringify({site: s})}); await loadList(); toast("Install set up."); } catch (e) { toast(e.message); }
+}
+async function importFile(input, caseId) {
+  const f = input.files[0]; if (!f) return;
+  showError("");
+  try {
+    const v = await api(caseId ? `/api/cases/${caseId}/import` : "/api/cases/import", {method: "POST", body: await f.arrayBuffer()});
+    if (!v.case.allowed_roles.includes(role)) { role = v.case.allowed_roles[0]; try { localStorage.setItem("qhl-case-role", role); } catch (e) {} }
+    current = v.case.id; try { history.replaceState(null, "", "#" + current); } catch (e) {}
+    render(v); toast(v.notice || "Imported.");
+    const n = $("notice"); if (n) { n.textContent = v.notice || ""; n.hidden = !v.notice; }
+  } catch (e) { if (caseId) showError(e.message); else toast(e.message); }
+  input.value = ""; await loadList();
+}
 function show(section) { for (const s of ["welcome","create","case"]) $(s).hidden = s !== section; }
 
 async function openCase(id) {
@@ -182,6 +225,8 @@ async function openCase(id) {
   current = id;
   try { history.replaceState(null, "", "#" + id); } catch (e) {}
   showError("");
+  const meta = cases.find(c => c.id === id);
+  if (meta && !meta.allowed_roles.includes(role)) { role = meta.allowed_roles[0]; try { localStorage.setItem("qhl-case-role", role); } catch (e) {} }
   try { render(await api("/api/cases/" + id)); } catch (e) { current = null; show("welcome"); toast(e.message); }
   await loadList();
 }
@@ -199,6 +244,7 @@ function setFiles(v) {
 }
 
 function render(v) {
+  if (current && v.case.id !== current) return;
   view = v; show("case");
   const c = v.case;
   $("syn").hidden = !v.synthetic_banner; $("syn").textContent = v.synthetic_banner || "";
@@ -207,18 +253,18 @@ function render(v) {
   if (document.activeElement !== $("c-desc")) $("c-desc").value = v.description || "";
   $("c-stage").textContent = c.stage_label;
   $("c-stage").className = "tag " + ({"Eligible":"ok","Not eligible":"bad","Could not verify":"wait","Scored":"ok"}[c.stage_label] || "neutral");
+  $("role").innerHTML = c.allowed_roles.map(r => `<option value="${r}">${esc(ROLE_LABEL[r])}</option>`).join("");
   $("role").value = v.role;
   $("export").href = `/api/cases/${c.id}/export?role=${v.role}`;
+  $("case-import").hidden = !c.site;
   $("role-note").textContent = {lab: "Laboratory lead: you see the panel to run and the lock's fingerprint, but not QHL's picks until the result exists.",
     reader: "Plate reader: you see only the plate map (10 compounds per model). The picks stay hidden so they cannot influence how plates are run or read.",
-    coordinator: "Helios coordinator: makes and locks the picks and sees which method made each. Never receives an outcome before the laboratory acknowledges the lock."}[v.role];
-  const idx = STEPS.findIndex(s => s[0] === c.stage);
-  $("steps").innerHTML = STEPS.map((s, i) => `<li class="${i < idx ? "done" : i === idx ? "now" : ""}">${i + 1} ${esc(s[1])}</li>`).join("");
-  let nx = `<b>Next: ${esc(c.next_action)}</b>`;
-  if (c.next_actor) nx += `<span class="fine">Done by: ${esc(c.next_actor)}.</span> `;
-  if (c.next_role && c.next_role !== v.role) nx += `<button class="plain" type="button" id="switch-role">Switch to ${esc(c.next_actor)}</button>`;
-  $("next").innerHTML = nx;
-  if ($("switch-role")) $("switch-role").addEventListener("click", () => setRole(c.next_role));
+    coordinator: "Helios coordinator: makes and locks the picks and sees which method made each. Never receives an outcome before the laboratory acknowledges the lock."}[v.role] +
+    (c.site === "lab" ? " This is the laboratory's install: the picks are not on this computer until the result arrives, in any role." : c.site === "coordinator" ? " This is the coordinator's install: the laboratory's steps happen on its own install." : "");
+  const steps = c.steps; const idx = steps.findIndex(s => s[0] === c.stage);
+  $("steps").innerHTML = steps.map((s, i) => `<li class="${i < idx ? "done" : i === idx ? "now" : ""}">${i + 1} ${esc(s[1])}</li>`).join("");
+  renderNext(v);
+  renderHandoffs(v);
   setFiles(v);
   renderCheck(v); renderLock(v); renderReceipt(v); renderRelease(v); renderResult(v);
   $("p-prov").hidden = !v.provenance;
@@ -226,17 +272,78 @@ function render(v) {
   $("history").innerHTML = (v.history || []).slice().reverse().map(h => `<tr><td class="mono">${esc(h.utc)}</td><td>${esc(h.role || "")}</td><td>${esc(h.event)}</td></tr>`).join("");
 }
 
+const GOTO = {receipt: "p-receipt", release: "p-release", profiles: "p-lock"};
+function renderNext(v) {
+  const c = v.case, st = c.next_step;
+  let nx = `<b>Next: ${esc(c.next_action)}</b>`;
+  if (st && st.before) nx += `<p><b>1. ${esc(st.before.label)}.</b> ${esc(st.before.detail)}</p><p><b>2.</b> Then import the file they return:</p>`;
+  if (st && st.do === "send") {
+    nx += `<div class="bar"><a class="primary" id="next-send" href="/api/cases/${c.id}/transfer/${st.kind}?role=${v.role}" download>${esc(st.label)}</a></div>` +
+      `<p class="fine">Downloads one file. It holds ${esc(st.holds)} Send it to the ${esc(st.to.toLowerCase())} by your usual secure route (e-mail or a shared folder), unchanged.` +
+      (st.then ? ` Then: ${esc(st.then.label.toLowerCase())} when it arrives.` : "") + `</p>`;
+    if (st.then) nx += `<div class="bar"><label class="plain">${esc(st.then.label)}<input type="file" id="next-import" accept=".zip,application/zip" hidden></label></div>`;
+  } else if (st && st.do === "import") {
+    nx += `<div class="bar"><label class="primary">${esc(st.label)}<input type="file" id="next-import" accept=".zip,application/zip" hidden></label></div><p class="fine">The file comes from the ${esc(st.from.toLowerCase())}'s install. Import it as received; do not unpack it.</p>`;
+  } else if (st && st.do === "act") {
+    nx += `<div class="bar"><button class="primary" type="button" id="next-act">${esc(st.label)}</button></div>`;
+  } else if (c.next_actor && !c.site) {
+    nx += `<span class="fine">Done by: ${esc(c.next_actor)}.</span> `;
+    if (c.next_role && c.next_role !== v.role) nx += `<button class="plain" type="button" id="switch-role">Switch to ${esc(c.next_actor)}</button>`;
+  }
+  nx += `<p class="okbox" id="notice" hidden></p>`;
+  $("next").innerHTML = nx;
+  if ($("switch-role")) $("switch-role").addEventListener("click", () => setRole(c.next_role));
+  if ($("next-send")) $("next-send").addEventListener("click", () => setTimeout(async () => { try { const v2 = await api("/api/cases/" + c.id); if (current === c.id) render(v2); await loadList(); } catch (e) {} }, 900));
+  if ($("next-import")) $("next-import").addEventListener("change", e => importFile(e.target, c.id));
+  if ($("next-act")) $("next-act").addEventListener("click", () => {
+    if (GOTO[st.action]) { const p = $(GOTO[st.action]); p.scrollIntoView({block: "start", behavior: "smooth"}); const b = p.querySelector("input[type=text], button.primary, label.plain, label.primary"); if (b) b.focus(); return; }
+    act(st.action, {}, st.label + "…");
+  });
+}
+function renderHandoffs(v) {
+  $("p-handoffs").hidden = !v.transfers; if (!v.transfers) return;
+  const items = [];
+  for (const t of v.transfers) {
+    if (t.step === 3) items.push(`<li class="${v.site === "lab" ? "mine" : ""}">Profiles: the laboratory sends its untreated RNA profiles (profiles.csv) to the coordinator directly, after the verification says eligible. ${v.site === "lab" ? "This install never holds them." : v.profiles_added ? '<span class="tag ok">added here</span>' : '<span class="tag wait">not added yet</span>'}</li>`);
+    items.push(`<li class="${t.direction === "send" ? "mine" : ""}">Step ${t.step}: ${esc(t.title)}, ${esc(t.from.toLowerCase())} → ${esc(t.to.toLowerCase())}. ` +
+      (t.when ? `<span class="tag ok">${t.direction === "send" ? "downloaded to send" : "imported"} ${esc(t.when)}</span>` : `<span class="tag neutral">${t.direction === "send" ? "you send this" : "you import this"}</span>`) + `</li>`);
+  }
+  $("handoffs").innerHTML = items.join("");
+}
+function listBlock(title, items) { return items && items.length ? `<h3>${esc(title)}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : ""; }
+function milestoneTable(ms) {
+  if (!ms || !ms.length) return "";
+  return `<h3>Eligible donor groups, and what each count allows</h3><table class="milestones"><thead><tr><th>Milestone</th><th>Needed</th><th>This screen</th><th>What it allows</th></tr></thead><tbody>` +
+    ms.map(m => `<tr><td>${esc(m.label)}</td><td>${m.needed}</td><td>${m.have} ${m.reached ? '<span class="tag ok">reached</span>' : '<span class="tag neutral">not reached</span>'}</td><td>${esc(m.means)}</td></tr>`).join("") +
+    `</tbody></table><p class="fine">Technical eligibility and study size are separate: a screen can qualify technically and still be too small for a useful or confirmatory answer. The thresholds are registered in the study plan and do not change.</p>`;
+}
 function renderCheck(v) {
-  const f = v.feasibility; $("p-check").hidden = !f; if (!f) return;
+  const f = v.feasibility; $("p-check").hidden = !f; if ($("check-extra")) $("check-extra").remove(); if (!f) return;
   const cls = {eligible: "okbox", ineligible: "alert", could_not_verify: "warnbox"}[f.status];
-  $("check-head").innerHTML = `<div class="${cls}"><b>${esc(f.headline)}</b>${f.current ? "" : " <b>The inputs changed after this check: check again.</b>"}</div>`;
+  const cc = v.coordinator_check, settled = cc && cc.current;   // the coordinator's verification supersedes the lab's own
+  $("check-head").innerHTML = settled
+    ? `<div class="${{eligible: "okbox", ineligible: "alert", could_not_verify: "warnbox"}[cc.status]}"><b>Verified by the Helios coordinator with the frozen model: ${esc(cc.headline)}</b></div><p class="fine">Your own check on this install, without the frozen model: ${esc(f.headline)} That is expected; the coordinator's verification above settles it.</p>`
+    : `<div class="${cls}"><b>${esc(f.headline)}</b>${f.current ? "" : " <b>The inputs changed after this check: check again.</b>"}</div>`;
   const n = f.counts;
   $("check-tiles").innerHTML = n ? tile("models", n.models) + tile("donor groups", n.donor_groups) + tile("eligible donor groups", n.eligible_donor_groups) +
     tile(f.bundle_verified ? "with 10 compounds at 0.625 µM" : "with 10 compounds at 0.625 µM (unverified)", n.donor_groups_with_10_at_0_625_um) +
     tile("needed: useful / confirmatory", n.targets ? `${n.targets.minimum_useful_donor_groups} / ${n.targets.confirmatory_donor_groups}` : null) : "";
-  $("issues").innerHTML = f.issues.map(i => `<li class="${esc(i.level)}"><span class="tag ${i.level === "blocker" ? "bad" : i.level === "cannot_verify" ? "wait" : "neutral"}">${esc({blocker: "Blocks", cannot_verify: "Could not verify", note: "Note"}[i.level])}</span> <span class="where">${esc(i.where)}</span>` +
+  $("issues").innerHTML = f.issues.filter(i => !(settled && i.level === "cannot_verify")).map(i => `<li class="${esc(i.level)}"><span class="tag ${i.level === "blocker" ? "bad" : i.level === "cannot_verify" ? "wait" : "neutral"}">${esc({blocker: "Blocks", cannot_verify: "Could not verify", note: "Note"}[i.level])}</span> <span class="where">${esc(i.where)}</span>` +
     `<dl><dt>What</dt><dd>${esc(i.what)}</dd><dt>Why it matters</dt><dd>${esc(i.why)}</dd><dt>Next</dt><dd>${esc(i.action)}</dd></dl></li>`).join("") ||
     '<li class="note">No issues.</li>';
+  let extra = listBlock(v.site === "lab" ? "Checked on this install" : "Checked", f.checked_here) +
+    (settled ? "" : listBlock("Still to verify by the Helios coordinator, with the frozen model", f.still_to_verify)) + milestoneTable(cc && cc.current ? cc.milestones : f.milestones);
+  if (cc && !settled) {
+    const cls = {eligible: "okbox", ineligible: "alert", could_not_verify: "warnbox"}[cc.status];
+    extra += `<h3>The coordinator's verification (frozen model)</h3><div class="${cls}"><b>${esc(cc.headline)}</b>${cc.current ? "" : " <b>Your files changed after this verification: check again and send a new handoff.</b>"}</div>` +
+      (cc.issues || []).filter(i => i.level !== "note" || cc.status !== "eligible").map(i => `<p class="fine"><b>${esc(i.where)}</b>: ${esc(i.what)} ${esc(i.action)}</p>`).join("") +
+      `<p class="fine">Verified ${esc(cc.checked_utc)} (UTC) on the coordinator's install.</p>`;
+  }
+  if (settled && cc.status !== "eligible") extra += `<h3>What the coordinator's check found</h3>` +
+    (cc.issues || []).filter(i => i.level !== "note").map(i => `<p><b>${esc(i.where)}</b>: ${esc(i.what)} Next: ${esc(i.action)}</p>`).join("");
+  if (settled) extra += `<p class="fine">Verified ${esc(cc.checked_utc)} (UTC) on the coordinator's install.</p>`;
+  if (v.lab_check) extra += `<p class="fine">The laboratory's own check, before this one: ${esc(v.lab_check.headline)}</p>`;
+  $("check-tiles").insertAdjacentHTML("afterend", `<div id="check-extra">${extra}</div>`);
   $("check-when").textContent = `Checked ${f.checked_utc} (UTC). The check reads coded metadata only: no expression values, no outcomes.` + (f.synthetic ? " SYNTHETIC inputs." : "");
 }
 
@@ -249,6 +356,10 @@ function renderLock(v) {
   const c = v.case; const show = c.stage !== "describe" && (v.feasibility || v.lock);
   $("p-lock").hidden = !show; if (!show) return;
   let h = "";
+  if (!v.lock && c.site === "lab") {
+    $("lock-body").innerHTML = `<p>The Helios coordinator makes the picks on the coordinator's own install, with the frozen model, once it has your profiles. You receive the lock record and the plate map, never the picks, until the result exists.</p>`;
+    return;
+  }
   if (!v.lock) {
     const example = c.kind === "example";
     if (!example) {
@@ -271,6 +382,7 @@ function renderLock(v) {
     h += `<p>Lock fingerprint (record SHA-256): <span class="mono">${esc(k.record_sha256)}</span></p>`;
     if (v.picks) h += `<h3>Picks (${v.picks_summary.models_where_rna_and_drug_and_dose_differ} of ${v.picks_summary.models} models differ between the two methods)</h3>` + picksTable(v.picks);
     else h += `<div class="note"><b>Picks hidden for your role.</b> ${esc(v.picks_hidden)}</div>`;
+    h += `<p><a class="plain" href="/api/cases/${c.id}/plate-map.csv?role=${v.role}" download>Download the plate map (CSV)</a> <span class="fine">model, donor group, compound, concentration, exposure, readout, replicate wells and vehicle for every compound to run. Sorted by compound id; it says nothing about the picks.</span></p>`;
     h += `<details><summary>Plate map: the 10 compounds per model (${v.plate_map.length} models)</summary><div class="scroll"><table><thead><tr><th>Model</th><th>Donor group</th><th>Compounds at 0.625 µM</th></tr></thead><tbody>` +
       v.plate_map.map(p => `<tr><td class="mono">${esc(p.model_code)}</td><td class="mono">${esc(p.donor_group_code)}</td><td class="mono">${p.compounds.map(esc).join(" ")}</td></tr>`).join("") + `</tbody></table></div></details>`;
   }
@@ -282,6 +394,7 @@ function renderReceipt(v) {
   $("p-receipt").hidden = !v.lock; if (!v.lock) return;
   let h;
   if (v.receipt) h = `<div class="okbox"><b>Acknowledged</b> ${esc(v.receipt.acknowledged_utc)}. Receipt for record <span class="mono">${esc(v.receipt.record_sha256.slice(0, 16))}…</span>${v.receipt.independent_timestamp_reference ? " · timestamp: " + esc(v.receipt.independent_timestamp_reference) : ""}</div><p class="fine">The laboratory keeps receipt.json (in its downloaded record) and sends the fingerprint to a third party before releasing any outcome.</p>`;
+  else if (v.site === "coordinator") h = `<p>Awaiting the laboratory's acknowledgement. The laboratory acknowledges this lock on its own install and sends the acknowledgement file, which you import.</p>`;
   else h = `<p>The laboratory acknowledges the lock before any outcome exists, and sends its fingerprint to a third party (for example the research office, or a public timestamping service), so nobody can later claim the picks were changed.</p>
     <div class="bar"><label>Independent timestamp reference (optional) <input type="text" id="ts-ref" maxlength="500" placeholder="e.g. e-mail to research office, 2027-03-02"></label>
     <button class="primary" id="do-receipt" type="button" ${v.role === "lab" ? "" : "disabled"}>Acknowledge the lock</button>${v.role !== "lab" ? '<span class="fine">Only the laboratory acknowledges.</span>' : ""}</div>`;
@@ -293,7 +406,8 @@ function renderRelease(v) {
   const example = v.case.kind === "example";
   let h;
   if (v.release) h = `<div class="okbox"><b>Released</b> ${esc(v.release.released_utc)}. Outcomes file fingerprint <span class="mono">${esc(v.release.tumour_response_sha256.slice(0, 16))}…</span></div>` +
-    (v.result ? "" : `<div class="bar"><button class="primary" id="do-score" type="button" ${v.role === "coordinator" ? "" : "disabled"}>Score once</button>${v.role !== "coordinator" ? '<span class="fine">The Helios coordinator runs the one-time scoring.</span>' : '<span class="fine">Scoring runs once with the registered plan; it cannot be repeated.</span>'}</div>`);
+    (v.result || v.site === "lab" ? "" : `<div class="bar"><button class="primary" id="do-score" type="button" ${v.role === "coordinator" ? "" : "disabled"}>Score once</button>${v.role !== "coordinator" ? '<span class="fine">The Helios coordinator runs the one-time scoring.</span>' : '<span class="fine">Scoring runs once with the registered plan; it cannot be repeated.</span>'}</div>`);
+  else if (v.site === "coordinator") h = `<p>Awaiting the laboratory's released outcomes. The laboratory runs the panel, decides QC, releases its outcomes on its own install and sends them; you import them and score once.</p>`;
   else h = `<p>Run the 10-compound panel for each model in the plate map. Decide QC (for example Z′ and vehicle CV) before release, never after seeing picks. Then release the frozen results once.</p>` +
     (example ? `<div class="bar"><button class="primary" id="do-release" type="button" ${v.role === "lab" ? "" : "disabled"}>Release the example's invented outcomes</button></div>`
              : `<div class="bar"><label class="plain">Release tumour_response.csv<input type="file" id="u-release" accept=".csv,text/csv" hidden ${v.role === "lab" ? "" : "disabled"}></label></div><p class="fine">Columns: model_code, compound_id, concentration_um, exposure_h, log2_fold_change, n_replicates, qc_pass. A release is final.</p>`) +
@@ -306,7 +420,7 @@ function renderRelease(v) {
 function renderResult(v) {
   $("p-result").hidden = !v.result; if (!v.result) return;
   const r = v.result;
-  let h = (v.synthetic_banner ? `<div class="synthetic">${v.case.kind === "example" ? "SYNTHETIC: this result comes from replayed picks and invented outcomes." : "SYNTHETIC: the picks were made by the frozen model, but on invented profiles, and scored against invented outcomes."} It says nothing about RNA-guided picking.</div>` : "") +
+  let h = (v.synthetic_banner ? `<div class="synthetic">${v.case.kind === "example" ? "SYNTHETIC: this result comes from replayed picks and invented outcomes." : (v.result.raw.synthetic ? "SYNTHETIC PRACTICE: the picks were made by the frozen model, but on invented profiles, and scored against invented outcomes." : "")} It says nothing about RNA-guided picking.</div>` : "") +
     `<div class="verdict"><b>${esc(r.title)}</b><p>${esc(r.meaning)}</p><p class="fine">Registered verdict (sap.json, unchanged): <span class="mono">${esc(r.verdict)}</span></p></div>` +
     `<table><thead><tr><th>Comparison (mean log2 fold change of 3 picks, per donor group)</th><th>Estimate</th><th>How to read it</th></tr></thead><tbody>` +
     r.numbers.map(n => `<tr><td>${esc(n.label)}</td><td class="mono">${esc(n.value)}</td><td>${esc(n.read)}</td></tr>`).join("") + `</tbody></table>` +
@@ -352,6 +466,10 @@ async function setRole(r) {
 }
 
 $("role").addEventListener("change", e => setRole(e.target.value));
+$("site-lab").addEventListener("click", () => setSite("lab")); $("site-coordinator").addEventListener("click", () => setSite("coordinator"));
+$("u-import-any").addEventListener("change", e => importFile(e.target, null));
+$("u-import-welcome").addEventListener("change", e => importFile(e.target, null));
+$("u-import-case").addEventListener("change", e => importFile(e.target, current));
 for (const id of ["c-title-in","c-desc","f-models","f-panel"]) $(id).addEventListener("input", markDirty);
 $("u-models").addEventListener("change", async e => { const f = e.target.files[0]; if (f) { $("f-models").value = await f.text(); e.target.value = ""; await saveDraft(); } });
 $("u-panel").addEventListener("change", async e => { const f = e.target.files[0]; if (f) { $("f-panel").value = await f.text(); e.target.value = ""; await saveDraft(); } });

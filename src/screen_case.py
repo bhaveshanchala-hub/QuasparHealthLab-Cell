@@ -62,6 +62,44 @@ ROLES = {
     "reader": "Plate reader",
     "coordinator": "Helios coordinator",
 }
+# Two installs: the laboratory's and the Helios coordinator's, each with its own case store and no shared files.
+# The laboratory's install never holds the picks before the result exists: the lock it receives is the record
+# (fingerprints only) and the plate map, never predictions.csv, so no role switch or download can reveal them.
+SITES = {"lab": "Laboratory", "coordinator": "Helios coordinator"}
+SITE_ROLES = {"lab": ("lab", "reader"), "coordinator": ("coordinator",)}
+TRANSFER_FORMAT = "qhl-case-transfer/1"
+PLATE_MAP_COLUMNS = ("model_code", "donor_group_code", "compound_id", "concentration_um", "exposure_h", "readout",
+                     "replicate_wells", "vehicle")
+TRANSFERS = {
+    "metadata": {"step": 1, "from": "lab", "to": "coordinator", "title": "handoff (coded metadata)",
+                 "send": "Send handoff to coordinator", "import": "Import the lab's handoff",
+                 "files": ("models.csv", "panel.csv", "profile_header.txt", "lab-check.json"),
+                 "required": STEP1,
+                 "holds": "the three coded metadata files and the laboratory's own check. No expression values, no "
+                          "outcomes."},
+    "verification": {"step": 2, "from": "coordinator", "to": "lab", "title": "verification report",
+                     "send": "Send verification report to lab", "import": "Import the verification report",
+                     "files": ("coordinator-check.json",), "required": ("coordinator-check.json",),
+                     "holds": "the coordinator's eligibility check against the frozen model."},
+    "lock": {"step": 3, "from": "coordinator", "to": "lab", "title": "lock record",
+             "send": "Send lock record to lab", "import": "Import the lock record",
+             "files": ("record.json", "plate-map.csv"), "required": ("record.json", "plate-map.csv"),
+             "holds": "the lock record (fingerprints only) and the plate map of 10 compounds per model. It does not "
+                      "hold the picks or which method made them."},
+    "acknowledgement": {"step": 4, "from": "lab", "to": "coordinator", "title": "acknowledgement (receipt)",
+                        "send": "Send acknowledgement to coordinator", "import": "Import the lab's acknowledgement",
+                        "files": ("receipt.json",), "required": ("receipt.json",),
+                        "holds": "the laboratory's receipt for the lock (fingerprints and time only)."},
+    "release": {"step": 5, "from": "lab", "to": "coordinator", "title": "released outcomes",
+                "send": "Send released outcomes to coordinator", "import": "Import released outcomes",
+                "files": ("receipt.json", "release.json", "tumour_response.csv"),
+                "required": ("receipt.json", "release.json", "tumour_response.csv"),
+                "holds": "the frozen, QC-decided outcomes, their release time and the receipt."},
+    "result": {"step": 6, "from": "coordinator", "to": "lab", "title": "result",
+               "send": "Send result to lab", "import": "Import the result",
+               "files": ("result.json", "predictions.csv"), "required": ("result.json", "predictions.csv"),
+               "holds": "the one-time result under the registered plan, and now the picks (predictions.csv)."},
+}
 SYNTHETIC_BANNER = ("SYNTHETIC EXAMPLE - invented models, invented compounds, invented outcomes. The picks were "
                     "replayed from a fixed seed, not made by the frozen model. This is a walkthrough of the workflow, "
                     "not a study record and not evidence about RNA-guided picking.")
@@ -259,6 +297,23 @@ def _explain_problem(text, dictionary):
     return _issue("blocker", "inputs", text, "Required by the data dictionary.", "Correct the input and check again.")
 
 
+PILOT_MINIMUM = 5      # partner_feasibility.check: below 5 eligible donor groups the screen is "not feasible"
+
+
+def milestones(n):
+    """Technical eligibility and study size are different milestones; each is shown on its own line."""
+    t = pf.targets()
+    rows = [("eligible", "Technically eligible (a pilot)", PILOT_MINIMUM,
+             "The screen can be run under the plan, as a pilot that estimates variability and logistics. No conclusion "
+             "about benefit is drawn from fewer than 20 donor groups."),
+            ("useful", "Useful study", t["minimum_useful_donor_groups"],
+             "Can rule out a large benefit (about 0.07 log2 fold change at the pessimistic SD); cannot confirm a small one."),
+            ("confirmatory", "Planned confirmatory study", t["confirmatory_donor_groups"],
+             "80% power to detect a benefit of 0.05 log2 fold change, or to show equivalence within plus or minus 0.05.")]
+    return [{"key": k, "label": label, "needed": need, "have": n, "reached": n >= need, "means": means}
+            for k, label, need, means in rows]
+
+
 def explain_check(report, bundle):
     """partner_feasibility.check's report in plain language: eligible, ineligible or could not verify.
 
@@ -325,7 +380,23 @@ def explain_check(report, bundle):
     else:
         status = "eligible"
         headline = f"Eligible: {n} donor group(s) qualify. {s['verdict'][0].upper() + s['verdict'][1:]}."
+    checked_here, still_to_verify = [], []
+    if s and not report.get("problems"):
+        checked_here = [
+            "All three files are present and use only coded columns from the data dictionary: no names, no outcomes, "
+            "no expression values.",
+            f"{s.get('models')} model(s) in {s.get('donor_groups')} donor group(s); {s.get('eligible_donor_groups')} "
+            "donor group(s) are outside the model's training data and have an untreated RNA profile planned.",
+            f"{n} of those donor groups have 10 compounds at about 0.625 uM with at least 2 replicate wells, as entered."]
+        if not verified:
+            still_to_verify = [
+                "That every panel compound is one the frozen model was trained on, at this dose.",
+                "That the profile header covers at least 90% of the frozen model's genes.",
+                f"Both need the frozen model bundle, which only the Helios coordinator holds. The {n} donor group(s) "
+                "counted here can only go down after that check, never up."]
     return {"status": status, "headline": headline, "issues": issues,
+            "checked_here": checked_here, "still_to_verify": still_to_verify,
+            "milestones": milestones(n) if s else [],
             "counts": {"models": s.get("models"), "donor_groups": s.get("donor_groups"),
                        "eligible_donor_groups": s.get("eligible_donor_groups"),
                        "donor_groups_with_10_at_0_625_um": n,
@@ -495,6 +566,35 @@ def example_template():
         return buf.getvalue()
 
 
+def _validate_response(data):
+    """tumour_response.csv as the data dictionary defines it: required columns, nothing identifying."""
+    if not data or not data.strip():
+        raise CaseError("Upload tumour_response.csv (the laboratory's frozen, QC-decided results).")
+    header = next(csv.reader([data.decode("utf-8", "replace").splitlines()[0]]))
+    header = [h.strip() for h in header]
+    spec = pf.dictionary()["files"]["tumour_response.csv"]["columns"]
+    missing = [c for c, s in spec.items() if s.get("required") and c not in header]
+    if missing:
+        raise CaseError(f"tumour_response.csv: required column(s) missing: {', '.join(missing)}.")
+    bad = pf._refused_columns(header, pf.dictionary(), allow_outcomes=True)
+    if bad:
+        raise CaseError(f"tumour_response.csv: column '{bad[0][0]}' is refused ({bad[0][1].replace('_', ' ')}).")
+
+
+def _csv_bytes(header, rows):
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(header)
+    w.writerows(rows)
+    return buf.getvalue().encode()
+
+
+def _same(path, data):
+    """True when ``path`` exists with exactly ``data`` (a retried import), False when it does not exist."""
+    path = Path(path)
+    return path.exists() and path.read_bytes() == data
+
+
 # ------------------------------------------------------------------------------------------------- the case
 
 class Case:
@@ -530,8 +630,128 @@ class Case:
         return {n: _sha((self.inputs / n).read_bytes()) for n in STEP1 if (self.inputs / n).exists()}
 
     # -- stage ----------------------------------------------------------------------------------------------------
+    @property
+    def site(self):
+        """'lab' or 'coordinator' for a case handed between two installs; None for a one-machine case."""
+        return self.meta.get("site")
+
+    @property
+    def allowed_roles(self):
+        return SITE_ROLES.get(self.site, tuple(ROLES))
+
+    def check_role(self, role):
+        if role not in ROLES:
+            raise NotAllowed("Choose a role: laboratory lead, plate reader or Helios coordinator.")
+        if role not in self.allowed_roles:
+            if self.site == "lab":
+                raise NotAllowed("This is the laboratory's install. The Helios coordinator's steps run on the "
+                                 "coordinator's own install; QHL's picks never come to this computer before the result "
+                                 "exists, whichever role is chosen.")
+            raise NotAllowed("This is the Helios coordinator's install. The laboratory acknowledges the lock and "
+                             "releases outcomes on its own install, and sends the files here.")
+        return role
+
+    def _feas_current(self):
+        feas = self._json("feasibility.json")
+        return feas if feas and feas.get("inputs_sha256") == self.inputs_digest() else None
+
+    def _two_site_stage(self):
+        """(stage, next action, who, the one next step) for a case handed between two installs."""
+        has = lambda p: (self.dir / p).exists()      # noqa: E731
+        sent = self.meta.get("sent", {})
+
+        def send(kind):
+            t = TRANSFERS[kind]
+            return {"do": "send", "kind": kind, "label": t["send"], "holds": t["holds"],
+                    "to": SITES[t["to"]]}
+
+        def receive(kind, extra=None):
+            t = TRANSFERS[kind]
+            out = {"do": "import", "kind": kind, "label": t["import"], "from": SITES[t["from"]]}
+            if extra:
+                out["before"] = extra
+            return out
+
+        def act(action, label):
+            return {"do": "act", "action": action, "label": label}
+
+        if self.site == "lab":
+            if has("result.json"):
+                return "scored", "Read the result. The picks are shown now that the result exists.", "lab", None
+            if has("release/release.json"):
+                return ("released", "Send released outcomes to coordinator, then import the result they return.",
+                        "lab", dict(send("release"), then=receive("result")))
+            if has("receipt.json"):
+                if "acknowledgement" not in sent:
+                    return "acknowledged", "Send acknowledgement to coordinator.", "lab", send("acknowledgement")
+                return ("acknowledged", "Run the 10-compound panel from the plate map, decide QC, then release "
+                        "outcomes.", "lab", act("release", "Release outcomes"))
+            if has("lock/record.json"):
+                return "locked", "Acknowledge this lock.", "lab", act("receipt", "Acknowledge this lock")
+            missing = [n for n in STEP1 if not (self.inputs / n).exists()]
+            feas = self._feas_current()
+            if missing or not feas:
+                if missing:
+                    return "describe", f"Add {', '.join(missing)}, then run the feasibility check.", "lab", None
+                return ("describe", "The inputs changed since the last check: run the check again."
+                        if self._json("feasibility.json") else "Run the feasibility check.", "lab",
+                        act("check", "Check feasibility"))
+            if feas["explained"]["status"] == "ineligible":
+                return "checked", "Fix the blocking issues, then check again.", "lab", None
+            cc = self._json("coordinator-check.json")
+            if cc and cc.get("inputs_sha256") == self.inputs_digest():
+                if cc["explained"]["status"] == "eligible":
+                    return ("verified", "Send profiles.csv to coordinator, then import the lock record they return.",
+                            "lab", receive("lock", {"label": "Send profiles.csv to coordinator",
+                                                    "detail": "Send your untreated RNA profiles (profiles.csv: "
+                                                              "model_code, then one column per gene; the same model "
+                                                              "codes) to the coordinator by your usual secure route. "
+                                                              "This app never holds expression values on the "
+                                                              "laboratory's install."}))
+                return ("verified", "Fix what the coordinator's check found, check again, and send a new handoff.",
+                        "lab", None)
+            if sent.get("metadata") == self.inputs_digest():
+                return ("handoff", "Wait for the coordinator's verification report, then import it.", "lab",
+                        receive("verification"))
+            return "checked", "Send handoff to coordinator.", "lab", send("metadata")
+
+        # the coordinator's install
+        if has("result.json"):
+            if "result" not in sent:
+                return "scored", "Send result to lab.", "coordinator", send("result")
+            return "scored", "Result sent to the laboratory. Nothing else to do on this case.", None, None
+        if has("release/release.json"):
+            return "released", "Score once.", "coordinator", act("score", "Score once")
+        if has("receipt.json"):
+            return ("acknowledged", "Import released outcomes when the laboratory sends them.", "coordinator",
+                    receive("release"))
+        if has("lock/record.json"):
+            if "lock" not in sent:
+                return "locked", "Send lock record to lab.", "coordinator", send("lock")
+            return ("locked", "Import the lab's acknowledgement when it arrives.", "coordinator",
+                    receive("acknowledgement"))
+        feas = self._feas_current()
+        if not feas:
+            return ("describe", "Verify eligibility with the frozen bundle.", "coordinator",
+                    act("check", "Verify eligibility"))
+        status = feas["explained"]["status"]
+        if status == "could_not_verify":
+            return ("checked", "Blocked: the frozen model bundle is not on this install, so eligibility cannot be "
+                    "verified. Start this install with the bundle.", None, None)
+        if sent.get("verification") != self.inputs_digest():
+            return "checked", "Send verification report to lab.", "coordinator", send("verification")
+        if status == "ineligible":
+            return ("checked", "Wait for the laboratory's corrected handoff, then import it.", "coordinator",
+                    receive("metadata"))
+        if not (self.dir / "profiles" / "profiles.csv").exists():
+            return ("checked", "Add profiles.csv from the lab, then lock the picks.", "coordinator",
+                    act("profiles", "Add profiles.csv"))
+        return "checked", "Make and lock the picks.", "coordinator", act("lock", "Make and lock the picks")
+
     def stage(self):
         """The stage, recomputed from the files on disk (never from memory), and what happens next."""
+        if self.site:
+            return self._two_site_stage()[:3]
         if (self.dir / "result.json").exists():
             return "scored", "Read the result and download your record.", None
         if (self.dir / "release" / "release.json").exists():
@@ -562,18 +782,40 @@ class Case:
 
     STAGE_LABEL = {"describe": "Describe the screen", "checked": "Checked", "locked": "Picks locked",
                    "acknowledged": "Lock acknowledged", "released": "Outcomes released", "scored": "Scored"}
+    STAGE_LABEL_COORDINATOR = {"describe": "Handoff received"}
+
+    STEPS = {None: [("describe", "Describe"), ("checked", "Check"), ("locked", "Picks locked"),
+                    ("acknowledged", "Receipt"), ("released", "Outcomes released"), ("scored", "Result")],
+             "lab": [("describe", "Describe"), ("checked", "Check here"), ("handoff", "Coordinator verifies"),
+                     ("verified", "Send profiles"), ("locked", "Acknowledge lock"), ("acknowledged", "Run and release"),
+                     ("released", "Await result"), ("scored", "Result")],
+             "coordinator": [("describe", "Verify eligibility"), ("checked", "Profiles and lock"),
+                             ("locked", "Await acknowledgement"), ("acknowledged", "Await outcomes"),
+                             ("released", "Score once"), ("scored", "Result")]}
+    SITE_STAGE_LABEL = {"handoff": "Sent to coordinator", "verified": "Verified by coordinator"}
 
     def summary(self):
         meta = self.meta
-        stage, action, actor = self.stage()
+        site = meta.get("site")
+        if site:
+            stage, action, actor, step = self._two_site_stage()
+        else:
+            (stage, action, actor), step = self.stage(), None
         feas = self._json("feasibility.json")
-        label = self.STAGE_LABEL[stage]
+        label = (self.SITE_STAGE_LABEL.get(stage) or
+                 (self.STAGE_LABEL_COORDINATOR.get(stage) if site == "coordinator" else None) or self.STAGE_LABEL[stage])
         if stage == "checked" and feas:
             label = {"eligible": "Eligible", "ineligible": "Not eligible",
-                     "could_not_verify": "Could not verify"}[feas["explained"]["status"]]
+                     "could_not_verify": "Ready to send" if site == "lab" else "Could not verify"}[
+                feas["explained"]["status"]]
+        if stage == "verified":
+            cc = self._json("coordinator-check.json")
+            label = "Verified: eligible" if cc and cc["explained"]["status"] == "eligible" else "Verified: not eligible"
         return {"id": meta["id"], "title": meta["title"], "kind": meta["kind"], "synthetic": meta["synthetic"],
                 "created_utc": meta["created_utc"], "stage": stage, "stage_label": label, "next_action": action,
-                "next_actor": ROLES.get(actor) if actor else None, "next_role": actor}
+                "next_actor": ROLES.get(actor) if actor else None, "next_role": actor, "next_step": step,
+                "site": site, "allowed_roles": list(SITE_ROLES.get(site, tuple(ROLES))),
+                "steps": [list(s) for s in self.STEPS[site]]}
 
     # -- describe -----------------------------------------------------------------------------------------------
     def _editable(self):
@@ -581,6 +823,9 @@ class Case:
             raise CaseError("The picks are locked: the inputs they were made from are frozen and cannot change.")
         if self.example:
             raise CaseError("The SYNTHETIC example's inputs are fixed. Create a case to enter your own screen.")
+        if self.site == "coordinator":
+            raise CaseError("These inputs came from the laboratory's handoff. To change them, the laboratory edits its "
+                            "case and sends a new handoff, which you import.")
 
     def save(self, title=None, description=None, texts=None):
         meta = self.meta
@@ -737,7 +982,13 @@ class Case:
             raise CaseError("The lock has already been acknowledged. The receipt is kept as first written.")
         ref = (str(timestamp_ref).strip()[:500] if timestamp_ref else None) or (
             "SYNTHETIC: no real timestamp" if self.example else None)
-        rec = ps.make_receipt(self.lock_dir / "record.json", ref)
+        try:
+            rec = ps.make_receipt(self.lock_dir / "record.json", ref)
+        except ps.StudyError as error:
+            created = json.loads((self.lock_dir / "record.json").read_text())["created_utc"]
+            raise CaseError(f"The receipt was not written: {error}. The lock was created at {created} (UTC) and this "
+                            f"computer's clock reads {_now().isoformat()}. Correct this computer's clock, then "
+                            "acknowledge again.")
         _write_once(self.dir / "receipt.json", (json.dumps(rec, indent=1) + "\n").encode())
         self._event("lock acknowledged (receipt written)", role)
         return rec
@@ -754,22 +1005,12 @@ class Case:
             if data:
                 raise CaseError("The SYNTHETIC example releases its own invented outcomes.")
             data = _example_outcomes(self.lock_dir / "predictions.csv")
-        if not data or not data.strip():
-            raise CaseError("Upload tumour_response.csv (the laboratory's frozen, QC-decided results).")
-        header = next(csv.reader([data.decode("utf-8", "replace").splitlines()[0]]))
-        header = [h.strip() for h in header]
-        spec = pf.dictionary()["files"]["tumour_response.csv"]["columns"]
-        missing = [c for c, s in spec.items() if s.get("required") and c not in header]
-        if missing:
-            raise CaseError(f"tumour_response.csv: required column(s) missing: {', '.join(missing)}.")
-        bad = pf._refused_columns(header, pf.dictionary(), allow_outcomes=True)
-        if bad:
-            raise CaseError(f"tumour_response.csv: column '{bad[0][0]}' is refused ({bad[0][1].replace('_', ' ')}).")
+        _validate_response(data)
         rel.mkdir(exist_ok=True)
         _write_once(rel / "tumour_response.csv", data)
         when = _now().isoformat()
         _write_once(rel / "release.json", (json.dumps(
-            {"released_utc": when, "tumour_response_sha256": _sha(data), "synthetic": self.example}, indent=1)
+            {"released_utc": when, "tumour_response_sha256": _sha(data), "synthetic": bool(self.meta["synthetic"])}, indent=1)
             + "\n").encode())
         self._event("outcomes released", role)
         return when
@@ -817,9 +1058,46 @@ class Case:
                         "same_picks": sorted(rna) == sorted(dd)})
         return out
 
+    def _plate_map_rows(self):
+        """Everything the laboratory needs to run each model's 10-compound panel, and nothing about the picks: rows
+        sorted by model and compound id (never in pick order), with the laboratory's own planned conditions."""
+        held = self.lock_dir / "plate-map.csv"
+        if held.exists():                       # the laboratory's install: received with the lock
+            with open(held, newline="") as fh:
+                return [dict(r) for r in csv.DictReader(fh)]
+        el = ps.sap()["eligibility"]
+        planned = {}
+        if (self.inputs / "panel.csv").exists():
+            _, panel = pf._read_csv(self.inputs / "panel.csv")
+            for r in panel:
+                um = pf._float(r.get("concentration_um"))
+                if um is not None and abs(um - el["primary_concentration_um"]) <= 0.1 * el["primary_concentration_um"]:
+                    planned.setdefault((r["model_code"], r["compound_id"]), r)
+                    planned.setdefault((r["model_code"], r["compound_id"][:13]), r)
+        rows = []
+        with open(self.lock_dir / "predictions.csv", newline="") as fh:
+            for r in csv.DictReader(fh):
+                if r["method"] != "panel":
+                    continue
+                p = planned.get((r["model_code"], r["compound_id"])) or planned.get((r["model_code"], r["compound_id"][:13])) or {}
+                rows.append({"model_code": r["model_code"], "donor_group_code": r["donor_group_code"],
+                             "compound_id": r["compound_id"],
+                             "concentration_um": p.get("concentration_um") or str(el["primary_concentration_um"]),
+                             "exposure_h": p.get("exposure_h", ""), "readout": p.get("readout", ""),
+                             "replicate_wells": p.get("replicate_wells", ""), "vehicle": p.get("vehicle", "")})
+        return sorted(rows, key=lambda r: (r["model_code"], r["compound_id"]))
+
+    def plate_map_file(self):
+        if not (self.lock_dir / "record.json").exists():
+            raise CaseError("The plate map exists once the picks are locked.")
+        prefix = "SYNTHETIC-" if self.meta["synthetic"] else ""
+        return f"{prefix}{self.meta['id']}-plate-map.csv", self._plate_map_csv()
+
+    def _plate_map_csv(self):
+        return _csv_bytes(PLATE_MAP_COLUMNS, [[r.get(c, "") for c in PLATE_MAP_COLUMNS] for r in self._plate_map_rows()])
+
     def view(self, role, bundle):
-        if role not in ROLES:
-            raise NotAllowed("Choose a role: laboratory lead, plate reader or Helios coordinator.")
+        self.check_role(role)
         meta = self.meta
         s = self.summary()
         scored = s["stage"] == "scored"
@@ -829,7 +1107,20 @@ class Case:
                "provenance": EXAMPLE_PROVENANCE if self.example else None,
                "bundle": {k: bundle.get(k) for k in ("available", "reason")} if not self.example else
                {"available": False, "reason": "Not used by the SYNTHETIC example."},
-               "editable": not self.example and not (self.lock_dir / "record.json").exists()}
+               "editable": not self.example and self.site != "coordinator"
+               and not (self.lock_dir / "record.json").exists()}
+        if self.site:
+            out["site"] = self.site
+            out["site_label"] = SITES[self.site]
+            out["transfers"] = self._transfer_status()
+            cc = self._json("coordinator-check.json")
+            if cc:
+                out["coordinator_check"] = dict(cc["explained"], checked_utc=cc["checked_utc"],
+                                                current=cc.get("inputs_sha256") == self.inputs_digest())
+            lc = self._json("lab-check.json")
+            if lc:
+                out["lab_check"] = {"status": lc["explained"]["status"], "headline": lc["explained"]["headline"],
+                                    "checked_utc": lc.get("checked_utc")}
         files = {}
         for n in STEP1:
             p = self.inputs / n
@@ -856,14 +1147,22 @@ class Case:
                            "sap_sha256": rec["sap_sha256"], "synthetic": rec.get("synthetic"),
                            "replayed": rec.get("replayed"), "model": None if rec.get("bundle") is None else
                            "frozen model qhl-cell-pick-model/1 (arrays " + rec["bundle"]["arrays_sha256"][:12] + "…)"}
-            picks = self._picks()
-            out["plate_map"] = [{"model_code": p["model_code"], "donor_group_code": p["donor_group_code"],
-                                 "compounds": p["panel"]} for p in picks]
-            if role == "coordinator" or scored:
+            pm = defaultdict(lambda: {"donor_group_code": None, "compounds": []})
+            for r in self._plate_map_rows():
+                pm[r["model_code"]]["donor_group_code"] = r["donor_group_code"]
+                pm[r["model_code"]]["compounds"].append(r["compound_id"])
+            out["plate_map"] = [dict(model_code=m, **pm[m]) for m in sorted(pm)]
+            held = (self.lock_dir / "predictions.csv").exists()
+            if held and (role == "coordinator" or scored):
+                picks = self._picks()
                 out["picks"] = picks
                 out["picks_summary"] = {"models": len(picks),
                                         "models_where_rna_and_drug_and_dose_differ":
                                             sum(not p["same_picks"] for p in picks)}
+            elif not held:
+                out["picks_hidden"] = ("The picks are not on this computer. The coordinator keeps them until the "
+                                       "result exists; they arrive with the result, so nobody here can see them "
+                                       "early, in any role or download.")
             else:
                 out["picks_hidden"] = ("Hidden from the laboratory until the result exists, so the people running and "
                                        "reading the plates cannot be influenced by which compounds were picked.")
@@ -922,13 +1221,7 @@ class Case:
             if f:
                 z.writestr(f"{prefix}feasibility.json", json.dumps(self._json("feasibility.json"), indent=1))
             if view.get("plate_map"):
-                pm = io.StringIO()
-                w = csv.writer(pm, lineterminator="\n")
-                w.writerow(["model_code", "donor_group_code", "compound_id", "concentration_um"])
-                for p in view["plate_map"]:
-                    for c in p["compounds"]:
-                        w.writerow([p["model_code"], p["donor_group_code"], c, "0.625"])
-                z.writestr(f"{prefix}plate-map.csv", pm.getvalue())
+                z.writestr(f"{prefix}plate-map.csv", self._plate_map_csv())
             if role != "reader" and (self.lock_dir / "record.json").exists():
                 z.write(self.lock_dir / "record.json", f"{prefix}record.json")
             if view.get("picks"):
@@ -941,6 +1234,391 @@ class Case:
                 z.write(self.dir / "result.json", f"{prefix}result.json")
         name = f"{prefix}case-{meta['id']}-{role}.zip"
         return name, buf.getvalue()
+
+    # -- transfers between the laboratory's and the coordinator's installs ----------------------------------------
+    def _mark(self, key, kind, value):
+        meta = self.meta
+        meta.setdefault(key, {})[kind] = value
+        self._save_meta(meta)
+
+    def _transfer_status(self):
+        meta = self.meta
+        out = []
+        for kind, t in sorted(TRANSFERS.items(), key=lambda kv: kv[1]["step"]):
+            mine = t["from"] == self.site
+            out.append({"kind": kind, "step": t["step"], "title": t["title"], "from": SITES[t["from"]],
+                        "to": SITES[t["to"]], "direction": "send" if mine else "receive",
+                        "when": (meta.get("sent_utc", {}) if mine else meta.get("imported_utc", {})).get(kind)})
+        return out
+
+    def transfer(self, kind, role):
+        """The file this install sends to the other one at this step, as (file name, zip bytes)."""
+        t = TRANSFERS.get(kind)
+        if not t:
+            raise CaseError("No such transfer.")
+        if not self.site:
+            raise CaseError("Transfers are for a case handed between a laboratory's install and the coordinator's. "
+                            "This case runs on one machine.")
+        if t["from"] != self.site:
+            raise CaseError(f"The {t['title']} is sent by the {SITES[t['from']].lower()}, not from this install.")
+        self._require(role, "lab" if self.site == "lab" else "coordinator",
+                      f"The {t['title']} is sent by the {ROLES['lab' if self.site == 'lab' else 'coordinator']}.")
+        meta = self.meta
+        files, extra = {}, {}
+        has = lambda p: (self.dir / p).exists()      # noqa: E731
+        if kind in ("metadata", "verification"):
+            if has("lock/record.json") and kind == "metadata":
+                raise CaseError("The picks are already locked; a new handoff is not needed.")
+            feas = self._feas_current()
+            if not feas:
+                raise CaseError("Run the feasibility check on the current files first.")
+            if kind == "metadata":
+                if feas["explained"]["status"] == "ineligible":
+                    raise CaseError("Fix the blocking issues and check again before sending the handoff.")
+                for n in STEP1:
+                    files[n] = (self.inputs / n).read_bytes()
+                files["lab-check.json"] = json.dumps(
+                    {"checked_utc": feas["checked_utc"], "inputs_sha256": feas["inputs_sha256"],
+                     "explained": feas["explained"]}, indent=1).encode()
+            else:
+                if not feas["explained"].get("bundle_verified"):
+                    raise CaseError("Verify eligibility with the frozen bundle first: a report without it would "
+                                    "verify nothing.")
+                b = (feas.get("bundle") or {})
+                files["coordinator-check.json"] = json.dumps(
+                    {"checked_utc": feas["checked_utc"], "inputs_sha256": feas["inputs_sha256"],
+                     "bundle": {"verified": True, "arrays_sha256": ps.sap()["frozen_model"]["arrays_sha256"],
+                                "reason": b.get("reason")},
+                     "explained": feas["explained"]}, indent=1).encode()
+            extra["inputs_sha256"] = feas["inputs_sha256"]
+        elif kind == "lock":
+            if not has("lock/record.json"):
+                raise CaseError("There is no lock yet.")
+            files["record.json"] = (self.lock_dir / "record.json").read_bytes()
+            files["plate-map.csv"] = self._plate_map_csv()
+        elif kind == "acknowledgement":
+            if not has("receipt.json"):
+                raise CaseError("Acknowledge the lock first.")
+            files["receipt.json"] = (self.dir / "receipt.json").read_bytes()
+        elif kind == "release":
+            if not has("release/release.json"):
+                raise CaseError("Release the outcomes first.")
+            files["receipt.json"] = (self.dir / "receipt.json").read_bytes()
+            files["release.json"] = (self.dir / "release" / "release.json").read_bytes()
+            files["tumour_response.csv"] = (self.dir / "release" / "tumour_response.csv").read_bytes()
+        elif kind == "result":
+            if not has("result.json"):
+                raise CaseError("Score the case first.")
+            files["result.json"] = (self.dir / "result.json").read_bytes()
+            files["predictions.csv"] = (self.lock_dir / "predictions.csv").read_bytes()
+        if has("lock/record.json"):
+            extra["record_sha256"] = ps.sha256_file(self.lock_dir / "record.json")
+        synthetic = bool(meta["synthetic"])
+        prefix = "SYNTHETIC-" if synthetic else ""
+        manifest = {"format": TRANSFER_FORMAT, "kind": kind, "step": t["step"], "title": t["title"],
+                    "case_id": meta["id"], "case_title": meta["title"], "synthetic": synthetic,
+                    "from": t["from"], "to": t["to"], "created_utc": _now().isoformat(),
+                    "files": {n: _sha(b) for n, b in files.items()}, **extra,
+                    "synthetic_banner": PRACTICE_BANNER if synthetic else None}
+        readme = ([PRACTICE_BANNER, ""] if synthetic else []) + [
+            f"Helios Lab case transfer, step {t['step']} of 6: {t['title']}.",
+            f"Case {meta['id']}: {meta['title']}",
+            f"From the {SITES[t['from']].lower()} to the {SITES[t['to']].lower()}. Created {manifest['created_utc']} (UTC).",
+            f"It holds {t['holds']}",
+            "",
+            f"Receiver: open /cases on your own install and choose '{t['import']}' (or 'Import a file' on the start "
+            "page). Do not unpack or edit this file; every file in it is checked against its SHA-256 on import.",
+            "", HYPOTHESIS, ""]
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr(f"{prefix}README.txt", "\n".join(readme))
+            z.writestr(f"{prefix}transfer.json", json.dumps(manifest, indent=1) + "\n")
+            for n, b in files.items():
+                z.writestr(prefix + n, b)
+        now = _now().isoformat()
+        self._mark("sent", kind, extra.get("inputs_sha256") if kind in ("metadata", "verification") else now)
+        self._mark("sent_utc", kind, now)
+        self._event(f"{t['title']} downloaded to send to the {SITES[t['to']].lower()}", role)
+        name = f"{prefix}{meta['id']}-step{t['step']}-{kind}-for-{t['to']}.zip"
+        return name, buf.getvalue()
+
+    def receive(self, manifest, files):
+        """Apply a checked transfer file to this case. Returns a short note. Nothing is changed when it is refused;
+        importing the same file again changes nothing and says so."""
+        kind, meta = manifest["kind"], self.meta
+        t = TRANSFERS[kind]
+        if bool(manifest["synthetic"]) != bool(meta["synthetic"]):
+            raise CaseError("This file is labelled " + ("SYNTHETIC practice" if manifest["synthetic"] else "real") +
+                            ", but this case is " + ("SYNTHETIC practice" if meta["synthetic"] else "real") +
+                            ". Nothing was changed.")
+        rec_path = self.lock_dir / "record.json"
+        local_record = ps.sha256_file(rec_path) if rec_path.exists() else None
+        already = f"Already imported: this file ({t['title']}) matches what this case holds. Nothing changed."
+
+        def wrong_lock(theirs):
+            return CaseError(f"This {t['title']} is for lock {str(theirs)[:12]}…, but case {meta['id']} was locked as "
+                             f"{local_record[:12]}…. It was not imported, and the case is unchanged. Ask the sender "
+                             "for the file made for this lock.")
+
+        def check_receipt(data):
+            try:
+                rc = json.loads(data)
+            except ValueError:
+                raise CaseError("receipt.json in this file is not readable. Nothing was changed.")
+            if rc.get("format") != ps.RECEIPT_FORMAT:
+                raise CaseError("receipt.json in this file is not a partner-validation receipt. Nothing was changed.")
+            if not local_record:
+                raise CaseError("This case has no lock yet, so it cannot receive an acknowledgement.")
+            if rc.get("record_sha256") != local_record:
+                raise wrong_lock(rc.get("record_sha256"))
+            rec = json.loads(rec_path.read_text())
+            if rc.get("predictions_sha256") != rec["predictions"]["sha256"] or rc.get("sap_sha256") != rec["sap_sha256"]:
+                raise CaseError("receipt.json names different predictions or a different analysis plan from this "
+                                "case's lock. Nothing was changed.")
+            held = self.dir / "receipt.json"
+            if held.exists() and held.read_bytes() != data:
+                raise CaseError("A different acknowledgement of this lock was already imported. The first one is kept; "
+                                "nothing was changed.")
+            return rc
+
+        if kind == "metadata":
+            digest = {n: _sha(files[n]) for n in STEP1}
+            if digest == self.inputs_digest():
+                return already
+            if local_record:
+                raise CaseError(f"Case {meta['id']} is already locked with the inputs of an earlier handoff. A lock is "
+                                "never re-made, so this newer handoff was not imported.")
+            _check_handoff_files(files)
+            for n in STEP1:
+                self._put(n, files[n])
+            self._put_json("lab-check.json", files.get("lab-check.json"))
+            self._event("new handoff imported: the laboratory changed its files; verify eligibility again")
+            return "Imported a new handoff with changed files. Verify eligibility again."
+
+        if kind == "verification":
+            cc = json.loads(files["coordinator-check.json"])
+            if cc.get("inputs_sha256") != self.inputs_digest():
+                raise CaseError("This verification report is for different files than this case holds now: the files "
+                                "changed after the handoff was sent. Nothing was changed. Send a new handoff (it holds "
+                                "the current files) and import the report the coordinator returns for it.")
+            if _same(self.dir / "coordinator-check.json", files["coordinator-check.json"]):
+                return already
+            if local_record:
+                raise CaseError("The picks are already locked; a new verification report is not needed.")
+            self._put_json("coordinator-check.json", files["coordinator-check.json"])
+            self._event(f"coordinator's verification imported: {cc['explained']['status']}")
+            return f"Imported the coordinator's verification: {cc['explained']['headline']}"
+
+        if kind == "lock":
+            data = files["record.json"]
+            try:
+                rec = json.loads(data)
+            except ValueError:
+                raise CaseError("record.json in this file is not readable. Nothing was changed.")
+            if rec.get("format") != ps.RECORD_FORMAT:
+                raise CaseError("record.json in this file is not a partner-validation lock record. Nothing was changed.")
+            theirs = _sha(data)
+            if local_record:
+                if local_record == theirs:
+                    return already
+                raise CaseError(f"This case already holds lock {local_record[:12]}…; the file you imported is lock "
+                                f"{theirs[:12]}…. A lock is never replaced: the first lock stays, and only the first "
+                                "acknowledged lock counts. Nothing was changed.")
+            for n in ("models.csv", "panel.csv"):
+                p = self.inputs / n
+                if not p.exists() or rec.get("inputs_sha256", {}).get(n) != _sha(p.read_bytes()):
+                    raise CaseError(f"This lock was made from a different {n} than this case holds (a lock for another "
+                                    "case, or the files changed after the handoff). Nothing was changed.")
+            if bool(rec.get("synthetic")) != bool(meta["synthetic"]):
+                raise CaseError("The lock record's SYNTHETIC label does not match this case. Nothing was changed.")
+            rows = _check_plate_map(files["plate-map.csv"], rec, self.inputs / "panel.csv")
+            partial = self.dir / f".lock.{secrets.token_hex(4)}.partial"
+            try:
+                partial.mkdir()
+                (partial / "record.json").write_bytes(data)
+                (partial / "plate-map.csv").write_bytes(files["plate-map.csv"])
+                try:
+                    os.rename(partial, self.lock_dir)
+                except OSError:
+                    raise CaseError("This case already holds a lock. Nothing was changed.")
+            finally:
+                shutil.rmtree(partial, ignore_errors=True)
+            self._event(f"lock imported; record SHA-256 {theirs}; plate map of {rows} compound rows (no picks)")
+            return "Imported the lock record and the plate map. The picks are not in it."
+
+        if kind == "acknowledgement":
+            check_receipt(files["receipt.json"])
+            if _same(self.dir / "receipt.json", files["receipt.json"]):
+                return already
+            _write_once(self.dir / "receipt.json", files["receipt.json"])
+            self._event("laboratory's acknowledgement imported")
+            return "Imported the laboratory's acknowledgement of the lock."
+
+        if kind == "release":
+            check_receipt(files["receipt.json"])
+            rel_dir = self.dir / "release"
+            data = files["tumour_response.csv"]
+            try:
+                rel = json.loads(files["release.json"])
+            except ValueError:
+                raise CaseError("release.json in this file is not readable. Nothing was changed.")
+            if rel.get("tumour_response_sha256") != _sha(data):
+                raise CaseError("release.json does not describe the tumour_response.csv in this file. Nothing was "
+                                "changed.")
+            if (rel_dir / "release.json").exists():
+                if _same(rel_dir / "release.json", files["release.json"]) and _same(rel_dir / "tumour_response.csv", data):
+                    return already
+                raise CaseError(f"Outcomes for this case were already imported (released "
+                                f"{self._json('release/release.json')['released_utc']}). A release is final: this "
+                                "different release was not imported.")
+            _validate_response(data)
+            tmp = self.dir / f".receipt.{secrets.token_hex(4)}.tmp"
+            tmp.write_bytes(files["receipt.json"])
+            try:
+                _, problems, _ = ps.verify_lock(self.lock_dir, tmp, rel["released_utc"])
+            finally:
+                tmp.unlink(missing_ok=True)
+            if problems:
+                raise CaseError("The analysis plan's checks refuse this release: " + "; ".join(problems) +
+                                ". Nothing was imported.")
+            if not (self.dir / "receipt.json").exists():
+                _write_once(self.dir / "receipt.json", files["receipt.json"])
+            rel_dir.mkdir(exist_ok=True)
+            if not _same(rel_dir / "tumour_response.csv", data):
+                _write_once(rel_dir / "tumour_response.csv", data)
+            _write_once(rel_dir / "release.json", files["release.json"])
+            self._event(f"released outcomes imported (released {rel['released_utc']})")
+            return "Imported the released outcomes. Score once."
+
+        if kind == "result":
+            if not local_record:
+                raise CaseError("This case has no lock, so it cannot receive a result.")
+            mine = self._json("release/release.json")
+            if not mine:
+                raise CaseError("This case has not released its outcomes, so no result for it can exist yet. Nothing "
+                                "was changed.")
+            res = json.loads(files["result.json"])
+            if res.get("record_sha256") != local_record:
+                raise wrong_lock(res.get("record_sha256"))
+            if res.get("released_utc") != mine["released_utc"]:
+                raise CaseError(f"This result was scored on outcomes released at {res.get('released_utc')}, but this "
+                                f"case released its outcomes at {mine['released_utc']}. Nothing was changed.")
+            rec = json.loads(rec_path.read_text())
+            if _sha(files["predictions.csv"]) != rec["predictions"]["sha256"]:
+                raise CaseError("predictions.csv in this file does not match the fingerprint in this case's lock "
+                                "record. Nothing was changed.")
+            if bool(res.get("synthetic")) != bool(meta["synthetic"]):
+                raise CaseError("The result's SYNTHETIC label does not match this case. Nothing was changed.")
+            if (self.dir / "result.json").exists():
+                if _same(self.dir / "result.json", files["result.json"]):
+                    return already
+                raise CaseError("A different result for this case was already imported. Scoring runs once; the first "
+                                "result is kept and nothing was changed.")
+            if not _same(self.lock_dir / "predictions.csv", files["predictions.csv"]):
+                _write_once(self.lock_dir / "predictions.csv", files["predictions.csv"])
+            _write_once(self.dir / "result.json", files["result.json"])
+            self._event(f"result imported: {res['primary']['verdict']}; the picks are now shown")
+            return "Imported the result. The picks are now shown."
+        raise CaseError("No such transfer.")
+
+    def _put_json(self, name, data):
+        if data is None:
+            return
+        tmp = self.dir / f".{name}.{secrets.token_hex(4)}.tmp"
+        tmp.write_bytes(data)
+        os.replace(tmp, self.dir / name)
+
+
+def _check_handoff_files(files):
+    head = [ln for ln in files["profile_header.txt"].decode("utf-8", "replace").splitlines() if ln.strip()]
+    if len(head) != 1:
+        raise CaseError("profile_header.txt in this handoff must hold only the header line. Nothing was imported.")
+    for n in ("models.csv", "panel.csv"):
+        try:
+            files[n].decode("utf-8")
+        except UnicodeDecodeError:
+            raise CaseError(f"{n} in this handoff is not UTF-8 text. Nothing was imported.")
+    if "lab-check.json" in files:
+        try:
+            json.loads(files["lab-check.json"])
+        except ValueError:
+            raise CaseError("lab-check.json in this handoff is not readable. Nothing was imported.")
+
+
+def _check_plate_map(data, record, panel_path):
+    """The plate map must name exactly the locked models, 10 compounds each, all from the laboratory's own panel,
+    and nothing about the picks."""
+    text = data.decode("utf-8", "replace")
+    reader = csv.DictReader(io.StringIO(text))
+    if tuple(reader.fieldnames or ()) != PLATE_MAP_COLUMNS:
+        raise CaseError("plate-map.csv in this file has unexpected columns. Nothing was changed.")
+    rows = list(reader)
+    by_model = defaultdict(set)
+    for r in rows:
+        by_model[r["model_code"]].add(r["compound_id"])
+    size = ps.sap()["eligibility"]["panel_size"]
+    if len(by_model) != record.get("n_models") or any(len(v) != size for v in by_model.values()):
+        raise CaseError(f"plate-map.csv does not list {size} compounds for each of the {record.get('n_models')} locked "
+                        "models. Nothing was changed.")
+    _, panel = pf._read_csv(panel_path)
+    planned = {(r["model_code"], r["compound_id"]) for r in panel} | {(r["model_code"], r["compound_id"][:13]) for r in panel}
+    stray = [r for r in rows if (r["model_code"], r["compound_id"]) not in planned]
+    if stray:
+        raise CaseError(f"plate-map.csv lists {len(stray)} compound(s) that are not in this case's panel.csv. Nothing "
+                        "was changed.")
+    return len(rows)
+
+
+def read_transfer(data):
+    """Open a transfer file and check every file in it against the manifest's SHA-256. Raises CaseError."""
+    if not data:
+        raise CaseError("No file was received.")
+    if len(data) > MAX_FILE:
+        raise CaseError("This file is too large to be a case transfer.")
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile:
+        raise CaseError("This is not a Helios Lab transfer file (it is not a zip). Import the file the other install "
+                        "downloaded with its 'Send …' button, unchanged.")
+    with z:
+        names = set(z.namelist())
+        man_name = next((n for n in ("transfer.json", "SYNTHETIC-transfer.json") if n in names), None)
+        if not man_name:
+            raise CaseError("This zip is not a Helios Lab transfer file: it has no transfer.json. (A 'Download my "
+                            "record' zip is a record for people to read, not a transfer.)")
+        try:
+            man = json.loads(z.read(man_name))
+        except ValueError:
+            raise CaseError("transfer.json in this file is not readable.")
+        kind = man.get("kind")
+        if man.get("format") != TRANSFER_FORMAT or kind not in TRANSFERS:
+            raise CaseError("This transfer file has an unknown format or kind.")
+        if not CASE_ID.match(str(man.get("case_id") or "")):
+            raise CaseError("This transfer file names no valid case.")
+        if not isinstance(man.get("synthetic"), bool) or not isinstance(man.get("files"), dict):
+            raise CaseError("This transfer file's manifest is incomplete.")
+        prefix = "SYNTHETIC-" if man["synthetic"] else ""
+        if man_name != prefix + "transfer.json":
+            raise CaseError("This transfer file's SYNTHETIC labelling is inconsistent.")
+        spec = TRANSFERS[kind]
+        files = {}
+        for n, sha in man["files"].items():
+            if n not in spec["files"]:
+                raise CaseError(f"This {spec['title']} contains {n}, which does not belong in it. Nothing was imported.")
+            zn = prefix + n
+            if zn not in names:
+                raise CaseError(f"{n} is missing from this transfer file.")
+            if z.getinfo(zn).file_size > MAX_FILE:
+                raise CaseError(f"{n} in this transfer file is too large.")
+            b = z.read(zn)
+            if _sha(b) != sha:
+                raise CaseError(f"{n} in this transfer file does not match its fingerprint: the file was changed or "
+                                "damaged after it was made. Ask for it again. Nothing was imported.")
+            files[n] = b
+        missing = [n for n in spec["required"] if n not in files]
+        if missing:
+            raise CaseError(f"This {spec['title']} is missing {', '.join(missing)}.")
+    return man, files
 
 
 # ------------------------------------------------------------------------------------------------- the store
@@ -972,29 +1650,120 @@ class CaseStore:
             raise CaseError("No such case.")
         return Case(self.root / cid)
 
-    def _new(self, kind, title, description, synthetic=False):
-        cid = "c" + secrets.token_hex(4)
+    def _new(self, kind, title, description, synthetic=False, cid=None, site=None):
+        cid = cid or "c" + secrets.token_hex(4)
         d = self.root / cid
         d.mkdir()
         (d / "inputs").mkdir()
         meta = {"format": CASE_FORMAT, "id": cid, "kind": kind, "synthetic": kind == "example" or bool(synthetic),
                 "title": title, "description": description, "created_utc": _now().isoformat(), "history": []}
-        (d / "case.json").write_text(json.dumps(meta, indent=1) + "\n")
+        if site:
+            meta["site"] = site
+        tmp = d / ".case.json.new"
+        tmp.write_text(json.dumps(meta, indent=1) + "\n")
+        os.replace(tmp, d / "case.json")
         return Case(d)
+
+    # -- which side of the study this install is ----------------------------------------------------------------
+    def site(self):
+        """'lab', 'coordinator', or None (one machine: every role on this computer, for trying the workflow)."""
+        try:
+            s = json.loads((self.root / "site.json").read_text()).get("site")
+        except (OSError, ValueError):
+            return None
+        return s if s in SITES else None
+
+    def set_site(self, site):
+        site = site or None
+        if site is not None and site not in SITES:
+            raise CaseError("Choose 'lab' or 'coordinator'.")
+        with self.lock:
+            current = self.site()
+            if current == site:
+                return site
+            if any(c.get("site") for c in self.list()):
+                raise CaseError(f"This install already holds cases handed between the two sides as the "
+                                f"{SITES[current].lower()}. It stays that side, so those cases keep their blinding.")
+            if site is None:
+                (self.root / "site.json").unlink(missing_ok=True)
+            else:
+                tmp = self.root / ".site.json.tmp"
+                tmp.write_text(json.dumps({"site": site, "set_utc": _now().isoformat()}) + "\n")
+                os.replace(tmp, self.root / "site.json")
+            return site
 
     def create(self, title, description="", synthetic=False):
         """A case for a real screen. ``synthetic=True`` marks a practice case: the same real checker and model, on
-        inputs the researcher declares invented, labelled SYNTHETIC in the lock record and every export."""
+        inputs the researcher declares invented, labelled SYNTHETIC in the lock record and every export. On a
+        laboratory install the case is handed to the coordinator's install; a coordinator's install receives cases
+        only from a laboratory's handoff."""
         title = str(title or "").strip()[:120]
         if not title:
             raise CaseError("Give the case a short title, for example 'Colorectal organoid screen, spring 2027'.")
+        site = self.site()
+        if site == "coordinator":
+            raise CaseError("On the coordinator's install, cases arrive from a laboratory: choose 'Import a file' and "
+                            "pick the laboratory's handoff.")
         with self.lock:
-            case = self._new("real", title, str(description or "")[:4000], synthetic)
+            case = self._new("real", title, str(description or "")[:4000], synthetic, site=site)
             if synthetic:
                 (case.inputs / pf.SYNTHETIC_MARKER).write_text(
                     "SYNTHETIC practice case: inputs declared invented by the researcher. Not real data, not evidence.\n")
             case._event("practice case created (synthetic inputs)" if synthetic else "case created")
             return case
+
+    def import_transfer(self, data, case_id=None):
+        """Import a transfer file from the other install. ``case_id`` is the case the operator is looking at, if any.
+        Returns (case, note). Refusals raise CaseError and change nothing."""
+        man, files = read_transfer(data)
+        t = TRANSFERS[man["kind"]]
+        site = self.site()
+        if site is None:
+            raise CaseError("This install is not set up as a laboratory's or a coordinator's yet. Choose its side on "
+                            "the start page, then import the file.")
+        if t["to"] != site:
+            raise CaseError(f"This is the {t['title']} for the {SITES[t['to']].lower()}. This install is the "
+                            f"{SITES[site].lower()}'s, so it does not import it; it goes to the "
+                            f"{SITES[t['to']].lower()}. Nothing was changed.")
+        cid = man["case_id"]
+        if case_id and case_id != cid:
+            here = self.get(case_id).meta["title"] if CASE_ID.match(str(case_id)) and (self.root / str(case_id) / "case.json").exists() else case_id
+            raise CaseError(f"This file is for case {cid} (“{man.get('case_title')}”), not for the case open here "
+                            f"({case_id}, “{here}”). Nothing was changed. "
+                            + ("Open that case from the list to import it."
+                               if (self.root / cid / "case.json").exists() else
+                               "That case is not on this install."))
+        with self.lock:
+            if not (self.root / cid / "case.json").exists():
+                if man["kind"] != "metadata":
+                    raise CaseError(f"Case {cid} (“{man.get('case_title')}”) is not on this install. A {t['title']} "
+                                    "can only be imported into the case it was made for. Nothing was changed.")
+                _check_handoff_files(files)
+                try:
+                    case = self._new("real", str(man.get("case_title") or cid)[:120], "", man["synthetic"],
+                                     cid=cid, site="coordinator")
+                except FileExistsError:
+                    raise CaseError(f"A folder for case {cid} exists on this install but is not a case. Nothing was "
+                                    "changed.")
+                for n in STEP1:
+                    case._put(n, files[n])
+                if man["synthetic"]:
+                    (case.inputs / pf.SYNTHETIC_MARKER).write_text(
+                        "SYNTHETIC practice case: inputs declared invented by the laboratory. Not real data, not "
+                        "evidence.\n")
+                case._put_json("lab-check.json", files.get("lab-check.json"))
+                case._event(f"laboratory's handoff imported ({'SYNTHETIC practice, ' if man['synthetic'] else ''}"
+                            f"case id kept: {cid})")
+                note = "Imported the laboratory's handoff. Verify eligibility with the frozen bundle."
+            else:
+                case = self.get(cid)
+                if case.site != site:
+                    raise CaseError(f"Case {cid} on this install is not a {SITES[site].lower()}'s copy of a handed-over "
+                                    "case. Nothing was changed.")
+                note = case.receive(man, files)
+            if not note.startswith("Already imported"):
+                case._mark("imported_utc", man["kind"], _now().isoformat())
+            return case, note
 
     def example(self, fresh=False):
         """Reopen the SYNTHETIC example, or start a new copy."""

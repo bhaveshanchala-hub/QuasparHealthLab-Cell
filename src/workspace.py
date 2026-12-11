@@ -2225,7 +2225,7 @@ class Handler(BaseHTTPRequestHandler):
             if method == "GET":
                 if not parts:
                     self._json(200, {"cases": store.list(), "bundle": store.bundle(), "roles": sc.ROLES,
-                                     "hypothesis": sc.HYPOTHESIS})
+                                     "hypothesis": sc.HYPOTHESIS, "site": store.site(), "sites": sc.SITES})
                 elif parts == ["template.zip"]:
                     self._send(200, sc.example_template(), "application/zip",
                                [("Content-Disposition", 'attachment; filename="SYNTHETIC-example-metadata.zip"')])
@@ -2234,12 +2234,37 @@ class Handler(BaseHTTPRequestHandler):
                         self._json(200, store.get(parts[0]).view(role, store.bundle()))
                 elif len(parts) == 2 and parts[1] == "export":
                     with store.lock:
-                        name, data = store.get(parts[0]).export(role, store.bundle())
+                        case = store.get(parts[0])
+                        case.check_role(role)
+                        name, data = case.export(role, store.bundle())
+                    self._send(200, data, "application/zip", [("Content-Disposition", f'attachment; filename="{name}"')])
+                elif len(parts) == 2 and parts[1] == "plate-map.csv":
+                    with store.lock:
+                        case = store.get(parts[0])
+                        case.check_role(role)
+                        name, data = case.plate_map_file()
+                    self._send(200, data, "text/csv; charset=utf-8", [("Content-Disposition", f'attachment; filename="{name}"')])
+                elif len(parts) == 3 and parts[1] == "transfer":
+                    with store.lock:
+                        case = store.get(parts[0])
+                        case.check_role(role)
+                        name, data = case.transfer(parts[2], role)
                     self._send(200, data, "application/zip", [("Content-Disposition", f'attachment; filename="{name}"')])
                 else:
                     self._json(404, {"error": "Not found"})
                 return
             raw = self._body()
+            if parts == ["site"]:
+                payload = json.loads(raw.decode("utf-8") or "{}")
+                store.set_site(payload.get("site"))
+                self._json(200, {"site": store.site(), "cases": store.list()})
+                return
+            if parts == ["import"] or (len(parts) == 2 and parts[1] == "import"):
+                case, note = store.import_transfer(raw, parts[0] if len(parts) == 2 else None)
+                with store.lock:
+                    use = role if role in case.allowed_roles else case.allowed_roles[0]
+                    self._json(200, dict(case.view(use, store.bundle()), notice=note))
+                return
             if parts == ["new"] or parts == ["example"]:
                 payload = json.loads(raw.decode("utf-8") or "{}")
                 case = (store.create(payload.get("title"), payload.get("description"), bool(payload.get("synthetic"))) if parts == ["new"]
@@ -2253,6 +2278,7 @@ class Handler(BaseHTTPRequestHandler):
             action = parts[1]
             with store.lock:
                 case = store.get(parts[0])
+                case.check_role(role)
                 bundle = store.bundle()
                 if action == "upload":
                     case.upload(q.get("file") or "", raw, role)
@@ -2445,7 +2471,7 @@ def review_factory(study="benchmark", store=None):
 
 
 def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=True, review_study="benchmark",
-                bundle=None):
+                bundle=None, site=None):
     """A server bound to loopback. Any other host is refused before a socket is opened."""
     if host not in LOOPBACK_HOSTS:
         raise WorkspaceRefused(f"The workspace binds to loopback only; '{host}' is refused. Uploads stay on "
@@ -2458,6 +2484,8 @@ def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=
     server.review = None
     server.review_lock = threading.Lock()
     server.cases = sc.CaseStore(Path(work_dir) / "cases", bundle)
+    if site:
+        server.cases.set_site(site)
     return server
 
 
@@ -2505,6 +2533,8 @@ def main(argv=None):
                    help="which expert-review study /review serves (pilot-1 never produces answer keys)")
     p.add_argument("--bundle", help="the frozen cell-pick model bundle for real cases (default "
                                     ".data-cache/cell-pick-1/bundle when present)")
+    p.add_argument("--site", choices=("lab", "coordinator"),
+                   help="which side of a two-install study this install is (it can also be chosen on /cases)")
     p = sub.add_parser("example", help="write the example files for the loaded checkpoint")
     p.add_argument("--out", required=True)
     p = sub.add_parser("published", help="the published GDSC2 experiment, computed as the page shows it")
@@ -2536,9 +2566,11 @@ def main(argv=None):
         models = load_models(args.models, args.work_dir)
         if args.command == "serve":
             server = make_server(models, args.host, args.port, args.work_dir, blinded=not args.open_mode,
-                                 review_study=args.review_study, bundle=args.bundle)
+                                 review_study=args.review_study, bundle=args.bundle, site=args.site)
             port = server.server_address[1]
-            print(f"QHL researcher cases: http://127.0.0.1:{port}/cases  (start here; this machine only)")
+            side = server.cases.site()
+            print(f"QHL researcher cases: http://127.0.0.1:{port}/cases  (start here; this machine only"
+                  + (f"; {sc.SITES[side].lower()}'s install)" if side else ")"))
             print(f"QHL experiment workspace: http://127.0.0.1:{port}/")
             threading.Thread(target=server.cases.bundle, daemon=True).start()   # verify the bundle once, early
             print(f"Models: {models.describe()['label']}")
