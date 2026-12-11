@@ -92,6 +92,7 @@ jobs:
           python tests/test_evidence2_defects.py
           python tests/test_review_pilot.py
           python tests/test_partner_feasibility.py
+          python tests/test_screen_case.py
           python src/helios_evidence2_rehearsal.py > /dev/null
           python tests/test_helios_neo.py
           python tests/test_cell_pick.py

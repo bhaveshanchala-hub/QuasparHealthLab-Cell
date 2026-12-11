@@ -66,6 +66,7 @@ import helios_biology as hbio  # noqa: E402
 import helios_display_recognition as hdr  # noqa: E402
 import helios_evidence as hev  # noqa: E402
 import helios_review as hrev  # noqa: E402
+import screen_case as sc  # noqa: E402
 
 
 def _load_evidence2():
@@ -82,6 +83,7 @@ def _load_evidence2():
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
 REVIEW_PAGE = Path(__file__).resolve().parent / "review.html"
+CASES_PAGE = Path(__file__).resolve().parent / "cases.html"
 WORK_DIR = ROOT / ".data-cache" / "workspace"
 CHECKPOINT_ROOT = ROOT / ".data-cache" / "checkpoints"
 FROZEN_VERSION = "qhl-hts002-equation-candidate-0.3.0-{equation}"
@@ -1699,15 +1701,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         workspace = self.server.workspace
         url = urllib.parse.urlsplit(self.path)
-        if url.path in ("/", "/index.html", "/review"):
+        if url.path in ("/", "/index.html", "/review", "/cases"):
             nonce = secrets.token_urlsafe(16)
-            page = (REVIEW_PAGE if url.path == "/review" else PAGE).read_text(encoding="utf-8").replace("__NONCE__", nonce)
+            source = {"/review": REVIEW_PAGE, "/cases": CASES_PAGE}.get(url.path, PAGE)
+            page = source.read_text(encoding="utf-8").replace("__NONCE__", nonce)
             policy = ("default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'unsafe-inline'; "
                       "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
                       "frame-ancestors 'none'")
             self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", [("Content-Security-Policy", policy)])
         elif url.path.startswith("/api/review/"):
             self._review(url, None)
+        elif url.path == "/api/cases" or url.path.startswith("/api/cases/"):
+            self._cases("GET", url)
         elif url.path == "/api/state":
             with workspace.lock:
                 self._json(200, workspace.session.state())
@@ -2208,6 +2213,74 @@ class Handler(BaseHTTPRequestHandler):
         except FileNotFoundError as error:
             self._json(503, {"error": f"The review material is not in this checkout ({Path(str(error.filename)).name})."})
 
+    # -- researcher cases (src/screen_case.py) ----------------------------------------------------------------
+    def _cases(self, method, url):
+        """Cases for partner validation 1. The role in use (header X-QHL-Role) decides what is shown: the laboratory
+        and plate readers never receive the picks before the result exists (blinded-workflow.md)."""
+        store = self.server.cases
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
+        role = (self.headers.get("X-QHL-Role") or q.get("role") or "lab").strip()
+        parts = [p for p in url.path[len("/api/cases"):].split("/") if p]
+        try:
+            if method == "GET":
+                if not parts:
+                    self._json(200, {"cases": store.list(), "bundle": store.bundle(), "roles": sc.ROLES,
+                                     "hypothesis": sc.HYPOTHESIS})
+                elif parts == ["template.zip"]:
+                    self._send(200, sc.example_template(), "application/zip",
+                               [("Content-Disposition", 'attachment; filename="SYNTHETIC-example-metadata.zip"')])
+                elif len(parts) == 1:
+                    with store.lock:
+                        self._json(200, store.get(parts[0]).view(role, store.bundle()))
+                elif len(parts) == 2 and parts[1] == "export":
+                    with store.lock:
+                        name, data = store.get(parts[0]).export(role, store.bundle())
+                    self._send(200, data, "application/zip", [("Content-Disposition", f'attachment; filename="{name}"')])
+                else:
+                    self._json(404, {"error": "Not found"})
+                return
+            raw = self._body()
+            if parts == ["new"] or parts == ["example"]:
+                payload = json.loads(raw.decode("utf-8") or "{}")
+                case = (store.create(payload.get("title"), payload.get("description"), bool(payload.get("synthetic"))) if parts == ["new"]
+                        else store.example(bool(payload.get("fresh"))))
+                with store.lock:
+                    self._json(200, case.view(role, store.bundle()))
+                return
+            if len(parts) != 2:
+                self._json(404, {"error": "Not found"})
+                return
+            action = parts[1]
+            with store.lock:
+                case = store.get(parts[0])
+                bundle = store.bundle()
+                if action == "upload":
+                    case.upload(q.get("file") or "", raw, role)
+                else:
+                    payload = json.loads(raw.decode("utf-8") or "{}") if action != "release" else None
+                    if action == "save":
+                        case.save(payload.get("title"), payload.get("description"), payload.get("texts"))
+                    elif action == "check":
+                        case.check(bundle, role)
+                    elif action == "lock":
+                        case.make_lock(bundle, role)
+                    elif action == "receipt":
+                        case.receipt(role, payload.get("timestamp_ref"))
+                    elif action == "release":
+                        case.release(role, raw or None)
+                    elif action == "score":
+                        case.score(role)
+                    else:
+                        self._json(404, {"error": "Not found"})
+                        return
+                self._json(200, case.view(role, bundle))
+        except sc.NotAllowed as error:
+            self._json(403, {"error": str(error)})
+        except sc.CaseError as error:
+            self._json(409, {"error": str(error)})
+        except (ValueError, UnicodeDecodeError, WorkspaceRefused) as error:
+            self._json(400, {"error": f"Could not read the request: {error}"})
+
     def _receive_archive(self, folder):
         """Stream the request body to a file in the local work folder, hashing it on the way. Nothing else."""
         import hashlib
@@ -2290,6 +2363,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/helios/evidence2/interpret":
             self._helios_evidence2_interpret()
             return
+        if url.path == "/api/cases" or url.path.startswith("/api/cases/"):
+            self._cases("POST", url)
+            return
         if url.path.startswith("/api/review/"):
             try:
                 payload = json.loads(self._body().decode("utf-8") or "{}")
@@ -2368,7 +2444,8 @@ def review_factory(study="benchmark", store=None):
     return lambda: hrev.Review(store or hrev.STORE)
 
 
-def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=True, review_study="benchmark"):
+def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=True, review_study="benchmark",
+                bundle=None):
     """A server bound to loopback. Any other host is refused before a socket is opened."""
     if host not in LOOPBACK_HOSTS:
         raise WorkspaceRefused(f"The workspace binds to loopback only; '{host}' is refused. Uploads stay on "
@@ -2380,6 +2457,7 @@ def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=
     server.review_factory = review_factory(review_study)
     server.review = None
     server.review_lock = threading.Lock()
+    server.cases = sc.CaseStore(Path(work_dir) / "cases", bundle)
     return server
 
 
@@ -2425,6 +2503,8 @@ def main(argv=None):
     p.add_argument("--open-mode", action="store_true", help="start with blinded mode off")
     p.add_argument("--review-study", choices=("benchmark", "pilot-1"), default="benchmark",
                    help="which expert-review study /review serves (pilot-1 never produces answer keys)")
+    p.add_argument("--bundle", help="the frozen cell-pick model bundle for real cases (default "
+                                    ".data-cache/cell-pick-1/bundle when present)")
     p = sub.add_parser("example", help="write the example files for the loaded checkpoint")
     p.add_argument("--out", required=True)
     p = sub.add_parser("published", help="the published GDSC2 experiment, computed as the page shows it")
@@ -2456,8 +2536,11 @@ def main(argv=None):
         models = load_models(args.models, args.work_dir)
         if args.command == "serve":
             server = make_server(models, args.host, args.port, args.work_dir, blinded=not args.open_mode,
-                                 review_study=args.review_study)
-            print(f"QHL experiment workspace: http://127.0.0.1:{server.server_address[1]}/  (this machine only)")
+                                 review_study=args.review_study, bundle=args.bundle)
+            port = server.server_address[1]
+            print(f"QHL researcher cases: http://127.0.0.1:{port}/cases  (start here; this machine only)")
+            print(f"QHL experiment workspace: http://127.0.0.1:{port}/")
+            threading.Thread(target=server.cases.bundle, daemon=True).start()   # verify the bundle once, early
             print(f"Models: {models.describe()['label']}")
             print(f"Uploads stay in {Path(args.work_dir) / 'sessions'}. Press Ctrl+C to stop.", flush=True)
             try:

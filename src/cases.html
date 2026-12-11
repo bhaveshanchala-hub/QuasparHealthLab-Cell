@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helios Lab · Cases</title>
+<style>
+:root{color-scheme:light;--ink:#202032;--muted:#565668;--line:#e3e1ec;--accent:#6440c9;--teal:#176778;--warn:#7a4f00;--warnbg:#fff6df;--okbg:#e4f3e7;--ok:#22622f;--badbg:#fdecec;--bad:#8a1f1f;--synbg:#fff1c9;--syn:#6b4a00}
+*{box-sizing:border-box}body{margin:0;background:#faf9fc;color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:16px 24px 8px;color:var(--muted);font-size:.88rem;max-width:1320px;margin:auto}
+.mark{width:34px;height:34px;background:var(--accent);border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700}.brand{color:var(--ink);font-weight:650}header a{margin-left:auto}
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;max-width:1320px;margin:auto;padding:0 24px 40px;align-items:start}
+aside{position:sticky;top:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}aside h2{font-size:1rem;margin:0 0 8px}
+.caselist{list-style:none;margin:10px 0 0;padding:0;max-height:70vh;overflow:auto}.caselist li{margin:0 0 6px}
+.caselist button{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;font-size:.86rem}
+.caselist button[aria-current=true]{border-color:var(--accent);background:#f4f0ff}.caselist .t{font-weight:650;display:block;overflow-wrap:anywhere}.caselist .s{display:block;color:var(--muted);font-size:.78rem}
+h1{font-size:clamp(1.5rem,3vw,2.1rem);margin:4px 0 4px;letter-spacing:-.03em;line-height:1.15}h2{font-size:1.12rem;margin:0 0 6px}h3{font-size:.98rem;margin:12px 0 4px}p{margin:.35rem 0;color:var(--muted)}a{color:#5634ae;text-underline-offset:3px}
+button,input,select,textarea{font:inherit}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:12px 0}
+.note{background:#f5f3fa;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:.9rem}.alert{background:var(--badbg);border:1px solid #f1c3c3;color:var(--bad);border-radius:12px;padding:9px 14px;margin:8px 0;font-size:.92rem}
+.okbox{background:var(--okbg);color:var(--ok);border-radius:12px;padding:9px 14px;margin:8px 0}.warnbox{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:9px 14px;margin:8px 0}
+.synthetic{background:var(--synbg);color:var(--syn);border:2px dashed #d9a400;border-radius:12px;padding:9px 14px;margin:8px 0;font-weight:600;font-size:.9rem}
+.primary{border:0;background:var(--accent);color:#fff;font-weight:650;padding:9px 16px;border-radius:10px;cursor:pointer}.plain{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:.88rem;padding:7px 12px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
+.primary:disabled,.plain:disabled{opacity:.5;cursor:not-allowed}.big{font-size:1.05rem;padding:14px 20px;border-radius:14px}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;vertical-align:middle}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.wait{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.syn{background:var(--synbg);color:var(--syn)}.tag.neutral{background:#f0eef4;color:#4a4a5c}
+.welcome{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}.welcome .panel{margin:0}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:0;list-style:none}.steps li{font-size:.8rem;padding:4px 10px;border-radius:20px;background:#f0eef4;color:var(--muted)}.steps li.done{background:var(--okbg);color:var(--ok)}.steps li.now{background:var(--accent);color:#fff;font-weight:650}
+.next{border-left:5px solid var(--accent);background:#f8f6ff;padding:12px 16px;border-radius:10px;margin:10px 0}.next b{display:block;font-size:1.02rem}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.bar label{font-size:.86rem;font-weight:600;display:flex;gap:6px;align-items:center}
+select,input[type=text],textarea{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink);max-width:100%}textarea{width:100%;resize:vertical;min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.form{display:grid;gap:10px}.form label{display:grid;gap:3px;font-size:.86rem;font-weight:600}
+.issues{list-style:none;padding:0;margin:8px 0}.issues li{border:1px solid var(--line);border-radius:12px;padding:9px 13px;margin:0 0 8px;background:#fff}.issues li.blocker{border-left:5px solid var(--bad)}.issues li.cannot_verify{border-left:5px solid #c98a00}.issues li.note{border-left:5px solid #9b97ad}
+.issues .where{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;font-weight:700}.issues dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:4px 0 0;font-size:.88rem}.issues dt{font-weight:700;color:var(--muted)}.issues dd{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}.tile{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}.tile .v{font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}.tile .k{font-size:.78rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.74rem;color:var(--muted);font-weight:700}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem;overflow-wrap:anywhere}.scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
+.verdict{border:2px solid var(--accent);border-radius:14px;padding:12px 16px;background:#fcfbff;margin:8px 0}.verdict b{font-size:1.15rem}
+details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.82rem}[hidden]{display:none!important}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#202032;color:#fff;padding:9px 16px;border-radius:10px;font-size:.9rem;max-width:90vw}
+@media(max-width:860px){.shell{grid-template-columns:1fr;padding:0 14px 30px}aside{position:static}header{padding:14px}}
+</style>
+<body>
+<header><div class="mark">Q</div><span class="brand">Helios Lab</span><span>Researcher cases · runs on this machine only</span><a href="/">Experiment workspace</a></header>
+<div class="shell">
+<aside aria-label="Cases">
+  <h2>Cases</h2>
+  <div class="bar"><button class="plain" id="side-example" type="button">Try an example</button><button class="plain" id="side-create" type="button">Create a case</button></div>
+  <ul class="caselist" id="caselist"></ul>
+</aside>
+<main id="main">
+  <section id="welcome" hidden>
+    <h1>Can QHL evaluate your planned screen?</h1>
+    <p>Describe a planned tumour-model screen of 10 compounds. QHL checks whether it can be used to compare two ways of picking 3 of the 10: one from compound and dose alone, one that also uses each model's untreated tumour RNA. If it qualifies, QHL locks its picks before you run anything, you keep a receipt, and the comparison is scored once against the registered plan.</p>
+    <div class="welcome">
+      <div class="panel"><h2>Try an example</h2><p>Walk through one complete <b>synthetic</b> case: check, picks, receipt, release, result. Nothing in it is real, and every screen and export says so.</p><button class="primary big" id="go-example" type="button">Try an example</button></div>
+      <div class="panel"><h2>Create a case</h2><p>Enter your own screen. You need three coded metadata files: models, the planned compound panel, and the header line of the planned RNA profile. No names, no outcomes.</p><button class="primary big" id="go-create" type="button">Create a case</button></div>
+    </div>
+    <p class="fine" id="hyp"></p>
+  </section>
+
+  <section id="create" hidden>
+    <h1>Create a case</h1>
+    <div class="panel form">
+      <label>Short title<input type="text" id="new-title" maxlength="120" placeholder="e.g. Colorectal organoid screen, spring 2027"></label>
+      <label>What is the planned screen? (optional, stays on this machine)<textarea id="new-desc" style="min-height:70px;font-family:inherit;font-size:.9rem" placeholder="Models, compounds, concentration, readout"></textarea></label>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="new-syn"> Practice with invented inputs (the case, its lock record and every export are labelled SYNTHETIC)</label>
+      <div class="bar"><button class="primary" id="new-go" type="button">Create the case</button><button class="plain" id="new-cancel" type="button">Cancel</button></div>
+    </div>
+  </section>
+
+  <section id="case" hidden>
+    <div id="syn" class="synthetic" hidden></div>
+    <h1 id="c-title"></h1>
+    <div class="bar"><span id="c-stage" class="tag neutral"></span>
+      <label>Viewing as <select id="role"><option value="lab">Laboratory lead</option><option value="reader">Plate reader</option><option value="coordinator">Helios coordinator</option></select></label>
+      <a class="plain" id="export" href="#">Download my record</a></div>
+    <p class="fine" id="role-note"></p>
+    <ol class="steps" id="steps"></ol>
+    <div class="next" id="next"></div>
+    <div id="err" class="alert" role="alert" hidden></div>
+
+    <div class="panel" id="p-describe">
+      <h2>1 · Describe the screen</h2>
+      <div class="form">
+        <label>Title<input type="text" id="c-title-in" maxlength="120"></label>
+        <label>Planned screen (optional)<textarea id="c-desc" style="min-height:60px;font-family:inherit;font-size:.9rem"></textarea></label>
+      </div>
+      <p>The check needs three coded files. <a href="/api/cases/template.zip" id="tmpl">Download the example files (accepted format, synthetic)</a> · column definitions: <span class="mono">experiments/partner-validation-1/data-dictionary.md</span></p>
+      <h3>models.csv <span class="fine" id="f-models-info"></span></h3>
+      <p class="fine">One row per tumour model: random model and donor-group codes, type, lineage, site, prior treatment, passage, whether the donor is in the model's training data, whether an untreated RNA profile is planned.</p>
+      <textarea id="f-models" spellcheck="false" aria-label="models.csv"></textarea>
+      <div class="bar"><label class="plain">Upload models.csv<input type="file" id="u-models" accept=".csv,text/csv" hidden></label></div>
+      <h3>panel.csv <span class="fine" id="f-panel-info"></span></h3>
+      <p class="fine">One row per model and planned compound: Broad id or InChIKey, concentration (µM), exposure (h), readout, replicate wells, vehicle.</p>
+      <textarea id="f-panel" spellcheck="false" aria-label="panel.csv"></textarea>
+      <div class="bar"><label class="plain">Upload panel.csv<input type="file" id="u-panel" accept=".csv,text/csv" hidden></label></div>
+      <h3>profile_header.txt <span class="fine" id="f-header-info"></span></h3>
+      <p class="fine">Only the header line of the planned RNA profile (model_code, then one column per gene as "SYMBOL (Entrez id)"). No expression values.</p>
+      <div class="bar"><label class="plain">Upload profile_header.txt<input type="file" id="u-header" accept=".txt,.csv,text/plain" hidden></label></div>
+      <div class="bar" style="margin-top:12px"><button class="plain" id="save" type="button">Save draft</button><button class="primary" id="check" type="button">Check feasibility</button><span class="fine" id="saved"></span></div>
+    </div>
+
+    <div class="panel" id="p-check" hidden>
+      <h2>2 · Can QHL evaluate it?</h2>
+      <div id="check-head"></div>
+      <div class="tiles" id="check-tiles"></div>
+      <ul class="issues" id="issues"></ul>
+      <p class="fine" id="check-when"></p>
+    </div>
+
+    <div class="panel" id="p-lock" hidden>
+      <h2>3 · Picks and lock</h2>
+      <div id="lock-body"></div>
+    </div>
+
+    <div class="panel" id="p-receipt" hidden>
+      <h2>4 · Laboratory receipt</h2>
+      <div id="receipt-body"></div>
+    </div>
+
+    <div class="panel" id="p-release" hidden>
+      <h2>5 · Experiment and outcome release</h2>
+      <div id="release-body"></div>
+    </div>
+
+    <div class="panel" id="p-result" hidden>
+      <h2>6 · Result</h2>
+      <div id="result-body"></div>
+    </div>
+
+    <div class="panel" id="p-prov" hidden>
+      <h2>What in this example is real, synthetic or replayed</h2>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>How it was produced</th><th>Detail</th></tr></thead><tbody id="prov"></tbody></table></div>
+    </div>
+
+    <div class="panel"><details><summary>Case history</summary><div class="scroll"><table><thead><tr><th>UTC</th><th>Role</th><th>Event</th></tr></thead><tbody id="history"></tbody></table></div></details></div>
+    <p class="fine" id="c-hyp"></p>
+  </section>
+</main>
+</div>
+<div id="toast" hidden></div>
+<script nonce="__NONCE__">
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const STEPS = [["describe","Describe"],["checked","Check"],["locked","Picks locked"],["acknowledged","Receipt"],["released","Outcomes released"],["scored","Result"]];
+let cases = [], current = null, view = null, dirty = false, saveTimer = null;
+let role = "lab";
+try { role = localStorage.getItem("qhl-case-role") || "lab"; } catch (e) {}
+if (!["lab","reader","coordinator"].includes(role)) role = "lab";
+$("role").value = role;
+
+function toast(text) { const t = $("toast"); t.textContent = text; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 3500); }
+async function api(path, opts = {}) {
+  const headers = Object.assign({"X-QHL-Workspace": "1", "X-QHL-Role": role}, opts.headers || {});
+  const res = await fetch(path, Object.assign({}, opts, {headers}));
+  const body = await res.json().catch(() => ({error: "The server did not answer with JSON."}));
+  if (!res.ok) throw new Error(body.error || ("HTTP " + res.status));
+  return body;
+}
+function showError(text) { const e = $("err"); e.textContent = text || ""; e.hidden = !text; if (text) e.scrollIntoView({block: "nearest"}); }
+
+async function loadList() {
+  const data = await api("/api/cases");
+  cases = data.cases;
+  $("hyp").textContent = data.hypothesis; $("c-hyp").textContent = data.hypothesis;
+  const ul = $("caselist"); ul.innerHTML = "";
+  if (!cases.length) ul.innerHTML = '<li class="fine">No cases yet.</li>';
+  for (const c of cases) {
+    const li = document.createElement("li");
+    const b = document.createElement("button"); b.type = "button";
+    b.setAttribute("aria-current", current === c.id ? "true" : "false");
+    b.innerHTML = `<span class="t">${c.synthetic ? '<span class="tag syn">Synthetic</span> ' : ""}${esc(c.title)}</span>` +
+      `<span class="s"><b>${esc(c.stage_label)}</b> · Next: ${esc(c.next_action)}</span>`;
+    b.addEventListener("click", () => openCase(c.id));
+    li.appendChild(b); ul.appendChild(li);
+  }
+  return data;
+}
+function show(section) { for (const s of ["welcome","create","case"]) $(s).hidden = s !== section; }
+
+async function openCase(id) {
+  if (dirty && current && current !== id) await saveDraft(true);
+  current = id;
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  showError("");
+  try { render(await api("/api/cases/" + id)); } catch (e) { current = null; show("welcome"); toast(e.message); }
+  await loadList();
+}
+
+function tile(k, v) { return `<div class="tile"><div class="v">${esc(v == null ? "–" : v)}</div><div class="k">${esc(k)}</div></div>`; }
+function setFiles(v) {
+  const f = v.files || {};
+  if (!dirty) { $("f-models").value = (f["models.csv"] || {}).text || ""; $("f-panel").value = (f["panel.csv"] || {}).text || ""; }
+  $("f-models-info").textContent = f["models.csv"] ? `saved (${f["models.csv"].bytes.toLocaleString()} bytes)` : "not added yet";
+  $("f-panel-info").textContent = f["panel.csv"] ? `saved (${f["panel.csv"].bytes.toLocaleString()} bytes)` : "not added yet";
+  $("f-header-info").textContent = f["profile_header.txt"] ? `saved: ${f["profile_header.txt"].gene_columns.toLocaleString()} gene columns` : "not added yet";
+  for (const id of ["c-title-in","c-desc","f-models","f-panel","u-models","u-panel","u-header","save"]) $(id).disabled = !v.editable;
+  $("check").disabled = !!v.lock || !(v.editable || v.case.kind === "example");
+  $("p-describe").querySelectorAll("label.plain").forEach(l => l.style.opacity = v.editable ? "" : ".5");
+}
+
+function render(v) {
+  view = v; show("case");
+  const c = v.case;
+  $("syn").hidden = !v.synthetic_banner; $("syn").textContent = v.synthetic_banner || "";
+  $("c-title").textContent = c.title;
+  if (document.activeElement !== $("c-title-in")) $("c-title-in").value = c.title;
+  if (document.activeElement !== $("c-desc")) $("c-desc").value = v.description || "";
+  $("c-stage").textContent = c.stage_label;
+  $("c-stage").className = "tag " + ({"Eligible":"ok","Not eligible":"bad","Could not verify":"wait","Scored":"ok"}[c.stage_label] || "neutral");
+  $("role").value = v.role;
+  $("export").href = `/api/cases/${c.id}/export?role=${v.role}`;
+  $("role-note").textContent = {lab: "Laboratory lead: you see the panel to run and the lock's fingerprint, but not QHL's picks until the result exists.",
+    reader: "Plate reader: you see only the plate map (10 compounds per model). The picks stay hidden so they cannot influence how plates are run or read.",
+    coordinator: "Helios coordinator: makes and locks the picks and sees which method made each. Never receives an outcome before the laboratory acknowledges the lock."}[v.role];
+  const idx = STEPS.findIndex(s => s[0] === c.stage);
+  $("steps").innerHTML = STEPS.map((s, i) => `<li class="${i < idx ? "done" : i === idx ? "now" : ""}">${i + 1} ${esc(s[1])}</li>`).join("");
+  let nx = `<b>Next: ${esc(c.next_action)}</b>`;
+  if (c.next_actor) nx += `<span class="fine">Done by: ${esc(c.next_actor)}.</span> `;
+  if (c.next_role && c.next_role !== v.role) nx += `<button class="plain" type="button" id="switch-role">Switch to ${esc(c.next_actor)}</button>`;
+  $("next").innerHTML = nx;
+  if ($("switch-role")) $("switch-role").addEventListener("click", () => setRole(c.next_role));
+  setFiles(v);
+  renderCheck(v); renderLock(v); renderReceipt(v); renderRelease(v); renderResult(v);
+  $("p-prov").hidden = !v.provenance;
+  $("prov").innerHTML = (v.provenance || []).map(p => `<tr><td>${esc(p.step)}</td><td><span class="tag ${p.how === "replayed" ? "wait" : p.how.startsWith("real") ? "ok" : "syn"}">${esc(p.how)}</span></td><td>${esc(p.detail)}</td></tr>`).join("");
+  $("history").innerHTML = (v.history || []).slice().reverse().map(h => `<tr><td class="mono">${esc(h.utc)}</td><td>${esc(h.role || "")}</td><td>${esc(h.event)}</td></tr>`).join("");
+}
+
+function renderCheck(v) {
+  const f = v.feasibility; $("p-check").hidden = !f; if (!f) return;
+  const cls = {eligible: "okbox", ineligible: "alert", could_not_verify: "warnbox"}[f.status];
+  $("check-head").innerHTML = `<div class="${cls}"><b>${esc(f.headline)}</b>${f.current ? "" : " <b>The inputs changed after this check: check again.</b>"}</div>`;
+  const n = f.counts;
+  $("check-tiles").innerHTML = n ? tile("models", n.models) + tile("donor groups", n.donor_groups) + tile("eligible donor groups", n.eligible_donor_groups) +
+    tile(f.bundle_verified ? "with 10 compounds at 0.625 µM" : "with 10 compounds at 0.625 µM (unverified)", n.donor_groups_with_10_at_0_625_um) +
+    tile("needed: useful / confirmatory", n.targets ? `${n.targets.minimum_useful_donor_groups} / ${n.targets.confirmatory_donor_groups}` : null) : "";
+  $("issues").innerHTML = f.issues.map(i => `<li class="${esc(i.level)}"><span class="tag ${i.level === "blocker" ? "bad" : i.level === "cannot_verify" ? "wait" : "neutral"}">${esc({blocker: "Blocks", cannot_verify: "Could not verify", note: "Note"}[i.level])}</span> <span class="where">${esc(i.where)}</span>` +
+    `<dl><dt>What</dt><dd>${esc(i.what)}</dd><dt>Why it matters</dt><dd>${esc(i.why)}</dd><dt>Next</dt><dd>${esc(i.action)}</dd></dl></li>`).join("") ||
+    '<li class="note">No issues.</li>';
+  $("check-when").textContent = `Checked ${f.checked_utc} (UTC). The check reads coded metadata only: no expression values, no outcomes.` + (f.synthetic ? " SYNTHETIC inputs." : "");
+}
+
+function picksTable(picks) {
+  return `<div class="scroll"><table><thead><tr><th>Model</th><th>Donor group</th><th>RNA-guided picks</th><th>Compound-and-dose picks</th><th>Same?</th></tr></thead><tbody>` +
+    picks.map(p => `<tr><td class="mono">${esc(p.model_code)}</td><td class="mono">${esc(p.donor_group_code)}</td><td class="mono">${p.rna.map(esc).join("<br>")}</td><td class="mono">${p.drug_and_dose.map(esc).join("<br>")}</td><td>${p.same_picks ? "same" : "differ"}</td></tr>`).join("") +
+    `</tbody></table></div><p class="fine">Picks are the frozen method's three strongest predicted responses from each model's 10-compound panel, as written in the lock. No per-compound explanation or confidence is given: the model does not provide one that has been validated. The two falsification controls (one shared profile; another donor's profile) are in the downloaded predictions.csv.</p>`;
+}
+function renderLock(v) {
+  const c = v.case; const show = c.stage !== "describe" && (v.feasibility || v.lock);
+  $("p-lock").hidden = !show; if (!show) return;
+  let h = "";
+  if (!v.lock) {
+    const example = c.kind === "example";
+    if (!example) {
+      h += `<p>Frozen model: ${v.bundle.available ? '<span class="tag ok">available</span> ' : '<span class="tag bad">not on this machine</span> '}${esc(v.bundle.reason)}</p>`;
+      if (v.feasibility && v.feasibility.status === "eligible") {
+        h += `<p>Step 2 of the study: the Helios coordinator receives the untreated RNA profiles (profiles.csv) and makes the picks for every eligible model in one locked run. ${v.profiles_added ? '<span class="tag ok">profiles.csv added</span>' : '<span class="tag wait">profiles.csv not added</span>'} The profiles stay on this machine and are never exported.</p>`;
+        if (v.role === "coordinator") h += `<div class="bar"><label class="plain">Upload profiles.csv<input type="file" id="u-profiles" accept=".csv,text/csv" hidden></label></div>`;
+      } else {
+        h += `<p>The picks can be made only for a screen that is eligible. ${v.feasibility && v.feasibility.status === "could_not_verify" ? "<b>Missing input: the frozen model bundle (qhl-cell-pick-model/1), which is needed to verify compound and gene coverage and to make the picks.</b>" : ""}</p>`;
+      }
+    } else {
+      h += `<p><span class="tag wait">replayed</span> In this example the frozen model is not run: the picks are drawn from each model's 10-compound panel with a fixed seed and written in the real lock format, marked synthetic.</p>`;
+    }
+    const can = v.role === "coordinator" && (example || (v.feasibility && v.feasibility.status === "eligible" && v.profiles_added && v.bundle.available));
+    h += `<div class="bar"><button class="primary" id="do-lock" type="button" ${can ? "" : "disabled"}>${example ? "Make the picks (replayed) and lock them" : "Make and lock the picks"}</button>${v.role !== "coordinator" ? '<span class="fine">Only the Helios coordinator makes the picks.</span>' : ""}</div>`;
+  } else {
+    const k = v.lock;
+    h += `<div class="okbox"><b>Locked</b> ${esc(k.created_utc)} · ${k.n_models} models · ${k.n_donor_groups} donor groups · ${esc(k.model || "replayed picks (no model run)")}</div>`;
+    if (k.replayed) h += `<div class="synthetic">${esc(k.replayed)}</div>`;
+    h += `<p>Lock fingerprint (record SHA-256): <span class="mono">${esc(k.record_sha256)}</span></p>`;
+    if (v.picks) h += `<h3>Picks (${v.picks_summary.models_where_rna_and_drug_and_dose_differ} of ${v.picks_summary.models} models differ between the two methods)</h3>` + picksTable(v.picks);
+    else h += `<div class="note"><b>Picks hidden for your role.</b> ${esc(v.picks_hidden)}</div>`;
+    h += `<details><summary>Plate map: the 10 compounds per model (${v.plate_map.length} models)</summary><div class="scroll"><table><thead><tr><th>Model</th><th>Donor group</th><th>Compounds at 0.625 µM</th></tr></thead><tbody>` +
+      v.plate_map.map(p => `<tr><td class="mono">${esc(p.model_code)}</td><td class="mono">${esc(p.donor_group_code)}</td><td class="mono">${p.compounds.map(esc).join(" ")}</td></tr>`).join("") + `</tbody></table></div></details>`;
+  }
+  $("lock-body").innerHTML = h;
+  if ($("do-lock")) $("do-lock").addEventListener("click", () => act("lock", {}, "Locking…"));
+  if ($("u-profiles")) $("u-profiles").addEventListener("change", e => upload("profiles.csv", e.target));
+}
+function renderReceipt(v) {
+  $("p-receipt").hidden = !v.lock; if (!v.lock) return;
+  let h;
+  if (v.receipt) h = `<div class="okbox"><b>Acknowledged</b> ${esc(v.receipt.acknowledged_utc)}. Receipt for record <span class="mono">${esc(v.receipt.record_sha256.slice(0, 16))}…</span>${v.receipt.independent_timestamp_reference ? " · timestamp: " + esc(v.receipt.independent_timestamp_reference) : ""}</div><p class="fine">The laboratory keeps receipt.json (in its downloaded record) and sends the fingerprint to a third party before releasing any outcome.</p>`;
+  else h = `<p>The laboratory acknowledges the lock before any outcome exists, and sends its fingerprint to a third party (for example the research office, or a public timestamping service), so nobody can later claim the picks were changed.</p>
+    <div class="bar"><label>Independent timestamp reference (optional) <input type="text" id="ts-ref" maxlength="500" placeholder="e.g. e-mail to research office, 2027-03-02"></label>
+    <button class="primary" id="do-receipt" type="button" ${v.role === "lab" ? "" : "disabled"}>Acknowledge the lock</button>${v.role !== "lab" ? '<span class="fine">Only the laboratory acknowledges.</span>' : ""}</div>`;
+  $("receipt-body").innerHTML = h;
+  if ($("do-receipt")) $("do-receipt").addEventListener("click", () => act("receipt", {timestamp_ref: $("ts-ref").value}, "Writing the receipt…"));
+}
+function renderRelease(v) {
+  $("p-release").hidden = !v.receipt; if (!v.receipt) return;
+  const example = v.case.kind === "example";
+  let h;
+  if (v.release) h = `<div class="okbox"><b>Released</b> ${esc(v.release.released_utc)}. Outcomes file fingerprint <span class="mono">${esc(v.release.tumour_response_sha256.slice(0, 16))}…</span></div>` +
+    (v.result ? "" : `<div class="bar"><button class="primary" id="do-score" type="button" ${v.role === "coordinator" ? "" : "disabled"}>Score once</button>${v.role !== "coordinator" ? '<span class="fine">The Helios coordinator runs the one-time scoring.</span>' : '<span class="fine">Scoring runs once with the registered plan; it cannot be repeated.</span>'}</div>`);
+  else h = `<p>Run the 10-compound panel for each model in the plate map. Decide QC (for example Z′ and vehicle CV) before release, never after seeing picks. Then release the frozen results once.</p>` +
+    (example ? `<div class="bar"><button class="primary" id="do-release" type="button" ${v.role === "lab" ? "" : "disabled"}>Release the example's invented outcomes</button></div>`
+             : `<div class="bar"><label class="plain">Release tumour_response.csv<input type="file" id="u-release" accept=".csv,text/csv" hidden ${v.role === "lab" ? "" : "disabled"}></label></div><p class="fine">Columns: model_code, compound_id, concentration_um, exposure_h, log2_fold_change, n_replicates, qc_pass. A release is final.</p>`) +
+    (v.role !== "lab" ? '<p class="fine">Only the laboratory releases outcomes.</p>' : "");
+  $("release-body").innerHTML = h;
+  if ($("do-release")) $("do-release").addEventListener("click", () => act("release", null, "Releasing…"));
+  if ($("u-release")) $("u-release").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; await act("release", await f.arrayBuffer(), "Releasing…", true); });
+  if ($("do-score")) $("do-score").addEventListener("click", () => act("score", {}, "Scoring…"));
+}
+function renderResult(v) {
+  $("p-result").hidden = !v.result; if (!v.result) return;
+  const r = v.result;
+  let h = (v.synthetic_banner ? `<div class="synthetic">${v.case.kind === "example" ? "SYNTHETIC: this result comes from replayed picks and invented outcomes." : "SYNTHETIC: the picks were made by the frozen model, but on invented profiles, and scored against invented outcomes."} It says nothing about RNA-guided picking.</div>` : "") +
+    `<div class="verdict"><b>${esc(r.title)}</b><p>${esc(r.meaning)}</p><p class="fine">Registered verdict (sap.json, unchanged): <span class="mono">${esc(r.verdict)}</span></p></div>` +
+    `<table><thead><tr><th>Comparison (mean log2 fold change of 3 picks, per donor group)</th><th>Estimate</th><th>How to read it</th></tr></thead><tbody>` +
+    r.numbers.map(n => `<tr><td>${esc(n.label)}</td><td class="mono">${esc(n.value)}</td><td>${esc(n.read)}</td></tr>`).join("") + `</tbody></table>` +
+    `<p class="fine">Excluded: ${r.excluded.models_excluded_incomplete_panel} model(s) without a QC-passing outcome for all 10 panel compounds; ${r.excluded.rows_excluded_qc} row(s) failing laboratory QC.` +
+    (r.code_deviations_since_lock.length ? ` Code changed since the lock: ${r.code_deviations_since_lock.map(esc).join(", ")} (reported as a deviation).` : "") + `</p><p class="fine">${esc(r.limits)}</p>`;
+  $("result-body").innerHTML = h;
+}
+
+async function act(action, payload, busy, raw) {
+  showError(""); toast(busy || "Working…");
+  try {
+    const opts = {method: "POST"};
+    if (raw) opts.body = payload; else if (payload !== null) opts.body = JSON.stringify(payload);
+    render(await api(`/api/cases/${current}/${action}`, opts));
+    toast("Done.");
+  } catch (e) { showError(e.message); try { render(await api("/api/cases/" + current)); } catch (x) {} }
+  await loadList();
+}
+async function upload(name, input) {
+  const f = input.files[0]; if (!f) return;
+  showError("");
+  try {
+    if (dirty) await saveDraft(true);
+    render(await api(`/api/cases/${current}/upload?file=${encodeURIComponent(name)}`, {method: "POST", body: await f.arrayBuffer()}));
+    toast(`${name} saved.`);
+  } catch (e) { showError(e.message); }
+  input.value = ""; await loadList();
+}
+async function saveDraft(quiet) {
+  if (!current || !view) return;
+  clearTimeout(saveTimer);
+  const body = {title: $("c-title-in").value, description: $("c-desc").value};
+  if (view.editable) body.texts = {"models.csv": $("f-models").value, "panel.csv": $("f-panel").value};
+  try { const v = await api(`/api/cases/${current}/save`, {method: "POST", body: JSON.stringify(body)}); dirty = false; render(v); $("saved").textContent = "Saved " + new Date().toLocaleTimeString(); if (!quiet) toast("Draft saved."); }
+  catch (e) { showError(e.message); }
+  await loadList();
+}
+function markDirty() { dirty = true; $("saved").textContent = "Unsaved changes"; clearTimeout(saveTimer); saveTimer = setTimeout(() => saveDraft(true), 1500); }
+async function setRole(r) {
+  if (r === "coordinator" && role !== "coordinator" && !confirm("Switch to the Helios coordinator view? The coordinator sees QHL's picks. A member of the laboratory who runs or reads plates should not open this view before the result exists.")) { $("role").value = role; return; }
+  role = r; try { localStorage.setItem("qhl-case-role", r); } catch (e) {}
+  if (current) { try { render(await api("/api/cases/" + current)); } catch (e) { showError(e.message); } }
+}
+
+$("role").addEventListener("change", e => setRole(e.target.value));
+for (const id of ["c-title-in","c-desc","f-models","f-panel"]) $(id).addEventListener("input", markDirty);
+$("u-models").addEventListener("change", async e => { const f = e.target.files[0]; if (f) { $("f-models").value = await f.text(); e.target.value = ""; await saveDraft(); } });
+$("u-panel").addEventListener("change", async e => { const f = e.target.files[0]; if (f) { $("f-panel").value = await f.text(); e.target.value = ""; await saveDraft(); } });
+$("u-header").addEventListener("change", e => upload("profile_header.txt", e.target));
+$("save").addEventListener("click", () => saveDraft(false));
+$("check").addEventListener("click", async () => { if (dirty) await saveDraft(true); await act("check", {}, "Checking…"); $("p-check").scrollIntoView({block: "start", behavior: "smooth"}); });
+async function startExample() { try { const v = await api("/api/cases/example", {method: "POST", body: "{}"}); current = v.case.id; history.replaceState(null, "", "#" + current); render(v); await loadList(); } catch (e) { toast(e.message); } }
+function startCreate() { show("create"); $("new-title").value = ""; $("new-desc").value = ""; $("new-syn").checked = false; $("new-title").focus(); }
+$("go-example").addEventListener("click", startExample); $("side-example").addEventListener("click", startExample);
+$("go-create").addEventListener("click", startCreate); $("side-create").addEventListener("click", startCreate);
+$("new-cancel").addEventListener("click", () => current ? openCase(current) : show("welcome"));
+$("new-go").addEventListener("click", async () => {
+  try { const v = await api("/api/cases/new", {method: "POST", body: JSON.stringify({title: $("new-title").value, description: $("new-desc").value, synthetic: $("new-syn").checked})});
+        current = v.case.id; dirty = false; history.replaceState(null, "", "#" + current); render(v); await loadList(); }
+  catch (e) { toast(e.message); }
+});
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+(async () => {
+  await loadList();
+  const id = location.hash.slice(1);
+  if (id && cases.some(c => c.id === id)) await openCase(id); else show("welcome");
+})();
+</script>
+</body>
+</html>
