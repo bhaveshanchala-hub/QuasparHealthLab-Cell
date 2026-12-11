@@ -86,6 +86,8 @@ jobs:
           python tests/test_helios_encoder.py
           python tests/test_helios_context.py
           python tests/test_helios_evidence2.py
+          python tests/test_helios_evidence2_integrity.py
+          python tests/test_helios_evidence2_recovery.py
           python tests/test_helios_neo.py
           python tests/test_cell_pick.py
           python tests/test_vaccine_induced.py

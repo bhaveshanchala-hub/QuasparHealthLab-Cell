@@ -45,6 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import helios_biology as hb           # noqa: E402
 import helios_context as hc           # noqa: E402
 import helios_evidence as he          # noqa: E402
+import helios_evidence2_integrity as hi  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 EXP = ROOT / "experiments" / "evidence-library-2"
@@ -756,10 +757,14 @@ def metrics(qs, out, method):
     deliv_ok = sum(correct_verdict(q, d) for q, d in delivered)
     unsupported = sum(1 for q, d in delivered if not correct_verdict(q, d))
     cite_ok = sum(1 for q, d in delivered if d["cited"] and d["cited"][0] in key_relevant(q))
+    hit1 = sum(1 for q, d in has_ev if d["cited"][:1] and d["cited"][0] in key_relevant(q))
+    hit3 = sum(1 for q, d in has_ev if set(d["cited"][:3]) & key_relevant(q))
 
     def rate(k, m):
         return {"k": k, "n": m, "rate": round(k / m, 4) if m else None, "ci95": _wilson(k, m)}
     return {
+        "evidence_retrieval_top1": rate(hit1, len(has_ev)),
+        "evidence_retrieval_top3": rate(hit3, len(has_ev)),
         "evidence_decision_accuracy": rate(ok_dec, n),
         "verdict_accuracy": rate(ok_ver, n),
         "accuracy_among_delivered_answers": rate(deliv_ok, len(delivered)),
@@ -1102,6 +1107,16 @@ def pooling_model():
 def write_pools(split, model=None):
     """Blinded judging inputs: for every question, the top entries of every method (+ the writer's seed entry,
     + library-1 gold entries) in random order under neutral labels. The mapping stays in the build directory."""
+    if split == "test":
+        # the reserved test stays sealed until the frozen model is pre-registered and committed
+        if model is None or not PREREG_PATH.exists():
+            raise SystemExit("test pools need the frozen model and its pre-registration")
+        ctx = hi.Ctx()
+        hi.library_digests(ctx)
+        m_sha = hi.model_digest(ctx, model)
+        if ctx.problems or json.loads(PREREG_PATH.read_text())["frozen_model_sha256"] != m_sha:
+            raise SystemExit("test pools: the model is not the pre-registered frozen model " + "; ".join(ctx.problems))
+    hi.require("questions")
     st = state()
     index = st["index"]
     qs = [q for q in collect_questions(index) if q["set"] == split]
@@ -1147,32 +1162,11 @@ def write_pools(split, model=None):
 LABELS = ("supports", "contradicts", "related_not_applicable", "irrelevant")
 
 
-def judge_problems(items, judged):
-    probs = []
-    if [i["qid"] for i in items] != [j.get("qid") for j in judged]:
-        return ["one object per item, same qids, same order"]
-    for i, j in zip(items, judged):
-        labs = j.get("labels") or {}
-        if set(labs) != {c["label"] for c in i["candidates"]}:
-            probs.append(f"{i['qid']}: labels must cover every candidate exactly once")
-        if any(v not in LABELS for v in labs.values()):
-            probs.append(f"{i['qid']}: unknown label")
-        if j.get("verdict") not in VERDICTS:
-            probs.append(f"{i['qid']}: unknown verdict")
-            continue
-        vals = set(labs.values())
-        if j["verdict"] == "supported" and "supports" not in vals:
-            probs.append(f"{i['qid']}: supported needs a supports label")
-        if j["verdict"] == "contradicted" and "contradicts" not in vals:
-            probs.append(f"{i['qid']}: contradicted needs a contradicts label")
-    return probs
+judge_problems = hi.judge_problems   # one definition, shared with the integrity checks
 
 
-def ingest(split):
-    """Turn the judge's labels into answer keys. A supported/contradicted verdict whose labels disagree (both
-    supporting and contradicting entries) is kept as the judge decided; insufficient-with-conflict keeps both."""
-    st = state()
-    index = st["index"]
+def derive_keys(split):
+    """Answer keys re-derived from the judging map and the completed key files (nothing else)."""
     mapping = json.loads((BUILD / f"judge_map_{split}.json").read_text())
     keys = {}
     for p in sorted(BUILD.glob(f"judge_in_{split}_*.json")):
@@ -1194,6 +1188,29 @@ def ingest(split):
                 k["conflicting_applicable"] = sorted(k["supports"] + k["contradicts"])
                 k["supports"], k["contradicts"] = [], []
             keys[j["qid"]] = k
+    return keys
+
+
+def _stored_keys_match(split):
+    """Keys in questions.json must equal keys re-derived from the frozen files; hand edits stop evaluation."""
+    derived = derive_keys(split)
+    stored = {q["id"]: q["key"] for q in load_questions()["questions"] if q["set"] == split}
+    if stored != derived:
+        diff = sorted(set(stored) ^ set(derived)) + sorted(k for k in set(stored) & set(derived)
+                                                           if stored[k] != derived[k])
+        raise SystemExit(f"answer keys in {QUESTIONS_PATH.name} differ from the frozen {split} key files "
+                         f"({len(diff)} questions, e.g. {diff[:3]}); evaluation stopped")
+    return len(stored)
+
+
+def ingest(split):
+    """Turn the judge's labels into answer keys. Requires complete, valid keys that correspond exactly to the
+    questions, judging inputs and map. A supported/contradicted verdict whose labels disagree is kept as the
+    judge decided; insufficient-with-conflict keeps both as conflicting_applicable."""
+    hi.require(f"keys:{split}")
+    st = state()
+    index = st["index"]
+    keys = derive_keys(split)
     qs_all = collect_questions(index)
     old = {q["id"]: q for q in load_questions()["questions"]} if QUESTIONS_PATH.exists() else {}
     out = []
@@ -1226,6 +1243,8 @@ def dev_questions():
 
 
 def train(write=True):
+    hi.require("train")
+    _stored_keys_match("dev")
     st = state()
     index = st["index"]
     qs = dev_questions()
@@ -1241,6 +1260,8 @@ def train(write=True):
 def cross_validate(folds=5, write=True):
     """Family-grouped cross-validation on development questions: every method refitted on 4/5 of the families
     and scored on the rest. This is the development estimate of what each component adds."""
+    hi.require("train")
+    _stored_keys_match("dev")
     st = state()
     index = st["index"]
     qs = dev_questions()
@@ -1284,6 +1305,8 @@ def _breakdown(qs, out, method, keyfn):
 def score(write=True):
     """Score the frozen methods once on the reserved test questions. Refuses unless the model is the one the
     pre-registration names; a second run must reproduce the stored result exactly."""
+    hi.require("score")
+    _stored_keys_match("test")
     st = state()
     index, model = st["index"], st["model"]
     prereg = json.loads(PREREG_PATH.read_text())
@@ -1368,7 +1391,16 @@ def preregister(write=True):
         raise SystemExit("train first")
     if QUESTIONS_PATH.exists() and any(q["set"] == "test" for q in load_questions()["questions"]):
         raise SystemExit("test answer keys already exist; pre-registration must come first")
-    digest, n = test_question_digest(st["index"])
+    if any(BUILD.glob("judge_in_test_*.json")) or any(BUILD.glob("judge_test_*.json")):
+        raise SystemExit("test judging files already exist; pre-registration must come first")
+    r = hi.require("train", model=model)
+    ctx = hi.Ctx()
+    hi.library_digests(ctx)
+    hi.model_digest(ctx, model)
+    if ctx.problems:
+        raise SystemExit("; ".join(ctx.problems))
+    digest = r["info"]["question_digest"]["test"]
+    n = r["info"]["question_counts"]["test_written"]
     cv = json.loads(CV_PATH.read_text()) if CV_PATH.exists() else None
     pr = {"format": "qhl-evidence-preregistration/2",
           "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
