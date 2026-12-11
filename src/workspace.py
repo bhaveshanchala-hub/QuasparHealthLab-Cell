@@ -2143,7 +2143,7 @@ class Handler(BaseHTTPRequestHandler):
         server = self.server
         with server.review_lock:
             if server.review is None:
-                server.review = hrev.Review(server.review_store)
+                server.review = server.review_factory()
             return server.review
 
     def _review(self, url, payload):
@@ -2161,10 +2161,11 @@ class Handler(BaseHTTPRequestHandler):
             if payload is None:
                 if route == "state":
                     st = rv.state()
-                    out = {"progress": rv.progress(), "chain": st["chain"],
+                    out = {"study": rv.study, "progress": rv.progress(), "chain": st["chain"],
                            "reviewers": [{"reviewer_id": k, "name": r["name"], "field": r["field_of_expertise"],
                                           "verified": bool(r.get("verified"))} for k, r in st["reviewers"].items()],
-                           "me": None, "guide": {"labels": hrev.LABEL_GUIDE, "verdict_rule": hrev.VERDICT_RULE}}
+                           "me": None, "guide": {"labels": hrev.LABEL_GUIDE, "verdict_rule": hrev.VERDICT_RULE,
+                                                  "question_issues": list(hrev.QUESTION_ISSUES)}}
                     if rid and code:
                         me = rv.authenticate(rid, code)
                         out["me"] = {k: me.get(k) for k in ("reviewer_id", "name", "highest_degree",
@@ -2359,7 +2360,15 @@ class LoopbackServer(ThreadingHTTPServer):
         self.server_name, self.server_port = self.server_address[:2]
 
 
-def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=True):
+def review_factory(study="benchmark", store=None):
+    """The review study the /review page serves: the benchmark (default) or the separate expert-review pilot."""
+    if study == "pilot-1":
+        import helios_review_pilot as pilot
+        return lambda: pilot.PilotReview(store or pilot.STORE)
+    return lambda: hrev.Review(store or hrev.STORE)
+
+
+def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=True, review_study="benchmark"):
     """A server bound to loopback. Any other host is refused before a socket is opened."""
     if host not in LOOPBACK_HOSTS:
         raise WorkspaceRefused(f"The workspace binds to loopback only; '{host}' is refused. Uploads stay on "
@@ -2368,6 +2377,7 @@ def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=
     server.daemon_threads = True
     server.workspace = Workspace(models, work_dir, blinded)
     server.review_store = hrev.STORE
+    server.review_factory = review_factory(review_study)
     server.review = None
     server.review_lock = threading.Lock()
     return server
@@ -2413,6 +2423,8 @@ def main(argv=None):
     p.add_argument("--host", default="127.0.0.1", help="loopback only; anything else is refused")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--open-mode", action="store_true", help="start with blinded mode off")
+    p.add_argument("--review-study", choices=("benchmark", "pilot-1"), default="benchmark",
+                   help="which expert-review study /review serves (pilot-1 never produces answer keys)")
     p = sub.add_parser("example", help="write the example files for the loaded checkpoint")
     p.add_argument("--out", required=True)
     p = sub.add_parser("published", help="the published GDSC2 experiment, computed as the page shows it")
@@ -2443,7 +2455,8 @@ def main(argv=None):
     try:
         models = load_models(args.models, args.work_dir)
         if args.command == "serve":
-            server = make_server(models, args.host, args.port, args.work_dir, blinded=not args.open_mode)
+            server = make_server(models, args.host, args.port, args.work_dir, blinded=not args.open_mode,
+                                 review_study=args.review_study)
             print(f"QHL experiment workspace: http://127.0.0.1:{server.server_address[1]}/  (this machine only)")
             print(f"Models: {models.describe()['label']}")
             print(f"Uploads stay in {Path(args.work_dir) / 'sessions'}. Press Ctrl+C to stop.", flush=True)

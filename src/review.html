@@ -33,10 +33,11 @@ section[hidden]{display:none}.fine{font-size:.84rem}select{max-width:100%}.grid2
 @media(max-width:860px){.layout,.grid2{grid-template-columns:1fr}.queue{position:static;max-height:none}#queue{display:flex;flex-wrap:wrap;gap:5px}#queue button{width:auto;margin:0}#queue h3{flex-basis:100%}.bar label{flex-wrap:wrap}header,main{padding-left:14px;padding-right:14px}}
 </style>
 <body>
-<header><div class="mark">Q</div><span class="brand">Helios Lab</span><span>Evidence library 2 · independent scientific review</span></header>
+<header><div class="mark">Q</div><span class="brand">Helios Lab</span><span id="study-name">Evidence library 2 · independent scientific review</span></header>
 <main>
 <h1>Independent scientific review</h1>
 <p>Qualified researchers decide, from the evidence shown, what each benchmark question's evidence says. Your review is independent: you never see other reviewers' decisions, automated assessments or the question writer's intended answer. Your first submission is your original review and is kept; every action is appended to a hash-chained history that cannot be edited.</p>
+<div id="study" class="note" hidden></div>
 <div id="chain" role="status"></div>
 <div class="panel bar">
   <label>Reviewer <select id="who"><option value="">Choose…</option></select></label>
@@ -106,9 +107,11 @@ function say(text,ok){const m=$("msg");m.replaceChildren();if(text)m.append(h("d
 function suggest(labels){const v=new Set(Object.values(labels));if(v.has("supports")&&!v.has("contradicts"))return"supported";if(v.has("contradicts")&&!v.has("supports"))return"contradicted";return"insufficient"}
 function pretty(s){return String(s).replaceAll("_"," ")}
 
+const ISSUE_TEXT={none:"No problem with the question",question_ambiguous:"The question is ambiguous",conclusion_not_testable:"The conclusion cannot be tested with entries of this kind",context_missing_from_entries:"Context needed to judge is missing from the entries",entries_misdescribed:"An entry is misdescribed compared with its source",other:"Other (say what in the comment)"};
 async function refresh(){
   try{S.state=await api("/api/review/state")}catch(e){say(e.message);return}
   const st=S.state,c=st.chain;
+  if(st.study){$("study-name").textContent=st.study.title+" · independent scientific review";const sb=$("study");sb.hidden=st.study.id==="evidence-library-2";sb.textContent=st.study.note||""}
   $("chain").replaceChildren(c.ok?h("div",{class:"okbox"},`History intact: ${c.events} events, chain head `,h("span",{class:"mono",text:(c.head||"").slice(0,16)+"…"})):h("div",{class:"alert",text:"History integrity check failed: "+c.first_problem+". Recording is refused until it is restored from a backup."}));
   const sel=$("who"),cur=S.who;sel.replaceChildren(h("option",{value:""},"Choose…"),...st.reviewers.map(r=>h("option",{value:r.reviewer_id,selected:r.reviewer_id===cur},`${r.name} (${r.reviewer_id})`)));
   const me=st.me;$("me").replaceChildren(me?(me.verified?h("span",{class:"tag ok",text:"signed in · qualifications verified"}):h("span",{class:"tag wait",text:"signed in · awaiting coordinator verification"})):(S.who?h("span",{class:"tag neutral",text:"not signed in"}):""));
@@ -153,6 +156,7 @@ function decisionBlock(prefix,own,extra,readonly){
       extra.confidence?h("div",{},h("span",{class:"fine",text:"Your confidence"}),h("div",{class:"choice"},["low","medium","high"].map(v=>h("label",{},h("input",{type:"radio",name:prefix+"conf",value:v,disabled:readonly,checked:own&&own.confidence===v}),v)))):h("span")),
     h("label",{class:"fine"},"Missing evidence or remaining uncertainty (required for insufficient)",h("textarea",{id:prefix+"missing",disabled:readonly},own&&own.missing||"")),
     extra.comment?h("label",{class:"fine"},"Comment (required if you reach a verdict over entries that disagree)",h("textarea",{id:prefix+"comment",disabled:readonly},own&&own.comment||"")):null,
+    extra.issue?h("label",{class:"fine"},"Problem with the question itself (optional)",h("select",{id:prefix+"issue",disabled:readonly},((S.state&&S.state.guide&&S.state.guide.question_issues)||["none"]).map(v=>h("option",{value:v==="none"?"":v,selected:own&&(own.question_issue||"")===(v==="none"?"":v)},ISSUE_TEXT[v]||v)))):null,
     extra.reason?h("label",{class:"fine"},"Reason for this correction (required; your original review is kept)",h("textarea",{id:prefix+"reason"})):null,
     extra.rationale?h("label",{class:"fine"},"Adjudication rationale (required)",h("textarea",{id:prefix+"rationale"})):null)
 }
@@ -176,7 +180,7 @@ async function openPacket(qid){
   const status=mode==="new"?null:mode==="correct"?h("span",{class:"tag wait",text:"your original review is recorded · you can still correct it: nobody else has reviewed this question yet"}):h("span",{class:"tag ok",text:v.locked?"adjudicated — locked":"your review is final: another reviewer has reviewed this question"});
   const box=$("packet");box.replaceChildren(
     h("div",{class:"bar"},h("span",{class:"mono",text:p.qid}),h("span",{class:"fine",text:`question ${p.position} of ${p.of} · ${p.split==="dev"?"development set":"reserved test set"}`}),status),
-    v.own_original?reviewSummary("Your original review (kept as recorded)",v.own_original):null,
+    ...(v.own_original?[reviewSummary("Your original review (kept as recorded)",v.own_original)]:[]),
     ...(v.own_corrections||[]).map((c,n)=>reviewSummary(`Correction ${n+1}`,c,"reason: "+(c.correction_reason||""))),
     h("h2",{text:"Research question"}),h("div",{class:"question",text:p.question}),
     p.conclusion?h("div",{class:"conclusion"},h("div",{class:"fine",text:"Proposed conclusion to assess"}),h("div",{text:p.conclusion})):h("div",{class:"note",text:"No proposed conclusion: label an entry “supports” if it answers the question."}),
@@ -184,7 +188,7 @@ async function openPacket(qid){
     h("h2",{style:"margin-top:14px",text:`Candidate evidence (${p.candidates.length})`}),
     h("p",{class:"fine",text:"Judge only from the evidence shown. Be strict about context: species, model system, specimen, immune-cell source, measurement and cancer type are not interchangeable."}),
     h("div",{},p.candidates.map(c=>candidateCard(c,own,"r-",readonly))),
-    decisionBlock("r-",own,{confidence:true,comment:true,reason:mode==="correct"},readonly),
+    decisionBlock("r-",own,{confidence:true,comment:true,issue:true,reason:mode==="correct"},readonly),
     h("div",{class:"bar"},
       mode==="new"?h("button",{class:"primary",disabled:!(S.state.me),onclick:()=>record("submit")},"Record independent review"):null,
       mode==="correct"?h("button",{class:"primary",onclick:()=>record("correct")},"Record correction"):null,
@@ -194,7 +198,7 @@ async function openPacket(qid){
 async function record(route){
   const labs=S.packet.candidates.map(c=>c.label),labels=collect("r-",labs);
   const conf=document.querySelector('input[name="r-conf"]:checked');
-  const body={qid:S.qid,labels,verdict:$("r-verdict").value||null,directness:$("r-dir").value||null,missing:$("r-missing").value,confidence:conf?conf.value:null,comment:$("r-comment").value,seconds_spent:Math.round((Date.now()-S.opened)/1000)};
+  const body={qid:S.qid,labels,verdict:$("r-verdict").value||null,directness:$("r-dir").value||null,missing:$("r-missing").value,confidence:conf?conf.value:null,comment:$("r-comment").value,question_issue:($("r-issue")&&$("r-issue").value)||null,seconds_spent:Math.round((Date.now()-S.opened)/1000)};
   if(route==="correct")body.reason=$("r-reason").value;
   try{const r=await api("/api/review/"+route,body);say((route==="correct"?"Correction":"Original review")+" recorded in the history as event "+r.recorded.slice(0,16)+"…",true);await refresh();const nx=(S.state.queue||[])[0];if(nx&&route==="submit")openPacket(nx);else openPacket(S.qid)}catch(e){say(e.message)}
 }

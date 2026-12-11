@@ -71,7 +71,11 @@ DIRECTNESS = ("measured", "inferred")
 CONFIDENCE = ("low", "medium", "high")
 REQUIRED_REVIEWS = 2
 EVENT_TYPES = ("reviewer_registered", "qualification_verified", "access_code_reissued", "review_submitted",
-               "review_corrected", "adjudicator_assigned", "adjudication_submitted", "keys_installed")
+               "review_corrected", "adjudicator_assigned", "adjudication_submitted", "keys_installed",
+               "reviewer_feedback")
+# Optional flag a reviewer can raise about the question itself (used by the pilot to find badly posed questions).
+QUESTION_ISSUES = ("none", "question_ambiguous", "conclusion_not_testable", "context_missing_from_entries",
+                   "entries_misdescribed", "other")
 MIN_UNITS_SHOWN = 10
 MAX_TEXT = 4000
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{2,39}$")
@@ -271,6 +275,9 @@ class Review:
       * disagreement details (the anonymised original reviews and any corrections) are shown only to the
         adjudicator the coordinator assigned to that question, who has not reviewed or recused from it."""
 
+    study = {"id": "evidence-library-2", "title": "Evidence library 2 benchmark",
+             "note": "Agreed and adjudicated reviews become the benchmark's answer keys."}
+
     def __init__(self, store=STORE, packets=None, split="dev", required=REQUIRED_REVIEWS):
         self.history = History(store)
         self.store = Path(store)
@@ -455,6 +462,10 @@ class Review:
         if conf not in CONFIDENCE:
             raise ReviewRefused("confidence must be low, medium or high")
         rec["confidence"], rec["comment"] = conf, comment
+        issue = payload.get("question_issue") or None
+        if issue is not None and issue not in QUESTION_ISSUES:
+            raise ReviewRefused(f"question_issue must be one of {', '.join(QUESTION_ISSUES)}")
+        rec["question_issue"] = issue
         secs = payload.get("seconds_spent")
         if secs is not None:
             try:
@@ -506,6 +517,24 @@ class Review:
         rec.update(correction_reason=reason[:MAX_TEXT], corrects=entry["original"]["hash"],
                    supersedes=entry["current"]["hash"], packet_sha256=sha_obj(self.packets.packet(qid)))
         return self.history.append("review_corrected", rid, rec)
+
+    def record_feedback(self, rid, text, by):
+        """Free-text feedback from a reviewer (for example at the end of a pilot), recorded by the coordinator.
+        Kept in the private history; never shown on the page."""
+        st = self.state()
+        if rid not in st["reviewers"]:
+            raise ReviewRefused("unknown reviewer")
+        text, by = str(text or "").strip(), str(by or "").strip()
+        if not text or not by:
+            raise ReviewRefused("feedback text and the coordinator's name are required")
+        if len(text) > 4 * MAX_TEXT:
+            raise ReviewRefused("feedback is too long")
+        self.history.append("reviewer_feedback", f"coordinator:{by}", {"reviewer_id": rid, "text": text})
+        return {"recorded": True}
+
+    def feedback(self):
+        return [dict(e["payload"], time_utc=e["time_utc"]) for e in self.history.events()
+                if e["type"] == "reviewer_feedback"]
 
     def eligible_adjudicators(self, st, qid):
         """Verified reviewers who neither reviewed nor recused from this question."""
@@ -917,6 +946,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--store", default=str(STORE))
     ap.add_argument("--split", default="dev", choices=("dev", "test"))
+    ap.add_argument("--study", default="benchmark", choices=("benchmark", "pilot-1"),
+                    help="pilot-1: the separate expert-review pilot (its own history; never answer keys)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")
     sub.add_parser("verify-chain")
@@ -943,7 +974,11 @@ def main(argv=None):
     ik.add_argument("--by", default="coordinator")
     sub.add_parser("compare-automated")
     args = ap.parse_args(argv)
-    r = Review(args.store, split=args.split)
+    if args.study == "pilot-1":
+        import helios_review_pilot as pilot
+        r = pilot.PilotReview(args.store if args.store != str(STORE) else pilot.STORE)
+    else:
+        r = Review(args.store, split=args.split)
     if args.cmd == "verify-chain":
         out = r.history.verify()
     elif args.cmd == "status":

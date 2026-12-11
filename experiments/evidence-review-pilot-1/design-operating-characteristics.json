@@ -1,0 +1,45 @@
+{
+ "format": "qhl-review-pilot-design/1",
+ "synthetic": true,
+ "about": "Operating characteristics of the agreement part of the decision rule, from simulated raters on abstract categories. No question was labelled; these numbers describe the rule, not reviewers.",
+ "units": 40,
+ "replicates": 200,
+ "bootstrap_resamples": 300,
+ "by_rater_accuracy": {
+  "0.5": {
+   "true_alpha": 0.248,
+   "median_estimated_alpha": 0.258,
+   "median_distance_alpha_to_lower_95_bound": 0.245,
+   "share_proceed_on_agreement": 0.0,
+   "share_rethink": 0.895
+  },
+  "0.6": {
+   "true_alpha": 0.349,
+   "median_estimated_alpha": 0.355,
+   "median_distance_alpha_to_lower_95_bound": 0.245,
+   "share_proceed_on_agreement": 0.0,
+   "share_rethink": 0.65
+  },
+  "0.7": {
+   "true_alpha": 0.491,
+   "median_estimated_alpha": 0.476,
+   "median_distance_alpha_to_lower_95_bound": 0.234,
+   "share_proceed_on_agreement": 0.03,
+   "share_rethink": 0.29
+  },
+  "0.8": {
+   "true_alpha": 0.638,
+   "median_estimated_alpha": 0.647,
+   "median_distance_alpha_to_lower_95_bound": 0.22,
+   "share_proceed_on_agreement": 0.215,
+   "share_rethink": 0.005
+  },
+  "0.9": {
+   "true_alpha": 0.81,
+   "median_estimated_alpha": 0.802,
+   "median_distance_alpha_to_lower_95_bound": 0.183,
+   "share_proceed_on_agreement": 0.85,
+   "share_rethink": 0.0
+  }
+ }
+}
