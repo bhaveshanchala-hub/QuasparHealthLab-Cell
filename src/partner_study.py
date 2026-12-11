@@ -209,14 +209,56 @@ def make_receipt(record_path, timestamp_ref=None, now=None):
 
 # --------------------------------------------------------------------------------------------- score
 
+def _betainc(a, b, x):
+    """Regularized incomplete beta I_x(a, b) (continued fraction, Numerical Recipes betacf); standard library only."""
+    if x <= 0:
+        return 0.0
+    if x >= 1:
+        return 1.0
+    if x > (a + 1) / (a + b + 2):
+        return 1.0 - _betainc(b, a, 1.0 - x)
+    lbeta = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1 - x)
+    tiny = 1e-300
+    c, d = 1.0, 1.0 - (a + b) * x / (a + 1)
+    d = 1.0 / (d if abs(d) > tiny else tiny)
+    f = d
+    for m in range(1, 500):
+        for num in (m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m)),
+                    -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1))):
+            d = 1.0 + num * d
+            d = 1.0 / (d if abs(d) > tiny else tiny)
+            c = 1.0 + num / c
+            c = c if abs(c) > tiny else tiny
+            f *= c * d
+        if abs(c * d - 1.0) < 1e-15:
+            break
+    return math.exp(lbeta) * f / a
+
+
+def t_cdf(t, df):
+    p = 0.5 * _betainc(df / 2.0, 0.5, df / (df + t * t))
+    return 1.0 - p if t > 0 else p
+
+
+def t_ppf(q, df):
+    """Student t quantile by bisection on t_cdf (no scipy, so a partner's minimal install can score)."""
+    lo, hi = -1e3, 1e3
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if t_cdf(mid, df) < q:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
 def _t_interval(xs, level=0.95):
-    from scipy import stats
     n = len(xs)
     mean = sum(xs) / n
     if n < 2:
         return mean, float("nan"), float("nan")
     sd = math.sqrt(sum((x - mean) ** 2 for x in xs) / (n - 1))
-    h = stats.t.ppf(0.5 + level / 2, n - 1) * sd / math.sqrt(n)
+    h = t_ppf(0.5 + level / 2, n - 1) * sd / math.sqrt(n)
     return mean, mean - h, mean + h
 
 
@@ -334,8 +376,11 @@ def score(lock_dir, receipt_path, response_path, released_utc):
                 acts[d] = any(vs)
         return round(sum(acts.values()) / len(acts), 3) if acts else None
 
-    detectable = (round(pf._detectable(n, prim["sd"]), 4)
-                  if n >= 3 and math.isfinite(prim.get("sd", float("nan"))) and prim["sd"] > 0 else None)
+    try:
+        detectable = (round(pf._detectable(n, prim["sd"]), 4)
+                      if n >= 3 and math.isfinite(prim.get("sd", float("nan"))) and prim["sd"] > 0 else None)
+    except ImportError:
+        detectable = "not computed: needs scipy (pip install scipy), which the minimal install omits"
     return {
         "format": "qhl-partner-result/1",
         "detectable_benefit_at_observed_sd_80pct_power": detectable,

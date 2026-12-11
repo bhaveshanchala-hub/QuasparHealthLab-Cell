@@ -90,6 +90,7 @@ class Feasibility(unittest.TestCase):
         self.assertEqual(t["confirmatory_donor_groups"], 38)
         self.assertEqual(t["minimum_useful_donor_groups"], 20)
 
+    @unittest.skipUnless(__import__("importlib").util.find_spec("scipy"), "scipy not installed (minimal install)")
     def test_sample_size_reproduces_committed_file(self):
         committed = json.loads(pf.SAMPLE_SIZE_PATH.read_text())
         self.assertEqual(pf._n_paired(pf.MCID, 0.1057), committed["recommendation"]["confirmatory_donor_groups"])
@@ -219,6 +220,12 @@ class LockAndScore(unittest.TestCase):
         r = ps.score(lock, self.tmp / "receipt.json", self.tmp / "resp.csv", (T0 + dt.timedelta(days=1)).isoformat())
         self.assertEqual(r["models_excluded_incomplete_panel"], 1)
         self.assertEqual(r["models_scored"], 20)
+
+    def test_t_quantile_without_scipy(self):
+        # textbook values: t(0.975, 19) = 2.0930, t(0.95, 9) = 1.8331, t(0.975, 1) = 12.706
+        self.assertAlmostEqual(ps.t_ppf(0.975, 19), 2.0930, places=3)
+        self.assertAlmostEqual(ps.t_ppf(0.95, 9), 1.8331, places=3)
+        self.assertAlmostEqual(ps.t_ppf(0.975, 1), 12.706, places=2)
 
     def test_regret_and_active_share(self):
         r = self._score([0.0] * 20)
