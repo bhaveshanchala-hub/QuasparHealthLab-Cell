@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -66,15 +67,16 @@ def _norm(text):
 class Ctx:
     """Inputs of one check: build dir, library claims, legacy questions, expected counts, artifact paths."""
 
-    def __init__(self, build=BUILD, library=None, legacy=None, expected=None, exp=EXP, write_files=WRITE_FILES):
-        self.build = Path(build)
-        self.exp = Path(exp)
+    def __init__(self, build=None, library=None, legacy=None, expected=None, exp=None, write_files=None):
+        # defaults are read when the check runs (not when this module loads), so a rehearsal can redirect them
+        self.build = Path(build or BUILD)
+        self.exp = Path(exp or EXP)
         self.library = library if library is not None else json.loads((self.exp / "library.json").read_text())
         self.claims = self.library["claims"]
         self.pos = {c["id"]: c for c in self.claims}
         self.legacy = legacy if legacy is not None else json.loads(V1_QUESTIONS.read_text())["questions"]
         self.expected = dict(EXPECTED, **(expected or {}))
-        self.write_files = write_files
+        self.write_files = write_files or WRITE_FILES
         self.problems = []
         self.info = {}
 
@@ -305,9 +307,49 @@ def keys(ctx, split):
     if missing:
         ctx.bad(f"answer keys missing for {split}: {missing}")
     total = ctx.info.get(f"judging_{split}", {}).get("questions")
+    key_sources(ctx, split, files)
     ctx.info[f"keys_{split}"] = {"files_present": len(files) - len(missing), "files_expected": len(files),
                                  "questions_with_valid_keys": done, "questions": total,
                                  "missing_files": missing, "invalid_files": invalid}
+
+
+HUMAN = "human_expert_review"
+AUTOMATED = "automated_judge"
+
+
+def sources_path(ctx, split):
+    return ctx.build / f"key-sources-{split}.json"
+
+
+def key_sources(ctx, split, files=None):
+    """Where each answer-key file came from. Pools without an entry in key-sources-<split>.json are automated.
+    A pool recorded as human expert review must still be the exact file the review export produced."""
+    files = files if files is not None else judging_files(ctx, split)
+    rec = {}
+    if sources_path(ctx, split).exists():
+        rec = ctx.load(sources_path(ctx, split), f"key sources for {split}") or {}
+    out, counts = {}, Counter()
+    for p in files:
+        pool = p.stem.replace("judge_in_", "")
+        kp = ctx.build / f"judge_{pool}.json"
+        n = len(ctx.load(p, "judging input") or [])
+        r = rec.get(pool)
+        if r is None:
+            out[pool] = AUTOMATED if kp.exists() else None
+        else:
+            out[pool] = r.get("source")
+            if r.get("source") != HUMAN:
+                ctx.bad(f"key sources for {split}: {pool} has unknown source {r.get('source')!r}")
+            elif not kp.exists() or sha_file(kp) != r.get("key_sha256"):
+                ctx.bad(f"{kp.name} is recorded as human expert review but is not the exported file")
+            elif not (ctx.build / "key-provenance" / f"provenance_{pool}.json").exists():
+                ctx.bad(f"{kp.name} is recorded as human expert review but its provenance file is missing")
+        if out[pool]:
+            counts[out[pool]] += n
+    for pool in sorted(set(rec) - set(out)):
+        ctx.bad(f"key sources for {split} name {pool}, which has no judging input")
+    ctx.info[f"key_sources_{split}"] = {"questions_by_source": dict(counts), "pools": out}
+    return out
 
 
 def ledger_path(ctx, split):
@@ -320,6 +362,9 @@ def ledger_files(ctx, split):
     names += [f"judge_map_{split}.json"]
     names += [f"questions_{split}_{n}.json" for n in range(ctx.write_files)]
     names += [f"write_in_{split}_{n}.json" for n in range(ctx.write_files)]
+    if sources_path(ctx, split).exists():
+        names.append(sources_path(ctx, split).name)
+        names += sorted(f"key-provenance/{p.name}" for p in (ctx.build / "key-provenance").glob(f"provenance_{split}_*.json"))
     return sorted(names)
 
 
@@ -333,7 +378,8 @@ def freeze_keys(ctx, split, qs=None):
     led = {"format": "qhl-evidence-keys-ledger/1", "split": split,
            "files": {n: sha_file(ctx.build / n) for n in ledger_files(ctx, split)},
            "question_digest": ctx.info["question_digest"][split],
-           "basis": "automated judges unless an expert-review export replaced a file; see the review history"}
+           "key_sources": ctx.info[f"key_sources_{split}"]["questions_by_source"],
+           "basis": "per pool, see key_sources: automated judges, or exported independent expert review"}
     ledger_path(ctx, split).write_text(json.dumps(led, indent=1) + "\n")
     return {"frozen": True, "ledger": str(ledger_path(ctx, split)), "files": len(led["files"])}
 
@@ -381,8 +427,14 @@ def model_digest(ctx, model):
 
 # ---------------------------------------------------------------------------------------------------- run
 
-def check(stage="questions", ctx=None, model=None, prereg=None):
+def human_keys_required():
+    """Policy switch: QHL_REQUIRE_HUMAN_KEYS=1 makes every key stage refuse automated answer keys."""
+    return os.environ.get("QHL_REQUIRE_HUMAN_KEYS", "") == "1"
+
+
+def check(stage="questions", ctx=None, model=None, prereg=None, require_human=None):
     """Run every check up to `stage`. Returns {"ok", "stage", "problems", "info"}."""
+    require_human = human_keys_required() if require_human is None else require_human
     if stage not in STAGES:
         raise ValueError(f"unknown stage {stage!r}; one of {STAGES}")
     ctx = ctx or Ctx()
@@ -394,6 +446,10 @@ def check(stage="questions", ctx=None, model=None, prereg=None):
             judging(ctx, st.split(":")[1], qs)
         elif st.startswith("keys:"):
             keys(ctx, st.split(":")[1])
+            auto = ctx.info[f"key_sources_{st.split(':')[1]}"]["questions_by_source"].get(AUTOMATED, 0)
+            if require_human and auto:
+                ctx.bad(f"{auto} {st.split(':')[1]} questions have automated answer keys; the policy requires "
+                        "keys from independent expert review")
         elif st.startswith("frozen:"):
             frozen(ctx, st.split(":")[1])
     if stage == "score":
@@ -408,6 +464,7 @@ def check(stage="questions", ctx=None, model=None, prereg=None):
                     ctx.bad("the library is not the pre-registered library")
                 if prereg.get("test_questions_sha256") != ctx.info["question_digest"]["test"]:
                     ctx.bad("the reserved test questions are not the pre-registered set")
+    ctx.info["policy"] = {"human_keys_required": bool(require_human)}
     return {"ok": not ctx.problems, "stage": stage, "problems": ctx.problems, "info": ctx.info}
 
 
@@ -426,11 +483,12 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--stage", default="score", choices=STAGES)
+    c.add_argument("--require-human-keys", action="store_true", help="refuse automated answer keys")
     f = sub.add_parser("freeze-keys")
     f.add_argument("split", choices=["dev", "test"])
     a = ap.parse_args(argv)
     if a.cmd == "check":
-        r = check(a.stage)
+        r = check(a.stage, require_human=a.require_human_keys or None)
         print(json.dumps(r, indent=1))
         return 0 if r["ok"] else 1
     r = freeze_keys(Ctx(), a.split)

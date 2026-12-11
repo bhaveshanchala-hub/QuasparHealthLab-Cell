@@ -27,6 +27,7 @@ Data stay local in the git-ignored `.data-cache/expert-review/` folder.
     python src/helios_review.py verify-reviewer REVIEWER_ID --by COORDINATOR_NAME --evidence "CV checked"
     python src/helios_review.py agreement
     python src/helios_review.py export-keys --split dev
+    python src/helios_review.py install-keys --split dev [--replace-automated]
     python src/helios_review.py compare-automated --split dev
 """
 import argparse
@@ -52,7 +53,8 @@ VERDICTS = hi.VERDICTS
 DIRECTNESS = ("measured", "inferred")
 CONFIDENCE = ("low", "medium", "high")
 REQUIRED_REVIEWS = 2
-EVENT_TYPES = ("reviewer_registered", "qualification_verified", "review_submitted", "adjudication_submitted")
+EVENT_TYPES = ("reviewer_registered", "qualification_verified", "review_submitted", "adjudication_submitted",
+               "keys_installed")
 MAX_TEXT = 4000
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{2,39}$")
 
@@ -502,6 +504,54 @@ class Review:
         return {"written": written, "pools_waiting": waiting, "out_dir": str(out_dir)}
 
 
+    # ---- install into the benchmark
+    def install_keys(self, build=None, replace_automated=False, by="coordinator"):
+        """Copy exported human key files into the benchmark build folder, pool by pool, and record their source
+        in key-sources-<split>.json. An automated key file is replaced only on request and is then archived in
+        automated-keys/, never deleted. Refused once the split's keys are frozen."""
+        build = Path(build or hi.BUILD)
+        split = self.split
+        if (build / f"keys-ledger-{split}.json").exists():
+            raise ReviewRefused(f"the {split} keys are frozen; installing would break the key ledger")
+        st = self.state()
+        if not st["chain"]["ok"]:
+            raise ReviewRefused("history failed its integrity check")
+        hashes = {e["hash"] for e in self.history.events()}
+        src = self.store / "keys"
+        sp = build / f"key-sources-{split}.json"
+        sources = json.loads(sp.read_text()) if sp.exists() else {}
+        installed, skipped, archived = [], {}, []
+        for kp in sorted(src.glob(f"judge_{split}_*.json")):
+            pool = kp.stem.replace("judge_", "")
+            prov_p = src / f"provenance_{pool}.json"
+            prov = json.loads(prov_p.read_text()) if prov_p.exists() else None
+            if not prov or prov.get("key_file_sha256") != hi.sha_file(kp) or prov.get("history_head") not in hashes:
+                raise ReviewRefused(f"{kp.name}: its provenance does not match the file or the review history")
+            if prov.get("question_digest") != self.packets.question_digest:
+                raise ReviewRefused(f"{kp.name} was exported for different questions")
+            dest = build / kp.name
+            if dest.exists() and dest.read_bytes() != kp.read_bytes() and sources.get(pool, {}).get("source") != hi.HUMAN:
+                if not replace_automated:
+                    skipped[pool] = "an automated key file exists (use --replace-automated to archive and replace it)"
+                    continue
+                arch = build / "automated-keys" / kp.name
+                if arch.exists() and arch.read_bytes() != dest.read_bytes():
+                    raise ReviewRefused(f"{arch} already holds a different automated file")
+                arch.parent.mkdir(parents=True, exist_ok=True)
+                arch.write_bytes(dest.read_bytes())
+                archived.append(kp.name)
+            dest.write_bytes(kp.read_bytes())
+            (build / "key-provenance").mkdir(parents=True, exist_ok=True)
+            (build / "key-provenance" / prov_p.name).write_bytes(prov_p.read_bytes())
+            sources[pool] = {"source": hi.HUMAN, "key_sha256": hi.sha_file(dest), "history_head": prov["history_head"]}
+            installed.append(kp.name)
+        if installed:
+            sp.write_text(json.dumps(sources, indent=1, sort_keys=True) + "\n")
+            self.history.append("keys_installed", f"coordinator:{by}",
+                                {"split": split, "installed": installed, "archived_automated": archived})
+        return {"installed": installed, "skipped": skipped, "archived_automated": archived}
+
+
 # --------------------------------------------------------------------------------------------- statistics
 
 def _pct(a, b):
@@ -604,6 +654,9 @@ def main(argv=None):
     v.add_argument("--evidence", required=True)
     sub.add_parser("agreement")
     sub.add_parser("export-keys")
+    ik = sub.add_parser("install-keys")
+    ik.add_argument("--replace-automated", action="store_true")
+    ik.add_argument("--by", default="coordinator")
     sub.add_parser("compare-automated")
     args = ap.parse_args(argv)
     r = Review(args.store, split=args.split)
@@ -617,6 +670,8 @@ def main(argv=None):
         out = r.agreement()
     elif args.cmd == "export-keys":
         out = r.export_keys()
+    elif args.cmd == "install-keys":
+        out = r.install_keys(replace_automated=args.replace_automated, by=args.by)
     else:
         out = compare_automated(r)
         rp = r.store / "reports" / f"human-vs-automated-{args.split}.json"

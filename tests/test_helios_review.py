@@ -214,6 +214,55 @@ class ExpertReview(unittest.TestCase):
         self.assertEqual(prov["history_head"], self.rv.history.verify()["head"])
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.build.glob("judge_dev_*.json")})
 
+    def _complete_pool(self, pool):
+        a, b = "rev-a", "rev-b"
+        for q in [it["qid"] for it in self.rv.packets.pools[pool]]:
+            self.rv.submit(a, q, SUPPORTED)
+            self.rv.submit(b, q, SUPPORTED)
+
+    def _ctx(self):
+        return hi.Ctx(build=self.build, library=copy.deepcopy(fx.make_library()), legacy=copy.deepcopy(fx.LEGACY),
+                      expected=fx.EXPECTED, exp=self.tmp / "exp", write_files=1)
+
+    def test_install_human_keys_records_sources_and_archives_automated(self):
+        self.reviewer("rev-a"), self.reviewer("rev-b")
+        self._complete_pool("dev_0")
+        self.rv.export_keys()
+        automated = (self.build / "judge_dev_0.json").read_bytes()
+        out = self.rv.install_keys(build=self.build)
+        self.assertEqual(out["installed"], [])                                   # automated file present
+        self.assertIn("dev_0", out["skipped"])
+        out = self.rv.install_keys(build=self.build, replace_automated=True)
+        self.assertEqual(out["installed"], ["judge_dev_0.json"])
+        self.assertEqual((self.build / "automated-keys" / "judge_dev_0.json").read_bytes(), automated)
+        self.assertEqual(self.rv.history.events()[-1]["type"], "keys_installed")
+        r = hi.check("keys:dev", self._ctx())
+        self.assertTrue(r["ok"], r["problems"])
+        self.assertEqual(r["info"]["key_sources_dev"]["questions_by_source"], {hi.HUMAN: 3, hi.AUTOMATED: 3})
+        r = hi.check("keys:dev", self._ctx(), require_human=True)
+        self.assertFalse(r["ok"])
+        self.assertTrue(any("automated answer keys" in p for p in r["problems"]))
+        self._complete_pool("dev_1")
+        self.rv.export_keys()
+        self.rv.install_keys(build=self.build, replace_automated=True)
+        self.assertTrue(hi.check("keys:dev", self._ctx(), require_human=True)["ok"])
+
+    def test_installed_human_key_cannot_be_edited_or_installed_after_freezing(self):
+        self.reviewer("rev-a"), self.reviewer("rev-b")
+        self._complete_pool("dev_0")
+        self.rv.export_keys()
+        self.rv.install_keys(build=self.build, replace_automated=True)
+        kp = self.build / "judge_dev_0.json"
+        keys = json.loads(kp.read_text())
+        keys[0]["missing"] = "edited by hand"
+        kp.write_text(json.dumps(keys))
+        r = hi.check("keys:dev", self._ctx())
+        self.assertTrue(any("not the exported file" in p for p in r["problems"]), r["problems"])
+        self.rv.install_keys(build=self.build, replace_automated=True)            # restore the exported file
+        self.assertTrue(hi.freeze_keys(self._ctx(), "dev")["frozen"])
+        with self.assertRaises(hr.ReviewRefused):
+            self.rv.install_keys(build=self.build, replace_automated=True)
+
     def test_compare_automated_is_a_separate_report(self):
         a, b = self.reviewer("rev-a"), self.reviewer("rev-b")
         for q in self.qids:

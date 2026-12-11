@@ -1,0 +1,163 @@
+{
+ "format": "qhl-evidence-rehearsal/1",
+ "SYNTHETIC": "Made-up library, questions and keys. These numbers measure nothing about biology or the methods; they show only that the pipeline runs and that its gates refuse.",
+ "stages": [
+  {
+   "stage": "questions",
+   "result": {
+    "dev_written": 24,
+    "dev_legacy": 4,
+    "test_written": 16
+   }
+  },
+  {
+   "stage": "development pools",
+   "result": {
+    "questions": 28,
+    "files": 3,
+    "mean_candidates": 4.64
+   }
+  },
+  {
+   "stage": "development keys frozen",
+   "result": true
+  },
+  {
+   "stage": "development keys ingested",
+   "result": {
+    "supported": 10,
+    "contradicted": 8,
+    "insufficient": 10
+   }
+  },
+  {
+   "stage": "trained",
+   "result": {
+    "model_sha256": "3c464d5c7ef7da1b"
+   }
+  },
+  {
+   "stage": "family-grouped cross-validation",
+   "result": {
+    "folds": 4,
+    "questions": 28
+   }
+  },
+  {
+   "stage": "pre-registered",
+   "result": {
+    "model": "3c464d5c7ef7da1b",
+    "test_questions": 16,
+    "development_key_sources": {
+     "automated_judge": 28
+    }
+   }
+  },
+  {
+   "stage": "reserved-test pools",
+   "result": {
+    "questions": 16,
+    "files": 2,
+    "mean_candidates": 4.81
+   }
+  },
+  {
+   "stage": "test keys frozen",
+   "result": true
+  },
+  {
+   "stage": "test keys ingested",
+   "result": {
+    "supported": 8,
+    "contradicted": 4,
+    "insufficient": 4
+   }
+  },
+  {
+   "stage": "scored once; rescoring reproduces",
+   "result": true
+  }
+ ],
+ "refusals_expected_and_observed": {
+  "test_pools_before_preregistration": "test pools need the frozen model and its pre-registration",
+  "incomplete_development_keys": "benchmark integrity check 'keys:dev' failed; evaluation stopped: | - answer keys missing for dev: ['judge_dev_0.json']",
+  "training_before_keys_are_frozen": "benchmark integrity check 'train' failed; evaluation stopped: | - missing key ledger for dev (run freeze-keys after the keys are complete): keys-ledger-dev.json",
+  "score_before_test_keys": "benchmark integrity check 'score' failed; evaluation stopped: | - answer keys missing for test: ['judge_test_0.json', 'judge_test_1.json']",
+  "altered_model_weights": "benchmark integrity check 'score' failed; evaluation stopped: | - model.json content does not match its recorded digest (weights or settings were altered)",
+  "test_key_edited_after_freezing": "benchmark integrity check 'score' failed; evaluation stopped: | - judge_test_0.json changed after the test keys were frozen"
+ },
+ "every_gate_refused": true,
+ "measures_reported_per_method": [
+  "accuracy_among_delivered_answers",
+  "answers_delivered",
+  "citation_accuracy_among_delivered",
+  "correct_abstention_rate",
+  "evidence_decision_accuracy",
+  "evidence_retrieval_top1",
+  "evidence_retrieval_top3",
+  "incorrect_abstention_rate",
+  "unsupported_conclusion_rate_among_delivered",
+  "unsupported_conclusions_per_question",
+  "verdict_accuracy"
+ ],
+ "unseen_study_family_questions_in_synthetic_test": 16,
+ "synthetic_scores_not_evidence": {
+  "keyword": {
+   "evidence_retrieval_top1": 1.0,
+   "evidence_retrieval_top3": 1.0,
+   "verdict_accuracy": 1.0,
+   "unsupported_conclusion_rate_among_delivered": 0.0,
+   "correct_abstention_rate": 1.0,
+   "citation_accuracy_among_delivered": 1.0
+  },
+  "graph": {
+   "evidence_retrieval_top1": 1.0,
+   "evidence_retrieval_top3": 1.0,
+   "verdict_accuracy": 1.0,
+   "unsupported_conclusion_rate_among_delivered": 0.0,
+   "correct_abstention_rate": 1.0,
+   "citation_accuracy_among_delivered": 1.0
+  },
+  "neural": {
+   "evidence_retrieval_top1": 0.0,
+   "evidence_retrieval_top3": 0.0,
+   "verdict_accuracy": 0.25,
+   "unsupported_conclusion_rate_among_delivered": null,
+   "correct_abstention_rate": 1.0,
+   "citation_accuracy_among_delivered": null
+  },
+  "graph_neural": {
+   "evidence_retrieval_top1": 1.0,
+   "evidence_retrieval_top3": 1.0,
+   "verdict_accuracy": 0.25,
+   "unsupported_conclusion_rate_among_delivered": null,
+   "correct_abstention_rate": 1.0,
+   "citation_accuracy_among_delivered": null
+  },
+  "relevance": {
+   "evidence_retrieval_top1": 1.0,
+   "evidence_retrieval_top3": 1.0,
+   "verdict_accuracy": 1.0,
+   "unsupported_conclusion_rate_among_delivered": 0.0,
+   "correct_abstention_rate": 1.0,
+   "citation_accuracy_among_delivered": 1.0
+  },
+  "context": {
+   "evidence_retrieval_top1": 1.0,
+   "evidence_retrieval_top3": 1.0,
+   "verdict_accuracy": 1.0,
+   "unsupported_conclusion_rate_among_delivered": 0.0,
+   "correct_abstention_rate": 1.0,
+   "citation_accuracy_among_delivered": 1.0
+  },
+  "ensemble": {
+   "evidence_retrieval_top1": 1.0,
+   "evidence_retrieval_top3": 1.0,
+   "verdict_accuracy": 1.0,
+   "unsupported_conclusion_rate_among_delivered": 0.0,
+   "correct_abstention_rate": 1.0,
+   "citation_accuracy_among_delivered": 1.0
+  }
+ },
+ "ok": true
+}

@@ -1203,11 +1203,22 @@ def _stored_keys_match(split):
     return len(stored)
 
 
+KEY_BASIS = {
+    hi.AUTOMATED: "automated: a separate judge saw the question, the proposed conclusion and the pooled entries in "
+                  "random order under neutral labels, without the writer's intended answer; not expert review",
+    hi.HUMAN: "independent expert review: two verified reviewers agreed, or a third adjudicated, blinded to the "
+              "writer's intended answer and to automated assessments (see the review history)",
+}
+
+
 def ingest(split):
     """Turn the judge's labels into answer keys. Requires complete, valid keys that correspond exactly to the
     questions, judging inputs and map. A supported/contradicted verdict whose labels disagree is kept as the
     judge decided; insufficient-with-conflict keeps both as conflicting_applicable."""
-    hi.require(f"keys:{split}")
+    r = hi.require(f"keys:{split}")
+    pools = r["info"][f"key_sources_{split}"]["pools"]
+    pool_of = {it["qid"]: p.stem.replace("judge_in_", "") for p in BUILD.glob(f"judge_in_{split}_*.json")
+               for it in json.loads(p.read_text())}
     st = state()
     index = st["index"]
     keys = derive_keys(split)
@@ -1219,18 +1230,16 @@ def ingest(split):
             if q["id"] not in keys:
                 continue
             q["key"] = keys[q["id"]]
-            q["key_basis"] = ("automated: a separate judge saw the question, the proposed conclusion and the pooled "
-                              "entries in random order under neutral labels, without the writer's intended answer; "
-                              "not expert review")
+            q["key_basis"] = KEY_BASIS[pools[pool_of[q["id"]]]]
             out.append(q)
         elif q["id"] in old:
             out.append(old[q["id"]])
     out.sort(key=lambda q: (q["set"], q["id"]))
     payload = {"format": "qhl-evidence-questions/2", "library_sha256": sha(load_library()["claims"]),
                "roles": {"question_writers": "separate automated writers; test writers saw only reserved-test entries",
-                         "answer_keys": "separate automated judges, blinded to the writer's intended answer",
-                         "evaluation": "this module's deterministic scoring code",
-                         "human_expert_review": "not done; see expert-review-sheet.json"},
+                         "answer_keys": "per question, see key_basis (automated judges or independent expert review)",
+                         "evaluation": "this module's deterministic scoring code"},
+               "key_sources": {split: r["info"][f"key_sources_{split}"]["questions_by_source"]},
                "questions": out}
     QUESTIONS_PATH.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
     return dict(Counter(q["key"]["verdict"] for q in out if q["set"] == split))
@@ -1305,7 +1314,7 @@ def _breakdown(qs, out, method, keyfn):
 def score(write=True):
     """Score the frozen methods once on the reserved test questions. Refuses unless the model is the one the
     pre-registration names; a second run must reproduce the stored result exactly."""
-    hi.require("score")
+    gate = hi.require("score")
     _stored_keys_match("test")
     st = state()
     index, model = st["index"], st["model"]
@@ -1332,6 +1341,7 @@ def score(write=True):
 
     unseen = [q for q in qs if all(index.claims[index.pos[c]]["split"] == "test" for c in key_relevant(q))]
     res = {"format": "qhl-evidence-benchmark/2", "frozen_model_sha256": model["sha256"],
+           "key_sources": {s_: gate["info"][f"key_sources_{s_}"]["questions_by_source"] for s_ in ("dev", "test")},
            "n_test_questions": len(qs), "key_verdicts": dict(Counter(q["key"]["verdict"] for q in qs)),
            "methods": METHOD_LABELS,
            "scientific_interpretation_and_retrieval": {m: metrics(qs, out, m) for m in METHODS},
@@ -1407,6 +1417,8 @@ def preregister(write=True):
           "frozen_model_sha256": model["sha256"], "library_sha256": sha(st["lib"]["claims"]),
           "test_questions_sha256": digest, "n_test_questions": n,
           "development_cv_sha256": sha(cv) if cv else None,
+          "development_key_sources": r["info"]["key_sources_dev"]["questions_by_source"],
+          "human_keys_required": r["info"]["policy"]["human_keys_required"],
           "methods": METHOD_LABELS, "comparator": COMPARATOR, "candidate_for_the_product": "ensemble",
           "primary_measure": "verdict accuracy on reserved-test questions (supported / contradicted / insufficient)",
           "requirements": REQUIREMENTS,
