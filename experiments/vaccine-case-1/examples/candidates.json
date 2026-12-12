@@ -1,0 +1,385 @@
+{
+ "patient": "CASE01",
+ "records": [
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C00",
+   "gene": "GENE110",
+   "change": "G>V",
+   "mhc_allele": "HLA-A*02:01",
+   "peptide": "AKTKRQNISI",
+   "mutation_class": "non_anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 57.9,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 0.0,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "non_anchor_sSNV",
+    "binding_stability": 1.406,
+    "frac_hydrophobic": 0.74,
+    "agretopicity": 2.662,
+    "foreignness": 0.898
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C01",
+   "gene": "GENE182",
+   "change": "I>S",
+   "mhc_allele": "HLA-B*44:02",
+   "peptide": "APAMGKTSSH",
+   "mutation_class": "indel",
+   "pretreatment": {
+    "predicted_binding_nm": 683.3,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 4.27,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "indel",
+    "binding_stability": 0.848,
+    "frac_hydrophobic": 0.137,
+    "agretopicity": 0.051,
+    "foreignness": 0.156
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C02",
+   "gene": "GENE336",
+   "change": "I>T",
+   "mhc_allele": "HLA-A*02:01",
+   "peptide": "LLDGAAWFC",
+   "mutation_class": "anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 8.2,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 19.44,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "anchor_sSNV",
+    "binding_stability": 2.097,
+    "frac_hydrophobic": 0.626,
+    "agretopicity": 0.097,
+    "foreignness": 0.792
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C03",
+   "gene": "GENE083",
+   "change": "N>N",
+   "mhc_allele": "HLA-B*44:02",
+   "peptide": "CTQFYGNHE",
+   "mutation_class": "anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 166.7,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 56.92,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "anchor_sSNV",
+    "binding_stability": 1.542,
+    "frac_hydrophobic": 0.854,
+    "agretopicity": 2.258,
+    "foreignness": 0.378
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C04",
+   "gene": "GENE008",
+   "change": "Y>K",
+   "mhc_allele": "HLA-B*07:02",
+   "peptide": "LRDLPCMHYL",
+   "mutation_class": "non_anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 1333.8,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 32.76,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "non_anchor_sSNV",
+    "binding_stability": 0.328,
+    "frac_hydrophobic": 0.312,
+    "agretopicity": 1.433,
+    "foreignness": 0.33
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C05",
+   "gene": "GENE390",
+   "change": "W>P",
+   "mhc_allele": "HLA-A*01:01",
+   "peptide": "YGIREFIKA",
+   "mutation_class": "neoORF",
+   "pretreatment": {
+    "predicted_binding_nm": 71.1,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 6.26,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "neoORF",
+    "binding_stability": 2.29,
+    "frac_hydrophobic": 0.472,
+    "agretopicity": 0.098,
+    "foreignness": 0.255
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C06",
+   "gene": "GENE161",
+   "change": "R>D",
+   "mhc_allele": "HLA-B*44:02",
+   "peptide": "HGRKNNHGH",
+   "mutation_class": "anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 7.4,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 26.59,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "anchor_sSNV",
+    "binding_stability": 1.683,
+    "frac_hydrophobic": 0.571,
+    "agretopicity": 2.285,
+    "foreignness": 0.712
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C07",
+   "gene": "GENE097",
+   "change": "M>K",
+   "mhc_allele": "HLA-A*02:01",
+   "peptide": "YKRNAKSEGV",
+   "mutation_class": "indel",
+   "pretreatment": {
+    "predicted_binding_nm": 554.5,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 20.86,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "indel",
+    "binding_stability": 0.291,
+    "frac_hydrophobic": 0.468,
+    "agretopicity": 3.588,
+    "foreignness": 0.006
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C08",
+   "gene": "GENE327",
+   "change": "M>D",
+   "mhc_allele": "HLA-A*02:01",
+   "peptide": "ELWTEDCHFT",
+   "mutation_class": "non_anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 61.4,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 43.99,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "non_anchor_sSNV",
+    "binding_stability": 1.199,
+    "frac_hydrophobic": 0.4,
+    "agretopicity": 0.514,
+    "foreignness": 0.693
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C09",
+   "gene": "GENE196",
+   "change": "W>N",
+   "mhc_allele": "HLA-A*01:01",
+   "peptide": "MKLWVYDGSK",
+   "mutation_class": "anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 4485.2,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 0.0,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "anchor_sSNV",
+    "binding_stability": 0.799,
+    "frac_hydrophobic": 0.646,
+    "agretopicity": 0.154,
+    "foreignness": 0.337
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C10",
+   "gene": "GENE082",
+   "change": "A>L",
+   "mhc_allele": "HLA-A*01:01",
+   "peptide": "MQVNSETEHM",
+   "mutation_class": "indel",
+   "pretreatment": {
+    "predicted_binding_nm": 19.3,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 31.27,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "indel",
+    "binding_stability": 0.03,
+    "frac_hydrophobic": 0.789,
+    "agretopicity": 1.54,
+    "foreignness": 0.198
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C11",
+   "gene": "GENE006",
+   "change": "K>E",
+   "mhc_allele": "HLA-A*03:01",
+   "peptide": "MGIEWVYFHN",
+   "mutation_class": "indel",
+   "pretreatment": {
+    "predicted_binding_nm": 4241.5,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 30.21,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "indel",
+    "binding_stability": 2.026,
+    "frac_hydrophobic": 0.748,
+    "agretopicity": 2.296,
+    "foreignness": 0.27
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C12",
+   "gene": "GENE332",
+   "change": "Y>R",
+   "mhc_allele": "HLA-B*44:02",
+   "peptide": "SRIKCWSQAA",
+   "mutation_class": "neoORF",
+   "pretreatment": {
+    "predicted_binding_nm": 2051.6,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 66.68,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "neoORF",
+    "binding_stability": 2.409,
+    "frac_hydrophobic": 0.21,
+    "agretopicity": 0.172,
+    "foreignness": 0.538
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C13",
+   "gene": "GENE329",
+   "change": "T>Q",
+   "mhc_allele": "HLA-B*44:02",
+   "peptide": "MQELAEHMF",
+   "mutation_class": "anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 19.6,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 2.64,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "anchor_sSNV",
+    "binding_stability": 1.161,
+    "frac_hydrophobic": 0.231,
+    "agretopicity": 0.872,
+    "foreignness": 0.602
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C14",
+   "gene": "GENE273",
+   "change": "G>T",
+   "mhc_allele": "HLA-A*01:01",
+   "peptide": "NAFDMSKRK",
+   "mutation_class": "indel",
+   "pretreatment": {
+    "predicted_binding_nm": 1349.6,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 23.04,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "indel",
+    "binding_stability": 1.347,
+    "frac_hydrophobic": 0.531,
+    "agretopicity": 0.094,
+    "foreignness": 0.663
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C15",
+   "gene": "GENE390",
+   "change": "C>R",
+   "mhc_allele": "HLA-A*01:01",
+   "peptide": "GKEWTEEGEN",
+   "mutation_class": "anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 161.0,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 40.96,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "anchor_sSNV",
+    "binding_stability": 0.115,
+    "frac_hydrophobic": 0.574,
+    "agretopicity": 1.766,
+    "foreignness": 0.331
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C16",
+   "gene": "GENE310",
+   "change": "K>I",
+   "mhc_allele": "HLA-B*44:02",
+   "peptide": "CHPKRDAAF",
+   "mutation_class": "neoORF",
+   "pretreatment": {
+    "predicted_binding_nm": 4823.9,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 16.79,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "neoORF",
+    "binding_stability": 0.929,
+    "frac_hydrophobic": 0.777,
+    "agretopicity": 0.285,
+    "foreignness": 0.582
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C17",
+   "gene": "GENE360",
+   "change": "F>K",
+   "mhc_allele": "HLA-A*02:01",
+   "peptide": "EPCQITNMT",
+   "mutation_class": "anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 255.9,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 51.32,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "anchor_sSNV",
+    "binding_stability": 0.24,
+    "frac_hydrophobic": 0.172,
+    "agretopicity": 0.119,
+    "foreignness": 0.912
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C18",
+   "gene": "GENE063",
+   "change": "R>W",
+   "mhc_allele": "HLA-A*03:01",
+   "peptide": "WQYAYQCKNY",
+   "mutation_class": "non_anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 611.2,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 28.23,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "non_anchor_sSNV",
+    "binding_stability": 0.793,
+    "frac_hydrophobic": 0.82,
+    "agretopicity": 0.067,
+    "foreignness": 0.306
+   }
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C19",
+   "gene": "GENE164",
+   "change": "Y>Y",
+   "mhc_allele": "HLA-A*01:01",
+   "peptide": "TFYSMAGCKV",
+   "mutation_class": "anchor_sSNV",
+   "pretreatment": {
+    "predicted_binding_nm": 8.2,
+    "predicted_binding_predictor": "SYNTHETIC-NetMHCpan-like/4.1 (class I)",
+    "tumor_expression": 16.51,
+    "tumor_expression_units": "TPM (synthetic)",
+    "mutation_class": "anchor_sSNV",
+    "binding_stability": 0.971,
+    "frac_hydrophobic": 0.873,
+    "agretopicity": 0.082,
+    "foreignness": 0.55
+   }
+  }
+ ]
+}

@@ -1,0 +1,219 @@
+{
+ "patient": "CASE01",
+ "specimen": "SYNTHETIC-tumour",
+ "source": {
+  "citation": "SYNTHETIC demonstration (invented)",
+  "doi": null
+ },
+ "records": [
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C00",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 117.9,
+   "induced_call": "new"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C01",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 2.1,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C02",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 6.6,
+   "postvax": 8.8,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C03",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 25.3,
+   "induced_call": "new"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C04",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": -1.5,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C06",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 1.0,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C07",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 0.8,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C08",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": -2.8,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C09",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 1.2,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C10",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 0.6,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C11",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": -0.9,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C12",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 95.6,
+   "induced_call": "new"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C13",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 17.1,
+   "postvax": 19.5,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C14",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 8.1,
+   "postvax": 5.1,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C15",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 46.9,
+   "induced_call": "new"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C16",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 60.7,
+   "induced_call": "new"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C17",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 55.5,
+   "induced_call": "new"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C18",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 14.0,
+   "postvax": 14.5,
+   "induced_call": "none"
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C19",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "assay": "ex vivo IFN-g ELISPOT (synthetic)",
+   "units": "SFC/1e6 (synthetic)",
+   "t_cell_source": "peripheral_blood",
+   "prevax": 0,
+   "postvax": 2.2,
+   "induced_call": "none"
+  }
+ ]
+}

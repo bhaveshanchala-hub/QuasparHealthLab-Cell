@@ -1,0 +1,69 @@
+{
+  "experiment_id": "qhl-vaccine-case-1",
+  "version": "1.0.0",
+  "title": "Helios vaccine case: bring one coded tumour-vaccine case from intake to an evidence-backed experimental shortlist",
+  "status": "pre-registration; committed BEFORE any demonstration weight is fit",
+  "research_use_only": true,
+  "not_a_treatment_recommendation": true,
+
+  "product_question": "I have N candidates for this tumour and enough material to test three. Which three are best supported, why did they rise to the top, what is still unknown, and how often did this approach help on other patients?",
+
+  "what_this_milestone_builds": "A researcher-facing vaccine CASE in the Cases area. One case history per patient. The case holds the tumour type, specimen, collection time, candidate list and available measurements, imports the patient's tumour-RNA and T-cell-assay evidence, answers four immune questions per candidate with full provenance, retrieves published evidence for each candidate, and — only where the required per-candidate pretreatment inputs are present — compares a QHL shortlist with the standard binding-based shortlist at a budget of three. It reuses the existing evidence matrix (display-recognition-1), recognition benchmark engine (vaccine-benchmark-1) and vaccine-induced design (vaccine-induced-1); it adds no new scientific claim.",
+
+  "four_immune_questions_kept_distinct": {
+    "expressed": "Is the candidate's gene/altered transcript expressed in this tumour? (tumour RNA). Whole-gene expression, altered-transcript detection and altered-copy quantification are three separate measurements.",
+    "displayed": "Was the peptide measured on the tumour cell surface on HLA? (immunopeptidomics).",
+    "recognized_before_vaccination": "Did the patient's own T cells recognize the candidate BEFORE vaccination? (pre-vax pMHC multimer / ELISPOT / ICS). This is EXISTING recognition.",
+    "induced_after_vaccination": "Was a candidate-specific T-cell response newly detected OR increased AFTER vaccination vs a pre-vaccination baseline? (paired pre/post). This is a DIFFERENT endpoint from existing recognition and REQUIRES a documented pre-vaccination baseline for the same candidate/assay.",
+    "rule": "The two immune questions are never collapsed. An induced-response claim is refused unless a paired pre-vaccination baseline exists for that candidate and assay. A candidate never individually assayed is UNKNOWN, never a negative and never a hit. A pooled positive belongs to the pool until individual candidates are resolved."
+  },
+
+  "evidence_states": ["measured", "predicted", "conflicting", "unknown"],
+  "provenance_required_per_answer": ["patient", "specimen", "time_point", "assay", "source"],
+
+  "numerical_shortlist_comparison": {
+    "endpoint_predicted": "existing per-candidate T-cell recognition (pMHC). This is the only endpoint for which QHL has a fitted ranker; it is NOT the vaccine-induced endpoint.",
+    "methods_on_identical_patients_pool_and_budget": {
+      "A_binding_baseline": "top-3 by predicted MHC binding (the established comparator).",
+      "B_pretreatment_model": "QHL shared-input ranker over per-candidate pretreatment inputs (within-patient binding percentile, mutated-allele expression, stability, hydrophobic fraction, agretopicity, foreignness). Non-negative weights.",
+      "C_pretreatment_plus_retrieval": "method B plus a retrieved published-evidence feature (prior immunogenicity precedent from OTHER patients/studies)."
+    },
+    "budget": 3,
+    "supported_only": "The comparison is shown ONLY for a case whose candidates carry the required machine-readable per-candidate pretreatment inputs. For a published evidence case that lacks those inputs, the comparison is withheld and the page says exactly which inputs are missing.",
+    "shown_for_each_rank": ["endpoint predicted", "input measurements used", "model version", "the factors that changed the order", "which candidate moved into / out of the top three vs binding"],
+    "probability_rule": "A score is shown as a bare ranking, not as a calibrated probability, unless it has been calibrated on the SAME endpoint with a stated evaluation population. QHL has no such calibration for a patient's vaccine outcome, so no percentage is presented as a probability of patient benefit."
+  },
+
+  "weights_discipline": {
+    "fit_on_training_patients_only": true,
+    "keep_patients_whole": "a patient's candidates never straddle a train/test split.",
+    "exclude_held_out_papers_and_followups_from_retrieval": true,
+    "post_vaccination_measurements_never_an_input": true,
+    "freeze_picks_before_scoring": "all methods' picks are hashed and locked before any outcome is read.",
+    "invariants_to_test": [
+      "changing the TRAINING evidence can change a fitted weight",
+      "changing the EVALUATION outcomes can NEVER change a locked prediction",
+      "a learned weight of zero is an acceptable result"
+    ]
+  },
+
+  "primary_metric": "coverage@3: the number of patients for whom the three selected candidates include at least one individually confirmed responder. Report numerator, denominator, comparator, patient-clustered uncertainty, and how many patients gained or lost a hit. Report EXISTING recognition and VACCINE-INDUCED response separately; never pool them.",
+
+  "demonstration_model_policy": {
+    "why_synthetic": "No public cohort provides a machine-readable per-candidate table of pretreatment inputs paired with a vaccine-induced outcome (see vaccine-induced-1/feasibility.md). The committed, clean-install demonstration therefore uses a CLEARLY-SYNTHETIC coded cohort so the whole software path runs offline with no licensed data. The synthetic cohort is a software fixture, NOT evidence.",
+    "frozen_demo_model": "qhl-vaccine-case-demo-model/1 — a shared-input non-negative logistic fit ONLY on the synthetic development patients, committed so the clean-install shortlist comparison is reproducible. Labelled synthetic on every screen and export.",
+    "measured_result_is_separate": "The real measured development result is the TESLA recognition benchmark reproduced by `vaccine_benchmark.py rag` (shared_model 5/6 vs binding 4/6 at budget 3; retrieval changed 0/6). It needs the licensed TESLA table under .data-cache/ and is reported as development evidence, never as a per-case probability of patient benefit."
+  },
+
+  "guards_that_must_never_silently_create_a_conclusion": [
+    "a measurement coded for a DIFFERENT patient is rejected, not merged (patient_mismatch)",
+    "a record on an UNDECLARED specimen is rejected (specimen_not_in_case)",
+    "an induced-response claim with no paired pre-vaccination baseline is refused",
+    "a successful file upload NEVER implies analysis succeeded",
+    "an untested candidate stays UNKNOWN; a pooled positive stays pool-level"
+  ],
+
+  "data_commit_policy": "Only aggregates, this registered design, code, and clearly-synthetic coded fixtures are committed. No peptide sequence, no HLA genotype, no per-patient per-candidate licensed label, no publisher supplementary content. Private case files live under .data-cache/ (git-ignored) and are never committed. Prompts are never committed.",
+  "compute": {"gpu": "none; sorts and a small non-negative logistic on a per-candidate table — instant on CPU", "paid_compute": "on hold"},
+  "seed": 20261212
+}

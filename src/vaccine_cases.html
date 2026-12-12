@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helios Lab · Tumour-vaccine cases</title>
+<style>
+:root{color-scheme:light;--ink:#202032;--muted:#565668;--line:#e3e1ec;--accent:#6440c9;--teal:#176778;--warn:#7a4f00;--warnbg:#fff6df;--okbg:#e4f3e7;--ok:#22622f;--badbg:#fdecec;--bad:#8a1f1f;--synbg:#fff1c9;--syn:#6b4a00;--predbg:#eef0fb;--pred:#3a3f8a;--grpbg:#eceaf6;--grp:#574a86}
+*{box-sizing:border-box}body{margin:0;background:#faf9fc;color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:16px 24px 8px;color:var(--muted);font-size:.88rem;max-width:1400px;margin:auto}
+.mark{width:34px;height:34px;background:var(--accent);border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700}.brand{color:var(--ink);font-weight:650}header a{margin-left:auto}
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;max-width:1400px;margin:auto;padding:0 24px 40px;align-items:start}
+aside{position:sticky;top:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}aside h2{font-size:1rem;margin:0 0 8px}
+.caselist{list-style:none;margin:10px 0 0;padding:0;max-height:48vh;overflow:auto}.caselist li{margin:0 0 6px}
+.caselist button{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;font-size:.86rem}
+.caselist button[aria-current=true]{border-color:var(--accent);background:#f4f0ff}.caselist .t{font-weight:650;display:block;overflow-wrap:anywhere}.caselist .s{display:block;color:var(--muted);font-size:.78rem}
+h1{font-size:clamp(1.5rem,3vw,2.1rem);margin:4px 0 4px;letter-spacing:-.03em;line-height:1.15}h2{font-size:1.12rem;margin:0 0 6px}h3{font-size:.98rem;margin:12px 0 4px}p{margin:.35rem 0;color:var(--muted)}a{color:#5634ae;text-underline-offset:3px}
+button,input,select,textarea{font:inherit}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:12px 0}
+.note{background:#f5f3fa;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:.9rem}.alert{background:var(--badbg);border:1px solid #f1c3c3;color:var(--bad);border-radius:12px;padding:9px 14px;margin:8px 0;font-size:.92rem}
+.okbox{background:var(--okbg);color:var(--ok);border-radius:12px;padding:9px 14px;margin:8px 0}.warnbox{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:9px 14px;margin:8px 0}
+.synthetic{background:var(--synbg);color:var(--syn);border:2px dashed #d9a400;border-radius:12px;padding:9px 14px;margin:8px 0;font-weight:600;font-size:.9rem}
+.primary{border:0;background:var(--accent);color:#fff;font-weight:650;padding:9px 16px;border-radius:10px;cursor:pointer}.plain{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:.88rem;padding:7px 12px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
+.primary:disabled,.plain:disabled{opacity:.5;cursor:not-allowed}.big{font-size:1.05rem;padding:14px 20px;border-radius:14px}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:2px 7px;border-radius:6px;vertical-align:middle;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.wait{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.syn{background:var(--synbg);color:var(--syn)}.tag.neutral{background:#f0eef4;color:#4a4a5c}.tag.pred{background:var(--predbg);color:var(--pred)}.tag.grp{background:var(--grpbg);color:var(--grp)}
+.welcome{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0}.welcome .panel{margin:0}
+.next{border-left:5px solid var(--accent);background:#f8f6ff;padding:12px 16px;border-radius:10px;margin:10px 0}.next b{display:block;font-size:1.02rem}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.bar label{font-size:.86rem;font-weight:600;display:flex;gap:6px;align-items:center}
+select,input[type=text],textarea{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink);max-width:100%}
+.form{display:grid;gap:10px}.form label{display:grid;gap:3px;font-size:.86rem;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}.tile{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}.tile .v{font-size:1.1rem;font-weight:700}.tile .k{font-size:.78rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.74rem;color:var(--muted);font-weight:700}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem;overflow-wrap:anywhere}.scroll{overflow-x:auto}
+.matrix th{position:sticky;top:0;background:#fff;z-index:1}.matrix td:first-child{font-weight:650;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem}
+.cell .d{display:block;color:var(--muted);font-size:.72rem;margin-top:3px;line-height:1.3}
+.verdict{border:2px solid var(--accent);border-radius:14px;padding:12px 16px;background:#fcfbff;margin:8px 0}.verdict b{font-size:1.1rem}
+details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.82rem}[hidden]{display:none!important}
+.moverow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;border:1px solid var(--line);border-radius:8px;padding:3px 8px;background:#fff}
+.chip.in{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.chip.out{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#202032;color:#fff;padding:9px 16px;border-radius:10px;font-size:.9rem;max-width:90vw}
+@media(max-width:900px){.shell{grid-template-columns:1fr;padding:0 14px 30px}aside{position:static}header{padding:14px}}
+</style>
+<body>
+<header><div class="mark">Q</div><span class="brand">Helios Lab</span><span>Tumour-vaccine cases · runs on this machine only</span><a href="/cases">Drug-response cases</a></header>
+<div class="shell">
+<aside aria-label="Cases">
+  <h2>Cases</h2>
+  <div class="bar" style="margin-bottom:8px">
+    <button class="plain" id="side-demo" type="button">Synthetic demo</button>
+    <button class="plain" id="side-create" type="button">Create a case</button>
+  </div>
+  <h3 style="margin:8px 0 2px">Published examples (real)</h3>
+  <ul class="caselist" id="publist" style="max-height:24vh"></ul>
+  <h3 style="margin:8px 0 2px">Authentic post-vaccination (real)</h3>
+  <ul class="caselist" id="authlist" style="max-height:20vh"></ul>
+  <h3 style="margin:8px 0 2px">My cases</h3>
+  <ul class="caselist" id="caselist"></ul>
+</aside>
+<main id="main">
+  <section id="welcome" hidden>
+    <h1>Which three vaccine candidates are best supported for this tumour?</h1>
+    <p>For one patient's tumour, QHL lays out each candidate against four questions — is it expressed, is it displayed on the cell surface, was it recognized by T cells <b>before</b> vaccination, and was a response newly detected or increased <b>after</b> vaccination — and shows the patient, specimen, time point, assay and source behind every answer. Where per-candidate pretreatment inputs exist, it also compares a QHL recognition shortlist with the standard binding-only shortlist at a budget of three.</p>
+    <div class="welcome">
+      <div class="panel"><h2>Open a real published example</h2><p>A coded tumour-vaccine case reconstructed from a published study: full source-linked evidence for the first three questions. The after-vaccination question stays <b>unknown</b> for these, because they carry no paired pre/post assay.</p><p class="fine">Pick one from the list on the left.</p></div>
+      <div class="panel"><h2>Try the synthetic demo</h2><p>One clearly-<b>synthetic</b> case (invented data) that exercises the whole path, including the numerical shortlist comparison, with no licensed data. Every screen and export says SYNTHETIC.</p><button class="primary big" id="go-demo" type="button">Open the synthetic demo</button></div>
+      <div class="panel"><h2>Create a coded case</h2><p>Start your own case for one patient, then import coded tumour-RNA, surface-display, T-cell and (optionally) paired pre/post files. No names leave this machine.</p><button class="primary big" id="go-create" type="button">Create a case</button></div>
+    </div>
+    <p class="fine">Research use only; not a treatment recommendation.</p>
+  </section>
+
+  <section id="pending" hidden>
+    <h1 id="pend-title">Authentic published case — pending</h1>
+    <div class="panel">
+      <p id="pend-onscreen" style="font-weight:600"></p>
+      <p class="fine" id="pend-reason"></p>
+      <h2>To open the authentic example</h2>
+      <ol id="pend-steps" class="fine"></ol>
+      <p class="fine" id="pend-source"></p>
+      <details style="margin-top:8px"><summary>Smallest missing-data request (exact fields)</summary>
+        <pre class="mono" id="pend-request" style="white-space:pre-wrap;font-size:12px"></pre>
+      </details>
+    </div>
+    <p class="fine">Research use only; not a treatment recommendation. The licensed workbook is never committed; this folder is git-ignored.</p>
+  </section>
+
+  <section id="create" hidden>
+    <h1>Create a coded case</h1>
+    <div class="panel form">
+      <label>Patient / case code (one case history per patient)<input type="text" id="new-patient" maxlength="80" placeholder="e.g. PT-014"></label>
+      <label>Short title<input type="text" id="new-title" maxlength="120" placeholder="e.g. Melanoma neoantigen panel, PT-014"></label>
+      <label>Tumour type<input type="text" id="new-tumour" maxlength="80" placeholder="e.g. cutaneous melanoma"></label>
+      <label>Specimen code<input type="text" id="new-spec" maxlength="80" placeholder="e.g. PT-014-tumour-baseline"></label>
+      <label>Collection time<input type="text" id="new-time" maxlength="80" placeholder="e.g. pre-vaccination baseline"></label>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="new-syn"> Practice with invented inputs (the case and every export are labelled SYNTHETIC)</label>
+      <div class="bar"><button class="primary" id="new-go" type="button">Create the case</button><button class="plain" id="new-cancel" type="button">Cancel</button></div>
+    </div>
+  </section>
+
+  <section id="case" hidden>
+    <div id="syn" class="synthetic" hidden></div>
+    <h1 id="c-title"></h1>
+    <div class="bar">
+      <span id="c-origin" class="tag neutral"></span>
+      <a class="plain" id="export" href="#">Download the case record</a>
+    </div>
+    <div id="err" class="alert" role="alert" hidden></div>
+
+    <div class="panel" id="p-meta">
+      <h2>Patient and specimen</h2>
+      <div class="tiles" id="meta-tiles"></div>
+      <p class="fine" id="meta-source"></p>
+    </div>
+
+    <div class="panel" id="p-import">
+      <h2>Import evidence (coded)</h2>
+      <p class="fine">Each file is one coded input for this patient. QHL interprets JSON of the form <span class="mono">{"patient":…, "specimen":…, "records":[…]}</span> today. A successful upload does <b>not</b> mean analysis succeeded — open the evidence matrix below to see what was actually interpretable, and which rows were refused and why.</p>
+      <div class="tiles" id="import-tiles"></div>
+      <div class="bar" style="margin-top:8px">
+        <label class="plain">Tumour RNA (rna)<input type="file" id="u-rna" accept=".json,application/json" hidden></label>
+        <label class="plain">Surface display (display)<input type="file" id="u-display" accept=".json,application/json" hidden></label>
+        <label class="plain">Pre-vax T-cell (tcell)<input type="file" id="u-tcell" accept=".json,application/json" hidden></label>
+        <label class="plain">Paired pre/post (prepost)<input type="file" id="u-prepost" accept=".json,application/json" hidden></label>
+        <label class="plain">Candidates (candidates)<input type="file" id="u-candidates" accept=".json,application/json" hidden></label>
+        <label class="plain">Pretreatment features (features)<input type="file" id="u-features" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="fine" id="import-note"></p>
+      <p class="fine">Example import files (coded, invented): <span class="mono">experiments/vaccine-case-1/examples/</span></p>
+    </div>
+
+    <div class="panel" id="p-matrix">
+      <h2>The four questions, per candidate</h2>
+      <p class="fine" id="matrix-intro"></p>
+      <div class="scroll"><table class="matrix"><thead><tr id="matrix-head"></tr></thead><tbody id="matrix-body"></tbody></table></div>
+      <div id="pool" hidden></div>
+      <div id="rejected" hidden></div>
+      <details style="margin-top:8px"><summary>How states are read</summary>
+        <p class="fine"><span class="tag ok">Measured: yes</span> / <span class="tag neutral">Measured: no</span> an assay was run and interpreted. <span class="tag wait">Measured (not interpreted)</span> a number with no documented positivity call. <span class="tag pred">Predicted</span> a prediction, not a measurement. <span class="tag bad">Conflicting</span> sources disagree. <span class="tag neutral">Unknown</span> never individually assayed — never a negative and never a hit. <span class="tag grp">Pool-level</span> a pooled result that belongs to the pool until the individual candidate is resolved.</p>
+        <p class="fine">Recognition <b>before</b> vaccination (question 3) and a response newly detected or increased <b>after</b> vaccination (question 4) are different endpoints and are never merged. Question 4 stays unknown unless a paired pre-vaccination baseline exists for that candidate.</p>
+      </details>
+    </div>
+
+    <div class="panel" id="p-shortlist">
+      <h2>Shortlist: QHL recognition ranking vs binding only</h2>
+      <div id="coverage-body" class="fine" style="margin-bottom:8px"></div>
+      <div id="shortlist-body"></div>
+    </div>
+
+    <div class="panel" id="p-lock">
+      <h2>Freeze the shortlist</h2>
+      <div id="lock-body"></div>
+    </div>
+
+    <p class="fine">Research use only; not a treatment recommendation.</p>
+  </section>
+</main>
+</div>
+<div id="toast" hidden></div>
+<script nonce="__NONCE__">
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+let cases = [], published = [], authentic = [], hasDemoModel = false, current = null, view = null;
+
+function toast(text){const t=$("toast");t.textContent=text;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,3500);}
+function showError(text){const e=$("err");e.textContent=text||"";e.hidden=!text;if(text)e.scrollIntoView({block:"nearest"});}
+async function api(path,opts={}){
+  const headers=Object.assign({"X-QHL-Workspace":"1"},opts.headers||{});
+  const res=await fetch(path,Object.assign({},opts,{headers}));
+  const body=await res.json().catch(()=>({error:"The server did not answer with JSON."}));
+  if(!res.ok)throw new Error(body.error||("HTTP "+res.status));
+  return body;
+}
+function show(section){for(const s of ["welcome","pending","create","case"])$(s).hidden=s!==section;}
+
+async function loadList(){
+  const data=await api("/api/vaccine-cases");
+  cases=data.cases||[];published=data.published||[];authentic=data.authentic||[];hasDemoModel=!!data.has_demo_model;
+  const pub=$("publist");pub.innerHTML="";
+  for(const p of published){
+    const li=document.createElement("li");const b=document.createElement("button");b.type="button";
+    b.setAttribute("aria-current",current==="published-"+slug(p.key)?"true":"false");
+    b.innerHTML=`<span class="t">${esc(p.label)}</span><span class="s">${esc(p.cancer_type||"")} · real published</span>`;
+    b.addEventListener("click",()=>openPublished(p.key));li.appendChild(b);pub.appendChild(li);
+  }
+  const auth=$("authlist");auth.innerHTML="";
+  if(!authentic.length)auth.innerHTML='<li class="fine">None available.</li>';
+  for(const a of authentic){
+    const li=document.createElement("li");const b=document.createElement("button");b.type="button";
+    b.setAttribute("aria-current",current==="sahin2026-"+slug(a.patient)?"true":"false");
+    const status=a.workbook_verified?'<span class="tag ok">workbook verified</span>':'<span class="tag wait">workbook needed</span>';
+    b.innerHTML=`<span class="t">${esc(a.label)}</span><span class="s">${esc(a.cancer_type||"")} · ${status}</span>`;
+    b.addEventListener("click",()=>openAuthentic(a.patient));li.appendChild(b);auth.appendChild(li);
+  }
+  const ul=$("caselist");ul.innerHTML="";
+  if(!cases.length)ul.innerHTML='<li class="fine">No cases yet.</li>';
+  for(const c of cases){
+    const li=document.createElement("li");const b=document.createElement("button");b.type="button";
+    b.setAttribute("aria-current",current===c.case_id?"true":"false");
+    b.innerHTML=`<span class="t">${c.synthetic?'<span class="tag syn">Synthetic</span> ':""}${esc(c.title||c.case_id)}</span>`+
+      `<span class="s">${esc(c.patient||"")} · ${esc(c.tumour_type||"")}</span>`;
+    b.addEventListener("click",()=>openCase(c.case_id));li.appendChild(b);ul.appendChild(li);
+  }
+  return data;
+}
+function slug(t){return String(t||"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64)||"case";}
+
+async function openCase(id){
+  current=id;showError("");
+  try{history.replaceState(null,"","#"+id);}catch(e){}
+  try{render(await api("/api/vaccine-cases/"+encodeURIComponent(id)));}
+  catch(e){current=null;show("welcome");toast(e.message);}
+  await loadList();
+}
+async function openPublished(key){
+  showError("");
+  try{const v=await api("/api/vaccine-cases/open-published",{method:"POST",body:JSON.stringify({key})});
+    current=v.meta.case_id;try{history.replaceState(null,"","#"+current);}catch(e){}render(v);}
+  catch(e){toast(e.message);}
+  await loadList();
+}
+async function openDemo(){
+  showError("");
+  try{const v=await api("/api/vaccine-cases/open-demo",{method:"POST",body:"{}"});
+    current=v.meta.case_id;try{history.replaceState(null,"","#"+current);}catch(e){}render(v);}
+  catch(e){toast(e.message);}
+  await loadList();
+}
+async function openAuthentic(patient){
+  showError("");
+  try{
+    const v=await api("/api/vaccine-cases/open-authentic",{method:"POST",body:JSON.stringify({patient})});
+    // On a clean install the licensed workbook is absent: the server answers 200 with a documented
+    // pending payload (available:false) instead of a case view.
+    if(v&&v.available===false){current=null;renderPending(v);await loadList();return;}
+    current=v.meta.case_id;try{history.replaceState(null,"","#"+current);}catch(e){}render(v);
+  }catch(e){toast(e.message);}
+  await loadList();
+}
+function renderPending(p){
+  show("pending");
+  $("pend-onscreen").textContent=p.on_screen||"Authentic published case pending.";
+  $("pend-reason").textContent=p.reason||"";
+  const ol=$("pend-steps");ol.innerHTML="";
+  for(const s of (p.steps||[])){const li=document.createElement("li");li.textContent=s;ol.appendChild(li);}
+  const src=p.source||{};
+  $("pend-source").innerHTML=src.citation?("Source: "+esc(src.citation)+(src.doi?` · <span class="mono">${esc(src.doi)}</span>`:"")):"";
+  $("pend-request").textContent=(typeof p.data_request==="string")?p.data_request:JSON.stringify(p.data_request||{},null,1);
+}
+
+function tile(k,v){return `<div class="tile"><div class="v">${esc(v==null||v===""?"–":v)}</div><div class="k">${esc(k)}</div></div>`;}
+
+function render(v){
+  if(current&&v.meta.case_id!==current)return;
+  view=v;show("case");const m=v.meta;
+  const syn=!!m.synthetic;
+  $("syn").hidden=!syn;$("syn").textContent=syn?"SYNTHETIC case — invented data. Nothing here is a real patient result; it says nothing about vaccine-induced response or patient benefit.":"";
+  $("c-title").textContent=m.title||m.case_id;
+  $("c-origin").textContent={published_real:"Real published example",synthetic_demo:"Synthetic demo",coded:"Coded case"}[m.origin]||m.origin||"";
+  $("c-origin").className="tag "+(m.origin==="published_real"?"ok":syn?"syn":"neutral");
+  $("export").href="/api/vaccine-cases/"+encodeURIComponent(m.case_id)+"/record";
+  $("meta-tiles").innerHTML=tile("patient",m.patient)+tile("tumour type",m.tumour_type)+tile("specimen",m.specimen)+
+    tile("specimen type",m.specimen_type)+tile("collection time",m.collection_time);
+  const src=m.source;
+  $("meta-source").innerHTML=src?("Source: "+esc(src.citation||src.doi||JSON.stringify(src))+(src.doi?` · <span class="mono">${esc(src.doi)}</span>`:"")):
+    (m.origin==="published_real"?"":"No study source declared for this case.");
+  $("p-import").hidden=(m.origin==="published_real");
+  renderImport(v);renderMatrix(v);renderCoverage(v);renderShortlist(v);renderLock(v);
+}
+
+function renderImport(v){
+  const present=(v.matrix.inputs_present||[]);
+  const names=[["rna","tumour RNA"],["hla_display","surface display"],["tcell","pre-vax T-cell"],["prepost_tcell","paired pre/post"]];
+  $("import-tiles").innerHTML=names.map(([k,lab])=>
+    `<div class="tile"><div class="v">${present.includes(k)?'<span class="tag ok">imported</span>':'<span class="tag neutral">not added</span>'}</div><div class="k">${esc(lab)}</div></div>`).join("");
+  $("import-note").textContent=v._notice||"";
+}
+
+const SUBTYPE_LAB={newly_detected:"newly detected",amplified:"amplified",no_response:"no response"};
+const CELL=(st,call,subtype)=>{
+  if(st==="measured"&&call==="positive"){
+    const s=SUBTYPE_LAB[subtype];return["ok",s?("Measured: yes — "+s):"Measured: yes"];}
+  if(st==="measured"&&call==="negative")return["neutral","Measured: no"];
+  if(st==="measured"&&call==="uninterpreted")return["wait","Measured (not interpreted)"];
+  if(st==="measured")return["ok","Measured"];
+  if(st==="predicted")return["pred","Predicted"];
+  if(st==="conflicting")return["bad","Conflicting"];
+  if(st==="group")return["grp","Pool-level"];
+  return["neutral","Unknown"];
+};
+function cellHtml(cell){
+  if(!cell)return '<span class="tag neutral">Unknown</span>';
+  const [cls,lab]=CELL(cell.state,cell.call,cell.subtype);
+  const bits=[];
+  if(cell.assay)bits.push(esc(cell.assay));
+  if(cell.specimen)bits.push("specimen "+esc(cell.specimen));
+  if(cell.time_point)bits.push(esc(cell.time_point));
+  if(cell.t_cell_source)bits.push("T-cell "+esc(cell.t_cell_source));
+  const refs=(cell.source_refs||[]).map(r=>esc(r.citation||r.doi||r.location||"")).filter(Boolean);
+  const srcs=refs.length?refs:(cell.sources||[]).map(esc).filter(Boolean);
+  let d=`<span class="cell"><span class="tag ${cls}">${esc(lab)}</span>`;
+  if(cell.result)d+=`<span class="d">${esc(cell.result)}</span>`;
+  if(bits.length)d+=`<span class="d">${bits.join(" · ")}</span>`;
+  if(srcs.length)d+=`<span class="d">source: ${srcs.join("; ")}</span>`;
+  if(cell.note&&cell.note!==cell.result)d+=`<span class="d">${esc(cell.note)}</span>`;
+  return d+"</span>";
+}
+function renderMatrix(v){
+  const mx=v.matrix,qs=mx.questions||[];
+  $("matrix-intro").textContent=`${(mx.candidates||[]).length} candidate(s) for patient ${mx.patient||""}${mx.retrospective_reconstruction?" — retrospective reconstruction from the published record":""}.`;
+  $("matrix-head").innerHTML=`<th>Candidate</th>`+qs.map(q=>`<th title="${esc(q.question)}">${esc(q.label)}</th>`).join("");
+  $("matrix-body").innerHTML=(mx.candidates||[]).map(r=>{
+    return `<tr><td>${esc(r.candidate_id)}</td>`+qs.map(q=>`<td>${cellHtml(r[q.key])}</td>`).join("")+`</tr>`;
+  }).join("")||`<tr><td colspan="${qs.length+1}" class="fine">No candidates imported yet.</td></tr>`;
+  const pool=mx.pool_results||[];
+  $("pool").hidden=!pool.length;
+  if(pool.length)$("pool").innerHTML=`<div class="note"><b>Pool-level results.</b> ${pool.length} candidate(s) have only a pooled after-vaccination result, which belongs to the pool until the individual candidate is resolved: ${pool.map(p=>esc(p.candidate_id)).join(", ")}.</div>`;
+  const rej=mx.rejected_records||[];
+  $("rejected").hidden=!rej.length;
+  if(rej.length)$("rejected").innerHTML=`<div class="warnbox"><b>Refused records (${rej.length}).</b> These were not used, so they cannot silently create a conclusion:<ul>`+
+    rej.map(r=>`<li><span class="mono">${esc(r.candidate_id||"—")}</span> · <b>${esc(r.reason)}</b> — ${esc(r.detail||"")}</li>`).join("")+`</ul></div>`;
+}
+
+function renderCoverage(v){
+  const c=v.coverage||{};const b=$("coverage-body");
+  if(!c||!c.n_candidates){b.innerHTML="";return;}
+  let h=`<b>Can we compare this patient?</b> ${c.n_comparable} of ${c.n_candidates} target(s) can be placed in the numerical ranking`+
+    ` (they carry the required pretreatment input); ${c.n_with_observed_outcome} have an observed outcome, ${c.n_scorable} are both comparable and scorable.`;
+  if(c.n_not_comparable){
+    const reasons=c.unavailable_reason_counts||{};
+    const parts=Object.keys(reasons).map(k=>`${reasons[k]} × ${esc(k.replace(/_/g," "))}`);
+    h+=` <b>${c.n_not_comparable} unavailable:</b> ${parts.join("; ")||"missing inputs"}.`;
+  }
+  h+=` <span class="fine">Observed outcomes are read only to score a comparison — never as a prediction input.</span>`;
+  if(c.data_request){h+=`<details style="margin-top:6px"><summary>Smallest missing-data request (exact join fields)</summary><pre class="mono" style="white-space:pre-wrap;font-size:12px">${esc(c.data_request)}</pre></details>`;}
+  b.innerHTML=h;
+}
+
+function renderShortlist(v){
+  const s=v.shortlist||{};const b=$("shortlist-body");
+  const rejC=s.rejected_candidate_records||[];
+  const rejHtml=rejC.length?`<p class="fine">Rejected on provenance (not joined): `+rejC.map(r=>`<span class="mono">${esc(r.candidate_id)}</span> (${esc(r.reason)})`).join("; ")+`.</p>`:"";
+  if(!s.supported){
+    let h=`<div class="note"><b>Numerical shortlist not shown.</b> ${esc(s.reason||"")}</div>`;
+    if(s.missing_binding_for&&s.missing_binding_for.length)h+=`<p class="fine">Missing the predicted-binding input for: <span class="mono">${s.missing_binding_for.map(esc).join(", ")}</span>.</p>`;
+    if(s.what_is_missing){const w=s.what_is_missing;h+=`<p class="fine">Expected a versioned real model at <span class="mono">${esc(w.expected_model_file)}</span> (format <span class="mono">${esc(w.expected_model_format)}</span>). Produce it with: <span class="mono">${esc(w.how_to_produce)}</span>. Needs: ${esc(w.needs)}.</p>`;}
+    if(s.note)h+=`<p class="fine">${esc(s.note)}</p>`;
+    h+=rejHtml;
+    b.innerHTML=h;return;
+  }
+  const inB=new Set(s.binding_baseline_top3||[]),inQ=new Set(s.qhl_top3||[]);
+  let h=`<p class="fine"><b>Endpoint predicted:</b> ${esc(s.endpoint_predicted)}</p>`+
+    `<p class="fine"><b>Model:</b> <span class="mono">${esc(s.model_version)}</span>${s.model_is_synthetic?' <span class="tag syn">synthetic</span>':' <span class="tag ok">real</span>'}${s.training_cohort?` · trained on ${esc(s.training_cohort)}`:(s.model_source?` · trained on ${esc(s.model_source)}`:"")} · inputs: ${(s.input_measurements_used||[]).map(esc).join(", ")} · budget ${s.budget}</p>`+
+    rejHtml+
+    `<div class="tiles"><div class="tile"><div class="v mono">${(s.binding_baseline_top3||[]).map(esc).join(", ")||"–"}</div><div class="k">Binding-only top 3</div></div>`+
+    `<div class="tile"><div class="v mono">${(s.qhl_top3||[]).map(esc).join(", ")||"–"}</div><div class="k">QHL recognition top 3</div></div></div>`;
+  const movedIn=s.moved_into_top3_under_qhl||[],movedOut=s.moved_out_of_top3_under_qhl||[];
+  if(movedIn.length||movedOut.length){
+    h+=`<div class="moverow">`+movedIn.map(c=>`<span class="chip in">↑ ${esc(c)} into top 3 under QHL</span>`).join("")+
+      movedOut.map(c=>`<span class="chip out">↓ ${esc(c)} out of top 3 under QHL</span>`).join("")+`</div>`;
+  }else h+=`<p class="fine">The two shortlists are identical here.</p>`;
+  const f=s.factors_that_changed_the_order||[];
+  if(f.length)h+=`<h3>Factors behind the QHL order (averaged over the picks)</h3><div class="scroll"><table><thead><tr><th>Input</th><th>Weight</th><th>Avg standardized contribution</th></tr></thead><tbody>`+
+    f.map(x=>`<tr><td class="mono">${esc(x.feature)}</td><td class="mono">${esc(x.weight)}</td><td class="mono">${esc(x.avg_standardized_contribution)}</td></tr>`).join("")+`</tbody></table></div>`;
+  const pc=s.per_candidate||[];
+  if(pc.length)h+=`<details><summary>Per-candidate ranking scores (${pc.length})</summary><div class="scroll"><table><thead><tr><th>Candidate</th><th>Confident binder?</th><th>Binding score</th><th>QHL recognition score</th><th>Binding top 3</th><th>QHL top 3</th></tr></thead><tbody>`+
+    pc.map(r=>`<tr><td class="mono">${esc(r.candidate_id)}</td><td>${r.is_confident_binder?"yes":"no"}</td><td class="mono">${esc(r.binding_score)}</td><td class="mono">${esc(r.qhl_recognition_rank_score)}</td><td>${r.in_binding_top3?"✓":""}</td><td>${r.in_qhl_top3?"✓":""}</td></tr>`).join("")+`</tbody></table></div></details>`;
+  const cards=s.retrieval_cards||{};const keys=Object.keys(cards);
+  if(keys.length)h+=`<details><summary>Retrieved prior-recognition evidence (${keys.length})</summary>`+
+    keys.map(k=>{const c=cards[k];return `<p class="fine"><span class="mono">${esc(k)}</span>: ${esc(c&&(c.summary||c.note||JSON.stringify(c)))}</p>`;}).join("")+`</details>`;
+  if(s.retrieval_note)h+=`<p class="fine">${esc(s.retrieval_note)}</p>`;
+  const fp=s.fingerprints;
+  if(fp)h+=`<p class="fine">Fingerprints — model <span class="mono">${esc((fp.model_sha256||"").slice(0,16))}…</span> · inputs <span class="mono">${esc((fp.inputs_sha256||"").slice(0,16))}…</span> · evidence index <span class="mono">${fp.evidence_index_sha256?esc(fp.evidence_index_sha256.slice(0,16))+"…":"none"}</span></p>`;
+  h+=`<div class="warnbox" style="margin-top:8px">${esc(s.calibration_note)}</div>`;
+  if(s.synthetic)h+=`<div class="synthetic">SYNTHETIC: this ranking is computed on invented inputs with the committed demo model.</div>`;
+  b.innerHTML=h;
+}
+
+function renderLock(v){
+  const s=v.shortlist||{};const b=$("lock-body");
+  if(v.locked&&v.lock){
+    const k=v.lock;
+    b.innerHTML=`<div class="okbox"><b>Locked.</b> Picks frozen by content hash.</div>`+
+      `<div class="tiles"><div class="tile"><div class="v mono">${(k.picks.binding_baseline_top3||[]).map(esc).join(", ")}</div><div class="k">binding-only top 3</div></div>`+
+      `<div class="tile"><div class="v mono">${(k.picks.qhl_top3||[]).map(esc).join(", ")}</div><div class="k">QHL top 3</div></div></div>`+
+      `<p class="fine">Picks SHA-256: <span class="mono">${esc(k.picks_sha256)}</span> · model <span class="mono">${esc(k.picks.model_version)}</span>${k.synthetic?' · <span class="tag syn">synthetic</span>':""}</p>`+
+      `<p class="fine">${esc(k.note)}</p>`;
+    return;
+  }
+  if(!s.supported){
+    b.innerHTML=`<p class="fine">The shortlist can be frozen only where the numerical comparison is supported (every candidate carries at least the predicted-binding input).</p>`;
+    return;
+  }
+  b.innerHTML=`<p>Freeze the two shortlists (candidate ids only) by content hash <b>before any outcome is read</b>. Write-once: a second attempt is refused. Changing evaluation outcomes cannot change a frozen prediction; re-fitting the model on new <i>training</i> data would.</p>`+
+    `<div class="bar"><button class="primary" id="do-lock" type="button">Freeze the shortlist picks</button></div>`;
+  $("do-lock").addEventListener("click",doLock);
+}
+async function doLock(){
+  showError("");toast("Freezing…");
+  try{render(await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/lock",{method:"POST",body:"{}"}));toast("Locked.");}
+  catch(e){showError(e.message);}
+}
+
+async function importKind(kind,input){
+  const f=input.files[0];if(!f){return;}
+  showError("");
+  try{
+    const text=await f.text();let data;
+    try{data=JSON.parse(text);}catch(e){throw new Error("That file is not valid JSON. Import a coded JSON file like the examples in experiments/vaccine-case-1/examples/.");}
+    const v=await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/import",{method:"POST",body:JSON.stringify({kind,data})});
+    v._notice=(v.notice&&v.notice.note)||"Imported. Open the matrix below to see what was interpretable.";
+    render(v);toast(`${kind} imported (${(v.notice&&v.notice.records)||0} record(s)).`);
+  }catch(e){showError(e.message);toast(e.message);}
+  input.value="";await loadList();
+}
+
+$("go-demo").addEventListener("click",openDemo);$("side-demo").addEventListener("click",openDemo);
+$("go-create").addEventListener("click",startCreate);$("side-create").addEventListener("click",startCreate);
+function startCreate(){show("create");for(const id of ["new-patient","new-title","new-tumour","new-spec","new-time"])$(id).value="";$("new-syn").checked=false;$("new-patient").focus();}
+$("new-cancel").addEventListener("click",()=>current?openCase(current):show("welcome"));
+$("new-go").addEventListener("click",async()=>{
+  const patient=$("new-patient").value.trim();if(!patient){toast("Enter a patient / case code.");return;}
+  try{
+    const v=await api("/api/vaccine-cases/create",{method:"POST",body:JSON.stringify({
+      patient,title:$("new-title").value.trim()||patient,tumour_type:$("new-tumour").value.trim(),
+      specimen:$("new-spec").value.trim(),collection_time:$("new-time").value.trim(),synthetic:$("new-syn").checked})});
+    current=v.meta.case_id;try{history.replaceState(null,"","#"+current);}catch(e){}render(v);await loadList();
+  }catch(e){toast(e.message);}
+});
+for(const [id,kind] of [["u-rna","rna"],["u-display","display"],["u-tcell","tcell"],["u-prepost","prepost"],["u-candidates","candidates"],["u-features","features"]])
+  $(id).addEventListener("change",e=>importKind(kind,e.target));
+
+(async()=>{
+  await loadList();
+  const id=location.hash.slice(1);
+  if(id&&(cases.some(c=>c.case_id===id)))await openCase(id);else show("welcome");
+})();
+</script>
+</body>
+</html>
