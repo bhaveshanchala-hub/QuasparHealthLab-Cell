@@ -226,8 +226,10 @@ function renderImport(v){
   $("import-note").textContent=v._notice||"";
 }
 
-const CELL=(st,call)=>{
-  if(st==="measured"&&call==="positive")return["ok","Measured: yes"];
+const SUBTYPE_LAB={newly_detected:"newly detected",amplified:"amplified",no_response:"no response"};
+const CELL=(st,call,subtype)=>{
+  if(st==="measured"&&call==="positive"){
+    const s=SUBTYPE_LAB[subtype];return["ok",s?("Measured: yes — "+s):"Measured: yes"];}
   if(st==="measured"&&call==="negative")return["neutral","Measured: no"];
   if(st==="measured"&&call==="uninterpreted")return["wait","Measured (not interpreted)"];
   if(st==="measured")return["ok","Measured"];
@@ -238,7 +240,7 @@ const CELL=(st,call)=>{
 };
 function cellHtml(cell){
   if(!cell)return '<span class="tag neutral">Unknown</span>';
-  const [cls,lab]=CELL(cell.state,cell.call);
+  const [cls,lab]=CELL(cell.state,cell.call,cell.subtype);
   const bits=[];
   if(cell.assay)bits.push(esc(cell.assay));
   if(cell.specimen)bits.push("specimen "+esc(cell.specimen));

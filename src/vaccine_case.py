@@ -153,16 +153,40 @@ def _unknown_cell(assay_kind, reason, time_point=None):
     ])
 
 
+# A documented study classification (question 4) -> (call, subtype). Newly-detected, amplified (a pre-existing
+# response increased), and tested-with-no-response are kept DISTINCT. Synonyms are accepted and normalised.
+_INDUCED_CALL_MAP = {
+    "new": ("positive", "newly_detected"),
+    "newly_detected": ("positive", "newly_detected"),
+    "newly detected": ("positive", "newly_detected"),
+    "de_novo": ("positive", "newly_detected"),
+    "increase": ("positive", "amplified"),
+    "increased": ("positive", "amplified"),
+    "amplified": ("positive", "amplified"),
+    "boosted": ("positive", "amplified"),
+    "none": ("negative", "no_response"),
+    "no_response": ("negative", "no_response"),
+    "no response": ("negative", "no_response"),
+    "tested_no_response": ("negative", "no_response"),
+    "negative": ("negative", "no_response"),
+}
+_INDUCED_SUBTYPE_PHRASE = {"newly_detected": "newly detected", "amplified": "amplified (pre-existing "
+                           "response increased)"}
+
+
 def _induced_cell(rec, recognized_before_call):
-    """Vaccine-induced response (question 4): newly detected OR increased after vaccination vs a paired
-    pre-vaccination baseline. REFUSED without a paired baseline. A bare post-vaccination number with no
-    documented positivity call is 'measured (uninterpreted)', never an induction claim. Pooled-only -> group."""
+    """Vaccine-induced response (question 4): newly detected OR amplified after vaccination vs a paired
+    pre-vaccination baseline. An EXPLICIT study classification (induced_call) is honored WITH its source even
+    when the authors released categories rather than raw paired values. Otherwise a numeric post>pre call is
+    made ONLY when a documented positivity threshold is present; a bare post-vaccination number with no
+    documented call and no threshold is 'measured, interpretation unavailable', never an induction claim.
+    REFUSED (unknown) without a paired baseline and without an explicit study call. Pooled-only -> group."""
     assay = "paired pre/post T-cell assay"
     if rec is None:
         return _unknown_cell(assay, "Not individually assayed after vaccination.", "post-vaccination")
     if rec.get("pooled_only"):
         c = OrderedDict([
-            ("state", "group"), ("call", "pool_level"),
+            ("state", "group"), ("call", "pool_level"), ("subtype", "pooled"),
             ("result", "A pooled post-vaccination response was measured; it belongs to the pool until the "
                        "individual candidate is deconvoluted."),
             ("assay", rec.get("assay") or assay), ("time_point", "post-vaccination"),
@@ -173,50 +197,82 @@ def _induced_cell(rec, recognized_before_call):
     pre = _num_or_none(rec.get("prevax"))
     post = _num_or_none(rec.get("postvax"))
     has_baseline = ("prevax" in rec and rec.get("prevax") is not None)
+    has_threshold = ("threshold" in rec and rec.get("threshold") is not None)
     meas = OrderedDict([(k, rec.get(k)) for k in ("prevax", "postvax", "units", "threshold") if k in rec])
     meas["t_cell_source"] = rec.get("t_cell_source")
-    if not has_baseline:
-        # No paired baseline: a post-vax response cannot be called "new" or "increased".
+
+    # (1) An explicit study classification wins, and is honored with its source even without raw paired values.
+    raw_call = rec.get("induced_call")
+    if raw_call is not None:
+        key = str(raw_call).strip().lower()
+        if key not in _INDUCED_CALL_MAP:
+            raise CaseError(f"induced_call for candidate {rec.get('candidate_id')!r} must be one of "
+                            f"{sorted(set(_INDUCED_CALL_MAP))}/null, got {raw_call!r}.")
+        call_val, subtype = _INDUCED_CALL_MAP[key]
+        src = " (study classification)" if not (has_baseline and post is not None) else ""
+        if call_val == "positive":
+            return OrderedDict([
+                ("state", "measured"), ("call", "positive"), ("subtype", subtype),
+                ("result", f"Vaccine-induced response {_INDUCED_SUBTYPE_PHRASE[subtype]} after "
+                           f"vaccination{src}."),
+                ("assay", rec.get("assay") or assay),
+                ("time_point", "paired pre/post" if (has_baseline and post is not None) else "post-vaccination"),
+                ("t_cell_source", rec.get("t_cell_source")), ("measurements", meas),
+                ("specimen", rec.get("specimen")), ("sources", _rec_sources(rec)),
+                ("source_refs", _rec_refs(rec)), ("note", None)])
         return OrderedDict([
-            ("state", "unknown"), ("call", None),
+            ("state", "measured"), ("call", "negative"), ("subtype", "no_response"),
+            ("result", f"Individually tested after vaccination; no newly detected or amplified response{src}."),
+            ("assay", rec.get("assay") or assay),
+            ("time_point", "paired pre/post" if (has_baseline and post is not None) else "post-vaccination"),
+            ("t_cell_source", rec.get("t_cell_source")), ("measurements", meas),
+            ("specimen", rec.get("specimen")), ("sources", _rec_sources(rec)),
+            ("source_refs", _rec_refs(rec)), ("note", None)])
+
+    # (2) No explicit call and no paired baseline: a response cannot be called "new" or "amplified".
+    if not has_baseline:
+        return OrderedDict([
+            ("state", "unknown"), ("call", None), ("subtype", None),
             ("result", "No paired pre-vaccination baseline for this candidate/assay, so a newly-detected or "
-                       "increased response cannot be established" + (" (a post-vaccination reading is shown "
+                       "amplified response cannot be established" + (" (a post-vaccination reading is shown "
                        "but not interpreted)." if post is not None else ".")),
             ("assay", rec.get("assay") or assay), ("time_point", "post-vaccination"),
             ("t_cell_source", rec.get("t_cell_source")), ("measurements", meas),
             ("specimen", rec.get("specimen")), ("sources", _rec_sources(rec)),
             ("source_refs", _rec_refs(rec)),
             ("note", "Missing baseline — induced-response question left unknown.")])
-    call = rec.get("induced_call")
-    if call not in (None, "new", "increase", "none"):
-        raise CaseError(f"induced_call for candidate {rec.get('candidate_id')!r} must be one of "
-                        f"new/increase/none/null, got {call!r}.")
-    if call is None and (pre is None or post is None):
+
+    # (3) Baseline present but either no post reading OR no documented threshold: measured, not interpretable.
+    if post is None or not has_threshold:
+        reason = ("no post-vaccination reading" if post is None else
+                  "no documented positivity threshold or study call")
         return OrderedDict([
-            ("state", "measured"), ("call", "uninterpreted"),
-            ("result", "Pre/post readings present but no documented positivity call; shown, not interpreted."),
+            ("state", "measured"), ("call", "uninterpreted"), ("subtype", None),
+            ("result", f"Measured, interpretation unavailable: pre/post readings present but {reason}, so a "
+                       f"newly-detected or amplified response cannot be established. Both readings are shown."),
             ("assay", rec.get("assay") or assay), ("time_point", "paired pre/post"),
             ("t_cell_source", rec.get("t_cell_source")), ("measurements", meas),
             ("specimen", rec.get("specimen")), ("sources", _rec_sources(rec)),
-            ("source_refs", _rec_refs(rec)), ("note", None)])
-    # Decide the call: an explicit trial call wins; else numeric post>pre+threshold with a stated threshold.
-    thr = _num_or_none(rec.get("threshold")) or 0.0
-    if call is None:
-        positive = (post is not None and pre is not None and post > pre + thr)
-        new = positive and (pre == 0)
-        call = ("new" if new else "increase") if positive else "none"
-    if call in ("new", "increase"):
-        kind = "newly detected" if call == "new" else "increased"
+            ("source_refs", _rec_refs(rec)),
+            ("note", "No documented threshold/call — numeric change left uninterpreted.")])
+
+    # (4) Baseline, post reading and a DOCUMENTED threshold: a numeric post>pre+threshold call is defensible.
+    thr = _num_or_none(rec.get("threshold"))
+    positive = post > pre + thr
+    if positive:
+        subtype = "newly_detected" if pre == 0 else "amplified"
         return OrderedDict([
-            ("state", "measured"), ("call", "positive"),
-            ("result", f"Vaccine-induced response {kind} after vaccination vs the pre-vaccination baseline."),
+            ("state", "measured"), ("call", "positive"), ("subtype", subtype),
+            ("result", f"Vaccine-induced response {_INDUCED_SUBTYPE_PHRASE[subtype]} after vaccination vs the "
+                       f"pre-vaccination baseline (post {post} > pre {pre} + threshold {thr})."),
             ("assay", rec.get("assay") or assay), ("time_point", "paired pre/post"),
             ("t_cell_source", rec.get("t_cell_source")), ("measurements", meas),
             ("specimen", rec.get("specimen")), ("sources", _rec_sources(rec)),
             ("source_refs", _rec_refs(rec)), ("note", None)])
     return OrderedDict([
-        ("state", "measured"), ("call", "negative"),
-        ("result", "Individually tested after vaccination; no newly detected or increased response."),
+        ("state", "measured"), ("call", "negative"), ("subtype", "no_response"),
+        ("result", "Individually tested after vaccination; no newly detected or amplified response "
+                   f"(post {post} did not exceed pre {pre} + threshold {thr})."),
         ("assay", rec.get("assay") or assay), ("time_point", "paired pre/post"),
         ("t_cell_source", rec.get("t_cell_source")), ("measurements", meas),
         ("specimen", rec.get("specimen")), ("sources", _rec_sources(rec)),

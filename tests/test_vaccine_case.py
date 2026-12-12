@@ -131,6 +131,71 @@ def test_pooled_only_is_group_level():
             "pooled candidate must be listed under pool_results")
 
 
+def test_tiny_numeric_increase_without_threshold_is_not_positive():
+    """Reproduction of the reported defect: pre=10.00, post=10.01, no documented threshold and no study call.
+    A bare numeric increase must NOT be called a positive vaccine-induced response; both readings are shown
+    and the cell is 'measured, interpretation unavailable'."""
+    store = _store()
+    case = store.create(title="t", patient="CASE01", tumour_type="mel", specimen="SYNTHETIC-tumour")
+    for kind in ("rna", "display", "tcell", "candidates"):
+        case.import_json(kind, _example(kind))
+    case.import_json("prepost", {"patient": "CASE01", "specimen": "SYNTHETIC-tumour",
+                                 "records": [{"candidate_id": "SYNTHETIC-CASE01-C00",
+                                              "prevax": 10.00, "postvax": 10.01}]})
+    v = case.view()
+    row = next(r for r in v["matrix"]["candidates"] if r["candidate_id"] == "SYNTHETIC-CASE01-C00")
+    ind = row["induced_after"]
+    _assert(ind["call"] != "positive",
+            "a tiny numeric increase with no documented threshold/call must not be an induction-positive")
+    _assert(ind["call"] == "uninterpreted" and ind["state"] == "measured",
+            "it must be 'measured, interpretation unavailable'")
+    _assert(ind["measurements"].get("prevax") == 10.00 and ind["measurements"].get("postvax") == 10.01,
+            "both readings must be preserved and shown")
+    _assert("interpretation unavailable" in ind["result"].lower(),
+            "the cell must say interpretation is unavailable")
+
+
+def test_documented_threshold_enables_a_numeric_call():
+    """With a documented positivity threshold, a numeric post>pre+threshold call is defensible."""
+    store = _store()
+    case = store.create(title="t", patient="CASE01", tumour_type="mel", specimen="SYNTHETIC-tumour")
+    for kind in ("rna", "display", "tcell", "candidates"):
+        case.import_json(kind, _example(kind))
+    case.import_json("prepost", {"patient": "CASE01", "specimen": "SYNTHETIC-tumour",
+                                 "records": [{"candidate_id": "SYNTHETIC-CASE01-C00",
+                                              "prevax": 0, "postvax": 50, "threshold": 10}]})
+    v = case.view()
+    row = next(r for r in v["matrix"]["candidates"] if r["candidate_id"] == "SYNTHETIC-CASE01-C00")
+    ind = row["induced_after"]
+    _assert(ind["call"] == "positive" and ind["subtype"] == "newly_detected",
+            "pre=0, post=50 over threshold 10 is a newly-detected positive")
+
+
+def test_study_category_honored_without_raw_paired_values():
+    """When authors release categories rather than raw paired values, an explicit induced_call is honored WITH
+    its source, and newly-detected / amplified / no-response stay distinct."""
+    store = _store()
+    case = store.create(title="t", patient="CASE01", tumour_type="mel", specimen="SYNTHETIC-tumour")
+    for kind in ("rna", "display", "tcell", "candidates"):
+        case.import_json(kind, _example(kind))
+    case.import_json("prepost", {"patient": "CASE01", "specimen": "SYNTHETIC-tumour",
+                                 "records": [
+                                     {"candidate_id": "SYNTHETIC-CASE01-C00", "induced_call": "newly_detected",
+                                      "source": {"citation": "Study X", "doi": "10.0/x"}},
+                                     {"candidate_id": "SYNTHETIC-CASE01-C01", "induced_call": "amplified",
+                                      "source": {"citation": "Study X", "doi": "10.0/x"}},
+                                     {"candidate_id": "SYNTHETIC-CASE01-C02", "induced_call": "no_response",
+                                      "source": {"citation": "Study X", "doi": "10.0/x"}}]})
+    v = case.view()
+    by = {r["candidate_id"]: r["induced_after"] for r in v["matrix"]["candidates"]}
+    nd, amp, nr = by["SYNTHETIC-CASE01-C00"], by["SYNTHETIC-CASE01-C01"], by["SYNTHETIC-CASE01-C02"]
+    _assert(nd["call"] == "positive" and nd["subtype"] == "newly_detected", "newly_detected honored as positive")
+    _assert(amp["call"] == "positive" and amp["subtype"] == "amplified", "amplified honored as positive")
+    _assert(nr["call"] == "negative" and nr["subtype"] == "no_response", "no_response honored as negative")
+    _assert(nd["subtype"] != amp["subtype"], "newly-detected and amplified must stay distinct")
+    _assert(nd["sources"], "the study classification must carry its source")
+
+
 # --------------------------------------------------------------------------- guards
 def test_wrong_patient_record_is_rejected():
     store = _store()
@@ -330,6 +395,9 @@ def main():
         test_untested_candidate_stays_unknown,
         test_missing_baseline_leaves_induced_unknown,
         test_pooled_only_is_group_level,
+        test_tiny_numeric_increase_without_threshold_is_not_positive,
+        test_documented_threshold_enables_a_numeric_call,
+        test_study_category_honored_without_raw_paired_values,
         test_wrong_patient_record_is_rejected,
         test_specimen_not_in_case_is_rejected,
         test_import_rejects_non_dict,
