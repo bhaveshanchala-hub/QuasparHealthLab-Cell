@@ -204,6 +204,67 @@ inputs) flips the same audit to feasible, so the verdict is data-driven, not har
 `python src/sahin2026_retro.py data-request` prints the smallest request for the missing prediction inputs;
 the response category stays outcome-side.
 
+## Held-out evaluation inside one published cohort (Zhao et al. 2026)
+
+The Sahin retrospective test is **infeasible** because that table carries outcomes but no per-target
+prediction inputs. The Zhao et al. 2026 cohort (Frontiers in Immunology, DOI
+10.3389/fimmu.2026.1829509.s001, Supplementary Table 1, sheet S1) is the one published, licensed table that
+carries **both**: 2,317 CD8+ neoantigen peptides across 352 patients, each with its post-vaccination ELISPOT
+response (the outcome) **and** the per-peptide prediction-time predictors (MHCflurry/BigMHC/MixMHCpred
+presentation, NetMHCstabpan stability, NetChop/NetCTLpan processing, TAP). It is a **separately versioned
+endpoint** — `qhl-vaccine-zhao-elspot-model/1`, kept distinct from the TESLA existing-recognition model and
+the Sahin paired-response case — because it predicts a *different* quantity: the authors' post-vaccination
+assay response among already-selected, vaccinated targets.
+
+**This is a held-out evaluation WITHIN one published cohort, not independent external validation and not a
+claim of patient benefit.** It ranks existing recognition/response propensity among targets that were already
+chosen and vaccinated; it says nothing about newly *induced* responses or clinical outcome.
+
+The experiment is **pre-registered before any weight is fit** (`docs/zhao-eval-plan.md`, mirrored in
+`src/zhao_eval.py::plan()`, committed in a prior commit): a 30% held-out split **by whole patient** (seeded,
+repeat records from a patient kept together), one primary endpoint (ELISPOT response), a binding-only
+comparator (MHCflurryBA affinity, lower nM = stronger), budget **3**, eligibility (a prediction-time binding
+value must be present), deterministic tie handling (stronger binder, then lower source row), the retrieval
+exclusion (the Zhao study and overlapping reports are kept out of prediction), and the **improvement rule
+that would justify showing the learned ranking by default**: at least **+5 coverage points** *and* a paired
+95% bootstrap interval that excludes 0. Eight orphan worksheet rows (1614–1621) with no patient ID and no
+ID-cell merge are attributed to the preceding patient, and that one patient (**219**) is **excluded from the
+primary analysis and disclosed**. The response ratio is used **only** on the outcome side; every predictor's
+unit and direction is documented in `src/zhao2026.py::PREDICTORS`. Tumour RNA abundance is **unavailable** in
+this cohort, so that predictor is absent by construction.
+
+A simple non-negative ridge-logistic model is fit on the **development** patients using only prediction-time
+variables (preprocessing fit and the single L2 chosen by 5-fold patient-grouped CV **within** development);
+the learned coefficients, training patients, feature definitions and model hash are recorded at runtime only
+(weights are never committed). Both methods' picks are **frozen before** the held-out outcomes are revealed,
+then scored **once**.
+
+**Result (held-out, scored once): a negative result.** Among the **80** held-out patients with more than
+three eligible targets, binding-only put a responsive target in the top three for **0.250** of patients and
+the learned ranking for **0.275** — a difference of **+2.5 points** (3 gained, 1 lost, 76 ties), paired 95%
+interval **[−2.5, +7.5]**, which includes 0 and is below the pre-registered +5-point bar. **So binding-only
+stays the default method and the negative result is published, not hidden.** The 11 held-out patients with
+≤3 eligible targets are reported separately (both methods pick every eligible target there, so the top-three
+comparison does not apply). The real run reproduces exactly (same split, frozen picks, coefficients and model
+hash on a second run).
+
+**In the app** (`/vaccine-cases` → **Learned vs binding (Zhao 2026)**), a researcher opens **one held-out
+example** and sees both frozen top-three shortlists side by side, which measured ELISPOT outcomes each
+recovered, and a trace from every result to its Zhao S1 **source worksheet row and peptide id**. The score is
+labelled an **ordinal RANK**, not a probability, because calibration has not been evaluated. The default
+example is a *gained* patient (soft-tissue sarcoma, patient 3): the learned ranking's third pick is a weak
+binder (222.66 nM) that **is** a measured responder (ELISPOT ratio 2.55), which the binding-only top three —
+the three strongest binders — misses. The headline tiles and the decision line make the negative verdict and
+the binding default explicit. When the licensed workbook is absent, the section shows the pre-registered plan
+and states the data are not present on this machine.
+
+```bash
+python src/zhao_eval.py plan                     # the frozen pre-registration (no workbook needed)
+python src/zhao2026.py reconcile                 # 2,317 targets · 352 patients · 313 responders (workbook)
+python src/zhao_eval.py example                  # one held-out example for the case page (workbook)
+python src/zhao_eval.py run --out eval/result.json  # fit on dev, freeze picks, score held-out once (workbook)
+```
+
 ## Files
 
 | File | What it is |
@@ -222,6 +283,11 @@ the response category stays outcome-side.
 | `experiments/vaccine-case-1/sahin2026-retro-plan.json` | The retrospective pre-registration (eligible pool, endpoint, mapping, budget 3, baseline, missing-data policy, retrieval exclusion, single locked scoring pass), committed before any outcome join. |
 | `tests/test_sahin2026_retro.py` | 6 regression tests (pre-registration complete, retrieval exclusion, Sahin fixture infeasible + exact missing columns, positive control feasible, data request). |
 | `tests/test_vaccine_part3.py` | 4 regression tests (wrong-patient feature upload rejected on page + in retro audit; correctly-scoped feature joins; partially-labelled patient withholds ranking and coverage explains; outcome-without-input is not comparable). |
-| `src/vaccine_cases.html` | The `/vaccine-cases` page (published + authentic examples, coverage line, pending state). |
+| `src/zhao2026.py` | Reproducible importer for Zhao et al. 2026 Supplementary Table 1 (sheet S1): workbook-hash guard, merge-aware patient/cancer-type forward-fill, exact reconciliation (2,317 targets · 352 patients · 313 responders, with the 55 "≥5.0" sentinels meeting threshold), orphan rows 1614–1621 attributed to the preceding patient with patient 219 disclosed/excluded, every predictor's unit and direction, and the separately versioned `qhl-vaccine-zhao-elspot-model/1` endpoint. |
+| `tests/test_zhao2026.py` | 10 regression tests (CI-safe model fit/verify/cross-model-rejection on synthetic targets; workbook-gated reconciliation that is skipped when the licensed workbook is absent). |
+| `docs/zhao-eval-plan.md` | The human-readable pre-registration of the held-out evaluation (split, endpoint, comparator, eligibility, tie handling, improvement rule, exclusions), committed before any weight was fit. |
+| `src/zhao_eval.py` | The held-out evaluation: `plan()` (frozen pre-registration), whole-patient split, dev-only fit with patient-grouped CV, frozen picks, single scoring pass, paired bootstrap interval, the decision rule, and the case-page payload (`held_out_example`, `case_page_payload`) with source-row traces and RANK labelling. |
+| `tests/test_zhao_eval.py` | 11 regression tests (plan fields, deterministic whole-patient split, prediction-time eligibility, tie handling, synthetic run wiring + reproducibility, Part 4 example traceability / rank label / recovered-outcome accounting / binding-default / workbook-absent degradation, and a workbook-gated real-run check that the published negative result reproduces). |
+| `src/vaccine_cases.html` | The `/vaccine-cases` page (published + authentic examples, coverage line, pending state, and the **Learned vs binding (Zhao 2026)** held-out-evaluation section). |
 | `tests/test_vaccine_case.py` | 27 regression tests (matrix, guards, invariants, decision metric, export, defensible response labels, real-vs-synthetic model selection, provenance-before-join, case↔CLI parity). |
 | `tests/browser_vaccine_case.cjs` | Optional Playwright walkthrough (clean install → published → demo → lock → export → guard → restart). |

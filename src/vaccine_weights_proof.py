@@ -22,6 +22,7 @@ CPU-only. Run:
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 from collections import OrderedDict
@@ -266,7 +267,13 @@ def prove(work_dir, python_exe=None):
     model_path = vc.real_model_path()
     real, status = vc.real_model_diagnosis()
     real_available = real is not None
-    store = vc.VaccineCaseStore(work_dir / "vaccine-cases")
+    # The proof is a repeatable demonstration: start from a clean store each run so re-running the proof
+    # twice into the same work-dir (the "run it twice, then restart" acceptance) never collides on a
+    # previously created coded case. The work-dir is the proof's own scratch area.
+    cases_dir = work_dir / "vaccine-cases"
+    if cases_dir.exists():
+        shutil.rmtree(cases_dir)
+    store = vc.VaccineCaseStore(cases_dir)
 
     # ALWAYS: prove the fix — a deterministic placeholder is isolated to a fixture and rejected everywhere.
     rejection = _placeholder_rejection(work_dir, python_exe, store)
