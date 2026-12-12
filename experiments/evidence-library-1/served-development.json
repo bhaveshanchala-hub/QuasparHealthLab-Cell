@@ -1,0 +1,79 @@
+{
+  "format": "qhl-served-evidence-search/1",
+  "split": "dev",
+  "library_version": "1.0.0",
+  "model_sha256": "194aa3adfae7861344949e50824cdf81862961fb7bd13d0ee1736ec467d0d598",
+  "questions_sha256": "72e082267d072152d525773bfd6a37f2d4763d3892e62781f59906b1e43989d9",
+  "published_dev_test_question_id_overlap": 0,
+  "selected_question_ids_found_in_fitting": 63,
+  "split_history": "Development questions were used for fitting.",
+  "scope": "Unfiltered Evidence Library 1 search, default result limit. Automated keys. A correct answer requires the first returned claim to match an accepted claim. A correct refusal requires an empty accepted-claim set. Closest entries displayed after a refusal are not answers.",
+  "metric_format": "Rates are [count, denominator]. Wilson intervals are descriptive question-level bounds and do not account for study-family clustering.",
+  "served_method": "kg_guarded",
+  "historical_offline_benchmark_correct": {
+    "kg_guarded": [
+      51,
+      63
+    ],
+    "keyword": [
+      41,
+      63
+    ]
+  },
+  "served": {
+    "overall_correct": [
+      52,
+      63
+    ],
+    "overall_wilson_ci95": [
+      0.714,
+      0.9
+    ],
+    "answered_with_accepted_first_claim_among_answerable": [
+      43,
+      50
+    ],
+    "declined_among_unanswerable": [
+      9,
+      13
+    ],
+    "accepted_first_claim_among_answers_given": [
+      43,
+      53
+    ],
+    "answers_given_among_all": [
+      53,
+      63
+    ]
+  },
+  "bm25_with_frozen_keyword_threshold": {
+    "overall_correct": [
+      41,
+      63
+    ],
+    "overall_wilson_ci95": [
+      0.528,
+      0.757
+    ],
+    "answered_with_accepted_first_claim_among_answerable": [
+      40,
+      50
+    ],
+    "declined_among_unanswerable": [
+      1,
+      13
+    ],
+    "accepted_first_claim_among_answers_given": [
+      40,
+      62
+    ],
+    "answers_given_among_all": [
+      62,
+      63
+    ]
+  },
+  "paired_counts": {
+    "served_only_correct": 11,
+    "bm25_only_correct": 0
+  }
+}

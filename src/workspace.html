@@ -89,23 +89,28 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 .ev-src{font-size:.8rem;color:var(--muted)}.ev-empty{color:var(--muted)}
 .hx-metric{display:inline-flex;flex-direction:column;gap:2px;margin:0 22px 8px 0}.hx-metric .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}.hx-metric .k{font-size:.78rem;color:var(--muted)}
 .hx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:720px){.hx-two{grid-template-columns:1fr}}
+#ev-form .mc-pickrow{align-items:end;margin:10px 0}
+#ev-form label{max-width:100%}#ev-form input[type=text]{width:min(100%,29rem);box-sizing:border-box}
+#ev-query{display:block}#ev-results{overflow-wrap:anywhere}
+body.evidence-mode .assay-controls,body.evidence-mode #synthetic{display:none}
+body.evidence-mode.synthetic-session main{outline:none}
   .dr-by-source { margin: 4px 0; padding: 4px 6px; border-left: 2px solid var(--line, #d0d7de); }
   .dr-source-line { margin: 2px 0; }
 </style>
 <header><span class="mark" aria-hidden="true">H</span><span class="brand">Helios Lab</span><span> / Quaspar Health Lab · research workspace</span></header>
 <main>
 <h1>Helios Lab</h1>
-<p class="summary">An open-source oncology research workspace. Helios ranks a small panel of candidates for a coded tumor population, turns that ranking into a shortlist that fits the bench, and shows the evidence behind every claim. Research prototype: files stay on this machine; nothing here is a treatment recommendation.</p>
+<p class="summary assay-controls">An open-source oncology research workspace. Helios ranks a small panel of candidates for a coded tumor population, turns that ranking into a shortlist that fits the bench, and shows the evidence behind every claim. Research prototype: files stay on this machine; nothing here is a treatment recommendation.</p>
 <div id="synthetic" class="syn-flag" role="note" hidden></div>
 <div id="message" class="alert" role="alert" hidden></div>
-<section class="bar panel" aria-label="Session">
+<section class="bar panel assay-controls" aria-label="Session">
 <button id="load-published" class="primary">Load published experiment</button>
 <button id="load-example" class="plain">Load synthetic example</button>
 <div><b class="fine" id="mode-label">Blinded mode</b> <span class="buttons" role="group" aria-labelledby="mode-label"><button id="mode-blinded" aria-pressed="true">On</button><button id="mode-open" aria-pressed="false">Off</button></span></div>
 <button id="new-session" class="plain">New session</button>
 <span id="model-line" class="fine"></span>
 </section>
-<details class="panel pad" style="margin-bottom:12px"><summary>Example files: a published experiment (real GDSC2 data) and a synthetic one</summary>
+<details class="panel pad assay-controls" style="margin-bottom:12px"><summary>Example files: a published experiment (real GDSC2 data) and a synthetic one</summary>
 <p class="fine"><b>Published experiment.</b> A public GDSC2 release 8.5 experiment: one drug, two cell lines of one tissue, one dose, every DMSO and blank well of their plates. QHL stores its layout but no reading: "Load published experiment" asks for the official archive from Sanger, checks it by SHA-256 and extracts the wells on this machine. It is not blinded (the outcomes were public before any prediction). These files hold no reading:</p>
 <ul id="published-list" class="tight"></ul>
 <p class="fine"><b>Synthetic example.</b> Synthetic values and coded identifiers, to see the expected formats. "Load synthetic example" loads the first six in the order a blinded experiment runs: inputs, seal, outcomes.</p>
@@ -114,7 +119,7 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 </details>
 <nav class="bar panel" aria-label="Workspace sections"><div class="nav-groups">
 <span class="buttons" role="group" aria-label="Helios Lab">
-<button id="tab-mycase" class="hx" data-tab="mycase" aria-pressed="true">My case</button><button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="false">Demo candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Demo study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button><button id="tab-neo" class="hx" data-tab="neo" aria-pressed="false">Neoantigens</button><button id="tab-biology" class="hx" data-tab="biology" aria-pressed="false">Biology</button></span>
+<button id="tab-mycase" class="hx" data-tab="mycase" aria-pressed="true">My case</button><button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="false">Demo candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Demo study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button><button id="tab-neo" class="hx" data-tab="neo" aria-pressed="false">Neoantigens</button><button id="tab-evidence" class="hx" data-tab="evidence" aria-pressed="false">Evidence brief</button><button id="tab-biology" class="hx" data-tab="biology" aria-pressed="false">Biology</button></span>
 <span class="nav-sep" aria-hidden="true"></span>
 <span class="hgroup-label">Research tools</span>
 <span class="buttons" role="group" aria-label="Research tools">
@@ -231,6 +236,35 @@ C05,Abemaciclib,2,120</textarea></label>
 <div id="neo-input-err" class="fine"></div></details>
 </section>
 
+<section id="panel-evidence" class="panel pad helios" hidden aria-labelledby="ev-title">
+<h2 id="ev-title">Evidence brief</h2>
+<p>Search published findings, inspect the cited passages and save the evidence for your research question. Add a compound or gene to require its exact wording in each passage.</p>
+<form id="ev-form">
+<div class="mc-pickrow">
+<label>Research question <input id="ev-query" required type="text" maxlength="600" size="60" aria-label="Question for the evidence library" placeholder="e.g. Does a high mutation count predict benefit in every cancer type?"></label>
+<label class="fine">Topic <select id="ev-domain" aria-label="Topic"><option value="">All topics</option></select></label>
+<label class="fine"><input id="ev-primary" type="checkbox"> Primary research only</label>
+</div>
+<div class="mc-pickrow">
+<label class="fine">Required phrase in source passage <input id="ev-term-1" maxlength="150" placeholder="optional"></label>
+<label class="fine">Second required phrase <input id="ev-term-2" maxlength="150" placeholder="optional"></label>
+<button id="ev-ask" class="primary" type="submit">Search sources</button>
+</div>
+</form>
+<div id="ev-flag" class="syn-flag" role="note" hidden></div>
+<div id="ev-results" aria-live="polite"></div>
+<button id="ev-export" class="plain" type="button" hidden>Download evidence brief (.txt)</button>
+<details class="panel pad" style="margin-top:12px"><summary>How often does this search return an accepted source?</summary>
+<div class="mc-banner" id="ev-head"></div>
+<div id="ev-product-score"></div>
+<details><summary>Compare retrieval methods on the original benchmark</summary><div id="ev-benchmark"></div></details>
+</details>
+<details class="panel pad" style="margin-top:8px"><summary>What a prospective, blinded test of Helios would need</summary>
+<div id="ev-audit"></div>
+</details>
+
+</section>
+
 <section id="panel-biology" class="panel pad helios" hidden aria-labelledby="bio-title">
 <h2 id="bio-title">Biology explainer <span class="mc-pill">research view</span></h2>
 <p class="helios-sub">Read a cancer-vaccine study and explain the biology of a <b>coded tumor case</b>, with evidence you can inspect. Pick a candidate and a biological question: Helios gives a plain-English answer, what was measured in <i>this</i> patient, what comes from <i>other</i> research, what remains unknown, and the exact source passage. A newly-detected claim requires a pre-vaccination baseline; when the only evidence is a pooled result, the individual candidate's outcome is left unknown.</p>
@@ -246,25 +280,7 @@ C05,Abemaciclib,2,120</textarea></label>
 <p class="fine">This measures evidence selection and hygiene, kept <b>separate</b> from patient-level prediction accuracy (experiments/vaccine-induced-1). Whole trials and their follow-ups (Sahin 2017, Hilf 2019, Hu 2021) are reserved for the test split.</p>
 </details>
 
-<hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
-<h3 id="ev-title">Evidence library <span class="mc-pill">sourced claims</span></h3>
-<p class="helios-sub">Ask a question about tumor genetics, RNA and protein measurements, heterogeneity, antigen presentation, immune recognition, the tumor microenvironment, immune assays or clinical endpoints. Helios answers only from claims whose supporting sentence was checked against the cited source, shows the study population, measurement, strength of evidence, limitations and any contradictory finding, and says so when the library has no answer.</p>
-<div class="mc-banner" id="ev-head" role="note"></div>
-<div class="mc-pickrow">
-<input id="ev-query" type="text" maxlength="600" size="60" aria-label="Question for the evidence library" placeholder="e.g. Does a high mutation count predict benefit in every cancer type?">
-<label class="fine">Topic <select id="ev-domain" aria-label="Topic"><option value="">All topics</option></select></label>
-<label class="fine"><input id="ev-primary" type="checkbox"> Primary research only</label>
-<button id="ev-ask" class="primary" type="button">Search the library</button>
-</div>
-<div id="ev-flag" class="syn-flag" role="note" hidden></div>
-<div id="ev-results"></div>
-<details class="panel pad" style="margin-top:12px"><summary>How often does it find the right evidence? (questions about studies held out from all fitting)</summary>
-<div id="ev-benchmark"></div>
-</details>
-<details class="panel pad" style="margin-top:8px"><summary>What a prospective, blinded test of Helios would need</summary>
-<div id="ev-audit"></div>
-</details>
-
+<p><a href="#evidence">Search the evidence library and export a cited brief</a></p>
 <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
 <h3 id="ei-title">Interpret a finding in its biological context <span class="mc-pill">evidence library 2</span></h3>
 <p class="helios-sub">Ask whether a conclusion holds for a specific specimen. Helios keeps findings from different contexts apart: a mouse result is not a patient result, blood T cells are not tumour-infiltrating T cells, RNA is not protein, and an association is not a cause. For each question you see the plain-English conclusion, the supporting and contradicting evidence, whether each entry applies to the specimen you selected, related evidence from other contexts that was <b>not</b> used, what is missing, the exact sources, and whether the answer was measured or needs inference.</p>
@@ -379,7 +395,7 @@ C05,Abemaciclib,2,120</textarea></label>
 <footer>Open-source research prototype · QuasparHealthLab. It describes assay response in laboratory samples and gives no treatment recommendation for any patient. Uploads are stored only in this machine's session folder; the page makes no outside request.</footer>
 <script nonce="__NONCE__">
 "use strict";
-let state = null, tab = "mycase", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
+let state = null, tab = location.hash === "#evidence" ? "evidence" : "mycase", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
 const MODELS = ["E0_dose_median", "E1_tissue", "E2_expression", "E2_scaled"];
 const HUES = [258, 27, 135, 330, 212, 52];
 const swatch = (index, depth) => `hsl(${HUES[index % HUES.length]},${62 + 14 * depth}%,${88 - 16 * depth}%)`;
@@ -427,9 +443,15 @@ async function upload(kind, input) {
 }
 function show(name) {
   tab = name;
-  for (const key of ["mycase", "candidates", "studyplan", "studyresults", "neo", "biology", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  document.body.classList.toggle("evidence-mode", name === "evidence");
+  if (name === "evidence" && location.hash !== "#evidence")
+    history.replaceState(null, "", location.pathname + location.search + "#evidence");
+  else if (name !== "evidence" && location.hash === "#evidence")
+    history.replaceState(null, "", location.pathname + location.search);
+  for (const key of ["mycase", "candidates", "studyplan", "studyresults", "neo", "evidence", "biology", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
   if (name === "mycase") loadMyCase();
   if (name === "neo") loadNeo();
+  if (name === "evidence") loadEvidenceLibrary();
   if (name === "biology") loadBiology();
   if (name === "cellstate") loadCellState();
   if (name === "generesponse") loadGeneResponse();
@@ -1951,6 +1973,28 @@ function renderMyCase() {
   two.append(renderPredictedDecision(supported, rd), renderFeasibleDecision(supported, plan));
   out.append(el("h3", {text: "Two decisions, side by side"}), two);
   // override form
+  const sourceCandidates = s.case.candidates;
+  if (sourceCandidates.length) {
+    const candidate = el("select", {"aria-label": "Candidate to look up"},
+      sourceCandidates.map(item => el("option", {value: item.token, text: item.candidate_id + " · " + item.token})));
+    out.append(el("div", {class: "mc-pickrow"}, candidate, el("button", {type: "button", class: "plain",
+      text: "Find published evidence", onclick: () => {
+        const gene = s.case.gene;
+        const token = candidate.value;
+        show("evidence");
+        $("ev-query").value = token.length <= 150 && gene.length <= 150 ?
+          "What has been reported about " + token + " and " + gene + " RNA expression?" : "";
+        $("ev-domain").value = "";
+        $("ev-primary").checked = false;
+        // A truncated chemical identifier would search for a different compound.
+        const canCopyTerms = token.length <= 150 && gene.length <= 150;
+        $("ev-term-1").value = canCopyTerms ? token : "";
+        $("ev-term-2").value = canCopyTerms ? gene : "";
+        invalidateEvidence();
+        if (!canCopyTerms) evFlag("Enter a published compound name and gene symbol before searching.");
+        $("ev-query").focus();
+      }})));
+  }
   out.append(renderCaseOverride(supported, plan));
   // lock + exports
   out.append(renderLockBox());
@@ -2283,7 +2327,6 @@ async function loadBiology() {
   $("bio-ask").addEventListener("click", askBiology);
   renderBioBenchmark(bioOverview.benchmark);
   askBiology();
-  loadEvidenceLibrary();
   loadEvidence2();
   fillDisplayRecognitionCases();
   $("dr-load").addEventListener("click", loadDisplayRecognition);
@@ -2380,9 +2423,18 @@ async function interpretEvidence() {
     r.missing_information.length ? el("ul", {class: "tight"}, ...r.missing_information.map(x => el("li", {text: x}))) : "nothing flagged for this question."));
   box.append(el("p", {class: "fine", style: "color:var(--muted)", text: r.research_use_only + " Literature records come from PubMed; each source links to its DOI."}));
 }
-async function loadEvidenceLibrary() {
-  const o = await call("/api/helios/evidence");
-  if (!o) return;
+let evidenceLoad = null;
+function loadEvidenceLibrary() {
+  if (!evidenceLoad) evidenceLoad = populateEvidenceLibrary().catch(error => {
+    evidenceLoad = null;
+    evFlag("Could not load library details: " + error.message);
+  });
+  return evidenceLoad;
+}
+async function populateEvidenceLibrary() {
+  const resp = await fetch("/api/helios/evidence");
+  if (!resp.ok) throw new Error("HTTP " + resp.status);
+  const o = await resp.json();
   const c = o.counts, head = $("ev-head");
   head.className = "mc-banner ok";
   clear(head).append(el("b", {text: `Evidence library v${o.version}: ${c.claims_added_and_verified} checked claims `}),
@@ -2393,8 +2445,18 @@ async function loadEvidenceLibrary() {
       o.verification_rule));
   const sel = $("ev-domain");
   for (const d of o.domains) sel.append(el("option", {value: d.id, text: `${d.label} (${d.n})`}));
-  $("ev-ask").addEventListener("click", askEvidence);
-  $("ev-query").addEventListener("keydown", e => { if (e.key === "Enter") askEvidence(); });
+  const replay = o.served_test_replay;
+  if (replay) {
+    const report = clear($("ev-product-score"));
+    const pair = values => values.join("/");
+    const countRow = (label, metric) => el("tr", {}, el("th", {scope: "row", text: label}),
+      el("td", {text: pair(replay.served[metric])}), el("td", {text: pair(replay.bm25_with_frozen_keyword_threshold[metric])}));
+    report.append(el("p", {text: "Unfiltered searches on previously scored questions with automated answers. No questions in this split were used to fit the model. Phrase filters and researcher-written questions have no independent accuracy estimate."}),
+      el("table", {class: "grid"}, el("thead", {}, el("tr", {}, ...["Question outcome", "QHL", "Keyword search"].map(h => el("th", {scope: "col", text: h})))),
+        el("tbody", {}, countRow("Correct answer or refusal", "overall_correct"),
+          countRow("Accepted first source on answerable questions", "answered_with_accepted_first_claim_among_answerable"),
+          countRow("Correct refusal on unanswerable questions", "declined_among_unanswerable"))));
+  }
   const bb = clear($("ev-benchmark")), ev = o.evaluation;
   if (!ev) bb.append(el("p", {class: "fine", text: "The evaluation has not been run in this checkout."}));
   else {
@@ -2415,19 +2477,69 @@ async function loadEvidenceLibrary() {
 function evFlag(msg, cls) {
   const f = $("ev-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || "";
 }
-async function askEvidence() {
+let evidenceRevision = 0;
+let evidenceSnapshot = null;
+function invalidateEvidence() {
+  evidenceRevision++;
+  evidenceSnapshot = null;
+  $("ev-export").hidden = true;
+  clear($("ev-results"));
   evFlag("");
+}
+function saveEvidenceBrief() {
+  if (!evidenceSnapshot) return;
+  const {result: r, domain, primary, terms} = evidenceSnapshot;
+  const lines = ["QHL evidence brief", r.query, "", "Library version: " + r.library_version,
+    "Retrieval method: " + (r.method_label || "Search withheld"),
+    "Topic: " + (domain || "All topics"), "Primary research only: " + (primary ? "yes" : "no"),
+    "Required phrases in each source passage: " + (terms.join(" / ") || "none"), "",
+    r.abstained ? "No answer from this library. " + r.reason :
+      "Highest-ranked published finding: " + r.results[0].statement + " [1]",
+    "Retrieved publications describe their own study populations and assays.", ""];
+  r.results.forEach((c, i) => {
+    lines.push("[" + (i + 1) + "] " + c.citation + " — " + c.title, c.url || "",
+      "Study family: " + c.study_family, "Population: " + c.study_population,
+      "Measurement: " + c.measurement_type, "Finding: " + c.statement, "Source passage: “" + c.quote + "”");
+    if (c.statement_check) lines.push("Wording check: " + c.statement_check);
+    for (const limit of c.limitations || []) lines.push("Limitation: " + limit);
+    for (const item of c.contradictory_findings || []) lines.push(
+      "Qualifying or conflicting finding: " + item.statement + " " + (item.citation || "") +
+      (item.doi ? " DOI " + item.doi : item.pmid ? " PMID " + item.pmid : ""));
+    lines.push("");
+  });
+  lines.push(r.research_use_only);
+  downloadText("qhl-evidence-brief.txt", lines.join("\n") + "\n", "text/plain;charset=utf-8");
+}
+$("ev-form").addEventListener("input", invalidateEvidence);
+$("ev-form").addEventListener("submit", e => { e.preventDefault(); askEvidence(); });
+$("ev-export").addEventListener("click", saveEvidenceBrief);
+window.addEventListener("hashchange", () => { if (location.hash === "#evidence") show("evidence"); });
+async function askEvidence() {
+  invalidateEvidence();
+  const revision = evidenceRevision;
+  const domain = $("ev-domain").value;
+  const primary = $("ev-primary").checked;
+  const terms = [$("ev-term-1").value.trim(), $("ev-term-2").value.trim()].filter(Boolean);
+  evFlag("Searching the local evidence library…");
   const box = clear($("ev-results"));
   const query = $("ev-query").value.trim();
   if (!query) { evFlag("Type a question first."); return; }
   let r;
   try {
     const resp = await fetch("/api/helios/evidence/search", {method: "POST", headers: {"Content-Type": "application/json", "X-QHL-Workspace": "1"},
-      body: JSON.stringify({query, domain: $("ev-domain").value || null, primary_only: $("ev-primary").checked})});
+      body: JSON.stringify({query, domain: domain || null, primary_only: primary, quote_terms: terms})});
     r = await resp.json();
+    if (revision !== evidenceRevision) return;
     if (!resp.ok) { evFlag(r.error || "The search could not be run."); return; }
-  } catch (e) { evFlag("The search could not be run: " + e.message); return; }
+  } catch (e) { if (revision === evidenceRevision) evFlag("The search could not be run: " + e.message); return; }
+  evidenceSnapshot = {result: r, domain, primary, terms};
+  $("ev-export").hidden = false;
   if (r.abstained) evFlag(r.reason, "warn");
+  else {
+    evFlag("");
+    box.append(el("h3", {text: "Highest-ranked published finding"}),
+      el("p", {}, r.results[0].statement, " ", link(r.results[0].url, r.results[0].citation)));
+  }
   const strength = {established: "ok", replicated: "ok", single_study: "pub", contested: "warn", preliminary: "warn"};
   for (const c of r.results) {
     const card = el("div", {class: "mc-decision"},

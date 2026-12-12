@@ -1305,6 +1305,28 @@ class EvidenceLibraryApi(Case):
             self.assertEqual(status, 200, r)
             self.assertTrue(all(c["domain"] == claim["domain"] and c["is_primary_research"] for c in r["results"]))
 
+    def test_quote_terms_validate_and_filter_through_the_search_endpoint(self):
+        query = "What explains how transcript levels relate to protein levels?"
+        with serving() as server:
+            for invalid in (None, "protein", {}, [None], [" "], ["x" * 151], ["one", "two", "three"]):
+                body = json.dumps({"query": query, "quote_terms": invalid}).encode()
+                status, payload = call(server, "POST", "/api/helios/evidence/search", body)
+                self.assertEqual(status, 400, invalid)
+                self.assertIn("quote_terms", payload["error"])
+            terms = ["Transcript   levels", "genotype-phenotype"]
+            status, result = call(server, "POST", "/api/helios/evidence/search",
+                                  json.dumps({"query": query, "quote_terms": terms}).encode())
+            self.assertEqual(status, 200)
+            self.assertEqual(result["quote_terms"], ["Transcript levels", "genotype-phenotype"])
+            self.assertTrue(result["results"])
+            for card in result["results"]:
+                self.assertTrue(all(term.lower() in card["quote"].lower() for term in result["quote_terms"]))
+            status, result = call(server, "POST", "/api/helios/evidence/search",
+                                  json.dumps({"query": query, "quote_terms": ["unmentioned-literal-term"]}).encode())
+            self.assertEqual(status, 200)
+            self.assertTrue(result["abstained"])
+            self.assertEqual(result["results"], [])
+
     def test_bad_search_requests_are_refused(self):
         with serving() as server:
             for body in (b"{}", b'{"query": ""}', b'{"query": 7}', b"not json", b'["a"]',

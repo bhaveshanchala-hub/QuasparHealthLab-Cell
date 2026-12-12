@@ -301,6 +301,27 @@ def _explain_problem(text, dictionary):
 PILOT_MINIMUM = 5      # partner_feasibility.check: below 5 eligible donor groups the screen is "not feasible"
 
 
+def prior_selection_results():
+    """Reported baseline comparisons from the previously evaluated PRISM development cohort."""
+    directory = ROOT / "experiments" / "cell-pick-3"
+    doses = []
+    for code, role in ((0, "Registered primary"), (2, "Sensitivity analysis")):
+        result = json.loads((directory / f"result-dose{code}.json").read_text(encoding="utf-8"))
+        contrast = result["contrasts_donor_bootstrap_95"]["rna_vs_baseline"]
+        means = result["mean_measured_log2fc_of_3_picks"]
+        doses.append({
+            "dose_um": 10 / 4 ** result["dose_code"],
+            "role": role,
+            "donors": result["n_eval_donor_groups"],
+            "panels": result["n_panels"],
+            "rna_mean": means["rna"],
+            "baseline_mean": means["baseline"],
+            "difference": contrast["estimate"],
+            "interval_95": contrast["interval_95"],
+        })
+    return {"doses": doses, "partner_minimum_difference": ps.sap()["primary"]["mcid"]}
+
+
 def milestones(n):
     """Technical eligibility and study size are different milestones; each is shown on its own line."""
     t = pf.targets()

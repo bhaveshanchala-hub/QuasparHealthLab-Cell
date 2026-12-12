@@ -2011,7 +2011,13 @@ class Handler(BaseHTTPRequestHandler):
         if domain is not None and domain not in hev.load_library()["domains"]:
             self._json(400, {"error": f"Unknown domain {domain!r}."})
             return
-        self._json(200, hev.search(query, k=5, domain=domain, primary_only=payload.get("primary_only") is True))
+        try:
+            result = hev.search(query, k=5, domain=domain, primary_only=payload.get("primary_only") is True,
+                                quote_terms=payload.get("quote_terms", []))
+        except ValueError as error:
+            self._json(400, {"error": str(error)})
+            return
+        self._json(200, result)
 
     def _helios_display_recognition_import(self):
         """Display-vs-recognition import (src/helios_display_recognition.py): assemble an UPLOADED case
@@ -2226,6 +2232,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not parts:
                     self._json(200, {"cases": store.list(), "bundle": store.bundle(), "roles": sc.ROLES,
                                      "hypothesis": sc.HYPOTHESIS, "site": store.site(), "sites": sc.SITES})
+                elif parts == ["prior-results"]:
+                    self._json(200, sc.prior_selection_results())
                 elif parts == ["template.zip"]:
                     self._send(200, sc.example_template(), "application/zip",
                                [("Content-Disposition", 'attachment; filename="SYNTHETIC-practice-files.zip"')])

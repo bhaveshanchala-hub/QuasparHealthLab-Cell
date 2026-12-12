@@ -1,0 +1,138 @@
+{
+  "scope": "Exploratory grouped cross-validation on automated development keys. Not a deployed model.",
+  "target": "Answer only when the fixed BM25 top passage is an accepted reference; no passage is generated.",
+  "decision_metric": "Correct if answering with a keyed top passage or declining a question without an answer.",
+  "comparison": "Same full library and BM25 ranking for both arms. Both fit only on the other folds' questions.",
+  "groups": "Connected components of gold, writer-key and BM25-top study families; five size-balanced folds.",
+  "limits": "Questions share authorship and writing conventions. The fixed library is searchable in every fold. Family grouping does not separate every topic. These are not independent expert keys or clinical outcomes.",
+  "recipe": "One ridge logistic classifier (C=1, cutoff 0.5) on top BM25 score and top-two margin divided by query IDF mass, plus top-passage query-term IDF coverage. Standardize on each training fold.",
+  "questions": 63,
+  "groups_count": 49,
+  "answerable": 50,
+  "unanswerable": 13,
+  "baseline_training_fold_bm25_threshold": {
+    "correct_decisions": 36,
+    "questions": 63,
+    "answered": 55,
+    "correct_answers": 35,
+    "unsupported_answers": 20,
+    "declined_answerable": 7,
+    "declined_unanswerable": 1
+  },
+  "candidate_ridge_logistic": {
+    "correct_decisions": 36,
+    "questions": 63,
+    "answered": 52,
+    "correct_answers": 34,
+    "unsupported_answers": 18,
+    "declined_answerable": 9,
+    "declined_unanswerable": 2
+  },
+  "candidate_gained": 2,
+  "candidate_lost": 2,
+  "folds": [
+    {
+      "fold": 1,
+      "train_questions": 50,
+      "test_questions": 13,
+      "test_groups": 9,
+      "ids": [
+        "q1_015",
+        "q1_028",
+        "q1_030",
+        "q1_031",
+        "q1_040",
+        "q1_042",
+        "q1_049",
+        "q1_064",
+        "q2_028",
+        "q2_030",
+        "q2_031",
+        "q2_039",
+        "q2_056"
+      ]
+    },
+    {
+      "fold": 2,
+      "train_questions": 50,
+      "test_questions": 13,
+      "test_groups": 10,
+      "ids": [
+        "q1_008",
+        "q1_024",
+        "q1_032",
+        "q1_043",
+        "q1_044",
+        "q1_045",
+        "q1_057",
+        "q2_001",
+        "q2_008",
+        "q2_012",
+        "q2_017",
+        "q2_037",
+        "q2_050"
+      ]
+    },
+    {
+      "fold": 3,
+      "train_questions": 50,
+      "test_questions": 13,
+      "test_groups": 10,
+      "ids": [
+        "q1_006",
+        "q1_012",
+        "q1_025",
+        "q1_041",
+        "q1_053",
+        "q1_055",
+        "q1_065",
+        "q2_006",
+        "q2_007",
+        "q2_014",
+        "q2_020",
+        "q2_045",
+        "q2_047"
+      ]
+    },
+    {
+      "fold": 4,
+      "train_questions": 51,
+      "test_questions": 12,
+      "test_groups": 10,
+      "ids": [
+        "q1_002",
+        "q1_018",
+        "q1_029",
+        "q1_039",
+        "q1_050",
+        "q2_010",
+        "q2_011",
+        "q2_027",
+        "q2_033",
+        "q2_044",
+        "q2_051",
+        "q2_054"
+      ]
+    },
+    {
+      "fold": 5,
+      "train_questions": 51,
+      "test_questions": 12,
+      "test_groups": 10,
+      "ids": [
+        "q1_011",
+        "q1_014",
+        "q1_016",
+        "q1_022",
+        "q1_046",
+        "q1_066",
+        "q2_002",
+        "q2_003",
+        "q2_013",
+        "q2_046",
+        "q2_059",
+        "q2_060"
+      ]
+    }
+  ]
+}

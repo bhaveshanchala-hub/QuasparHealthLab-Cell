@@ -548,35 +548,40 @@ def consistency_problem(index, text, i, mode):
     return None
 
 
-def scores_for(method, index, question, model):
+def scores_for(method, index, question, model, eligible=None):
     """-> (per-claim scores, confidence used for the answer/abstain decision) or (None, None) if unavailable."""
+    def maximum(scores):
+        if eligible is None:
+            return max(scores)
+        return max((scores[i] for i in eligible), default=0.0)
+
     text = question["question"]
     if method == "keyword":
         s = index.bm25(text)
-        return s, max(s) / index.query_idf_mass(text)
+        return s, maximum(s) / index.query_idf_mass(text)
     if method == "semantic_lsa":
         s = index.lsa_scores(text, model["lsa_k"])
-        return s, max(s)
+        return s, maximum(s)
     if method == "semantic_neural":
         s = index.neural_scores(question.get("id"), text)
-        return (s, max(s)) if s is not None else (None, None)
+        return (s, maximum(s)) if s is not None else (None, None)
     if method == "trained_existing":
         corpus = index.legacy_corpus()
         s = hb.rank_scores("trained", corpus, text, model["existing_weights"])
-        return s, max(s)
+        return s, maximum(s)
     if method in ("kg_assisted", "kg_guarded"):
         bmn = _minmax(index.bm25(text))
         ent, _ = index.entity_overlap(text)
         prop = index.propagate(bmn)
         lam, mu = model["kg"]["lambda"], model["kg"]["mu"]
         s = [b + lam * e + mu * p for b, e, p in zip(bmn, ent, prop)]
-        cov = max(index.bm25(text)) / index.query_idf_mass(text)
-        return s, cov + lam * max(ent)
+        cov = maximum(index.bm25(text)) / index.query_idf_mass(text)
+        return s, cov + lam * maximum(ent)
     if method == "trained_library":
         rows = tl_features(index, text, model["lsa_k"])
         w = model["trained_library"]["weights"]
         s = [sum(a * b for a, b in zip(w, r)) for r in rows]
-        return s, max(s)
+        return s, maximum(s)
     raise ValueError(method)
 
 
@@ -947,12 +952,32 @@ def _claim_card(c, index):
     ])
 
 
-def search(query, k=5, domain=None, primary_only=False):
+_OMITTED_QUOTE_TERMS = object()
+
+
+def _normalized_quote_terms(terms):
+    if terms is _OMITTED_QUOTE_TERMS:
+        return []
+    if not isinstance(terms, list) or len(terms) > 2:
+        raise ValueError("quote_terms must be a list of at most two phrases.")
+    for term in terms:
+        if not isinstance(term, str) or not term.strip() or len(term) > 150:
+            raise ValueError("Each quote_terms phrase must be a nonblank string of at most 150 characters.")
+    return [" ".join(term.split()) for term in terms]
+
+
+def _matches_quotation(quote, patterns):
+    text = " ".join(quote.split())
+    return all(pattern.search(text) for pattern in patterns)
+
+
+def search(query, k=5, domain=None, primary_only=False, quote_terms=_OMITTED_QUOTE_TERMS):
     """Answer a free-text question from the library, or say plainly that the library has no answer."""
+    terms = _normalized_quote_terms(quote_terms)
     st = _state()
     lib, index, model = st["lib"], st["index"], st["model"]
     query = " ".join(str(query or "").split())
-    base = OrderedDict([("query", query), ("library_version", lib["version"]),
+    base = OrderedDict([("query", query), ("quote_terms", terms), ("library_version", lib["version"]),
                         ("research_use_only", "Research use only. This shows what published sources report; it "
                                               "is not a treatment recommendation and not a prediction about a "
                                               "patient.")])
@@ -961,24 +986,39 @@ def search(query, k=5, domain=None, primary_only=False):
         return base
     method = product_method(model, st["bench"]) if model else "keyword"
     q = {"id": None, "question": query}
+    eligible = None
+    if domain or primary_only or terms:
+        patterns = [re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)", re.IGNORECASE) for term in terms]
+        eligible = {i for i, c in enumerate(index.claims) if (not domain or c["domain"] == domain)
+                    and (not primary_only or c["is_primary_research"])
+                    and (not patterns or _matches_quotation(c["quote"], patterns))}
     if model:
-        s, conf = scores_for(method, index, q, model)
+        s, conf = scores_for(method, index, q, model, eligible)
         thr = model["thresholds"].get(method)
     else:
         s, conf, thr = index.bm25(query), None, None
     order = sorted(range(index.N), key=lambda i: (-s[i], index.ids[i]))
-    keep = [i for i in order if (not domain or index.claims[i]["domain"] == domain)
-            and (not primary_only or index.claims[i]["is_primary_research"]) and s[i] > 0][:k]
+    keep = [i for i in order if s[i] > 0 and (eligible is None or i in eligible)][:max(0, k)]
     abstained = (thr is not None and conf is not None and conf < thr) or not keep
     # Out-of-scope floor (workspace only): if too little of the question's wording appears in any entry, decline,
     # whatever the method in use. The floor is the keyword method's development-fitted threshold.
     floor = (model or {}).get("thresholds", {}).get("keyword")
-    out_of_scope = bool(model) and floor is not None and scores_for("keyword", index, q, model)[1] < floor
+    out_of_scope = bool(model) and floor is not None and scores_for("keyword", index, q, model, eligible)[1] < floor
     abstained = abstained or out_of_scope
     guard = None
-    if model and method == "kg_guarded" and order and s[order[0]] > 0:
-        guard = consistency_problem(index, query, order[0], model["kg"].get("guard"))
+    if model and method == "kg_guarded" and keep:
+        guard = consistency_problem(index, query, keep[0], model["kg"].get("guard"))
         abstained = abstained or guard is not None
+    reason = None
+    if eligible is not None and not keep and k > 0:
+        reason = "No matching sources satisfy the selected filters."
+    elif keep and eligible is not None and order[0] != keep[0]:
+        # The decision rule was fitted for the top source. Lower-ranked alternatives are context only.
+        reason = "The highest-ranked source is outside the selected filters. The remaining sources are for reference only."
+    elif abstained:
+        reason = ("The library has no claim that answers this confidently"
+                  + (f": {guard}" if guard else "") + ". Nothing is inferred. The closest "
+                  "entries are listed for reference only.")
     cards, seen_family = [], {}
     for i in keep:
         card = _claim_card(index.claims[i], index)
@@ -987,10 +1027,7 @@ def search(query, k=5, domain=None, primary_only=False):
         seen_family.setdefault(fam, card["id"])
         cards.append(card)
     base.update(
-        method=method, method_label=METHODS[method], abstained=abstained,
-        reason=(("The library has no claim that answers this confidently"
-                 + (f": {guard}" if guard else "") + ". Nothing is inferred. The closest "
-                 "entries are listed for reference only.") if abstained else None),
+        method=method, method_label=METHODS[method], abstained=reason is not None, reason=reason,
         results=cards, independent_study_families=len(seen_family),
         note_on_independence="Results that come from the same patients are marked; they are not independent "
                              "confirmation of each other.")
@@ -1065,6 +1102,12 @@ def overview():
                        "none. Questions, answer key and scoring are automated; it is not expert review and it "
                        "is not evidence of predictive value for any patient."),
         ])
+    replay_path = EXP / "served-published-test.json"
+    if replay_path.exists() and st["bench"] and st["model"]:
+        replay = json.loads(replay_path.read_text(encoding="utf-8"))
+        if (replay["model_sha256"] == st["model"]["sha256"]
+                and replay["library_version"] == lib["version"] and replay["served_method"] == method):
+            out["served_test_replay"] = replay
     if AUDIT_PATH.exists():
         a = json.loads(AUDIT_PATH.read_text())
         out["prospective_benchmark_audit"] = OrderedDict([

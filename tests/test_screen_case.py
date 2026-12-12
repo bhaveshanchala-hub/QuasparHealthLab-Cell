@@ -370,6 +370,22 @@ class Server(unittest.TestCase):
         conn.close()
         return (r.status, dict(r.getheaders()), payload) if raw else (r.status, json.loads(payload))
 
+    def test_retrospective_dose_comparison_without_a_bundle(self):
+        status, _, page = self.call("GET", "/cases", raw=True)
+        self.assertEqual(status, 200)
+        self.assertIn(b"Does RNA improve the three picks?", page)
+        status, result = self.call("GET", "/api/cases/prior-results", write=False)
+        self.assertEqual(status, 200)
+        self.assertEqual(result["partner_minimum_difference"], 0.05)
+        self.assertEqual([d["dose_um"] for d in result["doses"]], [10, 0.625])
+        for row, code in zip(result["doses"], [0, 2]):
+            source = json.loads((ROOT / "experiments" / "cell-pick-3" / f"result-dose{code}.json").read_text())
+            contrast = source["contrasts_donor_bootstrap_95"]["rna_vs_baseline"]
+            self.assertEqual(row["difference"], contrast["estimate"])
+            self.assertEqual(row["interval_95"], contrast["interval_95"])
+            self.assertAlmostEqual(row["rna_mean"] - row["baseline_mean"], row["difference"])
+            self.assertEqual((row["donors"], row["panels"]), (66, 1340))
+
     def test_page_api_and_blinding_over_http(self):
         status, headers, page = self.call("GET", "/cases", raw=True)
         self.assertEqual(status, 200)
