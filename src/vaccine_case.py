@@ -1237,6 +1237,9 @@ def main(argv=None):
     pub = sub.add_parser("published")
     pub.add_argument("key")
     pub.add_argument("--what", choices=["matrix", "shortlist", "record"], default="matrix")
+    op = sub.add_parser("open")
+    op.add_argument("case_id")
+    op.add_argument("--what", choices=["matrix", "shortlist", "record", "view"], default="shortlist")
     p.add_argument("--work-dir", default=None)
     args = p.parse_args(argv)
     root = Path(args.work_dir) / "vaccine-cases" if args.work_dir else _default_store_root()
@@ -1279,6 +1282,12 @@ def main(argv=None):
         case = store.open_published(args.key)
         out = {"matrix": case.evidence_matrix, "shortlist": case.shortlist,
                "record": case.export_record}[args.what]()
+        print(json.dumps(out, indent=1, default=str))
+        return 0
+    if args.command == "open":
+        case = store.open(args.case_id)
+        out = {"matrix": case.evidence_matrix, "shortlist": case.shortlist,
+               "record": case.export_record, "view": case.view}[args.what]()
         print(json.dumps(out, indent=1, default=str))
         return 0
     return 1

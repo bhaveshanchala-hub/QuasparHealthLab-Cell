@@ -306,17 +306,63 @@ def test_invariant_training_changes_weight():
             "changing TRAINING labels must be able to change a fitted weight")
 
 
-def test_invariant_eval_cannot_change_locked_prediction():
+def test_invariant_changing_heldout_outcomes_does_not_change_prediction():
+    """Actually CHANGE the held-out evaluation outcomes and REPEAT the prediction: the per-candidate scores,
+    the budget-3 picks and the frozen picks-hash (the lock digest) must all be identical, because outcomes
+    never feed the prediction. (The complementary direction — changing TRAINING labels changing a weight — is
+    test_invariant_training_changes_weight.)"""
+    import vaccine_benchmark as vb
+    cohort = vc.synthetic_cohort()
+    model = vc.fit_demo_model(cohort)  # fit ONCE; held-out outcomes must not re-enter the prediction
+
+    def scores_and_picks(cohort_eval):
+        scores, picks = {}, {}
+        for p in cohort_eval:
+            rows, _ = vc.candidate_feature_rows(p["candidates"], p["patient"])  # the product path
+            smap = vb.apply_shared_model(model, rows)
+            sc = {c["candidate"]: round(smap[(c["patient"], c["candidate"])], 9) for c in rows}
+            picked, _ = vb.ranked_pick(rows, sc, budget=vc.BUDGET)
+            scores[p["patient"]] = sc
+            picks[p["patient"]] = [c["candidate"] for c in picked]
+        return scores, picks
+
+    s0, p0 = scores_and_picks(cohort["eval"])
+    lock0 = vc._sha(p0)
+    flipped = copy.deepcopy(cohort)
+    changed = 0
+    for p in flipped["eval"]:
+        for c in p["candidates"]:
+            if c.get("recognized") is not None:
+                c["recognized"] = not c["recognized"]; changed += 1
+            out = c.get("_outcome")
+            if isinstance(out, dict) and out.get("recognized") is not None:
+                out["recognized"] = not out["recognized"]; changed += 1
+    _assert(changed > 0, "the test must actually change held-out outcomes")
+    s1, p1 = scores_and_picks(flipped["eval"])
+    _assert(s1 == s0, "changing held-out outcomes must not change the per-candidate scores")
+    _assert(p1 == p0, "changing held-out outcomes must not change the budget-3 picks")
+    _assert(vc._sha(p1) == lock0, "the frozen picks-hash (lock digest) must be identical")
+
+
+def test_case_page_and_cli_give_identical_shortlist():
+    """The page (workspace API -> case.shortlist) and the CLI (`vaccine_case.py demo --what shortlist`) must
+    give identical scores and picks for identical inputs and the same saved model."""
+    import subprocess
     store = _store()
     case = store.open_synthetic_demo()
-    lock = case.lock_shortlist()["lock"]
-    before = dict(lock["picks"])
-    # recompute the shortlist (the engine is outcome-independent anyway) and confirm the lock is unchanged
-    _ = case.shortlist()
-    relock = case.lock_shortlist()
-    _assert(relock["already_locked"], "the lock is still write-once")
-    _assert(relock["lock"]["picks"] == before,
-            "a frozen prediction's picks cannot change (outcomes never feed the prediction)")
+    page = case.shortlist()
+    wd = tempfile.mkdtemp(prefix="vcase-cli-")  # the synthetic demo shortlist is deterministic anywhere
+    r = subprocess.run([sys.executable, "-I", str(ROOT / "src" / "vaccine_case.py"),
+                        "--work-dir", wd, "demo", "--what", "shortlist"],
+                       capture_output=True, text=True)
+    _assert(r.returncode == 0, f"CLI shortlist failed: {r.stderr[-400:]}")
+    cli = json.loads(r.stdout)
+    _assert(cli["qhl_top3"] == page["qhl_top3"], "page and CLI QHL top-3 must match")
+    _assert(cli["binding_baseline_top3"] == page["binding_baseline_top3"], "page and CLI binding top-3 match")
+    _assert(cli["model_version"] == page["model_version"], "page and CLI use the same model version")
+    pc_page = {r["candidate_id"]: r["qhl_recognition_rank_score"] for r in page["per_candidate"]}
+    pc_cli = {r["candidate_id"]: r["qhl_recognition_rank_score"] for r in cli["per_candidate"]}
+    _assert(pc_cli == pc_page, "page and CLI per-candidate recognition scores must be identical")
 
 
 def test_learned_zero_weight_is_acceptable_and_model_versioned():
@@ -485,7 +531,8 @@ def main():
         test_synthetic_demo_shortlist_differs_and_moves_reported,
         test_lock_is_write_once_and_idempotent,
         test_invariant_training_changes_weight,
-        test_invariant_eval_cannot_change_locked_prediction,
+        test_invariant_changing_heldout_outcomes_does_not_change_prediction,
+        test_case_page_and_cli_give_identical_shortlist,
         test_learned_zero_weight_is_acceptable_and_model_versioned,
         test_coded_case_does_not_use_synthetic_model_and_names_what_is_missing,
         test_coded_case_with_real_model_shows_cohort_and_freezes_fingerprints,

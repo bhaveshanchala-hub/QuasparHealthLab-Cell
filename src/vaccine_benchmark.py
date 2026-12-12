@@ -1679,6 +1679,22 @@ def command_rag(args):
     helped = rv["patients_gained_a_hit_vs_comparator"]
     hurt = rv["patients_lost_a_hit_vs_comparator"]
 
+    # Task-4 reporting: each patient's result (shared model vs binding baseline), the per-fold learned weights
+    # (weights do learn, and differ by fold), and the GLOBAL product-model weights (the exact weights a coded
+    # case loads via vaccine_case.load_real_model). A learned weight of zero is acceptable and expected here.
+    per_patient_coded = [OrderedDict([
+        ("coded_id", r["coded_id"]), ("eligible", r["eligible"]),
+        ("binding_baseline", r["binding_baseline"]["status"]),
+        ("shared_model", r["shared_model"]["status"]),
+        ("shared_model_plus_retrieval", r["shared_model_plus_retrieval"]["status"]),
+    ]) for r in rv["per_patient"]]
+    lopo_weights = OrderedDict()
+    for p in sorted(byp):
+        train = [c for c in full if c["patient"] != p and c.get("tested")]
+        lopo_weights[coded[p]] = fit_shared_model(train)["weights"]
+    product_model = fit_shared_model(tested)
+    product_model_weights = product_model["weights"]
+
     agg = OrderedDict([
         ("format", "qhl-vaccine-benchmark-rag-reveal/1"), ("made_utc", vf.utc_now()),
         ("research_use_only", True),
@@ -1694,6 +1710,16 @@ def command_rag(args):
             ("holdout", "whole-patient (nested at fit time); sealed-test PMIDs excluded"),
             ("digest_sha256", vf.sha256_text(_canonical(index_rows)))])),
         ("summary_ge1_hit_rate", rv["summary_ge1_hit_rate"]),
+        ("per_patient", per_patient_coded),
+        ("shared_model_lopo_weights", lopo_weights),
+        ("product_model", OrderedDict([
+            ("format", product_model["format"]),
+            ("trained_on", product_model["trained_on"]),
+            ("n_train_candidates", product_model["n_train_candidates"]),
+            ("weights", product_model_weights),
+            ("note", "Global shared-model/2 fit on ALL tested TESLA candidates — the exact weights a coded "
+                     "case loads at vaccine_case.load_real_model. A learned weight of zero is acceptable."),
+        ])),
         ("retrieval_changed_pick_vs_shared_model",
             _picks_change_count(manifest["picks"], challenger, comparator, patients)),
         ("retrieval_changed_pick_vs_binding_baseline",

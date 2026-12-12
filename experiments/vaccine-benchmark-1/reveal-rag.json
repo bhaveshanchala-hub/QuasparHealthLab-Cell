@@ -1,6 +1,6 @@
 {
  "format": "qhl-vaccine-benchmark-rag-reveal/1",
- "made_utc": "2026-12-07T18:39:55Z",
+ "made_utc": "2026-12-12T14:19:25Z",
  "research_use_only": true,
  "data": "TESLA Table S4 (licensed, development only)",
  "question": "At budget 3, does retrieving prior recognition observations help find >=1 recognized candidate for more patients than binding ranking and the no-retrieval model?",
@@ -48,6 +48,114 @@
    "ge1_hit_rate": 1.0,
    "n_scored": 6
   }
+ },
+ "per_patient": [
+  {
+   "coded_id": "P4",
+   "eligible": true,
+   "binding_baseline": "hit",
+   "shared_model": "hit",
+   "shared_model_plus_retrieval": "hit"
+  },
+  {
+   "coded_id": "P2",
+   "eligible": true,
+   "binding_baseline": "miss",
+   "shared_model": "hit",
+   "shared_model_plus_retrieval": "hit"
+  },
+  {
+   "coded_id": "P3",
+   "eligible": true,
+   "binding_baseline": "hit",
+   "shared_model": "hit",
+   "shared_model_plus_retrieval": "hit"
+  },
+  {
+   "coded_id": "P5",
+   "eligible": true,
+   "binding_baseline": "miss",
+   "shared_model": "hit",
+   "shared_model_plus_retrieval": "hit"
+  },
+  {
+   "coded_id": "P1",
+   "eligible": true,
+   "binding_baseline": "hit",
+   "shared_model": "miss",
+   "shared_model_plus_retrieval": "miss"
+  },
+  {
+   "coded_id": "P6",
+   "eligible": true,
+   "binding_baseline": "hit",
+   "shared_model": "hit",
+   "shared_model_plus_retrieval": "hit"
+  }
+ ],
+ "shared_model_lopo_weights": {
+  "P3": {
+   "binding_strength": 0.6342013937789874,
+   "tumor_abundance": 0.4098088367539661,
+   "binding_stability": 0.27787696966839043,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "P6": {
+   "binding_strength": 0.7134420976759844,
+   "tumor_abundance": 0.6586665771068103,
+   "binding_stability": 0.17876146846754787,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "P5": {
+   "binding_strength": 0.840827159387783,
+   "tumor_abundance": 0.590765665845958,
+   "binding_stability": 0.21490631644385635,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "P1": {
+   "binding_strength": 0.9200440040267996,
+   "tumor_abundance": 0.5704631349555421,
+   "binding_stability": 0.1892279236994365,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "P2": {
+   "binding_strength": 0.8600216137633839,
+   "tumor_abundance": 0.7253429355075421,
+   "binding_stability": 0.2069278995599663,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "P4": {
+   "binding_strength": 0.6783327868317712,
+   "tumor_abundance": 0.5778559133915293,
+   "binding_stability": 0.25215619484695784,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  }
+ },
+ "product_model": {
+  "format": "qhl-vaccine-benchmark-model/2",
+  "trained_on": "TESLA",
+  "n_train_candidates": 608,
+  "weights": {
+   "binding_strength": 0.7843425248740558,
+   "tumor_abundance": 0.6072018624731892,
+   "binding_stability": 0.21645632241346552,
+   "frac_hydrophobic": 0.0,
+   "agretopicity": 0.0,
+   "foreignness": 0.0
+  },
+  "note": "Global shared-model/2 fit on ALL tested TESLA candidates \u2014 the exact weights a coded case loads at vaccine_case.load_real_model. A learned weight of zero is acceptable."
  },
  "retrieval_changed_pick_vs_shared_model": 0,
  "retrieval_changed_pick_vs_binding_baseline": 6,
