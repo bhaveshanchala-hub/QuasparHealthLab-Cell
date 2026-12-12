@@ -1798,11 +1798,31 @@ def command_shared_model(args):
     full = load_tesla_full(path)
     tested = [c for c in full if c.get("tested")]
     model = fit_shared_model(tested, source="TESLA Table S4 (Wells et al., Cell 2020; PMID 33038342)")
+    n_patients = len({c["patient"] for c in tested})
     model["training_cohort"] = ("TESLA development cohort (Wells et al., Cell 2020): individually tested "
-                                f"neoantigen candidates, {len({c['patient'] for c in tested})} patients")
+                                f"neoantigen candidates, {n_patients} patients")
     model["source_pmid"] = "33038342"
     model["synthetic"] = False
-    model["n_patients"] = len({c["patient"] for c in tested})
+    model["n_patients"] = n_patients
+    # Stamp a GENUINE-provenance block (training manifest + self-recorded fingerprint). This is what lets a
+    # coded case load the model as real; a placeholder/fixture never carries this stamp and is rejected. The
+    # training-data fingerprint ties the model to the exact licensed TESLA workbook it was fitted on.
+    import hashlib as _hashlib
+    import vaccine_case as _vc
+    training_data_sha256 = _hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    manifest = OrderedDict([
+        ("source", "TESLA Table S4 (Wells et al., Cell 2020; PMID 33038342)"),
+        ("source_pmid", "33038342"),
+        ("endpoint", "existing per-candidate T-cell recognition (pMHC); NOT a vaccine-induced endpoint and "
+                     "NOT a probability of patient benefit"),
+        ("training_data_file", Path(path).name),
+        ("training_data_sha256", training_data_sha256),
+        ("n_train_candidates", model["n_train_candidates"]),
+        ("n_patients", n_patients),
+        ("features", list(model.get("features") or SHARED_FEATURES)),
+        ("fit", OrderedDict([("regularizer_l2", model.get("l2")), ("seed", model.get("seed"))])),
+    ])
+    model = _vc.stamp_genuine_model(model, manifest)
     out_path = args.out if args.out else (LOCAL / "shared-model.json")
     if not _guard_local(out_path):
         print("refusing: the fitted real model must be written under .data-cache/ (git-ignored).")

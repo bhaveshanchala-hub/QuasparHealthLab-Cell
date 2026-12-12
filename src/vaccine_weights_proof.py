@@ -9,9 +9,12 @@ hash), runs ONE eligible coded case through all three surfaces using that identi
 candidate score and the final top three, and checks the held-out-outcome invariance.
 
 Where the licensed real artifact is absent (a fresh clone has no .data-cache), the proof names the missing
-dependency and marks real-model verification pending; a deterministic model/2 is written to the artifact path
-so the three surfaces still demonstrably read ONE identical file. The real learned weights are NEVER committed
-(they are a frozen research artifact); this report is produced at runtime.
+dependency, marks real-model verification pending, and shows the ranking withheld on all three surfaces. It
+NEVER installs a placeholder at the canonical model path; instead it writes a deterministic placeholder to an
+ISOLATED fixture and demonstrates that such a placeholder is rejected everywhere (including when planted at the
+model path), so a coded case can never load placeholder weights as real. A genuine model is accepted only with
+a verified provenance stamp (training manifest + self-recorded fingerprint). The real learned weights are NEVER
+committed (they are a frozen research artifact); this report is produced at runtime.
 
 CPU-only. Run:
     python src/vaccine_weights_proof.py prove --work-dir <wd>
@@ -42,10 +45,21 @@ FEATURE_DEFINITIONS = OrderedDict([
 
 def model_provenance(model):
     """Training cohort, endpoint, feature definitions, learned weights and artifact hash of the model that
-    produces the shortlist. Shown at runtime; the numeric weights are a frozen artifact and are not committed."""
+    produces the shortlist. Shown at runtime; the numeric weights are a frozen artifact and are not committed.
+    Returns a short 'no genuine model' marker when none is verified, rather than inventing provenance."""
     p = vc.real_model_path()
+    if not model:
+        return OrderedDict([
+            ("model_version", None),
+            ("status", "no genuine recognition model is verified on this machine"),
+            ("artifact_file", str(p.relative_to(ROOT)) if _under(p, ROOT) else str(p)),
+            ("artifact_file_sha256", _file_sha(p)),
+        ])
+    prov = model.get("provenance") or {}
     return OrderedDict([
         ("model_version", model.get("format")),
+        ("provenance_kind", prov.get("kind")),
+        ("training_manifest", prov.get("training_manifest")),
         ("training_cohort", vc._model_training_cohort(model)),
         ("n_train_candidates", model.get("n_train_candidates")),
         ("endpoint", "existing per-candidate T-cell recognition (pMHC). NOT the vaccine-induced endpoint and "
@@ -54,6 +68,8 @@ def model_provenance(model):
         ("learned_weights", model.get("weights")),
         ("bias", model.get("bias")),
         ("standardization", OrderedDict([("mu", model.get("mu")), ("sd", model.get("sd"))])),
+        ("fingerprint", model.get("fingerprint")),
+        ("fingerprint_recomputes", vc.model_fingerprint(model) == model.get("fingerprint")),
         ("content_sha256", vc._sha(model)),
         ("artifact_file", str(p.relative_to(ROOT)) if _under(p, ROOT) else str(p)),
         ("artifact_file_sha256", _file_sha(p)),
@@ -79,8 +95,10 @@ def _file_sha(p):
 
 
 def _deterministic_fallback_model():
-    """A deterministic, clearly-labelled model/2 used ONLY when the licensed real artifact is absent, so the
-    three surfaces can still be shown to read one identical file. Not the real weights."""
+    """A deterministic, clearly-labelled placeholder model/2. It carries NO genuine-provenance stamp, so
+    vaccine_case.load_real_model() REJECTS it: it can never be loaded as the real recognition model, whether it
+    sits at an isolated fixture path or is planted at the canonical real-model path. Used only to DEMONSTRATE
+    that rejection; it is never installed where a coded case would read it as real. Not the real weights."""
     w = OrderedDict([("binding_strength", 0.9), ("tumor_abundance", 0.6), ("binding_stability", 0.2),
                      ("frac_hydrophobic", 0.0), ("agretopicity", 0.0), ("foreignness", 0.0)])
     return OrderedDict([
@@ -97,10 +115,9 @@ def _deterministic_fallback_model():
     ])
 
 
-def _coded_case(store):
+def _coded_case(store, pid="WPPROOF"):
     """A clearly-labelled CODED (real, non-synthetic) case carrying reconstructed demonstration pretreatment
     inputs for six candidates, so the numerical shortlist is supported and uses the REAL model."""
-    pid = "WPPROOF"
     case = store.create(title="Weights-proof coded case (reconstructed demonstration inputs)", patient=pid,
                         tumour_type="demonstration (coded)", specimen=f"{pid} tumour",
                         specimen_type="tumour", synthetic=False,
@@ -167,32 +184,120 @@ def _invariance_check(model):
     ])
 
 
+def _placeholder_rejection(work_dir, python_exe, store):
+    """Demonstrate the provenance FIX: a deterministic placeholder is rejected wherever it sits.
+      (a) write it to an ISOLATED fixture path under work_dir (NEVER the canonical real-model path);
+      (b) in-process, vc.verify_genuine_model(placeholder) is False with a reason;
+      (c) a CLI subprocess with QHL_REAL_MODEL_PATH pointed AT the fixture (simulating the old bug that
+          planted a placeholder where a case would read it) still reports the ranking UNAVAILABLE, with the
+          artifact flagged present-but-rejected.
+    This proves a coded case can no longer load placeholder weights as real."""
+    fixture_dir = work_dir / "fixtures"
+    fixture_dir.mkdir(parents=True, exist_ok=True)
+    fixture_path = fixture_dir / "placeholder-model.json"
+    placeholder = _deterministic_fallback_model()
+    fixture_path.write_text(json.dumps(placeholder, indent=1))
+    ok, reason = vc.verify_genuine_model(placeholder)
+    # A coded case that (via the override) reads the planted placeholder as its real-model path.
+    case = _coded_case(store, pid="WPREJECT")
+    env = dict(os.environ, QHL_REAL_MODEL_PATH=str(fixture_path))
+    cp = subprocess.run([python_exe, "-I", str(ROOT / "src" / "vaccine_case.py"),
+                         "--work-dir", str(work_dir), "open", case.case_id, "--what", "shortlist"],
+                        capture_output=True, text=True, env=env)
+    cli_out = json.loads(cp.stdout) if cp.returncode == 0 else {"error": cp.stderr[-400:]}
+    cli_supported = bool(cli_out.get("supported"))
+    cli_status = cli_out.get("real_model_status")
+    cli_flagged_rejected = bool((cli_out.get("what_is_missing") or {}).get("artifact_present_but_rejected"))
+    return OrderedDict([
+        ("fixture_path_is_isolated", not _same_path(fixture_path, vc.REAL_MODEL_PATH)),
+        ("fixture_path", str(fixture_path)),
+        ("canonical_real_model_path", str(vc.REAL_MODEL_PATH)),
+        ("placeholder_rejected_in_process", not ok),
+        ("rejection_reason", reason),
+        ("coded_case_ranking_unavailable_when_placeholder_is_at_model_path", not cli_supported),
+        ("coded_case_flagged_artifact_present_but_rejected", cli_flagged_rejected),
+        ("coded_case_real_model_status", cli_status),
+    ])
+
+
+def _same_path(a, b):
+    try:
+        return Path(a).resolve() == Path(b).resolve()
+    except OSError:
+        return str(a) == str(b)
+
+
+def _unavailable_across_surfaces(work_dir, python_exe, store, model_path):
+    """With no genuine model, confirm the ranking is withheld on all three surfaces (page, CLI, export), and
+    that locking is refused (there is nothing to freeze). The evidence matrix is unaffected."""
+    case = _coded_case(store, pid="WPUNAVAIL")
+    page_sc = case.shortlist()
+    # The CLI subprocess reads the SAME real-model path the in-process code read (the canonical path, or an
+    # explicit QHL_REAL_MODEL_PATH override), so page and CLI agree on what is / isn't present.
+    env = dict(os.environ)
+    cp = subprocess.run([python_exe, "-I", str(ROOT / "src" / "vaccine_case.py"),
+                         "--work-dir", str(work_dir), "open", case.case_id, "--what", "shortlist"],
+                        capture_output=True, text=True, env=env)
+    cli_sc = json.loads(cp.stdout) if cp.returncode == 0 else {"error": cp.stderr[-400:]}
+    export = case.export_record()
+    exp_sc = export.get("shortlist") or {}
+    try:
+        case.lock_shortlist()
+        lock_refused = False
+    except vc.CaseError:
+        lock_refused = True
+    matrix = export.get("evidence_matrix") or {}
+    return OrderedDict([
+        ("page_supported", bool(page_sc.get("supported"))),
+        ("cli_supported", bool(cli_sc.get("supported"))),
+        ("export_supported", bool(exp_sc.get("supported"))),
+        ("all_three_surfaces_withhold_ranking",
+         not page_sc.get("supported") and not cli_sc.get("supported") and not exp_sc.get("supported")),
+        ("lock_refused", lock_refused),
+        ("page_reason", page_sc.get("reason")),
+        ("page_real_model_status", page_sc.get("real_model_status")),
+        ("evidence_matrix_still_rendered", "questions" in matrix),
+    ])
+
+
 def prove(work_dir, python_exe=None):
     work_dir = Path(work_dir)
     python_exe = python_exe or sys.executable
-    real = vc.load_real_model()
-    real_available = real is not None
     model_path = vc.real_model_path()
-    if not real_available:
-        # No licensed artifact: write a deterministic model/2 to the artifact path so the three surfaces
-        # (in-process page, CLI subprocess, export lock) all read ONE identical file.
-        model_path.parent.mkdir(parents=True, exist_ok=True)
-        model_path.write_text(json.dumps(_deterministic_fallback_model(), indent=1))
-        real = vc.load_real_model()
+    real, status = vc.real_model_diagnosis()
+    real_available = real is not None
     store = vc.VaccineCaseStore(work_dir / "vaccine-cases")
+
+    # ALWAYS: prove the fix — a deterministic placeholder is isolated to a fixture and rejected everywhere.
+    rejection = _placeholder_rejection(work_dir, python_exe, store)
+
+    if not real_available:
+        # Clean install (or a planted/placeholder/corrupt artifact that was refused): the ranking must be
+        # withheld on every surface. No placeholder is installed at the canonical path by this proof.
+        unavailable = _unavailable_across_surfaces(work_dir, python_exe, store, model_path)
+        return OrderedDict([
+            ("mode", "clean-install (no genuine model)"),
+            ("real_model_available", False),
+            ("real_model_status", status),
+            ("real_model_verification",
+             "PENDING — no genuine TESLA-trained artifact is verified on this machine. The proof does NOT "
+             "install a placeholder at the canonical model path; a coded case reports the ranking as "
+             "unavailable. Missing dependency: .data-cache/vaccine-feasibility-1/tesla-s4.xlsx "
+             "(then: python src/vaccine_benchmark.py shared-model --tesla <that file>)."),
+            ("model_provenance", model_provenance(None)),
+            ("placeholder_isolated_and_rejected", rejection),
+            ("ranking_unavailable_across_surfaces", unavailable),
+            ("held_out_invariance", "n/a — no genuine model to score with"),
+        ])
+
+    # Genuine model present and verified: full three-surface parity on ONE identical artifact + invariance.
     case = _coded_case(store)
-
-    # 1) page path (in-process) — exactly what view()/the API returns
     page = _scores_from_shortlist(case.shortlist())
-
-    # 2) CLI path (subprocess) — the SAME artifact on disk via QHL_REAL_MODEL_PATH
     env = dict(os.environ, QHL_REAL_MODEL_PATH=str(model_path))
     cp = subprocess.run([python_exe, "-I", str(ROOT / "src" / "vaccine_case.py"),
                          "--work-dir", str(work_dir), "open", case.case_id, "--what", "shortlist"],
                         capture_output=True, text=True, env=env)
     cli = _scores_from_shortlist(json.loads(cp.stdout)) if cp.returncode == 0 else {"error": cp.stderr[-400:]}
-
-    # 3) exported lock — picks frozen by content hash, with the model fingerprint
     lock = case.lock_shortlist()["lock"]
     export = case.export_record()
 
@@ -209,12 +314,13 @@ def prove(work_dir, python_exe=None):
                    == (lock.get("fingerprints") or {}).get("model_sha256"))
 
     return OrderedDict([
-        ("real_model_available", real_available),
-        ("real_model_verification", "verified against the licensed TESLA-trained artifact" if real_available
-         else "PENDING — licensed TESLA artifact absent; used a deterministic placeholder for the software "
-              "parity check. Missing dependency: .data-cache/vaccine-feasibility-1/tesla-s4.xlsx "
-              "(then: python src/vaccine_benchmark.py shared-model --tesla <that file>)."),
+        ("mode", "genuine model verified"),
+        ("real_model_available", True),
+        ("real_model_status", status),
+        ("real_model_verification", "verified against the licensed TESLA-trained artifact "
+         "(genuine-provenance stamp: training manifest + self-recorded fingerprint recomputed)"),
         ("model_provenance", model_provenance(real)),
+        ("placeholder_isolated_and_rejected", rejection),
         ("case_id", case.case_id),
         ("page", page), ("cli", cli),
         ("lock", OrderedDict([("picks", lock["picks"]), ("picks_sha256", lock["picks_sha256"]),

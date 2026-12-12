@@ -479,18 +479,87 @@ def real_model_path():
     return Path(override) if override else REAL_MODEL_PATH
 
 
+GENUINE_PROVENANCE_KIND = "genuine"
+
+
+def model_fingerprint(model):
+    """A model's self-recorded content fingerprint: sha256 over the model object with its own `fingerprint`
+    field removed, so a model can carry (and later re-verify) its own hash deterministically."""
+    payload = OrderedDict((k, v) for k, v in model.items() if k != "fingerprint")
+    return _sha(payload)
+
+
+def stamp_genuine_model(model, training_manifest):
+    """Return a copy of a fitted model stamped as GENUINE: a provenance block that names the model's training
+    manifest (data source, training-data fingerprint, training patients/candidates, endpoint) plus a
+    self-recorded content fingerprint. This is the ONLY way a model is marked loadable as the real recognition
+    model; a placeholder/fixture never carries this stamp, so load_real_model() rejects it."""
+    out = OrderedDict(model)
+    out.pop("fingerprint", None)
+    out["provenance"] = OrderedDict([
+        ("kind", GENUINE_PROVENANCE_KIND),
+        ("training_manifest", OrderedDict(training_manifest)),
+    ])
+    out["fingerprint"] = model_fingerprint(out)
+    return out
+
+
+def verify_genuine_model(model):
+    """(ok, reason). A model file is accepted as the real recognition model ONLY if all hold:
+      * it is a shared-model/2 object;
+      * it carries a genuine-provenance block (provenance.kind == 'genuine') — this is what REJECTS a
+        deterministic placeholder/fixture, including one a previous buggy run wrote to the canonical path;
+      * its training manifest names a data source and records a non-zero training-candidate count;
+      * it records a fingerprint, and that fingerprint recomputes to the stored value (the content has not
+        been altered since the model was fitted and stamped).
+    A model that fails any check is not loaded, so a coded case says the ranking is unavailable rather than
+    ranking with placeholder weights."""
+    if not isinstance(model, dict):
+        return False, "model artifact is not a JSON object"
+    if model.get("format") != REAL_MODEL_FORMAT:
+        return False, f"format {model.get('format')!r} is not {REAL_MODEL_FORMAT!r}"
+    prov = model.get("provenance") or {}
+    if prov.get("kind") != GENUINE_PROVENANCE_KIND:
+        return False, (f"no genuine-provenance stamp (provenance.kind={prov.get('kind')!r}); a deterministic "
+                       "placeholder or software-parity fixture is rejected here")
+    manifest = prov.get("training_manifest") or {}
+    if not manifest.get("source"):
+        return False, "training manifest does not name a data source"
+    if not (manifest.get("n_train_candidates") or 0) > 0:
+        return False, "training manifest records zero training candidates"
+    fp = model.get("fingerprint")
+    if not fp:
+        return False, "no self-recorded fingerprint"
+    if model_fingerprint(model) != fp:
+        return False, "fingerprint mismatch — the model content was altered after it was fitted and stamped"
+    return True, None
+
+
+def real_model_diagnosis():
+    """(model_or_None, status). status is 'verified', 'absent', or 'rejected: <reason>'. Lets a caller tell a
+    fresh clone (no artifact) apart from a planted/placeholder/corrupt artifact that was refused."""
+    p = real_model_path()
+    if not p.exists():
+        return None, "absent"
+    try:
+        m = json.loads(p.read_text())
+    except (ValueError, OSError) as exc:
+        return None, f"rejected: unreadable artifact ({exc})"
+    ok, reason = verify_genuine_model(m)
+    if ok:
+        return m, "verified"
+    return None, f"rejected: {reason}"
+
+
 def load_real_model():
     """The versioned recognition model trained on documented REAL data: a shared-model/2 global fit on the
     TESLA development cohort (Wells et al., Cell 2020). Returns None on a fresh clone, where the licensed
     TESLA table and the fitted model are absent (.data-cache is git-ignored). Produce it reproducibly with:
         python src/vaccine_benchmark.py shared-model --tesla .data-cache/vaccine-feasibility-1/tesla-s4.xlsx
-    A coded case loads THIS model; it never falls back to the synthetic demo model."""
-    p = real_model_path()
-    if p.exists():
-        m = json.loads(p.read_text())
-        if m.get("format") == REAL_MODEL_FORMAT:
-            return m
-    return None
+    A coded case loads THIS model; it never falls back to the synthetic demo model, and it REJECTS any model
+    that does not carry a verified genuine-provenance stamp (manifest + self-recorded fingerprint), so a
+    deterministic placeholder — even one written to the canonical path — is never loaded as real."""
+    return real_model_diagnosis()[0]
 
 
 def _model_training_cohort(model):
@@ -537,8 +606,12 @@ def shortlist_comparison(meta, candidates, model=None, index_rows=None):
                      "numerical ranking is withheld."),
         ])
     # Pick the model by provenance. Synthetic artifacts NEVER reach a coded/published case.
+    model_status = None
     if model is None:
-        model = load_demo_model() if synthetic else load_real_model()
+        if synthetic:
+            model = load_demo_model()
+        else:
+            model, model_status = real_model_diagnosis()
     if model is None:
         if synthetic:
             return OrderedDict([("supported", False),
@@ -547,16 +620,19 @@ def shortlist_comparison(meta, candidates, model=None, index_rows=None):
             ("supported", False),
             ("reason", "No versioned recognition model trained on documented real data is available on this "
                        "machine, so a real case is NOT ranked with the synthetic demonstration model."),
+            ("real_model_status", model_status or "absent"),
             ("what_is_missing", OrderedDict([
                 ("expected_model_file", str(REAL_MODEL_PATH)),
                 ("expected_model_format", REAL_MODEL_FORMAT),
+                ("artifact_present_but_rejected", bool(model_status and model_status.startswith("rejected"))),
                 ("how_to_produce", "python src/vaccine_benchmark.py shared-model "
                                    "--tesla .data-cache/vaccine-feasibility-1/tesla-s4.xlsx"),
                 ("needs", "the licensed TESLA Table S4 workbook under .data-cache/ (git-ignored); the model "
                           "is a global shared-model/2 fit on the TESLA development cohort"),
             ])),
             ("note", "The four-question evidence matrix above is still shown and usable; only the numerical "
-                     "ranking is withheld until a real, versioned model is present."),
+                     "ranking is withheld until a real, versioned model is present. A placeholder or fixture "
+                     "artifact at the canonical path is rejected, never loaded as real."),
         ])
     # Binding baseline and the QHL model, both restricted to confident binders, same budget.
     binding = vb.binding_scores(rows)
