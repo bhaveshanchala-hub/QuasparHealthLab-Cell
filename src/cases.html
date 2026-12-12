@@ -7,7 +7,7 @@
 :root{color-scheme:light;--ink:#202032;--muted:#565668;--line:#e3e1ec;--accent:#6440c9;--teal:#176778;--warn:#7a4f00;--warnbg:#fff6df;--okbg:#e4f3e7;--ok:#22622f;--badbg:#fdecec;--bad:#8a1f1f;--synbg:#fff1c9;--syn:#6b4a00}
 *{box-sizing:border-box}body{margin:0;background:#faf9fc;color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif}
 header{display:flex;align-items:center;gap:12px;padding:16px 24px 8px;color:var(--muted);font-size:.88rem;max-width:1320px;margin:auto}
-.mark{width:34px;height:34px;background:var(--accent);border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700}.brand{color:var(--ink);font-weight:650}header a{margin-left:auto}
+.mark{width:34px;height:34px;background:var(--accent);border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700}.brand{color:var(--ink);font-weight:650}header nav{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap}
 .shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;max-width:1320px;margin:auto;padding:0 24px 40px;align-items:start}
 aside{position:sticky;top:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}aside h2{font-size:1rem;margin:0 0 8px}
 .caselist{list-style:none;margin:10px 0 0;padding:0;max-height:70vh;overflow:auto}.caselist li{margin:0 0 6px}
@@ -40,7 +40,7 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
 @media(max-width:860px){.shell{grid-template-columns:1fr;padding:0 14px 30px}aside{position:static}header{padding:14px}}
 </style>
 <body>
-<header><div class="mark">Q</div><span class="brand">Helios Lab</span><span>Researcher cases · runs on this machine only</span> <span class="side" id="site-tag" hidden></span><a href="/">Experiment workspace</a></header>
+<header><div class="mark">Q</div><span class="brand">Helios Lab</span><span>Researcher cases · runs on this machine only</span> <span class="side" id="site-tag" hidden></span><nav aria-label="Research tools"><a href="/#evidence">Evidence brief</a><a href="/">Experiment workspace</a></nav></header>
 <div class="shell">
 <aside aria-label="Cases">
   <h2>Cases</h2>
@@ -61,6 +61,10 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
       <div class="bar"><button class="plain" id="site-lab" type="button">This is the laboratory's install</button><button class="plain" id="site-coordinator" type="button">This is the Helios coordinator's install</button></div>
       <p class="fine" id="w-site-now"></p></div>
     <p class="fine" id="hyp"></p>
+    <details id="prior-results"><summary>Does RNA improve the three picks?</summary>
+      <p>In a retrospective PRISM cell-line viability study, QHL used untreated RNA to pick 3 of 10 compounds and compared the picks with a compound-and-dose baseline. Both doses below use the same development cohort. Lower measured log2 fold change means a larger viability drop.</p>
+      <div id="prior-numbers" aria-live="polite"></div>
+    </details>
   </section>
 
   <section id="create" hidden>
@@ -189,6 +193,26 @@ async function loadList() {
   }
   return data;
 }
+$("prior-results").addEventListener("toggle", async function () {
+  const output = $("prior-numbers");
+  if (!this.open || output.dataset.loaded) return;
+  output.dataset.loaded = "true";
+  output.textContent = "Loading development results…";
+  try {
+    const results = await api("/api/cases/prior-results");
+    const rows = results.doses.map(d => `<tr><th scope="row">~${esc(d.dose_um)} µM<br>${esc(d.role)}</th>
+      <td>${esc(d.donors)} / ${esc(d.panels.toLocaleString())}</td>
+      <td>${d.rna_mean.toFixed(4)}</td><td>${d.baseline_mean.toFixed(4)}</td>
+      <td>${d.difference.toFixed(4)}<br>(${d.interval_95.map(x => x.toFixed(4)).join(" to ")})</td></tr>`).join("");
+    output.innerHTML = `<div class="scroll"><table><caption>Observed mean response of the three picks, averaged by donor</caption>
+      <thead><tr><th scope="col">Dose</th><th scope="col">Donor groups / panels</th><th scope="col">With RNA</th>
+      <th scope="col">Drug and dose</th><th scope="col">Difference (95% interval)</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p>The primary comparison is inconclusive. The smaller dose favored RNA on these development data. Its estimated benefit falls below the independent partner study’s target of ${esc(results.partner_minimum_difference)} log2 fold change. Whether RNA improves picks for new donors remains open.</p>`;
+  } catch (error) {
+    delete output.dataset.loaded;
+    output.textContent = "Could not load the development results. Close and reopen this section to retry.";
+  }
+});
 function renderSite() {
   const tag = $("site-tag");
   tag.hidden = !site; tag.textContent = site === "lab" ? "Laboratory install" : site === "coordinator" ? "Helios coordinator install" : "";

@@ -307,6 +307,58 @@ def test_search_filters_and_marks_results_from_the_same_patients():
             check(r["independent_study_families"] < len(r["results"]), "family count must not double-count")
 
 
+def test_filtered_search_cannot_use_an_excluded_source_to_answer():
+    review = BY_ID["transcript_levels_alone_not_sufficient_to_predict_protein_review"]
+    query = review["statement"]
+    original = he.search(query)
+    check(not original["abstained"] and original["results"][0]["id"] == review["id"], "fixture winner")
+    for filters in ({"domain": "clinical_endpoints"}, {"primary_only": True}):
+        for count in (1, 5):
+            response = he.search(query, k=count, **filters)
+            check(response["abstained"] and "filters" in response["reason"], "excluded winner supported an answer")
+            check(0 < len(response["results"]) <= count, "keep the contextual source cards")
+            check(all(c["id"] != review["id"] for c in response["results"]), "excluded card returned")
+    for count in (1, 5):
+        kept = he.search(query, k=count, domain=review["domain"])
+        check(not kept["abstained"] and kept["results"][0]["id"] == review["id"], "eligible winner lost")
+    empty = he.search(query, domain="no-such-domain")
+    check(empty["abstained"] and not empty["results"] and "filters" in empty["reason"], "empty scope")
+    for count in (0, -1):
+        empty = he.search(query, k=count)
+        check(empty["abstained"] and not empty["results"], "non-positive display limit")
+
+
+def test_filtered_threshold_inputs_use_only_eligible_claims():
+    index = he._state()["index"]
+    question = {"question": BY_ID["transcript_levels_alone_not_sufficient_to_predict_protein_review"]["statement"]}
+    eligible = {i for i, c in enumerate(index.claims) if c["domain"] == "clinical_endpoints"}
+    bm25 = index.bm25(question["question"])
+    lexical = max(bm25[i] for i in eligible) / index.query_idf_mass(question["question"])
+    entities, _ = index.entity_overlap(question["question"])
+    for method, expected in (("keyword", lexical),
+                             ("kg_guarded", lexical + MODEL["kg"]["lambda"] * max(entities[i] for i in eligible))):
+        _, full = he.scores_for(method, index, question, MODEL)
+        _, scoped = he.scores_for(method, index, question, MODEL, eligible)
+        check(scoped == expected and scoped < full, "out-of-scope match contributed to confidence")
+
+
+def test_quote_filters_match_literal_complete_phrases_in_the_same_source_quotation():
+    source = BY_ID["transcript_levels_alone_not_sufficient_to_predict_protein_review"]
+    question = source["statement"]
+    terms = [" TRANSCRIPT\n   levels", "genotype-phenotype"]
+    result = he.search(question, quote_terms=terms)
+    check(result["quote_terms"] == ["TRANSCRIPT levels", "genotype-phenotype"], "applied terms")
+    check(not result["abstained"] and result["results"][0]["id"] == source["id"], "matching source omitted")
+    for card in result["results"]:
+        check(all(term.lower() in card["quote"].lower() for term in result["quote_terms"]), "terms on separate cards")
+    for term in ("transcrip", "ranscript", "genotype.phenotype", "translation resources"):
+        # 'translation resources' occurs only in this card's paraphrase, not its quoted passage.
+        result = he.search(question, quote_terms=["transcript levels", term])
+        check(result["abstained"] and all(c["id"] != source["id"] for c in result["results"]), "false quote match")
+    scoped = he.search(question, primary_only=True, quote_terms=terms)
+    check(scoped["abstained"] and not scoped["results"], "quote filters bypassed the primary-only filter")
+
+
 def test_cli_library_and_search():
     out = subprocess.run([sys.executable, str(ROOT / "src" / "helios_evidence.py"), "library"],
                          capture_output=True, text=True)

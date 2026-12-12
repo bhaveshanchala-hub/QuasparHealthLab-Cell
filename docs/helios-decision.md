@@ -31,28 +31,26 @@ pick loses versus the measured best, log2 units):
 | **B** unseen scaffold, familiar line | 428,358 | 4% | 2.525 | 2.525 | 2.508 | 2.495 |
 | **C** unseen scaffold, unseen line | 229,615 | 4% | 2.512 | 2.512 | 2.491 | 2.477 |
 
-_recovered-of-three; "answered" = share of pairs where the model did not withhold for a 3rd/4th-pick tie._
+Both tables score a forced ranking for **every eligible panel–gene pair**, including those for which Helios
+withheld its ranking. “Answered” reports coverage separately. Helios withheld when the span between the
+largest and smallest of the ten predicted effects fell below 1.96 times the assay resolution.
 
-| category | best-in-top-3 (models / ref) | regret log2 (models / ref) |
+| category | best-in-top-3 (compound-only / random) | first-pick regret, log2 (compound-only / random) |
 |---|--:|--:|
 | **A** | **0.982** / 0.794 | **0.058** / 0.224 |
 | **B** | 0.836 / 0.820 | 0.193 / 0.204 |
 | **C** | 0.827 / 0.812 | 0.197 / 0.208 |
 
-Reading it:
-
-- **The compound ranker is genuinely good where compounds are familiar (A).** Its first pick is the measured
-  best (or tied with it) **98.2%** of the time versus **79.4%** for random, and it gives up only **0.058**
-  log2 of effect versus **0.224** for random — a 4× smaller regret. That is real skill, and it is worth
-  trusting for the *first* pick.
-- **On unseen scaffolds (B, C) the model mostly declines to answer.** It withholds ~96% of panels because its
-  3rd and 4th picks fall within one assay-resolution of each other (`predicted_tie_34_share` ≈ 1.0). Where it
-  does answer, it barely beats random. The honest message for a novel chemical series is *"not enough signal
-  to rank."*
-- **The high recovered numbers (~2.5–2.9 of 3) are mostly ties, not skill.** Random picks already recover
-  ~2.5 of 3, because many panels have wide measured top-three sets (candidates within noise of each other).
-  best-in-top-3 and regret, which are not inflated by ties, are the metrics that separate the model from
-  chance.
+- For familiar compounds, at least one of the three picks matched the best measured RNA decrease or fell
+  within its tie tolerance in **98.2%** of pairs. Three random picks reached **79.4%** under the same rule.
+  Ranking by each compound’s mean effect across training cell lines also reached **98.2%**. Both that
+  baseline and the compound-only ranker had average first-pick regret of **0.058** log2, versus **0.224**
+  for random selection.
+- For unseen scaffolds, Helios answered about 4% of pairs. The forced-ranking results above include the other
+  96%. They cannot tell a researcher how often a displayed shortlist succeeded.
+- The assay can leave several candidates tied with the best or third-best measured effect. This makes both
+  best-in-top-3 and recovered-of-three easier to satisfy. First-pick regret measures the observed gap in
+  effect size directly.
 
 ## 2. The case where the cell choice mattered — there isn't one
 
@@ -80,11 +78,10 @@ entirely by compound structure. The worked example (FOS in A549, 5 µM, `A-p06-5
 
 Split by what the numbers actually support:
 
-- **Trust the compound-structure ranker for the top pick, in the familiar-compound regime, where it
-  answers.** best-in-top-3 0.982 and regret 0.058 log2 (A) clear a useful bar: if the bench can afford one or
-  two of three slots on the model's first pick, it will usually be testing a real top candidate. Do **not** rely
-  on it to order the 2nd vs 3rd pick (those are ties), and do **not** rely on it for an unseen chemical
-  scaffold, where it withholds and should.
+- **For familiar compounds, use the cross-cell mean as the practical comparator.** It achieves the same
+  top-three hit rate and mean first-pick regret to the precision shown. To establish a benefit for a new
+  screen, compare the two methods on independent outcomes and report the results among displayed shortlists
+  alongside the fraction of pairs answered.
 - **Do not yet trust the cell profile to personalize the shortlist.** It earned no advantage here because the
   model has no lever to express one. The concrete evidence that would change this: a cell-aware model whose
   cell term *can* reorder a panel — a genuine compound×cell interaction, not a per-gene monotone rescale —
@@ -103,7 +100,8 @@ experiments, not the same wells split. The picture is unchanged:
 | plate 6 | 109,115 | 0.941 / 0.941 | 0.108 | 0.00 [0.00, 0.00] |
 | plate 14 | 92,907 | 0.962 / 0.962 | 0.089 | 0.00 [0.00, 0.00] |
 
-The compound ranker still beats chance on the top pick, and the cell profile still changes nothing.
+On both held-out plates the cell-aware and compound-only models recovered the same number of top-three
+candidates on average. The separate-plate output does not report a random-selection comparison.
 
 ## Reproduce
 

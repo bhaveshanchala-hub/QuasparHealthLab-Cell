@@ -1,0 +1,79 @@
+{
+  "format": "qhl-served-evidence-search/1",
+  "split": "published-test",
+  "library_version": "1.0.0",
+  "model_sha256": "194aa3adfae7861344949e50824cdf81862961fb7bd13d0ee1736ec467d0d598",
+  "questions_sha256": "aa7e5b2d37f4e49f378807f53b5420c2fca46f19ca92062b0a88e3a6bfd71873",
+  "published_dev_test_question_id_overlap": 0,
+  "selected_question_ids_found_in_fitting": 0,
+  "split_history": "Previously scored study-family split. The answer keys and outcomes were already published. This replay is neither blind nor independently expert-adjudicated.",
+  "scope": "Unfiltered Evidence Library 1 search, default result limit. Automated keys. A correct answer requires the first returned claim to match an accepted claim. A correct refusal requires an empty accepted-claim set. Closest entries displayed after a refusal are not answers.",
+  "metric_format": "Rates are [count, denominator]. Wilson intervals are descriptive question-level bounds and do not account for study-family clustering.",
+  "served_method": "kg_guarded",
+  "historical_offline_benchmark_correct": {
+    "kg_guarded": [
+      41,
+      63
+    ],
+    "keyword": [
+      40,
+      63
+    ]
+  },
+  "served": {
+    "overall_correct": [
+      41,
+      63
+    ],
+    "overall_wilson_ci95": [
+      0.528,
+      0.757
+    ],
+    "answered_with_accepted_first_claim_among_answerable": [
+      38,
+      42
+    ],
+    "declined_among_unanswerable": [
+      3,
+      21
+    ],
+    "accepted_first_claim_among_answers_given": [
+      38,
+      59
+    ],
+    "answers_given_among_all": [
+      59,
+      63
+    ]
+  },
+  "bm25_with_frozen_keyword_threshold": {
+    "overall_correct": [
+      40,
+      63
+    ],
+    "overall_wilson_ci95": [
+      0.511,
+      0.743
+    ],
+    "answered_with_accepted_first_claim_among_answerable": [
+      40,
+      42
+    ],
+    "declined_among_unanswerable": [
+      0,
+      21
+    ],
+    "accepted_first_claim_among_answers_given": [
+      40,
+      63
+    ],
+    "answers_given_among_all": [
+      63,
+      63
+    ]
+  },
+  "paired_counts": {
+    "served_only_correct": 3,
+    "bm25_only_correct": 2
+  }
+}

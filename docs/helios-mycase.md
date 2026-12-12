@@ -41,6 +41,21 @@ When the sample is **not supported** for a predictive rank (the endpoint, cancer
 falls outside what the frozen model validates), the rank is **withheld** — the measured genes are preserved,
 a manual plan is offered, and the **missing evidence is named**. No number is invented.
 
+## Look up evidence for a candidate
+
+After ranking or creating a manual plan, select a candidate and choose **Find published evidence**.
+The evidence brief opens with the candidate and gene as editable required phrases. Each returned
+source passage must contain both phrases. For a structure string or a compound known by several
+names, enter the name used in the publication. A missing match is a gap in this local library.
+A matching passage can mention both terms without establishing a direction, dose or effect in
+your sample. Literature searches leave the model’s order and the study lock unchanged.
+
+Open **Evidence brief** from **Cases** to ask a standalone question. **Download evidence brief**
+saves the question, filters, finding or refusal, source passages, citations, study populations
+and limitations in a text file. The search works on the minimal install without a private model
+bundle. Expand the accuracy section to compare the unfiltered search with BM25 on the previously
+published questions. The labels for that comparison were automated.
+
 ## Lock, override, export, score
 
 - **Lock** stamps the selection with a SHA-256 so outcomes read later cannot change it.
