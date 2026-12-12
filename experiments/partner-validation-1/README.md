@@ -1,5 +1,8 @@
 # Partner validation 1: a blinded, independent test of RNA-guided compound picking
 
+> In the app: `python src/workspace.py serve`, then <http://127.0.0.1:8765/cases> runs this package's check,
+> lock, receipt, release and one-time scoring as one case workflow ([docs/researcher-cases.md](../../docs/researcher-cases.md)).
+
 **Status: prepared, not started.** No laboratory has been contacted and no partner data exists. Everything
 run so far used **synthetic** files.
 

@@ -20,6 +20,10 @@ on:
       - "src/cell_pick_predict.py"
       - "experiments/partner-validation-1/**"
       - "tests/test_partner_feasibility.py"
+      - "src/screen_case.py"
+      - "src/cases.html"
+      - "tests/test_screen_case.py"
+      - "tests/test_two_site.py"
       - "docs/research-beta.md"
       - ".github/workflows/install-check.yml"
   workflow_dispatch:
@@ -51,6 +55,9 @@ jobs:
           .venv/bin/python tests/install_check.py --fresh
           echo "partner package on the minimal install (no scipy):"
           .venv/bin/python tests/test_partner_feasibility.py
+          echo "researcher cases (/cases) on the minimal install:"
+          .venv/bin/python tests/test_screen_case.py
+          .venv/bin/python tests/test_two_site.py
       - name: Install and open the comparison (Windows PowerShell commands from the docs)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -66,3 +73,6 @@ jobs:
           .\.venv\Scripts\python.exe tests\install_check.py --fresh
           "partner package on the minimal install (no scipy):"
           .\.venv\Scripts\python.exe tests\test_partner_feasibility.py
+          "researcher cases (/cases) on the minimal install:"
+          .\.venv\Scripts\python.exe tests\test_screen_case.py
+          .\.venv\Scripts\python.exe tests\test_two_site.py

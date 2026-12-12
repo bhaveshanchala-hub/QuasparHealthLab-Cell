@@ -1,5 +1,8 @@
 # QHL research beta: compare two cell models at one dose
 
+> **Planning a tumour-model screen?** Start at <http://127.0.0.1:8765/cases> (same `serve` command): see
+> [researcher-cases.md](researcher-cases.md).
+
 The research beta follows one path through the local workspace:
 
 1. Choose a drug.
