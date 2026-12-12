@@ -101,6 +101,7 @@ jobs:
           python src/vaccine_induced.py demo --arm cd8
           python tests/test_vaccine_case.py
           python tests/test_sahin2026.py
+          python tests/test_sahin2026_retro.py
           python src/vaccine_case.py benchmark > /dev/null
           python src/sahin2026.py reconcile --fixture > /dev/null
           python tests/install_check.py --fresh

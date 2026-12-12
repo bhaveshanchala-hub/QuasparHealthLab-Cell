@@ -130,6 +130,32 @@ display: gene, HLA allele, peptide. Header names can be overridden with a `--col
 `python src/sahin2026.py import --xlsx <that file> --work-dir <wd>`. Until then the screen reads
 **"ranking comparison unavailable / published case pending"** and names exactly these missing columns.
 
+## One honest retrospective test of the vaccine question
+
+`src/sahin2026_retro.py` asks: using only **pretreatment** inputs (what a lab could know before
+vaccination), would QHL's recognition ranker put a responding target in a patient's top three more often than
+the standard binding-only ranker, scored against the study's **held** post-vaccination outcomes?
+
+It is pre-registered **before any outcome is joined** (`experiments/vaccine-case-1/sahin2026-retro-plan.json`):
+eligible pool (ex vivo vaccinated targets, grouped by patient; post-IVS excluded; no imputation), endpoint (a
+responding target = newly detected **or** amplified — the vaccine-induced endpoint, **not** clinical
+benefit), mapping rule (candidate id == target id within the same patient/specimen), budget **3**, baseline
+(binding-only), missing-data policy (withhold, never impute), a single locked scoring pass, and the
+**retrieval exclusion** — the Sahin study and its follow-ups are kept out of any evidence index used to score
+it (a coded case loads no index; retrieval carries zero ranking weight).
+
+**Verdict on the data reachable here: ranking comparison unavailable (infeasible).** The audit
+(`python src/sahin2026_retro.py audit …`, which runs the real `candidate_feature_rows` product path) finds
+the published table has the **outcome** side (per-target response category) but **none** of the per-target
+**prediction** inputs both rankers need — predicted MHC binding to the patient's HLA, tumour RNA abundance,
+binding stability, agretopicity, foreignness — and those cannot be reconstructed without per-patient
+peptide/HLA/RNA that are not in the sheet and must not be fabricated. So no outcome is ever joined to a
+prediction, nothing is scored, and the app reports **"ranking comparison unavailable"** while still showing
+the verified four-question evidence. A *positive-control* case (candidates that do carry the pretreatment
+inputs) flips the same audit to feasible, so the verdict is data-driven, not hard-wired.
+`python src/sahin2026_retro.py data-request` prints the smallest request for the missing prediction inputs;
+the response category stays outcome-side.
+
 ## Files
 
 | File | What it is |
@@ -142,6 +168,9 @@ display: gene, HLA allele, peptide. Header names can be overridden with a `--col
 | `src/vaccine_case.py` | The case engine (store, matrix, shortlist, lock, export) and its CLI. |
 | `src/sahin2026.py` | Reproducible importer for the Sahin et al., Nature 2026 post-vaccination table (workbook hash, named-sheet read, ex-vivo reconciliation, per-row provenance, post-IVS kept separate; `reconcile`/`import`/`fixture`/`data-request`). |
 | `tests/test_sahin2026.py` | 9 regression tests (named-sheet reader, reconciliation, provenance, ex-vivo/post-IVS split, open-patient trace-to-source-row, refusal + data request). |
+| `src/sahin2026_retro.py` | The honest retrospective-test module: pre-registration, join-feasibility audit (real product path), retrieval exclusion, smallest data request. |
+| `experiments/vaccine-case-1/sahin2026-retro-plan.json` | The retrospective pre-registration (eligible pool, endpoint, mapping, budget 3, baseline, missing-data policy, retrieval exclusion, single locked scoring pass), committed before any outcome join. |
+| `tests/test_sahin2026_retro.py` | 6 regression tests (pre-registration complete, retrieval exclusion, Sahin fixture infeasible + exact missing columns, positive control feasible, data request). |
 | `src/vaccine_cases.html` | The `/vaccine-cases` page. |
 | `tests/test_vaccine_case.py` | 27 regression tests (matrix, guards, invariants, decision metric, export, defensible response labels, real-vs-synthetic model selection, provenance-before-join, case↔CLI parity). |
 | `tests/browser_vaccine_case.cjs` | Optional Playwright walkthrough (clean install → published → demo → lock → export → guard → restart). |

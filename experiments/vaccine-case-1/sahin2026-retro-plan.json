@@ -1,0 +1,48 @@
+{
+ "format": "qhl-vaccine-retro-plan/1",
+ "title": "Retrospective recognition-ranking test on Sahin et al., Nature 2026 (breast-cancer vaccine), among vaccinated targets",
+ "registered_before_any_outcome_join": true,
+ "study": {
+  "citation": "Sahin et al., Nature 2026",
+  "doi": "10.1038/s41586-025-10004-2"
+ },
+ "eligible_pool": "Ex vivo vaccinated targets with an author-assigned response category, grouped by patient. post-IVS targets are excluded (a separate assay). A candidate missing any required prediction input is INELIGIBLE and the patient's comparison is withheld rather than imputed.",
+ "endpoint": {
+  "name": "responding vaccinated target in the top three",
+  "definition": "a target whose ex vivo category is newly detected OR amplified (no response = non-responder). This is the vaccine-induced endpoint, NOT clinical benefit."
+ },
+ "prediction_side": {
+  "methods": [
+   "QHL recognition ranker (qhl-vaccine-benchmark-model/2, trained on the TESLA development cohort, frozen)",
+   "binding-only baseline (standard %rank/affinity)"
+  ],
+  "inputs_allowed": [
+   "predicted_binding_nm_or_rank",
+   "tumor_expression",
+   "binding_stability",
+   "frac_hydrophobic",
+   "agretopicity",
+   "foreignness"
+  ],
+  "inputs_forbidden": "any post-vaccination measurement, response category, or responder-only annotation (these are outcome-side)."
+ },
+ "mapping_rule": "candidate id in the prediction inputs == vaccinated target id in the outcome table, within the same patient and specimen (patient/specimen provenance enforced before the join; a candidate-id match alone is insufficient).",
+ "budget": 3,
+ "baseline": "binding-only ranker at the same budget, same eligible pool, same patients.",
+ "missing_data_policy": "No imputation. If any eligible candidate for a patient lacks the required binding input, that patient's numerical comparison is withheld and reported as unavailable; the four-question evidence is still shown.",
+ "retrieval_exclusion": "The scored study and any paper that reports its targets, responders or post-vaccination outcomes are excluded from the retrieval index for this test. A coded case already loads no evidence index (retrieval carries zero ranking weight); this list makes the exclusion explicit for any future index build.",
+ "scoring": {
+  "passes": 1,
+  "locked": "both methods' top-three picks per patient are locked (content-hash) BEFORE outcomes are read; outcomes are then read ONCE and scored once.",
+  "metrics": [
+   "patients with >=1 responding target in the top three (per method)",
+   "disagreements: patients where the methods' top-three differ",
+   "paired-difference uncertainty across patients (sign test / bootstrap over patients)"
+  ]
+ },
+ "label": "Retrospective test AMONG VACCINATED TARGETS. It measures ranking of recognition among targets that were already selected for the vaccine; it is not a prospective trial and not a test of which patients benefit.",
+ "clinical_benefit": "OUT OF SCOPE and UNANSWERED: this test says nothing about patient survival or clinical benefit.",
+ "outcome_fields": {
+  "response_category": "the authors' ex vivo category per target: newly detected / amplified / no response (a responding target = newly detected OR amplified)."
+ }
+}
