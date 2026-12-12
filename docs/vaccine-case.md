@@ -100,6 +100,36 @@ and the paired pre/post outcome — is in **`experiments/vaccine-induced-1/partn
   endpoint a vaccine lab ultimately cares about. The measured recognition result (5/6 vs 4/6, n=6) is a
   development signal, not validation.
 
+## A real post-vaccination case (Sahin et al., Nature 2026)
+
+`src/sahin2026.py` turns the published post-vaccination T-cell table into an openable case, reproducibly and
+without inventing data.
+
+- **Source.** Sahin et al., Nature 2026, DOI `10.1038/s41586-025-10004-2`, Supplementary Data 1, sheet
+  `n=251 targets`. That workbook is licensed/publisher-hosted and is **not** bundled here, nor reachable from
+  the CI network — a fresh clone has no Sahin data.
+- **Reproducible import.** The import records the workbook SHA-256, reads the named sheet (`xlsx` or a `TSV`
+  export) with no third-party dependency, and tags every row with its exact 1-based source row. It **refuses**
+  to emit a case unless the *ex vivo* totals reconcile to the published figures: **14 patients, 251 targets,
+  41 newly detected, 2 amplified, 208 no response**. The **post-IVS** assay is counted and kept separate,
+  never folded into the ex-vivo induced call.
+- **What a researcher sees.** Open one published patient and each vaccinated target is a row whose
+  *induced-after* cell carries the authors' category (newly detected / amplified / no response) with the
+  citation, sheet location, and the exact source row — so every result traces back to the publication. The
+  three display/recognition questions stay **unknown** (there is no tumour-RNA, immunopeptidomics or
+  pre-vaccination assay in this table), never silently filled.
+- **No licensed data? The pipeline still runs.** `python src/sahin2026.py fixture --work-dir <wd>` builds a
+  clearly-SYNTHETIC case with the exact published totals so CI exercises import + reconciliation + case-open
+  with no licensed data, and `reconcile --fixture` is run in CI.
+
+**If the real workbook is unavailable, this is the smallest data request** (`python src/sahin2026.py
+data-request`): Supplementary Data 1, sheet `n=251 targets` (xlsx or TSV), placed at
+`.data-cache/vaccine-induced-1/sahin2026-suppl-data-1.xlsx`, with columns — **patient id; vaccinated target
+id; assay (ex vivo vs post-IVS); response category (newly detected / amplified / no response)**; optional for
+display: gene, HLA allele, peptide. Header names can be overridden with a `--colmap` JSON file. Then:
+`python src/sahin2026.py import --xlsx <that file> --work-dir <wd>`. Until then the screen reads
+**"ranking comparison unavailable / published case pending"** and names exactly these missing columns.
+
 ## Files
 
 | File | What it is |
@@ -110,6 +140,8 @@ and the paired pre/post outcome — is in **`experiments/vaccine-induced-1/partn
 | `experiments/vaccine-case-1/evidence-index.json` | The synthetic retrieval index for the demonstration. |
 | `experiments/vaccine-case-1/examples/*.json` | Coded SYNTHETIC example import files (rna, display, tcell, prepost, candidates). |
 | `src/vaccine_case.py` | The case engine (store, matrix, shortlist, lock, export) and its CLI. |
+| `src/sahin2026.py` | Reproducible importer for the Sahin et al., Nature 2026 post-vaccination table (workbook hash, named-sheet read, ex-vivo reconciliation, per-row provenance, post-IVS kept separate; `reconcile`/`import`/`fixture`/`data-request`). |
+| `tests/test_sahin2026.py` | 9 regression tests (named-sheet reader, reconciliation, provenance, ex-vivo/post-IVS split, open-patient trace-to-source-row, refusal + data request). |
 | `src/vaccine_cases.html` | The `/vaccine-cases` page. |
-| `tests/test_vaccine_case.py` | 19 regression tests (matrix, guards, invariants, decision metric, export). |
+| `tests/test_vaccine_case.py` | 27 regression tests (matrix, guards, invariants, decision metric, export, defensible response labels, real-vs-synthetic model selection, provenance-before-join, case↔CLI parity). |
 | `tests/browser_vaccine_case.cjs` | Optional Playwright walkthrough (clean install → published → demo → lock → export → guard → restart). |

@@ -292,9 +292,10 @@ def _rec_sources(rec):
 
 def _rec_refs(rec):
     s = rec.get("source")
-    if isinstance(s, dict) and (s.get("citation") or s.get("doi") or s.get("location")):
+    if isinstance(s, dict) and (s.get("citation") or s.get("doi") or s.get("location")
+                                or s.get("source_row") is not None):
         return [OrderedDict([("citation", s.get("citation")), ("doi", s.get("doi")),
-                             ("location", s.get("location"))])]
+                             ("location", s.get("location")), ("source_row", s.get("source_row"))])]
     return []
 
 
@@ -336,8 +337,10 @@ def build_evidence_matrix(meta, dr_matrix, prepost=None):
         prepost, dr_matrix.get("patient"), accepted)
     rows = []
     pool_results = []
+    seen = set()
     for r in dr_matrix.get("rows", []):
         cid = r["candidate_id"]
+        seen.add(cid)
         expressed = _norm_dr_cell(r["rna"], "tumour RNA", meta.get("collection_time"))
         displayed = _norm_dr_cell(r["hla_display"], "immunopeptidomics", meta.get("collection_time"))
         recognized_before = _norm_dr_cell(r["peptide_tcell"], "pre-vaccination T-cell assay",
@@ -354,6 +357,31 @@ def build_evidence_matrix(meta, dr_matrix, prepost=None):
             ("autologous_recognition", _norm_dr_cell(r["autologous_recognition"],
                                                      "autologous tumour recognition", "pre-vaccination")),
             ("killing", _norm_dr_cell(r["killing"], "tumour-cell killing", None)),
+        ]))
+    # Induced-only candidates: a published post-vaccination panel (e.g. Sahin 2026) may carry a per-target
+    # response category with NO tumour-RNA / immunopeptidomics / pre-vaccination assay. Such a candidate still
+    # gets a row so a researcher can open the patient and inspect each target's result and trace it to its
+    # source row; the three display/recognition questions stay UNKNOWN (never silently filled or negated).
+    for cid, rec in induced_by_cid.items():
+        if cid in seen:
+            continue
+        seen.add(cid)
+        induced = _induced_cell(rec, None)
+        if induced["state"] == "group":
+            pool_results.append(OrderedDict([("candidate_id", cid), ("where", "induced_after")]))
+        rows.append(OrderedDict([
+            ("candidate_id", cid),
+            ("expressed", _unknown_cell("tumour RNA", "No tumour-RNA input for this candidate.",
+                                        meta.get("collection_time"))),
+            ("displayed", _unknown_cell("immunopeptidomics", "No immunopeptidomics input for this candidate.",
+                                        meta.get("collection_time"))),
+            ("recognized_before", _unknown_cell("pre-vaccination T-cell assay",
+                                                 "No pre-vaccination T-cell assay for this candidate.",
+                                                 "pre-vaccination")),
+            ("induced_after", induced),
+            ("autologous_recognition", _unknown_cell("autologous tumour recognition",
+                                                     "No autologous-recognition input.", "pre-vaccination")),
+            ("killing", _unknown_cell("tumour-cell killing", "No killing input.", None)),
         ]))
     inputs_present = list(dr_matrix.get("inputs_present", []))
     if induced_by_cid:
