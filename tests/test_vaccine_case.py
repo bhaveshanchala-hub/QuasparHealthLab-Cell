@@ -328,6 +328,85 @@ def test_learned_zero_weight_is_acceptable_and_model_versioned():
     _assert(isinstance(m["weights"], dict) and m["weights"], "weights must be a non-empty mapping")
 
 
+def _fake_real_model():
+    """A shared-model/2 tagged as a real (non-synthetic) TESLA-trained model, for gating tests that must not
+    depend on the git-ignored .data-cache/ file."""
+    m = copy.deepcopy(vc.load_demo_model())
+    m.pop("demo_format", None)
+    m["format"] = vc.REAL_MODEL_FORMAT
+    m["synthetic"] = False
+    m["trained_on"] = "TESLA Table S4 (test)"
+    m["training_cohort"] = "TESLA development cohort (test)"
+    return m
+
+
+def test_coded_case_does_not_use_synthetic_model_and_names_what_is_missing():
+    """A coded (non-synthetic) case must NOT be ranked with the synthetic demo model. With no real model on
+    the machine, the shortlist is withheld and names exactly what is missing; the matrix stays usable."""
+    import vaccine_case as _vc
+    saved = _vc.REAL_MODEL_PATH
+    try:
+        _vc.REAL_MODEL_PATH = Path("/nonexistent/shared-model.json")  # force "no real model"
+        meta = {"case_id": "C", "patient": "CASE01", "synthetic": False}
+        cands = _example("candidates")["records"]
+        sc = _vc.shortlist_comparison(meta, cands)
+        _assert(not sc["supported"], "a coded case with no real model must withhold the shortlist")
+        _assert("what_is_missing" in sc, "it must name exactly what is missing")
+        _assert("documented real data" in sc["reason"], "it must say a real model is required")
+        _assert(sc["what_is_missing"]["expected_model_format"] == _vc.REAL_MODEL_FORMAT, "format named")
+    finally:
+        _vc.REAL_MODEL_PATH = saved
+
+
+def test_coded_case_with_real_model_shows_cohort_and_freezes_fingerprints():
+    meta = {"case_id": "C", "patient": "CASE01", "synthetic": False}
+    cands = _example("candidates")["records"]
+    model = _fake_real_model()
+    sc = vc.shortlist_comparison(meta, cands, model=model)
+    _assert(sc["supported"], "a coded case with a real model/2 is supported")
+    _assert(sc["model_version"] == vc.REAL_MODEL_FORMAT, "the model version is the real model/2")
+    _assert(sc["model_is_synthetic"] is False, "the real model is flagged non-synthetic")
+    _assert("TESLA" in (sc["training_cohort"] or ""), "the training cohort is shown on the shortlist")
+    fp = sc["fingerprints"]
+    _assert(fp["model_sha256"] and fp["inputs_sha256"], "model and input fingerprints are frozen")
+    _assert(not sc["retrieval_cards"], "a real case shows no synthetic retrieval cards")
+    # determinism: same inputs + same model -> identical fingerprints and picks
+    sc2 = vc.shortlist_comparison(meta, cands, model=model)
+    _assert(sc2["fingerprints"] == fp and sc2["qhl_top3"] == sc["qhl_top3"], "fingerprints/picks reproducible")
+
+
+def test_feature_upload_provenance_enforced_before_join():
+    """A matching candidate id is NOT enough: a feature record for another patient / specimen is rejected and
+    never joined, so the shortlist is withheld rather than borrowing foreign features."""
+    store = _store()
+    case = store.create(title="t", patient="CASE01", tumour_type="mel", specimen="SYNTHETIC-tumour")
+    case.import_json("candidates", {"patient": "CASE01", "records": [
+        {"candidate_id": "K1", "patient": "CASE01", "specimen": "SYNTHETIC-tumour", "peptide": "AAAAAAAAAA",
+         "mhc_allele": "HLA-A*02:01"}]})
+    case.import_json("features", {"records": [
+        {"candidate_id": "K1", "patient": "OTHER", "specimen": "SYNTHETIC-tumour",
+         "predicted_binding_nm": 20.0, "tumor_expression": 5.0}]})
+    rows, rejected = case.candidates_with_pretreatment_checked()
+    _assert(any(r["reason"] == "feature_patient_mismatch" for r in rejected),
+            "a feature record for another patient must be rejected before joining")
+    k1 = next(r for r in rows if r["candidate_id"] == "K1")
+    _assert("pretreatment" not in k1, "the foreign feature must NOT be joined on a candidate-id match alone")
+    s = case.shortlist()
+    _assert(not s["supported"], "with no joined binding input the shortlist is withheld")
+    _assert("rejected_candidate_records" in s, "the rejection is surfaced on the shortlist")
+
+
+def test_candidate_upload_wrong_patient_is_rejected():
+    store = _store()
+    case = store.create(title="t", patient="CASE01", tumour_type="mel", specimen="SYNTHETIC-tumour")
+    case.import_json("candidates", {"records": [
+        {"candidate_id": "K1", "patient": "OTHER", "peptide": "AAAAAAAAAA", "mhc_allele": "HLA-A*02:01"}]})
+    rows, rejected = case.candidates_with_pretreatment_checked()
+    _assert(any(r["reason"] == "candidate_patient_mismatch" for r in rejected),
+            "a candidate record for another patient must be rejected")
+    _assert(not any(r["candidate_id"] == "K1" for r in rows), "the foreign candidate is dropped")
+
+
 # --------------------------------------------------------------------------- decision metric
 def test_synthetic_coverage_at_3():
     cohort = vc.synthetic_cohort()
@@ -408,6 +487,10 @@ def main():
         test_invariant_training_changes_weight,
         test_invariant_eval_cannot_change_locked_prediction,
         test_learned_zero_weight_is_acceptable_and_model_versioned,
+        test_coded_case_does_not_use_synthetic_model_and_names_what_is_missing,
+        test_coded_case_with_real_model_shows_cohort_and_freezes_fingerprints,
+        test_feature_upload_provenance_enforced_before_join,
+        test_candidate_upload_wrong_patient_is_rejected,
         test_synthetic_coverage_at_3,
         test_committed_tesla_recognition_result,
         test_export_record_is_self_contained,

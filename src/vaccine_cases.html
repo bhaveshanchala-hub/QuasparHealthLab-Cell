@@ -273,15 +273,20 @@ function renderMatrix(v){
 
 function renderShortlist(v){
   const s=v.shortlist||{};const b=$("shortlist-body");
+  const rejC=s.rejected_candidate_records||[];
+  const rejHtml=rejC.length?`<p class="fine">Rejected on provenance (not joined): `+rejC.map(r=>`<span class="mono">${esc(r.candidate_id)}</span> (${esc(r.reason)})`).join("; ")+`.</p>`:"";
   if(!s.supported){
     let h=`<div class="note"><b>Numerical shortlist not shown.</b> ${esc(s.reason||"")}</div>`;
     if(s.missing_binding_for&&s.missing_binding_for.length)h+=`<p class="fine">Missing the predicted-binding input for: <span class="mono">${s.missing_binding_for.map(esc).join(", ")}</span>.</p>`;
+    if(s.what_is_missing){const w=s.what_is_missing;h+=`<p class="fine">Expected a versioned real model at <span class="mono">${esc(w.expected_model_file)}</span> (format <span class="mono">${esc(w.expected_model_format)}</span>). Produce it with: <span class="mono">${esc(w.how_to_produce)}</span>. Needs: ${esc(w.needs)}.</p>`;}
     if(s.note)h+=`<p class="fine">${esc(s.note)}</p>`;
+    h+=rejHtml;
     b.innerHTML=h;return;
   }
   const inB=new Set(s.binding_baseline_top3||[]),inQ=new Set(s.qhl_top3||[]);
   let h=`<p class="fine"><b>Endpoint predicted:</b> ${esc(s.endpoint_predicted)}</p>`+
-    `<p class="fine"><b>Model:</b> <span class="mono">${esc(s.model_version)}</span>${s.model_source?` · trained on ${esc(s.model_source)}`:""} · inputs: ${(s.input_measurements_used||[]).map(esc).join(", ")} · budget ${s.budget}</p>`+
+    `<p class="fine"><b>Model:</b> <span class="mono">${esc(s.model_version)}</span>${s.model_is_synthetic?' <span class="tag syn">synthetic</span>':' <span class="tag ok">real</span>'}${s.training_cohort?` · trained on ${esc(s.training_cohort)}`:(s.model_source?` · trained on ${esc(s.model_source)}`:"")} · inputs: ${(s.input_measurements_used||[]).map(esc).join(", ")} · budget ${s.budget}</p>`+
+    rejHtml+
     `<div class="tiles"><div class="tile"><div class="v mono">${(s.binding_baseline_top3||[]).map(esc).join(", ")||"–"}</div><div class="k">Binding-only top 3</div></div>`+
     `<div class="tile"><div class="v mono">${(s.qhl_top3||[]).map(esc).join(", ")||"–"}</div><div class="k">QHL recognition top 3</div></div></div>`;
   const movedIn=s.moved_into_top3_under_qhl||[],movedOut=s.moved_out_of_top3_under_qhl||[];
@@ -298,6 +303,9 @@ function renderShortlist(v){
   const cards=s.retrieval_cards||{};const keys=Object.keys(cards);
   if(keys.length)h+=`<details><summary>Retrieved prior-recognition evidence (${keys.length})</summary>`+
     keys.map(k=>{const c=cards[k];return `<p class="fine"><span class="mono">${esc(k)}</span>: ${esc(c&&(c.summary||c.note||JSON.stringify(c)))}</p>`;}).join("")+`</details>`;
+  if(s.retrieval_note)h+=`<p class="fine">${esc(s.retrieval_note)}</p>`;
+  const fp=s.fingerprints;
+  if(fp)h+=`<p class="fine">Fingerprints — model <span class="mono">${esc((fp.model_sha256||"").slice(0,16))}…</span> · inputs <span class="mono">${esc((fp.inputs_sha256||"").slice(0,16))}…</span> · evidence index <span class="mono">${fp.evidence_index_sha256?esc(fp.evidence_index_sha256.slice(0,16))+"…":"none"}</span></p>`;
   h+=`<div class="warnbox" style="margin-top:8px">${esc(s.calibration_note)}</div>`;
   if(s.synthetic)h+=`<div class="synthetic">SYNTHETIC: this ranking is computed on invented inputs with the committed demo model.</div>`;
   b.innerHTML=h;

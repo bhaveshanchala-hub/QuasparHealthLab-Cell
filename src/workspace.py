@@ -2328,6 +2328,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not parts:
                     self._json(200, {"cases": store.list(), "published": vcase.published_examples(),
                                      "has_demo_model": bool(vcase.load_demo_model()),
+                                     "has_real_model": bool(vcase.load_real_model()),
                                      "questions": vcase.QUESTIONS})
                 elif len(parts) == 1:
                     self._json(200, store.open(parts[0]).view())

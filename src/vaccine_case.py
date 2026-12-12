@@ -52,6 +52,10 @@ EXPERIMENT_DIR = ROOT / "experiments" / "vaccine-case-1"
 DEMO_MODEL_PATH = EXPERIMENT_DIR / "demo-model.json"
 EVIDENCE_INDEX_PATH = EXPERIMENT_DIR / "evidence-index.json"
 EXAMPLES_DIR = EXPERIMENT_DIR / "examples"
+# The versioned model trained on documented REAL data (TESLA development cohort). git-ignored under
+# .data-cache/; absent on a fresh clone. A coded/published case loads THIS, never the synthetic demo model.
+REAL_MODEL_FORMAT = "qhl-vaccine-benchmark-model/2"
+REAL_MODEL_PATH = ROOT / ".data-cache" / "vaccine-benchmark-1" / "shared-model.json"
 
 FORMAT = "qhl-vaccine-case/1"
 BUDGET = 3
@@ -432,21 +436,44 @@ def candidate_feature_rows(candidates, patient):
 
 
 def load_demo_model():
+    """The clearly-SYNTHETIC demonstration ranker. Used only for a synthetic case — never for a coded or a
+    published one."""
     if DEMO_MODEL_PATH.exists():
         return json.loads(DEMO_MODEL_PATH.read_text())
     return None
 
 
+def load_real_model():
+    """The versioned recognition model trained on documented REAL data: a shared-model/2 global fit on the
+    TESLA development cohort (Wells et al., Cell 2020). Returns None on a fresh clone, where the licensed
+    TESLA table and the fitted model are absent (.data-cache is git-ignored). Produce it reproducibly with:
+        python src/vaccine_benchmark.py shared-model --tesla .data-cache/vaccine-feasibility-1/tesla-s4.xlsx
+    A coded case loads THIS model; it never falls back to the synthetic demo model."""
+    if REAL_MODEL_PATH.exists():
+        m = json.loads(REAL_MODEL_PATH.read_text())
+        if m.get("format") == REAL_MODEL_FORMAT:
+            return m
+    return None
+
+
+def _model_training_cohort(model):
+    return (model.get("training_cohort") or model.get("trained_on")
+            or model.get("fit_on") or "unspecified")
+
+
 def shortlist_comparison(meta, candidates, model=None, index_rows=None):
     """Compare a QHL shortlist with the standard binding shortlist at budget 3, on identical patient / pool /
-    budget. Shown only where every candidate carries the binding input. Returns the two shortlists, which
-    candidate moved into/out of the top three, the factors behind the order, the model version, and an
-    explicit statement that this is a ranking of EXISTING recognition, not a calibrated probability of
-    patient benefit."""
+    budget. Shown only where every candidate carries the binding input AND a ranking model is available for
+    the case's provenance: a SYNTHETIC case uses the synthetic demo model and synthetic evidence index; a
+    CODED or published case uses a versioned model trained on documented real data (never the synthetic one)
+    and no synthetic evidence. Returns the two shortlists, the moves, the factors, the model version and
+    training cohort, frozen model/inputs/evidence fingerprints, and an explicit statement that this is a
+    ranking of EXISTING recognition, not a calibrated probability of patient benefit."""
     try:
         vb = _vb()
     except Exception as exc:  # pragma: no cover - numpy always present in the workspace install
         return OrderedDict([("supported", False), ("reason", f"numerical engine unavailable: {exc}")])
+    synthetic = bool(meta.get("synthetic"))
     rows, missing = candidate_feature_rows(candidates, meta.get("patient") or meta.get("case_id"))
     if missing:
         return OrderedDict([
@@ -458,10 +485,28 @@ def shortlist_comparison(meta, candidates, model=None, index_rows=None):
             ("note", "Evidence for each candidate (the four questions) is still shown above; only the "
                      "numerical ranking is withheld."),
         ])
-    model = model or load_demo_model()
+    # Pick the model by provenance. Synthetic artifacts NEVER reach a coded/published case.
     if model is None:
-        return OrderedDict([("supported", False),
-                            ("reason", "No fitted recognition ranker is available on this machine.")])
+        model = load_demo_model() if synthetic else load_real_model()
+    if model is None:
+        if synthetic:
+            return OrderedDict([("supported", False),
+                                ("reason", "No fitted synthetic demo ranker is available on this machine.")])
+        return OrderedDict([
+            ("supported", False),
+            ("reason", "No versioned recognition model trained on documented real data is available on this "
+                       "machine, so a real case is NOT ranked with the synthetic demonstration model."),
+            ("what_is_missing", OrderedDict([
+                ("expected_model_file", str(REAL_MODEL_PATH)),
+                ("expected_model_format", REAL_MODEL_FORMAT),
+                ("how_to_produce", "python src/vaccine_benchmark.py shared-model "
+                                   "--tesla .data-cache/vaccine-feasibility-1/tesla-s4.xlsx"),
+                ("needs", "the licensed TESLA Table S4 workbook under .data-cache/ (git-ignored); the model "
+                          "is a global shared-model/2 fit on the TESLA development cohort"),
+            ])),
+            ("note", "The four-question evidence matrix above is still shown and usable; only the numerical "
+                     "ranking is withheld until a real, versioned model is present."),
+        ])
     # Binding baseline and the QHL model, both restricted to confident binders, same budget.
     binding = vb.binding_scores(rows)
     bscore = {c["candidate"]: binding[(c["patient"], c["candidate"])] for c in rows}
@@ -475,11 +520,20 @@ def shortlist_comparison(meta, candidates, model=None, index_rows=None):
     moved_out = [c for c in binding_ids if c not in qhl_ids]
     # Factors: standardized per-feature contribution to the QHL score, averaged over picked candidates.
     factors = _qhl_factors(vb, model, rows, qhl_ids)
-    index_rows = index_rows if index_rows is not None else load_evidence_index()
+    # Evidence index: synthetic cards only for a synthetic case; a real case shows none unless a real index
+    # is explicitly supplied. Retrieval is an EVIDENCE DISPLAY only — it carries zero weight in the ranking.
+    if index_rows is None:
+        index_rows = load_evidence_index() if synthetic else None
     cards = OrderedDict()
     if index_rows:
         for c in rows:
             cards[c["candidate"]] = vb.retrieval_evidence_card(c, index_rows)
+    retrieval_note = ("Retrieval cards are a SYNTHETIC evidence-display fixture (this is a synthetic case); "
+                      "they carry zero weight in the ranking." if synthetic and index_rows else
+                      ("No real prior-recognition index is loaded for this case; retrieval cards are omitted. "
+                       "Retrieval is evidence-display only and carries zero weight in the ranking."
+                       if not index_rows else
+                       "Retrieval cards are an evidence display and carry zero weight in the ranking."))
     rank_table = []
     for c in rows:
         cid = c["candidate"]
@@ -498,6 +552,8 @@ def shortlist_comparison(meta, candidates, model=None, index_rows=None):
         ("budget", BUDGET),
         ("model_version", model.get("demo_format") or model.get("format")),
         ("model_source", model.get("trained_on")),
+        ("training_cohort", _model_training_cohort(model)),
+        ("model_is_synthetic", bool(model.get("synthetic"))),
         ("input_measurements_used", list(model.get("features", []))),
         ("binding_baseline_top3", binding_ids),
         ("qhl_top3", qhl_ids),
@@ -508,10 +564,17 @@ def shortlist_comparison(meta, candidates, model=None, index_rows=None):
         ("factors_that_changed_the_order", factors),
         ("per_candidate", rank_table),
         ("retrieval_cards", cards),
+        ("retrieval_note", retrieval_note),
+        # Frozen fingerprints: WHICH model, WHICH inputs and WHICH evidence index produced this shortlist.
+        ("fingerprints", OrderedDict([
+            ("model_sha256", _sha(model)),
+            ("inputs_sha256", _sha(rows)),
+            ("evidence_index_sha256", _sha(index_rows) if index_rows else None),
+        ])),
         ("calibration_note", "These are RANKINGS of existing recognition, shown as an order, not as a "
          "calibrated probability. A percentage would require calibration on the same endpoint and a stated "
          "evaluation population, which QHL does not have for a patient's vaccine outcome."),
-        ("synthetic", bool(meta.get("synthetic"))),
+        ("synthetic", synthetic),
     ])
 
 
@@ -862,36 +925,101 @@ class VaccineCase:
         return build_evidence_matrix(self.meta, self._dr_matrix(), prepost=prepost)
 
     # ---- candidates with pretreatment inputs (for the shortlist) ----
+    def _accepted_specimens(self):
+        acc = set()
+        if self.meta.get("specimen"):
+            acc.add(self.meta.get("specimen"))
+        for rel in (self.meta.get("specimen_relationships") or []):
+            s = rel.get("specimen") if isinstance(rel, dict) else rel
+            if s:
+                acc.add(s)
+        return acc
+
+    def _provenance_ok(self, rec, kind):
+        """Check an uploaded candidate/feature record against the case header BEFORE it is joined. A matching
+        candidate id is NOT sufficient: a record for another patient, or on a specimen not declared for this
+        case, is rejected and never used. Returns (ok, reason_or_None, detail_or_None)."""
+        header_patient = self.meta.get("patient")
+        pat = rec.get("patient")
+        spec = rec.get("specimen")
+        if pat is not None and header_patient is not None and str(pat) != str(header_patient):
+            return (False, f"{kind}_patient_mismatch",
+                    f"record patient {pat!r} != case patient {header_patient!r}")
+        accepted = self._accepted_specimens()
+        if spec is not None and accepted and spec not in accepted:
+            return (False, f"{kind}_specimen_not_in_case",
+                    f"specimen {spec!r} is not declared for this case")
+        return (True, None, None)
+
     def candidates_with_pretreatment(self):
-        """The candidate list carrying pretreatment inputs: from the committed synthetic cohort for the demo
-        case, else from an imported candidates.json / features.json."""
+        """Back-compat: the joined candidate rows only (provenance-rejected records dropped)."""
+        rows, _ = self.candidates_with_pretreatment_checked()
+        return rows
+
+    def candidates_with_pretreatment_checked(self):
+        """The candidate list carrying pretreatment inputs, with patient/specimen provenance enforced on BOTH
+        the candidate and the feature uploads before joining them. A candidate whose provenance conflicts with
+        the case header is dropped; a feature record that conflicts is not joined (so the candidate shows a
+        missing binding input and the shortlist is withheld, rather than silently borrowing another patient's
+        or specimen's features on a candidate-id match alone). Returns (rows, rejected)."""
         if self.meta.get("origin") == "synthetic_demo":
             cohort = synthetic_cohort()
-            return cohort["case"]["candidates"]
+            return cohort["case"]["candidates"], []
         cands = self._load_input("candidates.json")
         feats = self._load_input("features.json")
+        rejected = []
         if cands is None:
-            return []
-        out = []
-        feat_by_cid = {}
+            return [], rejected
+        # Feature records: keep only those that pass the header provenance checks.
+        feat_by_cid, feat_prov = {}, {}
         if feats:
             for r in feats.get("records", []):
-                feat_by_cid[r.get("candidate_id") or r.get("candidate")] = r
+                fcid = r.get("candidate_id") or r.get("candidate")
+                ok, reason, detail = self._provenance_ok(r, "feature")
+                if not ok:
+                    rejected.append(OrderedDict([("candidate_id", fcid), ("reason", reason),
+                                                 ("detail", detail)]))
+                    continue
+                feat_by_cid[fcid] = r
+                feat_prov[fcid] = (r.get("patient"), r.get("specimen"))
+        out = []
         for c in cands.get("records", cands.get("candidates", [])):
             cid = c.get("candidate_id") or c.get("candidate")
+            ok, reason, detail = self._provenance_ok(c, "candidate")
+            if not ok:
+                rejected.append(OrderedDict([("candidate_id", cid), ("reason", reason), ("detail", detail)]))
+                continue
             row = OrderedDict(c)
             row["candidate_id"] = cid
             if cid in feat_by_cid and "pretreatment" not in row:
-                row["pretreatment"] = feat_by_cid[cid]
+                # Candidate-id match is not enough: the feature's patient/specimen must also agree with the
+                # candidate's own declared patient/specimen where both are stated.
+                fpat, fspec = feat_prov[cid]
+                cpat, cspec = c.get("patient"), c.get("specimen")
+                conflict = ((fpat is not None and cpat is not None and str(fpat) != str(cpat)) or
+                            (fspec is not None and cspec is not None and fspec != cspec))
+                if conflict:
+                    rejected.append(OrderedDict([
+                        ("candidate_id", cid), ("reason", "feature_candidate_provenance_mismatch"),
+                        ("detail", f"feature (patient={fpat!r}, specimen={fspec!r}) does not match candidate "
+                                   f"(patient={cpat!r}, specimen={cspec!r})")]))
+                else:
+                    row["pretreatment"] = feat_by_cid[cid]
             out.append(row)
-        return out
+        return out, rejected
 
     def shortlist(self):
-        cands = self.candidates_with_pretreatment()
+        cands, rejected = self.candidates_with_pretreatment_checked()
         if not cands:
-            return OrderedDict([("supported", False),
-                                ("reason", "This case has no candidate pretreatment-input table.")])
-        return shortlist_comparison(self.meta, cands)
+            out = OrderedDict([("supported", False),
+                               ("reason", "This case has no candidate pretreatment-input table.")])
+            if rejected:
+                out["rejected_candidate_records"] = rejected
+            return out
+        sc = shortlist_comparison(self.meta, cands)
+        if rejected:
+            sc["rejected_candidate_records"] = rejected
+        return sc
 
     # ---- lock (write-once) ----
     def lock_path(self):
@@ -915,6 +1043,10 @@ class VaccineCase:
             ("case_id", self.case_id), ("patient", self.meta.get("patient")),
             ("synthetic", bool(self.meta.get("synthetic"))),
             ("picks", picks), ("picks_sha256", _sha(picks)),
+            ("model_version", sc["model_version"]),
+            ("training_cohort", sc.get("training_cohort")),
+            # The exact model, inputs and evidence index behind these picks, frozen with them.
+            ("fingerprints", sc.get("fingerprints")),
             ("note", "Picks frozen before any outcome is read. Changing evaluation outcomes cannot change "
                      "this locked prediction; re-fitting the model on new TRAINING data would."),
         ])
