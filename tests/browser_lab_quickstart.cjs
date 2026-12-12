@@ -42,9 +42,12 @@ function start() {
   });
 }
 function stop() { return new Promise(r => { if (!server || server.exitCode !== null) return r(); server.once("exit", () => r()); server.kill(); }); }
+let restarting = false;          // the app is deliberately stopped: a refused connection then is expected
 async function restart(page, why) {
+  restarting = true;
   await stop(); await start();
   await page.reload(); await page.waitForSelector("#case:not([hidden]), #welcome:not([hidden])");
+  restarting = false;
   log.steps.push("closed and reopened the app " + why);
 }
 const coordinator = (...args) => execFileSync(PY, ["-I", path.join(HERE, "tests", "replay_coordinator.py"), D.coordinator, ...args], { maxBuffer: 1 << 28 }).toString().trim();
@@ -69,7 +72,11 @@ function walk(d) { return fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: 
   const L = await ctx.newPage();
   const errors = [];
   L.on("pageerror", e => errors.push(String(e)));
-  L.on("console", m => { if (m.type() === "error" && !/status of (403|409)/.test(m.text())) errors.push(m.text()); });
+  L.on("console", m => {
+    if (m.type() !== "error" || /status of (403|409)/.test(m.text())) return;
+    if (restarting && /ERR_CONNECTION_REFUSED/.test(m.text())) { log.steps.push("ignored while stopped: " + m.text()); return; }
+    errors.push(m.text());
+  });
   L.on("dialog", d => d.accept());
   try {
     await L.goto(URL + "/cases");
@@ -140,7 +147,8 @@ function walk(d) { return fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: 
       }
     }
     ok("pre-result laboratory files inspected", labFiles.length);
-    ok("no picks or method names on the laboratory's side before the result", hits.length === 0 || hits);
+    log.pre_result_hits = hits;
+    ok("no picks or method names on the laboratory's side before the result", hits.length === 0);
 
     const result = coordinator("release", release, D.downloads);
     await L.setInputFiles("#u-import-case", result);
@@ -150,8 +158,10 @@ function walk(d) { return fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: 
     await restart(L, "after the result");
     await L.click("text=Practice rehearsal (invented)");
     ok("after reopening, the result is still there", (await nextText(L)).includes("Read the result"));
-    ok("every file sent is labelled SYNTHETIC", log.sent.every(n => n.startsWith("SYNTHETIC-")) || log.sent);
-    ok("no page errors", errors.length === 0 || errors);
+    log.sent_names = log.sent;
+    ok("every file sent is labelled SYNTHETIC", log.sent.every(n => n.startsWith("SYNTHETIC-")));
+    log.page_errors = errors;
+    ok("no page errors", errors.length === 0);
     log.result = "PASS";
   } catch (e) {
     log.result = "FAIL: " + e.message;

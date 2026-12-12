@@ -30,9 +30,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env:
-      C: ${{ github.event.pull_request.head.sha || github.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
+      - name: The commit the laboratory downloads (the quickstart's pin; this commit until one is set)
+        shell: bash
+        run: |
+          pin=$(sed -n 's/^C=\([0-9a-f]\{40\}\)$/\1/p' docs/lab-rehearsal-quickstart.md | head -1)
+          echo "PIN_C=${pin:-$HEAD_SHA}" >> "$GITHUB_ENV"
+          echo "testing the laboratory install of commit ${pin:-$HEAD_SHA} (quickstart pin: ${pin:-none})"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -52,7 +58,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           $PSNativeCommandUseErrorActionPreference = $true
           cd $HOME
-          $C = "${{ env.C }}"
+          $C = "${{ env.PIN_C }}"
           curl.exe -L --fail -o qhl-rehearsal.zip "https://github.com/${{ github.repository }}/archive/$C.zip"
           tar -xf qhl-rehearsal.zip
           cd "QuasparHealthLab-Cell-$C"
@@ -67,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ~
-          C=${{ env.C }}
+          C=${{ env.PIN_C }}
           curl -L --fail -o qhl-rehearsal.zip "https://github.com/${{ github.repository }}/archive/$C.zip"
           # macOS tar reads zip files, as the quickstart uses; GNU tar on Linux does not
           if [ "$RUNNER_OS" = "Linux" ]; then unzip -q qhl-rehearsal.zip; else tar -xf qhl-rehearsal.zip; fi

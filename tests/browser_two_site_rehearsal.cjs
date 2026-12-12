@@ -59,10 +59,13 @@ function start(side) {
   });
 }
 function stop(side) { return new Promise(r => { const p = procs[side]; p.once("exit", () => r()); p.kill("SIGTERM"); }); }
+let restarting = false;          // both servers deliberately stopped: a refused connection then is expected
 async function restartBoth(pages, tag) {
+  restarting = true;
   await Promise.all([stop("lab"), stop("coordinator")]);
   await Promise.all([start("lab"), start("coordinator")]);
   for (const side of ["lab", "coordinator"]) { await pages[side].reload(); await pages[side].waitForSelector("#case:not([hidden])"); }
+  restarting = false;
   log.steps.push("restarted both servers " + tag);
 }
 
@@ -98,7 +101,11 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
     const page = await ctx.newPage();
     page.on("pageerror", e => errors.push(side + ": " + String(e)));
-    page.on("console", m => { if (m.type() === "error" && !/status of (403|409)/.test(m.text())) errors.push(side + ": " + m.text()); });
+    page.on("console", m => {
+      if (m.type() !== "error" || /status of (403|409)/.test(m.text())) return;
+      if (restarting && /ERR_CONNECTION_REFUSED/.test(m.text())) { log.steps.push("ignored while stopped: " + m.text()); return; }
+      errors.push(side + ": " + m.text());
+    });
     page.on("dialog", d => d.accept());
     await page.goto(`http://127.0.0.1:${PORT[side]}/cases`);
     await page.waitForSelector("#welcome:not([hidden])");
@@ -167,7 +174,7 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
       return [r.status, (await r.json()).error];
     }, fs.readFileSync(handoff).toString("base64"));
     ok("wrong-install import (the lab's own handoff into the lab's install) refused",
-       wrongInstall[0] === 409 && wrongInstall[1].includes("for the helios coordinator") || wrongInstall);
+       wrongInstall[0] === 409 && wrongInstall[1].includes("for the helios coordinator"));
     await L.click(`text=Two-site practice (invented)`);
     await waitText(L, "#c-title", "Two-site practice");
 
@@ -358,7 +365,8 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
     ok("final coordinator state after restart", await nextText(C));
     ok("every transferred file name is labelled SYNTHETIC", log.transfers.filter(t => t.file.endsWith(".zip")).every(t => t.file.startsWith("SYNTHETIC-")));
     log.case_id = caseId; log.other_case_id = otherId; log.wrong_install = wrongInstall;
-    ok("no page errors", errors.length === 0 || errors);
+    log.page_errors = errors;
+    ok("no page errors", errors.length === 0);
     log.result = "PASS";
   } catch (e) {
     log.result = "FAIL: " + e.message;
