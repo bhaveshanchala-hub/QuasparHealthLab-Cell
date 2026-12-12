@@ -1,0 +1,167 @@
+{
+ "format": "qhl-chembl-coverage/2",
+ "release": "ChEMBL 37",
+ "release_url": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/",
+ "archive_sha256": "33c203740555f96067710cdfc1c3c55d890660e5908ec5cbf5817492c290d281",
+ "license": "CC BY-SA 3.0",
+ "citation": "Mendez D, et al. ChEMBL: towards direct deposition of bioassay data. Nucleic Acids Res. 2019;47(D1):D930-D940. doi:10.1093/nar/gky1075",
+ "built_utc": "2026-12-04T03:42:34+00:00",
+ "unit": "parent-structure connectivity block (first InChIKey block)",
+ "searchable": {
+  "molecules": 2921148,
+  "distinct_structures_standard_inchikey": 2897819,
+  "distinct_parent_connectivity_blocks": 2642607,
+  "chembl_parent_records": 2776090,
+  "names_and_synonyms": 130053
+ },
+ "evidence": {
+  "with_any_activity": 2615834,
+  "with_published_target_potency_or_curated_mechanism": 640187,
+  "with_human_cell_line_activities": 757270
+ },
+ "qhl": {
+  "measured_by_release": {
+   "GDSC2 8.5": {
+    "measured": 221,
+    "in_chembl_37": 220,
+    "with_published_target_or_mechanism_evidence": 211,
+    "with_prediction_support": 71
+   },
+   "PRISM Repurposing 19Q4 secondary (HTS002, MTS005, MTS006, MTS010)": {
+    "measured": 1408,
+    "in_chembl_37": 1389,
+    "with_published_target_or_mechanism_evidence": 1197,
+    "with_prediction_support": 704
+   },
+   "Tahoe-100M": {
+    "measured": 352,
+    "in_chembl_37": 345,
+    "with_published_target_or_mechanism_evidence": 326,
+    "with_prediction_support": 167
+   }
+  },
+  "measured_in_any_release": 1719,
+  "measured_not_in_chembl_37": 27,
+  "prediction_supported": 784,
+  "prediction_supported_not_in_chembl_37": 5,
+  "prediction_support_records_by_model": {
+   "cell-state checkpoint 1 (M1, M2; Tahoe-100M-trained)": 131,
+   "viability checkpoints 0.3.0 (E0, E1, E2, E3a; PRISM-trained)": 688
+  }
+ },
+ "intersection": [
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": true,
+   "human_cell_measurements_published_in_chembl": true,
+   "human_cell_measurements_in_qhl_releases": true,
+   "qhl_prediction_support": true,
+   "parent_connectivity_blocks": 685
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": true,
+   "human_cell_measurements_published_in_chembl": true,
+   "human_cell_measurements_in_qhl_releases": true,
+   "qhl_prediction_support": false,
+   "parent_connectivity_blocks": 769
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": true,
+   "human_cell_measurements_published_in_chembl": true,
+   "human_cell_measurements_in_qhl_releases": false,
+   "qhl_prediction_support": false,
+   "parent_connectivity_blocks": 182622
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": true,
+   "human_cell_measurements_published_in_chembl": false,
+   "human_cell_measurements_in_qhl_releases": true,
+   "qhl_prediction_support": true,
+   "parent_connectivity_blocks": 7
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": true,
+   "human_cell_measurements_published_in_chembl": false,
+   "human_cell_measurements_in_qhl_releases": true,
+   "qhl_prediction_support": false,
+   "parent_connectivity_blocks": 14
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": true,
+   "human_cell_measurements_published_in_chembl": false,
+   "human_cell_measurements_in_qhl_releases": false,
+   "qhl_prediction_support": false,
+   "parent_connectivity_blocks": 456090
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": false,
+   "human_cell_measurements_published_in_chembl": true,
+   "human_cell_measurements_in_qhl_releases": true,
+   "qhl_prediction_support": true,
+   "parent_connectivity_blocks": 80
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": false,
+   "human_cell_measurements_published_in_chembl": true,
+   "human_cell_measurements_in_qhl_releases": true,
+   "qhl_prediction_support": false,
+   "parent_connectivity_blocks": 124
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": false,
+   "human_cell_measurements_published_in_chembl": true,
+   "human_cell_measurements_in_qhl_releases": false,
+   "qhl_prediction_support": false,
+   "parent_connectivity_blocks": 572990
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": false,
+   "human_cell_measurements_published_in_chembl": false,
+   "human_cell_measurements_in_qhl_releases": true,
+   "qhl_prediction_support": true,
+   "parent_connectivity_blocks": 7
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": false,
+   "human_cell_measurements_published_in_chembl": false,
+   "human_cell_measurements_in_qhl_releases": true,
+   "qhl_prediction_support": false,
+   "parent_connectivity_blocks": 6
+  },
+  {
+   "in_chembl_37": true,
+   "published_target_or_mechanism_evidence": false,
+   "human_cell_measurements_published_in_chembl": false,
+   "human_cell_measurements_in_qhl_releases": false,
+   "qhl_prediction_support": false,
+   "parent_connectivity_blocks": 1429213
+  },
+  {
+   "in_chembl_37": false,
+   "published_target_or_mechanism_evidence": false,
+   "human_cell_measurements_published_in_chembl": false,
+   "human_cell_measurements_in_qhl_releases": true,
+   "qhl_prediction_support": true,
+   "parent_connectivity_blocks": 5
+  },
+  {
+   "in_chembl_37": false,
+   "published_target_or_mechanism_evidence": false,
+   "human_cell_measurements_published_in_chembl": false,
+   "human_cell_measurements_in_qhl_releases": true,
+   "qhl_prediction_support": false,
+   "parent_connectivity_blocks": 22
+  }
+ ],
+ "rule": "A catalog entry alone never earns a cell-response prediction: prediction support requires measured QHL training data for the compound."
+}

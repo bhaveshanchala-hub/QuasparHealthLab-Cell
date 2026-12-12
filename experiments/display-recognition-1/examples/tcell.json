@@ -1,0 +1,49 @@
+{
+ "format": "qhl-kalaora-tcell/3",
+ "input_kind": "tcell",
+ "case_id": "12T",
+ "patient": "12",
+ "til": "12TIL",
+ "specimen": "12T",
+ "specimen_type": "patient_derived_cell_line",
+ "peptide_assay": "IFN-gamma release, 12TILs + peptide-pulsed B cells (mutant vs wild-type peptide)",
+ "source": {
+  "citation": "Kalaora et al. 2018, Cancer Discovery 8(11):1366-1375",
+  "doi": "10.1158/2159-8290.CD-17-1418",
+  "doi_url": "https://doi.org/10.1158/2159-8290.CD-17-1418",
+  "figure": "Figure 3 (A, C, D, E); Supplementary Figs. S9-S11; Figure 4",
+  "note": "Immune assays for sample 12T and its matched tumor-infiltrating lymphocytes (12TIL)."
+ },
+ "records": [
+  {"candidate_id": "MED15_P>S", "peptide_ifn_gamma": "positive_mutant_only", "tetramer_pct": 2.5,
+   "autologous_recognition": {
+    "assay": "4-1BB activation after 24 h coculture with autologous 12T melanoma cells",
+    "mfi": 8824, "reference": "tetramer-negative bulk 12TILs", "reference_mfi": 5086,
+    "call": "activated", "basis": "4-1BB MFI 8,824 exceeds the tetramer-negative control 5,086; reactive TIL fraction against the melanoma was 81%",
+    "source_figure": "Fig. 3E"},
+   "peptide_figure": "Fig. 3A; Supp Fig. S11", "tetramer_figure": "Fig. 3D", "tcr_clones": ["clone 3", "clone 4"],
+   "detail": "Mutant MED15 peptide elicited IFNgamma; WT did not. 2.5% tetramer+ in bulk 12TILs."},
+  {"candidate_id": "NCAPH2_S>Y", "peptide_ifn_gamma": "positive_mutant_only", "tetramer_pct": 65.5,
+   "autologous_recognition": {
+    "assay": "4-1BB activation after 24 h coculture with autologous 12T melanoma cells",
+    "mfi": 9782, "reference": "tetramer-negative bulk 12TILs", "reference_mfi": 5086,
+    "call": "activated", "basis": "4-1BB MFI 9,782 exceeds the tetramer-negative control 5,086; reactive TIL fraction against the melanoma was 81%",
+    "source_figure": "Fig. 3E"},
+   "peptide_figure": "Fig. 3A; Supp Fig. S11", "tetramer_figure": "Fig. 3D", "tcr_clones": ["clone 1", "clone 11"],
+   "detail": "Mutant NCAPH2 peptide elicited IFNgamma; WT did not. 65.5% tetramer+ in bulk 12TILs; two immunodominant clones."},
+  {"candidate_id": "TPD52L2_S>L", "peptide_ifn_gamma": "tested_negative", "tetramer_pct": null,
+   "autologous_recognition": null,
+   "peptide_figure": "Results ('Combining HLA Peptidomic...'); Fig. 3A",
+   "detail": "The displayed TPD52L2 S>L peptide did NOT induce a detectable IFNgamma response in 12TILs. No tetramer or autologous-recognition assay was reported for this candidate."}
+ ],
+ "killing_groups": [
+  {"group_id": "neoantigen_enriched", "patient": "12", "specimen": "12T",
+   "members": ["MED15_P>S", "NCAPH2_S>Y"], "level": "group",
+   "assay": "fluorescence-based killing of autologous 12T tumor cells (measured for a mixed, neoantigen-enriched TIL population)",
+   "result": "The neoantigen-enriched TIL population killed autologous 12T cells better than the bulk or neoantigen-negative populations; two neoantigen-specific clonotypes killed ~90% of autologous cells in vitro and in vivo.",
+   "most_abundant_member": "NCAPH2_S>Y",
+   "most_abundant_basis": "NCAPH2 is the most abundant reactive population (65.5% tetramer+, two immunodominant clones). That is an abundance/recognition statement, NOT a measured individual share of killing.",
+   "individual_share_measured": false,
+   "source_figure": "Fig. 3C; Fig. 4B; abstract/Discussion"}
+ ]
+}

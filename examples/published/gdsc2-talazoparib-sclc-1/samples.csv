@@ -1,0 +1,3 @@
+sample_code,sample_type,tissue,donor_code,expression_normalization,notes
+NCI-H1105,cell line,Lung,PT-SCGBeX,log2(TPM+1),Sanger SIDM00652; DepMap ACH-000780; RRID CVCL_1455; COSMIC 908468
+NCI-H146,cell line,Lung,PT-VTukYY,log2(TPM+1),Sanger SIDM00698; DepMap ACH-000506; RRID CVCL_1473; COSMIC 910899

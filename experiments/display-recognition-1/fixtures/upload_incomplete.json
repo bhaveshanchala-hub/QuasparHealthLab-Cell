@@ -1,0 +1,50 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC coded second case with INCOMPLETE evidence (not a real patient). Demonstrates the honest spread of states a researcher sees on a second upload: a fully documented candidate, a candidate whose recognition is only a raw unlabelled number, and a candidate tested for display but not for T-cell response. No killing assay was run, so killing is unknown for every candidate. Every cell traces to this case's own patient, specimen and source.",
+ "case_id": "UP-1",
+ "patient": "UP-P1",
+ "specimen": "UP-S1",
+ "specimen_type": "tumor_biopsy",
+ "source": {"citation": "Synthetic uploaded case UP-1 (incomplete evidence)", "doi": null, "doi_url": null, "location": "synthetic upload"},
+ "rna": {
+  "input_kind": "rna",
+  "sources": {
+   "wg": {"citation": "Synthetic uploaded RNA-seq (UP-1)", "location": "uploaded table", "measurement": "whole_gene"},
+   "at": {"citation": "Synthetic uploaded cDNA sequencing (UP-1)", "location": "uploaded cDNA trace", "measurement": "altered_transcript_detected"}
+  },
+  "records": [
+   {"candidate_id": "GENEA_m", "gene": "GENEA", "gene_expressed": true, "gene_expression_source": "wg",
+    "altered_transcript_detected": true, "altered_transcript_source": "at", "altered_copy_quantified": false,
+    "detail": "Gene expressed (whole-gene); altered transcript detected by cDNA sequencing."},
+   {"candidate_id": "GENEB_m", "gene": "GENEB", "gene_expressed": true, "gene_expression_source": "wg",
+    "altered_transcript_detected": null, "altered_copy_quantified": false,
+    "detail": "Gene expressed (whole-gene only); altered transcript not confirmed."}
+  ]
+ },
+ "display": {
+  "input_kind": "hla_display",
+  "source": {"citation": "Synthetic uploaded HLA peptidomics (UP-1)", "location": "uploaded peptide list"},
+  "records": [
+   {"candidate_id": "GENEA_m", "displayed": true, "hla_class": "HLA-I"},
+   {"candidate_id": "GENEB_m", "displayed": true, "hla_class": "HLA-I"},
+   {"candidate_id": "GENEC_m", "displayed": true, "hla_class": "HLA-I", "detail": "Displayed, but no RNA and no documented T-cell response."}
+  ]
+ },
+ "tcell": {
+  "input_kind": "tcell",
+  "source": {"citation": "Synthetic uploaded immune assays (UP-1)", "location": "uploaded assay sheet"},
+  "records": [
+   {"candidate_id": "GENEA_m", "peptide_ifn_gamma": "positive_mutant_only", "tetramer_pct": 12.0,
+    "autologous_recognition": {"assay": "4-1BB activation on autologous tumor coculture", "mfi": 7200,
+      "reference": "tetramer-negative control", "reference_mfi": 4100, "call": "activated",
+      "basis": "MFI 7,200 exceeds the tetramer-negative control 4,100"},
+    "detail": "Fully documented: displayed, reactive, recognized."},
+   {"candidate_id": "GENEB_m", "peptide_ifn_gamma": "positive_mutant_only",
+    "autologous_recognition": {"assay": "4-1BB activation", "mfi": 6000},
+    "detail": "Peptide reactive, but recognition is a raw MFI with no documented interpretation."},
+   {"candidate_id": "GENEC_m",
+    "detail": "No peptide T-cell assay and no recognition assay reported for this candidate."}
+  ]
+ }
+}

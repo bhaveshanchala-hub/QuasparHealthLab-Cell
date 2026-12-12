@@ -1,0 +1,677 @@
+{
+ "format": "qhl-dataset-coverage/1",
+ "created_utc": "2026-12-04T04:39:05+00:00",
+ "columns": [
+  "compounds_verified",
+  "compounds_listed",
+  "cell_lines",
+  "donors_known",
+  "donors_unknown",
+  "single_cell_profiles",
+  "treated_samples_or_wells",
+  "conditions",
+  "measured_values"
+ ],
+ "stages": [
+  "available",
+  "passed_qc",
+  "entered_training",
+  "held_out"
+ ],
+ "conventions": {
+  "n/a": "does not exist for this release",
+  "unknown": "not obtained (reserved release)",
+  "compounds_verified": "distinct parent-structure connectivity (first InChIKey block) with one structure per source identifier",
+  "donors_unknown": "cell lines whose donor has no patient ID"
+ },
+ "releases": [
+  {
+   "release": "PRISM Repurposing secondary 19Q4 (HTS002)",
+   "role": "development",
+   "source": "doi:10.6084/m9.figshare.9393293.v4",
+   "identifiers": {
+    "compound": "Broad ID",
+    "cell_line": "DepMap model ID",
+    "donor": "DepMap patient ID"
+   },
+   "assay": "pooled barcoded cell lines, five-day exposure; viability as log2 fold change vs DMSO",
+   "endpoints": [
+    "viability: log2 fold change vs DMSO (replicate-collapsed, as published)"
+   ],
+   "stages": {
+    "available": {
+     "compounds_verified": 1356,
+     "compounds_listed": 1396,
+     "cell_lines": 488,
+     "donors_known": 473,
+     "donors_unknown": 8,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 33504,
+     "conditions": 5018502,
+     "measured_values": 5018502,
+     "notes": {
+      "vehicle_wells": 3360,
+      "replicate_level_values": 12014901,
+      "wells_note": "each well holds a pool of barcoded cell lines; a treated well is one compound at one dose"
+     }
+    },
+    "passed_qc": {
+     "compounds_verified": 1355,
+     "compounds_listed": 1361,
+     "cell_lines": 477,
+     "donors_known": 470,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 32664,
+     "conditions": 4786390,
+     "measured_values": 4786390,
+     "notes": {
+      "qhl_donor_groups": 470,
+      "definition": "QHL's eligible frame: cell lines that passed STR profiling and have DepMap 24Q4 expression, compounds with a parsed structure, finite published value"
+     }
+    },
+    "entered_training": {
+     "compounds_verified": 685,
+     "compounds_listed": 688,
+     "cell_lines": 335,
+     "donors_known": 329,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 16512,
+     "conditions": 1698335,
+     "measured_values": 1698335,
+     "notes": {
+      "qhl_donor_groups": 329,
+      "definition": "rows fitted by the frozen viability checkpoints 0.3.0 (E0, E1, E2, E3a): masks train and val_donor, on-grid doses"
+     }
+    },
+    "held_out": {
+     "compounds_verified": 1354,
+     "compounds_listed": 1360,
+     "cell_lines": 142,
+     "donors_known": 141,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 32640,
+     "conditions": 1432208,
+     "measured_values": 1432208,
+     "notes": {
+      "qhl_donor_groups": 141,
+      "definition": "rows of the 141 frozen-test donor groups: never fitted by any 0.3.0 checkpoint; already inspected by earlier pilots, so exploratory, not a confirmation set"
+     }
+    }
+   },
+   "derived_pair_comparisons": {
+    "count": 0,
+    "what": "none derived from this release in this report"
+   },
+   "model_predictions": {
+    "count": null,
+    "what": "the 0.3.0 checkpoints predict any on-grid PRISM dose; no prediction file is counted here because predictions are not measurements"
+   }
+  },
+  {
+   "release": "GDSC2 8.5",
+   "role": "development (confirmation opened once on 2026-12-03, then development)",
+   "source": "https://www.cancerrxgene.org/downloads/bulk_download (release 8.5, 27Oct23 files)",
+   "identifiers": {
+    "compound": "GDSC DRUG_ID",
+    "cell_line": "Sanger model ID (DepMap ID through Cell Model Passports)",
+    "donor": "DepMap or Sanger patient ID"
+   },
+   "assay": "single cell line per well, 96 h exposure, CellTiter-Glo luminescence",
+   "endpoints": [
+    "viability: luminescence per well, normalised to plate DMSO and blank wells"
+   ],
+   "stages": {
+    "available": {
+     "compounds_verified": 221,
+     "compounds_listed": 298,
+     "cell_lines": 969,
+     "donors_known": 956,
+     "donors_unknown": 13,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 4221305,
+     "conditions": 1870796,
+     "measured_values": 4221305,
+     "notes": {
+      "model_drug_pairs": 244644,
+      "donor_basis": "DepMap patient ID where the model maps to DepMap, else Sanger patient ID; the two namespaces are not linked, so a donor known under both could be counted twice",
+      "fitted_curves": 242036,
+      "verified_definition": "a single structure resolved from PubChem for the release's drug name and synonyms, with no conflict (the release itself carries names only)"
+     }
+    },
+    "passed_qc": {
+     "compounds_verified": 59,
+     "compounds_listed": 63,
+     "cell_lines": 466,
+     "donors_known": 466,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 105371,
+     "conditions": 49836,
+     "measured_values": 105371,
+     "notes": {
+      "definition": "the external-test cohort: verified compound identity, DepMap expression, a dose within 2.5-fold of the PRISM grid, a donor never fitted, plate controls passing"
+     }
+    },
+    "entered_training": {
+     "compounds_verified": 0,
+     "compounds_listed": 0,
+     "cell_lines": 0,
+     "donors_known": 0,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 0,
+     "conditions": 0,
+     "measured_values": 0,
+     "notes": {
+      "definition": "frozen checkpoints: none (they never saw GDSC2)",
+      "development_after_the_one_time_test": {
+       "rows": 49836,
+       "compounds": 59,
+       "donor_groups": 466,
+       "what": "one scale factor for E2 fitted by cross-fitting on these rows after the external test (experiments/gdsc2-e2-scale-dev-1); not a frozen checkpoint"
+      }
+     }
+    },
+    "held_out": {
+     "compounds_verified": 59,
+     "compounds_listed": 63,
+     "cell_lines": 466,
+     "donors_known": 466,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 105371,
+     "conditions": 49836,
+     "measured_values": 105371,
+     "notes": {
+      "definition": "scored once by the four frozen checkpoints before any GDSC2 fitting (external test 1)"
+     }
+    }
+   },
+   "derived_pair_comparisons": {
+    "count": 931426,
+    "formed": 931433,
+    "what": "within-tissue pairs of cell lines with the same drug and dose (within-tissue RNA experiment 1); each pair reuses two measured conditions"
+   },
+   "model_predictions": {
+    "count": 199344,
+    "rows": 49836,
+    "models": [
+     "E0_dose_median",
+     "E1_tissue",
+     "E2_expression",
+     "E3a_full_without_dose_expression"
+    ],
+    "what": "label-free predictions frozen before outcomes were opened (predictions.csv.gz)"
+   }
+  },
+  {
+   "release": "GDSC2 8.4",
+   "role": "superseded duplicate (counted once, under 8.5)",
+   "source": "https://www.cancerrxgene.org/downloads/bulk_download (release 8.4, 24Jul22 files)",
+   "identifiers": {
+    "compound": "GDSC DRUG_ID",
+    "cell_line": "Sanger model ID"
+   },
+   "assay": "fitted curves only (no raw wells in this release)",
+   "endpoints": [
+    "ln IC50 and AUC (fitted; not read)"
+   ],
+   "stages": {
+    "available": {
+     "compounds_verified": 221,
+     "compounds_listed": 295,
+     "cell_lines": 969,
+     "donors_known": 956,
+     "donors_unknown": 13,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": "n/a",
+     "conditions": 242036,
+     "measured_values": 242036,
+     "notes": {
+      "unit": "fitted curves (model, drug)",
+      "donor_basis": "DepMap patient ID; models without a DepMap ID count as unknown"
+     }
+    },
+    "passed_qc": {
+     "compounds_verified": 0,
+     "compounds_listed": 0,
+     "cell_lines": 0,
+     "donors_known": 0,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 0,
+     "conditions": 0,
+     "measured_values": 0,
+     "notes": {
+      "definition": "none counted: 242,033 of 242,036 (model, drug) curves are carried again by 8.5 and counted there; the other 3 are not used"
+     }
+    },
+    "entered_training": {
+     "compounds_verified": 0,
+     "compounds_listed": 0,
+     "cell_lines": 0,
+     "donors_known": 0,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 0,
+     "conditions": 0,
+     "measured_values": 0
+    },
+    "held_out": {
+     "compounds_verified": 0,
+     "compounds_listed": 0,
+     "cell_lines": 0,
+     "donors_known": 0,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": 0,
+     "conditions": 0,
+     "measured_values": 0
+    }
+   },
+   "duplicates_with_8_5": {
+    "fitted_curves_8_4": 242036,
+    "also_in_8_5": 242033,
+    "only_in_8_4": 3,
+    "keys_compared": "(Sanger model ID, DRUG_ID) of the fitted files; values differ between releases for some curves (see experiments/data-manifests/GDSC2-8.4-v1.json)"
+   },
+   "derived_pair_comparisons": {
+    "count": 0,
+    "what": "none"
+   },
+   "model_predictions": {
+    "count": 0,
+    "what": "none"
+   }
+  },
+  {
+   "release": "DepMap 24Q4 expression (OmicsExpressionProteinCodingGenesTPMLogp1)",
+   "role": "predictor source",
+   "source": "doi:10.25452/figshare.plus.27993248.v1",
+   "identifiers": {
+    "cell_line": "DepMap model ID",
+    "donor": "DepMap patient ID"
+   },
+   "assay": "bulk RNA-seq of untreated cell lines, log2(TPM+1)",
+   "endpoints": [
+    "pretreatment expression (an input, never an outcome)"
+   ],
+   "stages": {
+    "available": {
+     "compounds_verified": "n/a",
+     "compounds_listed": "n/a",
+     "cell_lines": 1673,
+     "donors_known": 1586,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": "n/a",
+     "conditions": "n/a",
+     "measured_values": 32109889,
+     "notes": {
+      "genes": 19193
+     }
+    },
+    "passed_qc": {
+     "compounds_verified": "n/a",
+     "compounds_listed": "n/a",
+     "cell_lines": 1673,
+     "donors_known": 1586,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": "n/a",
+     "conditions": "n/a",
+     "measured_values": 32109889,
+     "notes": {
+      "definition": "profiles with every gene finite"
+     }
+    },
+    "entered_training": {
+     "compounds_verified": "n/a",
+     "compounds_listed": "n/a",
+     "cell_lines": 335,
+     "donors_known": 329,
+     "donors_unknown": 0,
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": "n/a",
+     "conditions": "n/a",
+     "measured_values": 6429655,
+     "notes": {
+      "definition": "lines whose expression entered the 0.3.0 checkpoints' fit"
+     }
+    },
+    "held_out": {
+     "compounds_verified": "n/a",
+     "compounds_listed": "n/a",
+     "cell_lines": "142 (PRISM frozen-test) + 466 (GDSC2 external test)",
+     "donors_known": "n/a",
+     "donors_unknown": "n/a",
+     "single_cell_profiles": "n/a",
+     "treated_samples_or_wells": "n/a",
+     "conditions": "n/a",
+     "measured_values": "n/a",
+     "notes": {
+      "definition": "lines whose expression was read only to predict held-out outcomes"
+     }
+    }
+   },
+   "derived_pair_comparisons": {
+    "count": 0,
+    "what": "none"
+   },
+   "model_predictions": {
+    "count": 0,
+    "what": "none"
+   }
+  },
+  {
+   "release": "Tahoe-100M",
+   "role": "development (cell-state task 1)",
+   "source": "https://huggingface.co/datasets/tahoebio/Tahoe-100M/tree/349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+   "identifiers": {
+    "compound": "drug name (structure from drug_metadata SMILES)",
+    "cell_line": "Cellosaurus ID",
+    "donor": "DepMap patient ID through Cell_ID_DepMap",
+    "profile": "BARCODE_SUB_LIB_ID"
+   },
+   "assay": "single-cell RNA (Parse GigaLab), 24 h exposure, 50 pooled cell lines per well",
+   "endpoints": [
+    "single-cell RNA counts; the cell-state task derives an RNA-based cycling-state estimate"
+   ],
+   "stages": {
+    "available": {
+     "compounds_verified": 352,
+     "compounds_listed": 379,
+     "cell_lines": 50,
+     "donors_known": 49,
+     "donors_unknown": 1,
+     "single_cell_profiles": 100648790,
+     "treated_samples_or_wells": 1316,
+     "conditions": 56829,
+     "measured_values": 100648790,
+     "notes": {
+      "vehicle_wells": 28,
+      "definition": "every profile row in obs_metadata at the pinned revision"
+     }
+    },
+    "passed_qc": {
+     "compounds_verified": 352,
+     "compounds_listed": 379,
+     "cell_lines": 50,
+     "donors_known": 49,
+     "donors_unknown": 1,
+     "single_cell_profiles": 95624334,
+     "treated_samples_or_wells": 1316,
+     "conditions": 56827,
+     "measured_values": 95624334,
+     "notes": {
+      "vehicle_wells": 28,
+      "definition": "pass_filter == 'full' (the release's QC)"
+     }
+    },
+    "selected_for_cell_state_task": {
+     "compounds_verified": "n/a",
+     "compounds_listed": 131,
+     "cell_lines": "n/a",
+     "donors_known": "n/a",
+     "donors_unknown": "n/a",
+     "single_cell_profiles": 28423994,
+     "treated_samples_or_wells": 353,
+     "conditions": "n/a",
+     "measured_values": "n/a",
+     "notes": {
+      "vehicle_wells": 28,
+      "plates": 14,
+      "treatments": 186,
+      "definition": "complete experimental groups chosen from sample metadata before any expression was read (plan.json, selection)"
+     }
+    },
+    "analyzed": {
+     "compounds_verified": 123,
+     "compounds_listed": 131,
+     "cell_lines": 48,
+     "donors_known": 47,
+     "donors_unknown": 1,
+     "single_cell_profiles": 28377741,
+     "treated_samples_or_wells": 343,
+     "conditions": 8788,
+     "measured_values": 16035,
+     "notes": {
+      "treatments": 186,
+      "plates": 14,
+      "vehicle_wells": 28,
+      "definition": "unique QC-passing profiles whose state entered an eligible condition's treated or matched-vehicle fraction, and so a computed change",
+      "streamed": 28423994,
+      "duplicates_removed": 0
+     }
+    },
+    "entered_training": {
+     "compounds_verified": 103,
+     "compounds_listed": 109,
+     "cell_lines": 48,
+     "donors_known": 47,
+     "donors_unknown": 1,
+     "single_cell_profiles": 24273170,
+     "treated_samples_or_wells": 297,
+     "conditions": 6636,
+     "measured_values": 13883,
+     "notes": {
+      "treatments": 140,
+      "plates": 14,
+      "vehicle_wells": 28,
+      "definition": "eligible (well, cell line) conditions that trained at least one covered held-out prediction (same treatment, another plate, another cell line), with their reference vehicle pools and the vehicle pools that supplied baselines. Leave one plate out, so a condition trains other folds and is held out in its own. measured_values = (well, cell line) changes; conditions = distinct drug, dose, cell line"
+     }
+    },
+    "held_out": {
+     "compounds_verified": 103,
+     "compounds_listed": 109,
+     "cell_lines": 48,
+     "donors_known": 47,
+     "donors_unknown": 1,
+     "single_cell_profiles": 24272216,
+     "treated_samples_or_wells": 297,
+     "conditions": 6636,
+     "measured_values": 13883,
+     "notes": {
+      "treatments": 140,
+      "plates": 14,
+      "vehicle_wells": 28,
+      "definition": "eligible (well, cell line) predicted with its plate and its cell line left out of training, and covered (at least five training conditions of the same treatment), with the reference vehicle pools of their own plates"
+     }
+    }
+   },
+   "derived_pair_comparisons": {
+    "count": 16035,
+    "what": "treated-minus-matched-vehicle changes in cycling fraction (one per eligible condition; derived from two measured cell populations)"
+   },
+   "model_predictions": {
+    "count": 55532,
+    "what": "held-out predictions of M0, M1, M2 and M2b for each covered condition"
+   }
+  },
+  {
+   "release": "CTRP v2.0 (2015, CTD2 expanded)",
+   "role": "reserved confirmation (sealed)",
+   "source": "https://ctd2-data.nci.nih.gov/Public/Broad/CTRPv2.0_2015_ctd2_ExpandedDataset/",
+   "identifiers": {
+    "compound": "CTRP master_cpd_id",
+    "cell_line": "CCLE name"
+   },
+   "assay": "CellTiter-Glo (ATP luminescence), 72 h",
+   "endpoints": [
+    "viability (reserved, unread)"
+   ],
+   "stages": {
+    "available": {
+     "compounds_verified": "unknown",
+     "compounds_listed": "unknown",
+     "cell_lines": "unknown",
+     "donors_known": "unknown",
+     "donors_unknown": "unknown",
+     "single_cell_profiles": "unknown",
+     "treated_samples_or_wells": "unknown",
+     "conditions": "unknown",
+     "measured_values": "unknown"
+    },
+    "passed_qc": {
+     "compounds_verified": "unknown",
+     "compounds_listed": "unknown",
+     "cell_lines": "unknown",
+     "donors_known": "unknown",
+     "donors_unknown": "unknown",
+     "single_cell_profiles": "unknown",
+     "treated_samples_or_wells": "unknown",
+     "conditions": "unknown",
+     "measured_values": "unknown"
+    },
+    "entered_training": {
+     "compounds_verified": 0,
+     "compounds_listed": 0,
+     "cell_lines": 0,
+     "donors_known": 0,
+     "donors_unknown": 0,
+     "single_cell_profiles": 0,
+     "treated_samples_or_wells": 0,
+     "conditions": 0,
+     "measured_values": 0
+    },
+    "held_out": {
+     "compounds_verified": "unknown",
+     "compounds_listed": "unknown",
+     "cell_lines": "unknown",
+     "donors_known": "unknown",
+     "donors_unknown": "unknown",
+     "single_cell_profiles": "unknown",
+     "treated_samples_or_wells": "unknown",
+     "conditions": "unknown",
+     "measured_values": "unknown"
+    }
+   },
+   "status": "registered before any file was read; the metadata tables could not be obtained from this environment, so nothing is counted, and no outcome has been read",
+   "derived_pair_comparisons": {
+    "count": 0,
+    "what": "none"
+   },
+   "model_predictions": {
+    "count": 0,
+    "what": "none"
+   }
+  },
+  {
+   "release": "sci-Plex 3 (Srivatsan et al. 2020, GEO GSE139944)",
+   "role": "reserved frozen test for the cell-state checkpoint (not downloaded)",
+   "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE139944",
+   "identifiers": {
+    "compound": "product name (matched by parent InChIKey block)",
+    "cell_line": "A549, K562, MCF7"
+   },
+   "assay": "single-cell RNA (sci-RNA-seq3), 24 h exposure",
+   "endpoints": [
+    "single-cell RNA (reserved, unread)"
+   ],
+   "stages": {
+    "available": {
+     "compounds_verified": "unknown",
+     "compounds_listed": "unknown",
+     "cell_lines": "unknown",
+     "donors_known": "unknown",
+     "donors_unknown": "unknown",
+     "single_cell_profiles": "unknown",
+     "treated_samples_or_wells": "unknown",
+     "conditions": "unknown",
+     "measured_values": "unknown"
+    },
+    "passed_qc": {
+     "compounds_verified": "unknown",
+     "compounds_listed": "unknown",
+     "cell_lines": "unknown",
+     "donors_known": "unknown",
+     "donors_unknown": "unknown",
+     "single_cell_profiles": "unknown",
+     "treated_samples_or_wells": "unknown",
+     "conditions": "unknown",
+     "measured_values": "unknown"
+    },
+    "entered_training": {
+     "compounds_verified": 0,
+     "compounds_listed": 0,
+     "cell_lines": 0,
+     "donors_known": 0,
+     "donors_unknown": 0,
+     "single_cell_profiles": 0,
+     "treated_samples_or_wells": 0,
+     "conditions": 0,
+     "measured_values": 0
+    },
+    "held_out": {
+     "compounds_verified": "unknown",
+     "compounds_listed": "unknown",
+     "cell_lines": "unknown",
+     "donors_known": "unknown",
+     "donors_unknown": "unknown",
+     "single_cell_profiles": "unknown",
+     "treated_samples_or_wells": "unknown",
+     "conditions": "unknown",
+     "measured_values": "unknown"
+    }
+   },
+   "status": "reserved; not downloaded, so nothing is counted",
+   "derived_pair_comparisons": {
+    "count": 0,
+    "what": "none"
+   },
+   "model_predictions": {
+    "count": 0,
+    "what": "none"
+   }
+  }
+ ],
+ "deduplicated": {
+  "compounds": {
+   "distinct_parent_structures": 1677,
+   "by_release": {
+    "GDSC2 8.5": 221,
+    "PRISM Repurposing secondary 19Q4 (HTS002)": 1356,
+    "Tahoe-100M": 352
+   },
+   "sum_over_releases": 1929,
+   "release_combinations": {
+    "PRISM Repurposing secondary 19Q4 (HTS002)": 1143,
+    "Tahoe-100M": 211,
+    "GDSC2 8.5": 103,
+    "PRISM Repurposing secondary 19Q4 (HTS002) + Tahoe-100M": 102,
+    "GDSC2 8.5 + PRISM Repurposing secondary 19Q4 (HTS002)": 79,
+    "GDSC2 8.5 + PRISM Repurposing secondary 19Q4 (HTS002) + Tahoe-100M": 32,
+    "GDSC2 8.5 + Tahoe-100M": 7
+   }
+  },
+  "cell_lines": {
+   "distinct_cell_lines": 1114,
+   "with_depmap_24q4_expression": 848,
+   "with_depmap_id": 1105,
+   "without_depmap_id": 9,
+   "by_release": {
+    "GDSC2 8.5": 969,
+    "PRISM Repurposing secondary 19Q4 (HTS002)": 488,
+    "Tahoe-100M": 50
+   },
+   "release_combinations": {
+    "GDSC2 8.5": 611,
+    "GDSC2 8.5 + PRISM Repurposing secondary 19Q4 (HTS002)": 313,
+    "PRISM Repurposing secondary 19Q4 (HTS002)": 140,
+    "GDSC2 8.5 + PRISM Repurposing secondary 19Q4 (HTS002) + Tahoe-100M": 31,
+    "GDSC2 8.5 + Tahoe-100M": 14,
+    "PRISM Repurposing secondary 19Q4 (HTS002) + Tahoe-100M": 4,
+    "Tahoe-100M": 1
+   }
+  },
+  "donors": {
+   "distinct_known_donors": 1070,
+   "cell_lines_with_unknown_donor": 22,
+   "basis": "DepMap patient ID; GDSC2 lines without a DepMap ID count as unknown here even when a Sanger patient ID exists, because the two donor namespaces are not linked"
+  },
+  "conditions_and_wells": "not merged across releases: different assays, exposures and readouts; GDSC2 8.4 curves are counted once, under 8.5"
+ }
+}

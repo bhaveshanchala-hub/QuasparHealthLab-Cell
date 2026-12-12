@@ -1,0 +1,50 @@
+{
+ "format": "qhl-kalaora-rna/3",
+ "input_kind": "rna",
+ "case_id": "12T",
+ "patient": "12",
+ "specimen": "12T",
+ "specimen_type": "patient_derived_cell_line",
+ "sources": {
+  "whole_gene_2018": {
+   "citation": "Kalaora et al. 2018, Cancer Discovery 8(11):1366-1375",
+   "doi": "10.1158/2159-8290.CD-17-1418",
+   "doi_url": "https://doi.org/10.1158/2159-8290.CD-17-1418",
+   "pmid": "30209080",
+   "pmcid": "PMC6453138",
+   "location": "Supplementary Table S15 (RNA-seq); Supplementary Fig. S12",
+   "measurement": "whole_gene",
+   "method": "RNA-seq (whole-gene expression)",
+   "note": "Whole-gene RNA-seq. Exact per-gene values live in the publisher-licensed Supplementary Table S15, kept local and not committed."
+  },
+  "altered_transcript_2016": {
+   "citation": "Kalaora et al. 2016, Oncotarget 7(5):5110-5117",
+   "doi": "10.18632/oncotarget.6960",
+   "doi_url": "https://doi.org/10.18632/oncotarget.6960",
+   "pmid": "26819371",
+   "pmcid": "PMC4868674",
+   "location": "Supplementary Figure 2 and Supplementary Table 2 (cDNA/Sanger sequencing of the mutation region + RNA-seq RPKM)",
+   "measurement": "altered_transcript_detected",
+   "method": "cDNA/Sanger sequencing of the mutation region (altered transcript)",
+   "note": "Earlier 12T study. 'Both wild-type and mutant transcripts corresponding to the peptides were expressed in the 12T tumor cell line (Supplementary Figure 2 and Supplementary Table 2).' cDNA sequencing shows the mutant allele is present in the transcript (altered transcript DETECTED); abundance is whole-gene RPKM, not allele-specific."
+  }
+ },
+ "records": [
+  {"candidate_id": "MED15_P>S", "gene": "MED15", "aa_change": "P677S",
+   "gene_expressed": true, "gene_expression_source": "whole_gene_2018",
+   "altered_transcript_detected": true, "altered_transcript_source": "altered_transcript_2016",
+   "altered_copy_quantified": false,
+   "detail": "Gene expressed (whole-gene RNA-seq, 2018 Supp Table S15). Mutant (altered) transcript detected by cDNA sequencing in the earlier 2016 12T study. Altered copy not separately quantified in either."},
+  {"candidate_id": "NCAPH2_S>Y", "gene": "NCAPH2", "aa_change": "S>Y",
+   "gene_expressed": true, "gene_expression_source": "whole_gene_2018",
+   "altered_transcript_detected": null,
+   "altered_copy_quantified": false,
+   "detail": "Gene expressed (whole-gene RNA-seq, 2018 Supp Table S15). NCAPH2 is not in the earlier 2016 study, so its altered transcript was not tested there (null = not tested, not a negative); whole-gene only."}
+ ,
+  {"candidate_id": "TPD52L2_S>L", "gene": "TPD52L2", "aa_change": "S123L",
+   "gene_expressed": true, "gene_expression_source": "whole_gene_2018",
+   "altered_transcript_detected": true, "altered_transcript_source": "altered_transcript_2016",
+   "altered_copy_quantified": false,
+   "detail": "Gene expressed (whole-gene RNA-seq, 2018 Supp Table S15). Mutant (altered) transcript detected by cDNA sequencing in the earlier 2016 12T study. Altered copy not separately quantified in either."}
+ ]
+}

@@ -1,0 +1,319 @@
+drug,dose_uM,cell_line,depmap_model,experiments,cells_treated,cells_vehicle,qhl_stratum,cellgemma_stratum,measured,measurement_sd,qhl_prediction,qhl_abs_error,qhl_abstained_because,zero_change_prediction,zero_change_abs_error
+AZD5991,2.0,PATU8988T,ACH-000023,10,119,85,new_scaffold_and_new_donor,unknown,0.0,0.0,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,0.0
+AZD5991,2.0,253JBV,ACH-000026,10,138,112,new_scaffold_and_new_donor,unknown,-2.4457,3.3143,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,2.4457
+AZD5991,2.0,NCIH1650,ACH-000035,10,104,63,new_scaffold_and_new_donor,unknown,-1.6331,3.0462,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,1.6331
+AZD5991,2.0,GAMG,ACH-000098,10,77,82,new_scaffold_and_new_donor,unknown,1.2195,1.2121,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,1.2195
+AZD5991,2.0,CAL29,ACH-000142,10,82,63,new_scaffold_and_new_donor,unknown,5.4975,3.8078,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19; cells: the profile is farther from every training line (0.74) than the frozen threshold 0.71",0.0,5.4975
+AZD5991,2.0,NMCG1,ACH-000200,10,60,50,new_scaffold_and_new_donor,unknown,5.0,8.5586,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,5.0
+AZD5991,2.0,DKMG,ACH-000244,10,61,56,new_scaffold_and_new_donor,unknown,3.6885,7.8085,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,3.6885
+AZD5991,2.0,SNU840,ACH-000280,10,109,107,new_scaffold_and_new_donor,unknown,3.8755,3.9427,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,3.8755
+AZD5991,2.0,LU99,ACH-000444,10,94,82,new_scaffold_and_new_donor,unknown,0.3114,2.2621,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,0.3114
+AZD5991,2.0,KU1919,ACH-000486,10,100,87,new_scaffold_and_new_donor,unknown,-1.1034,3.8393,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19; cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71",0.0,1.1034
+AZD5991,2.0,TCCPAN2,ACH-000502,10,161,72,new_scaffold_and_new_donor,unknown,-0.0345,3.2504,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,0.0345
+AZD5991,2.0,HT29,ACH-000552,10,85,65,new_scaffold_and_new_donor,unknown,7.6018,4.6776,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,7.6018
+AZD5991,2.0,NCIH1975,ACH-000587,10,51,51,new_scaffold_and_new_donor,unknown,-1.9608,1.9415,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,1.9608
+AZD5991,2.0,HCC1806,ACH-000624,10,61,63,new_scaffold_and_new_donor,unknown,-0.3123,5.3119,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19; cells: the profile is farther from every training line (0.83) than the frozen threshold 0.71",0.0,0.3123
+AZD5991,2.0,786O,ACH-000649,10,82,81,new_scaffold_and_new_donor,unknown,-2.439,1.7035,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,2.439
+AZD5991,2.0,SUIT2,ACH-000652,10,131,131,new_scaffold_and_new_donor,unknown,-0.7634,0.7604,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,0.7634
+AZD5991,2.0,WM1799,ACH-000661,10,98,50,new_scaffold_and_new_donor,unknown,1.6735,6.5924,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,1.6735
+AZD5991,2.0,CORL23,ACH-000662,10,103,95,new_scaffold_and_new_donor,unknown,-0.8891,1.7161,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,0.8891
+AZD5991,2.0,A549,ACH-000681,10,100,94,new_scaffold_and_new_donor,unknown,-0.7447,3.014,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,0.7447
+AZD5991,2.0,COLO680N,ACH-000717,10,160,82,new_scaffold_and_new_donor,unknown,-2.622,3.1614,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,2.622
+AZD5991,2.0,GB1,ACH-000738,10,78,76,new_scaffold_and_new_donor,unknown,1.3158,1.3071,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,1.3158
+AZD5991,2.0,LOXIMVI,ACH-000750,10,77,114,new_scaffold_and_new_donor,unknown,5.2973,3.1087,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19; cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71",0.0,5.2973
+AZD5991,2.0,SH10TC,ACH-000764,10,57,52,new_scaffold_and_new_donor,unknown,0.0,0.0,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,0.0
+AZD5991,2.0,ONS76,ACH-000776,10,99,97,new_scaffold_and_new_donor,unknown,5.3629,4.7591,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,5.3629
+AZD5991,2.0,KYSE510,ACH-000824,10,127,145,new_scaffold_and_new_donor,unknown,-1.5748,1.1048,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19; cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71",0.0,1.5748
+AZD5991,2.0,MDAMB435S,ACH-000884,10,85,57,new_scaffold_and_new_donor,unknown,-4.7265,3.851,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,4.7265
+AZD5991,2.0,NCIH1793,ACH-000888,10,56,71,new_scaffold_and_new_donor,unknown,18.9638,5.5441,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,18.9638
+AZD5991,2.0,FTC238,ACH-000897,10,68,65,new_scaffold_and_new_donor,unknown,-2.9412,2.0489,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,2.9412
+AZD5991,2.0,HCT116,ACH-000971,10,180,118,new_scaffold_and_new_donor,unknown,-0.5273,1.6184,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,0.5273
+AZD5991,2.0,639V,ACH-000973,10,80,67,new_scaffold_and_new_donor,unknown,-1.25,1.2422,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,1.25
+AZD5991,2.0,HCT15,ACH-000997,10,128,86,new_scaffold_and_new_donor,unknown,-1.181,1.7676,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,1.181
+AZD5991,2.0,8505C,ACH-001307,10,83,67,new_scaffold_and_new_donor,unknown,-1.2048,1.1975,,,"drug: nearest training drug has Tanimoto 0.18, below the frozen threshold 0.19",0.0,1.2048
+Afatinib,0.5,PATU8988T,ACH-000023,10,72,85,mixed,unknown,0.0,0.0,0.6,0.6,,0.0,0.0
+Afatinib,0.5,253JBV,ACH-000026,10,52,112,mixed,unknown,-7.2115,5.2568,0.6,7.8115,,0.0,7.2115
+Afatinib,0.5,NCIH1650,ACH-000035,10,58,63,mixed,unknown,1.4505,2.7929,0.6,0.8505,,0.0,1.4505
+Afatinib,0.5,GAMG,ACH-000098,10,50,82,mixed,unknown,1.2195,1.2121,0.6,0.6195,,0.0,1.2195
+Afatinib,0.5,SNU840,ACH-000280,10,64,107,mixed,unknown,-27.8475,6.819,0.6,28.4475,,0.0,27.8475
+Afatinib,0.5,LU99,ACH-000444,10,62,82,mixed,familiar_components,0.8261,2.337,0.6,0.2261,,0.0,0.8261
+Afatinib,0.5,KU1919,ACH-000486,10,69,87,mixed,unknown,-3.2484,4.5378,,,cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71,0.0,3.2484
+Afatinib,0.5,TCCPAN2,ACH-000502,10,64,72,mixed,unknown,-0.6944,4.055,0.6,1.2944,,0.0,0.6944
+Afatinib,0.5,HCC1806,ACH-000624,10,58,63,mixed,unknown,-0.821,5.4469,,,cells: the profile is farther from every training line (0.83) than the frozen threshold 0.71,0.0,0.821
+Afatinib,0.5,SUIT2,ACH-000652,10,74,131,mixed,unknown,0.0,0.0,0.6,0.6,,0.0,0.0
+Afatinib,0.5,CORL23,ACH-000662,10,52,95,mixed,unknown,-6.6397,3.8407,0.6,7.2397,,0.0,6.6397
+Afatinib,0.5,A549,ACH-000681,10,79,94,mixed,familiar_components,-2.0738,3.4408,0.6,2.6738,,0.0,2.0738
+Afatinib,0.5,COLO680N,ACH-000717,10,65,82,mixed,unknown,-12.045,5.2238,0.6,12.645,,0.0,12.045
+Afatinib,0.5,LOXIMVI,ACH-000750,10,87,114,mixed,familiar_components,5.5959,2.9933,,,cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71,0.0,5.5959
+Afatinib,0.5,ONS76,ACH-000776,10,50,97,mixed,unknown,3.4639,5.8819,0.6,2.8639,,0.0,3.4639
+Afatinib,0.5,KYSE510,ACH-000824,10,83,145,mixed,unknown,-3.6145,2.0487,,,cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71,0.0,3.6145
+Afatinib,0.5,FTC238,ACH-000897,10,54,65,mixed,unknown,-5.5556,3.1171,0.6,6.1556,,0.0,5.5556
+Bortezomib,2.5,RCC10RGB,ACH-000189,1,149,167,mixed,unknown,-45.8466,5.0055,-0.53,45.3166,,0.0,45.8466
+Bortezomib,2.5,SNU1079,ACH-000209,1,164,98,mixed,unknown,-14.0991,6.0992,-0.53,13.5691,,0.0,14.0991
+Bortezomib,2.5,BICR31,ACH-000228,1,150,237,mixed,unknown,-61.7806,3.215,,,cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71,0.0,61.7806
+Bortezomib,2.5,LS1034,ACH-000252,1,92,62,mixed,unknown,-23.6325,5.7614,-0.53,23.1025,,0.0,23.6325
+Bortezomib,2.5,CCFSTTG1,ACH-000329,1,86,96,mixed,familiar_components,-12.5242,6.3013,-0.53,11.9942,,0.0,12.5242
+Bortezomib,2.5,NCIH226,ACH-000367,1,96,155,mixed,unknown,-5.8333,6.43,-0.53,5.3033,,0.0,5.8333
+Bortezomib,2.5,TEN,ACH-000397,1,97,149,mixed,unknown,-8.7802,5.7961,,,cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71,0.0,8.7802
+Bortezomib,2.5,BICR6,ACH-000415,1,55,67,mixed,unknown,-40.1357,7.59,,,cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71,0.0,40.1357
+Bortezomib,2.5,SKMEL3,ACH-000423,1,181,136,mixed,unknown,-32.3245,5.0568,-0.53,31.7945,,0.0,32.3245
+Bortezomib,2.5,RCM1,ACH-000565,1,100,91,mixed,unknown,-44.5275,6.485,-0.53,43.9975,,0.0,44.5275
+Bortezomib,2.5,IALM,ACH-000672,1,70,100,mixed,unknown,-24.7143,7.214,-0.53,24.1843,,0.0,24.7143
+Bortezomib,2.5,COLO680N,ACH-000717,1,102,128,mixed,unknown,-40.6403,5.7755,-0.53,40.1103,,0.0,40.6403
+Bortezomib,2.5,SH10TC,ACH-000764,1,89,117,mixed,unknown,-29.8761,6.0863,-0.53,29.3461,,0.0,29.8761
+Bortezomib,2.5,RERFLCAD1,ACH-000791,1,131,98,mixed,unknown,-63.055,5.1959,-0.53,62.525,,0.0,63.055
+Bortezomib,2.5,NCIH2347,ACH-000875,1,78,94,new_pairing_of_familiar_components,familiar_components,-59.1107,5.7956,-0.53,58.5807,,0.0,59.1107
+Bortezomib,2.5,LNCAPCLONEFGC,ACH-000977,1,91,125,mixed,unknown,-11.1033,3.6557,-0.53,10.5733,,0.0,11.1033
+Dabrafenib,0.1,NCIH1581,ACH-000015,3,198,114,mixed,unknown,-4.9708,5.0572,0.44,5.4108,,0.0,4.9708
+Dabrafenib,0.1,NCIH1693,ACH-000021,3,173,80,mixed,unknown,-4.8555,5.5494,0.44,5.2955,,0.0,4.8555
+Dabrafenib,0.1,PATU8988S,ACH-000022,3,76,57,mixed,unknown,-24.1228,6.5639,0.44,24.5628,,0.0,24.1228
+Dabrafenib,0.1,ACCMESO1,ACH-000086,3,186,97,mixed,unknown,-9.3171,3.2142,0.44,9.7571,,0.0,9.3171
+Dabrafenib,0.1,PC3,ACH-000090,3,127,67,mixed,unknown,-0.1998,5.7984,0.44,0.6398,,0.0,0.1998
+Dabrafenib,0.1,G401,ACH-000096,3,168,78,mixed,unknown,-2.7015,2.8954,0.44,3.1415,,0.0,2.7015
+Dabrafenib,0.1,CAL62,ACH-000174,3,328,204,mixed,unknown,-2.9053,2.0334,0.44,3.3453,,0.0,2.9053
+Dabrafenib,0.1,RCC10RGB,ACH-000189,3,103,53,mixed,unknown,3.9201,7.794,0.44,3.4801,,0.0,3.9201
+Dabrafenib,0.1,CAL120,ACH-000212,3,109,67,mixed,unknown,-8.1336,4.7312,0.44,8.5736,,0.0,8.1336
+Dabrafenib,0.1,A375,ACH-000219,3,115,102,mixed,unknown,-68.8832,4.9094,0.44,69.3232,,0.0,68.8832
+Dabrafenib,0.1,LMSU,ACH-000255,3,163,100,mixed,unknown,-3.2945,1.8739,0.44,3.7345,,0.0,3.2945
+Dabrafenib,0.1,NCIH841,ACH-000292,3,180,101,mixed,unknown,0.5061,2.6492,0.44,0.0661,,0.0,0.5061
+Dabrafenib,0.1,42MGBA,ACH-000323,3,168,77,mixed,unknown,-2.6515,2.9163,0.44,3.0915,,0.0,2.6515
+Dabrafenib,0.1,MSTO211H,ACH-000335,3,127,64,mixed,unknown,-1.6363,4.2415,0.44,2.0763,,0.0,1.6363
+Dabrafenib,0.1,HCC1143,ACH-000374,3,102,61,mixed,familiar_components,3.6162,3.5838,0.44,3.1762,,0.0,3.6162
+Dabrafenib,0.1,J82,ACH-000396,3,208,98,new_pairing_of_familiar_components,familiar_components,-3.5518,2.9565,0.44,3.9918,,0.0,3.5518
+Dabrafenib,0.1,769P,ACH-000411,3,172,110,mixed,unknown,0.5285,5.4242,0.44,0.0885,,0.0,0.5285
+Dabrafenib,0.1,NCIH838,ACH-000416,3,218,117,mixed,unknown,-7.3198,3.1777,0.44,7.7598,,0.0,7.3198
+Dabrafenib,0.1,NCIH1915,ACH-000434,3,106,60,mixed,unknown,-17.8616,5.2758,0.44,18.3016,,0.0,17.8616
+Dabrafenib,0.1,KNS81,ACH-000479,3,75,54,mixed,unknown,1.4815,6.2272,0.44,1.0415,,0.0,1.4815
+Dabrafenib,0.1,TE11,ACH-000488,3,118,84,mixed,unknown,-3.5311,4.2374,0.44,3.9711,,0.0,3.5311
+Dabrafenib,0.1,SNB75,ACH-000504,3,94,60,mixed,unknown,-1.8794,6.4892,0.44,2.3194,,0.0,1.8794
+Dabrafenib,0.1,NCIH1299,ACH-000510,3,208,119,mixed,familiar_components,-20.0792,3.7274,0.44,20.5192,,0.0,20.0792
+Dabrafenib,0.1,UACC257,ACH-000579,3,115,67,mixed,unknown,-26.645,7.2471,0.44,27.085,,0.0,26.645
+Dabrafenib,0.1,LN229,ACH-000595,3,121,82,mixed,unknown,-22.435,5.054,0.44,22.875,,0.0,22.435
+Dabrafenib,0.1,MIAPACA2,ACH-000601,3,129,112,new_pairing_of_familiar_components,familiar_components,-2.7478,2.5111,0.44,3.1878,,0.0,2.7478
+Dabrafenib,0.1,BEN,ACH-000603,3,86,74,mixed,unknown,-12.6021,7.7823,0.44,13.0421,,0.0,12.6021
+Dabrafenib,0.1,SNU1041,ACH-000618,3,72,52,mixed,unknown,-6.0897,7.9266,,,cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71,0.0,6.0897
+Dabrafenib,0.1,KNS42,ACH-000622,3,137,58,mixed,unknown,-2.9323,6.2435,0.44,3.3723,,0.0,2.9323
+Dabrafenib,0.1,786O,ACH-000649,3,230,108,mixed,unknown,0.1127,1.5575,0.44,0.3273,,0.0,0.1127
+Dabrafenib,0.1,A2780,ACH-000657,3,285,182,mixed,unknown,-0.3644,1.8567,0.44,0.8044,,0.0,0.3644
+Dabrafenib,0.1,NCIH1355,ACH-000666,3,115,64,mixed,unknown,-3.8859,7.4692,0.44,4.3259,,0.0,3.8859
+Dabrafenib,0.1,OAW42,ACH-000704,3,311,148,mixed,unknown,-2.9417,4.4116,0.44,3.3817,,0.0,2.9417
+Dabrafenib,0.1,COLO680N,ACH-000717,3,131,57,mixed,unknown,-7.2586,4.931,0.44,7.6986,,0.0,7.2586
+Dabrafenib,0.1,DMS273,ACH-000749,3,248,124,mixed,unknown,-4.8387,3.6786,0.44,5.2787,,0.0,4.8387
+Dabrafenib,0.1,LK2,ACH-000769,3,117,57,mixed,unknown,1.8893,3.9504,,,cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71,0.0,1.8893
+Dabrafenib,0.1,SKMEL24,ACH-000822,3,90,64,mixed,unknown,-31.5972,7.7447,0.44,32.0372,,0.0,31.5972
+Dabrafenib,0.1,RH30,ACH-000833,3,142,60,mixed,unknown,-6.0094,4.2621,0.44,6.4494,,0.0,6.0094
+Dabrafenib,0.1,MDAMB468,ACH-000849,3,116,74,mixed,unknown,-3.8677,6.134,0.44,4.3077,,0.0,3.8677
+Dabrafenib,0.1,NCIH1048,ACH-000866,3,94,57,mixed,unknown,-0.8585,5.8866,,,cells: the profile is farther from every training line (0.74) than the frozen threshold 0.71,0.0,0.8585
+Dabrafenib,0.1,KYSE270,ACH-000873,3,121,75,mixed,unknown,-3.0083,5.5356,,,cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71,0.0,3.0083
+Dabrafenib,0.1,AGS,ACH-000880,3,133,101,mixed,familiar_components,9.6404,5.793,0.44,9.2004,,0.0,9.6404
+Dabrafenib,0.1,IGR1,ACH-000882,3,167,106,mixed,unknown,-34.1543,5.6553,0.44,34.5943,,0.0,34.1543
+Dabrafenib,0.1,MDAMB435S,ACH-000884,3,122,68,mixed,unknown,-17.406,5.2622,0.44,17.846,,0.0,17.406
+Dabrafenib,0.1,NCIH23,ACH-000900,3,115,70,mixed,familiar_components,-13.913,3.2272,0.44,14.353,,0.0,13.913
+Dabrafenib,0.1,NUGC3,ACH-000911,3,150,58,mixed,unknown,-3.2184,3.1446,0.44,3.6584,,0.0,3.2184
+Dabrafenib,0.1,SKUT1,ACH-000939,3,120,68,mixed,unknown,-1.6667,1.1686,0.44,2.1067,,0.0,1.6667
+Dabrafenib,0.1,LOVO,ACH-000950,3,147,79,mixed,familiar_components,-22.0356,5.4229,0.44,22.4756,,0.0,22.0356
+Dabrafenib,0.1,IGROV1,ACH-000966,3,254,140,mixed,unknown,-11.8729,3.8477,0.44,12.3129,,0.0,11.8729
+Dabrafenib,0.1,LNCAPCLONEFGC,ACH-000977,3,112,51,mixed,unknown,8.5959,6.2209,0.44,8.1559,,0.0,8.5959
+Dabrafenib,0.1,GP2D,ACH-000982,3,145,105,mixed,unknown,-3.9409,3.3387,0.44,4.3809,,0.0,3.9409
+Dabrafenib,0.1,8505C,ACH-001307,3,132,91,mixed,unknown,-12.4209,4.6338,0.44,12.8609,,0.0,12.4209
+Everolimus,10.0,253JBV,ACH-000026,10,59,112,mixed,unknown,-19.1737,6.1129,,,dose: outside the trained range 0.05 to 5.0 µM,0.0,19.1737
+Everolimus,10.0,NCIH1650,ACH-000035,10,62,63,mixed,unknown,-25.8577,6.1734,,,dose: outside the trained range 0.05 to 5.0 µM,0.0,25.8577
+Everolimus,10.0,SNU840,ACH-000280,10,59,107,mixed,unknown,-12.5139,6.323,,,dose: outside the trained range 0.05 to 5.0 µM,0.0,12.5139
+Everolimus,10.0,TCCPAN2,ACH-000502,10,97,72,mixed,unknown,-44.9599,5.7496,,,dose: outside the trained range 0.05 to 5.0 µM,0.0,44.9599
+Everolimus,10.0,SUIT2,ACH-000652,10,56,131,mixed,unknown,-1.7857,1.7697,,,dose: outside the trained range 0.05 to 5.0 µM,0.0,1.7857
+Everolimus,10.0,COLO680N,ACH-000717,10,99,82,mixed,unknown,-9.2634,4.2335,,,dose: outside the trained range 0.05 to 5.0 µM,0.0,9.2634
+Everolimus,10.0,LOXIMVI,ACH-000750,10,75,114,mixed,familiar_components,-0.1053,4.0239,,,dose: outside the trained range 0.05 to 5.0 µM; cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71,0.0,0.1053
+Everolimus,10.0,SH10TC,ACH-000764,10,76,52,mixed,unknown,-15.7895,4.1827,,,dose: outside the trained range 0.05 to 5.0 µM,0.0,15.7895
+Everolimus,10.0,MDAMB435S,ACH-000884,10,77,57,mixed,unknown,-23.764,5.6302,,,dose: outside the trained range 0.05 to 5.0 µM,0.0,23.764
+Idasanutlin,2.5,COV434,ACH-000123,1,69,55,new_scaffold_and_new_donor,unknown,-24.0053,6.0473,-0.53,23.4753,,0.0,24.0053
+Idasanutlin,2.5,RCC10RGB,ACH-000189,1,107,167,new_scaffold_and_new_donor,unknown,-74.1787,3.5527,-0.53,73.6487,,0.0,74.1787
+Idasanutlin,2.5,SNU1079,ACH-000209,1,100,98,new_scaffold_and_new_donor,unknown,-67.3673,4.8018,-0.53,66.8373,,0.0,67.3673
+Idasanutlin,2.5,BICR31,ACH-000228,1,265,237,new_scaffold_and_new_donor,unknown,-11.1265,4.3957,,,cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71,0.0,11.1265
+Idasanutlin,2.5,DKMG,ACH-000244,1,66,84,new_scaffold_and_new_donor,unknown,-54.4372,5.6215,-0.53,53.9072,,0.0,54.4372
+Idasanutlin,2.5,LS1034,ACH-000252,1,97,62,new_scaffold_and_new_donor,unknown,2.0286,7.1826,-0.53,2.5586,,0.0,2.0286
+Idasanutlin,2.5,BT549,ACH-000288,1,116,90,new_scaffold_and_new_donor,unknown,-0.8046,5.9718,-0.53,0.2746,,0.0,0.8046
+Idasanutlin,2.5,CCFSTTG1,ACH-000329,1,67,96,new_scaffold_and_new_donor,unknown,-39.0081,7.1986,-0.53,38.4781,,0.0,39.0081
+Idasanutlin,2.5,NCIH226,ACH-000367,1,74,155,new_scaffold_and_new_donor,unknown,-58.6486,4.1576,-0.53,58.1186,,0.0,58.6486
+Idasanutlin,2.5,TEN,ACH-000397,1,168,149,new_scaffold_and_new_donor,unknown,1.3143,4.6249,,,cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71,0.0,1.3143
+Idasanutlin,2.5,BICR6,ACH-000415,1,90,67,new_scaffold_and_new_donor,unknown,1.1774,4.4876,,,cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71,0.0,1.1774
+Idasanutlin,2.5,SKMEL3,ACH-000423,1,174,136,new_scaffold_and_new_donor,unknown,0.4817,5.7182,-0.53,1.0117,,0.0,0.4817
+Idasanutlin,2.5,SQ1,ACH-000553,1,141,103,new_scaffold_and_new_donor,unknown,0.2272,3.642,-0.53,0.7572,,0.0,0.2272
+Idasanutlin,2.5,RCM1,ACH-000565,1,111,91,new_scaffold_and_new_donor,unknown,1.3464,6.2677,-0.53,1.8764,,0.0,1.3464
+Idasanutlin,2.5,IALM,ACH-000672,1,133,100,new_scaffold_and_new_donor,unknown,-1.5564,5.452,-0.53,1.0264,,0.0,1.5564
+Idasanutlin,2.5,CAOV3,ACH-000713,1,131,94,new_scaffold_and_new_donor,unknown,0.5279,5.1778,-0.53,1.0579,,0.0,0.5279
+Idasanutlin,2.5,COLO680N,ACH-000717,1,126,128,new_scaffold_and_new_donor,unknown,-6.56,4.6498,-0.53,6.03,,0.0,6.56
+Idasanutlin,2.5,SH10TC,ACH-000764,1,119,117,new_scaffold_and_new_donor,unknown,1.8961,4.2107,-0.53,2.4261,,0.0,1.8961
+Idasanutlin,2.5,RERFLCAD1,ACH-000791,1,119,98,new_scaffold_and_new_donor,unknown,-10.8643,5.8034,-0.53,10.3343,,0.0,10.8643
+Idasanutlin,2.5,UMUC1,ACH-000834,1,105,87,new_scaffold_and_new_donor,unknown,-1.4122,5.8176,,,cells: the profile is farther from every training line (0.80) than the frozen threshold 0.71,0.0,1.4122
+Idasanutlin,2.5,NCIH2347,ACH-000875,1,122,94,mixed,unknown,-4.9704,6.496,-0.53,4.4404,,0.0,4.9704
+Idasanutlin,2.5,LNCAPCLONEFGC,ACH-000977,1,102,125,new_scaffold_and_new_donor,unknown,-14.4,3.1402,-0.53,13.87,,0.0,14.4
+Idasanutlin,2.5,SKMEL2,ACH-001190,1,139,142,mixed,unknown,-0.5168,5.1105,-0.53,0.0132,,0.0,0.5168
+JQ1,2.5,PATU8988T,ACH-000023,10,73,85,new_scaffold_and_new_donor,unknown,-38.3562,5.6912,-0.53,37.8262,,0.0,38.3562
+JQ1,2.5,253JBV,ACH-000026,10,89,112,new_scaffold_and_new_donor,unknown,-31.9522,5.6354,-0.53,31.4222,,0.0,31.9522
+JQ1,2.5,NCIH1650,ACH-000035,10,64,63,new_scaffold_and_new_donor,unknown,-48.3879,6.626,-0.53,47.8579,,0.0,48.3879
+JQ1,2.5,GAMG,ACH-000098,10,61,82,new_scaffold_and_new_donor,unknown,-10.2559,4.257,-0.53,9.7259,,0.0,10.2559
+JQ1,2.5,CAL29,ACH-000142,10,67,63,new_scaffold_and_new_donor,unknown,-65.1978,6.3971,,,cells: the profile is farther from every training line (0.74) than the frozen threshold 0.71,0.0,65.1978
+JQ1,2.5,SNU840,ACH-000280,10,76,107,new_scaffold_and_new_donor,unknown,-50.6272,6.3526,-0.53,50.0972,,0.0,50.6272
+JQ1,2.5,TCCPAN2,ACH-000502,10,116,72,new_scaffold_and_new_donor,unknown,-15.1341,4.6296,-0.53,14.6041,,0.0,15.1341
+JQ1,2.5,HT29,ACH-000552,10,59,65,new_scaffold_and_new_donor,unknown,-40.2347,7.6725,-0.53,39.7047,,0.0,40.2347
+JQ1,2.5,786O,ACH-000649,10,60,81,new_scaffold_and_new_donor,unknown,-13.3333,4.3885,-0.53,12.8033,,0.0,13.3333
+JQ1,2.5,SUIT2,ACH-000652,10,130,131,new_scaffold_and_new_donor,unknown,-5.3846,1.9796,-0.53,4.8546,,0.0,5.3846
+JQ1,2.5,WM1799,ACH-000661,10,65,50,new_scaffold_and_new_donor,unknown,-52.7692,7.8323,-0.53,52.2392,,0.0,52.7692
+JQ1,2.5,CORL23,ACH-000662,10,58,95,new_scaffold_and_new_donor,unknown,-7.5681,3.8312,-0.53,7.0381,,0.0,7.5681
+JQ1,2.5,A549,ACH-000681,10,102,94,new_scaffold_and_new_donor,unknown,-21.2349,4.7911,-0.53,20.7049,,0.0,21.2349
+JQ1,2.5,COLO680N,ACH-000717,10,97,82,new_scaffold_and_new_donor,unknown,-72.4415,4.8721,-0.53,71.9115,,0.0,72.4415
+JQ1,2.5,GB1,ACH-000738,10,63,76,new_scaffold_and_new_donor,unknown,-6.6207,3.6478,-0.53,6.0907,,0.0,6.6207
+JQ1,2.5,GI1,ACH-000756,10,50,58,new_scaffold_and_new_donor,unknown,-8.5517,5.1827,-0.53,8.0217,,0.0,8.5517
+JQ1,2.5,SH10TC,ACH-000764,10,82,52,new_scaffold_and_new_donor,unknown,-4.878,2.3788,-0.53,4.348,,0.0,4.878
+JQ1,2.5,ONS76,ACH-000776,10,80,97,new_scaffold_and_new_donor,unknown,-50.7861,6.4363,-0.53,50.2561,,0.0,50.7861
+JQ1,2.5,KYSE510,ACH-000824,10,105,145,new_scaffold_and_new_donor,unknown,-3.8095,1.8681,,,cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71,0.0,3.8095
+JQ1,2.5,MDAMB435S,ACH-000884,10,67,57,new_scaffold_and_new_donor,unknown,-74.1032,5.6457,-0.53,73.5732,,0.0,74.1032
+JQ1,2.5,HCT116,ACH-000971,10,97,118,new_scaffold_and_new_donor,unknown,-39.5422,5.1375,-0.53,39.0122,,0.0,39.5422
+JQ1,2.5,639V,ACH-000973,10,53,67,new_scaffold_and_new_donor,unknown,-15.0943,4.9174,-0.53,14.5643,,0.0,15.0943
+JQ1,2.5,8505C,ACH-001307,10,68,67,new_scaffold_and_new_donor,unknown,-60.2941,5.9335,-0.53,59.7641,,0.0,60.2941
+Navitoclax,5.0,NCIH1581,ACH-000015,3,174,114,new_scaffold_and_new_donor,unknown,-0.7562,5.0788,-1.02,0.2638,,0.0,0.7562
+Navitoclax,5.0,NCIH1693,ACH-000021,3,109,80,new_scaffold_and_new_donor,unknown,1.6514,5.809,-1.02,2.6714,,0.0,1.6514
+Navitoclax,5.0,PATU8988S,ACH-000022,3,80,57,new_scaffold_and_new_donor,unknown,0.0219,4.901,-1.02,1.0419,,0.0,0.0219
+Navitoclax,5.0,ACCMESO1,ACH-000086,3,81,97,new_scaffold_and_new_donor,unknown,-8.222,4.1756,-1.02,7.202,,0.0,8.222
+Navitoclax,5.0,PC3,ACH-000090,3,104,67,new_scaffold_and_new_donor,unknown,3.4874,5.8148,-1.02,4.5074,,0.0,3.4874
+Navitoclax,5.0,G401,ACH-000096,3,146,78,new_scaffold_and_new_donor,unknown,-7.7977,3.4334,-1.02,6.7777,,0.0,7.7977
+Navitoclax,5.0,CAL62,ACH-000174,3,320,204,new_scaffold_and_new_donor,unknown,2.2243,1.654,-1.02,3.2443,,0.0,2.2243
+Navitoclax,5.0,RCC10RGB,ACH-000189,3,76,53,new_scaffold_and_new_donor,unknown,18.9176,7.4928,-1.02,19.9376,,0.0,18.9176
+Navitoclax,5.0,A375,ACH-000219,3,122,102,new_scaffold_and_new_donor,unknown,6.3484,4.1485,-1.02,7.3684,,0.0,6.3484
+Navitoclax,5.0,LMSU,ACH-000255,3,153,100,new_scaffold_and_new_donor,unknown,-0.9608,1.4988,-1.02,0.0592,,0.0,0.9608
+Navitoclax,5.0,NCIH841,ACH-000292,3,177,101,new_scaffold_and_new_donor,unknown,-0.1343,2.7176,-1.02,0.8857,,0.0,0.1343
+Navitoclax,5.0,42MGBA,ACH-000323,3,132,77,new_scaffold_and_new_donor,unknown,0.8658,2.6625,-1.02,1.8858,,0.0,0.8658
+Navitoclax,5.0,MSTO211H,ACH-000335,3,100,64,new_scaffold_and_new_donor,unknown,4.8125,3.7634,-1.02,5.8325,,0.0,4.8125
+Navitoclax,5.0,HCC1143,ACH-000374,3,60,61,new_scaffold_and_new_donor,unknown,-15.1093,6.1913,-1.02,14.0893,,0.0,15.1093
+Navitoclax,5.0,J82,ACH-000396,3,180,98,mixed,unknown,-1.0091,2.851,-1.02,0.0109,,0.0,1.0091
+Navitoclax,5.0,769P,ACH-000411,3,118,110,new_scaffold_and_new_donor,unknown,6.9337,5.6358,-1.02,7.9537,,0.0,6.9337
+Navitoclax,5.0,NCIH838,ACH-000416,3,210,117,new_scaffold_and_new_donor,unknown,-11.16,3.4017,-1.02,10.14,,0.0,11.16
+Navitoclax,5.0,NCIH1915,ACH-000434,3,78,60,new_scaffold_and_new_donor,unknown,-4.8718,4.8432,-1.02,3.8518,,0.0,4.8718
+Navitoclax,5.0,KNS81,ACH-000479,3,50,54,new_scaffold_and_new_donor,unknown,10.8148,5.5723,-1.02,11.8348,,0.0,10.8148
+Navitoclax,5.0,TE11,ACH-000488,3,134,84,new_scaffold_and_new_donor,unknown,6.0945,3.2752,-1.02,7.1145,,0.0,6.0945
+Navitoclax,5.0,SNB75,ACH-000504,3,75,60,new_scaffold_and_new_donor,unknown,-1.6667,6.8035,-1.02,0.6467,,0.0,1.6667
+Navitoclax,5.0,NCIH1299,ACH-000510,3,204,119,new_scaffold_and_new_donor,unknown,-0.9804,2.7903,-1.02,0.0396,,0.0,0.9804
+Navitoclax,5.0,UACC257,ACH-000579,3,90,67,new_scaffold_and_new_donor,unknown,-9.2537,7.9982,-1.02,8.2337,,0.0,9.2537
+Navitoclax,5.0,LN229,ACH-000595,3,103,82,new_scaffold_and_new_donor,unknown,0.521,3.7974,-1.02,1.541,,0.0,0.521
+Navitoclax,5.0,MIAPACA2,ACH-000601,3,131,112,mixed,unknown,1.1519,1.8642,-1.02,2.1719,,0.0,1.1519
+Navitoclax,5.0,SNU1041,ACH-000618,3,74,52,new_scaffold_and_new_donor,unknown,2.8067,7.4818,,,cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71,0.0,2.8067
+Navitoclax,5.0,KNS42,ACH-000622,3,105,58,new_scaffold_and_new_donor,unknown,-1.0345,6.4603,-1.02,0.0145,,0.0,1.0345
+Navitoclax,5.0,786O,ACH-000649,3,209,108,new_scaffold_and_new_donor,unknown,1.3734,1.3823,-1.02,2.3934,,0.0,1.3734
+Navitoclax,5.0,A2780,ACH-000657,3,237,182,new_scaffold_and_new_donor,unknown,-4.1707,2.2679,-1.02,3.1507,,0.0,4.1707
+Navitoclax,5.0,NCIH1355,ACH-000666,3,93,64,new_scaffold_and_new_donor,unknown,-5.4099,7.8107,-1.02,4.3899,,0.0,5.4099
+Navitoclax,5.0,OAW42,ACH-000704,3,206,148,new_scaffold_and_new_donor,unknown,0.433,4.6962,-1.02,1.453,,0.0,0.433
+Navitoclax,5.0,COLO680N,ACH-000717,3,104,57,new_scaffold_and_new_donor,unknown,-0.8435,4.7324,-1.02,0.1765,,0.0,0.8435
+Navitoclax,5.0,DMS273,ACH-000749,3,248,124,new_scaffold_and_new_donor,unknown,-6.0484,3.7224,-1.02,5.0284,,0.0,6.0484
+Navitoclax,5.0,LK2,ACH-000769,3,107,57,new_scaffold_and_new_donor,unknown,3.2792,3.8485,,,cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71,0.0,3.2792
+Navitoclax,5.0,SKMEL24,ACH-000822,3,62,64,new_scaffold_and_new_donor,unknown,13.2056,8.3539,-1.02,14.2256,,0.0,13.2056
+Navitoclax,5.0,RH30,ACH-000833,3,73,60,new_scaffold_and_new_donor,unknown,-4.2922,4.8721,-1.02,3.2722,,0.0,4.2922
+Navitoclax,5.0,MDAMB468,ACH-000849,3,93,74,new_scaffold_and_new_donor,unknown,3.066,6.0956,-1.02,4.086,,0.0,3.066
+Navitoclax,5.0,NCIH1048,ACH-000866,3,62,57,new_scaffold_and_new_donor,unknown,2.7448,6.1091,,,cells: the profile is farther from every training line (0.74) than the frozen threshold 0.71,0.0,2.7448
+Navitoclax,5.0,KYSE270,ACH-000873,3,108,75,new_scaffold_and_new_donor,unknown,-4.3704,5.7393,,,cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71,0.0,4.3704
+Navitoclax,5.0,AGS,ACH-000880,3,109,101,new_scaffold_and_new_donor,unknown,14.1793,5.806,-1.02,15.1993,,0.0,14.1793
+Navitoclax,5.0,IGR1,ACH-000882,3,142,106,new_scaffold_and_new_donor,unknown,8.3311,5.1984,-1.02,9.3511,,0.0,8.3311
+Navitoclax,5.0,MDAMB435S,ACH-000884,3,103,68,new_scaffold_and_new_donor,unknown,2.0274,4.2404,-1.02,3.0474,,0.0,2.0274
+Navitoclax,5.0,NCIH23,ACH-000900,3,110,70,new_scaffold_and_new_donor,unknown,-18.1818,3.6775,-1.02,17.1618,,0.0,18.1818
+Navitoclax,5.0,SKUT1,ACH-000939,3,93,68,new_scaffold_and_new_donor,unknown,0.0,0.0,-1.02,1.02,,0.0,0.0
+Navitoclax,5.0,LOVO,ACH-000950,3,110,79,new_scaffold_and_new_donor,unknown,-7.3418,5.3423,-1.02,6.3218,,0.0,7.3418
+Navitoclax,5.0,IGROV1,ACH-000966,3,202,140,new_scaffold_and_new_donor,unknown,-1.2235,3.6541,-1.02,0.2035,,0.0,1.2235
+Navitoclax,5.0,LNCAPCLONEFGC,ACH-000977,3,91,51,new_scaffold_and_new_donor,unknown,-0.5387,5.9832,-1.02,0.4813,,0.0,0.5387
+Navitoclax,5.0,GP2D,ACH-000982,3,141,105,new_scaffold_and_new_donor,unknown,-2.7964,3.264,-1.02,1.7764,,0.0,2.7964
+Navitoclax,5.0,8505C,ACH-001307,3,107,91,new_scaffold_and_new_donor,unknown,-0.5546,4.0902,-1.02,0.4654,,0.0,0.5546
+Prexasertib,1.0,PATU8988T,ACH-000023,10,78,85,new_scaffold_and_new_donor,unknown,-8.9744,3.2362,0.11,9.0844,,0.0,8.9744
+Prexasertib,1.0,253JBV,ACH-000026,10,67,112,new_scaffold_and_new_donor,unknown,-26.5858,6.1764,0.11,26.6958,,0.0,26.5858
+Prexasertib,1.0,NCIH1650,ACH-000035,10,57,63,new_scaffold_and_new_donor,unknown,-9.1061,4.8763,0.11,9.2161,,0.0,9.1061
+Prexasertib,1.0,GAMG,ACH-000098,10,59,82,new_scaffold_and_new_donor,unknown,-10.6449,4.3809,0.11,10.7549,,0.0,10.6449
+Prexasertib,1.0,NMCG1,ACH-000200,10,51,50,new_scaffold_and_new_donor,unknown,-3.3333,9.2506,0.11,3.4433,,0.0,3.3333
+Prexasertib,1.0,SNU840,ACH-000280,10,65,107,new_scaffold_and_new_donor,unknown,-48.785,6.7992,0.11,48.895,,0.0,48.785
+Prexasertib,1.0,SUIT2,ACH-000652,10,56,131,new_scaffold_and_new_donor,unknown,-39.2857,6.5263,0.11,39.3957,,0.0,39.2857
+Prexasertib,1.0,A549,ACH-000681,10,84,94,new_scaffold_and_new_donor,unknown,-26.6971,5.4568,0.11,26.8071,,0.0,26.6971
+Prexasertib,1.0,COLO680N,ACH-000717,10,105,82,new_scaffold_and_new_donor,unknown,-15.122,4.5713,0.11,15.232,,0.0,15.122
+Prexasertib,1.0,GB1,ACH-000738,10,58,76,new_scaffold_and_new_donor,unknown,-3.8566,3.1883,0.11,3.9666,,0.0,3.8566
+Prexasertib,1.0,ONS76,ACH-000776,10,50,97,new_scaffold_and_new_donor,unknown,9.4639,4.9756,0.11,9.3539,,0.0,9.4639
+Prexasertib,1.0,KYSE510,ACH-000824,10,97,145,new_scaffold_and_new_donor,unknown,0.0,0.0,,,cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71,0.0,0.0
+Prexasertib,1.0,HCT116,ACH-000971,10,79,118,new_scaffold_and_new_donor,unknown,-26.1532,5.1813,0.11,26.2632,,0.0,26.1532
+Prexasertib,1.0,HCT15,ACH-000997,10,64,86,new_scaffold_and_new_donor,unknown,-9.7747,4.069,0.11,9.8847,,0.0,9.7747
+Taselisib,1.0,NCIH1650,ACH-000035,10,54,63,new_scaffold_and_new_donor,unknown,-7.9365,4.8134,0.11,8.0465,,0.0,7.9365
+Taselisib,1.0,LU99,ACH-000444,10,64,82,new_scaffold_and_new_donor,unknown,-5.3735,3.7623,0.11,5.4835,,0.0,5.3735
+Taselisib,1.0,KU1919,ACH-000486,10,63,87,new_scaffold_and_new_donor,unknown,-13.7384,5.7772,,,cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71,0.0,13.7384
+Taselisib,1.0,TCCPAN2,ACH-000502,10,63,72,new_scaffold_and_new_donor,unknown,-35.7143,6.7646,0.11,35.8243,,0.0,35.7143
+Taselisib,1.0,SUIT2,ACH-000652,10,51,131,new_scaffold_and_new_donor,unknown,-3.9216,2.7181,0.11,4.0316,,0.0,3.9216
+Taselisib,1.0,COLO680N,ACH-000717,10,81,82,new_scaffold_and_new_donor,unknown,-32.159,5.8693,0.11,32.269,,0.0,32.159
+Taselisib,1.0,MDAMB435S,ACH-000884,10,57,57,new_scaffold_and_new_donor,unknown,-19.2982,6.0685,0.11,19.4082,,0.0,19.2982
+Trametinib,0.1,NCIH1581,ACH-000015,3,184,114,new_scaffold_and_new_donor,unknown,-25.5625,5.3866,0.44,26.0025,,0.0,25.5625
+Trametinib,0.1,NCIH1693,ACH-000021,3,154,80,new_scaffold_and_new_donor,unknown,-37.7922,5.9866,0.44,38.2322,,0.0,37.7922
+Trametinib,0.1,PATU8988S,ACH-000022,3,76,57,new_scaffold_and_new_donor,unknown,-22.807,6.5168,0.44,23.247,,0.0,22.807
+Trametinib,0.1,NCIH1650,ACH-000035,10,57,63,new_scaffold_and_new_donor,unknown,-61.7377,6.6961,0.44,62.1777,,0.0,61.7377
+Trametinib,0.1,ACCMESO1,ACH-000086,3,183,97,new_scaffold_and_new_donor,unknown,-16.0949,3.5903,0.44,16.5349,,0.0,16.0949
+Trametinib,0.1,PC3,ACH-000090,3,113,67,new_scaffold_and_new_donor,unknown,-5.0984,6.1336,0.44,5.5384,,0.0,5.0984
+Trametinib,0.1,G401,ACH-000096,3,141,78,new_scaffold_and_new_donor,unknown,-30.9056,4.5632,0.44,31.3456,,0.0,30.9056
+Trametinib,0.1,COV434,ACH-000123,1,52,55,new_scaffold_and_new_donor,unknown,13.007,8.9452,0.44,12.567,,0.0,13.007
+Trametinib,0.1,CAL62,ACH-000174,3,304,204,new_scaffold_and_new_donor,unknown,-55.1277,3.1609,0.44,55.5677,,0.0,55.1277
+Trametinib,0.1,RCC10RGB,ACH-000189,1+3+5,404,312,new_scaffold_and_new_donor,unknown,-50.1587,3.5388,0.44,50.5987,,0.0,50.1587
+Trametinib,0.1,NMCG1,ACH-000200,10,58,50,new_scaffold_and_new_donor,unknown,-68.2759,6.7023,0.44,68.7159,,0.0,68.2759
+Trametinib,0.1,SNU1079,ACH-000209,1,108,98,new_scaffold_and_new_donor,unknown,-28.5525,6.6525,0.44,28.9925,,0.0,28.5525
+Trametinib,0.1,CAL120,ACH-000212,3,139,67,new_scaffold_and_new_donor,unknown,-13.4006,4.7101,0.44,13.8406,,0.0,13.4006
+Trametinib,0.1,A375,ACH-000219,3,135,102,new_scaffold_and_new_donor,unknown,-74.4227,4.3986,0.44,74.8627,,0.0,74.4227
+Trametinib,0.1,BICR31,ACH-000228,1+5,341,298,new_scaffold_and_new_donor,unknown,-26.6868,4.6108,,,cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71,0.0,26.6868
+Trametinib,0.1,DKMG,ACH-000244,1+5,163,148,new_scaffold_and_new_donor,unknown,-48.8455,4.6242,0.44,49.2855,,0.0,48.8455
+Trametinib,0.1,LS1034,ACH-000252,1,76,62,new_scaffold_and_new_donor,unknown,-21.8591,5.9892,0.44,22.2991,,0.0,21.8591
+Trametinib,0.1,LMSU,ACH-000255,3,186,100,new_scaffold_and_new_donor,unknown,-27.4946,3.4561,0.44,27.9346,,0.0,27.4946
+Trametinib,0.1,BT549,ACH-000288,1,118,90,new_scaffold_and_new_donor,unknown,-13.1073,6.2853,0.44,13.5473,,0.0,13.1073
+Trametinib,0.1,NCIH841,ACH-000292,3,186,101,new_scaffold_and_new_donor,unknown,-7.4151,3.238,0.44,7.8551,,0.0,7.4151
+Trametinib,0.1,42MGBA,ACH-000323,3,167,77,new_scaffold_and_new_donor,unknown,-12.2716,3.6026,0.44,12.7116,,0.0,12.2716
+Trametinib,0.1,CCFSTTG1,ACH-000329,1,121,96,new_scaffold_and_new_donor,familiar_components,5.3116,4.9148,0.44,4.8716,,0.0,5.3116
+Trametinib,0.1,MSTO211H,ACH-000335,3,121,64,new_scaffold_and_new_donor,unknown,-47.5594,5.6281,0.44,47.9994,,0.0,47.5594
+Trametinib,0.1,NCIH226,ACH-000367,1,129,155,new_scaffold_and_new_donor,unknown,-36.7442,5.4147,0.44,37.1842,,0.0,36.7442
+Trametinib,0.1,HCC1143,ACH-000374,3,102,61,new_scaffold_and_new_donor,familiar_components,-33.6387,5.7976,0.44,34.0787,,0.0,33.6387
+Trametinib,0.1,J82,ACH-000396,3,228,98,mixed,familiar_components,-5.8629,3.0368,0.44,6.3029,,0.0,5.8629
+Trametinib,0.1,TEN,ACH-000397,1,155,149,new_scaffold_and_new_donor,unknown,-7.5298,5.0037,,,cells: the profile is farther from every training line (0.77) than the frozen threshold 0.71,0.0,7.5298
+Trametinib,0.1,769P,ACH-000411,3,197,110,new_scaffold_and_new_donor,unknown,-38.2095,5.4319,0.44,38.6495,,0.0,38.2095
+Trametinib,0.1,BICR6,ACH-000415,1,91,67,new_scaffold_and_new_donor,unknown,-37.1986,6.2832,,,cells: the profile is farther from every training line (0.72) than the frozen threshold 0.71,0.0,37.1986
+Trametinib,0.1,NCIH838,ACH-000416,3,273,117,new_scaffold_and_new_donor,unknown,-7.9365,3.0326,0.44,8.3765,,0.0,7.9365
+Trametinib,0.1,SKMEL3,ACH-000423,1,138,136,new_scaffold_and_new_donor,unknown,-40.5477,4.8184,0.44,40.9877,,0.0,40.5477
+Trametinib,0.1,NCIH1915,ACH-000434,3,89,60,new_scaffold_and_new_donor,unknown,-47.2659,6.1876,0.44,47.7059,,0.0,47.2659
+Trametinib,0.1,KNS81,ACH-000479,3,95,54,new_scaffold_and_new_donor,unknown,-35.7115,7.0486,0.44,36.1515,,0.0,35.7115
+Trametinib,0.1,TE11,ACH-000488,3,139,84,new_scaffold_and_new_donor,unknown,-2.458,4.0025,0.44,2.898,,0.0,2.458
+Trametinib,0.1,TCCPAN2,ACH-000502,10,100,72,new_scaffold_and_new_donor,unknown,-74.4444,4.8257,0.44,74.8844,,0.0,74.4444
+Trametinib,0.1,SNB75,ACH-000504,3,90,60,new_scaffold_and_new_donor,unknown,-15.0,7.0459,0.44,15.44,,0.0,15.0
+Trametinib,0.1,NCIH1299,ACH-000510,3,234,119,new_scaffold_and_new_donor,familiar_components,-33.4339,3.8534,0.44,33.8739,,0.0,33.4339
+Trametinib,0.1,SQ1,ACH-000553,1+5,246,160,new_scaffold_and_new_donor,unknown,-26.3445,3.3822,0.44,26.7845,,0.0,26.3445
+Trametinib,0.1,RCM1,ACH-000565,1+5,139,161,new_scaffold_and_new_donor,unknown,-69.0576,4.0592,0.44,69.4976,,0.0,69.0576
+Trametinib,0.1,UACC257,ACH-000579,3,119,67,new_scaffold_and_new_donor,unknown,-48.4134,6.1648,0.44,48.8534,,0.0,48.4134
+Trametinib,0.1,LN229,ACH-000595,3,124,82,new_scaffold_and_new_donor,unknown,-41.07,5.3302,0.44,41.51,,0.0,41.07
+Trametinib,0.1,MIAPACA2,ACH-000601,3,165,112,mixed,familiar_components,-53.079,4.1567,0.44,53.519,,0.0,53.079
+Trametinib,0.1,BEN,ACH-000603,3,163,74,new_scaffold_and_new_donor,unknown,9.0201,6.9811,0.44,8.5801,,0.0,9.0201
+Trametinib,0.1,SNU1041,ACH-000618,3,80,52,new_scaffold_and_new_donor,unknown,-46.9231,7.7709,,,cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71,0.0,46.9231
+Trametinib,0.1,KNS42,ACH-000622,3,122,58,new_scaffold_and_new_donor,unknown,-9.723,6.5777,0.44,10.163,,0.0,9.723
+Trametinib,0.1,786O,ACH-000649,3,254,108,new_scaffold_and_new_donor,unknown,-6.4159,2.1607,0.44,6.8559,,0.0,6.4159
+Trametinib,0.1,A2780,ACH-000657,3,206,182,new_scaffold_and_new_donor,unknown,-24.7946,3.4574,0.44,25.2346,,0.0,24.7946
+Trametinib,0.1,WM1799,ACH-000661,10,56,50,new_scaffold_and_new_donor,unknown,-64.1429,7.4641,0.44,64.5829,,0.0,64.1429
+Trametinib,0.1,NCIH1355,ACH-000666,3,100,64,new_scaffold_and_new_donor,unknown,-48.625,7.0255,0.44,49.065,,0.0,48.625
+Trametinib,0.1,IALM,ACH-000672,1,114,100,new_scaffold_and_new_donor,unknown,-61.4561,5.4111,0.44,61.8961,,0.0,61.4561
+Trametinib,0.1,OAW42,ACH-000704,3,253,148,new_scaffold_and_new_donor,unknown,-26.4982,4.7704,0.44,26.9382,,0.0,26.4982
+Trametinib,0.1,CAOV3,ACH-000713,1,119,94,new_scaffold_and_new_donor,unknown,-14.688,5.8544,0.44,15.128,,0.0,14.688
+Trametinib,0.1,COLO680N,ACH-000717,1+3+5+10,557,397,new_scaffold_and_new_donor,unknown,-24.5876,2.5219,0.44,25.0276,,0.0,24.5876
+Trametinib,0.1,DMS273,ACH-000749,3,221,124,new_scaffold_and_new_donor,unknown,-7.7142,3.8784,0.44,8.1542,,0.0,7.7142
+Trametinib,0.1,SH10TC,ACH-000764,1+5+10,296,223,new_scaffold_and_new_donor,unknown,-14.87,2.5175,0.44,15.31,,0.0,14.87
+Trametinib,0.1,LK2,ACH-000769,3,94,57,new_scaffold_and_new_donor,unknown,-10.0037,5.1452,,,cells: the profile is farther from every training line (0.73) than the frozen threshold 0.71,0.0,10.0037
+Trametinib,0.1,RERFLCAD1,ACH-000791,1+5,217,157,new_scaffold_and_new_donor,unknown,-45.0041,4.651,0.44,45.4441,,0.0,45.0041
+Trametinib,0.1,SKMEL24,ACH-000822,3,92,64,new_scaffold_and_new_donor,unknown,-41.9837,7.301,0.44,42.4237,,0.0,41.9837
+Trametinib,0.1,RH30,ACH-000833,3,123,60,new_scaffold_and_new_donor,unknown,-6.3415,4.4238,0.44,6.7815,,0.0,6.3415
+Trametinib,0.1,UMUC1,ACH-000834,1+5,177,177,new_scaffold_and_new_donor,unknown,-57.2773,4.3659,,,cells: the profile is farther from every training line (0.80) than the frozen threshold 0.71,0.0,57.2773
+Trametinib,0.1,MDAMB468,ACH-000849,3,114,74,new_scaffold_and_new_donor,unknown,-13.0631,6.4291,0.44,13.5031,,0.0,13.0631
+Trametinib,0.1,NCIH1048,ACH-000866,3,80,57,new_scaffold_and_new_donor,unknown,-7.2149,6.4873,,,cells: the profile is farther from every training line (0.74) than the frozen threshold 0.71,0.0,7.2149
+Trametinib,0.1,KYSE270,ACH-000873,3,124,75,new_scaffold_and_new_donor,unknown,-17.0645,5.9807,,,cells: the profile is farther from every training line (0.78) than the frozen threshold 0.71,0.0,17.0645
+Trametinib,0.1,NCIH2347,ACH-000875,1,94,94,mixed,familiar_components,-57.4468,5.7645,0.44,57.8868,,0.0,57.4468
+Trametinib,0.1,AGS,ACH-000880,3,125,101,new_scaffold_and_new_donor,familiar_components,-23.7069,6.3959,0.44,24.1469,,0.0,23.7069
+Trametinib,0.1,IGR1,ACH-000882,3,162,106,new_scaffold_and_new_donor,unknown,-45.8421,5.5077,0.44,46.2821,,0.0,45.8421
+Trametinib,0.1,MDAMB435S,ACH-000884,3+10,204,125,new_scaffold_and_new_donor,unknown,-31.0859,4.1863,0.44,31.5259,,0.0,31.0859
+Trametinib,0.1,NCIH23,ACH-000900,3,113,70,new_scaffold_and_new_donor,familiar_components,-18.5841,3.6592,0.44,19.0241,,0.0,18.5841
+Trametinib,0.1,NUGC3,ACH-000911,3,105,58,new_scaffold_and_new_donor,unknown,-24.1708,4.9779,0.44,24.6108,,0.0,24.1708
+Trametinib,0.1,SKUT1,ACH-000939,3,137,68,new_scaffold_and_new_donor,unknown,-0.7299,0.7273,0.44,1.1699,,0.0,0.7299
+Trametinib,0.1,LOVO,ACH-000950,3,98,79,new_scaffold_and_new_donor,familiar_components,-42.4438,6.2641,0.44,42.8838,,0.0,42.4438
+Trametinib,0.1,IGROV1,ACH-000966,3,237,140,new_scaffold_and_new_donor,unknown,-33.8487,4.2545,0.44,34.2887,,0.0,33.8487
+Trametinib,0.1,LNCAPCLONEFGC,ACH-000977,1+3,232,176,new_scaffold_and_new_donor,unknown,1.8849,3.7519,0.44,1.4449,,0.0,1.8849
+Trametinib,0.1,GP2D,ACH-000982,3,131,105,new_scaffold_and_new_donor,unknown,-6.4995,3.6491,0.44,6.9395,,0.0,6.4995
+Trametinib,0.1,SKMEL2,ACH-001190,1+5,192,236,mixed,familiar_components,-55.6469,4.0371,0.44,56.0869,,0.0,55.6469
+Trametinib,0.1,8505C,ACH-001307,3,116,91,new_scaffold_and_new_donor,unknown,-47.2433,5.4817,0.44,47.6833,,0.0,47.2433

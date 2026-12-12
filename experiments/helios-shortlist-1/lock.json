@@ -1,0 +1,19 @@
+{
+ "format": "qhl-helios-shortlist-lock/1",
+ "experiment_id": "helios-shortlist-1",
+ "made_utc": "2026-12-06T18:31:03Z",
+ "model_version": "helios-shortlist-0.1.0",
+ "statement": "Predictions, panels, the model and the gene list are fixed here. The measured held-out effects have not been read into any prediction; score reveals them. Tahoe-100M is a DEVELOPMENT benchmark for QHL.",
+ "local_inputs_sha256": {
+  "rows.npz": "cfb46d36a7d4389dd50feb81f4eeb562a6a70d355b87b013d21c27c1f457c088",
+  "model.npz": "129131bc7a89340d44f9ff0a4d911786f7e76b471b531839c6e39e37102ca50e",
+  "predictions.npz": "59d24033358896cd847704c04fa0b5c96fe5a7c8f9399e670d0a580e9b169f88"
+ },
+ "committed_sha256": {
+  "plan.json": "6b0076a92630ce3256279b22654ef40f72fa279d9b17b1be3b33d13eb278e36f",
+  "panels.json": "1721077f9cdcab2f7ce8abb83908b574fba566f6875b0c8f60dc8490f9290b2e",
+  "genes.json": "8de3ba13a0f1b0aac2f668a690349e49a648830b916cc6bdca03b7a0ad9f7b68",
+  "model.json": "4948613e9c0008b8c974f1d11dc7b1ade6b196618142befa1d9c612b87119e0a",
+  "predict-audit.json": "69f774628843068d1bc895e7ea3126684108456aa70eb7bfeb930ab9c7530576"
+ }
+}

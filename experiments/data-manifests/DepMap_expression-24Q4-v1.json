@@ -1,0 +1,51 @@
+{
+  "assay": {
+    "publisher_md5": "71794802b750ce77c422dad0720a40af",
+    "technology": "bulk RNA-seq of untreated cell lines",
+    "transform": "log2(TPM+1)"
+  },
+  "counts": {
+    "cell_lines": 1673,
+    "genes": 19193
+  },
+  "doi": "10.25452/figshare.plus.27993248.v1",
+  "endpoints": [
+    {
+      "conversion": "none; published values",
+      "kind": "rna",
+      "name": "protein-coding gene expression",
+      "timing": "pretreatment",
+      "unit": "log2(TPM+1)"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 128439684,
+      "path": ".data-cache/depmap-24q4/expression.npy",
+      "sha256": "92451ef0206ebd7e54a9b79c589d28dc4728cbe12667fc38d77239bbe418fde9"
+    },
+    {
+      "bytes": 23422,
+      "path": ".data-cache/depmap-24q4/expression_ids.json",
+      "sha256": "8154c00d372a60238c553d8825dcae9aa7a11a1fc35f9ac5f06ec8177f78acd6"
+    },
+    {
+      "bytes": 333593,
+      "path": ".data-cache/depmap-24q4/expression_genes.json",
+      "sha256": "cea471df1bec9db994e7e4021806ab71ca23c6a5356e881901fd00f88528fc1d"
+    },
+    {
+      "bytes": 221,
+      "path": ".data-cache/depmap-24q4/expression_manifest.json",
+      "sha256": "8a64d323c6029ed1417b1f8ab4bc940771afaed529ca24e9e7653d2593e78eb6"
+    }
+  ],
+  "format": "qhl-study-manifest/1",
+  "manifest_sha256": "e2e4b580a2f25fb18bb979b5fef24e1495a6923b28783e59e336ff33a551fdc5",
+  "manifest_version": 1,
+  "outcomes_read": false,
+  "release": "24Q4",
+  "role": "predictor_source",
+  "role_reason": "untreated-cell RNA-seq; used only as a pretreatment predictor",
+  "study": "DepMap_expression"
+}

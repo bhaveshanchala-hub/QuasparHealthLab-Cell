@@ -1,0 +1,188 @@
+{
+ "format": "qhl-partner-sample-size/1",
+ "endpoint": "per donor group: mean measured log2FC of Helios's 3 picks minus that of drug-and-dose's 3 picks (lower = stronger response), at ~0.625 uM",
+ "basis": {
+  "source": "cell-pick-1, dose code 2 (~0.625 uM), 66 held-out donor groups, 20 panels of 10 per cell",
+  "rna_minus_drug_and_dose": -0.007,
+  "interval_95": [
+   -0.0126,
+   -0.0012
+  ],
+  "n_donor_groups": 66,
+  "panels_per_cell": 20,
+  "drug_and_dose_mean_of_3": -1.482,
+  "oracle_mean_of_3": -1.645,
+  "random_mean_of_3": -0.269,
+  "derived_sd_donor_average_of_20_panels": 0.0236,
+  "derived_sd_single_panel_upper": 0.1057,
+  "headroom_drug_and_dose_to_oracle": 0.163,
+  "retrospective_gain_as_share_of_headroom": 0.043,
+  "how_sd_was_derived": "SD of donor-level differences backed out of the reported 95% interval (half-width x sqrt(66) / 1.96) for donors averaged over 20 panels; a donor with one panel of 10 is bounded above by that x sqrt(20), assuming panels independent. The partner SD is unknown and is the main uncertainty."
+ },
+ "mcid": {
+  "value": 0.05,
+  "why": "about 3.4% lower viability per chosen compound; about 30% of the drug-and-dose-to-oracle headroom at this dose; differences smaller than this do not change which compounds a laboratory would test"
+ },
+ "superiority_grid": [
+  {
+   "sd_of_donor_differences": 0.024,
+   "true_benefit": 0.007,
+   "donor_groups_for_80pct_power": 95,
+   "donor_groups_for_90pct_power": 126
+  },
+  {
+   "sd_of_donor_differences": 0.024,
+   "true_benefit": 0.025,
+   "donor_groups_for_80pct_power": 10,
+   "donor_groups_for_90pct_power": 12
+  },
+  {
+   "sd_of_donor_differences": 0.024,
+   "true_benefit": 0.05,
+   "donor_groups_for_80pct_power": 5,
+   "donor_groups_for_90pct_power": 5
+  },
+  {
+   "sd_of_donor_differences": 0.024,
+   "true_benefit": 0.1,
+   "donor_groups_for_80pct_power": 3,
+   "donor_groups_for_90pct_power": 3
+  },
+  {
+   "sd_of_donor_differences": 0.05,
+   "true_benefit": 0.007,
+   "donor_groups_for_80pct_power": 403,
+   "donor_groups_for_90pct_power": 539
+  },
+  {
+   "sd_of_donor_differences": 0.05,
+   "true_benefit": 0.025,
+   "donor_groups_for_80pct_power": 34,
+   "donor_groups_for_90pct_power": 44
+  },
+  {
+   "sd_of_donor_differences": 0.05,
+   "true_benefit": 0.05,
+   "donor_groups_for_80pct_power": 10,
+   "donor_groups_for_90pct_power": 13
+  },
+  {
+   "sd_of_donor_differences": 0.05,
+   "true_benefit": 0.1,
+   "donor_groups_for_80pct_power": 5,
+   "donor_groups_for_90pct_power": 5
+  },
+  {
+   "sd_of_donor_differences": 0.075,
+   "true_benefit": 0.007,
+   "donor_groups_for_80pct_power": 903,
+   "donor_groups_for_90pct_power": 1209
+  },
+  {
+   "sd_of_donor_differences": 0.075,
+   "true_benefit": 0.025,
+   "donor_groups_for_80pct_power": 73,
+   "donor_groups_for_90pct_power": 97
+  },
+  {
+   "sd_of_donor_differences": 0.075,
+   "true_benefit": 0.05,
+   "donor_groups_for_80pct_power": 20,
+   "donor_groups_for_90pct_power": 26
+  },
+  {
+   "sd_of_donor_differences": 0.075,
+   "true_benefit": 0.1,
+   "donor_groups_for_80pct_power": 7,
+   "donor_groups_for_90pct_power": 9
+  },
+  {
+   "sd_of_donor_differences": 0.106,
+   "true_benefit": 0.007,
+   "donor_groups_for_80pct_power": 1802,
+   "donor_groups_for_90pct_power": 2412
+  },
+  {
+   "sd_of_donor_differences": 0.106,
+   "true_benefit": 0.025,
+   "donor_groups_for_80pct_power": 144,
+   "donor_groups_for_90pct_power": 191
+  },
+  {
+   "sd_of_donor_differences": 0.106,
+   "true_benefit": 0.05,
+   "donor_groups_for_80pct_power": 38,
+   "donor_groups_for_90pct_power": 50
+  },
+  {
+   "sd_of_donor_differences": 0.106,
+   "true_benefit": 0.1,
+   "donor_groups_for_80pct_power": 11,
+   "donor_groups_for_90pct_power": 14
+  }
+ ],
+ "equivalence_grid": [
+  {
+   "sd_of_donor_differences": 0.024,
+   "margin": 0.05,
+   "donor_groups_for_80pct_power": 4
+  },
+  {
+   "sd_of_donor_differences": 0.05,
+   "margin": 0.05,
+   "donor_groups_for_80pct_power": 11
+  },
+  {
+   "sd_of_donor_differences": 0.075,
+   "margin": 0.05,
+   "donor_groups_for_80pct_power": 21
+  },
+  {
+   "sd_of_donor_differences": 0.106,
+   "margin": 0.05,
+   "donor_groups_for_80pct_power": 41
+  }
+ ],
+ "detectable_benefit_at_80pct_power": [
+  {
+   "donor_groups": 10,
+   "sd_0.024": 0.0239,
+   "sd_0.05": 0.0498,
+   "sd_0.075": 0.0747,
+   "sd_0.106": 0.1056
+  },
+  {
+   "donor_groups": 20,
+   "sd_0.024": 0.0159,
+   "sd_0.05": 0.033,
+   "sd_0.075": 0.0495,
+   "sd_0.106": 0.07
+  },
+  {
+   "donor_groups": 30,
+   "sd_0.024": 0.0127,
+   "sd_0.05": 0.0265,
+   "sd_0.075": 0.0397,
+   "sd_0.106": 0.0561
+  },
+  {
+   "donor_groups": 40,
+   "sd_0.024": 0.0109,
+   "sd_0.05": 0.0227,
+   "sd_0.075": 0.0341,
+   "sd_0.106": 0.0482
+  },
+  {
+   "donor_groups": 60,
+   "sd_0.024": 0.0088,
+   "sd_0.05": 0.0184,
+   "sd_0.075": 0.0276,
+   "sd_0.106": 0.039
+  }
+ ],
+ "recommendation": {
+  "confirmatory_donor_groups": 38,
+  "minimum_useful_donor_groups": 20,
+  "statement": "38 eligible donor groups give 80% power to detect a benefit of 0.05 log2FC even at the pessimistic SD (0.106), and about 80% power to show equivalence within +/-0.05 if there is no benefit. 20 donor groups can detect about 0.07 at that SD. The retrospective effect (0.007) cannot be confirmed by any single partner: it would need 95 to 1802 donor groups. A partner study can only show whether RNA-guided picking gives a practically meaningful benefit."
+ }
+}

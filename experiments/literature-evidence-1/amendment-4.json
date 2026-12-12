@@ -1,0 +1,9 @@
+{
+  "format": "qhl-literature-evidence-amendment/1",
+  "amends": "plan.json, section full_text (transport only)",
+  "status": "Written during the full-text fetch, after the corpus freeze and before any extraction. No extracted record and no Tahoe outcome had been read.",
+  "finding": "On 2026-12-04 Europe PMC's fullTextXML endpoint answered slowly or timed out (60 s) for most requests: 50 of 542 selected texts arrived in about 27 minutes.",
+  "change": "Each selected PMCID is requested from Europe PMC fullTextXML once with a 20 s timeout; on failure (or after 5 consecutive Europe PMC failures, for the rest of the run) the same PMCID's JATS XML is fetched from NCBI PMC (E-utilities efetch, db=pmc). A response without a <body> element is recorded as unavailable. The transport of every text is recorded in fulltext_selection.json.",
+  "check": "For the development paper PMC11311278, the Results sections and the figure and table captions parsed from the Europe PMC XML and from the NCBI PMC XML were identical.",
+  "unchanged": "Which texts are selected (the top 8 per compound and the ChEMBL cell-cycle documents among eligible open-access records), the frozen corpus, extraction, audit and benchmark."
+}

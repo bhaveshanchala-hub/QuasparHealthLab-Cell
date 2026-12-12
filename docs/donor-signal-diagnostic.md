@@ -331,6 +331,170 @@ Two guardrails are unchanged: a global expression permutation raising error is
 an evaluation diagnostic, not proof of mechanism, and the factored neural heads
 are not uniquely identified biological drug and cell effects.
 
+## Stage 5 — bundle for a blinded evaluation
+
+[`src/known_drug_bundle.py`](../src/known_drug_bundle.py) saves the seven
+known-drug compounds' fitted models for a blinded test on partner data. The
+partner-facing requirements are in
+[`partner-data-specification.md`](partner-data-specification.md).
+
+**Contents.** For each compound the bundle holds four models: the
+compound-dose median, the drug-specific tissue baseline, the compact biomarker
+model and the bounded-expression model. Each model is saved with its training
+medians for imputation, means and standard deviations, dose standardization,
+design-column means and coefficients. The bundle also records gene
+identifiers (symbol and Entrez ID), the 21 training lineages, and the eight
+tested concentrations with their training medians. It keeps the inner-fold
+selection records, the compound identity (Broad ID, SMILES, InChIKey of the
+recorded and largest-fragment structures) and a fixed evaluation plan. These
+are exactly the objects that Stage 3a fitted on the training partition and
+scored; `known_drug_test(keep_fitted=True)` hands them over. The fitted models
+are not refit on further data. Arrays are stored without pickles, and every
+array and the manifest are checked against SHA-256 digests at load. A bundle
+version holds one content. Version `qhl-hts002-known-drug-models-0.2.0` has
+content SHA-256 `1429a972c134447bb849806ae7e82530c1e545b00821a6460e712a9f924d02ec`
+(168 arrays, 400 KB). It lives in `.data-cache/known-drug-bundle/` and is not
+committed.
+
+**Prediction without labels.** `predict` reads `requests.csv`, `cells.csv` and
+`expression.csv` and refuses any column outside the specification, so a
+response column cannot be passed. It writes `predictions.csv` (write-once) and
+`prediction_record.json`. The record holds the UTC time and the SHA-256 of the
+bundle, code, every input and the predictions. A model is withheld, with a
+reason, when:
+
+| Situation | Status |
+| --- | --- |
+| Compound ID is not a bundle compound, or its InChIKey matches only on the first block | `unknown_compound` (all models) |
+| Concentration is more than 10% from every tested concentration of that compound; no interpolation or extrapolation | `unsupported_dose` (all models) |
+| Unit is not M, mM, µM, nM or pM, or the value is not a positive number | `invalid_concentration` |
+| A required gene column is absent, or its value is not finite; nothing is imputed | `missing_genes` (that expression model) |
+| Cell is absent from the expression file, or from the cells file | `missing_expression`, `unknown_cell_model` |
+| Lineage is blank | `missing_lineage` (tissue model). A lineage absent from training returns the median, as in Stage 3a |
+
+Genes are matched by Entrez ID unless `--gene-key symbol` is given. Mean
+|standardized expression| above 3 for the bounded model raises
+`expression_scale_check`, a sign of a normalization mismatch. `check` reports
+the same compatibility from metadata and gene identifiers alone. It also
+counts the independent donor groups per drug and flags unstated donor overlap
+and invalid exposure times.
+
+**Scoring protocol 2 and the partner receipt.** The models, the bundle (same
+content SHA-256) and the evaluation predictions are unchanged. Scoring protocol
+`qhl-known-drug-scoring/2` adds rules on top of the plan stored in the bundle,
+and each prediction record fixes the protocol's version and SHA-256.
+
+- **Label matching:** one label per predicted request. Duplicate, unexpected or
+  blank request IDs stop scoring. `reconciliation.csv` gives every request one
+  status: eligible, or the first of `prediction_withheld`, `label_missing`,
+  `label_not_finite`, `donor_overlaps_training`, `donor_overlap_unknown`,
+  `no_donor_group` or `exposure_invalid`. `score.json` counts them and
+  checks that they add up to the number of requests.
+- **Exposure time:** numbers are compared as hours, so `24` and `24.0` are one
+  group. Blank, `unknown` or `NA` stays `unknown` and forms its own group. Any
+  other text excludes the row.
+- **Independent analysis:** only cell models whose `overlaps_training_donors`
+  is `no`. Blank, `unknown`, a missing column, or disagreeing columns exclude
+  the model. The older `overlaps_training_cell_lines` column is still read.
+- **Minimum information:** a drug enters the pooled comparison only with at
+  least 10 independent donor groups that have a cell model in a group (drug,
+  concentration, exposure, batch) of two or more. Each drug's eligible and
+  contributing donor groups are reported. With no such drug, or fewer than
+  1,000 resampling draws, a verdict is "insufficient evidence", never a
+  negative result. The answer is "expression helps" only if one expression
+  model beats both baselines.
+- **Receipt:** before releasing labels, the partner runs `receipt` on the record
+  it received and keeps the output: the record's SHA-256, the acknowledgement
+  time and, optionally, the labels file's SHA-256. `score` refuses to run
+  unless the record matches its own hash and the receipt's digest, the
+  predictions, cells file, bundle and protocol match the record, the labels
+  match the receipt (if committed), and record time ≤ acknowledgement < label
+  release ≤ scoring time. The software cannot verify that the times are true,
+  that the receipt was kept independently, or that no response was shared
+  earlier. Those depend on the partner and are listed in every `score.json`.
+
+**Scoring protocol 3.** New prediction records fix `qhl-known-drug-scoring/3`
+(SHA-256 `534e7b9e…a572`). The bundle and its models are unchanged. Records
+made under protocol 2 are still scored under protocol 2 (its text and SHA-256
+`7180077f…8b9` are unchanged), and receipts written before protocol 3 are
+still accepted. Protocol 3 adds:
+
+- **Donor-level clearance:** a donor group is scored only if every cell model
+  of that donor in the cells file states `no`. Cells of one donor that
+  disagree exclude the whole donor; they are reported as
+  `donor_overlap_contradictory`, with each cell's statement.
+- **Exact counts:** each drug's `n_rows_in_comparison` equals its
+  `reconciliation.csv` lines marked `in_primary_comparison = yes`, and is zero
+  for a drug with insufficient evidence. Rows that would have contributed are
+  counted separately (`n_rows_contributing`). Scoring stops if the counts
+  disagree. `reconciliation.csv` now carries the Broad ID and assay batch.
+- **Frozen bundle:** `score` needs `--bundle`, which must pass its own
+  SHA-256 checks and be the bundle named in the record. A partner-study verdict
+  also needs the bundle registered as frozen for the study
+  (`1429a972…4d02ec`) and a cohort not labelled synthetic. Anything else is
+  labelled "rehearsal only: no partner-study verdict".
+- **Receipt format 2:** the receipt names the scoring protocol and its
+  SHA-256, which must equal the record's.
+
+Five SYNTHETIC regression tests cover these cases (`Protocol3Test`).
+
+**Reload check.** `export` refit through `known_drug_test` reproduces the
+existing evaluation (`known_drug_metrics.json`). All 116 per-compound metrics,
+pooled metrics and resampling interval endpoints match, with maximum absolute
+difference 0. `verify` then ran as a separate process that did not import the
+training code. It reloaded the bundle and predicted from label-free
+partner-format files: 3,473 unseen-donor development rows, 67 cells with
+anonymized IDs, and compounds identified by InChIKey.
+
+| Model | Rows | Bitwise equal to the evaluation predictions | Max abs difference |
+| --- | ---: | ---: | ---: |
+| compound-dose median | 3,473 | 3,473 | 0 |
+| drug-specific tissue | 3,473 | 3,473 | 0 |
+| compact biomarker | 3,473 | 3,473 | 0 |
+| bounded expression | 3,473 | 3,473 | 0 |
+
+Recomputing the per-compound cell-effect MAE, row MAE and within-dose Spearman,
+plus the pooled metrics, from the reloaded predictions with the bundle's own
+scorer reproduced 92 reported values. The maximum difference was 2.2 × 10⁻¹⁶,
+from summation order. Pooled cell-effect MAE: 0.6915 (median), 0.6808
+(tissue), 0.6824 (biomarker) and 0.6695 (bounded expression). These are
+development rows with known labels, so this is a reproduction check, not a
+blinded result.
+
+After the scorer change, `verify` was run again. The reload check still
+passes: 3,473 rows per model are bitwise equal, and the 92 metrics differ by
+at most 2.2 × 10⁻¹⁶.
+
+**SYNTHETIC rehearsal.** `synthetic-cohort` writes partner files that are not
+measurements. Expression is drawn from the training means and standard
+deviations, and labels do not depend on expression or lineage. The default
+cohort has 30 donor groups, 36 cell models and 2,018 requests. It includes an
+overlapping donor, an unstated one, an unseen lineage, unknown exposure, `72`
+next to `72.0`, an unknown compound, an unsupported dose, 3 missing labels and
+1 `NA` label. A full rehearsal (`check`, `predict`, `receipt`, `score`) accounted for all
+2,018 requests. 1,900 were eligible. The 118 exclusions were 2 withheld
+predictions, 3 missing and 1 non-finite label, 56 overlapping-donor rows and
+56 unstated-overlap rows. 1,844 rows from 33 cell models and 27 independent
+donor groups entered the comparison; each drug had 28 eligible and 27
+contributing donor groups. The SYNTHETIC answer was "not demonstrated", as
+expected for labels without expression signal. A 6-donor SYNTHETIC cohort gave
+"insufficient evidence" (3 contributing donor groups per drug). On copies of
+the files, an edited record, a re-hashed edited record, labels released before
+acknowledgement and a duplicated label were each refused. None of these
+results is evidence about the models.
+
+Runtime on 4 CPUs: `export` 39 s (including the 1,000-draw known-drug test),
+`verify` 0.65 s, and `score` 4.6 s for the 2,018-request SYNTHETIC cohort
+(1,000 donor resamples).
+
+Bundle-specific limitations: the models were fit on one pooled-barcode assay,
+so a partner's readout and level differ. The primary metric uses within-group
+deviations for that reason, and row error is secondary. Exposure time is not
+modeled. Expression from another RNA-seq pipeline is standardized with PRISM
+training means, so systematic shifts can bias the expression models. The 10%
+dose tolerance and the scale warning threshold are design choices fixed in the
+bundle, not estimates.
+
 ## Superseded 0.1.0 results
 
 These 0.1.0 statements are superseded by 0.2.0 and withdrawn:
@@ -360,6 +524,15 @@ python src/donor_signal_diagnostic.py run
 python src/donor_signal_diagnostic.py known-drug
 python src/donor_signal_diagnostic.py claim-v2 --report .data-cache/expression-ablation/metrics.json
 python tests/test_donor_signal_diagnostic.py
+python src/known_drug_bundle.py export    # bundle + partner-format verification inputs
+python src/known_drug_bundle.py verify    # fresh process: reload and reproduce
+python src/known_drug_bundle.py describe
+python src/known_drug_bundle.py check   --requests requests.csv --cells cells.csv --genes genes.txt
+python src/known_drug_bundle.py predict --requests requests.csv --cells cells.csv --expression expression.csv --out DIR
+python src/known_drug_bundle.py receipt --record DIR/prediction_record.json --labels labels.csv --out receipt.json   # partner, before release
+python src/known_drug_bundle.py score   --predictions DIR --labels labels.csv --cells cells.csv --receipt receipt.json --labels-released-utc 2027-01-01T00:00:00Z --out SCORE_DIR
+python src/known_drug_bundle.py synthetic-cohort --out REHEARSAL_DIR   # SYNTHETIC files for a rehearsal
+python tests/test_known_drug_bundle.py
 ```
 
 The expression line builds only the DepMap cache. `python src/response_model.py`

@@ -1,0 +1,89 @@
+{
+ "format": "helios-response-trace/1",
+ "study": "helios-response-1",
+ "rows": [
+  {
+   "patient": "LPL-001",
+   "gene": "FOS",
+   "ensembl_id": "ENSG00000170345",
+   "population": "tumor mature B",
+   "unit": "log2(1 + counts per 10,000), counts pooled over the population's cells",
+   "baseline": {
+    "geo_rna_sample": "GSM7790714",
+    "rna_files": [
+     "GSM7790714_LPL1_Pre_matrix.mtx.gz",
+     "GSM7790714_LPL1_Pre_barcodes.tsv.gz",
+     "GSM7790714_LPL1_Pre_features.tsv.gz"
+    ],
+    "geo_receptor_sample": "GSM8337933",
+    "receptor_file": "GSM8337933_Pre1_BCR_filtered_contig_annotations.csv.gz",
+    "cells_in_sample_after_quality_filter": 2841,
+    "cells_in_population": 706,
+    "gene_umis_in_population": 3186,
+    "all_umis_in_population": 2646694,
+    "value": 3.7046
+   },
+   "follow_up": {
+    "geo_rna_sample": "GSM7790713",
+    "rna_files": [
+     "GSM7790713_LPL1_Post_matrix.mtx.gz",
+     "GSM7790713_LPL1_Post_barcodes.tsv.gz",
+     "GSM7790713_LPL1_Post_features.tsv.gz"
+    ],
+    "geo_receptor_sample": "GSM8337932",
+    "receptor_file": "GSM8337932_Post1_BCR_filtered_contig_annotations.csv.gz",
+    "cells_in_sample_after_quality_filter": 2846,
+    "cells_in_population": 460,
+    "gene_umis_in_population": 320,
+    "all_umis_in_population": 1277233,
+    "value": 1.8096
+   },
+   "signed_change": -1.895,
+   "arithmetic": "value = log2(1 + 10,000 x gene UMIs / all UMIs); change = follow-up value - baseline value"
+  },
+  {
+   "patient": "LPL-003",
+   "gene": "IGF1",
+   "ensembl_id": "ENSG00000017427",
+   "population": "tumor plasma-like",
+   "unit": "log2(1 + counts per 10,000), counts pooled over the population's cells",
+   "baseline": {
+    "geo_rna_sample": "GSM7790718",
+    "rna_files": [
+     "GSM7790718_LPL3_Pre_matrix.mtx.gz",
+     "GSM7790718_LPL3_Pre_barcodes.tsv.gz",
+     "GSM7790718_LPL3_Pre_features.tsv.gz"
+    ],
+    "geo_receptor_sample": "GSM8337937",
+    "receptor_file": "GSM8337937_Pre3_BCR_filtered_contig_annotations.csv.gz",
+    "cells_in_sample_after_quality_filter": 3098,
+    "cells_in_population": 83,
+    "gene_umis_in_population": 80,
+    "all_umis_in_population": 452666,
+    "value": 1.4685
+   },
+   "follow_up": {
+    "geo_rna_sample": "GSM7790717",
+    "rna_files": [
+     "GSM7790717_LPL3_Post_matrix.mtx.gz",
+     "GSM7790717_LPL3_Post_barcodes.tsv.gz",
+     "GSM7790717_LPL3_Post_features.tsv.gz"
+    ],
+    "geo_receptor_sample": "GSM8337936",
+    "receptor_file": "GSM8337936_Post3_BCR_filtered_contig_annotations.csv.gz",
+    "cells_in_sample_after_quality_filter": 4080,
+    "cells_in_population": 213,
+    "gene_umis_in_population": 93,
+    "all_umis_in_population": 646898,
+    "value": 1.2855
+   },
+   "signed_change": -0.183,
+   "arithmetic": "value = log2(1 + 10,000 x gene UMIs / all UMIs); change = follow-up value - baseline value"
+  }
+ ],
+ "example": {
+  "measurements": 51,
+  "measurements_with_cells": 46,
+  "genes": 2518
+ }
+}

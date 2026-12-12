@@ -1,0 +1,9 @@
+{
+ "panels": 2186,
+ "benchmark_genes": 1001,
+ "panel_gene_pairs_eligible": 1782715,
+ "eligible_pairs_withheld_by_cell_aware": 883051,
+ "model_version": "helios-shortlist-0.1.0",
+ "labels_read": "none: predict uses pretreatment inputs, training effects and vehicle-well resolution only",
+ "predictions_sha256_after_lock": "computed by lock"
+}

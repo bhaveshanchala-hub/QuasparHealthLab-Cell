@@ -1,0 +1,591 @@
+{
+ "format": "qhl-helios-shortlist-contexts/1",
+ "experiment_id": "helios-shortlist-2",
+ "made_from": "experiments/helios-shortlist-1/panels.json and the DepMap 24Q4 model table (OncotreeLineage, OncotreePrimaryDisease, ModelType, PrimaryOrMetastasis). Metadata only.",
+ "cancer_type_field": "OncotreeLineage",
+ "sample_sources_present": [
+  "established cell line"
+ ],
+ "sample_sources_absent": [
+  "patient-derived tumor population",
+  "blood cancer (Lymphoid or Myeloid lineage)"
+ ],
+ "cancer_types": {
+  "Bladder/Urinary Tract": {
+   "training_lines": 1,
+   "held_out_lines": 0,
+   "held_out": []
+  },
+  "Bowel": {
+   "training_lines": 3,
+   "held_out_lines": 5,
+   "held_out": [
+    "CVCL_0292",
+    "CVCL_0320",
+    "CVCL_0399",
+    "CVCL_0504",
+    "CVCL_1724"
+   ]
+  },
+  "Breast": {
+   "training_lines": 2,
+   "held_out_lines": 0,
+   "held_out": []
+  },
+  "CNS/Brain": {
+   "training_lines": 2,
+   "held_out_lines": 1,
+   "held_out": [
+    "CVCL_1715"
+   ]
+  },
+  "Cervix": {
+   "training_lines": 1,
+   "held_out_lines": 0,
+   "held_out": []
+  },
+  "Esophagus/Stomach": {
+   "training_lines": 2,
+   "held_out_lines": 0,
+   "held_out": []
+  },
+  "Kidney": {
+   "training_lines": 1,
+   "held_out_lines": 0,
+   "held_out": []
+  },
+  "Liver": {
+   "training_lines": 0,
+   "held_out_lines": 1,
+   "held_out": [
+    "CVCL_0366"
+   ]
+  },
+  "Lung": {
+   "training_lines": 10,
+   "held_out_lines": 5,
+   "held_out": [
+    "CVCL_0023",
+    "CVCL_1055",
+    "CVCL_1478",
+    "CVCL_1547",
+    "CVCL_1716"
+   ]
+  },
+  "Pancreas": {
+   "training_lines": 4,
+   "held_out_lines": 2,
+   "held_out": [
+    "CVCL_1119",
+    "CVCL_1635"
+   ]
+  },
+  "Peripheral Nervous System": {
+   "training_lines": 1,
+   "held_out_lines": 0,
+   "held_out": []
+  },
+  "Skin": {
+   "training_lines": 3,
+   "held_out_lines": 1,
+   "held_out": [
+    "CVCL_1381"
+   ]
+  },
+  "Uterus": {
+   "training_lines": 1,
+   "held_out_lines": 1,
+   "held_out": [
+    "CVCL_0293"
+   ]
+  }
+ },
+ "transfer_cancer_types": [
+  "Bowel",
+  "CNS/Brain",
+  "Lung",
+  "Pancreas",
+  "Skin",
+  "Uterus"
+ ],
+ "transfer_pooled": [
+  "Bowel",
+  "Lung",
+  "Pancreas"
+ ],
+ "naturally_unseen_cancer_types": [
+  "Liver"
+ ],
+ "cell_lines": {
+  "CVCL_0023": {
+   "name": "A549",
+   "depmap_model": "ACH-000681",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_0028": {
+   "name": "AN3 CA",
+   "depmap_model": "ACH-000940",
+   "cancer_type": "Uterus",
+   "disease": "Endometrial Carcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev1"
+  },
+  "CVCL_0069": {
+   "name": "SK-MEL-2",
+   "depmap_model": "ACH-001190",
+   "cancer_type": "Skin",
+   "disease": "Melanoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev4"
+  },
+  "CVCL_0099": {
+   "name": "SNU-1",
+   "depmap_model": "ACH-000932",
+   "cancer_type": "Esophagus/Stomach",
+   "disease": "Esophagogastric Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev3"
+  },
+  "CVCL_0131": {
+   "name": "A-172",
+   "depmap_model": "ACH-000558",
+   "cancer_type": "CNS/Brain",
+   "disease": "Diffuse Glioma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev1"
+  },
+  "CVCL_0152": {
+   "name": "AsPC-1",
+   "depmap_model": "ACH-000222",
+   "cancer_type": "Pancreas",
+   "disease": "Pancreatic Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev3"
+  },
+  "CVCL_0179": {
+   "name": "BT-474",
+   "depmap_model": "ACH-000927",
+   "cancer_type": "Breast",
+   "disease": "Invasive Breast Carcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev2"
+  },
+  "CVCL_0292": {
+   "name": "HCT15",
+   "depmap_model": "ACH-000997",
+   "cancer_type": "Bowel",
+   "disease": "Colorectal Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_0293": {
+   "name": "HEC-1-A",
+   "depmap_model": "ACH-000954",
+   "cancer_type": "Uterus",
+   "disease": "Endometrial Carcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_0320": {
+   "name": "HT-29",
+   "depmap_model": "ACH-000552",
+   "cancer_type": "Bowel",
+   "disease": "Colorectal Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_0332": {
+   "name": "HS-578T",
+   "depmap_model": "ACH-000148",
+   "cancer_type": "Breast",
+   "disease": "Invasive Breast Carcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev3"
+  },
+  "CVCL_0334": {
+   "name": "Hs 766T",
+   "depmap_model": "ACH-000178",
+   "cancer_type": "Pancreas",
+   "disease": "Pancreatic Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev1"
+  },
+  "CVCL_0359": {
+   "name": "J82",
+   "depmap_model": "ACH-000396",
+   "cancer_type": "Bladder/Urinary Tract",
+   "disease": "Bladder Urothelial Carcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev3"
+  },
+  "CVCL_0366": {
+   "name": "SNU-423",
+   "depmap_model": "ACH-000493",
+   "cancer_type": "Liver",
+   "disease": "Hepatocellular Carcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_0371": {
+   "name": "KATO III",
+   "depmap_model": "ACH-000793",
+   "cancer_type": "Esophagus/Stomach",
+   "disease": "Esophagogastric Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev0"
+  },
+  "CVCL_0397": {
+   "name": "LS 180",
+   "depmap_model": "ACH-000957",
+   "cancer_type": "Bowel",
+   "disease": "Colorectal Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev2"
+  },
+  "CVCL_0399": {
+   "name": "LoVo",
+   "depmap_model": "ACH-000950",
+   "cancer_type": "Bowel",
+   "disease": "Colorectal Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_0428": {
+   "name": "MIA PaCa-2",
+   "depmap_model": "ACH-000601",
+   "cancer_type": "Pancreas",
+   "disease": "Pancreatic Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev0"
+  },
+  "CVCL_0459": {
+   "name": "NCI-H460",
+   "depmap_model": "ACH-000463",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev0"
+  },
+  "CVCL_0480": {
+   "name": "PANC-1",
+   "depmap_model": "ACH-000164",
+   "cancer_type": "Pancreas",
+   "disease": "Pancreatic Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev0"
+  },
+  "CVCL_0504": {
+   "name": "RKO",
+   "depmap_model": "ACH-000943",
+   "cancer_type": "Bowel",
+   "disease": "Colorectal Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_0546": {
+   "name": "SW480",
+   "depmap_model": "ACH-000842",
+   "cancer_type": "Bowel",
+   "disease": "Colorectal Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev0"
+  },
+  "CVCL_1055": {
+   "name": "A-427",
+   "depmap_model": "ACH-000757",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_1056": {
+   "name": "A498",
+   "depmap_model": "ACH-000555",
+   "cancer_type": "Kidney",
+   "disease": "Renal Cell Carcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev1"
+  },
+  "CVCL_1094": {
+   "name": "C-33 A",
+   "depmap_model": "ACH-001333",
+   "cancer_type": "Cervix",
+   "disease": "Cervical Squamous Cell Carcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev4"
+  },
+  "CVCL_1097": {
+   "name": "C32",
+   "depmap_model": "ACH-000580",
+   "cancer_type": "Skin",
+   "disease": "Melanoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev3"
+  },
+  "CVCL_1119": {
+   "name": "CFPAC-1",
+   "depmap_model": "ACH-000138",
+   "cancer_type": "Pancreas",
+   "disease": "Pancreatic Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_1125": {
+   "name": "CHP-212",
+   "depmap_model": "ACH-000120",
+   "cancer_type": "Peripheral Nervous System",
+   "disease": "Neuroblastoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev2"
+  },
+  "CVCL_1239": {
+   "name": "H4",
+   "depmap_model": "ACH-000389",
+   "cancer_type": "CNS/Brain",
+   "disease": "Diffuse Glioma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev4"
+  },
+  "CVCL_1285": {
+   "name": "HOP62",
+   "depmap_model": "ACH-000861",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev0"
+  },
+  "CVCL_1381": {
+   "name": "LOX-IMVI",
+   "depmap_model": "ACH-000750",
+   "cancer_type": "Skin",
+   "disease": "Melanoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_1478": {
+   "name": "NCI-H1573",
+   "depmap_model": "ACH-000916",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_1495": {
+   "name": "NCI-H1792",
+   "depmap_model": "ACH-000496",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev4"
+  },
+  "CVCL_1517": {
+   "name": "NCI-H2030",
+   "depmap_model": "ACH-000521",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev1"
+  },
+  "CVCL_1531": {
+   "name": "NCI-H2122",
+   "depmap_model": "ACH-000311",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev4"
+  },
+  "CVCL_1547": {
+   "name": "NCI-H23",
+   "depmap_model": "ACH-000900",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_1550": {
+   "name": "NCI-H2347",
+   "depmap_model": "ACH-000875",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev2"
+  },
+  "CVCL_1571": {
+   "name": "NCI-H596",
+   "depmap_model": "ACH-000628",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev2"
+  },
+  "CVCL_1577": {
+   "name": "NCI-H661",
+   "depmap_model": "ACH-000853",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev2"
+  },
+  "CVCL_1635": {
+   "name": "Panc 03.27",
+   "depmap_model": "ACH-000139",
+   "cancer_type": "Pancreas",
+   "disease": "Pancreatic Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_1666": {
+   "name": "RPMI-7951",
+   "depmap_model": "ACH-000348",
+   "cancer_type": "Skin",
+   "disease": "Melanoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Metastatic",
+   "held_out": false,
+   "fold": "dev2"
+  },
+  "CVCL_1693": {
+   "name": "SHP-77",
+   "depmap_model": "ACH-000790",
+   "cancer_type": "Lung",
+   "disease": "Lung Neuroendocrine Tumor",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev2"
+  },
+  "CVCL_1715": {
+   "name": "SW 1088",
+   "depmap_model": "ACH-000437",
+   "cancer_type": "CNS/Brain",
+   "disease": "Diffuse Glioma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_1716": {
+   "name": "SW 1271",
+   "depmap_model": "ACH-000890",
+   "cancer_type": "Lung",
+   "disease": "SMARCA4-deficient undifferentiated tumor",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_1717": {
+   "name": "SW1417",
+   "depmap_model": "ACH-000236",
+   "cancer_type": "Bowel",
+   "disease": "Colorectal Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev0"
+  },
+  "CVCL_1724": {
+   "name": "SW48",
+   "depmap_model": "ACH-000958",
+   "cancer_type": "Bowel",
+   "disease": "Colorectal Adenocarcinoma",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": true,
+   "fold": "reserved"
+  },
+  "CVCL_1731": {
+   "name": "SW 900",
+   "depmap_model": "ACH-000669",
+   "cancer_type": "Lung",
+   "disease": "Non-Small Cell Lung Cancer",
+   "sample_source": "established cell line",
+   "primary_or_metastasis": "Primary",
+   "held_out": false,
+   "fold": "dev4"
+  }
+ }
+}

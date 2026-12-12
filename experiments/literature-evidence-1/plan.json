@@ -1,0 +1,173 @@
+{
+  "format": "qhl-literature-evidence-plan/1",
+  "experiment_id": "qhl-literature-evidence-1",
+  "status": "Committed before any literature search result was saved, any experiment was extracted, or any literature weight was fitted. Already known when this plan was written: the cell-state task 1 results (experiments/tahoe-cell-state-1/result.json: no change 4.01 pp, drug and dose 4.40 pp; decision 'not demonstrated'), its Abemaciclib example, the post hoc plate-repeatability analysis (plate-repeatability.json), the ChEMBL 37 mechanism rows of the 131 drugs, and hit counts (not records) of six trial queries. No per-compound Tahoe outcome was used to write the mechanism map or any rule below.",
+  "development_only": "Every result of this experiment is a development result. It is not an independent test, and no claim of improvement holds until the frozen model is tested on data it has never seen.",
+  "question": "For the 131 compounds of QHL's Tahoe cell-state analysis, can previously published experiments improve prediction of the 24-hour change in cycling-cell fraction?",
+  "target": {
+    "estimand": "Unchanged from experiments/tahoe-cell-state-1/plan.json: for each treated well and cell line, the percentage of profiled cells in S or G2/M (RNA-defined, Tirosh/Seurat scoring) minus the same percentage in the plate's parallel vehicle wells, in percentage points (pp).",
+    "conditions": "The 16,035 eligible conditions of cell-state task 1 (local predictions.json.gz). 13,883 are covered by the drug-and-dose models.",
+    "unchanged": "plan.json, addendum-1.json, result.json and the frozen checkpoint of cell-state task 1 are not modified; its registered primary analysis stands as reported."
+  },
+  "cutoff": {
+    "eligible_if_available_on_or_before": "2025-02-19",
+    "why": "Tahoe-100M was first public on 2025-02-20 (bioRxiv preprint doi:10.1101/2025.02.20.639398; Europe PMC record PPR982096, first publication date 2025-02-24; Hugging Face dataset tahoebio/Tahoe-100M, first commit 2025-03-12). Anything available on or before 2025-02-19 cannot reuse Tahoe measurements.",
+    "date_used": {
+      "pubmed": "Entrez date [edat] (the date the record entered PubMed) on or before the cutoff",
+      "europe_pmc": "FIRST_PDATE (first publication date, the earliest of electronic and print) on or before the cutoff",
+      "chembl": "a ChEMBL document is eligible when its PubMed or Europe PMC record meets the cutoff; documents without a PubMed ID or DOI resolvable in Europe PMC are eligible only when docs.year is 2024 or earlier",
+      "record_with_two_dates": "the later of the two eligibility checks must pass (a record is excluded if any source dates it after the cutoff)"
+    }
+  },
+  "compounds": {
+    "set": "The 131 drug names in experiments/tahoe-cell-state-1/frozen-checkpoint.json treatments. Salt forms share a compound: evidence is keyed by the 14-character InChIKey connectivity of the parent structure computed from Tahoe's canonical SMILES (chembl_index.parent_inchikey).",
+    "chembl_parent": "Among ChEMBL 37 parents with that connectivity, the primary parent is (1) the parent whose full standard InChIKey equals the Tahoe structure's, else (2) the parent whose preferred name matches the Tahoe name after removing salt and hydrate words, else (3) the parent with the most ChEMBL documents. Stereoisomer parents that are not primary are listed but contribute no evidence. The primary parent's salt and hydrate family (molecule_hierarchy) supplies ChEMBL records.",
+    "aliases": "The Tahoe name without salt and hydrate words; the primary parent's ChEMBL preferred name; its molecule_synonyms of type INN, USAN, BAN, JAN, FDA, TRADE_NAME, RESEARCH_CODE and OTHER. An alias is dropped when it is shorter than 5 characters (unless it contains a digit and a letter, as research codes do), is longer than 60 characters, contains a bracket or comma (systematic names), or is in the ambiguity list below. The final list is written to identifiers.json before any search.",
+    "ambiguity_list": ["folate", "vitamin", "vitamin b9", "vitamin b6", "vitamin b4", "salicylate", "aspirin", "adenine nucleotide", "fumarate", "thyroid", "thyroid hormone", "retinoid", "retinol", "sam", "same", "ademetionine sulfate", "lipoate", "dmso"],
+    "without_chembl_parent": "A compound without a ChEMBL parent (DTP3 at the time of writing) is searched by its Tahoe name and PubChem CID synonyms are not used; it has no ChEMBL records."
+  },
+  "search": {
+    "sources": {
+      "chembl_documents": "Every ChEMBL 37 document (PUBLICATION or DATASET) with an activity of the primary parent family. Its PubMed ID or DOI links the database copy back to the original paper.",
+      "pubmed": "NCBI E-utilities esearch (db=pubmed), all PMIDs returned (history server for more than 9,999).",
+      "europe_pmc": "Europe PMC REST search (resultType=core, cursorMark paging, pageSize 1000), sources MED, PMC and PPR."
+    },
+    "cell_cycle_terms": ["cell cycle", "cell-cycle", "G0/G1", "G1/S", "G1 phase", "G1 arrest", "G1-phase", "S phase", "S-phase", "G2/M", "G2 phase", "G2-phase", "G2 arrest", "mitotic arrest", "sub-G1", "cycling cells", "phase distribution", "DNA content"],
+    "pubmed_query": "(<alias 1>[tiab] OR <alias 2>[tiab] ...) AND (<each cell-cycle term>[tiab] OR \"Cell Cycle\"[mh]) AND (\"1800/01/01\"[edat] : \"2025/02/19\"[edat])",
+    "europe_pmc_query": "(TITLE:\"<alias>\" OR ABSTRACT:\"<alias>\" OR KW:\"<alias>\" ...) AND (TITLE:\"<term>\" OR ABSTRACT:\"<term>\" OR KW:\"<term>\" ...) AND FIRST_PDATE:[1800-01-01 TO 2025-02-19] AND (SRC:MED OR SRC:PMC OR SRC:PPR)",
+    "saved": "For every compound and source: the exact query string, the run date and time (UTC), the hit count, and every record's identifiers (PMID, PMCID, Europe PMC id, DOI), dates, publication types, title, whether Europe PMC holds an open-access full text, and the source(s) that found it. Raw responses stay local; the committed corpus manifest holds identifiers, dates, flags and exclusion codes only.",
+    "freeze": "After the search, the eligible corpus (one row per unique original record) is written in a canonical order and its sha256 is recorded in corpus.json. Extraction reads only the frozen corpus. No record is added after the freeze except by a logged amendment."
+  },
+  "exclusions": {
+    "AFTER_CUTOFF": "first available after 2025-02-19 by any source's date",
+    "NO_DATE": "no date that can be checked against the cutoff",
+    "TAHOE_REUSE": "title, abstract or ChEMBL document mentions Tahoe-100M, Tahoe Therapeutics, Vevo Therapeutics or the Tahoe preprint DOI; or a ChEMBL DATASET whose description names Tahoe",
+    "RESERVED_SCIPLEX": "Srivatsan et al. 2020 Science (PMID 31806696, GSE139944) and any record mentioning sci-Plex",
+    "RESERVED_CTRP": "Basu et al. 2013 Cell (PMID 23993096), Seashore-Ludlow et al. 2015 Cancer Discov (PMID 26482930), Rees et al. 2016 Nat Chem Biol (PMID 26656090), and any record or ChEMBL dataset naming the Cancer Therapeutics Response Portal or CTRP",
+    "REVIEW": "publication type review, systematic review or meta-analysis; kept in the manifest and linked, never a source of experiments",
+    "NOT_ORIGINAL": "editorial, comment, letter without data, news, erratum, retraction notice, guideline, practice guideline, clinical trial protocol",
+    "RETRACTED": "publication type retracted publication",
+    "OUT_OF_SCOPE_SOURCE": "patents, books and agricultural records (Europe PMC sources other than MED, PMC and PPR)"
+  },
+  "full_text": {
+    "accessible": "A record has an accessible full text when Europe PMC marks it open access and in Europe PMC (fullTextXML available). Accessibility is recorded for every eligible record.",
+    "fetched": "For each compound, the eligible open-access records ranked by: alias in the title (+2), a cell-cycle term in the title (+1), 'flow cytometry', 'propidium iodide', 'PI staining', 'EdU', 'BrdU' or 'cell cycle distribution' in the abstract (+1), a human cell line from ChEMBL cell_dictionary named in the abstract (+1); ties broken by PMID then Europe PMC id. The top 8 per compound are fetched, plus every open-access ChEMBL-linked document that has a cell-cycle activity of the compound. Fetched XML stays local.",
+    "not_fetched": "Other eligible records contribute only through their abstracts. The count of eligible records whose full text was accessible but not fetched is reported."
+  },
+  "extraction": {
+    "unit": "One record per experiment: one compound (single agent), one cell model, one dose, one exposure time and one endpoint, against one control. A paper usually yields several records.",
+    "fields": ["record_id", "compound_key", "compound_name_in_source", "channel", "source_pmid", "source_pmcid", "source_doi", "chembl_doc_id", "chembl_activity_ids", "locator (table label and row, figure label, or section and sentence index; ChEMBL assay and activity id)", "quote (the passage or table row, at most 400 characters)", "cell_model", "cellosaurus_id", "species", "tissue", "dose_value", "dose_unit", "dose_uM", "exposure_h", "assay", "endpoint_class", "phase", "control", "treated_value", "control_value", "effect_pp", "direction", "units", "replicates", "uncertainty", "accepted", "rejection_code", "evidence_type", "links (other locators of the same experiment)"],
+    "missing": "A quantity not stated in the source is left missing (null). Nothing is imputed at extraction.",
+    "channels": {
+      "chembl_cell_cycle": "ChEMBL activities of the compound family whose assay description names a cell-cycle phase or the cell cycle. Treated value = the activity value; control value = the 'Rvb' value in the description when present; dose and exposure parsed from the description; cell model from the assay's cell_dictionary entry.",
+      "chembl_potency": "ChEMBL IC50 or GI50 (standard_relation '=', units nM, no data-validity comment, not a potential duplicate) in human cell-line assays whose description names viability, cytotoxicity, growth, proliferation, MTT, MTS, SRB, CellTiter, ATP, clonogenic or colony formation. Used only for the dose-activity term a(dose).",
+      "chembl_mechanism": "drug_mechanism rows of the primary parent and its salt family.",
+      "fulltext_table": "Tables in fetched full texts whose header names at least two of G0/G1 (or G1), S and G2/M; rows for vehicle or untreated control and for the compound.",
+      "fulltext_sentence": "Sentences in fetched full texts (results, figure legends) that name an alias of the compound and a cell-cycle term.",
+      "abstract_sentence": "Sentences in eligible abstracts that name an alias of the compound and a cell-cycle term."
+    },
+    "endpoint_classes": {
+      "cycling_fraction_dna": "per-cell phase distribution by DNA content (propidium iodide, DAPI, Hoechst, 7-AAD, DRAQ5) or EdU/BrdU with DNA content: percentage of cells in G0/G1, S, G2/M",
+      "cycling_fraction_rna": "per-cell phase assigned from RNA (single-cell sequencing cell-cycle scoring)",
+      "s_phase_labelling": "EdU or BrdU incorporation alone: percentage of cells synthesising DNA",
+      "proliferation_rate": "cell counts, doubling time, growth curves, Ki-67 or colony number over time",
+      "viability": "metabolic or membrane-integrity readouts (MTT, MTS, CellTiter, trypan blue, LDH)",
+      "potency": "IC50 or GI50 from a viability or growth assay",
+      "apoptosis_subg1": "sub-G1 fraction or apoptosis markers",
+      "mechanism": "curated mechanism of action or a stated mechanism without a measurement",
+      "qualitative_cell_cycle": "a stated phase arrest or accumulation without numbers"
+    },
+    "kept_distinct": "Viability, potency (IC50/GI50), proliferation rate, S-phase labelling, DNA-content phase fractions and RNA-defined phase fractions are separate endpoint classes. Only cycling_fraction_dna and cycling_fraction_rna records can supply a numerical cycling-fraction shift.",
+    "direction": {
+      "definition": "the sign of the change in the fraction of cells in S or G2/M: +1 more cycling cells, -1 fewer, 0 reported no change",
+      "rules": ["G0/G1 (or G1) increase, G1 arrest, G0/G1 arrest -> -1", "G0/G1 decrease -> +1", "S increase, S-phase arrest, G2/M increase, G2/M arrest, G2 arrest, mitotic arrest, S/G2 accumulation -> +1", "S and G2/M both decrease -> -1", "an explicit statement of no effect on the cell cycle or phase distribution -> 0", "a quantitative change smaller than 2 pp in the phase that defines the direction -> 0", "sub-G1 or apoptosis alone -> no direction (apoptosis_subg1)", "a source that reports opposite directions in different cell models gives one record per model; both are kept"]
+    },
+    "rejection_codes": {
+      "COMBINATION": "the experiment combines the compound with another agent (the compound-alone arm, when reported separately, is kept)",
+      "DERIVATIVE_OR_FORMULATION": "a derivative, analogue, conjugate, hybrid, metabolite, nanoparticle, liposome or loaded carrier, not the compound itself",
+      "NOT_A_MEASUREMENT": "background, hypothesis, aim or citation of other work, not an experiment of this source",
+      "NO_CELL_CYCLE_ENDPOINT": "the passage names the compound and a phase term but reports no cell-cycle result",
+      "UNPARSEABLE": "a result is reported but its direction or quantity cannot be read without the figure",
+      "EXCLUDED_SOURCE": "the source carries an exclusion code above"
+    },
+    "duplicates": "A ChEMBL record and a full-text record of the same PMID, compound, cell model, dose, exposure and phase are one experiment: the full-text record is kept and the ChEMBL activity id is listed in its links. Reviews and database copies are linked to the original experiment through PMID or DOI; a review is never itself a source of an experiment."
+  },
+  "evidence_types": {
+    "A_comparable_quantitative": {
+      "definition": "Directly compatible measurements of the same cell state: endpoint cycling_fraction_dna or cycling_fraction_rna; human cells; single agent; exposure 12 to 48 h; compared with a vehicle or untreated control in the same experiment; S and G2/M both reported (shift = change in S + change in G2/M) or G0/G1 reported (shift = minus the change in G0/G1, assuming the three phases partition the gated cells); dose in molar units or convertible with the parent molecular weight.",
+      "feature": "E_A for a held-out condition (drug, dose d, cell line c): the median shift in pp over type A records of the compound with dose within a factor of 10 of d; if any such record is in cell line c (Cellosaurus id), only those records are used. Missing when no record qualifies.",
+      "unit": "pp of the published cell-state measurement; the learned weight converts it to pp of the RNA-defined target"
+    },
+    "B_other_context": {
+      "definition": "Cell-cycle evidence (records with a direction) that is not type A: other species, other exposure, other dose, a single phase without its complement, S-phase labelling, or a stated phase arrest without numbers.",
+      "feature": "E_B = a(d) x the mean over source papers of each paper's mean direction for the compound (each paper counts once). Missing when no record qualifies."
+    },
+    "C_mechanism": {
+      "definition": "The curated mechanism of action in ChEMBL drug_mechanism, mapped to an expected direction by the prespecified map below.",
+      "feature": "E_C = a(d) x the mean mapped direction over the compound's mechanism rows with a non-zero mapping. Missing when no row maps."
+    },
+    "dose_activity": {
+      "definition": "a(d) = d / (d + P), with P the median IC50 or GI50 (uM) of the compound's chembl_potency records. It scales directions by how active the dose is expected to be. It is not a cell-state measurement.",
+      "fallback": "a(d) = 0.5 when the compound has no potency record"
+    },
+    "missing_fallback": "A missing feature is set to 0 (it contributes nothing) and the reason is shown with the prediction: no compatible record (with the closest record that failed and why), no directional record, no mapped mechanism.",
+    "mechanism_map": {
+      "-1": ["Cyclin-dependent kinase 4 inhibitor", "Cyclin-dependent kinase 6 inhibitor", "Epidermal growth factor receptor erbB1 inhibitor", "Receptor protein-tyrosine kinase erbB-2 inhibitor", "Receptor protein-tyrosine kinase erbB-4 inhibitor", "GTPase KRas inhibitor", "FK506-binding protein 1A inhibitor", "Serine/threonine-protein kinase mTOR inhibitor", "Tyrosine-protein kinase ABL inhibitor", "Bcr/Abl fusion protein inhibitor", "Tyrosine-protein kinase receptor RET inhibitor", "Neurotrophic tyrosine kinase receptor inhibitor", "Fibroblast growth factor receptor 1 inhibitor", "Fibroblast growth factor receptor 2 inhibitor", "Retinoic acid receptor agonist", "Retinoid receptor agonist", "Glucocorticoid receptor agonist", "Histone deacetylase inhibitor", "Protein synthesis inhibitor", "Smoothened homolog antagonist"],
+      "+1": ["Tubulin stabiliser", "Tubulin inhibitor", "Tubulin polymerisation inhibitor", "DNA topoisomerase I inhibitor", "DNA topoisomerase II inhibitor", "DNA inhibitor", "DNA polymerase (alpha/delta/epsilon) inhibitor", "Thymidylate synthase inhibitor", "Dihydrofolate reductase inhibitor", "PARP 1, 2 and 3 inhibitor"],
+      "matching": "exact mechanism_of_action string, case-insensitive; a string that contains 'Coiled-coil domain-containing protein 6/Tyrosine-protein kinase receptor RET' or 'Kinesin-1 heavy chain/ Tyrosine-protein kinase receptor RET' maps as RET inhibitor; any other string maps to 0",
+      "basis": "textbook pharmacology of the arrest each class produces in sensitive cells (G1 arrest for growth-signal and CDK4/6 inhibition, retinoid and glucocorticoid signalling, HDAC inhibition through p21, and loss of short-lived cyclins under translation inhibition; S or G2/M accumulation for DNA damage, replication stress, antimetabolites, PARP inhibition and microtubule drugs). It is written without per-compound Tahoe outcomes."
+    }
+  },
+  "models": {
+    "M0": "no change (0 pp), as in cell-state task 1",
+    "M1": "drug and dose: mean change of the same treatment in training conditions (other plates, other cell lines), as in cell-state task 1",
+    "L0": "the same model without literature: y = b + w0 x m, where m is the M1 value",
+    "L1": "y = b + w0 x m + wA x E_A + wB x E_B + wC x E_C",
+    "L1_swap": "L1 with every literature feature taken from a partner compound instead (see controls)",
+    "constraints": "b free; w0, wA, wB, wC >= 0",
+    "fit": "weighted least absolute deviations (linear programme, HiGHS) with treatment-macro weights: each training condition weighs 1 / (number of training conditions of its treatment in the fit), so each treatment counts once, matching the metric",
+    "training_folds_only": "For every held-out target (plate p, cell line l) the weights are fitted only on conditions from other plates and other cell lines (plate != p and line != l). Each such training condition's m is computed out of fold: the mean change of its treatment over conditions on plates other than p and its own plate, in lines other than l and its own line, with at least 5 such conditions; training conditions without 5 are not used in the fit. Literature features never use Tahoe outcomes.",
+    "uncovered_targets": "When the target has no M1 value (fewer than 5 training conditions), m = 0 (the no-change fallback) and the same fitted weights are applied; M1 also falls back to 0 there."
+  },
+  "benchmark": {
+    "holdout": "Identical to cell-state task 1: leave one plate out, with the target's cell line also excluded from training.",
+    "metric": "mean absolute error in pp, averaged within each treatment and then over treatments (treatment-macro), as in cell-state task 1",
+    "uncertainty": "the same paired two-way cluster bootstrap (treatments and cell lines resampled), 2,000 draws, seed 20261204, 95% percentile intervals; weights are not refitted within draws",
+    "primary": "L1 minus L0 on the 13,883 covered conditions",
+    "decision": {
+      "helps": "the 95% interval of L1 minus L0 lies below 0",
+      "hurts": "the interval lies above 0",
+      "not_demonstrated": "the interval includes 0",
+      "compound_specific": "if literature helps, it is called compound-specific only when the interval of L1 minus L1_swap also lies below 0"
+    },
+    "secondary_descriptive": ["L1 minus M0 and L1 minus M1 on the covered conditions", "all 16,035 eligible conditions (uncovered conditions with the fallbacks above)", "conditions with directly relevant evidence: E_A present for the condition", "studied drugs (the compound has at least one type A record at any dose or cell line), predicting new experiments", "drugs with no direct studies (no type A record)", "uncovered conditions only (no Tahoe training data for the drug and dose)", "L1 minus L1_swap", "per evidence type: L1 with only E_A, only E_B, only E_C"],
+    "interpretation": "Results are read against the post hoc repeatability ceiling (experiments/tahoe-cell-state-1/plate-repeatability.json): across conditions measured twice, perfect knowledge of the reproducible effect would gain about 0.8 pp over no change. An improvement much larger than that ceiling would point to an error, not to evidence."
+  },
+  "controls": {
+    "evidence_swap": "Compounds (unique connectivities) are ranked by the number of eligible corpus records, ties broken by connectivity; consecutive ranks are paired (1-2, 3-4, ...; with an odd count the last three rotate). Each compound receives its partner's literature records, potency and mechanism; features are recomputed for the target's dose and line and the weights refitted in the same folds.",
+    "planted": "A synthetic check: a feature equal to the measured change plus noise must receive a positive weight and lower the error; a pure-noise feature must not."
+  },
+  "audit": {
+    "when": "after extraction and before any weight is fitted or any feature is joined to a Tahoe outcome",
+    "sample": "40 accepted and 40 rejected extraction records, drawn with numpy default_rng(20261204), stratified by channel in proportion to the channel's share (at least 3 per channel when the channel has 3)",
+    "blinding": "Auditors are independent agents that receive only the compound, its aliases, the source locator and the source text (the full-text XML section or table, the abstract, or the ChEMBL assay and activity record). They do not see the extracted fields, the accept or reject decision, or the sample's composition.",
+    "fields_compared": ["accept or reject", "endpoint class", "direction", "cell model", "dose (within 1%)", "exposure", "effect in pp (within 1 pp) when both give one"],
+    "reported": "agreement and error rate per field with Wilson 95% intervals, every disagreement listed with the source locator, and whether the disagreement is an extractor error or an auditor error after adjudication against the source",
+    "fixes": "A systematic extractor bug found by the audit may be fixed before fitting; the fix is logged and the audit is rescored on the same sample, and both scores are reported."
+  },
+  "example": {
+    "worked": "Abemaciclib 0.05 uM in A549 (CVCL_0023), plate 13, the cell-state task 1 example: every evidence record for and against, the features, the fitted weights of its fold and the arithmetic of its prediction. Chosen before any literature result.",
+    "helped_or_misled": "Among covered conditions with E_A present, the condition with the largest absolute difference between the L1 and L0 errors (ties: lowest sample id). Reported as helped when the L1 error is smaller, misled otherwise."
+  },
+  "workspace": {
+    "section": "Cell state tab: 'What the literature measured'",
+    "shows": "matching and conflicting records with their cell model, dose, exposure, assay, endpoint, effect and original source (PMID, DOI, locator); which records entered each feature and the feature's contribution to the prediction; a 'Previously published measurement' label when a type A record matches the drug, dose and cell line; the fallback and its reason when evidence is missing; the benchmark verdict",
+    "useful_without_improvement": "The evidence is shown whatever the benchmark verdict; the verdict is stated beside it."
+  },
+  "data_handling": {
+    "committed": ["this plan", "identifiers.json (public identifiers and aliases)", "corpus.json (queries, dates, counts, the frozen corpus sha256 and the eligible record identifiers with flags and exclusion codes)", "audit summary", "result.json and result.md (aggregates)", "the worked example's evidence records", "code, tests and docs"],
+    "local_only": [".data-cache/literature-evidence-1/: raw search responses, full-text XML, the extraction records, the per-condition features and predictions"],
+    "prompts": "No prompt text is committed.",
+    "reserved": "CTRP v2 stays sealed; sci-Plex 3 is not downloaded and Srivatsan et al. 2020 is excluded and not read; the CTRP papers are excluded and not read."
+  }
+}

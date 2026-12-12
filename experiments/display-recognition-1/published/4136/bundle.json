@@ -1,0 +1,138 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "label": "4136 — breast cancer (Zacharakis 2018)",
+ "cancer_type": "metastatic breast cancer (HR+/HER2-)",
+ "case_id": "4136",
+ "patient": "Patient 4136",
+ "specimen": "right_breast_subQ_met",
+ "specimen_type": "resected metastasis (right breast subcutaneous lesion)",
+ "source": {
+  "citation": "Zacharakis et al. 2018, Nat Med 24(6):724-730",
+  "doi": "10.1038/s41591-018-0040-8",
+  "doi_url": "https://doi.org/10.1038/s41591-018-0040-8",
+  "pmid": "29867227",
+  "location": "Immune recognition of somatic mutations leading to complete durable regression in metastatic breast cancer (Results)"
+ },
+ "rna": {
+  "input_kind": "rna",
+  "source": {
+   "citation": "Zacharakis et al. 2018, Nat Med 24(6):724-730",
+   "doi": "10.1038/s41591-018-0040-8",
+   "doi_url": "https://doi.org/10.1038/s41591-018-0040-8",
+   "location": "Methods, Variant selection; Results",
+   "method": "bulk tumor RNA-seq (presence in transcriptome, RNA VAF > 10%, required for screening)"
+  },
+  "sources": {
+   "wg": {
+    "citation": "Zacharakis et al. 2018, Nat Med 24(6):724-730",
+    "doi": "10.1038/s41591-018-0040-8",
+    "doi_url": "https://doi.org/10.1038/s41591-018-0040-8",
+    "location": "Methods, Variant selection",
+    "measurement": "whole_gene",
+    "method": "bulk tumor RNA-seq — gene transcribed (variant present in the transcriptome)"
+   },
+   "at": {
+    "citation": "Zacharakis et al. 2018, Nat Med 24(6):724-730",
+    "doi": "10.1038/s41591-018-0040-8",
+    "doi_url": "https://doi.org/10.1038/s41591-018-0040-8",
+    "location": "Methods, Variant selection",
+    "measurement": "altered_transcript_detected",
+    "method": "bulk tumor RNA-seq — mutant allele present in the transcript (RNA VAF > 10%)"
+   }
+  },
+  "records": [
+   {"candidate_id": "SLC3A2_K94T", "gene": "SLC3A2", "aa_change": "K94T",
+    "gene_expressed": true, "gene_expression_source": "wg",
+    "altered_transcript_detected": true, "altered_transcript_source": "at",
+    "detail": "Selected for screening because present in both exome and transcriptome with RNA VAF > 10%; clonal (CCF 0.999). Altered-copy abundance not separately quantified."},
+   {"candidate_id": "KIAA0368_S186F", "gene": "KIAA0368 (ECPAS)", "aa_change": "S186F",
+    "gene_expressed": true, "gene_expression_source": "wg",
+    "altered_transcript_detected": true, "altered_transcript_source": "at",
+    "detail": "Present in both exome and transcriptome (RNA VAF > 10%); subclonal (CCF 0.489). Altered-copy abundance not separately quantified."},
+   {"candidate_id": "CADPS2_R1266H", "gene": "CADPS2", "aa_change": "R1266H",
+    "gene_expressed": true, "gene_expression_source": "wg",
+    "altered_transcript_detected": true, "altered_transcript_source": "at",
+    "detail": "Present in both exome and transcriptome (RNA VAF > 10%); clonal (CCF 0.999). Altered-copy abundance not separately quantified."},
+   {"candidate_id": "CTSB_D159H", "gene": "CTSB", "aa_change": "D159H",
+    "gene_expressed": true, "gene_expression_source": "wg",
+    "altered_transcript_detected": true, "altered_transcript_source": "at",
+    "detail": "Present in both exome and transcriptome (RNA VAF > 10%); subclonal (CCF 0.669). Altered-copy abundance not separately quantified."}
+  ]
+ },
+ "display": {
+  "input_kind": "hla_display",
+  "source": {
+   "citation": "Zacharakis et al. 2018, Nat Med 24(6):724-730",
+   "doi": "10.1038/s41591-018-0040-8",
+   "doi_url": "https://doi.org/10.1038/s41591-018-0040-8",
+   "location": "Results; Fig. 1, Fig. 3; Supplementary Figs. 2-4",
+   "method": "functional HLA-restriction mapping and NetMHCpan 3.0 binding prediction; no mass-spectrometry immunopeptidomics"
+  },
+  "records": [
+   {"candidate_id": "SLC3A2_K94T", "gene": "SLC3A2", "aa_change": "K94T",
+    "displayed": null, "hla_class": "HLA-II (HLA-DRB1*07:01)",
+    "assay": "functional HLA-DRB1*07:01 (class II) restriction mapping — blocking antibodies / HLA-matched allogeneic APCs / HEK-CIITA transfection (Supplementary Fig. 2); no mass spectrometry, no binding-prediction value",
+    "detail": "Response was HLA-DRB1*07:01 (class II) restricted; minimal epitope mapped functionally. Display on HLA was not measured by mass spectrometry (left unknown)."},
+   {"candidate_id": "KIAA0368_S186F", "gene": "KIAA0368 (ECPAS)", "aa_change": "S186F",
+    "displayed": null, "hla_class": "HLA-I (HLA-B*35:01)",
+    "predicted_binding": "NetMHCpan 3.0: rank 0.06 (9.5 nM), HLA-B*35:01 predicted 10-mer",
+    "prediction_method": "NetMHCpan 3.0 (HLA class I binding prediction); restriction confirmed functionally (Supplementary Fig. 3c,d); no mass spectrometry",
+    "assay": "NetMHCpan 3.0 binding prediction + functional HLA-B*35:01 restriction mapping; no mass spectrometry",
+    "detail": "CD8 epitope was the NetMHCpan-predicted class I 10-mer (rank 0.06, 9.5 nM); HLA-B*35:01 restriction confirmed functionally. This is a predicted binder, not a measured HLA display."},
+   {"candidate_id": "CADPS2_R1266H", "gene": "CADPS2", "aa_change": "R1266H",
+    "displayed": null, "hla_class": "HLA-I (HLA-C*04:01)",
+    "predicted_binding": "NetMHCpan 3.0 predicted 9-mer, HLA-C*04:01",
+    "prediction_method": "NetMHCpan 3.0 (HLA class I binding prediction); restriction confirmed functionally (Supplementary Fig. 4a-c); no mass spectrometry",
+    "assay": "NetMHCpan 3.0 binding prediction + functional HLA-C*04:01 restriction mapping; no mass spectrometry",
+    "detail": "Minimal epitope was the predicted class I 9-mer; HLA-C*04:01 restriction confirmed functionally. Predicted binder, not a measured HLA display."},
+   {"candidate_id": "CTSB_D159H", "gene": "CTSB", "aa_change": "D159H",
+    "displayed": null, "hla_class": "HLA-II (HLA-DRB1*07:01)",
+    "assay": "functional HLA-DRB1*07:01 (class II) restriction mapping (Supplementary Fig. 4e,f); no mass spectrometry, no binding-prediction value",
+    "detail": "Both CTSB-specific TCRs were HLA class II DRB1*07:01 restricted; minimal epitope mapped functionally. Display on HLA was not measured by mass spectrometry (left unknown)."}
+  ]
+ },
+ "tcell": {
+  "input_kind": "tcell",
+  "peptide_assay": "IFN-gamma ELISPOT and 4-1BB upregulation on the patient's own TIL fragments and post-treatment blood T cells; peptide titration; wild-type controls",
+  "source": {
+   "citation": "Zacharakis et al. 2018, Nat Med 24(6):724-730",
+   "doi": "10.1038/s41591-018-0040-8",
+   "doi_url": "https://doi.org/10.1038/s41591-018-0040-8",
+   "location": "Results; Fig. 1, Fig. 3",
+   "method": "IFN-gamma ELISPOT and 4-1BB flow cytometry on autologous TILs / post-treatment blood; antigens presented on autologous APCs"
+  },
+  "records": [
+   {"candidate_id": "SLC3A2_K94T", "peptide_ifn_gamma": "positive_mutant_only",
+    "peptide_figure": "Fig. 1c,e,g",
+    "autologous_recognition": null,
+    "detail": "Patient's own TIL fragments F8 and F12 recognized mutant SLC3A2 (not WT); CD4-mediated. No autologous tumor cell line was available, so recognition of the patient's own tumor cells was not tested (left unknown)."},
+   {"candidate_id": "KIAA0368_S186F", "peptide_ifn_gamma": "positive_mutant_only",
+    "peptide_figure": "Fig. 1d,f,h",
+    "autologous_recognition": null,
+    "detail": "Patient's own TIL fragment F13 recognized mutant KIAA0368 (not WT); CD8-mediated; protein efficiently processed from TMG6-electroporated autologous APCs. No autologous tumor cell line; recognition of own tumor cells not tested (left unknown)."},
+   {"candidate_id": "CADPS2_R1266H", "peptide_ifn_gamma": "positive_mutant_only",
+    "peptide_figure": "Fig. 3d,e",
+    "autologous_recognition": null,
+    "detail": "Recognized by the patient's own post-treatment blood TRBV28+ T cells (mutant 25-mer, not WT); CD8-mediated. No autologous tumor cell line; recognition of own tumor cells not tested (left unknown)."},
+   {"candidate_id": "CTSB_D159H", "peptide_ifn_gamma": "positive_mutant_only",
+    "peptide_figure": "Fig. 3d,f",
+    "autologous_recognition": null,
+    "detail": "Recognized by the patient's own post-treatment blood TRBV28+ T cells (mutant 25-mer; minimal WT recognition); CD4-mediated. No autologous tumor cell line; recognition of own tumor cells not tested (left unknown)."},
+   {"candidate_id": "TMEM53_m", "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 1e",
+    "autologous_recognition": null,
+    "detail": "Named tested-negative: no 4-1BB upregulation on F12 T cells against autologous B cells pulsed with mutant TMEM53 peptide (from peptide pool PP1)."},
+   {"candidate_id": "ZC3H3_m", "peptide_ifn_gamma": "tested_negative",
+    "peptide_figure": "Fig. 1f",
+    "autologous_recognition": null,
+    "detail": "Named tested-negative: no 4-1BB upregulation on F13-reactive T cells against autologous B cells pulsed with mutant ZC3H3 peptide (from peptide pool PP6)."}
+  ]
+ },
+ "not_represented": [
+  "APC-presented recognition: all four neoantigens were screened only by presenting the mutation on autologous antigen-presenting cells (peptide-pulsed or tandem-minigene-electroporated B cells and dendritic cells), never on the patient's own tumor cells. No autologous tumor cell line was established, so recognition of the patient's own tumor cells could not be tested; this APC-presented reactivity is not autologous tumor-cell recognition.",
+  "No cytotoxicity/tumor-cell killing assay of any kind was reported (all functional readouts were IFN-gamma ELISPOT/ELISA and 4-1BB upregulation); killing is left unknown for every candidate.",
+  "CD4 vs CD8: SLC3A2 and CTSB were recognized by CD4+ (HLA class II) T cells; KIAA0368 and CADPS2 by CD8+ (HLA class I) T cells. The framework has no field for T-cell subset.",
+  "Confirmation of CADPS2, CTSB and SLC3A2 reactivities used TCRs transduced into allogeneic peripheral-blood T cells (Fig. 1g,h, Fig. 3e,f); these allogeneic confirmations (as distinct from the patient's own TILs/blood that established the primary reactivity) are not represented.",
+  "Clinical / genomic context the matrix cannot hold: complete durable regression ongoing > 22 months; mutation clonality (mutSLC3A2 and mutCADPS2 clonal, mutCTSB and mutKIAA0368 subclonal); 11 TCR clonotypes recognized the four neoantigens with 8 persisting > 17 months; tumor cells were PD-L1-negative."
+ ]
+}

@@ -1,0 +1,54 @@
+{
+  "experiment_id": "qhl-vaccine-induced-1",
+  "version": "1.0.0",
+  "title": "Helios benchmark: predicting a newly detected or increased T-cell response after personalized cancer vaccination",
+  "status": "pre-registration; committed BEFORE any weight fitting or outcome reveal",
+  "research_use_only": true,
+  "not_a_treatment_recommendation": true,
+
+  "question": "Given a vaccinated patient's set of individually tested candidate neoantigens and a budget of 3 tests, does a ranker that uses the patient's pretreatment evidence (and, separately, that plus published evidence) put at least one vaccine-INDUCED responder among its 3 picks for more patients than the standard binding-prediction ranking does — at the same budget?",
+  "endpoint": "vaccine-induced T-cell response per candidate: newly detected OR increased after vaccination vs a pre-vaccination baseline (paired). Pooled-only responses and untested candidates are UNKNOWN, never a confirmed negative.",
+  "candidate_unit": "one individually tested immunizing candidate (long peptide / neo-epitope), scoped per cohort.",
+
+  "methods_compared": {
+    "A_standard_ranking": "predicted MHC binding of the candidate (strongest predicted binder first); the established comparator. Budget 3 with an explicit binder floor and abstention.",
+    "B_pretreatment_model": "a ranker that scores each candidate from the patient's PRETREATMENT evidence only: predicted HLA binding + tumor RNA expression of the mutated allele + mutation class (neoORF / anchor sSNV / non-anchor sSNV / oncogene). Non-negative weights, fitted on development patients only.",
+    "C_pretreatment_plus_published": "method B plus a published-evidence feature: whether this candidate's gene/mutation/peptide has a prior immunogenic precedent retrievable from other (non-held-out) studies and public databases. Same fitting discipline."
+  },
+  "published_evidence_definition": "A retrieval feature summarizing prior immunogenicity precedent for the candidate from sources OTHER than the held-out patient. Expected to be near-zero-informative because neoantigens are overwhelmingly private (confirmed in prior RAG work); included so the comparison can show whether it helps, not assumed to help.",
+
+  "split_discipline": {
+    "keep_patients_whole": "A patient's candidates never straddle a train/test split (HLA genotype and TCR repertoire are patient-level confounders).",
+    "within_cohort": "leave-one-patient-out (LOPO) when a single cohort is used.",
+    "cross_cohort": "preferred when >=2 compatible cohorts exist: learn weights on development cohort(s), test on a disjoint held-out cohort; patients, their source paper, and any follow-up report of them are excluded from training AND from retrieval.",
+    "held_out_exclusions": "If NeoVax (Ott 2017) patients are held out, exclude Hu 2021 (same trial NCT01970358, follow-up) from training and retrieval. Generally: a held-out patient's own publication and every follow-up re-report of that patient are out of training and out of the retrieval library.",
+    "reliability_and_tuning_in_training_only": "any threshold, floor, or weight is chosen inside training folds only."
+  },
+
+  "budget": 3,
+  "primary_metric": "coverage@3: the number of patients for whom the method's 3 picks include >=1 candidate with a confirmed vaccine-induced response.",
+  "secondary_metrics": ["patients gained (>=1 responder under method but not baseline) and patients lost (vice versa)", "per-patient hits-in-three and responder ceiling@3", "abstentions (no candidate above the registered binder floor => 'no confident pick', not a forced spend)", "one worked case where the published-evidence feature changed a pick and whether it helped"],
+  "minimum_worthwhile_gain_MCID": {"absolute_coverage_rate_gain": 0.10, "note": "a >=10 percentage-point gain in the fraction of patients with >=1 responder among picks is the smallest difference worth acting on; smaller differences are treated as no meaningful gain."},
+  "uncertainty": "patient-clustered paired bootstrap of (method - baseline) coverage, reported with every patient shown; the resampling unit is the patient.",
+  "decision_rule": "Adopt a challenger over the standard ranking only if its coverage@3 is not worse than the comparator and the paired interval excludes a loss, on a disjoint held-out set at the declared budget. A within-cohort LOPO result is DEVELOPMENT evidence only and never adopts a method. An inconclusive result is a completed experiment.",
+  "lock_before_reveal": "picks for all methods and all patients are hashed and committed before any outcome is revealed; the committed digest is verified at reveal.",
+
+  "feasibility_gate": {
+    "run_the_real_comparison_only_if_ALL_hold": [
+      "per-candidate PRETREATMENT inputs (predicted binding, expression, mutation class) are available as machine-readable rows for every tested candidate",
+      "the paired vaccine-induced OUTCOME is available per candidate (new/increased post-vax vs pre-vax), with tested-negative candidates present (not just the positives)",
+      "there are enough whole patients to form a development set AND a disjoint held-out set while keeping patients whole, OR a single cohort is used for a clearly-labelled development-only LOPO",
+      "cohorts combined are compatible enough in assay/platform/cancer/adjuvant that pooling to learn weights is defensible, or each cohort is analysed separately",
+      "the data are obtained under their license and placed under .data-cache/ (git-ignored); nothing licensed is committed"
+    ],
+    "if_gate_fails": "deliver (1) the source-linked feasibility table, (2) this registered design, (3) a clearly-synthetic demonstration that exercises the harness and shows the exact lab-director table the real run would produce, and (4) the EXACT missing fields a partner lab must provide. Do NOT fabricate a real result.",
+    "public_data_assessment": "On the openly published record the gate FAILS: per-candidate pretreatment inputs are in publisher-licensed supplements or figure heatmaps (not openly machine-readable) for every matching cohort; the vaccine-only, de-novo-interpretable cohorts are small and heterogeneous (Ott 6, Sahin 13, Carreno 3; Keskin effectively ~2 due to steroids; Hilf neoepitope arm ~2/patient; Ott2020 n=82 but confounded by concurrent anti-PD-1); and holding out whole patients leaves too few per split for a powered paired comparison."
+  },
+
+  "compute": {"gpu": "none; the rankers are sorts and a small non-negative logistic fit over a per-candidate table — instant on CPU", "paid_compute": "on hold"},
+  "data_commit_policy": "Only aggregates, the registered design, code, and the synthetic fixture are committed. No peptide sequence, HLA genotype, per-patient per-candidate label, or licensed supplementary content is committed. Prompts are never committed.",
+  "seed": 1904,
+  "bootstrap_draws": 2000,
+  "binder_floor_nm": 500,
+  "select_decimals": 9
+}

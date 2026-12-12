@@ -1,0 +1,4309 @@
+[
+ {
+  "id": "S.e2:global",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE2",
+  "settings": [
+   {
+    "loss": "l2"
+   },
+   {
+    "loss": "l1"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": true
+ },
+ {
+  "id": "S.e2:dose_linear",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc)\u00b7dE2",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2:dose_quadratic",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "dose_quadratic"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc + l2\u00b7zc^2)\u00b7dE2",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2:activity",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "activity"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7|E0|)\u00b7dE2",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2:dose_step",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "dose_step"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[dose level]\u00b7dE2",
+  "settings": [
+   {
+    "tau": 0.1
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2:per_drug",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE2",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2:per_drug_dose_linear",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_drug_dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0[drug] + l1[drug]\u00b7zc)\u00b7dE2",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2:per_group",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_group"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug, dose]\u00b7dE2",
+  "settings": [
+   {
+    "tau": 1.0,
+    "tau_group": 1.0
+   },
+   {
+    "tau": 1.0,
+    "tau_group": 10.0
+   },
+   {
+    "tau": 3.0,
+    "tau_group": 3.0
+   },
+   {
+    "tau": 10.0,
+    "tau_group": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2:spread",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "spread"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7r[drug, dose]\u00b7dE2",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2:per_lineage",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_lineage"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[lineage]\u00b7dE2",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2:support",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "support"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7s[drug])\u00b7dE2",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:global",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE2x",
+  "settings": [
+   {
+    "loss": "l2"
+   },
+   {
+    "loss": "l1"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:dose_linear",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc)\u00b7dE2x",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:dose_quadratic",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "dose_quadratic"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc + l2\u00b7zc^2)\u00b7dE2x",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:activity",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "activity"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7|E0|)\u00b7dE2x",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:dose_step",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "dose_step"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[dose level]\u00b7dE2x",
+  "settings": [
+   {
+    "tau": 0.1
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:per_drug",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE2x",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:per_drug_dose_linear",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "per_drug_dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0[drug] + l1[drug]\u00b7zc)\u00b7dE2x",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:per_group",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "per_group"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug, dose]\u00b7dE2x",
+  "settings": [
+   {
+    "tau": 1.0,
+    "tau_group": 1.0
+   },
+   {
+    "tau": 1.0,
+    "tau_group": 10.0
+   },
+   {
+    "tau": 3.0,
+    "tau_group": 3.0
+   },
+   {
+    "tau": 10.0,
+    "tau_group": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:spread",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "spread"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7r[drug, dose]\u00b7dE2x",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:per_lineage",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "per_lineage"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[lineage]\u00b7dE2x",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2x:support",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "support"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7s[drug])\u00b7dE2x",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:global",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   },
+   {
+    "loss": "l1"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:dose_linear",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc)\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:dose_quadratic",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "dose_quadratic"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc + l2\u00b7zc^2)\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:activity",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "activity"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7|E0|)\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:dose_step",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "dose_step"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[dose level]\u00b7dE1",
+  "settings": [
+   {
+    "tau": 0.1
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:per_drug",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE1",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:per_drug_dose_linear",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "per_drug_dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0[drug] + l1[drug]\u00b7zc)\u00b7dE1",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:per_group",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "per_group"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug, dose]\u00b7dE1",
+  "settings": [
+   {
+    "tau": 1.0,
+    "tau_group": 1.0
+   },
+   {
+    "tau": 1.0,
+    "tau_group": 10.0
+   },
+   {
+    "tau": 3.0,
+    "tau_group": 3.0
+   },
+   {
+    "tau": 10.0,
+    "tau_group": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:spread",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "spread"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7r[drug, dose]\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:per_lineage",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "per_lineage"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[lineage]\u00b7dE1",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e1:support",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e1",
+    "structure": "support"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7s[drug])\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:global",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE3a",
+  "settings": [
+   {
+    "loss": "l2"
+   },
+   {
+    "loss": "l1"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:dose_linear",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc)\u00b7dE3a",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:dose_quadratic",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "dose_quadratic"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc + l2\u00b7zc^2)\u00b7dE3a",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:activity",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "activity"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7|E0|)\u00b7dE3a",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:dose_step",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "dose_step"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[dose level]\u00b7dE3a",
+  "settings": [
+   {
+    "tau": 0.1
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:per_drug",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE3a",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:per_drug_dose_linear",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "per_drug_dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0[drug] + l1[drug]\u00b7zc)\u00b7dE3a",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:per_group",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "per_group"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug, dose]\u00b7dE3a",
+  "settings": [
+   {
+    "tau": 1.0,
+    "tau_group": 1.0
+   },
+   {
+    "tau": 1.0,
+    "tau_group": 10.0
+   },
+   {
+    "tau": 3.0,
+    "tau_group": 3.0
+   },
+   {
+    "tau": 10.0,
+    "tau_group": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:spread",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "spread"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7r[drug, dose]\u00b7dE3a",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:per_lineage",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "per_lineage"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[lineage]\u00b7dE3a",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e3:support",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e3",
+    "structure": "support"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7s[drug])\u00b7dE3a",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.g:global",
+  "family": "S",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7G",
+  "settings": [
+   {
+    "loss": "l2"
+   },
+   {
+    "loss": "l1"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.g:dose_linear",
+  "family": "S",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc)\u00b7G",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.g:activity",
+  "family": "S",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "activity"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7|E0|)\u00b7G",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.g:per_drug",
+  "family": "S",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7G",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.g:spread",
+  "family": "S",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "spread"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7r[drug, dose]\u00b7G",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2s:global",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2s",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE2x - G",
+  "settings": [
+   {
+    "loss": "l2"
+   },
+   {
+    "loss": "l1"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2s:per_drug",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2s",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE2x - G",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2xz:global",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2xz",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE2xz",
+  "settings": [
+   {
+    "loss": "l2"
+   },
+   {
+    "loss": "l1"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "S.e2xz:per_drug",
+  "family": "S",
+  "base": [
+   {
+    "feature": "e2xz",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE2xz",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.e2x:global+e2xz:global",
+  "family": "P",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "global"
+   },
+   {
+    "feature": "e2xz",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE2x + l\u00b7dE2xz",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.e2x:per_drug+e2xz:global",
+  "family": "P",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "per_drug"
+   },
+   {
+    "feature": "e2xz",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE2x + l\u00b7dE2xz",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.e2x:per_drug+e2xz:per_drug",
+  "family": "P",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "per_drug"
+   },
+   {
+    "feature": "e2xz",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE2x + l[drug]\u00b7dE2xz",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.e2x:activity+e2xz:global",
+  "family": "P",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "activity"
+   },
+   {
+    "feature": "e2xz",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7|E0|)\u00b7dE2x + l\u00b7dE2xz",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.e1t:global+e1tz:global",
+  "family": "P",
+  "base": [
+   {
+    "feature": "e1t",
+    "structure": "global"
+   },
+   {
+    "feature": "e1tz",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE1t + l\u00b7dE1tz",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.e1t:per_drug+e1tz:global",
+  "family": "P",
+  "base": [
+   {
+    "feature": "e1t",
+    "structure": "per_drug"
+   },
+   {
+    "feature": "e1tz",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE1t + l\u00b7dE1tz",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.e3x:global+e3t:global",
+  "family": "P",
+  "base": [
+   {
+    "feature": "e3x",
+    "structure": "global"
+   },
+   {
+    "feature": "e3t",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE3ax + l\u00b7dE3at",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.e3x:per_drug+e3t:per_drug",
+  "family": "P",
+  "base": [
+   {
+    "feature": "e3x",
+    "structure": "per_drug"
+   },
+   {
+    "feature": "e3t",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE3ax + l[drug]\u00b7dE3at",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.e3x:dose_linear+e3t:dose_linear",
+  "family": "P",
+  "base": [
+   {
+    "feature": "e3x",
+    "structure": "dose_linear"
+   },
+   {
+    "feature": "e3t",
+    "structure": "dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc)\u00b7dE3ax + (l0 + l1\u00b7zc)\u00b7dE3at",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.g:global+e2s:global",
+  "family": "P",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "global"
+   },
+   {
+    "feature": "e2s",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7G + l\u00b7dE2x - G",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.g:global+e2s:per_drug",
+  "family": "P",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "global"
+   },
+   {
+    "feature": "e2s",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7G + l[drug]\u00b7dE2x - G",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.g:per_drug+e2s:per_drug",
+  "family": "P",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "per_drug"
+   },
+   {
+    "feature": "e2s",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7G + l[drug]\u00b7dE2x - G",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.g:dose_linear+e2s:dose_linear",
+  "family": "P",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "dose_linear"
+   },
+   {
+    "feature": "e2s",
+    "structure": "dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc)\u00b7G + (l0 + l1\u00b7zc)\u00b7dE2x - G",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.g:global+e2s:global+e2xz:global",
+  "family": "P",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "global"
+   },
+   {
+    "feature": "e2s",
+    "structure": "global"
+   },
+   {
+    "feature": "e2xz",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7G + l\u00b7dE2x - G + l\u00b7dE2xz",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "P.g:activity+e2s:activity",
+  "family": "P",
+  "base": [
+   {
+    "feature": "g",
+    "structure": "activity"
+   },
+   {
+    "feature": "e2s",
+    "structure": "activity"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7|E0|)\u00b7G + (l0 + l1\u00b7|E0|)\u00b7dE2x - G",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:global+e1:global",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   },
+   {
+    "feature": "e1",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE2 + l\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:dose_linear+e1:dose_linear",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "dose_linear"
+   },
+   {
+    "feature": "e1",
+    "structure": "dose_linear"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7zc)\u00b7dE2 + (l0 + l1\u00b7zc)\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:per_drug+e1:per_drug",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_drug"
+   },
+   {
+    "feature": "e1",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE2 + l[drug]\u00b7dE1",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:per_drug+e1:global",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_drug"
+   },
+   {
+    "feature": "e1",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[drug]\u00b7dE2 + l\u00b7dE1",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:global+e1:per_drug",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   },
+   {
+    "feature": "e1",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE2 + l[drug]\u00b7dE1",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:activity+e1:activity",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "activity"
+   },
+   {
+    "feature": "e1",
+    "structure": "activity"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7|E0|)\u00b7dE2 + (l0 + l1\u00b7|E0|)\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:spread+e1:spread",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "spread"
+   },
+   {
+    "feature": "e1",
+    "structure": "spread"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7r[drug, dose]\u00b7dE2 + l\u00b7r[drug, dose]\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2x:global+e1t:global",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2x",
+    "structure": "global"
+   },
+   {
+    "feature": "e1t",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE2x + l\u00b7dE1t",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:global+e1:global+g:global",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   },
+   {
+    "feature": "e1",
+    "structure": "global"
+   },
+   {
+    "feature": "g",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l\u00b7dE2 + l\u00b7dE1 + l\u00b7G",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:per_lineage+e1:global",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_lineage"
+   },
+   {
+    "feature": "e1",
+    "structure": "global"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[lineage]\u00b7dE2 + l\u00b7dE1",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:support+e1:support",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "support"
+   },
+   {
+    "feature": "e1",
+    "structure": "support"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = (l0 + l1\u00b7s[drug])\u00b7dE2 + (l0 + l1\u00b7s[drug])\u00b7dE1",
+  "settings": [
+   {
+    "loss": "l2"
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "B.e2:dose_step+e1:dose_step",
+  "family": "B",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "dose_step"
+   },
+   {
+    "feature": "e1",
+    "structure": "dose_step"
+   }
+  ],
+  "stage": null,
+  "equation": "cell effect = l[dose level]\u00b7dE2 + l[dose level]\u00b7dE1",
+  "settings": [
+   {
+    "tau": 0.1
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (multipliers on frozen PRISM-fitted terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.flat",
+  "family": "T",
+  "base": [],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.flat@e2:global",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l\u00b7dE2 + u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.flat@e2:per_drug",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l[drug]\u00b7dE2 + u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.flat@e2:global+e1:global",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   },
+   {
+    "feature": "e1",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l\u00b7dE2 + l\u00b7dE1 + u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.spread",
+  "family": "T",
+  "base": [],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.spread@e2:global",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.spread@e2:per_drug",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l[drug]\u00b7dE2 + A[drug, dose]\u00b7u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.spread@e2:global+e1:global",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   },
+   {
+    "feature": "e1",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l\u00b7dE2 + l\u00b7dE1 + A[drug, dose]\u00b7u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.activity",
+  "family": "T",
+  "base": [],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.activity@e2:global",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.activity@e2:per_drug",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l[drug]\u00b7dE2 + A[drug, dose]\u00b7u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue.activity@e2:global+e1:global",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   },
+   {
+    "feature": "e1",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l\u00b7dE2 + l\u00b7dE1 + A[drug, dose]\u00b7u[drug, lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue_pan.flat",
+  "family": "T",
+  "base": [],
+  "stage": {
+   "kind": "tissue_pan",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = u[lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue_pan.flat@e2:global",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue_pan",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l\u00b7dE2 + u[lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue_pan.spread",
+  "family": "T",
+  "base": [],
+  "stage": {
+   "kind": "tissue_pan",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7u[lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue_pan.spread@e2:global",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue_pan",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7u[lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue_pan.activity",
+  "family": "T",
+  "base": [],
+  "stage": {
+   "kind": "tissue_pan",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7u[lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "T.tissue_pan.activity@e2:global",
+  "family": "T",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue_pan",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7u[lineage]",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.flat",
+  "family": "G",
+  "base": [],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.flat@e2:global",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l\u00b7dE2 + sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.flat@e2:per_drug",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l[drug]\u00b7dE2 + sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.flat@e2:global+e1:global",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   },
+   {
+    "feature": "e1",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l\u00b7dE2 + l\u00b7dE1 + sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.spread",
+  "family": "G",
+  "base": [],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.spread@e2:global",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.spread@e2:per_drug",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l[drug]\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.spread@e2:global+e1:global",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   },
+   {
+    "feature": "e1",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l\u00b7dE2 + l\u00b7dE1 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.activity",
+  "family": "G",
+  "base": [],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.activity@e2:global",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.activity@e2:per_drug",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "per_drug"
+   }
+  ],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l[drug]\u00b7dE2 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes.activity@e2:global+e1:global",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   },
+   {
+    "feature": "e1",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "genes",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l\u00b7dE2 + l\u00b7dE1 + A[drug, dose]\u00b7sum_g b[drug, g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes_pan.flat",
+  "family": "G",
+  "base": [],
+  "stage": {
+   "kind": "genes_pan",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = sum_g b[g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes_pan.flat@e2:global",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "genes_pan",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l\u00b7dE2 + sum_g b[g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes_pan.spread",
+  "family": "G",
+  "base": [],
+  "stage": {
+   "kind": "genes_pan",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7sum_g b[g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes_pan.spread@e2:global",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "genes_pan",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7sum_g b[g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes_pan.activity",
+  "family": "G",
+  "base": [],
+  "stage": {
+   "kind": "genes_pan",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7sum_g b[g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "G.genes_pan.activity@e2:global",
+  "family": "G",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "genes_pan",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7sum_g b[g]\u00b7x[g]",
+  "settings": [
+   {
+    "k": 1,
+    "alpha": 0.3
+   },
+   {
+    "k": 1,
+    "alpha": 3.0
+   },
+   {
+    "k": 1,
+    "alpha": 30.0
+   },
+   {
+    "k": 3,
+    "alpha": 0.3
+   },
+   {
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "k": 10,
+    "alpha": 0.3
+   },
+   {
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "k": 30,
+    "alpha": 0.3
+   },
+   {
+    "k": 30,
+    "alpha": 3.0
+   },
+   {
+    "k": 30,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif.flat",
+  "family": "C",
+  "base": [],
+  "stage": {
+   "kind": "prolif",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = q[drug]\u00b7p",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif.flat@e2:global",
+  "family": "C",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "prolif",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l\u00b7dE2 + q[drug]\u00b7p",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif.spread",
+  "family": "C",
+  "base": [],
+  "stage": {
+   "kind": "prolif",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7q[drug]\u00b7p",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif.spread@e2:global",
+  "family": "C",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "prolif",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7q[drug]\u00b7p",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif.activity",
+  "family": "C",
+  "base": [],
+  "stage": {
+   "kind": "prolif",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7q[drug]\u00b7p",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif.activity@e2:global",
+  "family": "C",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "prolif",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7q[drug]\u00b7p",
+  "settings": [
+   {
+    "tau": 0.3
+   },
+   {
+    "tau": 1.0
+   },
+   {
+    "tau": 3.0
+   },
+   {
+    "tau": 10.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif_pan.flat",
+  "family": "C",
+  "base": [],
+  "stage": {
+   "kind": "prolif_pan",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = q\u00b7p",
+  "settings": [
+   {}
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif_pan.flat@e2:global",
+  "family": "C",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "prolif_pan",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l\u00b7dE2 + q\u00b7p",
+  "settings": [
+   {}
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif_pan.spread",
+  "family": "C",
+  "base": [],
+  "stage": {
+   "kind": "prolif_pan",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7q\u00b7p",
+  "settings": [
+   {}
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif_pan.spread@e2:global",
+  "family": "C",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "prolif_pan",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7q\u00b7p",
+  "settings": [
+   {}
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif_pan.activity",
+  "family": "C",
+  "base": [],
+  "stage": {
+   "kind": "prolif_pan",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7q\u00b7p",
+  "settings": [
+   {}
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "C.prolif_pan.activity@e2:global",
+  "family": "C",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "prolif_pan",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7q\u00b7p",
+  "settings": [
+   {}
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "TG.tissue_genes.flat",
+  "family": "TG",
+  "base": [],
+  "stage": {
+   "kind": "tissue_genes",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = (u[drug, lineage] + sum_g b[drug, g]\u00b7x[g])",
+  "settings": [
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "TG.tissue_genes.flat@e2:global",
+  "family": "TG",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue_genes",
+   "amplitude": "flat"
+  },
+  "equation": "cell effect = l\u00b7dE2 + (u[drug, lineage] + sum_g b[drug, g]\u00b7x[g])",
+  "settings": [
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "TG.tissue_genes.spread",
+  "family": "TG",
+  "base": [],
+  "stage": {
+   "kind": "tissue_genes",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7(u[drug, lineage] + sum_g b[drug, g]\u00b7x[g])",
+  "settings": [
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "TG.tissue_genes.spread@e2:global",
+  "family": "TG",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue_genes",
+   "amplitude": "spread"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7(u[drug, lineage] + sum_g b[drug, g]\u00b7x[g])",
+  "settings": [
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "TG.tissue_genes.activity",
+  "family": "TG",
+  "base": [],
+  "stage": {
+   "kind": "tissue_genes",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = A[drug, dose]\u00b7(u[drug, lineage] + sum_g b[drug, g]\u00b7x[g])",
+  "settings": [
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms)",
+  "same_formula_as_comparator": false
+ },
+ {
+  "id": "TG.tissue_genes.activity@e2:global",
+  "family": "TG",
+  "base": [
+   {
+    "feature": "e2",
+    "structure": "global"
+   }
+  ],
+  "stage": {
+   "kind": "tissue_genes",
+   "amplitude": "activity"
+  },
+  "equation": "cell effect = l\u00b7dE2 + A[drug, dose]\u00b7(u[drug, lineage] + sum_g b[drug, g]\u00b7x[g])",
+  "settings": [
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 1.0,
+    "k": 10,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 3,
+    "alpha": 30.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 3.0
+   },
+   {
+    "tau": 10.0,
+    "k": 10,
+    "alpha": 30.0
+   }
+  ],
+  "weights_fitted_on": "GDSC2 training donors (new terms, on top of rescaled PRISM terms)",
+  "same_formula_as_comparator": false
+ }
+]

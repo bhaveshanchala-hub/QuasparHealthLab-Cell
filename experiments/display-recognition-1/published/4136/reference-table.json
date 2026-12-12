@@ -1,0 +1,489 @@
+{
+ "format": "qhl-display-recognition-reference/3",
+ "purpose": "Regression lock written from the adjudicated matrix of this published case. It makes the verifier fail if the rendering changes silently. It is not an independent check: the independent check is independent-reference.json, made by a separate reader from the publication alone, and every difference found there is listed in adjudication.json.",
+ "kind": "regression_lock_from_adjudicated_matrix",
+ "case": "4136",
+ "source": {
+  "citation": "Zacharakis et al. 2018, Nat Med 24(6):724-730",
+  "doi": "10.1038/s41591-018-0040-8",
+  "doi_url": "https://doi.org/10.1038/s41591-018-0040-8",
+  "pmid": "29867227",
+  "location": "Immune recognition of somatic mutations leading to complete durable regression in metastatic breast cancer (Results)"
+ },
+ "candidates": [
+  {
+   "candidate_id": "SLC3A2_K94T",
+   "rna": {
+    "state": "detected",
+    "result": "gene expressed (whole-gene); altered (mutant) transcript detected; altered-copy abundance not quantified",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Methods, Variant selection"
+     },
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Methods, Variant selection"
+     }
+    ],
+    "measurements": {
+     "gene_expressed": true,
+     "altered_transcript_detected": true,
+     "altered_copy_quantified": null
+    }
+   },
+   "hla_display": {
+    "state": "unknown",
+    "result": "an HLA-display record is present but no result was reported (missing or null) — left unknown, not read as a negative",
+    "specimen": "right_breast_subQ_met",
+    "sources": [],
+    "measurements": {
+     "displayed": null,
+     "hla_class": "HLA-II (HLA-DRB1*07:01)",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "result": "peptide-specific T-cell response detected (mutant peptide only)",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Fig. 1c,e,g"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "positive_mutant_only",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "detected",
+      [
+       "Fig. 1c,e,g"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "right_breast_subQ_met",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "KIAA0368_S186F",
+   "rna": {
+    "state": "detected",
+    "result": "gene expressed (whole-gene); altered (mutant) transcript detected; altered-copy abundance not quantified",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Methods, Variant selection"
+     },
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Methods, Variant selection"
+     }
+    ],
+    "measurements": {
+     "gene_expressed": true,
+     "altered_transcript_detected": true,
+     "altered_copy_quantified": null
+    }
+   },
+   "hla_display": {
+    "state": "predicted",
+    "result": "predicted binder (NetMHCpan 3.0: rank 0.06 (9.5 nM), HLA-B*35:01 predicted 10-mer); display on HLA was not measured",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Results; Fig. 1, Fig. 3; Supplementary Figs. 2-4"
+     }
+    ],
+    "measurements": {
+     "displayed": null,
+     "hla_class": "HLA-I (HLA-B*35:01)",
+     "predicted_binding": "NetMHCpan 3.0: rank 0.06 (9.5 nM), HLA-B*35:01 predicted 10-mer"
+    }
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "result": "peptide-specific T-cell response detected (mutant peptide only)",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Fig. 1d,f,h"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "positive_mutant_only",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "detected",
+      [
+       "Fig. 1d,f,h"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "right_breast_subQ_met",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "CADPS2_R1266H",
+   "rna": {
+    "state": "detected",
+    "result": "gene expressed (whole-gene); altered (mutant) transcript detected; altered-copy abundance not quantified",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Methods, Variant selection"
+     },
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Methods, Variant selection"
+     }
+    ],
+    "measurements": {
+     "gene_expressed": true,
+     "altered_transcript_detected": true,
+     "altered_copy_quantified": null
+    }
+   },
+   "hla_display": {
+    "state": "predicted",
+    "result": "predicted binder (NetMHCpan 3.0 predicted 9-mer, HLA-C*04:01); display on HLA was not measured",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Results; Fig. 1, Fig. 3; Supplementary Figs. 2-4"
+     }
+    ],
+    "measurements": {
+     "displayed": null,
+     "hla_class": "HLA-I (HLA-C*04:01)",
+     "predicted_binding": "NetMHCpan 3.0 predicted 9-mer, HLA-C*04:01"
+    }
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "result": "peptide-specific T-cell response detected (mutant peptide only)",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Fig. 3d,e"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "positive_mutant_only",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "detected",
+      [
+       "Fig. 3d,e"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "right_breast_subQ_met",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "CTSB_D159H",
+   "rna": {
+    "state": "detected",
+    "result": "gene expressed (whole-gene); altered (mutant) transcript detected; altered-copy abundance not quantified",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Methods, Variant selection"
+     },
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Methods, Variant selection"
+     }
+    ],
+    "measurements": {
+     "gene_expressed": true,
+     "altered_transcript_detected": true,
+     "altered_copy_quantified": null
+    }
+   },
+   "hla_display": {
+    "state": "unknown",
+    "result": "an HLA-display record is present but no result was reported (missing or null) — left unknown, not read as a negative",
+    "specimen": "right_breast_subQ_met",
+    "sources": [],
+    "measurements": {
+     "displayed": null,
+     "hla_class": "HLA-II (HLA-DRB1*07:01)",
+     "predicted_binding": null
+    }
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "result": "peptide-specific T-cell response detected (mutant peptide only)",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Fig. 3d,f"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "positive_mutant_only",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "detected",
+      [
+       "Fig. 3d,f"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "right_breast_subQ_met",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "TMEM53_m",
+   "rna": {
+    "state": "unknown",
+    "result": "no RNA measurement provided for this candidate/specimen",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   },
+   "hla_display": {
+    "state": "unknown",
+    "result": "no HLA-display result provided for this candidate/specimen",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "result": "tested; no detectable peptide-specific response (not reactive)",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Fig. 1e"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "tested_negative",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "tested_not_detected",
+      [
+       "Fig. 1e"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "right_breast_subQ_met",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  },
+  {
+   "candidate_id": "ZC3H3_m",
+   "rna": {
+    "state": "unknown",
+    "result": "no RNA measurement provided for this candidate/specimen",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   },
+   "hla_display": {
+    "state": "unknown",
+    "result": "no HLA-display result provided for this candidate/specimen",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   },
+   "peptide_tcell": {
+    "state": "tested_not_detected",
+    "result": "tested; no detectable peptide-specific response (not reactive)",
+    "specimen": "right_breast_subQ_met",
+    "sources": [
+     {
+      "doi": "10.1038/s41591-018-0040-8",
+      "location": "Fig. 1f"
+     }
+    ],
+    "measurements": {
+     "peptide_ifn_gamma": "tested_negative",
+     "tetramer_pct": null
+    },
+    "by_t_cell_source": [
+     [
+      "not_stated",
+      "tested_not_detected",
+      [
+       "Fig. 1f"
+      ],
+      [
+       "right_breast_subQ_met"
+      ]
+     ]
+    ]
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "result": "autologous-tumor recognition not tested or not reported for this candidate",
+    "specimen": "right_breast_subQ_met",
+    "sources": [],
+    "measurements": {
+     "mfi": null,
+     "reference": null,
+     "reference_mfi": null,
+     "call": null
+    }
+   },
+   "killing": {
+    "state": "unknown",
+    "result": "not attributable to this candidate (not a member of a measured killing group)",
+    "specimen": null,
+    "sources": [],
+    "measurements": {}
+   }
+  }
+ ],
+ "headline": {
+  "displayed": [],
+  "peptide_reactive": [
+   "CADPS2_R1266H",
+   "CTSB_D159H",
+   "KIAA0368_S186F",
+   "SLC3A2_K94T"
+  ]
+ },
+ "case_expect": {
+  "patient": "Patient 4136",
+  "specimen": "right_breast_subQ_met",
+  "specimen_type": "resected metastasis (right breast subcutaneous lesion)",
+  "accepted_specimens": [
+   "right_breast_subQ_met"
+  ],
+  "source_doi": "10.1038/s41591-018-0040-8"
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "format": "qhl-cycle-response-plan/1",
+ "experiment_id": "cycle-response-1",
+ "status": "Committed with splits.json before any model of this experiment was fitted and before any outcome was computed for the 963 wells not scored earlier. Disclosed: the 381 wells of tahoe-cell-state-1 (28,423,994 profiles, 131 drugs) were scored and analysed in earlier work, so every result that uses them is development evidence, whichever block they fall in. The per-cell QC counts used for the qualifying counts come from the release's obs table and contain no outcome.",
+ "question": "Given a drug's chemical structure, its dose and exposure time, and a cancer cell line's untreated RNA profile, can the change in the percentage of cycling cells be predicted when both the drug's scaffold and the cell line's donor are absent from training?",
+ "estimand": {
+  "outcome": "For each treated well and cell line: 100 x (share of profiled cells in S or G2/M in the treated well minus the same share in the vehicle wells of the same plate and cell line). Percentage points.",
+  "state": "The RNA-derived phase rule of tahoe-cell-state-1 (Tirosh 2016 signature, frozen control genes in experiments/tahoe-cell-state-1/control-genes.json), applied unchanged. It is an RNA-defined estimate, not a DNA-content or EdU measurement.",
+  "exposure": "The release has one exposure, 24 hours. The model is fitted and supported at 24 hours only and withholds a prediction for any other exposure."
+ },
+ "inputs": {
+  "allowed": [
+   "drug structure: Morgan fingerprint (radius 2, 2048 bits) of the largest fragment",
+   "dose: log10 of the concentration in uM",
+   "exposure: checked against the supported 24 hours",
+   "untreated cell profile: DepMap 24Q4 log2(TPM+1) of the cell line's model, taken before any treatment"
+  ],
+  "never_an_input": "Tahoe-100M's vehicle (DMSO) wells. They are the same-time controls that define the outcome; they are not pretreatment expression. No feature is computed from them, including the cell line's cycling fraction in vehicle wells, which the earlier tahoe-cell-state-1 models used.",
+  "reference_for_scaling": "Gene standardisation, expression principal components and pathway-score scaling are fitted on the DepMap 24Q4 models that are not Tahoe cell lines, so no held-out line shapes them.",
+  "pathways": "MSigDB Hallmark 2024.1.Hs (50 gene sets), sha256 ee2463540042078bfa3f67828e1e223bb354446d9fbb4d22845866835ba5c772. Activity of a set: mean of the standardised expression of its genes."
+ },
+ "data": {
+  "study": "Tahoe-100M at revision 349e2a55f5538a3e73b32a06c6bdd8e9e87011e8 (CC0 1.0): all 14 plates and 1,344 wells. The 963 wells not scored by tahoe-cell-state-1 are scored after this commit with the same frozen scorer, streamed in bounded chunks; no expression matrix is stored.",
+  "eligibility": "A treated (well, cell line) needs at least 100 QC-passing profiles and its vehicle (plate, cell line) at least 100; the drug needs an organic parent structure of at least six heavy atoms; the cell line needs a DepMap 24Q4 expression profile and donor identifier.",
+  "deduplication": "Profiles are deduplicated by BARCODE_SUB_LIB_ID within the release. Tahoe-100M is the only perturbation study used; the same release re-published elsewhere (for example inside another corpus) is one study and is counted once.",
+  "kept_out": "sci-Plex 3 and CTRPv2 stay sealed and are not downloaded or read."
+ },
+ "splits": {
+  "file": "experiments/cycle-response-1/splits.json",
+  "rule": "Scaffold groups (Bemis-Murcko scaffold of the largest fragment) and donor groups (DepMap PatientID) are ordered by sha256('cycle-response-1|<kind>|<group>'). The first 25% of scaffold groups and the first 30% of donor groups are reserved; the rest fall into five development folds by position.",
+  "blocks": {
+   "development": "development scaffolds x development donors. The only rows ever used to fit, tune or select anything.",
+   "reserved_test": "reserved scaffolds x reserved donors: the jointly unseen test, opened once after the checkpoint is frozen.",
+   "seen_line_unseen_scaffold": "reserved scaffolds x development donors: never fitted on, reported as a secondary slice after the freeze.",
+   "unseen_line_seen_scaffold": "development scaffolds x reserved donors: never fitted on, reported as a secondary slice after the freeze."
+  },
+  "wells_and_plates": "A well holds one drug at one dose, so a well and every replicate well of a drug sit wholly on one side. No reserved-test outcome shares a vehicle denominator (plate, cell line) with a development outcome, because the two blocks share no cell line. Whole plates cannot also be reserved: every plate carries both development and reserved drugs. Plate dependence is therefore checked instead, by removing the most influential plate.",
+  "development_folds": "25 cells: scaffold fold i x donor fold j. The rows of cell (i, j) are predicted by a model fitted on development rows with scaffold fold not i and donor fold not j, so every development row gets exactly one prediction for which its scaffold and donor were both unseen."
+ },
+ "comparisons": {
+  "identical_rows": "Every model is scored on the same rows in every fold; a row no model can score is reported, not dropped silently.",
+  "tuning_budget": "At most six pre-listed settings per family, chosen by development MAE. Families share the same budget.",
+  "families": {
+   "no_change": "predict 0",
+   "dose_mean": "the training mean change at each dose",
+   "structure_dose": "kernel ridge on drug structure (Tanimoto) x dose (Gaussian on log10 dose): one prediction per drug and dose, the same for every cell line",
+   "structure_expression": "the strong classical drug-and-cell model: kernel ridge with additive and product (Kronecker) terms over the treatment kernel and a cell kernel from 32 expression principal components",
+   "gbm_structure_expression": "a second classical model, gradient-boosted trees on structure, dose and the same expression components, so the baseline is not one method's weakness",
+   "plus_pathway": "structure_expression with the cell kernel also built from the 50 Hallmark activities",
+   "plus_dose_by_pathway": "plus_pathway with a dose x pathway term: a pathway effect that changes with dose regardless of the drug",
+   "shuffled_pathway": "plus_pathway and plus_dose_by_pathway with gene-to-pathway assignments shuffled (random gene sets of the same sizes drawn from the union of Hallmark genes), 20 shuffles",
+   "single_pathway_scan": "for each of the 50 pathways: structure_dose plus one pathway's main effect and its interaction with the treatment kernel",
+   "baseline_encoder": "structure_expression with a cell kernel from the embedding of the single-cell baseline encoder (profile-level stage) applied to the same untreated profile. Run only if that stage has a saved checkpoint before selection; otherwise recorded as not run.",
+   "morphology_pretraining": "structure features from a structure-to-morphology model trained on JUMP Cell Painting compound profiles. Run only if the access audit finds well-level profiles and compound structures reachable within the disk budget; otherwise recorded as not run with the audited cost.",
+   "quantum_compact": "a simulated 6-qubit data re-uploading circuit (3 layers, 43 parameters, exact statevector) on six compact inputs: the structure_dose prediction made out of fold, log10 dose, and the first four principal components of Hallmark activity",
+   "classical_compact": "a 6-5-1 tanh network (41 parameters) on the same six inputs, the same optimiser, epochs, learning rates and seeds as quantum_compact"
+  },
+  "strongest_baseline": "the lowest development MAE among no_change, dose_mean, structure_dose, structure_expression and gbm_structure_expression",
+  "selection": "The candidate with the lowest development MAE among the families above. If its paired difference to a simpler family (in the order listed) has a 95% interval containing 0, the simpler family is selected. If nothing beats the strongest baseline, the baseline is the selected model and that is the result."
+ },
+ "pattern": {
+  "definition": "A pathway whose pre-treatment activity changes the prediction for related compounds at a given dose: a single_pathway_scan gain over structure_dose.",
+  "brought_forward_only_if": [
+   "the gain is positive in at least 4 of 5 held-out scaffold folds and at least 4 of 5 held-out donor folds",
+   "the gain exceeds the 95th percentile of the best gain among 50 shuffled gene sets, over 20 shuffles",
+   "the gain stays positive after removing the drug that contributes most to it, and after removing the plate that contributes most"
+  ],
+  "reported_for_each": "the gain in percentage points with a 95% interval, the folds and drug classes where it fails, and its size in the reserved test. Drug-class labels from the release are used to describe a pattern, never as model input.",
+  "wording": "Any biological explanation is labelled a hypothesis."
+ },
+ "metric": {
+  "primary": "Treatment-macro mean absolute error in percentage points: the mean over drug-dose treatments of the mean absolute error of their rows.",
+  "also": "row-level MAE; by dose; by block; S and G2/M are not modelled separately",
+  "uncertainty": "Paired differences with a two-way cluster bootstrap over held-out scaffold groups and donor groups (2,000 draws), 95% percentile interval.",
+  "prediction_interval": "Split conformal from development out-of-fold residuals, by dose: 80% and 95% intervals. Empirical coverage is reported on the reserved test.",
+  "withholding": "A prediction is withheld, with the reason shown, when: the exposure is not 24 hours; the dose is outside 0.05 to 5 uM; the structure does not parse or has no organic parent; the nearest training drug's Tanimoto similarity is below the 10th percentile of that quantity among development held-out drugs; the expression file covers under 80% of the model's genes; or the cell profile's distance to the training lines is above the 90th percentile of that quantity among development held-out lines. Thresholds are fixed at the freeze. The withholding rate and the error on answered and withheld rows are both reported."
+ },
+ "scale": {
+  "counts_recorded_at_each_checkpoint": [
+   "profiles available in the release, profiles passing the release QC, unique profiles actually used",
+   "aggregated training rows (well x cell line) and conditions (drug x dose x cell line)",
+   "drugs, scaffold groups, cell lines, donor groups, wells, plates, studies"
+  ],
+  "unique_profiles_used": "For the response model: the deduplicated treated and vehicle profiles behind the development rows it was fitted on. For the profile-level stage: profiles passed through at least one optimiser step, counted once however many epochs. The two are reported separately and never added.",
+  "inherited": "No inherited weights are used by the response model. tahoe-cell-state-1 contributed the phase rule and per-cell scores for 381 wells; its training is listed separately.",
+  "modalities": "RNA profiles and imaged cells are counted in separate columns.",
+  "curves": "Development error against (a) cells per well, by thinning treated and vehicle counts of the training rows binomially, and (b) the number of independent training drugs, cell lines and plates, three seeds each.",
+  "profile_level_stage": "A denoising autoencoder on single-cell profiles streamed from the release in bounded chunks, restricted to development drugs and development cell lines plus the vehicle wells' development lines. It is the unit measured by the CPU pilot and the GPU benchmark: unique profiles per hour, data-loading and optimiser time separately, peak memory."
+ },
+ "final_test": {
+  "freeze": "The selected model, the strongest baseline, hyperparameters, conformal quantiles and withholding thresholds are fitted on the whole development block and written to a checkpoint whose sha256 is recorded before the reserved rows are assembled.",
+  "once": "The reserved test is scored once. Primary: selected model minus strongest baseline, treatment-macro MAE, with the two-way bootstrap interval. If the selected model is the strongest baseline, the test reports it against no_change.",
+  "reported_split": "Reserved rows are also reported by wells scored before the freeze and wells first scored after it.",
+  "independent_study": "None is opened in this experiment. The reserved block is a within-study test: same laboratory, plates and assay. An independent study (candidate by metadata: MIX-Seq) would be opened only after this checkpoint is frozen, and only for drug and cell pairs outside training. sci-Plex 3 and CTRPv2 stay sealed."
+ },
+ "external_comparison": "A released foundation model whose corpus lists Tahoe-100M has seen these outcomes in training; it is compared only if that overlap can be removed, otherwise the comparison is recorded as not run.",
+ "limits": [
+  "One study, one exposure, three doses; 45 cell lines qualify.",
+  "The cycling fraction is an RNA-derived estimate.",
+  "Pooled wells: cells are assigned to lines by genotype; misassignment adds noise.",
+  "Research use only; nothing here is a treatment recommendation."
+ ]
+}

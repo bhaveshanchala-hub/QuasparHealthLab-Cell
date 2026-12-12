@@ -1,0 +1,66 @@
+{
+ "format": "qhl-cycle-response-morphology/1",
+ "experiment_id": "cycle-response-1",
+ "made_utc": "2026-12-05T04:54:04Z",
+ "modality": "imaging (Cell Painting, U2OS); counted separately from RNA profiles",
+ "source": {
+  "dataset": "JUMP Cell Painting cpg0016, compound plates",
+  "license": "CC0 1.0",
+  "profiles_url": "https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/profiles_assembled/COMPOUND/v1.0a/profiles_var_mad_int_featselect_harmony.parquet",
+  "profiles_bytes": 2833497663,
+  "profiles_sha256": "85c2af21852866418d9cacbf7483c98d93001e3818b8527e810381ce6894735f",
+  "compound_table_url": "https://raw.githubusercontent.com/jump-cellpainting/datasets/main/metadata/compound.csv.gz",
+  "compound_table_sha256": "8885960e92ebd99eb33699a79129f517e668d78dd94f0d7478d39c9825bd3c0a",
+  "what": "well-level CellProfiler profiles, feature-selected and batch-corrected by the consortium; no images and no single-cell tables were downloaded"
+ },
+ "counts": {
+  "well_profiles_in_file": 803853,
+  "well_profiles_used": 803853,
+  "plates": 1713,
+  "sources": 10,
+  "features": 737,
+  "compounds_with_a_profile": 115795,
+  "compounds_with_an_eligible_structure": 115642,
+  "compounds_left_out_scaffold_shared_with_a_tahoe_drug": 3525,
+  "compounds_in_the_fit": 112117,
+  "scaffold_groups_in_the_fit": 75005,
+  "median_wells_per_compound": 5.0,
+  "imaged_cells": "not counted: this file carries no per-well cell count. The consortium states about 1.53 billion single-cell profiles for the whole compound screen; that figure was not recomputed and is not a QHL training count."
+ },
+ "model": {
+  "input": "Morgan fingerprint, radius 2, 2048 bits (the response model's)",
+  "target": "first 64 principal components of the standardised compound profile",
+  "variance_explained_by_components": 0.84592013761774,
+  "ridge_settings_tried": [
+   {
+    "alpha": 10.0,
+    "held_out_r2_all_components": 0.02834740521569734,
+    "held_out_r2_first_8": 0.041673536147735946
+   },
+   {
+    "alpha": 100.0,
+    "held_out_r2_all_components": 0.03396688075111032,
+    "held_out_r2_first_8": 0.0473808060342128
+   },
+   {
+    "alpha": 1000.0,
+    "held_out_r2_all_components": 0.040332585054771,
+    "held_out_r2_first_8": 0.05275394435162506
+   },
+   {
+    "alpha": 10000.0,
+    "held_out_r2_all_components": 0.0275499117522785,
+    "held_out_r2_first_8": 0.03540215677514802
+   },
+   {
+    "alpha": 100000.0,
+    "held_out_r2_all_components": 0.009547896307752879,
+    "held_out_r2_first_8": 0.01221384945644921
+   }
+  ],
+  "selected_alpha": 1000.0,
+  "held_out": "one tenth of JUMP scaffold groups, by a fixed hash; no Tahoe information",
+  "tahoe_drugs_embedded": 374
+ },
+ "seconds": 141.4
+}

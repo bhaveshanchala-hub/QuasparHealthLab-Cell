@@ -1,0 +1,119 @@
+{
+ "format": "qhl-vaccine-feasibility-audit/1",
+ "made_utc": "2026-12-07T02:36:44Z",
+ "design": {
+  "format": "qhl-vaccine-feasibility/1",
+  "question": "Given a patient's candidate neoantigens, can a method rank the ones recognized by the patient's own T cells into a small test budget?",
+  "distinct_from": "helios-response-1 (gene-expression change after an idiotype DNA vaccine). That study asks what changed after vaccination; this asks which candidates to test first.",
+  "benchmark": "TESLA (Tumor neoantigen SELection Alliance), Wells et al., Cell 2020.",
+  "public_marginals": {
+   "patients": 6,
+   "candidates": 608,
+   "validated_immunogenic": 37
+  },
+  "truth_label": "candidate recognized by autologous T cells in the consortium's assay (binary).",
+  "split_discipline": "Keep each patient whole. A patient's candidates never straddle a train/test split, because HLA genotype and TCR repertoire are patient-level confounders. Evaluation is per patient (and leave-one-patient-out for any fitted ranker).",
+  "budget": {
+   "per_patient_tests": 3,
+   "metric": "recognized candidates recovered within the top-BUDGET by score",
+   "ties": "resolved by expectation at the budget boundary, so no method is flattered by an arbitrary tie-break",
+   "reference": "closed-form random-pick expectation and the per-patient recognized-candidate ceiling"
+  },
+  "comparison": "paired, patient-clustered bootstrap of method-minus-baseline recovery; report every one of the 6 patients, not only the aggregate.",
+  "access_and_license": {
+   "table_s4": "Elsevier / NIH-PMC supplementary; not redistributed.",
+   "synapse": "syn21048999, controlled access under a data-use agreement; not downloaded here.",
+   "local_only": "any obtained data lives under .data-cache/ (git-ignored); never committed.",
+   "expected_fields": [
+    "patient",
+    "candidate",
+    "recognized",
+    "scores.<method> per candidate"
+   ]
+  },
+  "separability": {
+   "obtainable_table": "TESLA Table S4 (licensed supplementary; used locally, never committed)",
+   "inputs_present": [
+    "NETMHC_PAN_BINDING_AFFINITY",
+    "MEASURED_BINDING_AFFINITY",
+    "TUMOR_ABUNDANCE",
+    "BINDING_STABILITY",
+    "FRAC_HYDROPHOBIC",
+    "AGRETOPICITY",
+    "FOREIGNNESS",
+    "MUTATION_POSITION",
+    "PEP_LEN",
+    "NUMBER_PREDICTING"
+   ],
+   "outcome_present": "VALIDATED",
+   "key": [
+    "PATIENT_ID",
+    "PMHC"
+   ],
+   "inputs_separable_from_outcome": true,
+   "retrospective_benchmark_feasible": true,
+   "missing_partner_inputs_for_retrospective": [],
+   "missing_partner_inputs_for_prospective": [
+    "per-patient 4-digit HLA genotype for a new patient (S4 covers only the 6 TESLA patients)",
+    "a fresh autologous T-cell recognition assay to generate the truth label for new candidates",
+    "raw candidate enumeration from tumor/normal sequencing (controlled Synapse syn21048999), to rank candidates the consortium did not synthesize"
+   ]
+  },
+  "panel_reconstruction_and_comparator": {
+   "panel_size": 10,
+   "order_key": "PMHC",
+   "reconstruction_rule": "consecutive non-overlapping panels by candidate id; partial remainder dropped; outcome-blind (never reads VALIDATED)",
+   "comparator_input": "NETMHC_PAN_BINDING_AFFINITY",
+   "comparator_direction": "ascending affinity",
+   "budget": 3,
+   "binder_floor_nm": 500.0,
+   "outcome_column": "VALIDATED",
+   "untested": "unknown; never scored as negative",
+   "reported": [
+    "hits_in_three",
+    "known_positives_missed",
+    "complete_misses_panels_with_positive_but_zero_recovered",
+    "abstentions",
+    "denominators"
+   ]
+  },
+  "shadow_mode": {
+   "name": "shadow-mode adoption",
+   "stage_1_shadow": "For each new patient, the ranker produces its top-BUDGET list but it does NOT change which candidates are synthesized or tested. The list is sealed and logged.",
+   "stage_2_compare": "Once the recognition assay reads out, compare the sealed top-BUDGET to the outcome and to the locked MHC-I-binding comparator on the same candidates, per patient, reporting hits-in-BUDGET, positives missed, and abstentions.",
+   "graduation_criteria": "Pre-registered before stage 1: a minimum number of shadow patients, and the ranker must not be worse than the locked comparator on recovered positives across those patients (paired, patient-clustered), with abstention honoured as 'no confident pick' rather than a forced spend.",
+   "stop_rules": "Any patient where the ranker would have displaced a tested positive it ranked below the budget is logged as a near-miss; a run of near-misses halts graduation.",
+   "never": "The shadow ranker never influences a real selection decision before graduation, and a graduated ranker still reports per patient, never a single collapsed score."
+  },
+  "gpu": {
+   "gpu_needed_for_this_benchmark": false,
+   "why": "the comparator is a sort of 608 rows and the panel metrics are counts; CPU is instant.",
+   "if_a_future_ranker_needed_a_gpu": {
+    "trigger": "only a learned sequence/structure ranker evaluated by leave-one-patient-out over more patients than TESLA provides",
+    "before_renting": "a named comparison, the CPU result to beat, and a spending cap the user approves in advance",
+    "rented_now": false
+   }
+  }
+ },
+ "design_sha256": "4e0782fe893b60432705d211415294927ac343aec1aa431be3001cd152877365",
+ "feasibility": {
+  "n_patients": 6,
+  "n_candidates": 608,
+  "n_positives": 37,
+  "base_recognition_rate": 0.0609,
+  "random_pick_expected_total_recovered_even_spread": 1.095,
+  "power_notes": [
+   "The resampling unit is the patient, so the paired method-minus-baseline comparison has 6 units. A 95% interval from 6 clustered values is wide; a one- or two-patient swing moves it substantially.",
+   "The base recognition rate is 37/608 = 0.061. At a budget of 3 per patient, blind random picking is expected to recover about 1.1 recognized candidates across the whole cohort if positives were spread evenly; they are not spread evenly, so per-patient ceilings differ and some patients cap the budget.",
+   "Positives are concentrated in a subset of patients (public reporting), so cohort-level means are driven by those patients and a leave-one-patient-out view can swing hard."
+  ],
+  "verdict": "Retrospectively illustrative, not powered to certify a ranker. TESLA can show, per patient, whether a method's top-3 would have recovered the recognized candidates, and that picture is worth showing. But with 6 patients the paired comparison cannot establish that one method beats a strong baseline with any useful confidence. Treat it as a case series, report every patient, and do not collapse it to a single win/lose number.",
+  "what_would_strengthen_it": [
+   "More patients (the limiting axis), not more candidates per patient.",
+   "A pre-registered single baseline (e.g. best predicted MHC-I binding rank) so the comparison is one paired contrast, not a search over baselines.",
+   "Per-patient reporting with the recognized-candidate ceiling shown next to each method.",
+   "An explicit abstention option: a patient with no candidate above a registered score floor is reported as 'no confident pick', not forced to spend the budget."
+  ]
+ },
+ "committed_data": "none; this is a design + planner + synthetic demonstration only"
+}

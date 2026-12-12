@@ -1,0 +1,102 @@
+{
+ "format": "qhl-evidence-library-receipt/1",
+ "library_version": "1.0.0",
+ "built": "2026-12-10",
+ "input_files": [
+  {
+   "file": "claims_A.json",
+   "n": 36
+  },
+  {
+   "file": "claims_B1.json",
+   "n": 18
+  },
+  {
+   "file": "claims_B2.json",
+   "n": 18
+  },
+  {
+   "file": "claims_C1.json",
+   "n": 18
+  },
+  {
+   "file": "claims_C2.json",
+   "n": 18
+  },
+  {
+   "file": "claims_D1.json",
+   "n": 18
+  },
+  {
+   "file": "claims_D2.json",
+   "n": 18
+  }
+ ],
+ "counts": {
+  "claims_drafted": 144,
+  "claims_dropped": 1,
+  "literature_claims_verified": 143,
+  "pathway_claims_verified": 6,
+  "claims_added_and_verified": 149,
+  "distinct_publications": 136,
+  "distinct_study_families": 132,
+  "families_with_more_than_one_publication": 6,
+  "primary_research_claims": 134,
+  "review_or_secondary_claims": 15,
+  "claims_with_contradictory_findings_recorded": 87,
+  "contradictory_findings_recorded": 124,
+  "contradictory_findings_with_a_pubmed_resolved_source": 124,
+  "contradictory_citations_that_did_not_resolve": 0,
+  "by_domain": {
+   "tumor_genetics_expression": 18,
+   "rna_protein_measurement": 18,
+   "tumor_heterogeneity": 18,
+   "antigen_presentation": 20,
+   "immune_recognition": 20,
+   "tumor_microenvironment": 19,
+   "immune_response_measurement": 18,
+   "clinical_endpoints": 18
+  },
+  "by_publication_type": {
+   "primary_research": 134,
+   "review": 4,
+   "meta_analysis": 2,
+   "consensus_guideline": 3,
+   "database_resource": 6
+  },
+  "by_evidence_strength": {
+   "established": 23,
+   "replicated": 40,
+   "single_study": 69,
+   "contested": 8,
+   "preliminary": 9
+  },
+  "dropped_by_reason": {
+   "duplicate_quote_same_publication": 1
+  },
+  "europe_pmc_second_source": {
+   "publications_checked": 136,
+   "found": 136,
+   "doi_agrees": 135,
+   "doi_absent_in_pubmed_supplied_by_europe_pmc": 1,
+   "title_agrees": 136
+  },
+  "statement_fidelity_second_reader": {
+   "statements_checked": 143,
+   "supported_by_quotation": 97,
+   "supported_by_abstract_beyond_quotation": 17,
+   "revised": 29,
+   "not_checked": 0
+  }
+ },
+ "dropped": [
+  {
+   "id": "pres_hla_loh_frequent_in_nsclc_immune_escape",
+   "file": "claims_B2.json",
+   "pmid": "29107330",
+   "reason": "duplicate_quote_same_publication",
+   "detail": "same quote as hla_loh_frequent_in_nsclc_immune_escape"
+  }
+ ],
+ "library_sha256": "6a4fdec905fd7b34c34f5f1351e053034e2b653987b9ccb71d6813d0696cfe79"
+}

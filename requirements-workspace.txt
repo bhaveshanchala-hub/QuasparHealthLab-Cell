@@ -1,0 +1,10 @@
+# Minimal install for the experiment workspace and its Compare tab:
+#   python src/workspace.py serve
+# Enough for a fresh clone, the synthetic example, the published GDSC2 import,
+# and the frozen research weights with their public PRISM 19Q4 and DepMap 24Q4
+# inputs. rdkit also installs Pillow. No GPU or training package is needed.
+# Model training, the Tahoe-100M streaming import and the literature benchmark
+# need the full requirements.txt.
+duckdb==1.4.1
+numpy==1.26.4
+rdkit==2024.9.6

@@ -1,0 +1,279 @@
+{
+  "label": "SYNTHETIC-cd4",
+  "n_patients": 6,
+  "n_candidates": 97,
+  "n_responders": 58,
+  "budget": 3,
+  "binder_floor_nm": 500.0,
+  "lock_digest": "21d872037dff4d9c39457bf47eafddda2d7691b363e0d6ce60700416ffb4ee24",
+  "lock_verified": true,
+  "ceiling_at_3_patients": 6,
+  "coverage_at_3": {
+    "A_binding": 6,
+    "B_pretreatment": 6,
+    "C_plus_published": 6
+  },
+  "abstentions": {
+    "A_binding": 0,
+    "B_pretreatment": 0,
+    "C_plus_published": 0
+  },
+  "contrasts_vs_binding": {
+    "B_pretreatment": {
+      "vs": "A_binding",
+      "gained_patients": [],
+      "lost_patients": [],
+      "bootstrap": {
+        "mean_per_patient": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "per_patient_diffs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "n_patients": 6
+      }
+    },
+    "C_plus_published": {
+      "vs": "A_binding",
+      "gained_patients": [],
+      "lost_patients": [],
+      "bootstrap": {
+        "mean_per_patient": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "per_patient_diffs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "n_patients": 6
+      }
+    }
+  },
+  "changed_pick_case": {
+    "patient": "SYNTH-01",
+    "B_picks": [
+      "SYNTH-01-18",
+      "SYNTH-01-17",
+      "SYNTH-01-19"
+    ],
+    "C_picks": [
+      "SYNTH-01-19",
+      "SYNTH-01-07",
+      "SYNTH-01-13"
+    ],
+    "added_by_published": [
+      "SYNTH-01-07",
+      "SYNTH-01-13"
+    ],
+    "removed_by_published": [
+      "SYNTH-01-18",
+      "SYNTH-01-17"
+    ],
+    "B_hit": 1,
+    "C_hit": 1,
+    "verdict": "no net effect on hit (changed which candidate, not whether a responder was picked)"
+  },
+  "mcid_abs_coverage_rate": 0.1,
+  "per_patient": {
+    "A_binding": {
+      "SYNTH-01": {
+        "picks": [
+          "SYNTH-01-03",
+          "SYNTH-01-13",
+          "SYNTH-01-01"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-02": {
+        "picks": [
+          "SYNTH-02-11",
+          "SYNTH-02-17",
+          "SYNTH-02-06"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-03": {
+        "picks": [
+          "SYNTH-03-00",
+          "SYNTH-03-09",
+          "SYNTH-03-11"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 2
+      },
+      "SYNTH-04": {
+        "picks": [
+          "SYNTH-04-04",
+          "SYNTH-04-14",
+          "SYNTH-04-15"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-05": {
+        "picks": [
+          "SYNTH-05-00",
+          "SYNTH-05-01",
+          "SYNTH-05-02"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-06": {
+        "picks": [
+          "SYNTH-06-09",
+          "SYNTH-06-03",
+          "SYNTH-06-07"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 2
+      }
+    },
+    "B_pretreatment": {
+      "SYNTH-01": {
+        "picks": [
+          "SYNTH-01-18",
+          "SYNTH-01-17",
+          "SYNTH-01-19"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-02": {
+        "picks": [
+          "SYNTH-02-11",
+          "SYNTH-02-04",
+          "SYNTH-02-17"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-03": {
+        "picks": [
+          "SYNTH-03-10",
+          "SYNTH-03-07",
+          "SYNTH-03-11"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 2
+      },
+      "SYNTH-04": {
+        "picks": [
+          "SYNTH-04-15",
+          "SYNTH-04-14",
+          "SYNTH-04-10"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-05": {
+        "picks": [
+          "SYNTH-05-00",
+          "SYNTH-05-02",
+          "SYNTH-05-01"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-06": {
+        "picks": [
+          "SYNTH-06-09",
+          "SYNTH-06-07",
+          "SYNTH-06-03"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 2
+      }
+    },
+    "C_plus_published": {
+      "SYNTH-01": {
+        "picks": [
+          "SYNTH-01-19",
+          "SYNTH-01-07",
+          "SYNTH-01-13"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 2
+      },
+      "SYNTH-02": {
+        "picks": [
+          "SYNTH-02-06",
+          "SYNTH-02-11",
+          "SYNTH-02-04"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-03": {
+        "picks": [
+          "SYNTH-03-00",
+          "SYNTH-03-10",
+          "SYNTH-03-07"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 2
+      },
+      "SYNTH-04": {
+        "picks": [
+          "SYNTH-04-12",
+          "SYNTH-04-04",
+          "SYNTH-04-15"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-05": {
+        "picks": [
+          "SYNTH-05-00",
+          "SYNTH-05-13",
+          "SYNTH-05-02"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 3
+      },
+      "SYNTH-06": {
+        "picks": [
+          "SYNTH-06-09",
+          "SYNTH-06-07",
+          "SYNTH-06-03"
+        ],
+        "hit": 1,
+        "abstained": false,
+        "n_responders_in_picks": 2
+      }
+    }
+  },
+  "WARNING": "SYNTHETIC fixture: reproduces only Ott 2017 public marginals (6 patients; cd8 arm 91 candidates/15 responders; cd4 arm 97/58). Per-patient split, feature values, and response labels are invented. This demonstrates the harness and the table format; it is NOT evidence."
+}

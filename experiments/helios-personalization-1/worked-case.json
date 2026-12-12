@@ -1,0 +1,102 @@
+{
+ "label": "DEVELOPMENT evidence (Tahoe-100M); not an independent confirmation",
+ "panel_id": "A-p03-5uM-CVCL_0320-01",
+ "cell_line": "CVCL_0320",
+ "category": "familiar_compound_unseen_line",
+ "gene": "FOS",
+ "dose_uM": 5.0,
+ "direction": "decrease",
+ "effect_unit": "difference in log2(1 + counts per 10,000), treated minus plate vehicle mean",
+ "rows": [
+  {
+   "compound": "AZD1390",
+   "measured_effect": -1.1773,
+   "measured_rank": 1,
+   "candidate_only_pred": -0.4577,
+   "candidate_only_rank": 1,
+   "cell_interaction_pred": -0.5484,
+   "cell_interaction_rank": 2
+  },
+  {
+   "compound": "EX229",
+   "measured_effect": -0.9844,
+   "measured_rank": 2,
+   "candidate_only_pred": -0.4178,
+   "candidate_only_rank": 2,
+   "cell_interaction_pred": -0.5686,
+   "cell_interaction_rank": 1
+  },
+  {
+   "compound": "Afatinib",
+   "measured_effect": -0.9421,
+   "measured_rank": 3,
+   "candidate_only_pred": -0.1161,
+   "candidate_only_rank": 4,
+   "cell_interaction_pred": -0.1708,
+   "cell_interaction_rank": 4
+  },
+  {
+   "compound": "Tubulin inhibitor 6",
+   "measured_effect": -0.5724,
+   "measured_rank": 4,
+   "candidate_only_pred": -0.1448,
+   "candidate_only_rank": 3,
+   "cell_interaction_pred": -0.2326,
+   "cell_interaction_rank": 3
+  },
+  {
+   "compound": "Irinotecan",
+   "measured_effect": -0.3572,
+   "measured_rank": 5,
+   "candidate_only_pred": 0.0515,
+   "candidate_only_rank": 6,
+   "cell_interaction_pred": -0.0375,
+   "cell_interaction_rank": 5
+  },
+  {
+   "compound": "LY-2584702 (tosylate salt)",
+   "measured_effect": -0.2677,
+   "measured_rank": 6,
+   "candidate_only_pred": 0.2142,
+   "candidate_only_rank": 8,
+   "cell_interaction_pred": 0.1591,
+   "cell_interaction_rank": 7
+  },
+  {
+   "compound": "TAK-901",
+   "measured_effect": -0.1358,
+   "measured_rank": 7,
+   "candidate_only_pred": 0.9952,
+   "candidate_only_rank": 10,
+   "cell_interaction_pred": 0.7717,
+   "cell_interaction_rank": 10
+  },
+  {
+   "compound": "Minodronic acid",
+   "measured_effect": -0.0808,
+   "measured_rank": 8,
+   "candidate_only_pred": 0.0372,
+   "candidate_only_rank": 5,
+   "cell_interaction_pred": -0.0151,
+   "cell_interaction_rank": 6
+  },
+  {
+   "compound": "AT7519",
+   "measured_effect": 0.0018,
+   "measured_rank": 9,
+   "candidate_only_pred": 0.1976,
+   "candidate_only_rank": 7,
+   "cell_interaction_pred": 0.1769,
+   "cell_interaction_rank": 8
+  },
+  {
+   "compound": "PF-06260933",
+   "measured_effect": 0.0853,
+   "measured_rank": 10,
+   "candidate_only_pred": 0.3234,
+   "candidate_only_rank": 9,
+   "cell_interaction_pred": 0.283,
+   "cell_interaction_rank": 9
+  }
+ ]
+}

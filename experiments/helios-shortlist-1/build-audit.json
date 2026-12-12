@@ -1,0 +1,8 @@
+{
+ "panel_rows": 21860,
+ "train_rows": 27815,
+ "benchmark_genes": 1001,
+ "panels_with_all_ten": 2186,
+ "training_treatments": 867,
+ "training_lines": 29
+}

@@ -1,0 +1,61 @@
+{
+  "assay": {
+    "assay": "CellTiter-Glo (ATP luminescence)",
+    "dose_series": "16 concentrations, twofold dilution from the compound's top concentration, in duplicate",
+    "exposure_h": 72,
+    "plate": "1,536-well",
+    "source": "Seashore-Ludlow B et al., Cancer Discov 2015;5(11):1210-23 (PMID 26482930); Rees MG et al., Nat Chem Biol 2016;12(2):109-16 (PMID 26656090)"
+  },
+  "endpoints": [
+    {
+      "kind": "viability",
+      "note": "percent viability per concentration (cpd_pred_pv, cpd_avg_pv) and curve summaries (area_under_curve, apparent_ec50_umol); never read",
+      "status": "reserved",
+      "timing": "post_treatment"
+    }
+  ],
+  "files": [],
+  "format": "qhl-study-manifest/1",
+  "manifest_sha256": "4121e3f9c59cb6449e61757ee9940b77a763495c42d653f8f1f656934445f92e",
+  "manifest_version": 1,
+  "outcomes_read": false,
+  "release": "v2.0_2015_ctd2_expanded",
+  "reserved": {
+    "column_prefixes": [
+      "auc",
+      "ec50",
+      "ic50",
+      "pv_",
+      "viability"
+    ],
+    "columns": [
+      "cpd_pred_pv",
+      "cpd_avg_pv",
+      "area_under_curve",
+      "apparent_ec50_umol",
+      "pred_pv_high_conc",
+      "raw_value_log2",
+      "bsub_value_log2",
+      "dmso_zscore_log2",
+      "cpd_expt_avg_log2",
+      "p1_center",
+      "p2_slope",
+      "p3_total_decline",
+      "p4_baseline"
+    ],
+    "files": [
+      "v20.data.curves_post_qc.txt",
+      "v20.data.per_cpd_post_qc.txt",
+      "v20.data.per_cpd_pre_qc.txt",
+      "v20.data.per_cpd_avg.txt",
+      "v20.data.per_cpd_well.txt"
+    ]
+  },
+  "role": "reserved_confirmation",
+  "role_reason": "registered before any file of the study was read. Outcomes unopened; usable to confirm a checkpoint frozen before opening, on donors the checkpoint never saw. Public data: unopened by QHL, not blinded to the field.",
+  "source": {
+    "canonical_url": "https://ctd2-data.nci.nih.gov/Public/Broad/CTRPv2.0_2015_ctd2_ExpandedDataset/",
+    "publications": "Seashore-Ludlow B et al., Cancer Discov 2015;5(11):1210-23 (PMID 26482930); Rees MG et al., Nat Chem Biol 2016;12(2):109-16 (PMID 26656090)"
+  },
+  "study": "CTRP"
+}

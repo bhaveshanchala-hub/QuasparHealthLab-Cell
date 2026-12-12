@@ -1,0 +1,44 @@
+{
+  "experiment_id": "qhl-cell-pick-2",
+  "builds_on": "qhl-cell-pick-1 (commit d49cfba)",
+  "one_line": "Make the middle-dose cell-pick model runnable by a researcher from an upload, test whether the middle-dose advantage is real and survives scrutiny, and prepare an independent blind test.",
+  "research_use_only": "PRISM Repurposing cell-line drug-response (development data); not a treatment recommendation.",
+  "standing_constraints": [
+    "Keep prompts out of Git.",
+    "Keep IMPROVE outcomes sealed; paid compute on hold; sci-Plex 3 and CTRPv2 sealed; TESLA Table S4 licensed and git-ignored under .data-cache/.",
+    "Production default unchanged pending independent evidence.",
+    "Develop only on branch claude/helios-case-workflow; PR #26 stays draft."
+  ],
+  "data": {
+    "source": "PRISM Repurposing 19Q4 secondary HTS002, replicate-collapsed log2 fold change vs DMSO (lower = stronger kill)",
+    "expression": "DepMap 24Q4 OmicsExpressionProteinCodingGenesTPMLogp1, log2(TPM+1), 19193 genes; gene id = 'SYMBOL (ENTREZ)'",
+    "split": "locked: train = 263 donor groups; val_donor = 66 groups / 67 cells; fit on the 263 train groups only",
+    "doses": {"code0": "~10 uM", "code2": "~0.625 uM (middle)", "code4": "~0.039 uM"}
+  },
+  "part1_exportable_model": {
+    "goal": "A researcher uploads a coded pretreatment profile, chooses ten supported compounds, and gets three reproducible picks before any outcome is opened.",
+    "export": "dose-independent FamilyFit E2 bundle: per-compound screened-gene weights (w_X, w_Xz), standardization (x_mu/x_sd/x_med), column means, z params, dose_median[code], code_to_dose[code]; plus gene_ids, compound ids (broad_id), units, encoder version, SHA-256 of arrays and gene ids.",
+    "coverage_rule": "the bundle serializes a model for every compound eligible at ANY of doses {0,2,4} (the fit pools all doses, so it is dose-independent); code_to_dose falls back to the deterministic per-code uM so the model predicts at any supported code.",
+    "determinism": "picks quantize predictions to 1e-9 before ranking (ties below measurable resolution broken by panel position), so the three picks are identical in the training run, the exported bundle, and any other machine.",
+    "reproduction": "a fresh process importing no training code and reading no outcome reads a held-out profile and ten compounds from files, re-derives every prediction and the three picks, and reports the largest numerical difference and the number of shortlist mismatches across every eligible saved panel at each dose.",
+    "my_case": "the same inference path (cell_pick_predict) feeds the My-case comparison.",
+    "edge_cases": "missing genes (imputed to the training median and counted), unfamiliar compounds (reported unsupported), unsupported doses (NaN -> unsupported), and a clean-install path that needs only numpy + stdlib."
+  },
+  "part2_does_middle_dose_differ": {
+    "label": "POST HOC: the three-dose contrast was not in the cell-pick-1 pre-registration.",
+    "design": "restrict to (cell, compound) pairs measured at all three doses; build ONE set of ten-compound panels from that common pool (identical donors and panels across doses); report the coverage cost of the restriction.",
+    "estimand": "whether the cell RNA's advantage over the drug-and-dose baseline (donor-macro mean measured log2FC of the 3 picks, lower = better) is MORE negative at the middle dose than at each other dose; paired cluster bootstrap over donor groups; Bonferroni adjustment for the two comparisons (dose2 vs dose0, dose2 vs dose4).",
+    "reporting": "mean response of the three picks reported separately from the fraction of panels with an active pick (<= -1.0 log2FC); for that fraction, count panels that gained vs lost a hit when the RNA changed the picks."
+  },
+  "part3_scrutiny": {
+    "replicate_rescoring": "keep selections fixed and rescore on independent replicate measurements where available; report how many panels have sufficient repeats and the exact missing file names if not.",
+    "leverage": "leave-one-donor-out and leave-one-drug-out jackknife of the advantage; report whether any single donor or drug accounts for most of the gain.",
+    "wrong_donor_audit": "the pre-registered wrong-donor control's Sattolo shuffle pools singleton lineages; count how many eval cells actually received a DIFFERENT donor of the SAME lineage, and re-estimate expression vs wrong-donor on that genuine subset."
+  },
+  "part4_independent_test": {
+    "method": "metadata only; identify an untouched viability study or partner cohort with compatible doses, known compounds, pretreatment profiles, and genuinely new donors; give exact eligible counts or name the missing fields.",
+    "mcid": "before requesting outcomes, specify the smallest improvement a lab would consider worth measuring RNA for (the minimal clinically/experimentally important difference), with its rationale.",
+    "sealed": "reserved outcomes stay sealed; paid compute on hold."
+  },
+  "finish": "a tested commit and three plain answers: (1) can another lab reproduce the three picks from an upload? (2) how large and repeatable is the benefit of using the right cell? (3) what can we now test blind?"
+}

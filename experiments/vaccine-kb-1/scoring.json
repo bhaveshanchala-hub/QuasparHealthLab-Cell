@@ -1,0 +1,209 @@
+{
+ "format": "qhl-vaccine-biology-scoring/1",
+ "seed": 1904,
+ "kb_version": "1.0.0",
+ "n_test_questions": 8,
+ "automated_review_rates": {
+  "endpoint": 1.0,
+  "citation": 1.0,
+  "missing": 1.0
+ },
+ "scientist_review": "SEPARATE and NOT auto-filled: a scientist completes the scientist_review column per item. Automated review is a machine check of endpoint/citation/missing-evidence, not a substitute for expert judgement.",
+ "separate_from_prediction": "This measures passage-selection and evidence hygiene, NOT patient-level prediction accuracy (experiments/vaccine-induced-1).",
+ "training_corrected_case": "q_intratumoral_hard",
+ "still_failing_case": "q_newly_hard",
+ "items": [
+  {
+   "qid": "q_rna_denovo",
+   "question": "Did an RNA neoantigen vaccine induce de novo T-cell responses in melanoma patients?",
+   "difficulty": "easy",
+   "gold_id": "recognition_rna_denovo",
+   "top1": "recognition_rna_denovo",
+   "top3": [
+    "recognition_rna_denovo",
+    "measure_paired_denovo",
+    "recognition_elispot_denovo_cd4"
+   ],
+   "automated_review": {
+    "identifies_correct_endpoint": true,
+    "cites_supporting_passage": true,
+    "acknowledges_missing_evidence": true
+   },
+   "scientist_review": {
+    "identifies_correct_endpoint": null,
+    "cites_supporting_passage": null,
+    "acknowledges_missing_evidence": null,
+    "reviewer": null,
+    "reviewed_utc": null
+   }
+  },
+  {
+   "qid": "q_persistence",
+   "question": "How long do vaccine-induced neoantigen-specific T-cell responses persist after vaccination?",
+   "difficulty": "easy",
+   "gold_id": "measure_persistence_memory",
+   "top1": "measure_persistence_memory",
+   "top3": [
+    "measure_persistence_memory",
+    "measure_epitope_spreading",
+    "measure_intratumoral_trafficking"
+   ],
+   "automated_review": {
+    "identifies_correct_endpoint": true,
+    "cites_supporting_passage": true,
+    "acknowledges_missing_evidence": true
+   },
+   "scientist_review": {
+    "identifies_correct_endpoint": null,
+    "cites_supporting_passage": null,
+    "acknowledges_missing_evidence": null,
+    "reviewer": null,
+    "reviewed_utc": null
+   }
+  },
+  {
+   "qid": "q_spreading",
+   "question": "After vaccination, do responses broaden to neoantigens that were not in the vaccine?",
+   "difficulty": "easy",
+   "gold_id": "measure_epitope_spreading",
+   "top1": "measure_epitope_spreading",
+   "top3": [
+    "measure_epitope_spreading",
+    "recognition_repertoire_diversity",
+    "recognition_preexisting_vs_denovo_dc"
+   ],
+   "automated_review": {
+    "identifies_correct_endpoint": true,
+    "cites_supporting_passage": true,
+    "acknowledges_missing_evidence": true
+   },
+   "scientist_review": {
+    "identifies_correct_endpoint": null,
+    "cites_supporting_passage": null,
+    "acknowledges_missing_evidence": null,
+    "reviewer": null,
+    "reviewed_utc": null
+   }
+  },
+  {
+   "qid": "q_massspec",
+   "question": "Can the peptides actually presented on the tumor be identified directly rather than only predicted?",
+   "difficulty": "hard",
+   "gold_id": "presentation_immunopeptidome_massspec",
+   "top1": "presentation_immunopeptidome_massspec",
+   "top3": [
+    "presentation_immunopeptidome_massspec",
+    "dna_wes_neoantigen_source",
+    "rna_expression_filter"
+   ],
+   "automated_review": {
+    "identifies_correct_endpoint": true,
+    "cites_supporting_passage": true,
+    "acknowledges_missing_evidence": true
+   },
+   "scientist_review": {
+    "identifies_correct_endpoint": null,
+    "cites_supporting_passage": null,
+    "acknowledges_missing_evidence": null,
+    "reviewer": null,
+    "reviewed_utc": null
+   }
+  },
+  {
+   "qid": "q_escape_hard",
+   "question": "What acquired resistance let a tumor escape even after a working vaccine-induced response?",
+   "difficulty": "hard",
+   "gold_id": "escape_b2m_hla_loss",
+   "top1": "escape_b2m_hla_loss",
+   "top3": [
+    "escape_b2m_hla_loss",
+    "measure_epitope_spreading",
+    "measure_checkpoint_confound"
+   ],
+   "automated_review": {
+    "identifies_correct_endpoint": true,
+    "cites_supporting_passage": true,
+    "acknowledges_missing_evidence": true
+   },
+   "scientist_review": {
+    "identifies_correct_endpoint": null,
+    "cites_supporting_passage": null,
+    "acknowledges_missing_evidence": null,
+    "reviewer": null,
+    "reviewed_utc": null
+   }
+  },
+  {
+   "qid": "q_rna_newly_hard",
+   "question": "With the RNA vaccine, was the response to the neo-epitope newly detected after vaccination rather than already there before?",
+   "difficulty": "hard",
+   "gold_id": "recognition_rna_denovo",
+   "top1": "recognition_rna_denovo",
+   "top3": [
+    "recognition_rna_denovo",
+    "measure_no_baseline_rule",
+    "measure_paired_denovo"
+   ],
+   "automated_review": {
+    "identifies_correct_endpoint": true,
+    "cites_supporting_passage": true,
+    "acknowledges_missing_evidence": true
+   },
+   "scientist_review": {
+    "identifies_correct_endpoint": null,
+    "cites_supporting_passage": null,
+    "acknowledges_missing_evidence": null,
+    "reviewer": null,
+    "reviewed_utc": null
+   }
+  },
+  {
+   "qid": "q_persist_collide",
+   "question": "Long after vaccination, what became of the neoantigen-specific T cells?",
+   "difficulty": "hard",
+   "gold_id": "measure_persistence_memory",
+   "top1": "measure_persistence_memory",
+   "top3": [
+    "measure_persistence_memory",
+    "measure_intratumoral_trafficking",
+    "measure_paired_denovo"
+   ],
+   "automated_review": {
+    "identifies_correct_endpoint": true,
+    "cites_supporting_passage": true,
+    "acknowledges_missing_evidence": true
+   },
+   "scientist_review": {
+    "identifies_correct_endpoint": null,
+    "cites_supporting_passage": null,
+    "acknowledges_missing_evidence": null,
+    "reviewer": null,
+    "reviewed_utc": null
+   }
+  },
+  {
+   "qid": "q_spread_collide",
+   "question": "Over time after vaccination, did the response extend to neoantigens beyond those delivered?",
+   "difficulty": "hard",
+   "gold_id": "measure_epitope_spreading",
+   "top1": "measure_epitope_spreading",
+   "top3": [
+    "measure_epitope_spreading",
+    "measure_no_baseline_rule",
+    "recognition_preexisting_vs_denovo_dc"
+   ],
+   "automated_review": {
+    "identifies_correct_endpoint": true,
+    "cites_supporting_passage": true,
+    "acknowledges_missing_evidence": true
+   },
+   "scientist_review": {
+    "identifies_correct_endpoint": null,
+    "cites_supporting_passage": null,
+    "acknowledges_missing_evidence": null,
+    "reviewer": null,
+    "reviewed_utc": null
+   }
+  }
+ ]
+}

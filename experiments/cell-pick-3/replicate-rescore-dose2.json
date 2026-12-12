@@ -1,0 +1,70 @@
+{
+  "available": true,
+  "dose_code": 2,
+  "source": "PRISM 19Q4 secondary replicate-level release (Figshare 9393293 v4)",
+  "n_panels": 1340,
+  "n_panels_sufficient_repeats": 695,
+  "coverage_fraction": 0.5186567164179104,
+  "draws": {
+    "challenger_vs_rna": {
+      "draw_1": {
+        "estimate": 0.004336823916174338,
+        "interval_95": [
+          -0.00013955526741972414,
+          0.009143290958475672
+        ],
+        "below_zero": false,
+        "n_donor_groups": 66
+      },
+      "draw_2": {
+        "estimate": -0.009681055273565975,
+        "interval_95": [
+          -0.027784376952381756,
+          0.005944249961575897
+        ],
+        "below_zero": false,
+        "n_donor_groups": 64
+      }
+    },
+    "challenger_vs_baseline": {
+      "draw_1": {
+        "estimate": -0.006102770137630777,
+        "interval_95": [
+          -0.012062849569676262,
+          -0.0006956057360236059
+        ],
+        "below_zero": true,
+        "n_donor_groups": 66
+      },
+      "draw_2": {
+        "estimate": -0.021850740716205946,
+        "interval_95": [
+          -0.04280678048668587,
+          -0.006858774190420879
+        ],
+        "below_zero": true,
+        "n_donor_groups": 63
+      }
+    },
+    "rna_vs_baseline": {
+      "draw_1": {
+        "estimate": -0.010439594053805115,
+        "interval_95": [
+          -0.017377523762917197,
+          -0.0042199833889692544
+        ],
+        "below_zero": true,
+        "n_donor_groups": 66
+      },
+      "draw_2": {
+        "estimate": -0.012016017898615113,
+        "interval_95": [
+          -0.038363409040398214,
+          0.01286957333467108
+        ],
+        "below_zero": false,
+        "n_donor_groups": 63
+      }
+    }
+  }
+}

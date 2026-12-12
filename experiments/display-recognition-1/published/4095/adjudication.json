@@ -1,0 +1,13 @@
+{
+ "format": "qhl-display-recognition-adjudication/1",
+ "case": "4095",
+ "adjudicated_by": "Automated adjudication: each first-pass difference was checked against the open-access full text of the publication after the first comparison had been saved. This is not expert review.",
+ "first_pass_summary": {
+  "cells_compared": 5,
+  "cells_agree": 5,
+  "discrepancies": 0
+ },
+ "candidate_id_aliases": {},
+ "first_pass": [],
+ "items": []
+}

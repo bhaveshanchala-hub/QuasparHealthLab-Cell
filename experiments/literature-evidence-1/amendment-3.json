@@ -1,0 +1,8 @@
+{
+  "format": "qhl-literature-evidence-amendment/1",
+  "amends": "plan.json, section extraction",
+  "status": "Written during extractor development, before the extraction was run on the corpus, before the audit and before any fit. Found on a development paper outside the frozen corpus run (PMC11311278), which abbreviates abemaciclib as 'Abe'.",
+  "change": "Within one source (an abstract with its title, or a full text), an abbreviation the source defines for the compound in the form '<alias> (<ABBR>)' is also matched, case-sensitively, in that source only. The abbreviation must contain a capital letter, be 2 to 10 characters, and not be a unit or common abbreviation (nM, uM, IC50, DMSO, PI, SD, ...).",
+  "cell_lines": "Cell-line names are matched with optional hyphens, spaces or dots between their parts (MDA-MB-231, MDA MB 231, MDAMB231); four-letter mixed-case names (HeLa, LoVo, SiHa, Raji) are included.",
+  "unchanged": "Everything else in plan.json and amendments 1 and 2."
+}

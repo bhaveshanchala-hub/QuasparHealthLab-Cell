@@ -1,0 +1,142 @@
+{
+ "format": "qhl-display-recognition-adjudication/1",
+ "case": "Mel15",
+ "adjudicated_by": "Automated adjudication: each first-pass difference was checked against the open-access full text of the publication after the first comparison had been saved. This is not expert review.",
+ "first_pass_summary": {
+  "cells_compared": 30,
+  "cells_agree": 25,
+  "discrepancies": 8
+ },
+ "candidate_id_aliases": {
+  "MAPK3K9_E689K": "MAP3K9_E689K"
+ },
+ "first_pass": [
+  {
+   "kind": "state",
+   "candidate_id": "AKAP6_M1482I",
+   "column": "autologous_recognition",
+   "helios_first_pass": "tested_not_detected",
+   "independent": "unknown",
+   "ruling": "helios_wrong_corrected",
+   "action": "bundle corrected: autologous_recognition set to unknown",
+   "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for AKAP6. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+  },
+  {
+   "kind": "state",
+   "candidate_id": "H3F3C_T4I",
+   "column": "autologous_recognition",
+   "helios_first_pass": "tested_not_detected",
+   "independent": "unknown",
+   "ruling": "helios_wrong_corrected",
+   "action": "bundle corrected: autologous_recognition set to unknown",
+   "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for H3F3C. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+  },
+  {
+   "kind": "candidate_only_in_helios",
+   "candidate_id": "MAP3K9_E689K",
+   "column": null,
+   "helios_first_pass": "listed",
+   "independent": "not listed",
+   "ruling": "naming_only",
+   "action": "alias recorded so the row is compared; its recognition cell corrected to unknown",
+   "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+  },
+  {
+   "kind": "candidate_only_in_independent_reference",
+   "candidate_id": "MAPK3K9_E689K",
+   "column": null,
+   "helios_first_pass": "not listed",
+   "independent": "listed",
+   "ruling": "naming_only",
+   "action": "alias recorded",
+   "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+  },
+  {
+   "kind": "state",
+   "candidate_id": "NCAPG2_P333L",
+   "column": "autologous_recognition",
+   "helios_first_pass": "tested_not_detected",
+   "independent": "unknown",
+   "ruling": "helios_wrong_corrected",
+   "action": "bundle corrected: autologous_recognition set to unknown",
+   "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for NCAPG2. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+  },
+  {
+   "kind": "state",
+   "candidate_id": "RBPMS_P46L",
+   "column": "autologous_recognition",
+   "helios_first_pass": "tested_not_detected",
+   "independent": "unknown",
+   "ruling": "helios_wrong_corrected",
+   "action": "bundle corrected: autologous_recognition set to unknown",
+   "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for RBPMS. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+  },
+  {
+   "kind": "state",
+   "candidate_id": "SEC23A_P52L",
+   "column": "autologous_recognition",
+   "helios_first_pass": "tested_not_detected",
+   "independent": "unknown",
+   "ruling": "helios_wrong_corrected",
+   "action": "bundle corrected: autologous_recognition set to unknown",
+   "note": "Helios was wrong. The first bundle entered 'tested, not detected' for recognition of the patient's own tumour on the strength of Fig. 6g, but Fig. 6g tests expanded tumour-infiltrating T cells against target cells pulsed with peptide, not against the patient's tumour. No assay against the patient's tumour is reported for SEC23A. The bundle was corrected: recognition of own tumour is unknown, and the Fig. 6g result is entered as a peptide-level result on its own specimen."
+  },
+  {
+   "kind": "headline",
+   "candidate_id": null,
+   "column": "displayed",
+   "helios_first_pass": [
+    "AKAP6_M1482I",
+    "H3F3C_T4I",
+    "MAP3K9_E689K",
+    "NCAPG2_P333L",
+    "RBPMS_P46L",
+    "SEC23A_P52L",
+    "SYTL4_S363F"
+   ],
+   "independent": [
+    "AKAP6_M1482I",
+    "H3F3C_T4I",
+    "MAPK3K9_E689K",
+    "NCAPG2_P333L",
+    "RBPMS_P46L",
+    "SEC23A_P52L",
+    "SYTL4_S363F"
+   ],
+   "ruling": "naming_only",
+   "action": "alias recorded; the lists are the same seven candidates",
+   "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+  }
+ ],
+ "items": [
+  {
+   "kind": "candidate_naming",
+   "candidate_id": "MAP3K9_E689K",
+   "column": null,
+   "ruling": "naming_only",
+   "note": "Spelling only. The article prints the gene as 'MAPK3K9'; the approved symbol is MAP3K9. Helios uses the approved symbol, the independent reader copied the article. Because the two ids did not match, this row was not compared cell by cell in the first pass; it had the same over-call for recognition of own tumour, corrected with the others."
+  }
+ ],
+ "introduced_by_the_correction": [
+  "state NCAPG2_P333L peptide_tcell",
+  "headline peptide_reactive"
+ ],
+ "representation_changes": [
+  {
+   "change": "T-cell source recorded per observation",
+   "candidate_id": "NCAPG2_P333L",
+   "column": "peptide_tcell",
+   "before": "conflict (the blood-derived and the tumour-derived result were two disagreeing records in one cell)",
+   "after": "detected with blood-derived T cells (Fig. 5d,e,g; specimen PBMC_serial); tested, not detected with tumour-derived T cells (Fig. 6g; specimen resection_day792_796). The two observations are listed separately in the cell, each with its own figure and specimen.",
+   "headline_before": [
+    "SYTL4_S363F"
+   ],
+   "headline_after": [
+    "NCAPG2_P333L",
+    "SYTL4_S363F"
+   ],
+   "why": "Both results are in the paper and they were obtained with T cells from different places. They are two observations, not a contradiction. Every T-cell record of this case now states where its T cells came from (peripheral_blood or tumor_infiltrating), and the matrix reports each source separately instead of merging them or calling a conflict.",
+   "what_this_does_not_show": "The matrix now agrees with the independent reader on this cell and on the peptide-reactive headline. That agreement was reached by changing the representation after the difference had been seen, so it is a correction, not an independent confirmation. The comparison of the first pass (25 of 30 cells) and of the pass after the first correction (34 of 35) are kept above and in independent-comparison.json."
+  }
+ ]
+}

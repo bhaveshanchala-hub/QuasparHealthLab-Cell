@@ -1,0 +1,44 @@
+{
+ "format": "qhl-vaccine-benchmark-lock/2",
+ "made_utc": "2026-12-07T15:39:56Z",
+ "budget": 3,
+ "binder_floor_nm": 500.0,
+ "methods": [
+  "binding_baseline",
+  "evidence_model",
+  "shortlist_selection",
+  "wrong_patient_control"
+ ],
+ "evidence_features_oriented": [
+  "net_affinity",
+  "measured_affinity",
+  "tumor_abundance",
+  "binding_stability",
+  "frac_hydrophobic",
+  "agretopicity",
+  "foreignness"
+ ],
+ "challenger": "shortlist_selection",
+ "comparator": "binding_baseline",
+ "redundancy_rule": "same HLA allele or overlapping peptide (>=7-mer) = same source bet",
+ "control_shifts": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "n_patients": 6,
+ "patient_list": [
+  "P1",
+  "P2",
+  "P3",
+  "P4",
+  "P5",
+  "P6"
+ ],
+ "picks_manifest_sha256": "45471345f95c6ed459b5ba8bf049edfa6d73e7af68548da7d4e32ec87c9998da",
+ "model_sha256": "4451843ba17a076b3c82e57b2b38f291d4509d37756cd47c7c60f71d9e808985",
+ "scoring_code_sha256": "1bbdd247237b16e33537e3ce983e56219037c3742aea669434fb42951e85f5fe",
+ "note": "The pick manifest (candidate ids) and the fitted model stay under .data-cache/; this committed lock carries only their hashes, the scoring-code hash and the coded patient list, so picks, model and scoring rule are all frozen before the outcomes are read."
+}

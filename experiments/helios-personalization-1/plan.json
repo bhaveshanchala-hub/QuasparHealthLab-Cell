@@ -1,0 +1,28 @@
+{
+ "format": "qhl-helios-personalization-plan/1",
+ "experiment_id": "helios-personalization-1",
+ "question": "For the same gene, dose, exposure and candidate panel, how often does changing the cell line change the winning compound by enough that independent repeat wells would agree the change is real?",
+ "data": "development: Tahoe-100M opened in earlier QHL work; .data-cache/helios-shortlist-1/rows.npz (per-plate measured effects)",
+ "effect_unit": "difference in log2(1 + counts per 10,000), treated minus plate vehicle mean",
+ "constants": {
+  "PANEL": 10,
+  "PICKS": 3,
+  "Z_REP": 1.0,
+  "MIN_LINES": 10,
+  "DIRECTION_PRIMARY": "decrease",
+  "BOOTSTRAP": 2000,
+  "SEED": 20261207
+ },
+ "rule": {
+  "effect": "mean of t_effect over a condition's usable plate rows",
+  "replicate_noise": "per-gene SD across plate means on >=2-plate conditions; pooled median s_g",
+  "panels": "per dose: compounds measured in >= MIN_LINES lines, names sorted, consecutive tens, remainder dropped (outcome-blind)",
+  "winner": "strongest signed effect for the gene in the direction",
+  "reproducible": "winner margin over runner-up >= Z_REP * s_g; where the winner condition has >=2 plates also require per-plate winners agree (reported separately)",
+  "cross_line_change": "distinct reproducible winners across a panel's eligible lines; cell matters when >=2",
+  "method_comparison": "candidate_only vs cell_interaction vs per-compound training-mean baseline on reproducible units; strict, tie-aware, effect-lost, abstentions; cluster-bootstrap over lines; familiar vs unfamiliar split",
+  "decision": "keep candidate_only default unless cell-aware beats it on reproducible reversals with a CI excluding 0"
+ },
+ "committed": "aggregates only; per-condition effects and winner lists stay under .data-cache (git-ignored); no GPU; sci-Plex 3 and CTRPv2 sealed",
+ "sha256": "9ad72ea73ecd3a5e01699cc15e1691494d2ccb09ef090f2f9e42ac583daacf48"
+}

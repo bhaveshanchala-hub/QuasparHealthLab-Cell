@@ -1,0 +1,25 @@
+{
+ "benchmark_drugs": 688,
+ "benchmark_drugs_with_gdsc2_name_match": 106,
+ "benchmark_drugs_with_match_and_a_dose_within_10pct": 68,
+ "endpoint_match": "both are post-treatment viability, measured differently (pooled barcode abundance vs per-well luminescence); fitted IC50 and AUC are different endpoints and are never mixed with viability",
+ "exposure_match": "not verifiable: PRISM HTS002 does not record exposure per row; GDSC2 DURATION has no unit",
+ "gdsc2_expression_donor_groups_by_prism_role": {
+  "frozen_holdout": 100,
+  "not_in_prism_split": 371,
+  "train": 193,
+  "val_donor": 48
+ },
+ "gdsc2_model_mapping": {
+  "ambiguous_depmap_id": 1,
+  "mapped": 961,
+  "no_depmap_id": 7
+ },
+ "gdsc2_models_in_raw": 969,
+ "gdsc2_models_with_depmap_expression": 712,
+ "gdsc2_screened_compounds": 621,
+ "patient_donor_conflicts": [],
+ "prism_compounds_with_gdsc2_name_match": 192,
+ "prism_hts002_compounds": 1396,
+ "split_manifest_sha256": "5cbb860268f4be2e6b301b663d1271761e64da0cc5ecbb2244c0b554ffbcdd78"
+}

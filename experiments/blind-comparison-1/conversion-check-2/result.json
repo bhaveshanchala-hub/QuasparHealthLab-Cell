@@ -1,0 +1,89 @@
+{
+ "format": "qhl-conversion-check-result/1",
+ "experiment_id": "blind-comparison-1",
+ "version": "conversion-check-2",
+ "scored_utc": "2026-12-05T15:49:16Z",
+ "kind": "A within-Tahoe check. The fresh rows are new treated wells, drugs and scaffold groups, but they share Tahoe-100M's plates, assay, cell lines (donors) and vehicle wells with the rows the conversion was fitted on. Passing it says the conversion carries to new drugs in the same experiment; it says nothing about a new study, assay or cell population such as MIX-Seq.",
+ "frozen_sha256": "23b5b138bc7a2842c8c808c0f575ce15023b3367dc9a0e2fbe4474ab933f3e37",
+ "plan_sha256": "d7dc3e57581e025984e8eebbaadc84e64577687ac0e65e303261f3f5a0c24757",
+ "coefficients": {
+  "intercept_pp": -0.5349603285592868,
+  "slope_s_pp_per_unit": 332.43847804480805,
+  "slope_g2m_pp_per_unit": 121.23319307854206
+ },
+ "covered": {
+  "treated_wells": 82,
+  "drugs": 82,
+  "drugs_new_to_check_1": 82,
+  "scaffold_groups": 76,
+  "plates": 14,
+  "cell_lines": 29,
+  "donors": 29,
+  "selected_wells_without_a_row": [
+   "smp_1509",
+   "smp_1592"
+  ]
+ },
+ "rows": 2320,
+ "conversion_mae_pp": {
+  "value": 2.0851,
+  "ci95": [
+   1.8185,
+   2.3745
+  ]
+ },
+ "zero_change_mae_pp": {
+  "value": 4.0311,
+  "ci95": [
+   3.4235,
+   4.6775
+  ]
+ },
+ "ratio_conversion_to_zero_change": {
+  "value": 0.5173,
+  "ci95": [
+   0.456,
+   0.5891
+  ]
+ },
+ "pearson": {
+  "value": 0.8704,
+  "ci95": [
+   0.8208,
+   0.9079
+  ]
+ },
+ "allowed_mae_pp": 2.0155,
+ "criteria": {
+  "pearson_at_least": 0.8,
+  "mae_at_most_share_of_zero_change": 0.5,
+  "applied_to": "the point estimates on all fresh rows"
+ },
+ "pearson_passes": true,
+ "mae_passes": false,
+ "passed": false,
+ "bootstrap_share_passing_both": 0.2885,
+ "counting_floor_mae_pp": 1.3439,
+ "share_within_5_pp": 0.9254,
+ "share_within_10_pp": 0.9918,
+ "uncertainty": "two-way cluster bootstrap over drugs and cell lines, 2000 draws, seed 20261206; percentile intervals",
+ "by_dose": {
+  "0.05": {
+   "rows": 739,
+   "conversion_mae_pp": 1.945,
+   "zero_change_mae_pp": 3.891
+  },
+  "0.5": {
+   "rows": 652,
+   "conversion_mae_pp": 1.962,
+   "zero_change_mae_pp": 3.503
+  },
+  "5": {
+   "rows": 929,
+   "conversion_mae_pp": 2.284,
+   "zero_change_mae_pp": 4.513
+  }
+ },
+ "consequence": "The result is recorded; no conversion is used; MIX-Seq stays sealed; CellGemma is not run.",
+ "mixseq": "sealed: no MIX-Seq expression matrix was fetched or read"
+}

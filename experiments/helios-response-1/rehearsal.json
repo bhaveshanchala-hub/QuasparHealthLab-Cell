@@ -1,0 +1,656 @@
+{
+ "format": "helios-response-rehearsal/1",
+ "study": "helios-response-1",
+ "made_utc": "2026-12-06T03:44:05Z",
+ "what": "The held-out test run on baseline cells only. Each patient's baseline cells of the population are split at random into thirds: half A, half B and a pretend follow-up. No follow-up cell is read. No real change exists, so a sound test should find that predicting zero change is best.",
+ "primary": {
+  "population": "tumor mature B",
+  "patients_evaluable": [
+   "LPL-001",
+   "LPL-002",
+   "LPL-003",
+   "LPL-004",
+   "LPL-005",
+   "LPL-006",
+   "LPL-007"
+  ],
+  "patients_not_evaluable": {
+   "LPL-008": "too few cells (baseline halves 0 and 0, follow-up 0; minimum 25)",
+   "LPL-009": "too few cells (baseline halves 18 and 18, follow-up 18; minimum 25)"
+  },
+  "patients_with_both_time_points": 9,
+  "coverage": 0.7778,
+  "status": "run",
+  "eligible_genes": 1293,
+  "patients": {
+   "LPL-001": {
+    "genes": 1293,
+    "noise_threshold": 0.5,
+    "genes_changed": 0,
+    "share_changed": 0.0,
+    "mean_absolute_change": 0.0823,
+    "zero_change": {
+     "mean_absolute_error": 0.0823,
+     "direction_calls": 0,
+     "coverage": null,
+     "direction_accuracy": null,
+     "correct_share_of_changed": null
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.1022,
+     "direction_calls": 0,
+     "coverage": null,
+     "direction_accuracy": null,
+     "correct_share_of_changed": null
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.1041,
+     "direction_calls": 0,
+     "coverage": null,
+     "direction_accuracy": null,
+     "correct_share_of_changed": null
+    },
+    "personal_slope": -0.0218,
+    "cells": {
+     "baseline_half_a": 235,
+     "baseline_half_b": 235,
+     "follow_up": 235
+    }
+   },
+   "LPL-002": {
+    "genes": 1293,
+    "noise_threshold": 0.5,
+    "genes_changed": 1,
+    "share_changed": 0.0008,
+    "mean_absolute_change": 0.0946,
+    "zero_change": {
+     "mean_absolute_error": 0.0946,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.1166,
+     "direction_calls": 1,
+     "coverage": 1.0,
+     "direction_accuracy": 1.0,
+     "correct_share_of_changed": 1.0
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.1166,
+     "direction_calls": 1,
+     "coverage": 1.0,
+     "direction_accuracy": 1.0,
+     "correct_share_of_changed": 1.0
+    },
+    "personal_slope": -0.0032,
+    "cells": {
+     "baseline_half_a": 133,
+     "baseline_half_b": 133,
+     "follow_up": 133
+    }
+   },
+   "LPL-003": {
+    "genes": 1293,
+    "noise_threshold": 0.5,
+    "genes_changed": 8,
+    "share_changed": 0.0062,
+    "mean_absolute_change": 0.1359,
+    "zero_change": {
+     "mean_absolute_error": 0.1359,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.1505,
+     "direction_calls": 3,
+     "coverage": 0.375,
+     "direction_accuracy": 0.3333,
+     "correct_share_of_changed": 0.125
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.1506,
+     "direction_calls": 3,
+     "coverage": 0.375,
+     "direction_accuracy": 0.3333,
+     "correct_share_of_changed": 0.125
+    },
+    "personal_slope": 0.0051,
+    "cells": {
+     "baseline_half_a": 53,
+     "baseline_half_b": 53,
+     "follow_up": 53
+    }
+   },
+   "LPL-004": {
+    "genes": 1293,
+    "noise_threshold": 0.5538,
+    "genes_changed": 68,
+    "share_changed": 0.0526,
+    "mean_absolute_change": 0.2182,
+    "zero_change": {
+     "mean_absolute_error": 0.2182,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.2232,
+     "direction_calls": 11,
+     "coverage": 0.1618,
+     "direction_accuracy": 0.3636,
+     "correct_share_of_changed": 0.0588
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.2233,
+     "direction_calls": 11,
+     "coverage": 0.1618,
+     "direction_accuracy": 0.3636,
+     "correct_share_of_changed": 0.0588
+    },
+    "personal_slope": -0.0027,
+    "cells": {
+     "baseline_half_a": 27,
+     "baseline_half_b": 27,
+     "follow_up": 27
+    }
+   },
+   "LPL-005": {
+    "genes": 1293,
+    "noise_threshold": 0.5,
+    "genes_changed": 9,
+    "share_changed": 0.007,
+    "mean_absolute_change": 0.1286,
+    "zero_change": {
+     "mean_absolute_error": 0.1286,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.1476,
+     "direction_calls": 1,
+     "coverage": 0.1111,
+     "direction_accuracy": 0.0,
+     "correct_share_of_changed": 0.0
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.1476,
+     "direction_calls": 1,
+     "coverage": 0.1111,
+     "direction_accuracy": 0.0,
+     "correct_share_of_changed": 0.0
+    },
+    "personal_slope": 0.0038,
+    "cells": {
+     "baseline_half_a": 70,
+     "baseline_half_b": 70,
+     "follow_up": 70
+    }
+   },
+   "LPL-006": {
+    "genes": 1293,
+    "noise_threshold": 0.5123,
+    "genes_changed": 83,
+    "share_changed": 0.0642,
+    "mean_absolute_change": 0.2125,
+    "zero_change": {
+     "mean_absolute_error": 0.2125,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.2183,
+     "direction_calls": 13,
+     "coverage": 0.1566,
+     "direction_accuracy": 0.4615,
+     "correct_share_of_changed": 0.0723
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.2183,
+     "direction_calls": 13,
+     "coverage": 0.1566,
+     "direction_accuracy": 0.4615,
+     "correct_share_of_changed": 0.0723
+    },
+    "personal_slope": 0.0021,
+    "cells": {
+     "baseline_half_a": 37,
+     "baseline_half_b": 37,
+     "follow_up": 37
+    }
+   },
+   "LPL-007": {
+    "genes": 1293,
+    "noise_threshold": 0.5,
+    "genes_changed": 2,
+    "share_changed": 0.0015,
+    "mean_absolute_change": 0.1186,
+    "zero_change": {
+     "mean_absolute_error": 0.1186,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.1316,
+     "direction_calls": 1,
+     "coverage": 0.5,
+     "direction_accuracy": 0.0,
+     "correct_share_of_changed": 0.0
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.1316,
+     "direction_calls": 1,
+     "coverage": 0.5,
+     "direction_accuracy": 0.0,
+     "correct_share_of_changed": 0.0
+    },
+    "personal_slope": -0.0023,
+    "cells": {
+     "baseline_half_a": 78,
+     "baseline_half_b": 78,
+     "follow_up": 78
+    }
+   }
+  },
+  "summary": {
+   "patients": 7,
+   "zero_change": {
+    "mean_absolute_error": 0.1415,
+    "coverage": 0.0,
+    "direction_accuracy": null,
+    "correct_share_of_changed": 0.0,
+    "patients_with_a_direction_call": 0
+   },
+   "cohort_mean_change": {
+    "mean_absolute_error": 0.1557,
+    "coverage": 0.3841,
+    "direction_accuracy": 0.3597,
+    "correct_share_of_changed": 0.2094,
+    "patients_with_a_direction_call": 6
+   },
+   "personal_baseline": {
+    "mean_absolute_error": 0.156,
+    "coverage": 0.3841,
+    "direction_accuracy": 0.3597,
+    "correct_share_of_changed": 0.2094,
+    "patients_with_a_direction_call": 6
+   },
+   "paired_difference_in_error": {
+    "personal_baseline_minus_zero_change": {
+     "mean": 0.0145,
+     "interval_95": [
+      0.0097,
+      0.0191
+     ],
+     "patients_where_personal_is_lower": 0,
+     "patients": 7
+    },
+    "personal_baseline_minus_cohort_mean_change": {
+     "mean": 0.0003,
+     "interval_95": [
+      0.0,
+      0.0008
+     ],
+     "patients_where_personal_is_lower": 0,
+     "patients": 7
+    }
+   },
+   "lowest_error": "zero_change",
+   "best_baseline": "zero_change",
+   "personal_model_beats_both_baselines": false,
+   "reading": "personal_model_lost_to_zero_change"
+  }
+ },
+ "secondary": {
+  "population": "tumor clone (all)",
+  "patients_evaluable": [
+   "LPL-001",
+   "LPL-002",
+   "LPL-003",
+   "LPL-004",
+   "LPL-005",
+   "LPL-006",
+   "LPL-007",
+   "LPL-009"
+  ],
+  "patients_not_evaluable": {
+   "LPL-008": "too few cells (baseline halves 2 and 2, follow-up 2; minimum 25)"
+  },
+  "patients_with_both_time_points": 9,
+  "coverage": 0.8889,
+  "status": "run",
+  "eligible_genes": 1537,
+  "patients": {
+   "LPL-001": {
+    "genes": 1537,
+    "noise_threshold": 0.5,
+    "genes_changed": 1,
+    "share_changed": 0.0007,
+    "mean_absolute_change": 0.0718,
+    "zero_change": {
+     "mean_absolute_error": 0.0718,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.0957,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.1161,
+     "direction_calls": 1,
+     "coverage": 1.0,
+     "direction_accuracy": 0.0,
+     "correct_share_of_changed": 0.0
+    },
+    "personal_slope": -0.14,
+    "cells": {
+     "baseline_half_a": 316,
+     "baseline_half_b": 316,
+     "follow_up": 316
+    }
+   },
+   "LPL-002": {
+    "genes": 1537,
+    "noise_threshold": 0.5,
+    "genes_changed": 3,
+    "share_changed": 0.002,
+    "mean_absolute_change": 0.0966,
+    "zero_change": {
+     "mean_absolute_error": 0.0966,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.118,
+     "direction_calls": 1,
+     "coverage": 0.3333,
+     "direction_accuracy": 1.0,
+     "correct_share_of_changed": 0.3333
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.1249,
+     "direction_calls": 1,
+     "coverage": 0.3333,
+     "direction_accuracy": 0.0,
+     "correct_share_of_changed": 0.0
+    },
+    "personal_slope": -0.1073,
+    "cells": {
+     "baseline_half_a": 137,
+     "baseline_half_b": 137,
+     "follow_up": 137
+    }
+   },
+   "LPL-003": {
+    "genes": 1537,
+    "noise_threshold": 0.5,
+    "genes_changed": 0,
+    "share_changed": 0.0,
+    "mean_absolute_change": 0.0929,
+    "zero_change": {
+     "mean_absolute_error": 0.0929,
+     "direction_calls": 0,
+     "coverage": null,
+     "direction_accuracy": null,
+     "correct_share_of_changed": null
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.1185,
+     "direction_calls": 0,
+     "coverage": null,
+     "direction_accuracy": null,
+     "correct_share_of_changed": null
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.1194,
+     "direction_calls": 0,
+     "coverage": null,
+     "direction_accuracy": null,
+     "correct_share_of_changed": null
+    },
+    "personal_slope": -0.0897,
+    "cells": {
+     "baseline_half_a": 127,
+     "baseline_half_b": 127,
+     "follow_up": 127
+    }
+   },
+   "LPL-004": {
+    "genes": 1537,
+    "noise_threshold": 0.6366,
+    "genes_changed": 48,
+    "share_changed": 0.0312,
+    "mean_absolute_change": 0.2265,
+    "zero_change": {
+     "mean_absolute_error": 0.2265,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.2332,
+     "direction_calls": 9,
+     "coverage": 0.1875,
+     "direction_accuracy": 0.5556,
+     "correct_share_of_changed": 0.1042
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.2398,
+     "direction_calls": 11,
+     "coverage": 0.2292,
+     "direction_accuracy": 0.3636,
+     "correct_share_of_changed": 0.0833
+    },
+    "personal_slope": -0.1223,
+    "cells": {
+     "baseline_half_a": 32,
+     "baseline_half_b": 32,
+     "follow_up": 32
+    }
+   },
+   "LPL-005": {
+    "genes": 1537,
+    "noise_threshold": 0.5,
+    "genes_changed": 12,
+    "share_changed": 0.0078,
+    "mean_absolute_change": 0.1298,
+    "zero_change": {
+     "mean_absolute_error": 0.1298,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.1415,
+     "direction_calls": 6,
+     "coverage": 0.5,
+     "direction_accuracy": 0.1667,
+     "correct_share_of_changed": 0.0833
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.141,
+     "direction_calls": 5,
+     "coverage": 0.4167,
+     "direction_accuracy": 0.2,
+     "correct_share_of_changed": 0.0833
+    },
+    "personal_slope": -0.0883,
+    "cells": {
+     "baseline_half_a": 97,
+     "baseline_half_b": 97,
+     "follow_up": 97
+    }
+   },
+   "LPL-006": {
+    "genes": 1537,
+    "noise_threshold": 0.5,
+    "genes_changed": 192,
+    "share_changed": 0.1249,
+    "mean_absolute_change": 0.2583,
+    "zero_change": {
+     "mean_absolute_error": 0.2583,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.2838,
+     "direction_calls": 66,
+     "coverage": 0.3438,
+     "direction_accuracy": 0.0606,
+     "correct_share_of_changed": 0.0208
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.287,
+     "direction_calls": 74,
+     "coverage": 0.3854,
+     "direction_accuracy": 0.0405,
+     "correct_share_of_changed": 0.0156
+    },
+    "personal_slope": 0.0229,
+    "cells": {
+     "baseline_half_a": 47,
+     "baseline_half_b": 47,
+     "follow_up": 47
+    }
+   },
+   "LPL-007": {
+    "genes": 1537,
+    "noise_threshold": 0.5,
+    "genes_changed": 10,
+    "share_changed": 0.0065,
+    "mean_absolute_change": 0.1294,
+    "zero_change": {
+     "mean_absolute_error": 0.1294,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.1412,
+     "direction_calls": 2,
+     "coverage": 0.2,
+     "direction_accuracy": 1.0,
+     "correct_share_of_changed": 0.2
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.141,
+     "direction_calls": 2,
+     "coverage": 0.2,
+     "direction_accuracy": 1.0,
+     "correct_share_of_changed": 0.2
+    },
+    "personal_slope": -0.0871,
+    "cells": {
+     "baseline_half_a": 88,
+     "baseline_half_b": 88,
+     "follow_up": 88
+    }
+   },
+   "LPL-009": {
+    "genes": 1537,
+    "noise_threshold": 0.5755,
+    "genes_changed": 181,
+    "share_changed": 0.1178,
+    "mean_absolute_change": 0.2941,
+    "zero_change": {
+     "mean_absolute_error": 0.2941,
+     "direction_calls": 0,
+     "coverage": 0.0,
+     "direction_accuracy": null,
+     "correct_share_of_changed": 0.0
+    },
+    "cohort_mean_change": {
+     "mean_absolute_error": 0.3087,
+     "direction_calls": 40,
+     "coverage": 0.221,
+     "direction_accuracy": 0.1,
+     "correct_share_of_changed": 0.0221
+    },
+    "personal_baseline": {
+     "mean_absolute_error": 0.307,
+     "direction_calls": 39,
+     "coverage": 0.2155,
+     "direction_accuracy": 0.1795,
+     "correct_share_of_changed": 0.0387
+    },
+    "personal_slope": -0.0735,
+    "cells": {
+     "baseline_half_a": 26,
+     "baseline_half_b": 26,
+     "follow_up": 26
+    }
+   }
+  },
+  "summary": {
+   "patients": 8,
+   "zero_change": {
+    "mean_absolute_error": 0.1624,
+    "coverage": 0.0,
+    "direction_accuracy": null,
+    "correct_share_of_changed": 0.0,
+    "patients_with_a_direction_call": 0
+   },
+   "cohort_mean_change": {
+    "mean_absolute_error": 0.1801,
+    "coverage": 0.2551,
+    "direction_accuracy": 0.4805,
+    "correct_share_of_changed": 0.1091,
+    "patients_with_a_direction_call": 6
+   },
+   "personal_baseline": {
+    "mean_absolute_error": 0.1845,
+    "coverage": 0.3972,
+    "direction_accuracy": 0.2548,
+    "correct_share_of_changed": 0.0601,
+    "patients_with_a_direction_call": 7
+   },
+   "paired_difference_in_error": {
+    "personal_baseline_minus_zero_change": {
+     "mean": 0.0221,
+     "interval_95": [
+      0.0145,
+      0.0302
+     ],
+     "patients_where_personal_is_lower": 0,
+     "patients": 8
+    },
+    "personal_baseline_minus_cohort_mean_change": {
+     "mean": 0.0045,
+     "interval_95": [
+      0.0005,
+      0.0096
+     ],
+     "patients_where_personal_is_lower": 3,
+     "patients": 8
+    }
+   },
+   "lowest_error": "zero_change",
+   "best_baseline": "zero_change",
+   "personal_model_beats_both_baselines": false,
+   "reading": "personal_model_lost_to_zero_change"
+  }
+ }
+}

@@ -1,0 +1,134 @@
+{
+ "format": "qhl-vaccine-feasibility-result/1",
+ "made_utc": "2026-12-06T16:16:37Z",
+ "data": "SYNTHETIC fixture \u2014 public marginals only (6 patients, 608 candidates, 37 positive); all per-patient splits, scores and method behaviour are invented",
+ "budget": 3,
+ "per_patient": [
+  {
+   "patient": "SYNTH-01",
+   "candidates": 128,
+   "recognized": 12,
+   "random_pick": 0.2812,
+   "ceiling": 3.0,
+   "composite": 3.0,
+   "binding_baseline": 1.0,
+   "shuffled_control": 0.0
+  },
+  {
+   "patient": "SYNTH-02",
+   "candidates": 121,
+   "recognized": 9,
+   "random_pick": 0.2231,
+   "ceiling": 3.0,
+   "composite": 3.0,
+   "binding_baseline": 0.0,
+   "shuffled_control": 1.0
+  },
+  {
+   "patient": "SYNTH-03",
+   "candidates": 110,
+   "recognized": 7,
+   "random_pick": 0.1909,
+   "ceiling": 3.0,
+   "composite": 0.0,
+   "binding_baseline": 0.0,
+   "shuffled_control": 0.0
+  },
+  {
+   "patient": "SYNTH-04",
+   "candidates": 98,
+   "recognized": 5,
+   "random_pick": 0.1531,
+   "ceiling": 3.0,
+   "composite": 0.0,
+   "binding_baseline": 0.0,
+   "shuffled_control": 0.0
+  },
+  {
+   "patient": "SYNTH-05",
+   "candidates": 84,
+   "recognized": 3,
+   "random_pick": 0.1071,
+   "ceiling": 3.0,
+   "composite": 2.0,
+   "binding_baseline": 1.0,
+   "shuffled_control": 1.0
+  },
+  {
+   "patient": "SYNTH-06",
+   "candidates": 67,
+   "recognized": 1,
+   "random_pick": 0.0448,
+   "ceiling": 1.0,
+   "composite": 0.0,
+   "binding_baseline": 0.0,
+   "shuffled_control": 0.0
+  }
+ ],
+ "summary": {
+  "composite": {
+   "total_recovered": 8.0,
+   "mean_per_patient": 1.3333,
+   "patients": 6
+  },
+  "binding_baseline": {
+   "total_recovered": 2.0,
+   "mean_per_patient": 0.3333,
+   "patients": 6
+  },
+  "shuffled_control": {
+   "total_recovered": 2.0,
+   "mean_per_patient": 0.3333,
+   "patients": 6
+  },
+  "random_pick": {
+   "total_recovered": 1.0002,
+   "mean_per_patient": 0.1667,
+   "patients": 6
+  },
+  "ceiling": {
+   "total_recovered": 16.0,
+   "mean_per_patient": 2.6667,
+   "patients": 6
+  }
+ },
+ "paired_top_method_vs_baseline": {
+  "method": "composite",
+  "baseline": "binding_baseline",
+  "observed_mean_diff_per_patient": 1.0,
+  "per_patient_diffs": [
+   2.0,
+   3.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "ci95": [
+   0.1667,
+   2.0
+  ],
+  "resampling_unit": "patient",
+  "n_patients": 6,
+  "draws": 2000
+ },
+ "feasibility": {
+  "n_patients": 6,
+  "n_candidates": 608,
+  "n_positives": 37,
+  "base_recognition_rate": 0.0609,
+  "random_pick_expected_total_recovered_even_spread": 1.095,
+  "power_notes": [
+   "The resampling unit is the patient, so the paired method-minus-baseline comparison has 6 units. A 95% interval from 6 clustered values is wide; a one- or two-patient swing moves it substantially.",
+   "The base recognition rate is 37/608 = 0.061. At a budget of 3 per patient, blind random picking is expected to recover about 1.1 recognized candidates across the whole cohort if positives were spread evenly; they are not spread evenly, so per-patient ceilings differ and some patients cap the budget.",
+   "Positives are concentrated in a subset of patients (public reporting), so cohort-level means are driven by those patients and a leave-one-patient-out view can swing hard."
+  ],
+  "verdict": "Retrospectively illustrative, not powered to certify a ranker. TESLA can show, per patient, whether a method's top-3 would have recovered the recognized candidates, and that picture is worth showing. But with 6 patients the paired comparison cannot establish that one method beats a strong baseline with any useful confidence. Treat it as a case series, report every patient, and do not collapse it to a single win/lose number.",
+  "what_would_strengthen_it": [
+   "More patients (the limiting axis), not more candidates per patient.",
+   "A pre-registered single baseline (e.g. best predicted MHC-I binding rank) so the comparison is one paired contrast, not a search over baselines.",
+   "Per-patient reporting with the recognized-candidate ceiling shown next to each method.",
+   "An explicit abstention option: a patient with no candidate above a registered score floor is reported as 'no confident pick', not forced to spend the budget."
+  ]
+ }
+}

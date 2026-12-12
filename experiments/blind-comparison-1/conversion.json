@@ -1,0 +1,67 @@
+{
+ "format": "qhl-blind-conversion/1",
+ "experiment_id": "blind-comparison-1",
+ "made_utc": "2026-12-05T14:42:07Z",
+ "plan_sha256": "cb1600d2da9173cd0a72feb97b2ee13933f794beffd626e2d848f0775cd0c123",
+ "development": {
+  "study": "Tahoe-100M development wells of cycle-response-1",
+  "rows": 2378,
+  "wells": 84,
+  "plates": 14,
+  "drugs": 77,
+  "cell_lines": 29,
+  "profiles": 3960115,
+  "measured_change_pp": {
+   "mean_abs": 3.716621125200043,
+   "sd": 5.026331103261054,
+   "p5_p95": [
+    -9.296211811600685,
+    6.605962977556487
+   ]
+  }
+ },
+ "gene_coverage_in_decoder": {
+  "S": [
+   43,
+   43
+  ],
+  "G2M": [
+   54,
+   54
+  ],
+  "S_control": [
+   1507,
+   1717
+  ],
+  "G2M_control": [
+   1893,
+   2049
+  ]
+ },
+ "genes_used": {
+  "cycle": 97,
+  "control": 3154
+ },
+ "candidates": {
+  "log_score": {
+   "out_of_fold_mae_pp": 2.182615378049563,
+   "out_of_fold_pearson": 0.8032848926633148,
+   "intercept_pp": -0.7424795925732995,
+   "slope_pp_per_unit": 325.6280587261916
+  },
+  "relative": {
+   "out_of_fold_mae_pp": 2.2989261804565415,
+   "out_of_fold_pearson": 0.7885068164943471,
+   "intercept_pp": -1.1693956105920467,
+   "slope_pp_per_unit": 32.11899527101598
+  }
+ },
+ "chosen": "log_score",
+ "zero_change_mae_pp": 3.716621125200043,
+ "criteria": {
+  "min_out_of_fold_pearson": 0.8,
+  "max_out_of_fold_mae_share_of_zero_change": 0.5
+ },
+ "passed": false,
+ "conversion": null
+}

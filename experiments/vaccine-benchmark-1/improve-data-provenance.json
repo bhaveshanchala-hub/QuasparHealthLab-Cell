@@ -1,0 +1,38 @@
+{
+  "artifact": "qhl-vaccine-benchmark-improve-provenance/1",
+  "purpose": "Reproducible provenance for the IMPROVE external-cohort audit correction (Part 1). The data itself is NOT committed (git-ignored .data-cache); outcomes are kept sealed.",
+  "source_repo": "https://github.com/SRHgroup/IMPROVE_paper",
+  "paper": {"name": "IMPROVE", "pmid": "38633261", "pmcid": "PMC11021644", "doi": "10.3389/fimmu.2024.1360281"},
+  "download": {
+    "url": "https://raw.githubusercontent.com/SRHgroup/IMPROVE_paper/main/data.zip",
+    "zip_bytes": 103626234,
+    "license_in_repo": "none found (LICENSE/LICENSE.md/LICENSE.txt/COPYING all 404) -- reuse terms UNCONFIRMED"
+  },
+  "cv_feature_table": {
+    "path_in_zip": "data/03_data_for_CV/IMPROVE/03_3_final_peptide_features_Partition_for_CV.txt",
+    "bytes": 15857933,
+    "sha256": "382edf8a372b9907c917b83714927abf321a88e83f8ed89a86a5ade476d23fe6",
+    "cached_at": ".data-cache/vaccine-benchmark-1/improve/03_3_final_peptide_features_Partition_for_CV.txt",
+    "n_columns": 88,
+    "delimiter": "tab"
+  },
+  "reproduced_counts": {
+    "total_rows": 17520,
+    "distinct_patients": 70,
+    "cohorts": {"melanoma": {"patients": 26, "rows": 5921},
+                "bladder": {"patients": 24, "rows": 6237},
+                "Basket": {"patients": 20, "rows": 5362}},
+    "patients_in_multiple_cohorts": 0,
+    "per_patient_candidates": {"min": 70, "median": 200, "max": 1092},
+    "partition_fold_rows": {"0": 3209, "1": 2785, "2": 4102, "3": 4489, "4": 2935}
+  },
+  "sealed_columns": {"indices": [20, 21, 22], "names": ["identity", "response", "validation"],
+                     "note": "recognition outcomes -- never read by the audit; held by a separate evaluator for any reveal"},
+  "binding_units": {"RankEL": "NetMHCpan 4.0 eluted-ligand %Rank", "RankBA": "NetMHCpan 4.0 binding-affinity %Rank",
+                    "RankEL_4.1": "NetMHCpan 4.1 %Rank", "RankBA_4.1": "NetMHCpan 4.1 %Rank",
+                    "nM_affinity_column": "ABSENT -- IMPROVE recorded predicted %Rank only, no measured nM"},
+  "feature_missingness_checked": {"RankEL": 0, "RankBA": 0, "Expression": 0, "Stability": 0, "Prime": 0,
+                                  "DAI_4.1": 161, "Foreigness": 0, "PrioScore": 0, "CelPrev": 0,
+                                  "VarAlFreq": 0, "HydroCore": 0, "CYT": 0, "of_total": 17520},
+  "reproduce": "python3 -I experiments/vaccine-benchmark-1/scripts/improve_sealed_inspect.py .data-cache/vaccine-benchmark-1/improve/03_3_final_peptide_features_Partition_for_CV.txt"
+}

@@ -1,0 +1,116 @@
+{
+ "format": "qhl-helios-shortlist-plan/1",
+ "experiment_id": "helios-shortlist-1",
+ "status": "DEVELOPMENT benchmark. Tahoe-100M was used in earlier QHL work (tahoe-cell-state-1, cycle-response-1, blind-comparison-1), so nothing scored here is an independent confirmation. Independent confirmation needs a separate compatible study or a blinded partner panel.",
+ "question": "Of ten compounds at one concentration and exposure time, which three most reduce the RNA of gene G in cell line L relative to matched vehicle, and by how much? The same question is scored for the opposite direction (raise).",
+ "written_before": "any treated-versus-vehicle gene effect was computed in QHL. The stream step stores counts per well, cell line and gene and computes no effect.",
+ "data": {
+  "study": "Tahoe-100M",
+  "revision": "349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+  "url": "https://huggingface.co/datasets/tahoebio/Tahoe-100M/tree/349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+  "license": "CC0 1.0 Universal",
+  "exposure_hours": 24,
+  "doses_uM": [
+   0.05,
+   0.5,
+   5.0
+  ],
+  "reference_control": "DMSO_TF vehicle wells, two per plate",
+  "design_note": "Fifty cell lines are pooled in every well. The cells of one line in one well are subsamples of one experiment and are pooled into one value; they are never treated as replicates."
+ },
+ "measurement": {
+  "scale": "log2(1 + counts per 10,000), counts pooled over the cell line's cells in the well",
+  "effect": "difference in log2(1 + counts per 10,000): treated well minus the mean of the plate's two vehicle wells",
+  "direction": "Primary: decrease (the most negative effect is best). Secondary: increase. Desirability s is minus the effect for decrease and the effect for increase.",
+  "identifiers_kept": [
+   "plate",
+   "well (sample)",
+   "vehicle wells of the plate",
+   "replicate wells of a compound and dose",
+   "cell line (Cellosaurus)",
+   "donor group (DepMap PatientID)",
+   "compound (name, PubChem CID)",
+   "scaffold group"
+  ]
+ },
+ "splits": {
+  "source": "experiments/cycle-response-1/splits.json, unchanged: the same reserved scaffold groups (25%) and reserved donor groups (30%). No QHL model has been fitted to a reserved scaffold or a reserved cell line. Their cycling-fraction outcome was scored once in cycle-response-1; their gene-level effects have never been computed.",
+  "training_block": "development scaffolds x development cell lines",
+  "evaluation_categories": {
+   "familiar_compound_unseen_line": "compounds whose scaffold is in training, in a cell line absent from training",
+   "unseen_scaffold_familiar_line": "compounds whose scaffold is absent from training, in a training cell line",
+   "unseen_scaffold_unseen_line": "compounds whose scaffold is absent from training, in a cell line absent from training"
+  },
+  "leakage_rules": [
+   "Every well of a compound, at every dose and on every plate, falls on one side of the scaffold split.",
+   "Every well-by-line value of a cell line, and every line of the same donor, falls on one side of the line split.",
+   "A panel is drawn from one plate, so its ten candidates share the same two vehicle wells and the shared vehicle noise cancels in every within-panel comparison. No model receives the plate or the vehicle values as an input.",
+   "In familiar_compound_unseen_line, the held-out line's value comes from the same physical well as the training lines' values for that compound. That is how a pooled screen is built and it favours every method that uses the compound's training effect. The separate-plate analysis below removes it."
+  ]
+ },
+ "panels": {
+  "rule": "For each plate, each dose on it with at least ten candidates, each eligible cell line and each category: the eligible treated wells, one per compound (the lowest well id if a compound repeats on the plate), sorted by sha256('helios-shortlist-1|panel|<plate>|<dose>|<line>|<compound>'), cut into consecutive groups of ten. A remainder of fewer than ten is dropped.",
+  "eligible_well": "at least 100 QC-passing cells of the line in the treated well and in each of the plate's two vehicle wells (release QC table, no expression); compound with an eligible structure; line with a DepMap 24Q4 pretreatment profile and donor",
+  "made_from": "metadata only"
+ },
+ "genes": {
+  "counted": "the pretreatment-profile gene panel of cycle-response-1 that Tahoe names exactly once",
+  "benchmark_list": "FOS, named in advance, plus the 1000 genes with the largest signal-to-resolution ratio in the TRAINING BLOCK ONLY: variance of training effects at 5 uM divided by the squared assay resolution of the gene, among genes whose median vehicle count over training lines and plates is at least 100. The list is frozen with its hash before any held-out effect is computed.",
+  "eligible_for_a_panel": "the gene has at least 100 pooled counts for the line in each of the plate's two vehicle wells. Vehicle wells are the reference control; this rule reads no treated value."
+ },
+ "assay_resolution": {
+  "definition": "For a cell line and gene: the root mean square, over the plates, of the difference in log2(1 + counts per 10,000) between the plate's two vehicle wells. It is the spread of a difference between two wells that received the same thing.",
+  "ties": "Two measured effects closer than 1.96 x resolution are not resolved. Measured-best set: candidates within that tolerance of the best. Measured top-three set: candidates within that tolerance of the third best. Strict versions (tolerance zero) are reported beside them.",
+  "limit": "Treated wells with few cells are noisier than vehicle wells, so the tolerance is a lower bound there."
+ },
+ "approaches": {
+  "zero_change": "Effect-size reference: predicts no change for every candidate. It cannot rank, so its ranking metrics are the exact expectation of three picks drawn at random.",
+  "cross_cell_mean": "Baseline. The compound's mean effect on the gene at the same dose over the training cell lines and all its wells. For a compound absent from training: the same mean for the most similar training compound that has that dose (Tanimoto on Morgan radius-2 2048-bit fingerprints of the parent structure).",
+  "candidate_only": "Kernel ridge regression over treatments (compound, dose) on the cross-cell mean effects: kernel = (identity weight x same compound + Tanimoto) x Gaussian in log10 dose. Uses compound identity, structure and dose; no cell information.",
+  "cell_aware": "Helios. candidate_only plus a drug-by-cell interaction fitted to the training residuals: (i) own-gene term, the compound's mean effect scaled by the line's pretreatment level of the same gene; (ii) Kronecker kernel ridge, treatment kernel x cell kernel, where the cell kernel is linear on the line's DepMap 24Q4 expression components. The pretreatment profile comes from DepMap, never from a Tahoe well.",
+  "shuffled_profile_control": "cell_aware refitted with the pretreatment profiles reassigned at random among cell lines (five seeded shuffles). If it scores like cell_aware, the profile content is not what helps.",
+  "replicate_ceiling": "Reference, not a prediction: on plates 6 and 14, which repeat the same 93 compounds at 5 uM, rank by the measured effect in the same line on the other plate.",
+  "tuning": "Every setting is chosen inside the training block by cross-validation over its five line folds (familiar compounds) or five scaffold folds (unseen scaffolds), on mean recovered top-three, then squared error. Grids: ridge 0.1, 1, 10, 100 x largest kernel eigenvalue / 1000; identity weight 0, 1, 4; dose length 0.5, 1.0 log10 units or none (doses kept apart); cell components 8, 16, 32; own-gene ridge 1, 10, 100."
+ },
+ "prediction_time": "A prediction uses the compound's structure and identity, the dose, the exposure time, the training block, and the line's DepMap pretreatment profile. Predict reads no Tahoe value of a held-out line or a held-out compound, vehicle wells included.",
+ "withholding": {
+  "rule": "Helios withholds a ranking for a panel and gene when its ten predictions span less than 1.96 x the gene's resolution (median over training lines): it predicts no difference the assay could resolve. A candidate with no usable structure also withholds the panel.",
+  "reporting": "Accuracy is reported on every eligible panel with the forced ranking, and on answered panels with the answered share beside it.",
+  "predicted_ties": "Predictions equal to within 1e-9 are tied and broken by the candidate's panel order; the share of panels whose third and fourth predictions are closer than the resolution is reported."
+ },
+ "scoring": {
+  "unit": "one panel and one eligible benchmark gene",
+  "metrics": [
+   "best_in_top3: the measured best candidate (or one unresolved from it) is among the three picks",
+   "recovered: how many of the three picks are in the measured top-three set, 0 to 3",
+   "regret: measured desirability of the measured best minus that of the first pick, in effect units",
+   "absolute error of the predicted effect, in effect units",
+   "changed: cell_aware and candidate_only pick different sets of three; then whether recovered rose, fell or stayed",
+   "answered, withheld and tied shares"
+  ],
+  "primary": "recovered, decrease direction, all eligible panels, cell_aware minus the better of cross_cell_mean and candidate_only, in familiar_compound_unseen_line",
+  "uncertainty": "Percentile intervals from 2000 bootstrap draws that resample independent groups: donor groups of the held-out lines (categories A and C), scaffold groups of the held-out compounds (B and C; both at once in C). Differences are paired on the same panels and genes.",
+  "separate_plate": "Refit without plate 14 and score category A and C panels on plate 14; refit without plate 6 and score plate 6. Training wells and evaluation wells are then different experiments.",
+  "interval_check": "Each prediction carries a 95% interval from training cross-validation error for the gene. Its coverage on held-out values is reported; until then it is uncalibrated.",
+  "once": "score refuses to run unless the lock file is committed and pushed, and refuses to run twice."
+ },
+ "worked_example": {
+  "named": "FOS RNA in A549 (CVCL_0023), decrease, 24 hours. A549 is a reserved line, so this is a familiar_compound_unseen_line case.",
+  "panel_rule": "the first panel in hash order on the lowest-numbered 5 uM plate where FOS is eligible for A549",
+  "fallback": "if FOS is not eligible for A549 on any plate: the eligible benchmark gene first in alphabetical order, same line and rule"
+ },
+ "sealed": "sci-Plex 3 and CTRPv2 are not read. No GPU is used.",
+ "expected_from_metadata": {
+  "cell_lines": 47,
+  "held_out_cell_lines": 16,
+  "held_out_donor_groups": 16,
+  "compounds": 374,
+  "held_out_compounds": 84,
+  "panels": {
+   "familiar_compound_unseen_line": 1371,
+   "unseen_scaffold_familiar_line": 532,
+   "unseen_scaffold_unseen_line": 283
+  },
+  "development_panels_not_listed": 2585
+ }
+}

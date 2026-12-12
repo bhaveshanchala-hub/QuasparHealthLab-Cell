@@ -1,0 +1,35 @@
+{
+  "base_model": "qhl-hts002-equation-candidate-0.3.0-E2_expression (unchanged)",
+  "candidate_id": "E2_scaled-gdsc2-dev-1",
+  "candidate_sha256": "fca92c432b6ed74abe94b2cea49b5140032da49542aa803f1df99023bbdc4002",
+  "cross_validated_lambda": [
+    0.4403415932943603,
+    0.36696354920489943,
+    0.43524916946588443,
+    0.439505534768458,
+    0.4859389656301133
+  ],
+  "experiment_id": "qhl-gdsc2-e2-scale-dev-1",
+  "format": "qhl-e2-scale-candidate/1",
+  "formula": "m + lambda * (E2 - m), m = mean E2 prediction of the drug-dose group",
+  "frozen_utc": "2026-12-03T05:02:04+00:00",
+  "inputs": {
+    "analysis_plan_sha256": "4fbc3ddea05e14e771c7d52fb603619473246cee8dda94286c5e0fdb2e73bcad",
+    "cohort_sha256": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa",
+    "external_result_sha256": "3f8de47bcb457704d00e987d3dee560a78726685954abf91dd976e56709f47e5",
+    "folds_sha256": "dbe0477d79784c06b540d5589ee6d37920e7b3169415e02cde742e372a6f8b79",
+    "labels_sha256": "f6f2d087bd5bb31ba7f220d6f315572d1e740e4c6c766e7b407ce1ae1e7c40db",
+    "predictions_sha256": "4bcb039bbb52adf9fc9bb2763d78f9351d8d8ba7d33cdae6c521b5519136039c",
+    "qc_report_sha256": "a86e7c79f92a92026e7bbb4bc4e204bebf9a4b377520ce5dc6350683e9b985b7",
+    "receipt_sha256": "001e56d54e6cccb38e3fb4b2b82bb5fc2e662a452909934b17eb22ebc5ef48e4"
+  },
+  "lambda": 0.4341666301573871,
+  "lambda_fitted_on": {
+    "compounds": 59,
+    "donor_groups": 466,
+    "groups": 214,
+    "rows": 49836
+  },
+  "plan_sha256": "3208d349ca2fe30fed93591db2738bc1ed335d7f559d9677e823988d983d0dc3",
+  "status": "development candidate chosen on GDSC2 8.5, a study QHL has inspected; not confirmed"
+}

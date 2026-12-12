@@ -1,0 +1,159 @@
+{
+ "format": "qhl-helios-shortlist-plan/2",
+ "experiment_id": "helios-shortlist-2",
+ "status": "DEVELOPMENT benchmark and a SECOND LOOK. The held-out panels of Tahoe-100M were scored once in helios-shortlist-1 (result.json, lock ee6e2077). The developer has seen that experiment's aggregate metrics and two ten-row tables for A549. No held-out effect is read by plan, train, predict or lock here, and every setting is chosen inside the training block. Nothing scored here is an independent confirmation; that needs a separate compatible study or blinded lab data.",
+ "question": "Of ten compounds at one concentration and exposure time, which three most reduce the RNA of gene G in cell line L relative to matched vehicle? Does a model that knows the line's pretreatment profile choose better than the same model without it, and does that hold by cancer type and when a whole cancer type is absent from training?",
+ "written_before": "any helios-shortlist-2 model was fitted.",
+ "unchanged_from_helios_shortlist_1": {
+  "data": "Tahoe-100M at the pinned revision, 24 hours, 0.05 / 0.5 / 5 uM, DMSO_TF vehicle wells",
+  "panels": "experiments/helios-shortlist-1/panels.json: the same 2,186 ten-candidate panels",
+  "genes": "experiments/helios-shortlist-1/genes.json: FOS plus 1000 training-selected genes; any of them may be chosen",
+  "measurement": "difference in log2(1 + counts per 10,000): treated well minus the mean of the plate's two vehicle wells",
+  "direction": "decrease is primary; increase is reported in brief",
+  "assay_resolution_and_ties": "two measured effects closer than 1.96 x the line-and-gene resolution are not resolved",
+  "splits": "experiments/cycle-response-1/splits.json: reserved scaffold groups and reserved donor groups",
+  "experiment_unit": "one well and one cell line; cells of a line in a well are pooled into one value; plate, well, vehicle-well and replicate identifiers are kept in panels.json and rows.npz",
+  "baselines": "zero_change (three picks at random), cross_cell_mean, candidate_only, cell_aware - the fitted helios-shortlist-1 models and their locked predictions, unchanged"
+ },
+ "new_model": {
+  "name": "cell_interaction",
+  "definition": "cell_aware plus, for each training treatment (compound, dose): a ridge slope W on the first K pretreatment principal components of the line and a ridge slope s on the line's own standardized baseline level of the gene, both fitted to that treatment's cell_aware residuals over training lines. Principal components and baseline levels are centred on the training lines. Missing residuals count as zero. Slopes are then shared across compounds of one dose by the same Tanimoto kernel ridge as candidate_only, so a compound absent from training takes the slopes of its structural neighbours.",
+  "why_it_can_reorder": "the slope differs between candidates, so the added term differs between candidates within a panel",
+  "inputs_at_prediction_time": "compound structure and identity, dose, exposure time, the training block and the line's DepMap 24Q4 pretreatment profile. No Tahoe value of a held-out line or held-out compound.",
+  "grid": {
+   "K": [
+    2,
+    4,
+    8
+   ],
+   "ridge_on_component_slopes": [
+    10.0,
+    100.0,
+    1000.0
+   ],
+   "identity_weight_of_slope_kernel": [
+    1.0,
+    4.0
+   ],
+   "ridge_on_own_gene_slope": [
+    30.0,
+    300.0,
+    3000.0,
+    "left out"
+   ],
+   "slope_kernel_ridge": "the candidate_only value of helios-shortlist-1"
+  },
+  "tuning": "Five training folds. Two regimes: a fold of training lines held out, and a fold of training compounds held out; the base models are refitted without the fold each time. Criterion: the within-context squared error - the error left after removing, per gene, the mean error over the treatments of one line, plate and dose - because only that part can reorder candidates. Each regime's criterion is divided by the same criterion for cell_aware; the setting with the lowest mean ratio over the two regimes is used. The component setting is chosen first, then the own-gene ridge. cell_interaction always uses the best setting, even if its ratio is above 1, so the held-out comparison is a real test. Tuning uses every fifth benchmark gene."
+ },
+ "withholding": "A panel and gene is withheld when the ten cell_interaction predictions span less than 1.96 x the gene's resolution, taken as the median over training lines (helios-shortlist-1 used the line's own vehicle wells for this, which its plan did not allow; the registered rule is applied here). Accuracy is reported on every eligible panel with the forced ranking and on answered panels.",
+ "order_reliability": {
+  "definition": "For two candidates in one panel and gene, z = |difference of predictions| / (sqrt(2) x the within-context error of that gene in the matching regime, estimated inside the training block).",
+  "check": "At scoring, pairs whose measured difference the assay resolves are binned by z (under 0.5, 0.5 to 1, 1 to 2, 2 or more); the share measured in the predicted order is reported per bin and category. The prediction command reports that share for a pair, never an unchecked probability.",
+  "tie": "A candidate is 'not distinguished from the leader' when its z against the first-ranked candidate is under 1.96."
+ },
+ "scoring": {
+  "unit": "one panel and one eligible benchmark gene",
+  "metrics": [
+   "best_in_top3: the measured best candidate, or one the assay cannot separate from it, is among the three picks",
+   "best_in_top3_strict: the single measured best candidate is among the three picks (no tie allowance; reference 0.3)",
+   "recovered: how many of the three picks are in the measured top-three set, 0 to 3",
+   "regret: measured effect lost by testing the first-ranked candidate instead of the measured best, in effect units",
+   "absolute error of the predicted effect",
+   "changed: cell_interaction and candidate_only pick different sets of three, and whether that helped",
+   "answered and withheld shares; pairs, panels and cell lines"
+  ],
+  "primary": "best_in_top3, decrease, familiar_compound_unseen_line: cell_interaction minus candidate_only, paired, 2000-draw bootstrap that resamples cell lines (each held-out line is its own donor group)",
+  "baseline_per_split": "every category is compared with zero_change, cross_cell_mean and candidate_only, all available at prediction time; the stronger of cross_cell_mean and candidate_only is named",
+  "by_cancer_type": "the same metrics, sample counts and abstentions for each cancer type (OncotreeLineage) and sample source within each category; an interval only where at least two lines exist",
+  "sample_source": "every Tahoe line is an established cell line. Patient-derived tumor populations and blood cancers have no rows; they are reported with zero and are not covered by any result here."
+ },
+ "transfer_test": {
+  "definition": "For each cancer type with at least one held-out line and one training line, every training line of that type is removed, cross_cell_mean, candidate_only, cell_aware and cell_interaction are refitted at the chosen settings, and the familiar_compound_unseen_line panels of that type's held-out lines are scored. The same panels scored by the full models give the comparison.",
+  "cancer_types": [
+   "Bowel",
+   "CNS/Brain",
+   "Lung",
+   "Pancreas",
+   "Skin",
+   "Uterus"
+  ],
+  "pooled": [
+   "Bowel",
+   "Lung",
+   "Pancreas"
+  ],
+  "naturally_unseen": [
+   "Liver"
+  ],
+  "criterion": "Transfer is supported when, pooled over the cancer types with at least two held-out lines, the type-excluded served model's best_in_top3 minus the zero-change reference has a 95% interval above 0 (bootstrap over cell lines)."
+ },
+ "served_model": "The prediction command serves cell_interaction only if the primary paired difference has a 95% interval above 0. Otherwise it serves candidate_only, the simpler model, and shows the cell_interaction order beside it as a comparison.",
+ "ranking_gate": {
+  "endpoint": "RNA of a benchmark gene, 24 hours, a Tahoe dose, decrease or increase. Any other readout, gene, time or dose: Insufficient evidence to rank, naming what is missing.",
+  "sample_source": "established cell line only. A patient-derived tumor profile is imported, shown and kept with its label, and answered with Insufficient evidence to rank: the missing comparison is held-out patients with a pretreatment profile and measured RNA change after these compounds.",
+  "cancer_type": "validated: the type has a held-out line here and the served model's best_in_top3 for it is above the zero-change reference. transfer: any other cancer type among cell lines, ranked only if the transfer criterion is met, and labelled as not directly validated. Otherwise insufficient.",
+  "candidates": "two to ten, each with a usable structure; a candidate without one is listed and not ranked"
+ },
+ "demonstration_cases": {
+  "rule": "For each cancer type with a held-out line: the held-out line with the lowest Cellosaurus accession; FOS, decrease, 5 uM; the lowest-numbered plate on which FOS is eligible for that line; the first panel of that line, plate and dose in panels.json order. Chosen from metadata and vehicle counts only.",
+  "fallback": "no eligible FOS panel for a cancer type: the first eligible benchmark gene in alphabetical order"
+ },
+ "sealed": "sci-Plex 3 and CTRPv2 are not read. No GPU is used.",
+ "expected_from_metadata": {
+  "cancer_types": {
+   "Bladder/Urinary Tract": {
+    "training_lines": 1,
+    "held_out_lines": 0
+   },
+   "Bowel": {
+    "training_lines": 3,
+    "held_out_lines": 5
+   },
+   "Breast": {
+    "training_lines": 2,
+    "held_out_lines": 0
+   },
+   "CNS/Brain": {
+    "training_lines": 2,
+    "held_out_lines": 1
+   },
+   "Cervix": {
+    "training_lines": 1,
+    "held_out_lines": 0
+   },
+   "Esophagus/Stomach": {
+    "training_lines": 2,
+    "held_out_lines": 0
+   },
+   "Kidney": {
+    "training_lines": 1,
+    "held_out_lines": 0
+   },
+   "Liver": {
+    "training_lines": 0,
+    "held_out_lines": 1
+   },
+   "Lung": {
+    "training_lines": 10,
+    "held_out_lines": 5
+   },
+   "Pancreas": {
+    "training_lines": 4,
+    "held_out_lines": 2
+   },
+   "Peripheral Nervous System": {
+    "training_lines": 1,
+    "held_out_lines": 0
+   },
+   "Skin": {
+    "training_lines": 3,
+    "held_out_lines": 1
+   },
+   "Uterus": {
+    "training_lines": 1,
+    "held_out_lines": 1
+   }
+  },
+  "panels": 2186
+ }
+}

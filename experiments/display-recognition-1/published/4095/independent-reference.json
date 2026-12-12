@@ -1,0 +1,70 @@
+{
+ "format": "qhl-display-recognition-independent-reference/1",
+ "made_by": "A separate reader working only from the publication's full text (PubMed Central), without access to the case bundle or to the extraction it was built from.",
+ "withheld": "Verbatim full-text quotations and peptide sequences are kept local and are not committed; states, locations and the reader's notes are unchanged.",
+ "original_sha256": "7c1734a1cd40014a1578dc3b57d7b3f27069cb1037bc38df0c5c0093a11b763a",
+ "case": "4095",
+ "doi": "10.1056/NEJMoa1609279",
+ "patient": "4095",
+ "cancer_type": "metastatic colorectal cancer (metastatic to lung)",
+ "tumor_specimens": [
+  {
+   "name": "three resected lung lesions (VATS)",
+   "type": "resected metastasis",
+   "used_for": "whole-exome and transcriptome sequencing; generation of 24 tumor-infiltrating lymphocyte cultures"
+  },
+  {
+   "name": "progressing lesion 3 (Tu-Pro) resected at ~9 months",
+   "type": "resected metastasis",
+   "used_for": "whole-exome/transcriptome sequencing and chromosomal copy-number / HLA-C allele-frequency analysis"
+  }
+ ],
+ "autologous_tumor_cells_available_for_assays": false,
+ "candidates": [
+  {
+   "candidate_id": "KRAS_G12D",
+   "gene": "KRAS",
+   "aa_change": "G12D",
+   "t_cell_subset": "CD8",
+   "rna": {
+    "state": "detected",
+    "what_the_paper_reports": "The lung lesions underwent transcriptome sequencing to identify expressed mutations, and KRAS G12D was confirmed expressed at the transcriptome level (shown explicitly for the progressing lesion).",
+    "where": "Case Report / Results (Genetic Analysis of Tumors)"
+   },
+   "hla_display": {
+    "state": "unknown",
+    "what_the_paper_reports": "No mass-spectrometry immunopeptidomics was performed; HLA-C*08:02 restriction was established functionally with T cells and cell lines, and no binding prediction is reported in the main text.",
+    "where": "Methods / Results (Specificity and Sensitivity)"
+   },
+   "peptide_tcell": {
+    "state": "detected",
+    "what_the_paper_reports": "The patient's own tumor-infiltrating lymphocytes contained CD8+ T cells that specifically recognized the mutant KRAS G12D peptide (ELISPOT, 4-1BB/OX40), and autologous T cells engineered with the four reactive TCRs responded to titrated mutant KRAS peptides on autologous PBMCs.",
+    "where": "Case Report / Results (Specificity and Sensitivity of KRAS G12D-Reactive T-Cell Receptors)"
+   },
+   "autologous_recognition": {
+    "state": "unknown",
+    "what_the_paper_reports": "No autologous tumor cell line or fresh autologous tumor was used as a target; recognition of the patient's own tumor cells was not assayed. Only allogeneic pancreatic-cancer cell lines (expressing KRAS G12D and HLA-C*08:02) were used as surrogate targets.",
+    "where": "Results (Specificity and Sensitivity of KRAS G12D-Reactive T-Cell Receptors)"
+   },
+   "killing": {
+    "state": "unknown",
+    "what_the_paper_reports": "Killing of the patient's own tumor cells was not measured (no autologous tumor cells available). Cytolytic potential was shown only as CD107a degranulation after coculture with autologous dendritic cells pulsed with KRAS G12D peptide, not against tumor cells.",
+    "where": "Case Report / Figure 1 caption"
+   }
+  }
+ ],
+ "headline_displayed_by_mass_spec": [],
+ "headline_peptide_reactive": [
+  "KRAS_G12D"
+ ],
+ "things_the_paper_reports_that_do_not_fit_the_five_columns": [
+  "Objective clinical regression of all seven lung metastases after infusion of KRAS G12D-reactive TILs (tumor regression, not an in-vitro assay)",
+  "Recognition of surrogate allogeneic KRAS G12D-positive pancreatic-cancer cell lines (MDA Panc48, HPAC) only when transfected with HLA-C*08:02 (allogeneic cell line, not autologous tumor)",
+  "HLA-C*08:02 loss via copy-neutral loss of heterozygosity of chromosome 6 in the single progressing lesion (immune evasion mechanism)",
+  "In vivo TCR clonotype tracking / engraftment of four KRAS G12D-reactive clonotypes in blood and tumor"
+ ],
+ "reader_uncertainties": [
+  "KRAS_G12D hla_display: HLA-C*08:02 restriction was determined functionally (T cells + HLA-transfected allogeneic lines), with no mass spectrometry and no explicit NetMHC-type prediction in the main text, so classified unknown per the strict rule.",
+  "KRAS_G12D rna: the explicit transcriptome-expression statement in the main text is for the progressing lesion; the pre-treatment lesions underwent transcriptome sequencing 'to identify mutations expressed by the tumors' but the per-gene RNA call for them is in the Supplementary Appendix (not visible)."
+ ]
+}

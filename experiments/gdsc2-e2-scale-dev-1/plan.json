@@ -1,0 +1,120 @@
+{
+  "format": "qhl-e2-scale-plan/1",
+  "experiment_id": "qhl-gdsc2-e2-scale-dev-1",
+  "status": "Development experiment on GDSC2 8.5, a study QHL has already inspected. Written and committed before any multiplier was fitted. Nothing here is a confirmation, whatever it shows.",
+  "hypothesis": "E2 predicts useful variation between cells but exaggerates its magnitude.",
+  "what_was_already_known": [
+    "External test 1 (registered, scored once on 2026-12-03): compound-macro cell-effect MAE 0.38056 for E2, 0.37720 for E1 and 0.37677 for E0, which predicts no cell difference. E2 - E1 = +0.00336 (95% interval -0.00185 to +0.01066): improvement not demonstrated.",
+    "Descriptive results of that test: within-group Spearman 0.147 for E2 and 0.045 for E1; E2 has lower error than E1 at dose code 0 and higher error at the other dose codes.",
+    "This hypothesis was formed after reading those results. The labels used here are the ones that run saved. Any gain found here is a development finding and needs an untouched study or a blinded experiment to confirm it."
+  ],
+  "model": {
+    "name": "E2_scaled",
+    "formula": "prediction = m + lambda * (E2 - m), where m is the mean E2 prediction of the drug-dose group over the rows being predicted. m uses predictions only, never an outcome.",
+    "lambda": {"lower": 0.0, "upper": 1.0, "number": "one global value for every compound, dose and cell model"},
+    "lambda_0": "predicts no cell difference: the cell effect of E0",
+    "lambda_1": "reproduces E2",
+    "ordering": "a positive lambda leaves E2's ordering of the cells of a group unchanged",
+    "base_model": "the frozen E2 predictions of external test 1; no checkpoint is refitted or changed"
+  },
+  "inputs": {
+    "labels": {
+      "path": ".data-cache/external-test-1/labels.csv.gz, saved by the one-time scoring run of external test 1; local, never in Git",
+      "sha256": "f6f2d087bd5bb31ba7f220d6f315572d1e740e4c6c766e7b407ce1ae1e7c40db",
+      "qc_report_sha256": "a86e7c79f92a92026e7bbb4bc4e204bebf9a4b377520ce5dc6350683e9b985b7",
+      "floor_log2": -10,
+      "rows": 49836,
+      "checked_before_this_plan": "row ids equal the frozen cohort's 49,836 row ids; the QC report equals the one in the committed result; the labels reproduce the committed cell-effect MAE of all four models exactly, at both floors. These checks fit nothing."
+    },
+    "cohort_sha256": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa",
+    "predictions_sha256": "4bcb039bbb52adf9fc9bb2763d78f9351d8d8ba7d33cdae6c521b5519136039c",
+    "external_result_sha256": "3f8de47bcb457704d00e987d3dee560a78726685954abf91dd976e56709f47e5",
+    "analysis_plan_sha256": "4fbc3ddea05e14e771c7d52fb603619473246cee8dda94286c5e0fdb2e73bcad",
+    "receipt_sha256": "001e56d54e6cccb38e3fb4b2b82bb5fc2e662a452909934b17eb22ebc5ef48e4",
+    "no_new_outcome_access": "The raw GDSC2 file is not read and the one-time scoring command is not run. The code of this experiment has no call to either."
+  },
+  "cross_validation": {
+    "folds": 5,
+    "unit": "donor group of the frozen cohort (466); every row of a donor group is in one fold",
+    "assignment": "donor groups are sorted by SHA-256 of '<salt>|<donor group>' and dealt to folds 0..4 in turn; no random number and no outcome is used",
+    "salt": "qhl-gdsc2-e2-scale-dev-1",
+    "folds_file": "experiments/gdsc2-e2-scale-dev-1/folds.csv",
+    "folds_sha256": "dbe0477d79784c06b540d5589ee6d37920e7b3169415e02cde742e372a6f8b79",
+    "why_five": "chosen from metadata alone, before fitting: with five folds every held-out fold still scores all 59 compounds and at least 130 drug-dose groups under the registered group minimum",
+    "coverage_from_metadata": {
+      "held_out_rows_scored": 47920,
+      "cohort_rows": 49836,
+      "fraction_of_cohort_rows_scored": 0.9616,
+      "fewest_compounds_in_a_fold": 59,
+      "fewest_groups_in_a_fold": 130,
+      "per_fold": [
+        {"fold": 0, "held_out_donor_groups": 94, "held_out_rows": 10300, "scored_rows": 9868, "scored_groups": 151, "scored_compounds": 59, "training_donor_groups": 372, "training_rows": 39469, "training_groups": 202},
+        {"fold": 1, "held_out_donor_groups": 93, "held_out_rows": 9704, "scored_rows": 9253, "scored_groups": 130, "scored_compounds": 59, "training_donor_groups": 373, "training_rows": 40132, "training_groups": 214},
+        {"fold": 2, "held_out_donor_groups": 93, "held_out_rows": 9985, "scored_rows": 9608, "scored_groups": 151, "scored_compounds": 59, "training_donor_groups": 373, "training_rows": 39760, "training_groups": 202},
+        {"fold": 3, "held_out_donor_groups": 93, "held_out_rows": 9776, "scored_rows": 9511, "scored_groups": 151, "scored_compounds": 59, "training_donor_groups": 373, "training_rows": 40060, "training_groups": 214},
+        {"fold": 4, "held_out_donor_groups": 93, "held_out_rows": 10071, "scored_rows": 9680, "scored_groups": 151, "scored_compounds": 59, "training_donor_groups": 373, "training_rows": 39662, "training_groups": 202}
+      ],
+      "rows_not_scored": "held-out rows of drug-dose groups with fewer than 10 held-out cell models in that fold"
+    }
+  },
+  "fit": {
+    "data": "the training donors of the fold only: every row of the four other folds",
+    "objective": "the registered compound-macro cell-effect MAE of the scaled E2 on the training rows",
+    "centering": "observed and predicted group means are taken over training rows only; no held-out outcome enters a group mean, the objective or any choice",
+    "group_minimum": "a training group counts when it has at least 10 cell models from 10 donor groups among the training rows",
+    "method": "exact: the objective is convex and piecewise linear in lambda, so its minimizer is the weighted median of observed deviation / E2 deviation, clipped to [0, 1]; the smallest minimizer is taken",
+    "nothing_else_is_chosen": "no other parameter, subset, transformation or model is selected on outcomes"
+  },
+  "scoring": {
+    "rows": "the held-out donors of each fold, scored on their own rows; the same rows for all four models",
+    "models": ["E2_scaled", "E2_expression", "E1_tissue", "E0_dose_median"],
+    "group": "GDSC drug id, concentration, DURATION and ASSAY, as registered",
+    "group_minimum": {"cell_models": 10, "donor_groups": 10},
+    "group_minimum_applies_to": "the held-out rows of the fold",
+    "primary_metric": "the registered compound-macro cell-effect MAE: within each group, the absolute difference between a cell's observed deviation from the group mean and its predicted deviation from the predicted group mean; averaged over cells, then over the groups of a compound, then over compounds. Computed by the registered scorer.",
+    "cross_validated_estimate": "the mean of the five held-out fold values, each fold one vote",
+    "primary_comparison": ["E2_scaled", "E0_dose_median"],
+    "other_comparisons": [["E2_scaled", "E2_expression"], ["E2_scaled", "E1_tissue"], ["E2_expression", "E0_dose_median"], ["E1_tissue", "E0_dose_median"]],
+    "reported": "lambda in each fold; the four models' error in each fold and their mean; coverage (rows, groups, compounds and donors scored in each fold and in total)"
+  },
+  "uncertainty": {
+    "method": "paired cluster bootstrap over donor groups, within each held-out fold (all rows of a donor group are drawn together, the same draw for every model); the pooled draw is the mean of the five fold draws",
+    "draws": 1000,
+    "seed": 1904,
+    "seed_per_fold": "seed + fold number",
+    "interval": "95% percentile interval",
+    "what_it_leaves_out": "lambda is held at its fitted value inside a fold's draws, so the interval does not include the uncertainty of fitting lambda. The five fold values of lambda are reported for that."
+  },
+  "rank_check": "In every scored held-out group the rank vector (average ranks) of the scaled prediction is compared with E2's. With lambda above zero they must be identical in every group, and the within-group Spearman correlation of the scaled model must equal E2's.",
+  "decision": {
+    "verdicts": ["reproducible gain over zero cell difference", "zero cell difference still performs best", "gain not reproducible across folds"],
+    "reproducible_gain": "all three hold: lambda is above zero in every fold; the scaled E2 has lower held-out error than E0 in every fold; the pooled 95% interval of scaled E2 - E0 lies entirely below zero",
+    "zero_still_best": "lambda is zero in every fold, or the pooled difference scaled E2 - E0 is not below zero",
+    "not_reproducible": "otherwise",
+    "magnitude_exaggerated": "reported beside the verdict; supported when lambda is below one in every fold, the scaled E2 has lower held-out error than E2 in every fold, and the pooled 95% interval of scaled E2 - E2 lies entirely below zero",
+    "comparison_with_E1": "reported, not part of the rule"
+  },
+  "if_reproducible": "The candidate is frozen: E2_scaled with lambda fitted once on all 466 donors by the same objective, written with its hashes to candidate.json. It remains a development candidate until an untouched study or a blinded partner experiment confirms it; that test is specified in the write-up.",
+  "if_not": "No candidate is frozen. If zero cell difference still performs best, that is reported plainly.",
+  "also_reported_descriptive": {
+    "all_donors_fit": "lambda fitted on all 466 donors with a donor-bootstrap interval (1,000 draws, seed 1904), and the in-sample error at lambda = 0, 0.05, ..., 1. In-sample; not evidence of a gain."
+  },
+  "sensitivity": {
+    "floor_log2": -5,
+    "what": "the same folds and procedure with the labels floored at 2^-5; lambda refitted in each fold"
+  },
+  "not_done": [
+    "no multiplier per compound, per dose or per tissue: one global number",
+    "no multiplier above one or below zero",
+    "no refit of E2, no change to any checkpoint, no change to the frozen predictions",
+    "no rescaling of E1 or E3a",
+    "no subset analysis"
+  ],
+  "registry": "Before the first fit, a 'fitting' event is recorded for GDSC2 8.5 in the study registry. The confirmation event of external test 1 is kept and the release becomes development data.",
+  "limits": [
+    "GDSC2 8.5 has been inspected: the hypothesis, the model and this plan were written after the registered result was read.",
+    "lambda is fitted on GDSC2 cell lines. A gain on held-out GDSC2 donors shows the multiplier carries over to other donors in the same assay and laboratory, not to another assay.",
+    "The held-out folds score fewer drug-dose groups than the registered test (130 to 151 of 214), because small groups do not reach 10 held-out cell models.",
+    "One multiplier cannot correct an error that differs by drug or dose."
+  ]
+}

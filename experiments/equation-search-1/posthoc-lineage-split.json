@@ -1,0 +1,273 @@
+{
+ "format": "qhl-equation-search-posthoc-lineage-split/1",
+ "experiment_id": "qhl-equation-search-1",
+ "status": "post hoc, written after the result was read; descriptive; not part of the plan and not used by its verdict",
+ "what": "held-out cell-effect MAE of the search procedure (each fold's selected formula, from its saved weights), the refitted scaled E2 and E0, scored separately on blood and on solid-tumour cell models. Within a subset a cell is compared with the mean of the subset's own cells at that drug and dose, so the difference between blood and solid lines is removed. No weight is refitted.",
+ "blood_lineages": [
+  "Lymphoid",
+  "Myeloid"
+ ],
+ "lineages_in_cohort": {
+  "Adrenal Gland": 1,
+  "Biliary Tract": 1,
+  "Bladder/Urinary Tract": 5,
+  "Bone": 11,
+  "Bowel": 29,
+  "Breast": 33,
+  "CNS/Brain": 16,
+  "Cervix": 11,
+  "Esophagus/Stomach": 27,
+  "Fibroblast": 1,
+  "Head and Neck": 19,
+  "Kidney": 9,
+  "Liver": 4,
+  "Lung": 87,
+  "Lymphoid": 86,
+  "Myeloid": 32,
+  "Ovary/Fallopian Tube": 17,
+  "Pancreas": 11,
+  "Peripheral Nervous System": 16,
+  "Pleura": 1,
+  "Prostate": 4,
+  "Skin": 19,
+  "Soft Tissue": 8,
+  "Testis": 2,
+  "Thyroid": 7,
+  "Uterus": 7,
+  "Vulva/Vagina": 2
+ },
+ "group_minimum": 10,
+ "bootstrap": {
+  "draws": 1000,
+  "seed": 1904,
+  "unit": "donors within the subset and fold",
+  "note": "groups scored are those eligible in the unresampled subset"
+ },
+ "self_check": {
+  "what": "largest difference between the 'all' subset and the committed fold values",
+  "largest_difference": 2.220446049250313e-16
+ },
+ "subsets": {
+  "all": {
+   "cell_models_in_cohort": 466,
+   "cell_models_scored": 466,
+   "rows_scored": 47920,
+   "groups_scored_per_fold": [
+    151,
+    130,
+    151,
+    151,
+    151
+   ],
+   "compounds_scored_per_fold": [
+    59,
+    59,
+    59,
+    59,
+    59
+   ],
+   "cell_effect_mae": {
+    "search_procedure": 0.3558927595995246,
+    "E2_scaled_refit": 0.3958864700769938,
+    "E0_dose_median": 0.4046204142692882,
+    "E1_tissue": 0.4056640161316059,
+    "E2_expression": 0.4050558453265891
+   },
+   "comparisons": {
+    "search_procedure_minus_E2_scaled_refit": {
+     "difference": -0.039993710477469226,
+     "interval_95": [
+      -0.0475342016601721,
+      -0.030639244753684056
+     ],
+     "folds_below_zero": 5,
+     "per_fold": [
+      -0.029469310488190792,
+      -0.051112835354097386,
+      -0.04614026510552188,
+      -0.03361443859957436,
+      -0.0396317028399617
+     ]
+    },
+    "search_procedure_minus_E0_dose_median": {
+     "difference": -0.048727654669763684,
+     "interval_95": [
+      -0.05687949518687087,
+      -0.038553396196149704
+     ],
+     "folds_below_zero": 5,
+     "per_fold": [
+      -0.037289154447723794,
+      -0.062248995503731974,
+      -0.05201796607775189,
+      -0.042628176733584655,
+      -0.049453980586026125
+     ]
+    },
+    "E2_scaled_refit_minus_E0_dose_median": {
+     "difference": -0.008733944192294462,
+     "interval_95": [
+      -0.010555007567423714,
+      -0.00670913433928128
+     ],
+     "folds_below_zero": 5,
+     "per_fold": [
+      -0.007819843959533002,
+      -0.011136160149634589,
+      -0.005877700972230004,
+      -0.009013738134010296,
+      -0.009822277746064423
+     ]
+    }
+   }
+  },
+  "blood": {
+   "cell_models_in_cohort": 118,
+   "cell_models_scored": 118,
+   "rows_scored": 11349,
+   "groups_scored_per_fold": [
+    108,
+    107,
+    107,
+    108,
+    108
+   ],
+   "compounds_scored_per_fold": [
+    57,
+    56,
+    56,
+    57,
+    57
+   ],
+   "cell_effect_mae": {
+    "search_procedure": 0.5185437058298412,
+    "E2_scaled_refit": 0.5356193199638611,
+    "E0_dose_median": 0.5358540324018058,
+    "E1_tissue": 0.5358540324018058,
+    "E2_expression": 0.5420576659983187
+   },
+   "comparisons": {
+    "search_procedure_minus_E2_scaled_refit": {
+     "difference": -0.01707561413401998,
+     "interval_95": [
+      -0.02246513762531351,
+      -0.008761394029839381
+     ],
+     "folds_below_zero": 5,
+     "per_fold": [
+      -0.012234642338229795,
+      -0.02380144552882152,
+      -0.02448733527932312,
+      -0.008298777843806837,
+      -0.016555869679918622
+     ]
+    },
+    "search_procedure_minus_E0_dose_median": {
+     "difference": -0.01731032657196453,
+     "interval_95": [
+      -0.022823069200767716,
+      -0.00809426551297117
+     ],
+     "folds_below_zero": 5,
+     "per_fold": [
+      -0.01101365548806843,
+      -0.024542988825185297,
+      -0.023260454799890473,
+      -0.009362270035367826,
+      -0.01837226371131062
+     ]
+    },
+    "E2_scaled_refit_minus_E0_dose_median": {
+     "difference": -0.0002347124379445509,
+     "interval_95": [
+      -0.0018266013694374756,
+      0.001981664244737482
+     ],
+     "folds_below_zero": 3,
+     "per_fold": [
+      0.0012209868501613652,
+      -0.000741543296363778,
+      0.001226880479432646,
+      -0.0010634921915609885,
+      -0.001816394031391999
+     ]
+    }
+   }
+  },
+  "solid": {
+   "cell_models_in_cohort": 348,
+   "cell_models_scored": 348,
+   "rows_scored": 36118,
+   "groups_scored_per_fold": [
+    151,
+    130,
+    151,
+    151,
+    151
+   ],
+   "compounds_scored_per_fold": [
+    59,
+    59,
+    59,
+    59,
+    59
+   ],
+   "cell_effect_mae": {
+    "search_procedure": 0.2931147542112577,
+    "E2_scaled_refit": 0.2988687275122449,
+    "E0_dose_median": 0.30507561923295057,
+    "E1_tissue": 0.3072243943656319,
+    "E2_expression": 0.3165751893694827
+   },
+   "comparisons": {
+    "search_procedure_minus_E2_scaled_refit": {
+     "difference": -0.00575397330098717,
+     "interval_95": [
+      -0.007830385259816943,
+      -0.0035297343379888687
+     ],
+     "folds_below_zero": 5,
+     "per_fold": [
+      -0.0056442025579969135,
+      -0.00911865429519565,
+      -0.006440830480378856,
+      -0.006036782634105009,
+      -0.0015293965372594198
+     ]
+    },
+    "search_procedure_minus_E0_dose_median": {
+     "difference": -0.011960865021692857,
+     "interval_95": [
+      -0.014753147293127055,
+      -0.00846677358108612
+     ],
+     "folds_below_zero": 5,
+     "per_fold": [
+      -0.014023252818142318,
+      -0.017067918284121908,
+      -0.01040320461506039,
+      -0.01421962826875428,
+      -0.0040903211223853875
+     ]
+    },
+    "E2_scaled_refit_minus_E0_dose_median": {
+     "difference": -0.006206891720705687,
+     "interval_95": [
+      -0.00788338565696385,
+      -0.0037867861134703532
+     ],
+     "folds_below_zero": 5,
+     "per_fold": [
+      -0.008379050260145404,
+      -0.007949263988926258,
+      -0.003962374134681534,
+      -0.008182845634649272,
+      -0.0025609245851259677
+     ]
+    }
+   }
+  }
+ },
+ "code_sha256": "ee63b190b33946c4027c3f026f290fdba7522418095e8a605c136f6378a40c8b",
+ "result_sha256": "3ea645c8a4e2a7e4e4502f2ac683264800d4ddf51c3dc8242038c24c709d9802"
+}

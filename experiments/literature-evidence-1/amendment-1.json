@@ -1,0 +1,28 @@
+{
+  "format": "qhl-literature-evidence-amendment/1",
+  "amends": "plan.json, section compounds",
+  "status": "Written after the first identifiers run and before any literature search. No search result, extraction or Tahoe outcome had been read.",
+  "finding": "Tahoe's canonical SMILES carry no stereochemistry. Plan rule (1), a full InChIKey match, therefore picked unnamed ChEMBL registrations with undefined stereo for 23 compounds (for example CHEMBL3560003 instead of SIROLIMUS for Rapamycin, CHEMBL78 instead of CYTARABINE). Those carry no names or synonyms, so the searches would have missed 'sirolimus', 'ara-C' and similar. Separately, ChEMBL TRADE_NAME synonyms include ordinary words ('Edinburgh', 'Thwart', 'Freezone', 'Preparation h', 'Compound v') and product combinations ('... component of ...').",
+  "changes": {
+    "primary_parent": "In order: (a) a named parent whose preferred name matches a Tahoe name; (b) a named parent with the Tahoe structure's full InChIKey; (c) a named parent with a Tahoe name among its synonyms; (d) the named parent with the most ChEMBL documents; (e) the parent with the most documents.",
+    "evidence_family": "The primary parent's salt family plus unnamed registrations of the same connectivity whose stereo layer is undefined (same structure as Tahoe's). Named stereoisomers still contribute no evidence.",
+    "tahoe_name": "Only a trailing parenthesized salt or hydrate group is removed, so leading descriptors such as '(R)-' are kept (and such a name is then dropped as an alias by the bracket rule).",
+    "aliases": "TRADE_NAME synonyms are not used; synonyms containing 'component of' are dropped; the ambiguity list is also matched after removing punctuation and spaces.",
+    "ambiguity_additions": {
+      "terms": [
+        "gallate",
+        "prostamide",
+        "sd 101",
+        "hydroxyquinoline",
+        "p-25",
+        "vitamin m",
+        "erben",
+        "mepha",
+        "biofort"
+      ],
+      "why": "Read from the alias list before any search: 'gallate' matches epigallocatechin gallate; 'p-25' the CDK5 activator p25; 'prostamide' and 'hydroxyquinoline' name compound classes; 'sd 101' is also a CpG oligonucleotide; 'vitamin m', 'erben', 'mepha' and 'biofort' are a vague vitamin name, a surname, a company and a product line."
+    },
+    "entity_collisions": "Names such as Adenosine, Adenine and Retinoic acid also occur inside other entities (adenosine triphosphate, AMP-activated protein kinase, nicotinamide adenine dinucleotide, retinoic acid receptor). They stay search aliases; at extraction a sentence is rejected (NOT_A_MEASUREMENT) when the alias is followed by phosphate, nucleotide, dinucleotide, deaminase, kinase, receptor, -activated, analogue or derivative."
+  },
+  "unchanged": "Everything else in plan.json, including the cutoff, sources, query templates, exclusions, extraction, models, benchmark and audit."
+}

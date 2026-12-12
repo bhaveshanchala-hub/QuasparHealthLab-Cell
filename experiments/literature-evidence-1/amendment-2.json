@@ -1,0 +1,17 @@
+{
+  "format": "qhl-literature-evidence-amendment/1",
+  "amends": "plan.json, sections audit and extraction",
+  "status": "Written while the search was running and before any extraction, audit or fit. No extracted record, no corpus content beyond hit counts, and no Tahoe outcome had been read.",
+  "audit_sample": {
+    "finding": "Allocating the audit in proportion to channel size would fill it with chembl_potency rows (thousands of IC50/GI50 values copied verbatim from ChEMBL by a fixed SQL filter), leaving few records that involve an extraction judgement.",
+    "change": "Accepted sample of 40: 3 chembl_potency and 3 chembl_mechanism records, plus 34 allocated across the judgement channels (chembl_cell_cycle, fulltext_table, fulltext_sentence, abstract_sentence) in proportion to their accepted counts, at least 3 per channel when it has 3. Rejected sample of 40: 3 chembl_potency rejections, plus 37 across the judgement channels in proportion to their rejected counts, at least 3 per channel when it has 3. Draws use numpy default_rng(20261204), accepted first, channels in the order listed."
+  },
+  "extraction_details": {
+    "fulltext_sections": "Sentences are read from sections whose title or sec-type names results (and their subsections) and from figure and table captions. Introduction, methods, discussion, reference lists and the abstract inside the full text are not read for sentences (the abstract channel covers abstracts).",
+    "sentence_context": "Cell model, dose and exposure come from the sentence itself. When the sentence names no cell model and its paragraph (or abstract) names exactly one, that one is used and the record is flagged 'paragraph context'. Nothing else is borrowed from neighbouring text.",
+    "multiple_values": "A sentence that states several doses or several exposure times keeps them as lists; its dose_uM or exposure_h is then missing (no single value), which makes it ineligible for type A unless a table row gives the single values.",
+    "dose_conversion": "Mass concentrations (ng/mL, ug/mL, mg/mL) are converted to uM with the molecular weight of the primary ChEMBL parent (full_mwt of the free base).",
+    "class_lists": "A sentence in which the compound appears inside a parenthesized list of several agents, or after 'such as' or 'including', is rejected as NOT_A_MEASUREMENT (a class statement, not this source's experiment)."
+  },
+  "unchanged": "Everything else in plan.json and amendment-1.json."
+}

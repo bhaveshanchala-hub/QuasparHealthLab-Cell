@@ -1,0 +1,1923 @@
+{
+ "format": "qhl-blind-predictions/1",
+ "experiment_id": "blind-comparison-1",
+ "model": "zero_change",
+ "made_utc": "2026-12-05T13:59:26Z",
+ "unit": "change in cycling fraction, percentage points, treated minus same-experiment vehicle, 24 h",
+ "model_version": {
+  "rule": "0 for every case"
+ },
+ "cases_sha256": "0083d9152500dd371a78f9a50317f6c028c48fad26fff5ec4ab8d1e9fa10fdf8",
+ "answered": 318,
+ "abstained": 0,
+ "predictions": [
+  {
+   "case_id": "AZD5991|2uM|ACH-000023",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000026",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000035",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000098",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000142",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000200",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000244",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000280",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000444",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000486",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000502",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000552",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000587",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000624",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000649",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000652",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000661",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000662",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000681",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000738",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000750",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000764",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000776",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000824",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000884",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000888",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000897",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000971",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000973",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-000997",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "AZD5991|2uM|ACH-001307",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000023",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000026",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000035",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000098",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000280",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000444",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000486",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000502",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000624",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000652",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000662",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000681",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000750",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000776",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000824",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Afatinib|0.5uM|ACH-000897",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000189",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000209",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000228",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000252",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000329",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000367",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000397",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000415",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000423",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000565",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000672",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000764",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000791",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000875",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Bortezomib|2.5uM|ACH-000977",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000015",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000021",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000022",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000086",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000090",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000096",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000174",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000189",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000212",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000219",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000255",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000292",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000323",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000335",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000374",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000396",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000411",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000416",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000434",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000479",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000488",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000504",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000510",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000579",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000595",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000601",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000603",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000618",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000622",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000649",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000657",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000666",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000704",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000749",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000769",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000822",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000833",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000849",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000866",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000873",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000880",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000882",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000884",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000900",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000911",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000939",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000950",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000966",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000977",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-000982",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Dabrafenib|0.1uM|ACH-001307",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000026",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000035",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000280",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000502",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000652",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000750",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000764",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Everolimus|10uM|ACH-000884",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000123",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000189",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000209",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000228",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000244",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000252",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000288",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000329",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000367",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000397",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000415",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000423",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000553",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000565",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000672",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000713",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000764",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000791",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000834",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000875",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-000977",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Idasanutlin|2.5uM|ACH-001190",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000023",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000026",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000035",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000098",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000142",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000280",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000502",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000552",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000649",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000652",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000661",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000662",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000681",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000738",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000756",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000764",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000776",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000824",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000884",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000971",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-000973",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "JQ1|2.5uM|ACH-001307",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000015",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000021",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000022",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000086",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000090",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000096",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000174",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000189",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000219",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000255",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000292",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000323",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000335",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000374",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000396",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000411",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000416",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000434",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000479",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000488",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000504",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000510",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000579",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000595",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000601",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000618",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000622",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000649",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000657",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000666",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000704",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000749",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000769",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000822",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000833",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000849",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000866",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000873",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000880",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000882",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000884",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000900",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000939",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000950",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000966",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000977",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-000982",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Navitoclax|5uM|ACH-001307",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000023",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000026",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000035",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000098",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000200",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000280",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000652",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000681",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000738",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000776",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000824",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000971",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Prexasertib|1uM|ACH-000997",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000035",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000444",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000486",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000502",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000652",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Taselisib|1uM|ACH-000884",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000015",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000021",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000022",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000035",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000086",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000090",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000096",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000123",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000174",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000189",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000200",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000209",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000212",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000219",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000228",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000244",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000252",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000255",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000288",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000292",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000323",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000329",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000335",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000367",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000374",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000396",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000397",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000411",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000415",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000416",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000423",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000434",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000479",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000488",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000502",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000504",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000510",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000553",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000565",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000579",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000595",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000601",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000603",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000618",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000622",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000649",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000657",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000661",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000666",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000672",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000704",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000713",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000717",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000749",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000764",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000769",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000791",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000822",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000833",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000834",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000849",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000866",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000873",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000875",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000880",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000882",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000884",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000900",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000911",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000939",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000950",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000966",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000977",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-000982",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-001190",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  },
+  {
+   "case_id": "Trametinib|0.1uM|ACH-001307",
+   "prediction_pp": 0.0,
+   "abstained": false,
+   "reasons": []
+  }
+ ]
+}

@@ -1,0 +1,830 @@
+{
+ "format": "qhl-vaccine-biology-benchmark/1",
+ "seed": 1904,
+ "kb_version": "1.0.0",
+ "methods": [
+  "keyword",
+  "untrained",
+  "trained"
+ ],
+ "results": {
+  "dev": {
+   "keyword": {
+    "overall": {
+     "n": 20,
+     "acc@1": 0.7,
+     "acc@3": 0.95,
+     "mrr": 0.8229
+    },
+    "easy": {
+     "n": 12,
+     "acc@1": 0.75,
+     "acc@3": 1.0,
+     "mrr": 0.8611
+    },
+    "hard": {
+     "n": 8,
+     "acc@1": 0.625,
+     "acc@3": 0.875,
+     "mrr": 0.7656
+    },
+    "detail": [
+     {
+      "qid": "q_dna",
+      "difficulty": "easy",
+      "gold": "dna_wes_neoantigen_source",
+      "top1": "dna_wes_neoantigen_source",
+      "rank": 1
+     },
+     {
+      "qid": "q_rna",
+      "difficulty": "easy",
+      "gold": "rna_expression_filter",
+      "top1": "rna_expression_filter",
+      "rank": 1
+     },
+     {
+      "qid": "q_count",
+      "difficulty": "easy",
+      "gold": "variation_expressed_not_annotation",
+      "top1": "variation_expressed_not_annotation",
+      "rank": 1
+     },
+     {
+      "qid": "q_lowburden",
+      "difficulty": "easy",
+      "gold": "variation_low_burden_gbm",
+      "top1": "variation_expressed_not_annotation",
+      "rank": 2
+     },
+     {
+      "qid": "q_netmhc",
+      "difficulty": "easy",
+      "gold": "presentation_netmhcpan",
+      "top1": "presentation_netmhcpan",
+      "rank": 1
+     },
+     {
+      "qid": "q_class",
+      "difficulty": "easy",
+      "gold": "presentation_class1_vs_class2",
+      "top1": "presentation_netmhcpan",
+      "rank": 2
+     },
+     {
+      "qid": "q_cd4freq",
+      "difficulty": "easy",
+      "gold": "recognition_elispot_denovo_cd4",
+      "top1": "recognition_cd8_lower",
+      "rank": 3
+     },
+     {
+      "qid": "q_exvivo",
+      "difficulty": "easy",
+      "gold": "measure_prestim_vs_exvivo",
+      "top1": "measure_prestim_vs_exvivo",
+      "rank": 1
+     },
+     {
+      "qid": "q_diversity",
+      "difficulty": "easy",
+      "gold": "recognition_repertoire_diversity",
+      "top1": "recognition_repertoire_diversity",
+      "rank": 1
+     },
+     {
+      "qid": "q_rules",
+      "difficulty": "easy",
+      "gold": "negative_immunogenicity_rules_internal",
+      "top1": "negative_immunogenicity_rules_internal",
+      "rank": 1
+     },
+     {
+      "qid": "q_pooled",
+      "difficulty": "easy",
+      "gold": "measure_pooled_unknown_rule",
+      "top1": "measure_pooled_unknown_rule",
+      "rank": 1
+     },
+     {
+      "qid": "q_autologous",
+      "difficulty": "easy",
+      "gold": "negative_tumor_not_recognized",
+      "top1": "negative_tumor_not_recognized",
+      "rank": 1
+     },
+     {
+      "qid": "q_intratumoral_hard",
+      "difficulty": "hard",
+      "gold": "measure_intratumoral_trafficking",
+      "top1": "measure_persistence_memory",
+      "rank": 2
+     },
+     {
+      "qid": "q_newly_hard",
+      "difficulty": "hard",
+      "gold": "measure_paired_denovo",
+      "top1": "escape_b2m_hla_loss",
+      "rank": 8
+     },
+     {
+      "qid": "q_preexist_hard",
+      "difficulty": "hard",
+      "gold": "recognition_preexisting_vs_denovo_dc",
+      "top1": "recognition_preexisting_vs_denovo_dc",
+      "rank": 1
+     },
+     {
+      "qid": "q_nobaseline_hard",
+      "difficulty": "hard",
+      "gold": "measure_no_baseline_rule",
+      "top1": "measure_pooled_unknown_rule",
+      "rank": 2
+     },
+     {
+      "qid": "q_class2_hard",
+      "difficulty": "hard",
+      "gold": "measure_class2_dominance",
+      "top1": "measure_class2_dominance",
+      "rank": 1
+     },
+     {
+      "qid": "q_cd8_hard",
+      "difficulty": "hard",
+      "gold": "recognition_cd8_lower",
+      "top1": "recognition_cd8_lower",
+      "rank": 1
+     },
+     {
+      "qid": "q_steroid_hard",
+      "difficulty": "hard",
+      "gold": "measure_steroid_confound",
+      "top1": "measure_steroid_confound",
+      "rank": 1
+     },
+     {
+      "qid": "q_checkpoint_hard",
+      "difficulty": "hard",
+      "gold": "measure_checkpoint_confound",
+      "top1": "measure_checkpoint_confound",
+      "rank": 1
+     }
+    ]
+   },
+   "untrained": {
+    "overall": {
+     "n": 20,
+     "acc@1": 0.9,
+     "acc@3": 1.0,
+     "mrr": 0.95
+    },
+    "easy": {
+     "n": 12,
+     "acc@1": 0.9167,
+     "acc@3": 1.0,
+     "mrr": 0.9583
+    },
+    "hard": {
+     "n": 8,
+     "acc@1": 0.875,
+     "acc@3": 1.0,
+     "mrr": 0.9375
+    },
+    "detail": [
+     {
+      "qid": "q_dna",
+      "difficulty": "easy",
+      "gold": "dna_wes_neoantigen_source",
+      "top1": "dna_wes_neoantigen_source",
+      "rank": 1
+     },
+     {
+      "qid": "q_rna",
+      "difficulty": "easy",
+      "gold": "rna_expression_filter",
+      "top1": "rna_expression_filter",
+      "rank": 1
+     },
+     {
+      "qid": "q_count",
+      "difficulty": "easy",
+      "gold": "variation_expressed_not_annotation",
+      "top1": "variation_expressed_not_annotation",
+      "rank": 1
+     },
+     {
+      "qid": "q_lowburden",
+      "difficulty": "easy",
+      "gold": "variation_low_burden_gbm",
+      "top1": "variation_low_burden_gbm",
+      "rank": 1
+     },
+     {
+      "qid": "q_netmhc",
+      "difficulty": "easy",
+      "gold": "presentation_netmhcpan",
+      "top1": "presentation_netmhcpan",
+      "rank": 1
+     },
+     {
+      "qid": "q_class",
+      "difficulty": "easy",
+      "gold": "presentation_class1_vs_class2",
+      "top1": "presentation_class1_vs_class2",
+      "rank": 1
+     },
+     {
+      "qid": "q_cd4freq",
+      "difficulty": "easy",
+      "gold": "recognition_elispot_denovo_cd4",
+      "top1": "recognition_cd8_lower",
+      "rank": 2
+     },
+     {
+      "qid": "q_exvivo",
+      "difficulty": "easy",
+      "gold": "measure_prestim_vs_exvivo",
+      "top1": "measure_prestim_vs_exvivo",
+      "rank": 1
+     },
+     {
+      "qid": "q_diversity",
+      "difficulty": "easy",
+      "gold": "recognition_repertoire_diversity",
+      "top1": "recognition_repertoire_diversity",
+      "rank": 1
+     },
+     {
+      "qid": "q_rules",
+      "difficulty": "easy",
+      "gold": "negative_immunogenicity_rules_internal",
+      "top1": "negative_immunogenicity_rules_internal",
+      "rank": 1
+     },
+     {
+      "qid": "q_pooled",
+      "difficulty": "easy",
+      "gold": "measure_pooled_unknown_rule",
+      "top1": "measure_pooled_unknown_rule",
+      "rank": 1
+     },
+     {
+      "qid": "q_autologous",
+      "difficulty": "easy",
+      "gold": "negative_tumor_not_recognized",
+      "top1": "negative_tumor_not_recognized",
+      "rank": 1
+     },
+     {
+      "qid": "q_intratumoral_hard",
+      "difficulty": "hard",
+      "gold": "measure_intratumoral_trafficking",
+      "top1": "measure_intratumoral_trafficking",
+      "rank": 1
+     },
+     {
+      "qid": "q_newly_hard",
+      "difficulty": "hard",
+      "gold": "measure_paired_denovo",
+      "top1": "measure_paired_denovo",
+      "rank": 1
+     },
+     {
+      "qid": "q_preexist_hard",
+      "difficulty": "hard",
+      "gold": "recognition_preexisting_vs_denovo_dc",
+      "top1": "recognition_preexisting_vs_denovo_dc",
+      "rank": 1
+     },
+     {
+      "qid": "q_nobaseline_hard",
+      "difficulty": "hard",
+      "gold": "measure_no_baseline_rule",
+      "top1": "measure_no_baseline_rule",
+      "rank": 1
+     },
+     {
+      "qid": "q_class2_hard",
+      "difficulty": "hard",
+      "gold": "measure_class2_dominance",
+      "top1": "measure_class2_dominance",
+      "rank": 1
+     },
+     {
+      "qid": "q_cd8_hard",
+      "difficulty": "hard",
+      "gold": "recognition_cd8_lower",
+      "top1": "recognition_cd8_lower",
+      "rank": 1
+     },
+     {
+      "qid": "q_steroid_hard",
+      "difficulty": "hard",
+      "gold": "measure_steroid_confound",
+      "top1": "measure_intratumoral_trafficking",
+      "rank": 2
+     },
+     {
+      "qid": "q_checkpoint_hard",
+      "difficulty": "hard",
+      "gold": "measure_checkpoint_confound",
+      "top1": "measure_checkpoint_confound",
+      "rank": 1
+     }
+    ]
+   },
+   "trained": {
+    "overall": {
+     "n": 20,
+     "acc@1": 0.9,
+     "acc@3": 1.0,
+     "mrr": 0.9333
+    },
+    "easy": {
+     "n": 12,
+     "acc@1": 0.9167,
+     "acc@3": 1.0,
+     "mrr": 0.9444
+    },
+    "hard": {
+     "n": 8,
+     "acc@1": 0.875,
+     "acc@3": 1.0,
+     "mrr": 0.9167
+    },
+    "detail": [
+     {
+      "qid": "q_dna",
+      "difficulty": "easy",
+      "gold": "dna_wes_neoantigen_source",
+      "top1": "dna_wes_neoantigen_source",
+      "rank": 1
+     },
+     {
+      "qid": "q_rna",
+      "difficulty": "easy",
+      "gold": "rna_expression_filter",
+      "top1": "rna_expression_filter",
+      "rank": 1
+     },
+     {
+      "qid": "q_count",
+      "difficulty": "easy",
+      "gold": "variation_expressed_not_annotation",
+      "top1": "variation_expressed_not_annotation",
+      "rank": 1
+     },
+     {
+      "qid": "q_lowburden",
+      "difficulty": "easy",
+      "gold": "variation_low_burden_gbm",
+      "top1": "variation_low_burden_gbm",
+      "rank": 1
+     },
+     {
+      "qid": "q_netmhc",
+      "difficulty": "easy",
+      "gold": "presentation_netmhcpan",
+      "top1": "presentation_netmhcpan",
+      "rank": 1
+     },
+     {
+      "qid": "q_class",
+      "difficulty": "easy",
+      "gold": "presentation_class1_vs_class2",
+      "top1": "presentation_class1_vs_class2",
+      "rank": 1
+     },
+     {
+      "qid": "q_cd4freq",
+      "difficulty": "easy",
+      "gold": "recognition_elispot_denovo_cd4",
+      "top1": "recognition_cd8_lower",
+      "rank": 3
+     },
+     {
+      "qid": "q_exvivo",
+      "difficulty": "easy",
+      "gold": "measure_prestim_vs_exvivo",
+      "top1": "measure_prestim_vs_exvivo",
+      "rank": 1
+     },
+     {
+      "qid": "q_diversity",
+      "difficulty": "easy",
+      "gold": "recognition_repertoire_diversity",
+      "top1": "recognition_repertoire_diversity",
+      "rank": 1
+     },
+     {
+      "qid": "q_rules",
+      "difficulty": "easy",
+      "gold": "negative_immunogenicity_rules_internal",
+      "top1": "negative_immunogenicity_rules_internal",
+      "rank": 1
+     },
+     {
+      "qid": "q_pooled",
+      "difficulty": "easy",
+      "gold": "measure_pooled_unknown_rule",
+      "top1": "measure_pooled_unknown_rule",
+      "rank": 1
+     },
+     {
+      "qid": "q_autologous",
+      "difficulty": "easy",
+      "gold": "negative_tumor_not_recognized",
+      "top1": "negative_tumor_not_recognized",
+      "rank": 1
+     },
+     {
+      "qid": "q_intratumoral_hard",
+      "difficulty": "hard",
+      "gold": "measure_intratumoral_trafficking",
+      "top1": "measure_intratumoral_trafficking",
+      "rank": 1
+     },
+     {
+      "qid": "q_newly_hard",
+      "difficulty": "hard",
+      "gold": "measure_paired_denovo",
+      "top1": "escape_b2m_hla_loss",
+      "rank": 3
+     },
+     {
+      "qid": "q_preexist_hard",
+      "difficulty": "hard",
+      "gold": "recognition_preexisting_vs_denovo_dc",
+      "top1": "recognition_preexisting_vs_denovo_dc",
+      "rank": 1
+     },
+     {
+      "qid": "q_nobaseline_hard",
+      "difficulty": "hard",
+      "gold": "measure_no_baseline_rule",
+      "top1": "measure_no_baseline_rule",
+      "rank": 1
+     },
+     {
+      "qid": "q_class2_hard",
+      "difficulty": "hard",
+      "gold": "measure_class2_dominance",
+      "top1": "measure_class2_dominance",
+      "rank": 1
+     },
+     {
+      "qid": "q_cd8_hard",
+      "difficulty": "hard",
+      "gold": "recognition_cd8_lower",
+      "top1": "recognition_cd8_lower",
+      "rank": 1
+     },
+     {
+      "qid": "q_steroid_hard",
+      "difficulty": "hard",
+      "gold": "measure_steroid_confound",
+      "top1": "measure_steroid_confound",
+      "rank": 1
+     },
+     {
+      "qid": "q_checkpoint_hard",
+      "difficulty": "hard",
+      "gold": "measure_checkpoint_confound",
+      "top1": "measure_checkpoint_confound",
+      "rank": 1
+     }
+    ]
+   }
+  },
+  "test": {
+   "keyword": {
+    "overall": {
+     "n": 8,
+     "acc@1": 1.0,
+     "acc@3": 1.0,
+     "mrr": 1.0
+    },
+    "easy": {
+     "n": 3,
+     "acc@1": 1.0,
+     "acc@3": 1.0,
+     "mrr": 1.0
+    },
+    "hard": {
+     "n": 5,
+     "acc@1": 1.0,
+     "acc@3": 1.0,
+     "mrr": 1.0
+    },
+    "detail": [
+     {
+      "qid": "q_rna_denovo",
+      "difficulty": "easy",
+      "gold": "recognition_rna_denovo",
+      "top1": "recognition_rna_denovo",
+      "rank": 1
+     },
+     {
+      "qid": "q_persistence",
+      "difficulty": "easy",
+      "gold": "measure_persistence_memory",
+      "top1": "measure_persistence_memory",
+      "rank": 1
+     },
+     {
+      "qid": "q_spreading",
+      "difficulty": "easy",
+      "gold": "measure_epitope_spreading",
+      "top1": "measure_epitope_spreading",
+      "rank": 1
+     },
+     {
+      "qid": "q_massspec",
+      "difficulty": "hard",
+      "gold": "presentation_immunopeptidome_massspec",
+      "top1": "presentation_immunopeptidome_massspec",
+      "rank": 1
+     },
+     {
+      "qid": "q_escape_hard",
+      "difficulty": "hard",
+      "gold": "escape_b2m_hla_loss",
+      "top1": "escape_b2m_hla_loss",
+      "rank": 1
+     },
+     {
+      "qid": "q_rna_newly_hard",
+      "difficulty": "hard",
+      "gold": "recognition_rna_denovo",
+      "top1": "recognition_rna_denovo",
+      "rank": 1
+     },
+     {
+      "qid": "q_persist_collide",
+      "difficulty": "hard",
+      "gold": "measure_persistence_memory",
+      "top1": "measure_persistence_memory",
+      "rank": 1
+     },
+     {
+      "qid": "q_spread_collide",
+      "difficulty": "hard",
+      "gold": "measure_epitope_spreading",
+      "top1": "measure_epitope_spreading",
+      "rank": 1
+     }
+    ]
+   },
+   "untrained": {
+    "overall": {
+     "n": 8,
+     "acc@1": 0.875,
+     "acc@3": 1.0,
+     "mrr": 0.9375
+    },
+    "easy": {
+     "n": 3,
+     "acc@1": 0.6667,
+     "acc@3": 1.0,
+     "mrr": 0.8333
+    },
+    "hard": {
+     "n": 5,
+     "acc@1": 1.0,
+     "acc@3": 1.0,
+     "mrr": 1.0
+    },
+    "detail": [
+     {
+      "qid": "q_rna_denovo",
+      "difficulty": "easy",
+      "gold": "recognition_rna_denovo",
+      "top1": "recognition_rna_denovo",
+      "rank": 1
+     },
+     {
+      "qid": "q_persistence",
+      "difficulty": "easy",
+      "gold": "measure_persistence_memory",
+      "top1": "measure_persistence_memory",
+      "rank": 1
+     },
+     {
+      "qid": "q_spreading",
+      "difficulty": "easy",
+      "gold": "measure_epitope_spreading",
+      "top1": "recognition_repertoire_diversity",
+      "rank": 2
+     },
+     {
+      "qid": "q_massspec",
+      "difficulty": "hard",
+      "gold": "presentation_immunopeptidome_massspec",
+      "top1": "presentation_immunopeptidome_massspec",
+      "rank": 1
+     },
+     {
+      "qid": "q_escape_hard",
+      "difficulty": "hard",
+      "gold": "escape_b2m_hla_loss",
+      "top1": "escape_b2m_hla_loss",
+      "rank": 1
+     },
+     {
+      "qid": "q_rna_newly_hard",
+      "difficulty": "hard",
+      "gold": "recognition_rna_denovo",
+      "top1": "recognition_rna_denovo",
+      "rank": 1
+     },
+     {
+      "qid": "q_persist_collide",
+      "difficulty": "hard",
+      "gold": "measure_persistence_memory",
+      "top1": "measure_persistence_memory",
+      "rank": 1
+     },
+     {
+      "qid": "q_spread_collide",
+      "difficulty": "hard",
+      "gold": "measure_epitope_spreading",
+      "top1": "measure_epitope_spreading",
+      "rank": 1
+     }
+    ]
+   },
+   "trained": {
+    "overall": {
+     "n": 8,
+     "acc@1": 1.0,
+     "acc@3": 1.0,
+     "mrr": 1.0
+    },
+    "easy": {
+     "n": 3,
+     "acc@1": 1.0,
+     "acc@3": 1.0,
+     "mrr": 1.0
+    },
+    "hard": {
+     "n": 5,
+     "acc@1": 1.0,
+     "acc@3": 1.0,
+     "mrr": 1.0
+    },
+    "detail": [
+     {
+      "qid": "q_rna_denovo",
+      "difficulty": "easy",
+      "gold": "recognition_rna_denovo",
+      "top1": "recognition_rna_denovo",
+      "rank": 1
+     },
+     {
+      "qid": "q_persistence",
+      "difficulty": "easy",
+      "gold": "measure_persistence_memory",
+      "top1": "measure_persistence_memory",
+      "rank": 1
+     },
+     {
+      "qid": "q_spreading",
+      "difficulty": "easy",
+      "gold": "measure_epitope_spreading",
+      "top1": "measure_epitope_spreading",
+      "rank": 1
+     },
+     {
+      "qid": "q_massspec",
+      "difficulty": "hard",
+      "gold": "presentation_immunopeptidome_massspec",
+      "top1": "presentation_immunopeptidome_massspec",
+      "rank": 1
+     },
+     {
+      "qid": "q_escape_hard",
+      "difficulty": "hard",
+      "gold": "escape_b2m_hla_loss",
+      "top1": "escape_b2m_hla_loss",
+      "rank": 1
+     },
+     {
+      "qid": "q_rna_newly_hard",
+      "difficulty": "hard",
+      "gold": "recognition_rna_denovo",
+      "top1": "recognition_rna_denovo",
+      "rank": 1
+     },
+     {
+      "qid": "q_persist_collide",
+      "difficulty": "hard",
+      "gold": "measure_persistence_memory",
+      "top1": "measure_persistence_memory",
+      "rank": 1
+     },
+     {
+      "qid": "q_spread_collide",
+      "difficulty": "hard",
+      "gold": "measure_epitope_spreading",
+      "top1": "measure_epitope_spreading",
+      "rank": 1
+     }
+    ]
+   }
+  }
+ },
+ "deltas": {
+  "dev": {
+   "trained_vs_keyword": {
+    "baseline": "keyword",
+    "improved": [
+     "q_lowburden",
+     "q_class",
+     "q_intratumoral_hard",
+     "q_nobaseline_hard"
+    ],
+    "worsened": [],
+    "unchanged": [
+     "q_dna",
+     "q_rna",
+     "q_count",
+     "q_netmhc",
+     "q_cd4freq",
+     "q_exvivo",
+     "q_diversity",
+     "q_rules",
+     "q_pooled",
+     "q_autologous",
+     "q_newly_hard",
+     "q_preexist_hard",
+     "q_class2_hard",
+     "q_cd8_hard",
+     "q_steroid_hard",
+     "q_checkpoint_hard"
+    ]
+   },
+   "trained_vs_untrained": {
+    "baseline": "untrained",
+    "improved": [
+     "q_steroid_hard"
+    ],
+    "worsened": [
+     "q_newly_hard"
+    ],
+    "unchanged": [
+     "q_dna",
+     "q_rna",
+     "q_count",
+     "q_lowburden",
+     "q_netmhc",
+     "q_class",
+     "q_cd4freq",
+     "q_exvivo",
+     "q_diversity",
+     "q_rules",
+     "q_pooled",
+     "q_autologous",
+     "q_intratumoral_hard",
+     "q_preexist_hard",
+     "q_nobaseline_hard",
+     "q_class2_hard",
+     "q_cd8_hard",
+     "q_checkpoint_hard"
+    ]
+   }
+  },
+  "test": {
+   "trained_vs_keyword": {
+    "baseline": "keyword",
+    "improved": [],
+    "worsened": [],
+    "unchanged": [
+     "q_rna_denovo",
+     "q_persistence",
+     "q_spreading",
+     "q_massspec",
+     "q_escape_hard",
+     "q_rna_newly_hard",
+     "q_persist_collide",
+     "q_spread_collide"
+    ]
+   },
+   "trained_vs_untrained": {
+    "baseline": "untrained",
+    "improved": [
+     "q_spreading"
+    ],
+    "worsened": [],
+    "unchanged": [
+     "q_rna_denovo",
+     "q_persistence",
+     "q_massspec",
+     "q_escape_hard",
+     "q_rna_newly_hard",
+     "q_persist_collide",
+     "q_spread_collide"
+    ]
+   }
+  }
+ }
+}

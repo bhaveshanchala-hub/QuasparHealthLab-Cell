@@ -1,0 +1,5 @@
+# The profile-level trainer (src/cycle_pretrain.py) on a machine that already has PyTorch,
+# for example a GPU image:  pip install -r requirements-pretrain.txt
+numpy>=1.26,<3
+pyarrow>=17
+requests>=2.31

@@ -1,0 +1,257 @@
+{
+ "format": "qhl-cycle-response-result/1",
+ "experiment_id": "cycle-response-1",
+ "scored_utc": "2026-12-05T07:31:14Z",
+ "checkpoint_sha256": "80a22cd6d4e887e94e3924947cd4d4ec561d0404b1db055db64a424fdb997cb4",
+ "selected": "dose_mean",
+ "strongest_baseline": "dose_mean",
+ "evidence": "A within-study test: reserved scaffolds and donors of Tahoe-100M, same laboratory and assay as training. Rows in wells analysed before the freeze are development evidence and are reported separately. No independent study was opened.",
+ "metric": "treatment-macro MAE, percentage points; 95% intervals from a two-way cluster bootstrap over scaffold groups and donor groups",
+ "blocks": {
+  "reserved_test": {
+   "rows": 4340,
+   "conditions": 3811,
+   "drugs": 84,
+   "scaffold_groups": 76,
+   "cell_lines": 16,
+   "donor_groups": 16,
+   "plates": 14,
+   "wells": 287,
+   "treated_profiles": 6062570,
+   "macro_mae_pp": {
+    "no_change": {
+     "estimate": 4.2103,
+     "ci95": [
+      3.6156,
+      4.8506
+     ]
+    },
+    "dose_mean": {
+     "estimate": 4.1869,
+     "ci95": [
+      3.5896,
+      4.8365
+     ]
+    }
+   },
+   "row_mae_pp": {
+    "no_change": 4.2136,
+    "dose_mean": 4.1917
+   },
+   "selected_minus_strongest_baseline_pp": {
+    "estimate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "selected_minus_no_change_pp": {
+    "estimate": -0.0234,
+    "ci95": [
+     -0.0834,
+     0.0322
+    ]
+   },
+   "strongest_baseline_minus_no_change_pp": {
+    "estimate": -0.0234,
+    "ci95": [
+     -0.0834,
+     0.0322
+    ]
+   },
+   "by_dose_macro_mae_pp": {
+    "0.05": {
+     "no_change": 3.5966,
+     "dose_mean": 3.6044
+    },
+    "0.5": {
+     "no_change": 3.5895,
+     "dose_mean": 3.5948
+    },
+    "5.0": {
+     "no_change": 5.4447,
+     "dose_mean": 5.3614
+    }
+   },
+   "interval_coverage": {
+    "nominal_80": 0.7885,
+    "nominal_95": 0.9482,
+    "half_width_80_pp_by_dose": {
+     "0.05": 5.8024,
+     "0.5": 5.613,
+     "5.0": 6.7616
+    },
+    "half_width_95_pp_by_dose": {
+     "0.05": 10.0327,
+     "0.5": 11.0349,
+     "5.0": 14.6772
+    }
+   },
+   "withholding": {
+    "rule": "nearest training drug below the frozen similarity threshold, or cell profile beyond the frozen distance threshold (dose and exposure are supported for every reserved row)",
+    "withheld_rows": 486,
+    "withheld_share": 0.112,
+    "withheld_for_drug": 214,
+    "withheld_for_cell": 286,
+    "macro_mae_answered_pp": {
+     "no_change": 4.2569,
+     "dose_mean": 4.2356
+    },
+    "macro_mae_withheld_pp": {
+     "no_change": 3.9842,
+     "dose_mean": 3.8674
+    }
+   },
+   "robustness": null,
+   "by_inspection": {
+    "wells_scored_before_the_freeze": {
+     "rows": 1081,
+     "macro_mae_pp": {
+      "no_change": 3.8722,
+      "dose_mean": 3.8836
+     }
+    },
+    "wells_first_scored_after_the_freeze": {
+     "rows": 3259,
+     "macro_mae_pp": {
+      "no_change": 4.2703,
+      "dose_mean": 4.2407
+     }
+    }
+   },
+   "patterns_brought_forward": []
+  },
+  "seen_line_unseen_scaffold": {
+   "rows": 8091,
+   "conditions": 7109,
+   "drugs": 84,
+   "scaffold_groups": 76,
+   "cell_lines": 29,
+   "donor_groups": 29,
+   "plates": 14,
+   "wells": 287,
+   "treated_profiles": 13495155,
+   "macro_mae_pp": {
+    "no_change": {
+     "estimate": 3.9548,
+     "ci95": [
+      3.502,
+      4.4778
+     ]
+    },
+    "dose_mean": {
+     "estimate": 3.8991,
+     "ci95": [
+      3.4287,
+      4.4292
+     ]
+    }
+   },
+   "row_mae_pp": {
+    "no_change": 3.9216,
+    "dose_mean": 3.877
+   },
+   "selected_minus_strongest_baseline_pp": {
+    "estimate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "selected_minus_no_change_pp": {
+    "estimate": -0.0558,
+    "ci95": [
+     -0.1034,
+     -0.0077
+    ]
+   },
+   "strongest_baseline_minus_no_change_pp": {
+    "estimate": -0.0558,
+    "ci95": [
+     -0.1034,
+     -0.0077
+    ]
+   },
+   "by_dose_macro_mae_pp": {
+    "0.05": {
+     "no_change": 3.6627,
+     "dose_mean": 3.6533
+    },
+    "0.5": {
+     "no_change": 3.4067,
+     "dose_mean": 3.3264
+    },
+    "5.0": {
+     "no_change": 4.795,
+     "dose_mean": 4.7175
+    }
+   }
+  },
+  "unseen_line_seen_scaffold": {
+   "rows": 15140,
+   "conditions": 13141,
+   "drugs": 290,
+   "scaffold_groups": 226,
+   "cell_lines": 16,
+   "donor_groups": 16,
+   "plates": 14,
+   "wells": 1000,
+   "treated_profiles": 21209201,
+   "macro_mae_pp": {
+    "no_change": {
+     "estimate": 4.4466,
+     "ci95": [
+      3.8389,
+      5.096
+     ]
+    },
+    "dose_mean": {
+     "estimate": 4.4374,
+     "ci95": [
+      3.8441,
+      5.0804
+     ]
+    }
+   },
+   "row_mae_pp": {
+    "no_change": 4.3454,
+    "dose_mean": 4.3258
+   },
+   "selected_minus_strongest_baseline_pp": {
+    "estimate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "selected_minus_no_change_pp": {
+    "estimate": -0.0092,
+    "ci95": [
+     -0.0476,
+     0.0299
+    ]
+   },
+   "strongest_baseline_minus_no_change_pp": {
+    "estimate": -0.0092,
+    "ci95": [
+     -0.0476,
+     0.0299
+    ]
+   },
+   "by_dose_macro_mae_pp": {
+    "0.05": {
+     "no_change": 3.933,
+     "dose_mean": 3.9548
+    },
+    "0.5": {
+     "no_change": 4.0872,
+     "dose_mean": 4.1115
+    },
+    "5.0": {
+     "no_change": 5.3158,
+     "dose_mean": 5.2425
+    }
+   }
+  }
+ }
+}

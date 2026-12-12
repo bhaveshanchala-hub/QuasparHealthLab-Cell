@@ -1,0 +1,2512 @@
+{
+ "format": "qhl-cycle-response-development/1",
+ "experiment_id": "cycle-response-1",
+ "made_utc": "2026-12-05T07:29:47Z",
+ "evidence": "development: every number here comes from development folds of Tahoe-100M; 7,698 of the rows are in wells analysed in earlier work",
+ "rows": 28302,
+ "treatments": 867,
+ "drugs": 290,
+ "scaffold_groups": 226,
+ "cell_lines": 29,
+ "donor_groups": 29,
+ "plates": 14,
+ "fold_cells": 25,
+ "metric": "treatment-macro MAE in percentage points; intervals from a two-way cluster bootstrap over scaffold groups and donor groups, 2000 draws",
+ "families": {
+  "no_change": {
+   "selected_setting": null,
+   "settings_tried": [
+    {
+     "setting": null,
+     "macro_mae_pp": 4.2324
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.2324,
+    "ci95": [
+     3.7391,
+     4.7637
+    ]
+   },
+   "row_mae_pp": 4.1478,
+   "by_dose_macro_mae_pp": {
+    "0.05": 3.9386,
+    "0.5": 3.8947,
+    "5.0": 4.8605
+   },
+   "minus_no_change_pp": {
+    "estimate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.0277,
+    "ci95": [
+     0.0019,
+     0.0578
+    ]
+   }
+  },
+  "dose_mean": {
+   "selected_setting": null,
+   "settings_tried": [
+    {
+     "setting": null,
+     "macro_mae_pp": 4.2048
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.2048,
+    "ci95": [
+     3.714,
+     4.7373
+    ]
+   },
+   "row_mae_pp": 4.1244,
+   "by_dose_macro_mae_pp": {
+    "0.05": 3.9439,
+    "0.5": 3.8429,
+    "5.0": 4.8238
+   },
+   "minus_no_change_pp": {
+    "estimate": -0.0277,
+    "ci95": [
+     -0.0578,
+     -0.0019
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "structure_dose": {
+   "selected_setting": {
+    "lambda": 10.0
+   },
+   "settings_tried": [
+    {
+     "setting": {
+      "lambda": 0.03
+     },
+     "macro_mae_pp": 4.3288
+    },
+    {
+     "setting": {
+      "lambda": 0.1
+     },
+     "macro_mae_pp": 4.327
+    },
+    {
+     "setting": {
+      "lambda": 0.3
+     },
+     "macro_mae_pp": 4.3229
+    },
+    {
+     "setting": {
+      "lambda": 1.0
+     },
+     "macro_mae_pp": 4.3124
+    },
+    {
+     "setting": {
+      "lambda": 10.0
+     },
+     "macro_mae_pp": 4.261
+    },
+    {
+     "setting": {
+      "lambda": 3.0
+     },
+     "macro_mae_pp": 4.2935
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.261,
+    "ci95": [
+     3.7684,
+     4.7714
+    ]
+   },
+   "row_mae_pp": 4.1807,
+   "by_dose_macro_mae_pp": {
+    "0.05": 3.9453,
+    "0.5": 3.9375,
+    "5.0": 4.897
+   },
+   "minus_no_change_pp": {
+    "estimate": 0.0286,
+    "ci95": [
+     -0.0408,
+     0.0883
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.0562,
+    "ci95": [
+     -0.0038,
+     0.1114
+    ]
+   }
+  },
+  "structure_expression": {
+   "selected_setting": {
+    "lambda": 10.0,
+    "cell_weight": 0.25
+   },
+   "settings_tried": [
+    {
+     "setting": {
+      "lambda": 0.1,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.7893
+    },
+    {
+     "setting": {
+      "lambda": 0.1,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.8634
+    },
+    {
+     "setting": {
+      "lambda": 1.0,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.6626
+    },
+    {
+     "setting": {
+      "lambda": 1.0,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.7237
+    },
+    {
+     "setting": {
+      "lambda": 10.0,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.4435
+    },
+    {
+     "setting": {
+      "lambda": 10.0,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.55
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.4435,
+    "ci95": [
+     3.9565,
+     4.9516
+    ]
+   },
+   "row_mae_pp": 4.3663,
+   "by_dose_macro_mae_pp": {
+    "0.05": 4.0502,
+    "0.5": 4.2012,
+    "5.0": 5.0766
+   },
+   "minus_no_change_pp": {
+    "estimate": 0.2111,
+    "ci95": [
+     0.0456,
+     0.377
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.2387,
+    "ci95": [
+     0.0793,
+     0.401
+    ]
+   }
+  },
+  "gbm_structure_expression": {
+   "selected_setting": {
+    "max_leaf_nodes": 7,
+    "l2_regularization": 10.0
+   },
+   "settings_tried": [
+    {
+     "setting": {
+      "max_leaf_nodes": 7,
+      "l2_regularization": 0.0
+     },
+     "macro_mae_pp": 4.7348
+    },
+    {
+     "setting": {
+      "max_leaf_nodes": 7,
+      "l2_regularization": 10.0
+     },
+     "macro_mae_pp": 4.7224
+    },
+    {
+     "setting": {
+      "max_leaf_nodes": 15,
+      "l2_regularization": 0.0
+     },
+     "macro_mae_pp": 4.792
+    },
+    {
+     "setting": {
+      "max_leaf_nodes": 15,
+      "l2_regularization": 10.0
+     },
+     "macro_mae_pp": 4.7668
+    },
+    {
+     "setting": {
+      "max_leaf_nodes": 31,
+      "l2_regularization": 0.0
+     },
+     "macro_mae_pp": 4.8293
+    },
+    {
+     "setting": {
+      "max_leaf_nodes": 31,
+      "l2_regularization": 10.0
+     },
+     "macro_mae_pp": 4.8184
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.7224,
+    "ci95": [
+     4.1178,
+     5.3739
+    ]
+   },
+   "row_mae_pp": 4.9991,
+   "by_dose_macro_mae_pp": {
+    "0.05": 4.3543,
+    "0.5": 4.4289,
+    "5.0": 5.381
+   },
+   "minus_no_change_pp": {
+    "estimate": 0.4899,
+    "ci95": [
+     0.1869,
+     0.8781
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.5176,
+    "ci95": [
+     0.2134,
+     0.9028
+    ]
+   }
+  },
+  "plus_pathway": {
+   "selected_setting": {
+    "lambda": 10.0,
+    "cell_weight": 0.25
+   },
+   "settings_tried": [
+    {
+     "setting": {
+      "lambda": 0.1,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.5344
+    },
+    {
+     "setting": {
+      "lambda": 0.1,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.5835
+    },
+    {
+     "setting": {
+      "lambda": 1.0,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.4748
+    },
+    {
+     "setting": {
+      "lambda": 1.0,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.508
+    },
+    {
+     "setting": {
+      "lambda": 10.0,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.3803
+    },
+    {
+     "setting": {
+      "lambda": 10.0,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.4214
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.3803,
+    "ci95": [
+     3.8999,
+     4.888
+    ]
+   },
+   "row_mae_pp": 4.3021,
+   "by_dose_macro_mae_pp": {
+    "0.05": 3.9983,
+    "0.5": 4.1083,
+    "5.0": 5.0315
+   },
+   "minus_no_change_pp": {
+    "estimate": 0.1479,
+    "ci95": [
+     -0.0119,
+     0.3091
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.1755,
+    "ci95": [
+     0.0181,
+     0.3362
+    ]
+   }
+  },
+  "plus_dose_by_pathway": {
+   "selected_setting": {
+    "lambda": 10.0,
+    "cell_weight": 0.25
+   },
+   "settings_tried": [
+    {
+     "setting": {
+      "lambda": 0.1,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.506
+    },
+    {
+     "setting": {
+      "lambda": 0.1,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.5426
+    },
+    {
+     "setting": {
+      "lambda": 1.0,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.4692
+    },
+    {
+     "setting": {
+      "lambda": 1.0,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.4865
+    },
+    {
+     "setting": {
+      "lambda": 10.0,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.3962
+    },
+    {
+     "setting": {
+      "lambda": 10.0,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.4235
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.3962,
+    "ci95": [
+     3.9165,
+     4.9033
+    ]
+   },
+   "row_mae_pp": 4.3189,
+   "by_dose_macro_mae_pp": {
+    "0.05": 3.9929,
+    "0.5": 4.1122,
+    "5.0": 5.0806
+   },
+   "minus_no_change_pp": {
+    "estimate": 0.1638,
+    "ci95": [
+     -0.0011,
+     0.3324
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.1914,
+    "ci95": [
+     0.0232,
+     0.3585
+    ]
+   }
+  },
+  "baseline_encoder": {
+   "selected_setting": {
+    "lambda": 10.0,
+    "cell_weight": 0.25
+   },
+   "settings_tried": [
+    {
+     "setting": {
+      "lambda": 0.1,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.4036
+    },
+    {
+     "setting": {
+      "lambda": 0.1,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.4069
+    },
+    {
+     "setting": {
+      "lambda": 1.0,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.3687
+    },
+    {
+     "setting": {
+      "lambda": 1.0,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.369
+    },
+    {
+     "setting": {
+      "lambda": 10.0,
+      "cell_weight": 0.25
+     },
+     "macro_mae_pp": 4.2995
+    },
+    {
+     "setting": {
+      "lambda": 10.0,
+      "cell_weight": 1.0
+     },
+     "macro_mae_pp": 4.3041
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.2995,
+    "ci95": [
+     3.8332,
+     4.7925
+    ]
+   },
+   "row_mae_pp": 4.2183,
+   "by_dose_macro_mae_pp": {
+    "0.05": 3.9945,
+    "0.5": 3.978,
+    "5.0": 4.9226
+   },
+   "minus_no_change_pp": {
+    "estimate": 0.067,
+    "ci95": [
+     -0.0439,
+     0.1795
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.0947,
+    "ci95": [
+     -0.0183,
+     0.2124
+    ]
+   }
+  },
+  "morphology_pretraining": {
+   "selected_setting": {
+    "lambda": 10.0,
+    "morphology_weight": 0.5
+   },
+   "settings_tried": [
+    {
+     "setting": {
+      "lambda": 0.03,
+      "morphology_weight": 0.5
+     },
+     "macro_mae_pp": 4.6036
+    },
+    {
+     "setting": {
+      "lambda": 0.1,
+      "morphology_weight": 0.5
+     },
+     "macro_mae_pp": 4.5948
+    },
+    {
+     "setting": {
+      "lambda": 0.3,
+      "morphology_weight": 0.5
+     },
+     "macro_mae_pp": 4.5785
+    },
+    {
+     "setting": {
+      "lambda": 1.0,
+      "morphology_weight": 0.5
+     },
+     "macro_mae_pp": 4.5457
+    },
+    {
+     "setting": {
+      "lambda": 10.0,
+      "morphology_weight": 0.5
+     },
+     "macro_mae_pp": 4.4106
+    },
+    {
+     "setting": {
+      "lambda": 3.0,
+      "morphology_weight": 0.5
+     },
+     "macro_mae_pp": 4.4943
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.4106,
+    "ci95": [
+     3.921,
+     4.9351
+    ]
+   },
+   "row_mae_pp": 4.3373,
+   "by_dose_macro_mae_pp": {
+    "0.05": 4.0386,
+    "0.5": 4.1059,
+    "5.0": 5.0842
+   },
+   "minus_no_change_pp": {
+    "estimate": 0.1782,
+    "ci95": [
+     0.0875,
+     0.2613
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.2058,
+    "ci95": [
+     0.1198,
+     0.2909
+    ]
+   }
+  },
+  "classical_compact": {
+   "selected_setting": {
+    "learning_rate": 0.02,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "epochs": 300,
+    "training_sample": 2048,
+    "structure_lambda": 10.0
+   },
+   "settings_tried": [
+    {
+     "setting": {
+      "learning_rate": 0.02,
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "epochs": 300,
+      "training_sample": 2048,
+      "structure_lambda": 10.0
+     },
+     "macro_mae_pp": 4.6594,
+     "parameters": 41
+    },
+    {
+     "setting": {
+      "learning_rate": 0.05,
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "epochs": 300,
+      "training_sample": 2048,
+      "structure_lambda": 10.0
+     },
+     "macro_mae_pp": 4.6809,
+     "parameters": 41
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.6594,
+    "ci95": [
+     4.1389,
+     5.2317
+    ]
+   },
+   "row_mae_pp": 4.5773,
+   "by_dose_macro_mae_pp": {
+    "0.05": 4.3788,
+    "0.5": 4.3751,
+    "5.0": 5.2214
+   },
+   "minus_no_change_pp": {
+    "estimate": 0.427,
+    "ci95": [
+     0.1935,
+     0.7388
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.4547,
+    "ci95": [
+     0.2314,
+     0.7593
+    ]
+   }
+  },
+  "quantum_compact": {
+   "selected_setting": {
+    "learning_rate": 0.05,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "epochs": 300,
+    "training_sample": 2048,
+    "structure_lambda": 10.0
+   },
+   "settings_tried": [
+    {
+     "setting": {
+      "learning_rate": 0.02,
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "epochs": 300,
+      "training_sample": 2048,
+      "structure_lambda": 10.0
+     },
+     "macro_mae_pp": 4.4091,
+     "parameters": 43
+    },
+    {
+     "setting": {
+      "learning_rate": 0.05,
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "epochs": 300,
+      "training_sample": 2048,
+      "structure_lambda": 10.0
+     },
+     "macro_mae_pp": 4.3959,
+     "parameters": 43
+    }
+   ],
+   "macro_mae_pp": {
+    "estimate": 4.3959,
+    "ci95": [
+     3.868,
+     4.9605
+    ]
+   },
+   "row_mae_pp": 4.3131,
+   "by_dose_macro_mae_pp": {
+    "0.05": 4.1855,
+    "0.5": 4.0488,
+    "5.0": 4.9499
+   },
+   "minus_no_change_pp": {
+    "estimate": 0.1635,
+    "ci95": [
+     0.0192,
+     0.3463
+    ]
+   },
+   "minus_strongest_baseline_pp": {
+    "estimate": 0.1912,
+    "ci95": [
+     0.0527,
+     0.3786
+    ]
+   }
+  }
+ },
+ "strongest_baseline": "dose_mean",
+ "not_run": {},
+ "single_pathway_scan": {
+  "base": "structure_dose",
+  "lambda": 10.0,
+  "shuffled_best_gain_pp": {
+   "values": [
+    0.0267,
+    0.0267,
+    0.0279,
+    0.0295,
+    0.0298,
+    0.0308,
+    0.0316,
+    0.032,
+    0.0321,
+    0.0337,
+    0.0356,
+    0.0357,
+    0.0379,
+    0.0381,
+    0.0409,
+    0.0471,
+    0.0473,
+    0.0495,
+    0.055,
+    0.061
+   ],
+   "p95": 0.0553,
+   "shuffles": 20
+  },
+  "pathways_with_positive_gain": 26,
+  "brought_forward": [],
+  "pathways": [
+   {
+    "pathway": "HALLMARK_HYPOXIA",
+    "gain_pp": {
+     "estimate": 0.0371,
+     "ci95": [
+      -0.0233,
+      0.0948
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0378,
+     0.0462,
+     0.0554,
+     0.029,
+     0.0173
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0027,
+     0.0218,
+     0.0387,
+     0.1112,
+     0.0202
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 5,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": true,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",
+    "gain_pp": {
+     "estimate": 0.0314,
+     "ci95": [
+      -0.0363,
+      0.1048
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.032,
+     0.0402,
+     0.042,
+     0.0276,
+     0.0155
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0324,
+     -0.0535,
+     0.0556,
+     0.0984,
+     0.0154
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 4,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": true,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_APICAL_JUNCTION",
+    "gain_pp": {
+     "estimate": 0.0264,
+     "ci95": [
+      -0.0513,
+      0.095
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0278,
+     0.0395,
+     0.0427,
+     0.0168,
+     0.0051
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0548,
+     -0.0534,
+     0.086,
+     0.121,
+     0.0383
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_MYOGENESIS",
+    "gain_pp": {
+     "estimate": 0.0264,
+     "ci95": [
+      -0.0429,
+      0.0933
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0283,
+     0.0394,
+     0.0376,
+     0.0211,
+     0.0054
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0216,
+     -0.1006,
+     0.0708,
+     0.1009,
+     0.0201
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 4,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": true,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_TNFA_SIGNALING_VIA_NFKB",
+    "gain_pp": {
+     "estimate": 0.0241,
+     "ci95": [
+      -0.0394,
+      0.0807
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0204,
+     0.0307,
+     0.0364,
+     0.0274,
+     0.0078
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0086,
+     0.0079,
+     0.0324,
+     0.1141,
+     -0.0393
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 4,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": true,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_IL6_JAK_STAT3_SIGNALING",
+    "gain_pp": {
+     "estimate": 0.0219,
+     "ci95": [
+      -0.0419,
+      0.0798
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0205,
+     0.0324,
+     0.0334,
+     0.0152,
+     0.0095
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0335,
+     0.0167,
+     0.0418,
+     0.0886,
+     0.0093
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 4,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": true,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_GLYCOLYSIS",
+    "gain_pp": {
+     "estimate": 0.0167,
+     "ci95": [
+      -0.0313,
+      0.062
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0162,
+     0.0243,
+     0.0324,
+     -0.0008,
+     0.0118
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0083,
+     0.0147,
+     0.0051,
+     0.0677,
+     -0.0135
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 4,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": true,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_ALLOGRAFT_REJECTION",
+    "gain_pp": {
+     "estimate": 0.0166,
+     "ci95": [
+      -0.0499,
+      0.0765
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0086,
+     0.0252,
+     0.0306,
+     0.0184,
+     0.0042
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0035,
+     -0.0063,
+     0.0373,
+     0.0829,
+     -0.0275
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_HEDGEHOG_SIGNALING",
+    "gain_pp": {
+     "estimate": 0.0166,
+     "ci95": [
+      -0.0344,
+      0.0627
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0137,
+     0.0215,
+     0.0301,
+     0.0195,
+     -0.0
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0422,
+     -0.0651,
+     0.0531,
+     0.0627,
+     -0.0359
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_KRAS_SIGNALING_UP",
+    "gain_pp": {
+     "estimate": 0.0164,
+     "ci95": [
+      -0.0458,
+      0.0754
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0129,
+     0.0212,
+     0.0286,
+     0.0196,
+     0.0014
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0475,
+     -0.0157,
+     0.0944,
+     0.1017,
+     -0.0493
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_INFLAMMATORY_RESPONSE",
+    "gain_pp": {
+     "estimate": 0.0158,
+     "ci95": [
+      -0.0461,
+      0.0724
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0135,
+     0.0228,
+     0.0281,
+     0.0181,
+     -0.0019
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0156,
+     -0.007,
+     0.03,
+     0.088,
+     -0.0102
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_TGF_BETA_SIGNALING",
+    "gain_pp": {
+     "estimate": 0.0155,
+     "ci95": [
+      -0.0976,
+      0.1058
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0208,
+     0.0215,
+     0.0271,
+     0.0167,
+     -0.0106
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0748,
+     -0.0498,
+     0.0841,
+     0.1232,
+     -0.0002
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_IL2_STAT5_SIGNALING",
+    "gain_pp": {
+     "estimate": 0.0133,
+     "ci95": [
+      -0.0471,
+      0.0691
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.011,
+     0.0226,
+     0.0269,
+     0.0035,
+     0.0042
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0519,
+     0.0178,
+     0.0401,
+     0.0875,
+     -0.0138
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_ANGIOGENESIS",
+    "gain_pp": {
+     "estimate": 0.0132,
+     "ci95": [
+      -0.0406,
+      0.0655
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0189,
+     0.0178,
+     0.022,
+     -0.0003,
+     0.0053
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0177,
+     -0.1122,
+     0.0671,
+     0.0434,
+     0.032
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 4,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": true,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_UV_RESPONSE_UP",
+    "gain_pp": {
+     "estimate": 0.0121,
+     "ci95": [
+      -0.0484,
+      0.0672
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0117,
+     0.021,
+     0.0181,
+     0.0013,
+     0.0091
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0205,
+     0.0136,
+     0.0549,
+     0.0182,
+     -0.0106
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_COMPLEMENT",
+    "gain_pp": {
+     "estimate": 0.0116,
+     "ci95": [
+      -0.0475,
+      0.0663
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0115,
+     0.0157,
+     0.0243,
+     0.019,
+     -0.0123
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0727,
+     -0.0172,
+     0.0659,
+     0.1221,
+     -0.0266
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_UV_RESPONSE_DN",
+    "gain_pp": {
+     "estimate": 0.0115,
+     "ci95": [
+      -0.0735,
+      0.0825
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0087,
+     0.0159,
+     0.0317,
+     0.0203,
+     -0.0172
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.1034,
+     -0.0096,
+     0.0475,
+     0.1349,
+     0.0108
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_UNFOLDED_PROTEIN_RESPONSE",
+    "gain_pp": {
+     "estimate": 0.0106,
+     "ci95": [
+      -0.029,
+      0.0477
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0066,
+     0.0144,
+     0.0243,
+     0.0032,
+     0.0066
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0131,
+     0.0068,
+     0.0395,
+     0.0177,
+     -0.0033
+    ],
+    "scaffold_folds_positive": 5,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_REACTIVE_OXYGEN_SPECIES_PATHWAY",
+    "gain_pp": {
+     "estimate": 0.0072,
+     "ci95": [
+      -0.0545,
+      0.0656
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0126,
+     0.0143,
+     0.019,
+     -0.0167,
+     0.0047
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0155,
+     -0.0791,
+     0.0594,
+     0.0775,
+     -0.0191
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_COAGULATION",
+    "gain_pp": {
+     "estimate": 0.0062,
+     "ci95": [
+      -0.0516,
+      0.0582
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0122,
+     0.0058,
+     0.0152,
+     0.0092,
+     -0.0137
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0543,
+     -0.052,
+     0.0489,
+     0.0837,
+     0.0158
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_APOPTOSIS",
+    "gain_pp": {
+     "estimate": 0.0061,
+     "ci95": [
+      -0.0466,
+      0.0546
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0059,
+     0.0086,
+     0.0184,
+     0.0077,
+     -0.0096
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0654,
+     -0.0275,
+     0.0324,
+     0.0868,
+     0.0171
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_PI3K_AKT_MTOR_SIGNALING",
+    "gain_pp": {
+     "estimate": 0.0056,
+     "ci95": [
+      -0.0681,
+      0.0631
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0031,
+     0.0164,
+     0.022,
+     0.0055,
+     -0.0171
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.1162,
+     0.0208,
+     0.034,
+     0.0784,
+     0.0324
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 4,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": true,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_INTERFERON_GAMMA_RESPONSE",
+    "gain_pp": {
+     "estimate": 0.0027,
+     "ci95": [
+      -0.0575,
+      0.0538
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0093,
+     0.0136,
+     0.0201,
+     -0.0033,
+     -0.0019
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0055,
+     -0.0032,
+     0.0257,
+     0.0684,
+     -0.0938
+    ],
+    "scaffold_folds_positive": 2,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_ADIPOGENESIS",
+    "gain_pp": {
+     "estimate": 0.0018,
+     "ci95": [
+      -0.0285,
+      0.0321
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0021,
+     0.0026,
+     0.018,
+     -0.0123,
+     -0.0015
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0057,
+     -0.0198,
+     -0.035,
+     0.0308,
+     0.0257
+    ],
+    "scaffold_folds_positive": 3,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_MTORC1_SIGNALING",
+    "gain_pp": {
+     "estimate": 0.0014,
+     "ci95": [
+      -0.05,
+      0.0502
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0028,
+     0.0068,
+     0.0092,
+     -0.0123,
+     0.0001
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0347,
+     0.0197,
+     0.0247,
+     0.0208,
+     -0.0214
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_WNT_BETA_CATENIN_SIGNALING",
+    "gain_pp": {
+     "estimate": 0.0014,
+     "ci95": [
+      -0.0237,
+      0.0268
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0017,
+     0.0047,
+     0.0039,
+     0.0023,
+     -0.0055
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0115,
+     -0.021,
+     0.0089,
+     0.017,
+     -0.0181
+    ],
+    "scaffold_folds_positive": 4,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_KRAS_SIGNALING_DN",
+    "gain_pp": {
+     "estimate": -0.0014,
+     "ci95": [
+      -0.0247,
+      0.0225
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0039,
+     0.006,
+     0.0069,
+     -0.0048,
+     -0.0095
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0009,
+     -0.0024,
+     -0.005,
+     -0.0077,
+     0.0025
+    ],
+    "scaffold_folds_positive": 2,
+    "donor_folds_positive": 1,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_XENOBIOTIC_METABOLISM",
+    "gain_pp": {
+     "estimate": -0.002,
+     "ci95": [
+      -0.0471,
+      0.0395
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     0.0022,
+     0.009,
+     0.0119,
+     -0.0323,
+     -0.0019
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.009,
+     -0.0404,
+     -0.0209,
+     0.0434,
+     0.0161
+    ],
+    "scaffold_folds_positive": 3,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_MITOTIC_SPINDLE",
+    "gain_pp": {
+     "estimate": -0.0021,
+     "ci95": [
+      -0.0784,
+      0.0595
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0002,
+     0.0088,
+     0.0092,
+     -0.0111,
+     -0.0173
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.1146,
+     -0.0053,
+     0.0609,
+     0.0528,
+     0.0062
+    ],
+    "scaffold_folds_positive": 2,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_P53_PATHWAY",
+    "gain_pp": {
+     "estimate": -0.0035,
+     "ci95": [
+      -0.045,
+      0.0335
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0021,
+     -0.003,
+     0.0071,
+     -0.0081,
+     -0.0121
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0062,
+     -0.0573,
+     -0.0166,
+     0.0086,
+     0.0359
+    ],
+    "scaffold_folds_positive": 1,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_INTERFERON_ALPHA_RESPONSE",
+    "gain_pp": {
+     "estimate": -0.0043,
+     "ci95": [
+      -0.0588,
+      0.0432
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0164,
+     0.0034,
+     0.0114,
+     -0.0093,
+     -0.0048
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0148,
+     -0.0114,
+     0.0067,
+     0.0444,
+     -0.0888
+    ],
+    "scaffold_folds_positive": 2,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_NOTCH_SIGNALING",
+    "gain_pp": {
+     "estimate": -0.01,
+     "ci95": [
+      -0.0469,
+      0.024
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0012,
+     -0.0065,
+     -0.0075,
+     -0.0153,
+     -0.0232
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0371,
+     -0.0561,
+     0.0132,
+     0.0163,
+     0.0138
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_BILE_ACID_METABOLISM",
+    "gain_pp": {
+     "estimate": -0.0108,
+     "ci95": [
+      -0.056,
+      0.0284
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0068,
+     -0.0068,
+     0.0004,
+     -0.0191,
+     -0.023
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0252,
+     0.0022,
+     -0.0623,
+     0.0118,
+     0.0298
+    ],
+    "scaffold_folds_positive": 1,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_PANCREAS_BETA_CELLS",
+    "gain_pp": {
+     "estimate": -0.0124,
+     "ci95": [
+      -0.0644,
+      0.0352
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0112,
+     -0.0161,
+     -0.0078,
+     -0.0125,
+     -0.0151
+    ],
+    "gain_by_donor_fold_pp": [
+     0.014,
+     -0.1429,
+     0.0158,
+     0.0327,
+     -0.0026
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_CHOLESTEROL_HOMEOSTASIS",
+    "gain_pp": {
+     "estimate": -0.0149,
+     "ci95": [
+      -0.0689,
+      0.036
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0113,
+     -0.0087,
+     -0.0094,
+     -0.0137,
+     -0.0324
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0696,
+     0.0055,
+     -0.0638,
+     0.033,
+     0.0442
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_APICAL_SURFACE",
+    "gain_pp": {
+     "estimate": -0.0163,
+     "ci95": [
+      -0.0481,
+      0.0113
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0173,
+     -0.0129,
+     -0.0096,
+     -0.0237,
+     -0.0176
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0024,
+     -0.0394,
+     -0.0505,
+     0.0001,
+     0.0079
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_ANDROGEN_RESPONSE",
+    "gain_pp": {
+     "estimate": -0.0201,
+     "ci95": [
+      -0.0992,
+      0.0449
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0175,
+     -0.0194,
+     -0.0033,
+     -0.0111,
+     -0.0503
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.2501,
+     0.015,
+     0.036,
+     0.1284,
+     0.0288
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 4,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_OXIDATIVE_PHOSPHORYLATION",
+    "gain_pp": {
+     "estimate": -0.0217,
+     "ci95": [
+      -0.0427,
+      -0.0034
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.019,
+     -0.024,
+     -0.0194,
+     -0.0212,
+     -0.0261
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0126,
+     -0.0012,
+     -0.0164,
+     -0.0582,
+     -0.0244
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 0,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_PEROXISOME",
+    "gain_pp": {
+     "estimate": -0.0218,
+     "ci95": [
+      -0.0745,
+      0.0241
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0198,
+     -0.0163,
+     -0.0081,
+     -0.0317,
+     -0.0337
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0668,
+     0.0036,
+     -0.0603,
+     0.0072,
+     0.0215
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_DNA_REPAIR",
+    "gain_pp": {
+     "estimate": -0.0222,
+     "ci95": [
+      -0.0715,
+      0.0163
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.019,
+     -0.0199,
+     -0.0204,
+     -0.0306,
+     -0.0223
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0136,
+     -0.005,
+     0.0057,
+     -0.1209,
+     -0.0286
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_SPERMATOGENESIS",
+    "gain_pp": {
+     "estimate": -0.0249,
+     "ci95": [
+      -0.1002,
+      0.0245
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0211,
+     -0.0193,
+     -0.0263,
+     -0.0361,
+     -0.0231
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0324,
+     -0.0032,
+     0.0236,
+     -0.1764,
+     -0.0399
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_FATTY_ACID_METABOLISM",
+    "gain_pp": {
+     "estimate": -0.0257,
+     "ci95": [
+      -0.0657,
+      0.008
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0225,
+     -0.0304,
+     -0.0172,
+     -0.0332,
+     -0.0267
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0515,
+     -0.0007,
+     -0.0489,
+     -0.0063,
+     -0.0131
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 0,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_ESTROGEN_RESPONSE_EARLY",
+    "gain_pp": {
+     "estimate": -0.0307,
+     "ci95": [
+      -0.0899,
+      0.0191
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0274,
+     -0.0257,
+     -0.0265,
+     -0.0453,
+     -0.0295
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0352,
+     0.0092,
+     -0.1071,
+     -0.0116,
+     0.0073
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 2,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_ESTROGEN_RESPONSE_LATE",
+    "gain_pp": {
+     "estimate": -0.0417,
+     "ci95": [
+      -0.0882,
+      -0.0021
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0335,
+     -0.0396,
+     -0.039,
+     -0.062,
+     -0.0381
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0338,
+     -0.004,
+     -0.0998,
+     -0.0137,
+     -0.0487
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 0,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_G2M_CHECKPOINT",
+    "gain_pp": {
+     "estimate": -0.0417,
+     "ci95": [
+      -0.1239,
+      0.0113
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0393,
+     -0.0374,
+     -0.0432,
+     -0.0477,
+     -0.0416
+    ],
+    "gain_by_donor_fold_pp": [
+     0.0055,
+     0.0019,
+     0.0038,
+     -0.2397,
+     -0.0125
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_MYC_TARGETS_V2",
+    "gain_pp": {
+     "estimate": -0.0545,
+     "ci95": [
+      -0.1153,
+      -0.0091
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0463,
+     -0.0563,
+     -0.057,
+     -0.0562,
+     -0.0605
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0293,
+     0.0035,
+     -0.0123,
+     -0.2261,
+     -0.03
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 1,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_MYC_TARGETS_V1",
+    "gain_pp": {
+     "estimate": -0.0588,
+     "ci95": [
+      -0.1311,
+      -0.0076
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0523,
+     -0.0554,
+     -0.0629,
+     -0.0599,
+     -0.0663
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.0125,
+     0.0041,
+     -0.0112,
+     -0.2642,
+     -0.0422
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 1,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_E2F_TARGETS",
+    "gain_pp": {
+     "estimate": -0.0601,
+     "ci95": [
+      -0.1478,
+      -0.0049
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0574,
+     -0.0543,
+     -0.0638,
+     -0.0585,
+     -0.0675
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.005,
+     -0.0082,
+     -0.0144,
+     -0.2942,
+     -0.0137
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 0,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_HEME_METABOLISM",
+    "gain_pp": {
+     "estimate": -0.0764,
+     "ci95": [
+      -0.2186,
+      0.0194
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.0722,
+     -0.0727,
+     -0.0562,
+     -0.0604,
+     -0.1218
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.4179,
+     0.0018,
+     0.037,
+     0.0723,
+     0.0112
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 4,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   },
+   {
+    "pathway": "HALLMARK_PROTEIN_SECRETION",
+    "gain_pp": {
+     "estimate": -0.083,
+     "ci95": [
+      -0.2033,
+      0.0094
+     ]
+    },
+    "gain_by_scaffold_fold_pp": [
+     -0.078,
+     -0.083,
+     -0.0668,
+     -0.07,
+     -0.1189
+    ],
+    "gain_by_donor_fold_pp": [
+     -0.4464,
+     -0.0016,
+     0.0418,
+     0.0747,
+     0.0088
+    ],
+    "scaffold_folds_positive": 0,
+    "donor_folds_positive": 3,
+    "exceeds_shuffled_95th": false,
+    "recurs_across_folds": false,
+    "brought_forward": false
+   }
+  ]
+ },
+ "shuffled_pathway_control": {
+  "plus_pathway": {
+   "real_macro_mae_pp": 4.3803,
+   "shuffled_macro_mae_pp": {
+    "min": 4.2452,
+    "median": 4.3162,
+    "max": 4.3731,
+    "shuffles": 20
+   },
+   "shuffles_at_least_as_good_as_real": 20,
+   "real_minus_expression_only_pp": {
+    "estimate": -0.0632,
+    "ci95": [
+     -0.157,
+     0.0293
+    ]
+   }
+  },
+  "plus_dose_by_pathway": {
+   "real_macro_mae_pp": 4.3962,
+   "shuffled_macro_mae_pp": {
+    "min": 4.2372,
+    "median": 4.3207,
+    "max": 4.3822,
+    "shuffles": 20
+   },
+   "shuffles_at_least_as_good_as_real": 20,
+   "real_minus_expression_only_pp": {
+    "estimate": -0.0473,
+    "ci95": [
+     -0.1704,
+     0.0779
+    ]
+   }
+  }
+ },
+ "quantum_vs_classical": {
+  "quantum_minus_classical_pp": {
+   "estimate": -0.2635,
+   "ci95": [
+    -0.5611,
+    -0.0213
+   ]
+  },
+  "quantum_parameters": 43,
+  "classical_parameters": 41,
+  "note": "exact statevector simulation on a classical computer; no quantum hardware, shots or noise"
+ },
+ "selection": {
+  "candidate": "dose_mean",
+  "selected": "dose_mean",
+  "why": "lowest development error",
+  "selected_minus_strongest_baseline_pp": {
+   "estimate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "gain_without_top_drug": null,
+  "gain_without_top_plate": null
+ },
+ "scaling_curves": {
+  "models": {
+   "dose_mean": null,
+   "structure_dose": {
+    "lambda": 10.0
+   }
+  },
+  "evaluated_on": "the five diagonal fold cells, full-depth outcomes",
+  "seeds": 3,
+  "cells_per_well": [
+   {
+    "cells_per_well_cap": 25,
+    "profiles_used": 727850,
+    "macro_mae_pp": {
+     "dose_mean": 4.1934,
+     "structure_dose": 4.2705
+    }
+   },
+   {
+    "cells_per_well_cap": 50,
+    "profiles_used": 1455700,
+    "macro_mae_pp": {
+     "dose_mean": 4.1755,
+     "structure_dose": 4.2535
+    }
+   },
+   {
+    "cells_per_well_cap": 100,
+    "profiles_used": 2911156,
+    "macro_mae_pp": {
+     "dose_mean": 4.1469,
+     "structure_dose": 4.2163
+    }
+   },
+   {
+    "cells_per_well_cap": 200,
+    "profiles_used": 5777579,
+    "macro_mae_pp": {
+     "dose_mean": 4.1471,
+     "structure_dose": 4.2151
+    }
+   },
+   {
+    "cells_per_well_cap": 400,
+    "profiles_used": 11293774,
+    "macro_mae_pp": {
+     "dose_mean": 4.1446,
+     "structure_dose": 4.2128
+    }
+   },
+   {
+    "cells_per_well_cap": null,
+    "profiles_used": 48650595,
+    "macro_mae_pp": {
+     "dose_mean": 4.1426,
+     "structure_dose": 4.2073
+    }
+   }
+  ],
+  "training_drugs": [
+   {
+    "level": 16,
+    "macro_mae_pp": {
+     "dose_mean": 4.3719,
+     "structure_dose": 4.412
+    }
+   },
+   {
+    "level": 32,
+    "macro_mae_pp": {
+     "dose_mean": 4.224,
+     "structure_dose": 4.3174
+    }
+   },
+   {
+    "level": 64,
+    "macro_mae_pp": {
+     "dose_mean": 4.1629,
+     "structure_dose": 4.2143
+    }
+   },
+   {
+    "level": 128,
+    "macro_mae_pp": {
+     "dose_mean": 4.1408,
+     "structure_dose": 4.2125
+    }
+   },
+   {
+    "level": 200,
+    "macro_mae_pp": {
+     "dose_mean": 4.1386,
+     "structure_dose": 4.2122
+    }
+   },
+   {
+    "level": null,
+    "macro_mae_pp": {
+     "dose_mean": 4.1426,
+     "structure_dose": 4.2073
+    }
+   }
+  ],
+  "training_lines": [
+   {
+    "level": 6,
+    "macro_mae_pp": {
+     "dose_mean": 4.1965,
+     "structure_dose": 4.2172
+    }
+   },
+   {
+    "level": 12,
+    "macro_mae_pp": {
+     "dose_mean": 4.1575,
+     "structure_dose": 4.2032
+    }
+   },
+   {
+    "level": 18,
+    "macro_mae_pp": {
+     "dose_mean": 4.1506,
+     "structure_dose": 4.2009
+    }
+   },
+   {
+    "level": null,
+    "macro_mae_pp": {
+     "dose_mean": 4.1426,
+     "structure_dose": 4.2073
+    }
+   }
+  ],
+  "training_plates": [
+   {
+    "level": 2,
+    "macro_mae_pp": {
+     "dose_mean": 4.3082,
+     "structure_dose": 4.3199
+    }
+   },
+   {
+    "level": 4,
+    "macro_mae_pp": {
+     "dose_mean": 4.336,
+     "structure_dose": 4.356
+    }
+   },
+   {
+    "level": 8,
+    "macro_mae_pp": {
+     "dose_mean": 4.2456,
+     "structure_dose": 4.2753
+    }
+   },
+   {
+    "level": null,
+    "macro_mae_pp": {
+     "dose_mean": 4.1426,
+     "structure_dose": 4.2073
+    }
+   }
+  ]
+ },
+ "post_hoc_diagnostics": {
+  "label": "post hoc and descriptive: computed after the first development comparisons, on development rows only, and not used to choose a model",
+  "replicate_wells": {
+   "conditions_with_two_or_more_wells": 3253,
+   "pairs_on_the_same_plate": 224,
+   "pairs_on_different_plates": 6556,
+   "mean_abs_difference_same_plate_pp": 4.5982,
+   "mean_abs_difference_different_plates_pp": 4.2783
+  },
+  "counting_noise": {
+   "what": "expected absolute error of one row from binomial counting of treated and vehicle cells alone",
+   "macro_mean_pp": 1.3491,
+   "median_row_pp": 1.1993
+  },
+  "one_side_familiar_macro_mae_pp": {
+   "same_treatment_in_other_lines": {
+    "what": "the treatment's mean change in the other development lines",
+    "rows": 28301,
+    "macro_mae_pp": 3.3473,
+    "no_change_on_the_same_rows_pp": 4.2099
+   },
+   "same_line_under_other_scaffolds": {
+    "what": "the line's mean change under drugs of other scaffold groups at the same dose",
+    "rows": 28302,
+    "macro_mae_pp": 3.9891,
+    "no_change_on_the_same_rows_pp": 4.2324
+   },
+   "both": {
+    "what": "the sum of the two, minus the dose mean",
+    "rows": 28301,
+    "macro_mae_pp": 3.0434,
+    "no_change_on_the_same_rows_pp": 4.2099
+   }
+  }
+ }
+}

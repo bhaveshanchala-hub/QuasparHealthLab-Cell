@@ -1,0 +1,47 @@
+{
+ "format": "qhl-blind-reveal-posthoc/1",
+ "study": "blind-reveal-1",
+ "made_utc": "2026-12-05T21:01:41Z",
+ "status": "post hoc, descriptive, not registered; computed after the reveal; changes no registered result",
+ "question": "what cycling fractions does the frozen tahoe-cell-state-1 rule give in MIX-Seq, compared with the Tahoe-100M lines it was built on?",
+ "lock_sha256": "4f98e810179cf9841af6014fe83a3e7b21fefc4b9bbd13c8a383a603e21d0152",
+ "result_sha256": "e032a7c2cc6f91ffd17eb52f30f9e71d995c69134f682b7668406fe127ff68f4",
+ "case_experiments": 334,
+ "mixseq_vehicle_arms": {
+  "arms": 118,
+  "p5_p25_p50_p75_p95": [
+   0.492,
+   0.77,
+   0.899,
+   0.958,
+   1.0
+  ],
+  "mean": 0.838,
+  "share_at_or_above_0.95": 0.288,
+  "exactly_1": 12
+ },
+ "mixseq_treated": {
+  "p5_p25_p50_p75_p95": [
+   0.103,
+   0.514,
+   0.79,
+   0.914,
+   0.984
+  ],
+  "mean": 0.687
+ },
+ "tahoe_vehicle_lines": {
+  "lines": 50,
+  "p5_p25_p50_p75_p95": [
+   0.133,
+   0.249,
+   0.341,
+   0.467,
+   0.655
+  ],
+  "mean": 0.361,
+  "max": 0.758
+ },
+ "share_of_case_experiments_with_an_increase": 0.186,
+ "reading": "The rule calls far more vehicle cells cycling in MIX-Seq than in Tahoe-100M. The two platforms and protocols differ, and the rule's thresholds were set on Tahoe-100M. A vehicle arm near 100% cycling can only go down, so MIX-Seq changes measured this way are mostly decreases and are not on the scale the model was trained on. This does not change the registered comparison; it limits what the size of the measured changes can be taken to mean."
+}

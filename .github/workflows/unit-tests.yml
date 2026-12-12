@@ -18,7 +18,7 @@ jobs:
       - name: Install CPU test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install duckdb==1.4.1 numpy==1.26.4 rdkit==2024.9.6
+          python -m pip install duckdb==1.4.1 numpy==1.26.4 rdkit==2024.9.6 pyarrow==17.0.0 scipy==1.13.1 scikit-learn==1.5.2
           python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
       - name: Run synthetic unit tests
         run: |
@@ -27,3 +27,103 @@ jobs:
           python tests/test_response_model.py
           python tests/test_cell_contrast.py
           python tests/test_donor_signal_diagnostic.py
+          python tests/test_known_drug_bundle.py
+          python tests/test_equation_benchmark.py
+          python tests/test_study_import.py
+          python tests/test_external_test.py
+          python tests/test_e2_scale_experiment.py
+          python tests/test_equation_search.py
+          python tests/test_equation_search_report.py
+          python tests/test_equation_search_posthoc.py
+          python tests/test_workspace.py
+          python tests/test_ctrp_feasibility.py
+          python tests/test_within_tissue_rna.py
+          python src/within_tissue_rna.py rehearse --draws 100
+          python tests/test_cell_state.py
+          python src/cell_state.py rehearse --draws 100
+          python tests/test_cell_state_view.py
+          python tests/test_chembl_index.py
+          python tests/test_coverage_report.py
+          python tests/test_plate_repeatability.py
+          python tests/test_literature_evidence.py
+          python tests/test_literature_view.py
+          python tests/test_mechanism_check.py
+          python tests/test_published_example.py
+          python src/published_example.py check
+          python tests/test_compare_view.py
+          python src/compare_example.py check
+          python tests/test_cycle_response.py
+          python tests/test_blind_compare.py
+          python src/blind_report.py --check
+          python tests/test_blind_conversion_check2.py
+          python tests/test_blind_reveal.py
+          python tests/test_reporter_check.py
+          python tests/test_helios_study.py
+          python tests/test_gene_response.py
+          python tests/test_helios_shortlist.py
+          python tests/test_helios_shortlist2.py
+          python tests/test_vaccine_feasibility.py
+          python tests/test_helios_plan.py
+          python tests/test_helios_case.py
+          python tests/test_helios_personalization.py
+          python tests/test_helios_workspace.py
+          python tests/test_vaccine_benchmark.py
+          python tests/test_helios_biology.py
+          python src/helios_biology.py kb
+          python src/helios_biology.py benchmark
+          python src/helios_biology.py score
+          python tests/test_display_recognition.py
+          python tests/test_display_recognition_defects.py
+          python tests/test_published_cases.py
+          python src/helios_display_recognition.py verify
+          python src/helios_display_recognition.py compare-independent
+          python src/helios_display_recognition.py ablate
+          python src/helios_display_recognition.py import --bundle experiments/display-recognition-1/fixtures/upload_incomplete.json
+          python tests/test_helios_evidence.py
+          python src/helios_evidence.py library
+          python src/helios_evidence.py benchmark --split test
+          python src/helios_evidence.py posthoc
+          python tests/test_helios_encoder.py
+          python tests/test_helios_context.py
+          python tests/test_helios_evidence2.py
+          python tests/test_helios_evidence2_integrity.py
+          python tests/test_helios_evidence2_recovery.py
+          python tests/test_helios_review.py
+          python tests/test_evidence2_defects.py
+          python tests/test_review_pilot.py
+          python tests/test_partner_feasibility.py
+          python tests/test_screen_case.py
+          python tests/test_two_site.py
+          python src/helios_evidence2_rehearsal.py > /dev/null
+          python tests/test_helios_neo.py
+          python tests/test_cell_pick.py
+          python tests/test_vaccine_induced.py
+          python src/vaccine_induced.py demo --arm cd8
+          python tests/install_check.py --fresh
+
+  optional-encoder:
+    # The sentence encoder is optional. This job installs it the way a user would (one download of pinned,
+    # hash-checked public model files), then checks that fresh vectors equal the vectors saved in the
+    # repository and that encoding works with the network cut off. NumPy is the only package it needs.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install NumPy only
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy==1.26.4
+      - name: Without the encoder, nothing breaks
+        run: |
+          python src/helios_encoder.py status
+          python tests/test_helios_encoder.py
+      - name: Fetch the pinned model files
+        run: python src/helios_encoder.py fetch
+      - name: With the encoder
+        env:
+          HELIOS_REQUIRE_ENCODER: "1"
+        run: |
+          python src/helios_encoder.py selftest
+          python tests/test_helios_encoder.py

@@ -1,0 +1,96 @@
+{
+ "format": "qhl-within-tissue-rna-plan/1",
+ "experiment_id": "qhl-within-tissue-rna-1",
+ "status": "Written and committed before any within-tissue comparison was computed. Development analysis of a study QHL has already used; not a confirmation.",
+ "question": "For two cell lines from the same tissue that receive the same known drug at the same dose, does a model that reads the lines' baseline RNA order their measured responses better than a model that knows only the drug, the dose and the tissue?",
+ "why_this_comparison": "E1 predicts from the drug, the dose and the tissue only, so it gives every line of one tissue the same value at a drug and dose and cannot order them (a tie, scored 0.5). E2 adds each line's pretreatment RNA. Whatever E2 orders correctly beyond 0.5 within a tissue is what RNA adds there. Absolute values are not compared: E2 predicts on PRISM's five-day scale and the measurements are GDSC2 CellTiter-Glo.",
+ "already_known": [
+  "External test 1 (scored once, result.json): across all lineages, compound-macro cell-effect MAE did not show an improvement of E2 over E1 (verdict: improvement not demonstrated); the within-group Spearman correlation was 0.147 for E2 and 0.045 for E1 (difference 0.110, interval 0.089 to 0.129). Those groups mix tissues, so part of that correlation can come from differences between tissues.",
+  "The E2 scale experiment (gdsc2-e2-scale-dev-1) fitted lambda on these labels; lambda is above 0, so scaled E2 keeps E2's order inside a drug-dose group and has the same within-tissue concordance as E2. It is not analysed separately.",
+  "Equation search 1 used these labels as development data and reported blood and solid-tumour subsets (posthoc-lineage-split.json).",
+  "The published example (NCI-H1105 and NCI-H146, talazoparib 10 nM, both lung) is one pair of this analysis; E2 orders it the wrong way.",
+  "No within-tissue pair ordering has been computed in this repository before: a search of experiments/, src/ and docs/ for concordance, pairwise order or within-lineage analyses found none."
+ ],
+ "data": {
+  "labels": {"file": ".data-cache/external-test-1/labels.csv.gz (local, not in Git)", "sha256": "f6f2d087bd5bb31ba7f220d6f315572d1e740e4c6c766e7b407ce1ae1e7c40db", "primary_column": "log2_viability_floor_-10", "sensitivity_column": "log2_viability_floor_-5", "note": "Read from the saved file. The one-time scoring command of external test 1 is not run again."},
+  "predictions": {"file": "experiments/gdsc2-external-test-1/predictions.csv.gz", "sha256": "4bcb039bbb52adf9fc9bb2763d78f9351d8d8ba7d33cdae6c521b5519136039c", "note": "frozen before any GDSC2 outcome was opened (prediction receipt)"},
+  "cohort": {"file": "experiments/gdsc2-external-test-1/cohort.csv.gz", "sha256": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa", "note": "donor-cleared against the 329 refit donor groups; tissue = oncotree_lineage; donor = donor_group"},
+  "primary_disease": {"file": ".data-cache/depmap-24q4/model/Model.csv (local)", "sha256": "b7a0c1385e6cef30132b56aff61f1261d11e3f490490b355c430d32ee0dbdcfa", "column": "OncotreePrimaryDisease", "use": "secondary subset only"},
+  "replicate_plates": {"file": "GDSC2_public_raw_data_27Oct23.csv.zip (local)", "sha256": "7bc484eb0e859d58bfca30f72121cd353b26d35b28d18549464d496f3fc1bfc6", "use": "replicate ceiling only; per-plate values are rebuilt by external test 1's label rule and must reproduce every saved label"},
+  "not_used": "CTRP v2 (reserved confirmation study), the frozen seven-drug partner bundle, any refit or new model"
+ },
+ "models": {
+  "rna": "E2_expression",
+  "comparator": "E1_tissue",
+  "also_reported": ["E0_dose_median", "E3a_full_without_dose_expression"],
+  "scaled_E2": "same order as E2 within a drug-dose group (lambda > 0); not analysed separately"
+ },
+ "units": {
+  "rows": "cohort rows with a primary label and a prediction from each of the four models",
+  "stratum": "GDSC drug id, concentration, duration and assay (external test 1's group) and OncoTree lineage",
+  "pair": "two rows of one stratum whose donor groups differ; lines from one donor are never paired",
+  "measured_order": "sign of the label difference; pairs with equal labels are not scored (counted)",
+  "predicted_order": "sign of the prediction difference; an absolute difference of at most 1e-9 is a tie",
+  "pair_score": "1 when predicted and measured orders agree, 0 when they disagree, 0.5 for a predicted tie"
+ },
+ "primary": {
+  "metric": "within-tissue pair concordance: the mean pair score over a compound's scored pairs (its doses and lineages pooled, each pair one vote), then the mean over compounds (each PRISM compound one vote)",
+  "comparison": "E2_expression minus E1_tissue, on the same pairs",
+  "uncertainty": {
+   "method": "paired cluster bootstrap over donor groups: all rows of a drawn donor group come together; the same draw for every model",
+   "pair_weight": "the product of the draw counts of the pair's two donor groups (a donor group drawn twice is never paired with itself)",
+   "compounds_in_a_draw": "a compound counts in a draw when its drawn pairs have positive weight",
+   "draws": 2000,
+   "seed": 20261203,
+   "interval": "95% percentile interval"
+  },
+  "decision": {
+   "helps": "RNA helps order same-tissue pairs when the 95% interval of E2 minus E1 lies entirely above 0",
+   "worse": "RNA orders same-tissue pairs worse than a tie when the interval lies entirely below 0",
+   "not_demonstrated": "otherwise",
+   "insufficient_evidence": "whatever the interval, when fewer than 30 compounds or fewer than 200 donor groups contribute a scored pair",
+   "minimum_compounds": 30,
+   "minimum_donor_groups": 200
+  },
+  "multiplicity": "one primary comparison; everything else is descriptive"
+ },
+ "secondary_descriptive": {
+  "models": "E3a minus E1 and E0 minus E1, same metric and draws",
+  "size_of_measured_difference": "pairs with an absolute label difference below 0.25, from 0.25 to below 1, and 1 or more (log2)",
+  "dose": "dose code 0 (PRISM's highest dose, nominally 10 uM) and all other dose codes",
+  "lineage": "each lineage whose scored pairs come from at least 10 donor groups",
+  "same_primary_disease": "pairs whose two lines also share the DepMap 24Q4 OncotreePrimaryDisease",
+  "donor_role": "pairs with both donors in the PRISM frozen holdout, and pairs with both donors outside the PRISM split",
+  "floor": "the same comparison with the floor -5 labels",
+  "per_compound": "E2 minus E1 per compound with unadjusted 95% intervals; counts above and below 0",
+  "published_pair": "the pair score of each model for NCI-H1105 and NCI-H146 at talazoparib 10 nM"
+ },
+ "replicate_ceiling": {
+  "why": "A measured order is itself noisy. The ceiling says how often a perfect ordering could agree with one measurement.",
+  "rows": "rows whose label comes from two or more plates",
+  "per_plate_values": "rebuilt from the raw archive by external test 1's label rule (well value normalized to the plate's NC-1 and B means, log2 with the floor, median within the plate); the median over plates must equal the saved label for every row, else the ceiling is not reported",
+  "split": "a row's plates sorted by barcode; half A = the 1st, 3rd, ... plates, half B = the 2nd, 4th, ...; each half's value is the median of its plates",
+  "agreement": "r: the compound-macro share of within-tissue pairs (both rows with two or more plates; unequal in both halves) where half A and half B give the same order",
+  "ceiling": "c = (1 + sqrt(max(0, 2r - 1))) / 2: the concordance a perfect ordering would have against one half, if the halves err independently and equally",
+  "e2_on_the_same_pairs": "E2's concordance against half A and against half B, averaged, on the same pairs; and against the full labels",
+  "uncertainty": "the same donor bootstrap, 2000 draws"
+ },
+ "controls": {
+  "shuffled": "E2 predictions shuffled among the rows of each stratum (20 shuffles, seed 20261203): concordance near 0.5 expected",
+  "planted": "labels replaced by E2 standardized within its stratum plus independent normal noise of SD 1 (seed 20261203): concordance well above 0.5 expected and its interval above 0.5",
+  "e1_ties": "E1's pair scores must all be 0.5 (E1 is constant within a stratum); the count of non-tied E1 pairs is reported"
+ },
+ "outputs": {
+  "committed": "experiments/within-tissue-rna-1/result.json and result.md: aggregates only",
+  "local_only": ".data-cache/within-tissue-rna-1/: per-plate values and anything row-level"
+ },
+ "access": "No model is fitted, refitted, rescaled or selected. Labels are read from the saved file; external test 1's scoring command is not run.",
+ "limits": [
+  "Development data: these labels were read for external test 1, the E2 scale experiment and equation search 1. The within-tissue comparison itself is new, and E2's predictions were frozen before any GDSC2 outcome.",
+  "E2 was fitted on PRISM (five-day pooled assay); GDSC2 plates record four days from treatment to readout. Assay differences can hide a signal that exists.",
+  "Concordance counts orderings, not sizes: a correct order with a tiny measured difference counts as much as one with a large difference. The size bins are reported for that reason.",
+  "OncoTree lineage is coarse (lung holds NSCLC and SCLC). The same-primary-disease subset is reported for that reason.",
+  "Rows with replicate plates are not a random subset of all rows.",
+  "Cell-line assay response only; nothing here concerns patients."
+ ]
+}

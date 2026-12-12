@@ -1,0 +1,20 @@
+{
+ "format": "qhl-display-recognition-upload/1",
+ "synthetic": true,
+ "note": "SYNTHETIC coded test case. GENEC has two DISAGREEING display records (displayed true vs false) -> CONFLICT, reported for reconciliation, not silently merged. GENED has two IDENTICAL records -> deduplicated to one detected cell, no conflict.",
+ "case_id": "CASE-DELTA",
+ "patient": "P-DELTA",
+ "specimen": "S-DELTA",
+ "specimen_type": "patient_derived_cell_line",
+ "source": {"citation": "Synthetic test fixture (CASE-DELTA)", "location": "synthetic"},
+ "display": {
+  "input_kind": "hla_display",
+  "source": {"citation": "Synthetic HLA peptidomics", "location": "synthetic"},
+  "records": [
+   {"candidate_id": "GENEC_m", "displayed": true, "hla_class": "HLA-I", "detail": "Run 1 says displayed."},
+   {"candidate_id": "GENEC_m", "displayed": false, "hla_class": "HLA-I", "detail": "Run 2 says NOT displayed. Conflict with run 1."},
+   {"candidate_id": "GENED_m", "displayed": true, "hla_class": "HLA-I", "detail": "Replicate A."},
+   {"candidate_id": "GENED_m", "displayed": true, "hla_class": "HLA-I", "detail": "Replicate B (identical result)."}
+  ]
+ }
+}

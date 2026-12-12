@@ -1,0 +1,122 @@
+{
+ "format": "qhl-blind-reveal-development/1",
+ "study": "blind-reveal-1",
+ "model_name": "qhl-cycle-score-1",
+ "made_utc": "2026-12-05T19:44:35Z",
+ "plan_sha256": "63f158dd3af051a3bb2f0adcf7b8b17a8cc389779e9bbe85252f769c2577f21a",
+ "gene_score_sha256": "e170459e1a5f4781f542d32cb5c5bc78857ad81a829b26a1453906a583e5ce3a",
+ "data": {
+  "rows": 28302,
+  "wells": 1000,
+  "drugs": 290,
+  "treatments": 867,
+  "cell_lines": 29,
+  "plates": 14,
+  "profiles": 47201247
+ },
+ "unit": "score points",
+ "validation": "5 x 5 scaffold-fold x donor-fold out of fold (cycle_response.oof)",
+ "families": {
+  "no_change": {
+   "selected_setting": null,
+   "oof_treatment_macro_mae_points": 1.0564,
+   "oof_row_mae_points": {
+    "mean": 1.0422,
+    "ci95": [
+     0.9273,
+     1.1603
+    ]
+   },
+   "by_dose": {
+    "0.05": 1.0076,
+    "0.5": 0.9924,
+    "5.0": 1.1123
+   }
+  },
+  "dose_mean": {
+   "selected_setting": null,
+   "oof_treatment_macro_mae_points": 1.0369,
+   "oof_row_mae_points": {
+    "mean": 1.0263,
+    "ci95": [
+     0.9089,
+     1.1505
+    ]
+   },
+   "by_dose": {
+    "0.05": 0.9834,
+    "0.5": 0.963,
+    "5.0": 1.1145
+   }
+  },
+  "structure_dose": {
+   "selected_setting": {
+    "lambda": 10.0
+   },
+   "oof_treatment_macro_mae_points": 1.0411,
+   "oof_row_mae_points": {
+    "mean": 1.0303,
+    "ci95": [
+     0.9152,
+     1.1515
+    ]
+   },
+   "by_dose": {
+    "0.05": 0.9806,
+    "0.5": 0.973,
+    "5.0": 1.1193
+   }
+  },
+  "structure_expression": {
+   "selected_setting": {
+    "lambda": 10.0,
+    "cell_weight": 0.25
+   },
+   "oof_treatment_macro_mae_points": 1.0894,
+   "oof_row_mae_points": {
+    "mean": 1.0802,
+    "ci95": [
+     0.9651,
+     1.2067
+    ]
+   },
+   "by_dose": {
+    "0.05": 1.0093,
+    "0.5": 1.0286,
+    "5.0": 1.1827
+   }
+  },
+  "gbm_structure_expression": {
+   "selected_setting": {
+    "max_leaf_nodes": 7,
+    "l2_regularization": 10.0
+   },
+   "oof_treatment_macro_mae_points": 1.1286,
+   "oof_row_mae_points": {
+    "mean": 1.131,
+    "ci95": [
+     1.0111,
+     1.2609
+    ]
+   },
+   "by_dose": {
+    "0.05": 1.0881,
+    "0.5": 1.0684,
+    "5.0": 1.2185
+   }
+  }
+ },
+ "selected": "dose_mean",
+ "selection_rule": "lowest out-of-fold treatment-macro MAE",
+ "selected_minus_baselines": {
+  "dose_mean_minus_no_change": {
+   "mean": -0.0159,
+   "ci95": [
+    -0.0318,
+    -0.0008
+   ]
+  }
+ },
+ "counting_floor_points": 0.3925,
+ "note": "settings were chosen on the same folds that report the error, so the selected model's error is slightly optimistic"
+}

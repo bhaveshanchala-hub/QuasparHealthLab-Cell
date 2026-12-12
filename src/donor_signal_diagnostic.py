@@ -1563,7 +1563,14 @@ def _interval(values):
             "n_finite_draws": int(arr.size)}
 
 
-def known_drug_test(warehouse=None, n_boot=None, seed=1904, output_dir=None, rules=KNOWN_DRUG_RULES):
+def known_drug_test(warehouse=None, n_boot=None, seed=1904, output_dir=None, rules=KNOWN_DRUG_RULES,
+                    keep_fitted=False):
+    """Drug-specific models on the eligible panel compounds.
+
+    ``keep_fitted=True`` also returns the fitted models, the scored rows and
+    their predictions under ``payload["_fitted"]`` (never written to JSON), so
+    ``known_drug_bundle`` can save exactly the models that were evaluated.
+    """
     started = time.perf_counter()
     n_boot = int(rules["n_boot"] if n_boot is None else n_boot)
     config, frame, partition = load_frame_and_partition(warehouse)
@@ -1625,6 +1632,7 @@ def known_drug_test(warehouse=None, n_boot=None, seed=1904, output_dir=None, rul
     model_names = ("compound_dose_median", "drug_tissue", "biomarker", "bounded_expression",
                    "global_cell_offset_ridge_256")
     per_compound = []
+    fitted_store = []
     pooled_rows = {name: [] for name in ("y", "compound", "codes", "cell", "donor")}
     pooled_pred = {name: [] for name in model_names}
     for member, tr, ev in eligible:
@@ -1644,6 +1652,13 @@ def known_drug_test(warehouse=None, n_boot=None, seed=1904, output_dir=None, rul
             keep &= np.isfinite(pred)
         rows = ev[keep]
         y = responses[rows]
+        if keep_fitted:
+            fitted_store.append({
+                "broad_id": member["broad_id"], "example": member["example"], "genes": list(entry["genes"]),
+                "expected_corr_sign": entry["expected_corr_sign"], "models": fitted, "selection": records,
+                "train_rows": tr, "scored_rows": rows,
+                "predictions": {name: predictions[name][keep] for name in DrugSpecificModel.KINDS},
+            })
         metrics = {}
         for name in model_names:
             pred = predictions[name][keep]
@@ -1781,6 +1796,9 @@ def known_drug_test(warehouse=None, n_boot=None, seed=1904, output_dir=None, rul
         out = Path(output_dir)
         out.mkdir(parents=True, exist_ok=True)
         (out / "known_drug_metrics.json").write_text(json.dumps(inet._jsonable(payload), indent=2), encoding="utf-8")
+    if keep_fitted:
+        payload["_fitted"] = {"compounds": fitted_store, "frame": frame, "data": data,
+                              "donor_of_cell": donor_of_cell, "partition": partition}
     return payload
 
 
