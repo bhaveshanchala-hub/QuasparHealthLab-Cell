@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import functools
 import hashlib
 import io
 import json
@@ -533,36 +534,74 @@ def _example_lock(inputs, lock_dir, created):
 
 def _example_outcomes(predictions_path):
     """Invented outcomes for the example's panels: a compound effect plus noise, no benefit for any method."""
-    rng = random.Random(EXAMPLE_PICK_SEED + 1)
     with open(predictions_path, newline="") as fh:
         panel = [(r["model_code"], r["compound_id"]) for r in csv.DictReader(fh) if r["method"] == "panel"]
+    return _invented_outcomes(panel, random.Random(EXAMPLE_PICK_SEED + 1))
+
+
+def _invented_outcomes(panel, rng):
+    """tumour_response.csv for (model, compound) pairs: a per-compound effect plus noise. It never sees the picks,
+    so no method is favoured."""
     effect = {}
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["model_code", "compound_id", "concentration_um", "exposure_h", "log2_fold_change", "n_replicates",
                 "qc_pass"])
-    for m, c in panel:
+    for m, c, *cond in panel:
+        um, h = (cond + ["0.625", "120"])[:2] if cond else ("0.625", "120")
         base = effect.setdefault(c, rng.uniform(-1.4, -0.3))
-        w.writerow([m, c, "0.625", "120", f"{base + rng.gauss(0, 0.45):.4f}", "3", "yes"])
+        w.writerow([m, c, um or "0.625", h or "120", f"{base + rng.gauss(0, 0.45):.4f}", "3", "yes"])
     return buf.getvalue().encode()
 
 
+PRACTICE_FOLDER = "SYNTHETIC-practice-files"
+PRACTICE_HOW_TO = """SYNTHETIC PRACTICE FILES - invented tumour models and invented RNA profiles. Not real data, not evidence.
+
+What to do with each file, in /cases:
+1. Create a case and tick "Practice with invented inputs".
+2. Add models.csv, panel.csv and profile_header.txt to the case, then choose "Check feasibility".
+   Then follow the one next step the page shows ("Send handoff to coordinator", ...).
+3. Keep profiles.csv. Send it to the coordinator only when your page says "Send profiles.csv to coordinator"
+   (after the coordinator's verification report). It is not part of any file the app makes, and the app on the
+   laboratory's computer never stores it.
+4. Invented outcomes are NOT in this pack. After you acknowledge the coordinator's lock, the "Release outcomes"
+   panel offers "Download invented outcomes for this practice case". Release that file.
+
+The compound and gene identifiers are public (PRISM Broad ids; DepMap gene labels "SYMBOL (Entrez id)"), so the
+coordinator's frozen model can verify and use them. Every value is invented.
+Column definitions: experiments/partner-validation-1/data-dictionary.md
+"""
+
+
+def _invented_profiles(models_csv, genes, seed):
+    """profiles.csv for practice: one row per model, an invented log2(TPM+1)-like value per gene."""
+    rng = random.Random(seed)
+    with open(models_csv, newline="") as fh:
+        models = [r["model_code"] for r in csv.DictReader(fh)]
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["model_code"] + genes)
+    for m in models:
+        w.writerow([m] + [f"{max(0.0, rng.gauss(3, 2)):.3f}" for _ in genes])
+    return buf.getvalue().encode()
+
+
+@functools.lru_cache(maxsize=1)
 def example_template():
-    """The downloadable example in the accepted format (SYNTHETIC; no private files)."""
+    """The downloadable practice files (SYNTHETIC; public identifiers, invented values; no private files): the three
+    metadata files and an invented profiles.csv, with identifiers the coordinator's frozen bundle supports. No
+    outcomes: those are offered per case, only after the lock is acknowledged (Case.practice_outcomes)."""
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
-        pf.synthetic_example(Path(tmp), n_donors=24, seed=EXAMPLE_SEED)
+        tmp = Path(tmp)
+        pf.synthetic_example(tmp, n_donors=24, seed=EXAMPLE_SEED, practice=True)
+        _, genes = pf.practice_identifiers()
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
             for name in STEP1 + (pf.SYNTHETIC_MARKER,):
-                z.write(Path(tmp) / name, f"SYNTHETIC-example-metadata/{name}")
-            z.writestr("SYNTHETIC-example-metadata/HOW-TO-USE.txt",
-                       "These three files are the accepted format for the feasibility check.\n"
-                       "models.csv: one row per tumour model (random codes only, no names).\n"
-                       "panel.csv: one row per model and compound you plan to test.\n"
-                       "profile_header.txt: only the header line of the planned RNA profile.\n"
-                       "Full column definitions: experiments/partner-validation-1/data-dictionary.md\n\n"
-                       + SYNTHETIC_BANNER + "\n")
+                z.write(tmp / name, f"{PRACTICE_FOLDER}/{name}")
+            z.writestr(f"{PRACTICE_FOLDER}/profiles.csv", _invented_profiles(tmp / "models.csv", genes, EXAMPLE_SEED + 4))
+            z.writestr(f"{PRACTICE_FOLDER}/HOW-TO-USE.txt", PRACTICE_HOW_TO)
         return buf.getvalue()
 
 
@@ -684,6 +723,9 @@ class Case:
             if has("receipt.json"):
                 if "acknowledgement" not in sent:
                     return "acknowledged", "Send acknowledgement to coordinator.", "lab", send("acknowledgement")
+                if self.meta["synthetic"]:
+                    return ("acknowledged", "Practice case: download the invented outcomes in the release panel, then "
+                            "release that file.", "lab", act("release", "Release outcomes"))
                 return ("acknowledged", "Run the 10-compound panel from the plate map, decide QC, then release "
                         "outcomes.", "lab", act("release", "Release outcomes"))
             if has("lock/record.json"):
@@ -1092,6 +1134,26 @@ class Case:
             raise CaseError("The plate map exists once the picks are locked.")
         prefix = "SYNTHETIC-" if self.meta["synthetic"] else ""
         return f"{prefix}{self.meta['id']}-plate-map.csv", self._plate_map_csv()
+
+    def practice_outcomes(self, role):
+        """Invented outcomes (tumour_response.csv) for a practice case, so a laboratory rehearsing on a separate
+        computer has something to release. Offered only to the laboratory, only for a SYNTHETIC case that is not the
+        built-in example, and only once the lock is acknowledged, as real outcomes would be. Made from the plate map
+        and the lock fingerprint alone: they never see the picks, so no method is favoured."""
+        self.check_role(role)
+        if role != "lab":
+            raise NotAllowed("Only the laboratory releases outcomes, so only the laboratory downloads invented ones.")
+        if not self.meta["synthetic"] or self.example:
+            raise CaseError("Invented outcomes are offered only for practice cases (ticked 'Practice with invented "
+                            "inputs'). A real screen releases its own measured outcomes.")
+        if not (self.lock_dir / "record.json").exists() or not (self.dir / "receipt.json").exists():
+            raise CaseError("Acknowledge the lock first. Invented outcomes are offered only after the lock is "
+                            "acknowledged, as real outcomes would be.")
+        rec = _sha((self.lock_dir / "record.json").read_bytes())
+        rows = [(r["model_code"], r["compound_id"], r.get("concentration_um"), r.get("exposure_h"))
+                for r in self._plate_map_rows()]
+        data = _invented_outcomes(rows, random.Random(int(rec[:16], 16)))
+        return f"SYNTHETIC-{self.meta['id']}-tumour_response.csv", data
 
     def _plate_map_csv(self):
         return _csv_bytes(PLATE_MAP_COLUMNS, [[r.get(c, "") for c in PLATE_MAP_COLUMNS] for r in self._plate_map_rows()])

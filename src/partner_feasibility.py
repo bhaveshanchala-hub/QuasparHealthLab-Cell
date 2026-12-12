@@ -26,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDY_DIR = ROOT / "experiments" / "partner-validation-1"
+PRACTICE_DIR = STUDY_DIR / "practice"     # public compound and gene identifiers for practice files (no values)
 DICT_PATH = STUDY_DIR / "data-dictionary.json"
 SAMPLE_SIZE_PATH = STUDY_DIR / "sample-size.json"
 SYNTHETIC_MARKER = "SYNTHETIC-README.txt"
@@ -439,11 +440,24 @@ def sample_size():
 
 # ------------------------------------------------------------------------------------------ synthetic example
 
-def synthetic_example(out, n_donors=24, seed=7, bundle=None):
+def practice_identifiers():
+    """The public identifiers practice files use, so the coordinator's frozen bundle can verify and use them without
+    the laboratory holding the bundle: 14 compounds tested at the primary concentration (PRISM Broad ids) and the
+    bundle's 19,193 gene columns (DepMap labels "SYMBOL (Entrez id)"). Identifiers only; no values. See
+    experiments/partner-validation-1/practice/README.md."""
+    import gzip
+    comps = [ln.strip() for ln in (PRACTICE_DIR / "compounds.txt").read_text().splitlines() if ln.strip()]
+    genes = [ln.strip() for ln in gzip.decompress((PRACTICE_DIR / "genes.txt.gz").read_bytes()).decode().splitlines()
+             if ln.strip()]
+    return comps, genes
+
+
+def synthetic_example(out, n_donors=24, seed=7, bundle=None, practice=False):
     """SYNTHETIC coded metadata for practising the checker. Not a real laboratory, not evidence.
 
-    With a frozen bundle the panel uses compounds and genes the model knows (public Broad ids and Entrez ids), so the
-    practice report shows what a feasible package looks like; without one, the ids are made up."""
+    With a frozen bundle, or with ``practice=True`` (the committed public identifiers, no bundle needed), the panel
+    uses compounds and genes the model knows (public Broad ids and Entrez ids), so the practice report shows what a
+    feasible package looks like; otherwise the ids are made up."""
     import random
     rng = random.Random(seed)
     out = Path(out)
@@ -453,6 +467,8 @@ def synthetic_example(out, n_donors=24, seed=7, bundle=None):
     if b:
         comps = sorted(b["at_dose"]["primary"])[:14]
         gene_cols = [g for g in b["genes"]]
+    elif practice:
+        comps, gene_cols = practice_identifiers()
     else:
         comps = [f"BRD-K{rng.randrange(10**7, 10**8):08d}" for _ in range(14)]
         gene_cols = ["TP53 (7157)", "KRAS (3845)", "EGFR (1956)"]

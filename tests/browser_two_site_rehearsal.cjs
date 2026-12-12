@@ -1,13 +1,18 @@
 // Two-operator rehearsal for /cases (needs Node and Playwright; not part of CI).
 //
-//   node tests/browser_two_site_rehearsal.cjs PYTHON OUTDIR FIXTURES
+//   node tests/browser_two_site_rehearsal.cjs PYTHON OUTDIR [FIXTURES]
+//
+// Without FIXTURES (the way an outside laboratory works), the laboratory gets every practice input from its own page:
+// "Download practice files" for the metadata and invented profiles, and, only after it acknowledges the lock,
+// "Download invented outcomes for this practice case". QHL_LAB_ROOT and QHL_LAB_PYTHON run the laboratory's server
+// from a separate checkout (for example a clean download of the commit under test, with no bundle and no cases).
 //
 // Starts two independent installs of the app: the laboratory's (no frozen bundle) and the Helios coordinator's
 // (frozen bundle at its default path, or QHL_BUNDLE). Each has its own work folder under OUTDIR and its own browser
 // context with its own download folder; they share no files. The only files that cross are the ones each page's
 // next step says to send, copied from the sender's downloads to the receiver's inbox, plus the laboratory's own
-// profiles.csv when its page says to send it. FIXTURES holds the laboratory's own invented (SYNTHETIC) files:
-// models.csv, panel.csv, profile_header.txt, profiles.csv, tumour_response.csv.
+// profiles.csv when its page says to send it. FIXTURES, if given, holds the laboratory's own invented (SYNTHETIC)
+// files instead: models.csv, panel.csv, profile_header.txt, profiles.csv, tumour_response.csv.
 //
 // Both servers are restarted after the lock. Before scoring, every file in the laboratory's work folder and
 // downloads is searched for the picks. A wrong-case import, a wrong-install import, a repeated import, a repeated
@@ -28,14 +33,18 @@ for (const side of ["lab", "coordinator"]) {
 }
 const own = path.join(OUT, "lab", "own-files");          // the laboratory's own files, outside the app
 fs.mkdirSync(own, { recursive: true });
-for (const n of ["models.csv", "panel.csv", "profile_header.txt", "profiles.csv", "tumour_response.csv"]) fs.copyFileSync(path.join(FX, n), path.join(own, n));
+if (FX) for (const n of ["models.csv", "panel.csv", "profile_header.txt", "profiles.csv", "tumour_response.csv"]) fs.copyFileSync(path.join(FX, n), path.join(own, n));
+const LAB_ROOT = process.env.QHL_LAB_ROOT ? path.resolve(process.env.QHL_LAB_ROOT) : ROOT;
+const LAB_PY = process.env.QHL_LAB_PYTHON || PY;
+log.inputs = FX ? "FIXTURES folder" : "the laboratory's own page (practice downloads)";
+log.lab_root = LAB_ROOT;
 
 const procs = {};
 function start(side) {
   const args = ["-I", "src/workspace.py", "--work-dir", dirs[side].work, "serve", "--port", String(PORT[side])];
   if (side === "lab") args.push("--bundle", path.join(OUT, "lab", "no-bundle-here"));
   else if (process.env.QHL_BUNDLE) args.push("--bundle", process.env.QHL_BUNDLE);
-  const p = spawn(PY, args, { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
+  const p = spawn(side === "lab" ? LAB_PY : PY, args, { cwd: side === "lab" ? LAB_ROOT : ROOT, stdio: ["ignore", "pipe", "pipe"] });
   const logf = fs.createWriteStream(path.join(OUT, side, "server.log"), { flags: "a" });
   p.stdout.pipe(logf); p.stderr.pipe(logf);
   procs[side] = p;
@@ -109,6 +118,16 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
     ok("lab case id", caseId);
     ok("lab role choices are laboratory and plate reader only",
        JSON.stringify(await L.$$eval("#role option", os => os.map(o => o.value))) === '["lab","reader"]');
+    if (!FX) {
+      // The laboratory's practice inputs come from its own page, not from a developer's checkout.
+      const [pk] = await Promise.all([L.waitForEvent("download"), L.click("#tmpl")]);
+      const pack = path.join(dirs.lab.downloads, pk.suggestedFilename());
+      await pk.saveAs(pack);
+      const members = JSON.parse(require("child_process").execFileSync(PY, ["-I", "-c", "import sys,json,zipfile,os;z=zipfile.ZipFile(sys.argv[1]);out=sys.argv[2];names=z.namelist();[open(os.path.join(out,n.split('/',1)[1]),'wb').write(z.read(n)) for n in names];print(json.dumps(names))", pack, own], { maxBuffer: 1 << 28 }).toString());
+      ok("practice files downloaded from the lab's page", pk.suggestedFilename() + ": " + members.map(n => n.split("/")[1]).join(", "));
+      ok("practice files hold metadata and profiles, and no outcomes",
+         ["models.csv", "panel.csv", "profile_header.txt", "profiles.csv"].every(n => fs.existsSync(path.join(own, n))) && !fs.existsSync(path.join(own, "tumour_response.csv")));
+    }
     await L.setInputFiles("#u-models", path.join(own, "models.csv"));
     await waitText(L, "#f-models-info", "saved");
     await L.setInputFiles("#u-panel", path.join(own, "panel.csv"));
@@ -249,7 +268,7 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
     await L.click("#do-receipt");
     await waitText(L, "#next", "Send acknowledgement to coordinator");
     const ack = await send(L, "lab", "coordinator");
-    await waitText(L, "#next", "Run the 10-compound panel");
+    await waitText(L, "#next", "download the invented outcomes");
     ok("lab next action after acknowledging", await nextText(L));
 
     // ---- coordinator: import the acknowledgement; wrong-case first ----------------------------------------------
@@ -267,12 +286,19 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
 
     // ---- laboratory: release the invented outcomes -----------------------------------------------------------------
     await L.click("#next-act");
-    await L.setInputFiles("#u-release", path.join(own, "tumour_response.csv"));
+    let outcomes = path.join(own, "tumour_response.csv");
+    if (!FX) {
+      const [oc] = await Promise.all([L.waitForEvent("download"), L.click("#practice-outcomes")]);
+      outcomes = path.join(dirs.lab.downloads, oc.suggestedFilename());
+      await oc.saveAs(outcomes);
+      ok("invented outcomes downloaded from the lab's page after the acknowledgement", oc.suggestedFilename());
+    }
+    await L.setInputFiles("#u-release", outcomes);
     await waitText(L, "#next", "Send released outcomes to coordinator");
     const again = await L.evaluate(async ([id, f]) => {
       const r = await fetch(`/api/cases/${id}/release`, { method: "POST", headers: { "X-QHL-Workspace": "1", "X-QHL-Role": "lab" }, body: f });
       return [r.status, (await r.json()).error];
-    }, [caseId, fs.readFileSync(path.join(own, "tumour_response.csv"), "utf8")]);
+    }, [caseId, fs.readFileSync(outcomes, "utf8")]);
     ok("repeated release refused", again[0] === 409 && again[1].includes("already released"));
     ok("lab still usable after repeated release", (await nextText(L)).includes("Send released outcomes"));
     const releaseFile = await send(L, "lab", "coordinator");
@@ -283,7 +309,7 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
     // in any file. (record.json cites the name "predictions.csv" beside its SHA-256: a fingerprint, not the picks.)
     const methods = ["drug_and_dose", "constant_profile", "wrong_donor", "pick_rank", "RNA-guided picks"];
     const labFiles = walk(path.join(OUT, "lab")).filter(f => !f.startsWith(own) && !f.endsWith("server.log"));
-    const zipList = f => require("child_process").execFileSync(PY, ["-I", "-c", "import sys,json,zipfile;z=zipfile.ZipFile(sys.argv[1]);print(json.dumps({n: z.read(n).decode('utf-8','replace') for n in z.namelist()}))", f]).toString();
+    const zipList = f => require("child_process").execFileSync(PY, ["-I", "-c", "import sys,json,zipfile;z=zipfile.ZipFile(sys.argv[1]);print(json.dumps({n: z.read(n).decode('utf-8','replace') for n in z.namelist()}))", f], { maxBuffer: 1 << 28 }).toString();
     const hits = [];
     for (const f of labFiles) {
       const members = f.endsWith(".zip") ? JSON.parse(zipList(f)) : { [path.basename(f)]: fs.readFileSync(f, "utf8") };

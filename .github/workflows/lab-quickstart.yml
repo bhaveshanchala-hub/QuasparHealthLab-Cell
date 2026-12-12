@@ -1,0 +1,91 @@
+name: lab-quickstart
+
+# The laboratory's side of the practice rehearsal, done as docs/lab-rehearsal-quickstart.md says, on clean Windows,
+# macOS and Linux runners: download the commit archive (no Git), make an empty Python 3.12 virtual environment, install
+# the minimal requirements, start `serve --site lab` with no frozen bundle and no cases, then drive the laboratory's
+# page in a real browser (tests/browser_lab_quickstart.cjs). The coordinator is tests/replay_coordinator.py, whose
+# lock is a labelled replay: this job never runs the frozen model and is not a laboratory result.
+on:
+  pull_request:
+    paths:
+      - "requirements-workspace.txt"
+      - "src/workspace.py"
+      - "src/screen_case.py"
+      - "src/cases.html"
+      - "src/partner_feasibility.py"
+      - "src/partner_study.py"
+      - "experiments/partner-validation-1/**"
+      - "tests/browser_lab_quickstart.cjs"
+      - "tests/replay_coordinator.py"
+      - "docs/lab-rehearsal-quickstart.md"
+      - ".github/workflows/lab-quickstart.yml"
+  workflow_dispatch:
+
+jobs:
+  lab-side:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      C: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Browser for the check (not part of the laboratory's install)
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.63.0
+          if [ "$RUNNER_OS" = "Linux" ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
+      - name: Laboratory install (Windows PowerShell commands from the quickstart)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          cd $HOME
+          $C = "${{ env.C }}"
+          curl.exe -L --fail -o qhl-rehearsal.zip "https://github.com/${{ github.repository }}/archive/$C.zip"
+          tar -xf qhl-rehearsal.zip
+          cd "QuasparHealthLab-Cell-$C"
+          py -3.12 -m venv .venv
+          $t = Measure-Command { .\.venv\Scripts\python.exe -m pip install -r requirements-workspace.txt | Out-Host }
+          "install took {0:N0} s" -f $t.TotalSeconds
+          "LAB_DIR=$HOME\QuasparHealthLab-Cell-$C" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "LAB_PY=$HOME\QuasparHealthLab-Cell-$C\.venv\Scripts\python.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Laboratory install (macOS Terminal commands from the quickstart)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd ~
+          C=${{ env.C }}
+          curl -L --fail -o qhl-rehearsal.zip "https://github.com/${{ github.repository }}/archive/$C.zip"
+          # macOS tar reads zip files, as the quickstart uses; GNU tar on Linux does not
+          if [ "$RUNNER_OS" = "Linux" ]; then unzip -q qhl-rehearsal.zip; else tar -xf qhl-rehearsal.zip; fi
+          cd "QuasparHealthLab-Cell-$C"
+          python3.12 -m venv .venv
+          start=$(date +%s)
+          .venv/bin/python -m pip install -r requirements-workspace.txt
+          echo "install took $(( $(date +%s) - start )) s"
+          echo "LAB_DIR=$HOME/QuasparHealthLab-Cell-$C" >> "$GITHUB_ENV"
+          echo "LAB_PY=$HOME/QuasparHealthLab-Cell-$C/.venv/bin/python" >> "$GITHUB_ENV"
+      - name: Laboratory side in a browser (start, practice files, handoff, lock, acknowledge, release, result, reopen)
+        shell: bash
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/browser_lab_quickstart.cjs "$LAB_PY" "$LAB_DIR" "$RUNNER_TEMP/lab-quickstart"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-quickstart-${{ matrix.os }}
+          path: ${{ runner.temp }}/lab-quickstart
+          if-no-files-found: ignore

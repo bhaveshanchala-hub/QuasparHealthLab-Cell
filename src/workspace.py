@@ -2228,7 +2228,7 @@ class Handler(BaseHTTPRequestHandler):
                                      "hypothesis": sc.HYPOTHESIS, "site": store.site(), "sites": sc.SITES})
                 elif parts == ["template.zip"]:
                     self._send(200, sc.example_template(), "application/zip",
-                               [("Content-Disposition", 'attachment; filename="SYNTHETIC-example-metadata.zip"')])
+                               [("Content-Disposition", 'attachment; filename="SYNTHETIC-practice-files.zip"')])
                 elif len(parts) == 1:
                     with store.lock:
                         self._json(200, store.get(parts[0]).view(role, store.bundle()))
@@ -2243,6 +2243,10 @@ class Handler(BaseHTTPRequestHandler):
                         case = store.get(parts[0])
                         case.check_role(role)
                         name, data = case.plate_map_file()
+                    self._send(200, data, "text/csv; charset=utf-8", [("Content-Disposition", f'attachment; filename="{name}"')])
+                elif len(parts) == 2 and parts[1] == "practice-outcomes.csv":
+                    with store.lock:
+                        name, data = store.get(parts[0]).practice_outcomes(role)
                     self._send(200, data, "text/csv; charset=utf-8", [("Content-Disposition", f'attachment; filename="{name}"')])
                 elif len(parts) == 3 and parts[1] == "transfer":
                     with store.lock:
@@ -2572,7 +2576,13 @@ def main(argv=None):
             print(f"QHL researcher cases: http://127.0.0.1:{port}/cases  (start here; this machine only"
                   + (f"; {sc.SITES[side].lower()}'s install)" if side else ")"))
             print(f"QHL experiment workspace: http://127.0.0.1:{port}/")
-            threading.Thread(target=server.cases.bundle, daemon=True).start()   # verify the bundle once, early
+            if side == "coordinator":                   # the coordinator needs the frozen model: say so at once
+                b = server.cases.bundle()
+                print(("Frozen model: verified (" + b["format"] + ")." if b["available"] else
+                       "Frozen model: NOT FOUND at " + str(b["path"]) + ". Eligibility cannot be verified and no picks "
+                       "can be made until it is there (or start with --bundle PATH)."), flush=True)
+            else:
+                threading.Thread(target=server.cases.bundle, daemon=True).start()   # verify the bundle once, early
             print(f"Models: {models.describe()['label']}")
             print(f"Uploads stay in {Path(args.work_dir) / 'sessions'}. Press Ctrl+C to stop.", flush=True)
             try:

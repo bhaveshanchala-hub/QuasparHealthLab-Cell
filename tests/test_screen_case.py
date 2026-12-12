@@ -396,7 +396,7 @@ class Server(unittest.TestCase):
         self.assertEqual(self.call("GET", "/api/cases/zzz", role="lab")[0], 409)
         status, headers, data = self.call("GET", "/api/cases/template.zip", raw=True, write=False)
         names = zipfile.ZipFile(io.BytesIO(data)).namelist()
-        self.assertIn("SYNTHETIC-example-metadata/models.csv", names)
+        self.assertIn("SYNTHETIC-practice-files/models.csv", names)
 
 
 @unittest.skipUnless((BUNDLE / "manifest.json").exists(), "frozen bundle not on this machine (kept outside Git)")

@@ -16,6 +16,9 @@ sent anywhere, and nothing you enter is written to the terminal.
 
 ## Launch
 
+A laboratory rehearsing with the Helios coordinator should follow [the laboratory quickstart](lab-rehearsal-quickstart.md)
+instead: it needs no Git and pins the tested version.
+
 You need Git and Python 3.12. The install is the minimal workspace install (numpy, rdkit, duckdb).
 
 ```bash
@@ -71,8 +74,8 @@ The example can never become a study record. Its inputs are fixed, and its recor
    - `panel.csv`: one row per model and planned compound.
    - `profile_header.txt`: the header line of the planned RNA profile only.
 
-   **Download the example files** gives all three in the accepted format. You can paste `models.csv` and
-   `panel.csv` into the page, or upload them. Your work is saved as you type, and it survives a restart.
+   **Download practice files** gives all three in the accepted format, with invented values, plus an invented
+   `profiles.csv`. You can paste `models.csv` and `panel.csv` into the page, or upload them. Your work is saved as you type, and it survives a restart.
 3. **Check feasibility.** The result is one of three:
    - **Eligible**: no blocking issue, the frozen bundle verified compound and gene coverage, and at least 5 donor
      groups qualify. The page also states the power: 20 donor groups is the minimum for a useful study, and 38 is
@@ -143,54 +146,42 @@ frozen bundle the laboratory's own check reads *could not verify*. Its page list
 coordinator still has to verify: compound coverage, and gene coverage of at least 90%. The count can only go down
 after that verification.
 
-### Rehearse it on one computer with invented data
+### Rehearse it with invented data
 
-Use two terminals, two work folders and two browser windows: a private window for one side is enough. Do not copy
-anything between the work folders.
+**On two computers**, which is what an outside laboratory does: the laboratory follows
+[the laboratory quickstart](lab-rehearsal-quickstart.md) (Windows PowerShell or macOS Terminal) and the coordinator
+follows [the coordinator steps](coordinator-rehearsal.md). Every practice input comes from the laboratory's own page:
+**Download practice files** gives the metadata and an invented `profiles.csv`. After the laboratory acknowledges the
+lock, the release panel offers **Download invented outcomes for this practice case**. No outcomes exist on either
+side before that point.
 
-Laboratory (no bundle):
-
-```bash
-.venv/bin/python src/workspace.py --work-dir rehearsal/lab serve --port 8801 --bundle rehearsal/no-bundle
-```
-
-Coordinator (frozen bundle at `.data-cache/cell-pick-1/bundle`, or pass `--bundle`):
-
-```bash
-.venv/bin/python src/workspace.py --work-dir rehearsal/coordinator serve --port 8802
-```
-
-1. **Laboratory**, `http://127.0.0.1:8801/cases`: choose **This is the laboratory's install**. Then **Create a case**,
-   tick **Practice with invented inputs**, and add `models.csv`, `panel.csv` and `profile_header.txt`. **Download the
-   example files** gives invented ones. Choose **Check feasibility**. The page says *Ready to send*, lists what it
-   checked and what the coordinator still verifies, then shows **Send handoff to coordinator**. Click it and send the
-   file.
-2. **Coordinator**, `http://127.0.0.1:8802/cases`: choose **This is the Helios coordinator's install**, then **Import
-   a file** with the handoff. Then choose **Verify eligibility**, then **Send verification report to lab**, and send
-   the file.
-3. **Laboratory**: import the report with **Import the verification report**. The page now says *Send profiles.csv
-   to coordinator, then import the lock record they return*. Send your invented `profiles.csv`.
-4. **Coordinator**: choose **Add profiles.csv**, then **Make and lock the picks**, which runs the frozen model once.
-   Then **Send lock record to lab**.
-5. **Laboratory**: **Import the lock record**. The page shows the lock fingerprint and the plate map. Use **Download
-   the plate map (CSV)**. The picks are not on this computer.
-6. Stop and restart both servers if you like; both pages reopen where they were.
-7. **Laboratory**: **Acknowledge this lock**, which opens the panel; add an independent timestamp
-   reference and choose **Acknowledge the lock**. Then **Send acknowledgement to
-   coordinator**. **Coordinator**: **Import the lab's acknowledgement**.
-8. **Laboratory**: **Release outcomes**, then **Release tumour_response.csv** with an invented file. Then **Send released outcomes to
-   coordinator**. **Coordinator**: **Import released outcomes**, then **Score once**, then **Send result to lab**.
-9. **Laboratory**: **Import the result**. The result is shown, labelled SYNTHETIC PRACTICE, and the picks appear.
-
-`tests/browser_two_site_rehearsal.cjs` runs these steps in two real browsers against two server processes. It
-restarts both servers after the lock, inspects every file the laboratory holds before scoring, and tries a
-wrong-case import, a wrong-install import, and repeated imports, release and scoring:
+**On one computer**, use two terminals, two work folders and two browser windows (a private window for one side is
+enough). Do not copy anything between the work folders.
 
 ```bash
-node tests/browser_two_site_rehearsal.cjs .venv/bin/python OUTDIR FIXTURES
+.venv/bin/python src/workspace.py --work-dir rehearsal/lab serve --site lab --port 8801 --bundle rehearsal/no-bundle
 ```
 
-FIXTURES holds invented `models.csv`, `panel.csv`, `profile_header.txt`, `profiles.csv` and `tumour_response.csv`.
+```bash
+.venv/bin/python src/workspace.py --work-dir rehearsal/coordinator serve --site coordinator --port 8802
+```
+
+The laboratory opens `http://127.0.0.1:8801/cases` and the coordinator opens `http://127.0.0.1:8802/cases`. Then
+follow the two quickstarts. Each page's **Next** box names the one thing to do.
+
+`tests/browser_two_site_rehearsal.cjs` runs both sides in two real browsers against two server processes, taking
+every laboratory input from the laboratory's page. It restarts both servers after the lock and again after the
+result. It inspects every file the laboratory holds before scoring, and tries a wrong-case import, a wrong-install
+import, and repeated imports, release and scoring. `QHL_LAB_ROOT` and `QHL_LAB_PYTHON` run the laboratory from a
+separate install. The coordinator needs the frozen bundle.
+
+```bash
+node tests/browser_two_site_rehearsal.cjs .venv/bin/python OUTDIR
+```
+
+`tests/browser_lab_quickstart.cjs` runs the laboratory's side exactly as the quickstart describes, on a clean
+install. Its coordinator is `tests/replay_coordinator.py`, whose lock is a labelled replay, not the model. CI runs it
+on Windows, macOS and Linux (`.github/workflows/lab-quickstart.yml`).
 
 ## How to read the result
 
@@ -220,6 +211,9 @@ changed after the fact. A new, separately locked study with more donor groups wo
   picks, method names or `predictions.csv` before the result, in any role or download. It checks that wrong case,
   wrong lock, wrong install, damaged files and mismatched outcomes are refused and change nothing, that repeated
   imports are harmless, and that state survives a restart. It runs both installs as HTTP servers. With the bundle, it
-  checks that the coordinator's picks are byte-identical to `partner_study.predict`.
+  checks that the coordinator's picks are byte-identical to `partner_study.predict`. It also checks the practice
+  files. They carry every input the laboratory needs before the lock, and no outcomes. Their identifiers equal the
+  frozen bundle's, and the bundle finds them eligible. Invented outcomes are offered only to the laboratory, only for
+  a practice case, and only after the lock is acknowledged.
 - The browser walkthrough was run with Playwright against the actual page: the example, a restart, an incomplete
   case, and the real bundle path on practice inputs. See the pull request for what ran and where.

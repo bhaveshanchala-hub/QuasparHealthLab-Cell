@@ -96,7 +96,7 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
         <label>Title<input type="text" id="c-title-in" maxlength="120"></label>
         <label>Planned screen (optional)<textarea id="c-desc" style="min-height:60px;font-family:inherit;font-size:.9rem"></textarea></label>
       </div>
-      <p>The check needs three coded files. <a href="/api/cases/template.zip" id="tmpl">Download the example files (accepted format, synthetic)</a> · column definitions: <span class="mono">experiments/partner-validation-1/data-dictionary.md</span></p>
+      <p>The check needs three coded files. <a href="/api/cases/template.zip" id="tmpl">Download practice files (invented, SYNTHETIC)</a> <span class="fine">models.csv, panel.csv and profile_header.txt for this step, and profiles.csv to keep until your page says to send it. Invented outcomes come later, after the lock is acknowledged.</span> · column definitions: <span class="mono">experiments/partner-validation-1/data-dictionary.md</span></p>
       <h3>models.csv <span class="fine" id="f-models-info"></span></h3>
       <p class="fine">One row per tumour model: random model and donor-group codes, type, lineage, site, prior treatment, passage, whether the donor is in the model's training data, whether an untreated RNA profile is planned.</p>
       <textarea id="f-models" spellcheck="false" aria-label="models.csv"></textarea>
@@ -410,7 +410,8 @@ function renderRelease(v) {
   else if (v.site === "coordinator") h = `<p>Awaiting the laboratory's released outcomes. The laboratory runs the panel, decides QC, releases its outcomes on its own install and sends them; you import them and score once.</p>`;
   else h = `<p>Run the 10-compound panel for each model in the plate map. Decide QC (for example Z′ and vehicle CV) before release, never after seeing picks. Then release the frozen results once.</p>` +
     (example ? `<div class="bar"><button class="primary" id="do-release" type="button" ${v.role === "lab" ? "" : "disabled"}>Release the example's invented outcomes</button></div>`
-             : `<div class="bar"><label class="plain">Release tumour_response.csv<input type="file" id="u-release" accept=".csv,text/csv" hidden ${v.role === "lab" ? "" : "disabled"}></label></div><p class="fine">Columns: model_code, compound_id, concentration_um, exposure_h, log2_fold_change, n_replicates, qc_pass. A release is final.</p>`) +
+             : (v.case.synthetic && v.role === "lab" ? `<p class="note"><b>Practice case.</b> There is no screen to run. <a class="plain" id="practice-outcomes" href="/api/cases/${v.case.id}/practice-outcomes.csv?role=lab" download>Download invented outcomes for this practice case</a> (SYNTHETIC: invented values for every row of the plate map; no method is favoured), then release that file below.</p>` : "") +
+               `<div class="bar"><label class="plain">Release tumour_response.csv<input type="file" id="u-release" accept=".csv,text/csv" hidden ${v.role === "lab" ? "" : "disabled"}></label></div><p class="fine">Columns: model_code, compound_id, concentration_um, exposure_h, log2_fold_change, n_replicates, qc_pass. A release is final.</p>`) +
     (v.role !== "lab" ? '<p class="fine">Only the laboratory releases outcomes.</p>' : "");
   $("release-body").innerHTML = h;
   if ($("do-release")) $("do-release").addEventListener("click", () => act("release", null, "Releasing…"));

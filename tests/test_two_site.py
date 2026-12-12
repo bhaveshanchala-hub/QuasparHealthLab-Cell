@@ -292,6 +292,74 @@ class TwoSites(Harness):
         self.assertIn("picks", ex.view("coordinator", self.lab.bundle()))
 
 
+class PracticeFiles(Harness):
+    """What a laboratory on a separate computer can get from its own install: the practice files (metadata and
+    invented profiles, with identifiers the coordinator's bundle supports) and, only after it acknowledges a lock,
+    invented outcomes for that case. Nothing here needs the developer's checkout beyond the install itself."""
+
+    def unpack(self):
+        z = zipfile.ZipFile(io.BytesIO(sc.example_template()))
+        return {n.split("/", 1)[1]: z.read(n) for n in z.namelist()}
+
+    def test_practice_pack_has_every_input_the_lab_needs_before_the_lock_and_no_outcomes(self):
+        files = self.unpack()
+        self.assertEqual(set(files), {"models.csv", "panel.csv", "profile_header.txt", "profiles.csv",
+                                      pf.SYNTHETIC_MARKER, "HOW-TO-USE.txt"})
+        self.assertNotIn(b"log2_fold_change", b"".join(files.values()))           # no outcomes before the lock
+        header = files["profile_header.txt"].decode().strip()
+        self.assertEqual(files["profiles.csv"].decode().splitlines()[0], header)
+        comps, genes = pf.practice_identifiers()
+        self.assertEqual(header.split(","), ["model_code"] + genes)
+        self.assertEqual(len(genes), 19193)
+        import gzip
+        import hashlib
+        raw = gzip.decompress((pf.PRACTICE_DIR / "genes.txt.gz").read_bytes())
+        self.assertEqual(hashlib.sha256(raw).hexdigest()[:16], "30129d7871360fde")   # = the bundle's gene_ids_sha256
+        used = {ln.split(",")[1] for ln in files["panel.csv"].decode().splitlines()[1:]}
+        self.assertLessEqual(used, set(comps))
+        models = [ln.split(",")[0] for ln in files["models.csv"].decode().splitlines()[1:]]
+        self.assertEqual([ln.split(",", 1)[0] for ln in files["profiles.csv"].decode().splitlines()[1:]], models)
+        self.assertEqual(sc.example_template(), sc.example_template())                  # the same pack every time
+
+    def test_practice_pack_goes_through_the_lab_check(self):
+        fx = self.tmp / "pack"
+        fx.mkdir()
+        for n, b in self.unpack().items():
+            (fx / n).write_bytes(b)
+        c = self.lab.create("From the practice pack", synthetic=True)
+        c.save(texts={n: (fx / n).read_text() for n in ("models.csv", "panel.csv")})
+        c.upload("profile_header.txt", (fx / "profile_header.txt").read_bytes(), "lab")
+        c.check(self.lab.bundle(), "lab")
+        self.assertEqual(c.summary()["next_action"], "Send handoff to coordinator.")
+        _, z = c.transfer("metadata", "lab")
+        self.assertFalse(any(n.endswith("profiles.csv") for n in zipfile.ZipFile(io.BytesIO(z)).namelist()))
+
+    def test_invented_outcomes_only_after_the_lock_is_acknowledged(self):
+        c, cc, lock = self.handed_over()
+        self.lab.import_transfer(lock, c.meta["id"])
+        with self.assertRaisesRegex(sc.CaseError, "Acknowledge the lock first"):
+            c.practice_outcomes("lab")
+        with self.assertRaises(sc.NotAllowed):
+            c.practice_outcomes("coordinator")
+        c.receipt("lab", "practice timestamp")
+        c.transfer("acknowledgement", "lab")
+        self.assertIn("download the invented outcomes", c.summary()["next_action"])
+        name, data = c.practice_outcomes("lab")
+        self.assertEqual(name, f"SYNTHETIC-{c.meta['id']}-tumour_response.csv")
+        self.assertEqual(c.practice_outcomes("lab")[1], data)                          # same file every time
+        text = data.decode()
+        for m in METHODS + ("rna",):
+            self.assertNotIn(m, text)
+        pairs = {tuple(ln.split(",")[:2]) for ln in text.splitlines()[1:]}
+        self.assertEqual(pairs, {(r["model_code"], r["compound_id"]) for r in c._plate_map_rows()})
+        c.release("lab", data)                                                          # the real release path
+        self.assertEqual(c.summary()["next_action"],
+                         "Send released outcomes to coordinator, then import the result they return.")
+        real = self.lab.create("A real screen")
+        with self.assertRaisesRegex(sc.CaseError, "only for practice cases"):
+            real.practice_outcomes("lab")
+
+
 class Servers(unittest.TestCase):
     """Two server processes' worth of state over HTTP: separate work folders, files passed only as request bodies."""
 
@@ -360,6 +428,21 @@ class Servers(unittest.TestCase):
 @unittest.skipUnless((BUNDLE / "manifest.json").exists(), "frozen bundle not on this machine (kept outside Git)")
 class WithFrozenBundle(Harness):
     """The coordinator verifies and locks with the real frozen model; its picks equal partner_study.predict's."""
+
+    def test_practice_identifiers_match_the_frozen_bundle(self):
+        comps, genes = pf.practice_identifiers()
+        b = pf._bundle(BUNDLE)
+        self.assertEqual(genes, b["genes"])
+        self.assertEqual(comps, sorted(b["at_dose"]["primary"])[:14])
+        fx = self.tmp / "pack"
+        fx.mkdir()
+        z = zipfile.ZipFile(io.BytesIO(sc.example_template()))
+        for n in z.namelist():
+            if n.split("/", 1)[1] in sc.STEP1 + (pf.SYNTHETIC_MARKER,):      # what the lab enters for the check
+                (fx / n.split("/", 1)[1]).write_bytes(z.read(n))
+        report = pf.check(fx, BUNDLE)
+        self.assertTrue(report["ok"], report["problems"])
+        self.assertGreaterEqual(report["summary"]["eligible_donor_groups"], 20)
 
     def test_coordinator_verifies_and_locks_with_the_frozen_model(self):
         fx = self.tmp / "fx24"
