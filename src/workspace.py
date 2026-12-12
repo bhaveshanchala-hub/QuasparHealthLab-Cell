@@ -67,6 +67,7 @@ import helios_display_recognition as hdr  # noqa: E402
 import helios_evidence as hev  # noqa: E402
 import helios_review as hrev  # noqa: E402
 import screen_case as sc  # noqa: E402
+import response_probability as rp  # noqa: E402
 
 
 def _load_evidence2():
@@ -1722,6 +1723,11 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, hneo.demo_payload())
         elif url.path == "/api/helios/biology":
             self._json(200, hbio.biology_overview())
+        elif url.path == "/api/response-probability/options":
+            try:
+                self._json(200, rp.options())
+            except (OSError, RuntimeError) as error:
+                self._json(503, {"error": f"Response estimates unavailable: {error}"})
         elif url.path == "/api/helios/evidence":
             self._json(200, hev.overview())
         elif url.path == "/api/helios/evidence2":
@@ -2394,6 +2400,20 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/api/helios/biology/answer":
             self._helios_biology()
+            return
+        if url.path == "/api/response-probability/compare":
+            try:
+                payload = json.loads(self._body())
+                if not isinstance(payload, dict):
+                    raise ValueError("Supply a panel and a nominal dose.")
+                result = rp.compare(payload.get("compound_ids"), payload.get("nominal_dose_um"))
+            except (OSError, RuntimeError) as error:
+                self._json(503, {"error": f"Response estimates unavailable: {error}"})
+                return
+            except (ValueError, WorkspaceRefused) as error:
+                self._json(400, {"error": str(error)})
+                return
+            self._json(200, result)
             return
         if url.path == "/api/helios/evidence/search":
             self._helios_evidence_search()

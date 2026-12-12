@@ -89,6 +89,9 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 .ev-src{font-size:.8rem;color:var(--muted)}.ev-empty{color:var(--muted)}
 .hx-metric{display:inline-flex;flex-direction:column;gap:2px;margin:0 22px 8px 0}.hx-metric .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}.hx-metric .k{font-size:.78rem;color:var(--muted)}
 .hx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:720px){.hx-two{grid-template-columns:1fr}}
+#rp-form label{max-width:100%}#rp-form #rp-compound{min-width:0;width:min(25rem,100%)}
+#rp-selection{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0}#rp-selection li{overflow-wrap:anywhere}
+#rp-selection button{font-size:.78rem;padding:2px 6px}#rp-validation{margin:1rem 0}#rp-results .fine{overflow-wrap:anywhere}
 #ev-form .mc-pickrow{align-items:end;margin:10px 0}
 #ev-form label{max-width:100%}#ev-form input[type=text]{width:min(100%,29rem);box-sizing:border-box}
 #ev-query{display:block}#ev-results{overflow-wrap:anywhere}
@@ -119,7 +122,7 @@ body.evidence-mode.synthetic-session main{outline:none}
 </details>
 <nav class="bar panel" aria-label="Workspace sections"><div class="nav-groups">
 <span class="buttons" role="group" aria-label="Helios Lab">
-<button id="tab-mycase" class="hx" data-tab="mycase" aria-pressed="true">My case</button><button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="false">Demo candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Demo study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button><button id="tab-neo" class="hx" data-tab="neo" aria-pressed="false">Neoantigens</button><button id="tab-evidence" class="hx" data-tab="evidence" aria-pressed="false">Evidence brief</button><button id="tab-biology" class="hx" data-tab="biology" aria-pressed="false">Biology</button></span>
+<button id="tab-mycase" class="hx" data-tab="mycase" aria-pressed="true">My case</button><button id="tab-candidates" class="hx" data-tab="candidates" aria-pressed="false">Demo candidates</button><button id="tab-studyplan" class="hx" data-tab="studyplan" aria-pressed="false">Demo study plan</button><button id="tab-studyresults" class="hx" data-tab="studyresults" aria-pressed="false">Results</button><button id="tab-neo" class="hx" data-tab="neo" aria-pressed="false">Neoantigens</button><button id="tab-probability" class="hx" data-tab="probability" aria-pressed="false">Response estimates</button><button id="tab-evidence" class="hx" data-tab="evidence" aria-pressed="false">Evidence brief</button><button id="tab-biology" class="hx" data-tab="biology" aria-pressed="false">Biology</button></span>
 <span class="nav-sep" aria-hidden="true"></span>
 <span class="hgroup-label">Research tools</span>
 <span class="buttons" role="group" aria-label="Research tools">
@@ -234,6 +237,35 @@ C05,Abemaciclib,2,120</textarea></label>
 <label>Coded case JSON<textarea id="neo-input" rows="8" placeholder='{"case_id":"...","cancer_type":"...","candidates":[...]}'></textarea></label>
 <div class="mc-pickrow"><button id="neo-explain" class="primary" type="button">Explain this case</button><button id="neo-reset" class="plain" type="button">Back to synthetic case</button></div>
 <div id="neo-input-err" class="fine"></div></details>
+</section>
+
+<section id="panel-probability" class="panel pad helios" hidden aria-labelledby="rp-title">
+<h2 id="rp-title">Response estimates</h2>
+<p>Compare up to ten compounds at one dose. QHL estimates how often a donor group’s median cell-line viability signal would fall to half its vehicle control or lower in a screen like PRISM HTS002.</p>
+<form id="rp-form" class="cmp-pick">
+<label>Nominal dose <select id="rp-dose"><option value="0.625">0.625 µM</option><option value="10">10 µM</option></select></label>
+<label>Compound name or Broad ID <input id="rp-compound" list="rp-compounds" autocomplete="off" spellcheck="false" required></label>
+<datalist id="rp-compounds"></datalist><button class="plain" id="rp-add" disabled>Add compound</button>
+</form>
+<ul id="rp-selection" aria-label="Selected compounds"></ul>
+<button type="button" id="rp-compare" class="primary" disabled>Estimate response</button>
+<button type="button" id="rp-export" class="plain" hidden>Download estimates (.json)</button>
+<p id="rp-status" role="status"></p>
+<div id="rp-results" aria-live="polite"></div>
+<details id="rp-validation"><summary>How well did the probabilities match observed responses?</summary><div id="rp-validation-body"></div></details>
+<section id="rp-literature" aria-label="Literature-weighted cell-cycle estimates">
+<details id="rp-lit-open">
+<summary>How published measurements change a cell-cycle estimate</summary>
+<p>For these historical experiments, QHL estimated the 24-hour change in the fraction of cells classified as cycling by RNA, relative to vehicle. Values are percentage points. Each plate shows a prediction made while holding out that plate and cell line.</p>
+<label>Worked condition
+<select id="rp-lit-condition">
+<option data-drug="Topotecan (hydrochloride)" data-dose="0.5" data-line="CVCL_0179">Topotecan · BT-474 · 0.5 µM</option>
+<option data-drug="Topotecan (hydrochloride)" data-dose="0.5" data-line="CVCL_0546">Topotecan · SW480 · 0.5 µM</option>
+<option data-drug="Abemaciclib" data-dose="0.05" data-line="CVCL_0023">Abemaciclib · A549 · 0.05 µM</option>
+</select></label>
+<div id="rp-lit-output" aria-live="polite"></div>
+</details>
+</section>
 </section>
 
 <section id="panel-evidence" class="panel pad helios" hidden aria-labelledby="ev-title">
@@ -395,7 +427,7 @@ C05,Abemaciclib,2,120</textarea></label>
 <footer>Open-source research prototype · QuasparHealthLab. It describes assay response in laboratory samples and gives no treatment recommendation for any patient. Uploads are stored only in this machine's session folder; the page makes no outside request.</footer>
 <script nonce="__NONCE__">
 "use strict";
-let state = null, tab = location.hash === "#evidence" ? "evidence" : "mycase", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
+let state = null, tab = ["evidence", "probability"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "mycase", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
 const MODELS = ["E0_dose_median", "E1_tissue", "E2_expression", "E2_scaled"];
 const HUES = [258, 27, 135, 330, 212, 52];
 const swatch = (index, depth) => `hsl(${HUES[index % HUES.length]},${62 + 14 * depth}%,${88 - 16 * depth}%)`;
@@ -443,15 +475,17 @@ async function upload(kind, input) {
 }
 function show(name) {
   tab = name;
-  document.body.classList.toggle("evidence-mode", name === "evidence");
-  if (name === "evidence" && location.hash !== "#evidence")
-    history.replaceState(null, "", location.pathname + location.search + "#evidence");
-  else if (name !== "evidence" && location.hash === "#evidence")
+  const isPublicStudy = name === "evidence" || name === "probability";
+  document.body.classList.toggle("evidence-mode", isPublicStudy);
+  if (isPublicStudy && location.hash !== "#" + name)
+    history.replaceState(null, "", location.pathname + location.search + "#" + name);
+  else if (!isPublicStudy && ["#evidence", "#probability"].includes(location.hash))
     history.replaceState(null, "", location.pathname + location.search);
-  for (const key of ["mycase", "candidates", "studyplan", "studyresults", "neo", "evidence", "biology", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
+  for (const key of ["mycase", "candidates", "studyplan", "studyresults", "neo", "evidence", "probability", "biology", "compare", "drug", "samples", "plate", "results", "cellstate", "generesponse"]) { $("panel-" + key).hidden = key !== name; $("tab-" + key).setAttribute("aria-pressed", String(key === name)); }
   if (name === "mycase") loadMyCase();
   if (name === "neo") loadNeo();
   if (name === "evidence") loadEvidenceLibrary();
+  if (name === "probability") loadResponseOptions();
   if (name === "biology") loadBiology();
   if (name === "cellstate") loadCellState();
   if (name === "generesponse") loadGeneResponse();
@@ -2423,6 +2457,72 @@ async function interpretEvidence() {
     r.missing_information.length ? el("ul", {class: "tight"}, ...r.missing_information.map(x => el("li", {text: x}))) : "nothing flagged for this question."));
   box.append(el("p", {class: "fine", style: "color:var(--muted)", text: r.research_use_only + " Literature records come from PubMed; each source links to its DOI."}));
 }
+// Saved plate-fold estimates for the cycling endpoint have their own literature inputs and error benchmark.
+function cyclingWeights(p) {
+  const rows = [
+    ["Intercept", p.weights.b, 1, p.contributions.intercept],
+    ["Drug and dose", p.weights.w_m, p.features.m, p.contributions.drug_and_dose],
+    ["Comparable published measurements", p.weights.w_EA, p.features.E_A, p.contributions.comparable_measurements],
+    ["Direction in other experimental contexts", p.weights.w_EB, p.features.E_B, p.contributions.other_context],
+    ["Curated mechanism", p.weights.w_EC, p.features.E_C, p.contributions.mechanism]
+  ];
+  const table = el("table", {class: "lit-terms"},
+    el("caption", {text: "Weights fitted on training data and their contributions to this plate estimate"}),
+    el("thead", {}, el("tr", {}, ...["Model input", "Weight", "Input value", "Contribution (pp)"].map(h =>
+      el("th", {scope: "col", text: h})))),
+    el("tbody", {}, ...rows.map(([label, weight, input, contribution]) =>
+      el("tr", {}, el("th", {scope: "row", text: label}),
+        el("td", {class: "num", text: ppd(weight, 3)}),
+        el("td", {class: "num", text: input == null ? "Missing (uses 0)" : ppd(input, 3)}),
+        el("td", {class: "num", text: ppd(contribution, 3)})))));
+  return el("details", {}, el("summary", {text: "Inspect weights and calculations"}), el("div", {class: "scrollx"}, table),
+    el("p", {class: "fine", text: p.arithmetic}),
+    p.fallbacks.length ? el("ul", {class: "tight fine"}, ...p.fallbacks.map(f => el("li", {text: f.evidence + " · " + f.why}))) : null);
+}
+let cyclingRequest = 0;
+async function showWeightedCycling() {
+  const request = ++cyclingRequest;
+  const output = clear($("rp-lit-output"));
+  output.textContent = "Loading the saved plate estimates…";
+  const params = new URLSearchParams($("rp-lit-condition").selectedOptions[0].dataset);
+  try {
+    const response = await fetch("/api/cell-state/literature?" + params);
+    if (!response.ok) throw new Error("Could not load the literature model.");
+    const result = await response.json();
+    if (request !== cyclingRequest) return;
+    clear(output);
+    if (!result.available || !result.predictions.length) {
+      output.textContent = "No saved numerical prediction for this condition.";
+      return;
+    }
+    for (const p of result.predictions) {
+      output.append(el("h4", {text: p.plate}),
+        el("p", {}, el("strong", {text: ppd(p.predicted_pp.L1, 2) + " pp with literature"}),
+          " · " + ppd(p.predicted_pp.L0, 2) + " pp without literature."),
+        p.covered ? "" : el("p", {class: "fine", text: "This drug and dose had fewer than five training conditions. The drug-and-dose input uses the zero-change fallback and this example is outside the primary comparison."}),
+        cyclingWeights(p),
+        el("details", {}, el("summary", {text: "Reveal the measured change and errors"}),
+          el("p", {text: "Observed " + ppd(p.measured_delta_pp, 2) + " pp. Absolute error with literature " +
+            p.absolute_error_pp.L1.toFixed(2) + " pp and without literature " + p.absolute_error_pp.L0.toFixed(2) + " pp."})));
+    }
+    const studies = result.records.filter(r => r.published_measurement && r.source_links.length &&
+      r.influence.status === "influenced this prediction");
+    if (studies.length) output.append(el("details", {}, el("summary", {text: "Published measurements used for this condition"}),
+      el("ul", {class: "tight fine"}, ...studies.map(r => el("li", {}, r.cell_model || "Unspecified cell model",
+        " · " + litDose(r) + " · S + G2/M change " + ppd(r.effect_pp, 2) + " pp · ",
+        ...linkList(r.source_links))))));
+    const b = result.benchmark;
+    if (b && b.available) output.append(el("p", {class: "fine", text:
+      "Across " + num(b.conditions) + " covered development conditions, average absolute error was " +
+      b.mae_pp.L1.toFixed(3) + " pp with literature, " + b.mae_pp.L0.toFixed(3) + " pp without it, and " +
+      b.mae_pp.M0.toFixed(3) + " pp for zero change. Adding literature changed average error by " +
+      ppd(b.l1_minus_l0.value, 3) + " pp (95% interval " + b.l1_minus_l0.interval_95.map(v => ppd(v, 3)).join(" to ") +
+      "). The interval includes zero. A probability for an individual cycling response has yet to be calibrated."}));
+  } catch (error) { if (request === cyclingRequest) output.textContent = error.message; }
+}
+$("rp-lit-open").addEventListener("toggle", () => { if ($("rp-lit-open").open) showWeightedCycling(); });
+$("rp-lit-condition").addEventListener("change", showWeightedCycling);
+
 let evidenceLoad = null;
 function loadEvidenceLibrary() {
   if (!evidenceLoad) evidenceLoad = populateEvidenceLibrary().catch(error => {
@@ -2477,6 +2577,180 @@ async function populateEvidenceLibrary() {
 function evFlag(msg, cls) {
   const f = $("ev-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || "";
 }
+const responsePercent = value => Number.isFinite(value) ? (100 * value).toFixed(1) + "%" : "—";
+const responseDose = () => Number($("rp-dose").value);
+const compoundLabel = c => c.name + " [" + c.id + "]";
+let responseOptions = null, responseLoading = false, responseVersion = 0;
+let responsePanel = [], responseExport = null;
+
+function refreshResponseChoices() {
+  const eligible = responseOptions.compounds.filter(c => c.nominal_doses.includes(responseDose()));
+  clear($("rp-compounds")).append(...eligible.map(c => el("option", {value: compoundLabel(c)})));
+}
+
+function changeResponseSelection() {
+  responseVersion++;
+  responseExport = null;
+  clear($("rp-results"));
+  $("rp-export").hidden = true;
+  $("rp-status").textContent = "";
+  $("rp-compare").disabled = !responsePanel.length;
+  $("rp-add").disabled = !responseOptions || responsePanel.length >= 10;
+  const list = clear($("rp-selection"));
+  for (const compound of responsePanel) {
+    list.append(el("li", {}, compoundLabel(compound), " ", el("button", {type: "button", class: "plain",
+      "aria-label": "Remove " + compoundLabel(compound), text: "Remove", onclick: () => {
+        responsePanel = responsePanel.filter(c => c.id !== compound.id);
+        changeResponseSelection();
+        $("rp-compound").focus();
+      }})));
+  }
+}
+
+$("rp-dose").addEventListener("change", () => {
+  if (!responseOptions) return;
+  const removed = responsePanel.filter(c => !c.nominal_doses.includes(responseDose()));
+  responsePanel = responsePanel.filter(c => c.nominal_doses.includes(responseDose()));
+  $("rp-compound").value = "";
+  refreshResponseChoices();
+  changeResponseSelection();
+  if (removed.length) $("rp-status").textContent =
+    "No estimate at this dose. Removed from the comparison: " + removed.map(compoundLabel).join(", ");
+});
+
+$("rp-form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!responseOptions || responsePanel.length >= 10) return;
+  const input = $("rp-compound");
+  const value = input.value.trim().toLowerCase();
+  const matches = responseOptions.compounds.filter(c => c.nominal_doses.includes(responseDose())
+    && [c.name, c.id, compoundLabel(c)].some(label => label.toLowerCase() === value));
+  if (matches.length !== 1) {
+    $("rp-status").textContent = matches.length ? "Several Broad IDs use that name. Select one from the list." :
+      "No supported match at this dose. Select a listed compound or enter its full Broad ID.";
+    return;
+  }
+  if (responsePanel.some(c => c.id === matches[0].id)) {
+    $("rp-status").textContent = "This compound is already selected.";
+    return;
+  }
+  responsePanel.push(matches[0]);
+  changeResponseSelection();
+  input.value = "";
+  input.focus();
+});
+
+function openCompoundEvidence(name) {
+  show("evidence");
+  invalidateEvidence();
+  $("ev-query").value = "What has been reported about " + name + " and cell viability?";
+  $("ev-domain").value = "";
+  $("ev-primary").checked = false;
+  $("ev-term-1").value = name.length <= 150 ? name : "";
+  $("ev-term-2").value = "";
+  $("ev-query").focus();
+}
+
+function responseTable(headings, body) {
+  return el("div", {class: "scrollx"}, el("table", {class: "grid"},
+    el("thead", {}, el("tr", {}, headings.map(h => el("th", {scope: "col", text: h})))),
+    el("tbody", {}, body)));
+}
+
+function renderResponseValidation(validation) {
+  const v = validation.overall;
+  const score = x => Number.isFinite(x) ? x.toFixed(4) : "—";
+  const bins = v.calibration.filter(bin => bin.n > 0);
+  const box = clear($("rp-validation-body"));
+  box.append(el("p", {text: `Held-out donor groups from the same PRISM study: ${v.n_donors} donors, ${v.n_conditions.toLocaleString()} compound–dose conditions and ${v.n_observations.toLocaleString()} donor–condition observations. The observed response rate was ${responsePercent(v.prevalence)}.`}),
+    el("p", {text: "Brier score measures the average squared difference between a probability and the observed yes/no response. Lower is better."}),
+    responseTable(["Estimate", "Brier score"], [
+      ["Weighted compound and dose", v.brier.model], ["Raw compound and dose", v.brier.drug_dose_raw],
+      ["Dose alone", v.brier.dose_only]].map(([label, value]) => el("tr", {},
+        el("th", {scope: "row", text: label}), el("td", {text: score(value)})))),
+    el("h3", {text: "Predicted and observed response rates"}),
+    responseTable(["Prediction band", "Mean prediction", "Observed response", "Observations"], bins.map(bin =>
+      el("tr", {}, el("th", {scope: "row", text: Math.round(bin.lower * 100) + "–" + Math.round(bin.upper * 100) + "%"}),
+        el("td", {text: responsePercent(bin.predicted_mean)}), el("td", {text: responsePercent(bin.observed_rate)}),
+        el("td", {text: bin.n.toLocaleString()})))));
+  box.append(el("h3", {text: "Choosing three compounds from ten"}),
+    el("p", {text: "Each panel was formed from compound IDs, without consulting the responses. The figures below are the mean number of the three picks that met the viability threshold. Only donor–panels with all ten outcomes measured are scored."}),
+    responseTable(["Nominal dose", "Scored / possible donor–panels", "Weighted picks", "Raw-rate picks", "Random picks (expected)"],
+      validation.by_dose.map(d => {
+        const panel = d.top_three_of_ten;
+        const hits = panel.mean_measured_hits_in_three;
+        const showHits = x => Number.isFinite(x) ? x.toFixed(2) : "—";
+        return el("tr", {}, el("th", {scope: "row", text: d.nominal_dose_um + " µM"}),
+          el("td", {text: panel.complete_donor_panels.toLocaleString() + " / " + panel.possible_donor_panels.toLocaleString()}),
+          ...[hits.model, hits.drug_dose_raw, hits.random_expected].map(x => el("td", {text: showHits(x)})));
+      })));
+
+}
+
+async function loadResponseOptions() {
+  if (responseOptions || responseLoading) return;
+  responseLoading = true;
+  $("rp-status").textContent = "Loading supported compounds…";
+  try {
+    const resp = await fetch("/api/response-probability/options");
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const data = await resp.json();
+    renderResponseValidation(data.validation);
+    responseOptions = data;
+    refreshResponseChoices();
+    changeResponseSelection();
+  } catch (error) {
+    clear($("rp-status")).append("Could not load the probability model. ", el("button", {
+      type: "button", class: "plain", text: "Retry", onclick: loadResponseOptions}));
+  } finally { responseLoading = false; }
+}
+
+function renderResponseResults(result) {
+  const box = clear($("rp-results"));
+  const cells = result.rows.map(r => {
+    const weight = el("details", {}, el("summary", {text: responsePercent(r.probability)}),
+      el("p", {class: "fine", text: `(${r.hits} responding donors + ${r.prior_weight} × ${responsePercent(r.prior_rate)} dose rate) / (${r.donors} observed donors + ${r.prior_weight}).`}));
+    return el("tr", {}, el("th", {scope: "row"}, r.name, el("div", {class: "fine", text: r.compound_id})),
+      el("td", {text: String(r.dose_um)}), el("td", {}, weight),
+      el("td", {text: `${r.hits} / ${r.donors}`}),
+      el("td", {text: r.validation_donors > 0 ? `${r.validation_hits} / ${r.validation_donors}` : "Unavailable"}),
+      el("td", {text: Number.isFinite(r.median_log2fc) ? r.median_log2fc.toFixed(3) : "—"}),
+      el("td", {}, el("button", {type: "button", class: "plain", text: "Find papers", onclick: () => openCompoundEvidence(r.name)})));
+  });
+  box.append(el("h3", {text: "Estimated response by compound"}),
+    el("p", {text: "Entries are ordered by estimated response probability. Open a probability to see how the observed counts and the dose-wide response rate were weighted."}),
+    responseTable(["Compound", "Tested µM", "Estimated probability", "Training responders / donors", "Held-out responders / donors", "Median training log₂ fold change", "Literature"], cells),
+    el("p", {class: "fine"}, "Each estimate describes a cell-line screen with comparable donors. A particular tumour’s RNA, patient outcomes and literature search results do not enter this calculation. ",
+      link(result.source_url || responseOptions.source_url, "Published PRISM data")));
+}
+$("rp-compare").addEventListener("click", async () => {
+  if (!responsePanel.length) return;
+  const revision = ++responseVersion;
+  $("rp-compare").disabled = true;
+  $("rp-status").textContent = "Calculating response estimates…";
+  try {
+    const resp = await fetch("/api/response-probability/compare", {method: "POST",
+      headers: {"Content-Type": "application/json", "X-QHL-Workspace": "1"},
+      body: JSON.stringify({compound_ids: responsePanel.map(c => c.id), nominal_dose_um: responseDose()})});
+    const result = await resp.json();
+    if (revision !== responseVersion) return;
+    if (!resp.ok) throw new Error(result.error || "Could not calculate these estimates.");
+    renderResponseResults(result);
+    responseExport = {endpoint: "PRISM donor-group median viability signal relative to DMSO",
+      scope: "Cell-line assay frequency for a compound and dose", nominal_dose_um: responseDose(),
+      study_validation: responseOptions.validation.overall, ...result};
+    $("rp-export").hidden = false;
+    $("rp-status").textContent = "";
+  } catch (error) {
+    if (revision === responseVersion) $("rp-status").textContent = error.message;
+  } finally {
+    if (revision === responseVersion) $("rp-compare").disabled = false;
+  }
+});
+$("rp-export").addEventListener("click", () => {
+  if (responseExport) downloadText("qhl-response-estimates.json", JSON.stringify(responseExport, null, 2) + "\n", "application/json");
+});
+
 let evidenceRevision = 0;
 let evidenceSnapshot = null;
 function invalidateEvidence() {
@@ -2513,7 +2787,10 @@ function saveEvidenceBrief() {
 $("ev-form").addEventListener("input", invalidateEvidence);
 $("ev-form").addEventListener("submit", e => { e.preventDefault(); askEvidence(); });
 $("ev-export").addEventListener("click", saveEvidenceBrief);
-window.addEventListener("hashchange", () => { if (location.hash === "#evidence") show("evidence"); });
+window.addEventListener("hashchange", () => {
+  const target = location.hash.slice(1);
+  if (target === "evidence" || target === "probability") show(target);
+});
 async function askEvidence() {
   invalidateEvidence();
   const revision = evidenceRevision;
