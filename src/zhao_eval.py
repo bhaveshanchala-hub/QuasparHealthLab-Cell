@@ -187,11 +187,16 @@ def _tune_l2(dev_targets):
     return best_l2, per_l2
 
 
-def run_evaluation(path=z.CANONICAL_XLSX):
+def run_evaluation(path=z.CANONICAL_XLSX, targets=None):
     """Fit on development patients, freeze both methods' picks, score the held-out set ONCE, apply the
-    improvement rule, and return the full result (learned weights are a runtime artifact, not committed)."""
+    improvement rule, and return the full result (learned weights are a runtime artifact, not committed).
+    `targets` may be supplied directly (e.g. a synthetic cohort for tests); otherwise it is read from `path`."""
     import numpy as np
-    targets = z.read_targets(path)
+    if targets is None:
+        targets = z.read_targets(path)
+        workbook_sha = z._sha256_file(path)
+    else:
+        workbook_sha = "in-memory-targets (test)"
     targets = [t for t in targets if t["patient"] and t["patient"] not in EXCLUDE_PATIENTS_FROM_PRIMARY
                and t["responder"] is not None]
     patients = sorted({t["patient"] for t in targets}, key=lambda s: (len(s), s))
@@ -255,7 +260,7 @@ def run_evaluation(path=z.CANONICAL_XLSX):
     prov = model["provenance"]["training_manifest"]
     return OrderedDict([
         ("plan", plan()),
-        ("workbook_sha256", z._sha256_file(path)),
+        ("workbook_sha256", workbook_sha),
         ("split", OrderedDict([
             ("n_patients_total", len(patients)),
             ("n_dev_patients", len(dev_pats)), ("n_heldout_patients", len(held_pats)),
