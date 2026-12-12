@@ -8,7 +8,8 @@ files. Everything runs on your own computer. You send the coordinator three smal
 We want to learn where the instructions fail. If you get stuck, note **the first step where you needed help**,
 then ask your coordinator.
 
-Pinned version: commit `COMMIT_PENDING`. Every command below uses it.
+Pinned version: commit `0e0a85b3b48ce134b71e734dcfa4e39cce4f0df8`. Every command below uses it. (The copy of this
+page inside that download predates the pin; follow this page.)
 
 ## 1. What you need
 
@@ -25,7 +26,7 @@ Pinned version: commit `COMMIT_PENDING`. Every command below uses it.
 
 ```powershell
 cd $HOME
-$C = "COMMIT_PENDING"
+$C = "0e0a85b3b48ce134b71e734dcfa4e39cce4f0df8"
 curl.exe -L -o qhl-rehearsal.zip "https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/archive/$C.zip"
 tar -xf qhl-rehearsal.zip
 cd "QuasparHealthLab-Cell-$C"
@@ -37,7 +38,7 @@ py -3.12 -m venv .venv
 
 ```bash
 cd ~
-C=COMMIT_PENDING
+C=0e0a85b3b48ce134b71e734dcfa4e39cce4f0df8
 curl -L -o qhl-rehearsal.zip "https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/archive/$C.zip"
 tar -xf qhl-rehearsal.zip
 cd "QuasparHealthLab-Cell-$C"
@@ -88,8 +89,8 @@ or import the same file twice, the page says so and nothing changes.
 Stop the app with **Ctrl+C** in the terminal, or close the window. To come back, open a terminal, go to the
 folder and start the app again:
 
-- Windows: `cd "$HOME\QuasparHealthLab-Cell-COMMIT_PENDING"`, then `.\.venv\Scripts\python.exe src\workspace.py serve --site lab`
-- macOS: `cd ~/QuasparHealthLab-Cell-COMMIT_PENDING`, then `.venv/bin/python src/workspace.py serve --site lab`
+- Windows: `cd "$HOME\QuasparHealthLab-Cell-0e0a85b3b48ce134b71e734dcfa4e39cce4f0df8"`, then `.\.venv\Scripts\python.exe src\workspace.py serve --site lab`
+- macOS: `cd ~/QuasparHealthLab-Cell-0e0a85b3b48ce134b71e734dcfa4e39cce4f0df8`, then `.venv/bin/python src/workspace.py serve --site lab`
 
 Open <http://127.0.0.1:8765/cases> again. Your case is in the **Cases** list, at the step where you left it. Your
 cases are kept in `.data-cache/workspace/cases` inside that folder.

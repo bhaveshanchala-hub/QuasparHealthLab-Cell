@@ -4,7 +4,7 @@ The other half of [the laboratory quickstart](lab-rehearsal-quickstart.md). You 
 **separate install** from the laboratory's. You only exchange the files the pages name. The rehearsal uses invented
 data only.
 
-Pinned version: commit `COMMIT_PENDING`, the same as the laboratory's.
+Pinned version: commit `0e0a85b3b48ce134b71e734dcfa4e39cce4f0df8`, the same as the laboratory's.
 
 ## 1. Prerequisites
 
