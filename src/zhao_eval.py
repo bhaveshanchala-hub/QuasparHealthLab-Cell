@@ -304,16 +304,124 @@ def run_evaluation(path=z.CANONICAL_XLSX, targets=None):
     ])
 
 
+def _outcome_label(t):
+    if t.get("elspot_censored_ge5"):
+        return "ELISPOT ratio >=5.0 (responder)"
+    r = t.get("elspot_ratio")
+    return (f"ELISPOT ratio {r:.2f} ({'responder' if t['responder'] else 'non-responder'})"
+            if r is not None else "no outcome")
+
+
+def _target_trace(t, rank_pos=None):
+    """A traceable row: source worksheet row + peptide id + cancer type + binding affinity + the measured
+    outcome. The score is reported as an ordinal RANK position, never as a probability."""
+    nm = z._f(t["predictors"].get(z.BINDING_ONLY_COLUMN))
+    return OrderedDict([
+        ("rank_position", rank_pos),
+        ("source_row", t["source_row"]),
+        ("peptide_id", t["peptide_id"]),
+        ("cancer_type", t["cancer_type"]),
+        ("binding_affinity_nm_MHCflurryBA", nm),
+        ("measured_outcome", _outcome_label(t)),
+        ("is_responder", bool(t["responder"])),
+        ("source", f"Zhao 2026 S1, worksheet row {t['source_row']} (peptide {t['peptide_id']})"),
+    ])
+
+
+def held_out_example(path=z.CANONICAL_XLSX, targets=None, patient=None):
+    """Build ONE held-out example a researcher can open: both FROZEN top-3 shortlists (learned vs binding-only),
+    which measured outcomes each recovered, and a trace from every result to its Zhao S1 source row. Scores are
+    reported as ordinal RANKS (calibration not evaluated). Default example: a patient where the two shortlists
+    differ (preferring one the learned method recovered and binding missed); else the first primary patient."""
+    result = run_evaluation(path=path, targets=targets)
+    if targets is None:
+        targets = z.read_targets(path)
+    by_row = {t["source_row"]: t for t in targets}
+    frozen = result["frozen_picks_before_scoring"]
+    if not frozen:
+        return OrderedDict([("available", False), ("reason", "no held-out patient with >3 eligible targets")])
+
+    def hit(rows):
+        return any(by_row[r]["responder"] for r in rows)
+
+    gained = [p for p in result["primary_result"]["patients_gained_ids"]]
+    differ = [p for p, f in frozen.items() if f["learned_top3"] != f["binding_top3"]]
+    if patient is None:
+        patient = (gained[0] if gained else (differ[0] if differ else next(iter(frozen))))
+    if patient not in frozen:
+        return OrderedDict([("available", False), ("reason", f"patient {patient} is not a held-out example")])
+    f = frozen[patient]
+    learned_rows, binding_rows = f["learned_top3"], f["binding_top3"]
+    learned = [_target_trace(by_row[r], i + 1) for i, r in enumerate(learned_rows)]
+    binding = [_target_trace(by_row[r], i + 1) for i, r in enumerate(binding_rows)]
+    pr = result["primary_result"]
+    return OrderedDict([
+        ("available", True),
+        ("patient", patient),
+        ("cancer_type", by_row[learned_rows[0]]["cancer_type"] if learned_rows else None),
+        ("budget", BUDGET),
+        ("score_label", "ordinal RANK (higher = ranked earlier to test). Calibration has NOT been evaluated, "
+                        "so this is a rank, not a probability of response or of patient benefit."),
+        ("learned_shortlist", learned),
+        ("binding_shortlist", binding),
+        ("shortlists_differ", learned_rows != binding_rows),
+        ("recovered_outcomes", OrderedDict([
+            ("learned_recovered_a_responder", hit(learned_rows)),
+            ("binding_recovered_a_responder", hit(binding_rows)),
+            ("learned_responder_rows", [r for r in learned_rows if by_row[r]["responder"]]),
+            ("binding_responder_rows", [r for r in binding_rows if by_row[r]["responder"]]),
+        ])),
+        ("headline", OrderedDict([
+            ("coverage_at_3_binding", pr["coverage_at_3_binding"]),
+            ("coverage_at_3_learned", pr["coverage_at_3_learned"]),
+            ("difference_pct_points", pr["difference_pct_points"]),
+            ("paired_95pct_ci_pct_points", pr["paired_95pct_ci_pct_points"]),
+            ("default_method", "learned" if pr["decision_show_learned_by_default"] else "binding"),
+            ("decision_rationale", pr["decision_rationale"]),
+        ])),
+        ("interpretation", result["interpretation"]),
+    ])
+
+
+def case_page_payload(path=z.CANONICAL_XLSX, patient=None):
+    """Payload for the case page's held-out-evaluation section. Degrades gracefully when the licensed workbook
+    is absent (shows the pre-registered plan and says the data are not present)."""
+    try:
+        example = held_out_example(path=path, patient=patient)
+        result = run_evaluation(path=path)
+    except z.WorkbookUnavailable as exc:
+        return OrderedDict([("available", False), ("reason", str(exc)), ("plan", plan())])
+    pr = result["primary_result"]
+    return OrderedDict([
+        ("available", True),
+        ("cohort", z.SOURCE),
+        ("design", "pre-registered held-out evaluation within one published cohort"),
+        ("primary_result", pr),
+        ("small_patients", result["small_patients_reported_separately"]),
+        ("example", example),
+        ("default_method", "learned" if pr["decision_show_learned_by_default"] else "binding"),
+        ("interpretation", result["interpretation"]),
+        ("plan_doc", "docs/zhao-eval-plan.md"),
+    ])
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("plan", help="print the frozen pre-registered plan")
+    ex = sub.add_parser("example", help="print one held-out example for the case page")
+    ex.add_argument("--xlsx", default=None)
+    ex.add_argument("--patient", default=None)
     rn = sub.add_parser("run", help="fit on dev, freeze picks, score held-out once")
     rn.add_argument("--xlsx", default=None)
     rn.add_argument("--out", default=None, help="write the full result JSON here (local only)")
     args = p.parse_args(argv)
     if args.command == "plan":
         print(json.dumps(plan(), indent=1, default=str))
+        return 0
+    if args.command == "example":
+        path = Path(args.xlsx) if args.xlsx else z.CANONICAL_XLSX
+        print(json.dumps(held_out_example(path=path, patient=args.patient), indent=1, default=str))
         return 0
     if args.command == "run":
         path = Path(args.xlsx) if args.xlsx else z.CANONICAL_XLSX

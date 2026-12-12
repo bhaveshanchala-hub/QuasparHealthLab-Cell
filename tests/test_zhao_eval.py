@@ -107,6 +107,64 @@ class RunWiring(unittest.TestCase):
         self.assertGreaterEqual(r["small_patients_reported_separately"]["n_patients_le3_eligible"], 1)
 
 
+class CasePageExample(unittest.TestCase):
+    """Part 4: the case-page held-out example and its graceful degradation."""
+
+    def test_held_out_example_is_traceable_and_scored_as_rank(self):
+        targets = _cohort()
+        ex = ze.held_out_example(targets=targets)
+        self.assertTrue(ex["available"])
+        # both frozen shortlists, each at most the budget, each row traceable to its source worksheet row
+        for key in ("learned_shortlist", "binding_shortlist"):
+            self.assertLessEqual(len(ex[key]), ze.BUDGET)
+            for i, row in enumerate(ex[key]):
+                self.assertEqual(row["rank_position"], i + 1)
+                for f in ("source_row", "peptide_id", "measured_outcome", "is_responder", "source"):
+                    self.assertIn(f, row)
+                self.assertIn(str(row["source_row"]), row["source"])
+        # score is labelled a RANK, never a probability (calibration not evaluated)
+        self.assertIn("RANK", ex["score_label"])
+        self.assertIn("not a probability", ex["score_label"])
+        # shortlists_differ flag is exactly the row-list comparison
+        lr = [r["source_row"] for r in ex["learned_shortlist"]]
+        br = [r["source_row"] for r in ex["binding_shortlist"]]
+        self.assertEqual(ex["shortlists_differ"], lr != br)
+
+    def test_recovered_outcomes_match_the_shortlist_rows(self):
+        targets = _cohort()
+        ex = ze.held_out_example(targets=targets)
+        by_responder = {r["source_row"]: r["is_responder"] for r in ex["learned_shortlist"] + ex["binding_shortlist"]}
+        rec = ex["recovered_outcomes"]
+        learned_rows = [r["source_row"] for r in ex["learned_shortlist"]]
+        binding_rows = [r["source_row"] for r in ex["binding_shortlist"]]
+        self.assertEqual(rec["learned_recovered_a_responder"], any(by_responder[r] for r in learned_rows))
+        self.assertEqual(rec["binding_recovered_a_responder"], any(by_responder[r] for r in binding_rows))
+        # the listed recovered rows are exactly the responder rows inside each shortlist
+        self.assertEqual(rec["learned_responder_rows"], [r for r in learned_rows if by_responder[r]])
+
+    def test_payload_degrades_gracefully_without_the_workbook(self):
+        if HAVE_XLSX:
+            self.skipTest("workbook present; graceful-degradation path not exercised")
+        payload = ze.case_page_payload()
+        self.assertFalse(payload["available"])
+        self.assertIn("plan", payload)                       # the pre-registered plan is still shown
+        self.assertEqual(payload["plan"]["budget"], 3)
+
+
+@unittest.skipUnless(HAVE_XLSX, "licensed Zhao workbook not present")
+class CasePagePayloadReal(unittest.TestCase):
+    def test_payload_defaults_to_binding_on_the_negative_result(self):
+        payload = ze.case_page_payload()
+        self.assertTrue(payload["available"])
+        # the pre-registered improvement bar was missed, so binding remains the default
+        self.assertEqual(payload["default_method"], "binding")
+        self.assertFalse(payload["primary_result"]["decision_show_learned_by_default"])
+        self.assertTrue(payload["example"]["available"])
+        # every example row traces to a worksheet source row
+        for row in payload["example"]["learned_shortlist"] + payload["example"]["binding_shortlist"]:
+            self.assertIn("worksheet row", row["source"])
+
+
 @unittest.skipUnless(HAVE_XLSX, "licensed Zhao workbook not present")
 class RealRun(unittest.TestCase):
     def test_real_run_reproduces_and_is_a_negative_result(self):

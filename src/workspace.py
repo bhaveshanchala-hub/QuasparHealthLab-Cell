@@ -1718,6 +1718,8 @@ class Handler(BaseHTTPRequestHandler):
             self._cases("GET", url)
         elif url.path == "/api/vaccine-cases" or url.path.startswith("/api/vaccine-cases/"):
             self._vaccine_cases("GET", url)
+        elif url.path == "/api/vaccine-zhao-eval":
+            self._vaccine_zhao_eval(url)
         elif url.path == "/api/state":
             with workspace.lock:
                 self._json(200, workspace.session.state())
@@ -2315,6 +2317,19 @@ class Handler(BaseHTTPRequestHandler):
             self._json(409, {"error": str(error)})
         except (ValueError, UnicodeDecodeError, WorkspaceRefused) as error:
             self._json(400, {"error": f"Could not read the request: {error}"})
+
+    # -- Zhao held-out evaluation (src/zhao_eval.py) -----------------------------------------------------------
+    def _vaccine_zhao_eval(self, url):
+        """The pre-registered held-out evaluation (Zhao 2026): headline coverage@3 numbers, the default method,
+        and ONE held-out example with both frozen shortlists, which outcomes they recovered, and source-row
+        traces. Degrades to the plan + 'data not present' when the licensed workbook is absent."""
+        import zhao_eval as zeval
+        patient = (urllib.parse.parse_qs(url.query).get("patient") or [None])[0]
+        try:
+            self._json(200, zeval.case_page_payload(patient=patient))
+        except Exception as exc:  # pragma: no cover - importer/model guardrails return structured payloads
+            self._json(200, {"available": False, "reason": f"evaluation unavailable: {exc}",
+                             "plan": zeval.plan()})
 
     # -- vaccine cases (src/vaccine_case.py) ------------------------------------------------------------------
     def _vaccine_cases(self, method, url):

@@ -48,6 +48,8 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
     <button class="plain" id="side-demo" type="button">Synthetic demo</button>
     <button class="plain" id="side-create" type="button">Create a case</button>
   </div>
+  <h3 style="margin:8px 0 2px">Held-out evaluation</h3>
+  <ul class="caselist"><li><button class="plain" id="side-zhao" type="button"><span class="t">Learned vs binding (Zhao 2026)</span><span class="s">one published cohort · held-out</span></button></li></ul>
   <h3 style="margin:8px 0 2px">Published examples (real)</h3>
   <ul class="caselist" id="publist" style="max-height:24vh"></ul>
   <h3 style="margin:8px 0 2px">Authentic post-vaccination (real)</h3>
@@ -65,6 +67,33 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
       <div class="panel"><h2>Create a coded case</h2><p>Start your own case for one patient, then import coded tumour-RNA, surface-display, T-cell and (optionally) paired pre/post files. No names leave this machine.</p><button class="primary big" id="go-create" type="button">Create a case</button></div>
     </div>
     <p class="fine">Research use only; not a treatment recommendation.</p>
+  </section>
+
+  <section id="zhao-eval" hidden>
+    <h1>Held-out evaluation: learned ranking vs binding-only</h1>
+    <p class="fine" id="ze-cohort"></p>
+    <div id="ze-unavail" class="alert" role="alert" hidden></div>
+    <div class="panel" id="ze-headline">
+      <h2>Does the learned ranking choose better candidates to test first?</h2>
+      <div class="tiles" id="ze-tiles"></div>
+      <p id="ze-decision" style="font-weight:600;margin-top:8px"></p>
+      <p class="fine" id="ze-interp"></p>
+      <p class="fine" id="ze-small"></p>
+    </div>
+    <div class="panel" id="ze-example">
+      <h2>Open one held-out example</h2>
+      <div class="bar" style="margin-bottom:6px">
+        <label class="fine">Held-out patient <select id="ze-patient"></select></label>
+      </div>
+      <p class="fine" id="ze-score-label"></p>
+      <div id="ze-recovered" class="fine" style="margin:6px 0"></div>
+      <div class="scroll"><table class="matrix" id="ze-table"><thead><tr>
+        <th>Method</th><th>Rank</th><th>Source row</th><th>Peptide ID</th><th>Binding (nM)</th>
+        <th>Measured outcome</th><th>Recovered?</th></tr></thead><tbody id="ze-body"></tbody></table></div>
+      <p class="fine" id="ze-trace-note"></p>
+    </div>
+    <p class="fine">Held-out evaluation within one published cohort; a rank of existing recognition/response
+      propensity, not a probability of patient benefit and not independent external validation.</p>
   </section>
 
   <section id="pending" hidden>
@@ -169,7 +198,7 @@ async function api(path,opts={}){
   if(!res.ok)throw new Error(body.error||("HTTP "+res.status));
   return body;
 }
-function show(section){for(const s of ["welcome","pending","create","case"])$(s).hidden=s!==section;}
+function show(section){for(const s of ["welcome","pending","create","case","zhao-eval"])$(s).hidden=s!==section;}
 
 async function loadList(){
   const data=await api("/api/vaccine-cases");
@@ -412,6 +441,66 @@ async function importKind(kind,input){
   input.value="";await loadList();
 }
 
+function tile(label,value){return `<div class="tile"><div class="k">${esc(label)}</div><div class="v">${esc(value)}</div></div>`;}
+function zeRows(ex){
+  const out=[];
+  const mk=(method,list,recovered)=>list.map(r=>{
+    const hit=r.is_responder?'<span class="tag ok">responder recovered</span>':'<span class="tag neutral">non-responder</span>';
+    return `<tr><td>${esc(method)}</td><td>${esc(r.rank_position)}</td><td>${esc(r.source_row)}</td>`+
+      `<td>${esc(r.peptide_id)}</td><td>${esc(r.binding_affinity_nm_MHCflurryBA)}</td>`+
+      `<td>${esc(r.measured_outcome)}</td><td>${hit}</td></tr>`;}).join("");
+  out.push(mk("Learned",ex.learned_shortlist));
+  out.push(`<tr><td colspan="7" style="background:#f6f7f9"></td></tr>`);
+  out.push(mk("Binding-only",ex.binding_shortlist));
+  return out.join("");
+}
+async function openZhaoEval(patient){
+  show("zhao-eval");current="zhao-eval";try{history.replaceState(null,"","#zhao-eval");}catch(e){}
+  let d;try{d=await api("/api/vaccine-zhao-eval"+(patient?("?patient="+encodeURIComponent(patient)):""));}
+  catch(e){toast(e.message);return;}
+  const un=$("ze-unavail");
+  if(!d.available){un.hidden=false;un.textContent="The licensed Zhao workbook is not present on this machine, so the held-out evaluation cannot be shown. The pre-registered plan is in docs/zhao-eval-plan.md.";
+    $("ze-tiles").innerHTML="";$("ze-decision").textContent="";$("ze-interp").textContent="";$("ze-small").textContent="";$("ze-body").innerHTML="";$("ze-score-label").textContent="";$("ze-recovered").innerHTML="";$("ze-cohort").textContent="";$("ze-patient").innerHTML="";return;}
+  un.hidden=true;
+  const c=d.cohort||{};$("ze-cohort").textContent=`${c.authors||""} ${c.year||""}, ${c.journal||""} (DOI ${c.doi||""}), sheet ${c.sheet||""} — ${d.design}.`;
+  const pr=d.primary_result;
+  $("ze-tiles").innerHTML=[
+    tile("Held-out patients (>3 eligible)",pr.denominator_patients_gt3_eligible),
+    tile("coverage@3 binding",pr.coverage_at_3_binding),
+    tile("coverage@3 learned",pr.coverage_at_3_learned),
+    tile("difference (pts)",pr.difference_pct_points),
+    tile("gained / lost / ties",pr.patients_gained+" / "+pr.patients_lost+" / "+pr.ties),
+    tile("paired 95% CI (pts)","["+pr.paired_95pct_ci_pct_points.join(", ")+"]"),
+  ].join("");
+  $("ze-decision").textContent="Default method: "+(d.default_method||"")+" — "+pr.decision_rationale+
+    " (improvement rule: +"+pr.mcid_pct_points+" pts and the paired 95% CI must exclude 0).";
+  $("ze-interp").textContent=d.interpretation||"";
+  const sm=d.small_patients||{};
+  $("ze-small").textContent=(sm.n_patients_le3_eligible!=null)
+    ?("Reported separately: "+sm.n_patients_le3_eligible+" held-out patients with ≤3 eligible targets ("
+      +(sm.n_with_any_responder!=null?sm.n_with_any_responder+" with at least one responder":"")
+      +") — both methods pick every eligible target there, so the top-3 comparison does not apply."):"";
+  // patient picker over held-out primary patients (from the example + any others we can list)
+  const ex=d.example;const sel=$("ze-patient");
+  if(sel.options.length===0){
+    const ids=new Set();if(ex&&ex.patient)ids.add(String(ex.patient));
+    // also offer gained/lost ids so a researcher can open a differing example
+    for(const p of (pr.patients_gained_ids||[]))ids.add(String(p));
+    for(const p of (pr.patients_lost_ids||[]))ids.add(String(p));
+    sel.innerHTML=[...ids].map(p=>`<option value="${esc(p)}">patient ${esc(p)}</option>`).join("");
+  }
+  if(ex&&ex.patient)sel.value=String(ex.patient);
+  if(!ex||ex.available===false){$("ze-body").innerHTML="";$("ze-score-label").textContent="";$("ze-recovered").textContent=(ex&&ex.reason)||"";return;}
+  $("ze-score-label").textContent="Score shown as: "+ex.score_label;
+  const rc=ex.recovered_outcomes;
+  $("ze-recovered").innerHTML=`Patient <b>${esc(ex.patient)}</b> (${esc(ex.cancer_type||"")}), budget ${esc(ex.budget)}. `+
+    `Learned top-3 ${rc.learned_recovered_a_responder?"<b>recovered</b>":"did not recover"} a measured responder; `+
+    `binding-only top-3 ${rc.binding_recovered_a_responder?"<b>recovered</b>":"did not recover"} one.`;
+  $("ze-body").innerHTML=zeRows(ex);
+  $("ze-trace-note").textContent="Each row traces to its Zhao 2026 S1 worksheet row and peptide id. Measured ELISPOT outcomes are read only to score; they are never a ranking input.";
+}
+$("side-zhao").addEventListener("click",()=>openZhaoEval());
+$("ze-patient").addEventListener("change",e=>openZhaoEval(e.target.value));
 $("go-demo").addEventListener("click",openDemo);$("side-demo").addEventListener("click",openDemo);
 $("go-create").addEventListener("click",startCreate);$("side-create").addEventListener("click",startCreate);
 function startCreate(){show("create");for(const id of ["new-patient","new-title","new-tumour","new-spec","new-time"])$(id).value="";$("new-syn").checked=false;$("new-patient").focus();}
@@ -431,7 +520,8 @@ for(const [id,kind] of [["u-rna","rna"],["u-display","display"],["u-tcell","tcel
 (async()=>{
   await loadList();
   const id=location.hash.slice(1);
-  if(id&&(cases.some(c=>c.case_id===id)))await openCase(id);else show("welcome");
+  if(id==="zhao-eval")await openZhaoEval();
+  else if(id&&(cases.some(c=>c.case_id===id)))await openCase(id);else show("welcome");
 })();
 </script>
 </body>
