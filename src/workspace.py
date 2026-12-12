@@ -2327,6 +2327,7 @@ class Handler(BaseHTTPRequestHandler):
             if method == "GET":
                 if not parts:
                     self._json(200, {"cases": store.list(), "published": vcase.published_examples(),
+                                     "authentic": vcase.authentic_examples(),
                                      "has_demo_model": bool(vcase.load_demo_model()),
                                      "has_real_model": bool(vcase.load_real_model()),
                                      "questions": vcase.QUESTIONS})
@@ -2359,6 +2360,18 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if parts == ["open-demo"]:
                 self._json(200, store.open_synthetic_demo().view())
+                return
+            if parts == ["open-authentic"]:
+                # Open the authentic Sahin et al., 2026 post-vaccination case through the normal page. On a
+                # clean install the licensed workbook is absent: return 200 with the documented pending steps
+                # (available:false) rather than an error, so the researcher sees exactly how to supply it.
+                import sahin2026 as _sahin
+                try:
+                    case, _report = _sahin.open_authentic(store, patient=payload.get("patient")
+                                                           or _sahin.AUTHENTIC_PATIENT)
+                    self._json(200, dict(case.view(), available=True))
+                except _sahin.WorkbookUnavailable as exc:
+                    self._json(200, exc.payload)
                 return
             if len(parts) == 2 and parts[1] == "import":
                 case = store.open(parts[0])

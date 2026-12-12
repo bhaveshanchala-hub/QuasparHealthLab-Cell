@@ -137,8 +137,10 @@ def audit_join_feasibility(case):
     score) AND the outcome side (response categories) is present to score against. Otherwise INFEASIBLE, with
     the exact missing prediction-input columns named."""
     matrix = case.evidence_matrix()
-    cand_input = case._load_input("candidates.json") or {}
-    candidates = cand_input.get("records", cand_input.get("candidates", []))
+    # Use the SAME provenance-enforced patient/specimen feature join the case page uses, so separately
+    # uploaded pretreatment features are joined the same way and a wrong-patient / wrong-specimen feature
+    # upload is rejected here exactly as it is on the page (a candidate-id match alone is never enough).
+    candidates, provenance_rejected = case.candidates_with_pretreatment_checked()
     rows, missing_binding = vc.candidate_feature_rows(candidates, case.meta.get("patient"))
 
     # which prediction inputs are present on at least one / all eligible candidates
@@ -173,6 +175,7 @@ def audit_join_feasibility(case):
             ("required_inputs_present", OrderedDict(present_any)),
             ("candidates_missing_required_binding", len(missing_binding)),
             ("missing_prediction_input_columns", missing_cols),
+            ("feature_records_rejected_on_provenance", provenance_rejected),
         ])),
         ("feasible", feasible),
     ])

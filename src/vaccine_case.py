@@ -38,6 +38,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import random
 import re
 import sys as _sys
@@ -471,14 +472,22 @@ def load_demo_model():
     return None
 
 
+def real_model_path():
+    """The on-disk path of the real model/2 artifact. An optional QHL_REAL_MODEL_PATH env override lets a
+    verification harness point every path (in-process AND a CLI subprocess) at the SAME artifact file."""
+    override = os.environ.get("QHL_REAL_MODEL_PATH")
+    return Path(override) if override else REAL_MODEL_PATH
+
+
 def load_real_model():
     """The versioned recognition model trained on documented REAL data: a shared-model/2 global fit on the
     TESLA development cohort (Wells et al., Cell 2020). Returns None on a fresh clone, where the licensed
     TESLA table and the fitted model are absent (.data-cache is git-ignored). Produce it reproducibly with:
         python src/vaccine_benchmark.py shared-model --tesla .data-cache/vaccine-feasibility-1/tesla-s4.xlsx
     A coded case loads THIS model; it never falls back to the synthetic demo model."""
-    if REAL_MODEL_PATH.exists():
-        m = json.loads(REAL_MODEL_PATH.read_text())
+    p = real_model_path()
+    if p.exists():
+        m = json.loads(p.read_text())
         if m.get("format") == REAL_MODEL_FORMAT:
             return m
     return None
@@ -487,6 +496,20 @@ def load_real_model():
 def _model_training_cohort(model):
     return (model.get("training_cohort") or model.get("trained_on")
             or model.get("fit_on") or "unspecified")
+
+
+def _retro_data_request():
+    """The smallest missing-data request for the per-target PRETREATMENT prediction inputs, naming the exact
+    fields and the join key. Delegates to sahin2026_retro so there is one source of truth; degrades to a short
+    inline message if that module is unavailable."""
+    try:
+        import sahin2026_retro as retro
+        return retro.retro_data_request()
+    except Exception:  # pragma: no cover - retro module ships alongside
+        return ("ranking comparison unavailable: a fair comparison needs the per-target pretreatment inputs "
+                "(predicted MHC binding to the patient's HLA at least, plus tumour RNA abundance), joined by "
+                "patient id + target id to the published outcome rows. Observed response categories stay "
+                "outcome-side and are read only to score.")
 
 
 def shortlist_comparison(meta, candidates, model=None, index_rows=None):
@@ -891,6 +914,19 @@ def published_examples():
     return out
 
 
+def authentic_examples():
+    """Authentic post-vaccination examples a researcher can open through the normal page. The data is licensed
+    (not bundled); each descriptor says whether the workbook is present/verified at its documented path. On a
+    clean install the example still lists, and opening it returns the documented 'pending' steps."""
+    try:
+        import sahin2026 as sh
+    except Exception:  # pragma: no cover - sahin2026 is stdlib-only, always importable in the workspace
+        return []
+    d = sh.authentic_descriptor()
+    d["kind"] = "authentic_post_vaccination"
+    return [d]
+
+
 class VaccineCase:
     def __init__(self, directory: Path):
         self.dir = Path(directory)
@@ -1049,6 +1085,70 @@ class VaccineCase:
             sc["rejected_candidate_records"] = rejected
         return sc
 
+    def coverage_report(self):
+        """Per-target eligibility for the numerical ranking comparison, using the SAME provenance-enforced
+        patient/specimen feature join the shortlist uses (and the retrospective eligibility check reuses), so
+        the join can never silently borrow another patient's or specimen's features. For each candidate it
+        reports whether the REQUIRED pretreatment binding input is present (after the verified join) and
+        whether an OBSERVED outcome is present, then says how many targets can be compared and why the rest
+        are unavailable. Post-vaccination readouts and responder-only annotations are OUTCOME-side: they are
+        read only to score a comparison, never as a prediction input, so a candidate with an outcome but no
+        pretreatment input is NOT comparable."""
+        cands, rejected = self.candidates_with_pretreatment_checked()
+        matrix = self.evidence_matrix()
+        outcome_by_cid = {}
+        for row in matrix.get("candidates", []):
+            ind = row.get("induced_after") or {}
+            has_out = (ind.get("subtype") in ("newly_detected", "amplified", "no_response")
+                       or ind.get("call") in ("positive", "negative"))
+            outcome_by_cid[row.get("candidate_id")] = (has_out, ind.get("call"), ind.get("subtype"))
+        per, reasons = [], OrderedDict()
+        n_comparable = n_with_outcome = n_scorable = 0
+        for c in cands:
+            cid = c.get("candidate_id") or c.get("candidate")
+            feat = c.get("pretreatment") or {}
+            has_binding = (_num_or_none(feat.get("predicted_binding_nm")) is not None
+                           or _num_or_none(feat.get("predicted_binding_rank")) is not None)
+            has_out, call, subtype = outcome_by_cid.get(cid, (False, None, None))
+            why = []
+            if not has_binding:
+                why.append("no pretreatment binding input after the verified patient/specimen join")
+            if not has_out:
+                why.append("no observed outcome to score against")
+            comparable = has_binding                 # ranking needs the pretreatment input, not the outcome
+            scorable = has_binding and has_out        # to SCORE the ranking we also need the outcome
+            n_comparable += 1 if comparable else 0
+            n_with_outcome += 1 if has_out else 0
+            n_scorable += 1 if scorable else 0
+            if not comparable:
+                reasons["missing_pretreatment_binding_input"] = \
+                    reasons.get("missing_pretreatment_binding_input", 0) + 1
+            per.append(OrderedDict([
+                ("candidate_id", cid), ("has_pretreatment_binding_input", has_binding),
+                ("has_observed_outcome", has_out), ("observed_outcome_call", call),
+                ("observed_outcome_subtype", subtype),
+                ("comparable_in_ranking", comparable), ("scorable", scorable),
+                ("unavailable_reasons", why)]))
+        n = len(cands)
+        out = OrderedDict([
+            ("n_candidates", n),
+            ("n_comparable", n_comparable),
+            ("n_not_comparable", n - n_comparable),
+            ("n_with_observed_outcome", n_with_outcome),
+            ("n_scorable", n_scorable),
+            ("all_comparable", n > 0 and n_comparable == n),
+            ("unavailable_reason_counts", reasons),
+            ("per_candidate", per),
+            ("outcome_is_score_only", "Observed response categories and post-vaccination readouts are read "
+             "ONLY to score a comparison; they are never a prediction input. A target with an outcome but no "
+             "pretreatment input is not comparable."),
+        ])
+        if rejected:
+            out["rejected_records"] = rejected
+        if n_comparable < n:
+            out["data_request"] = _retro_data_request()
+        return out
+
     # ---- lock (write-once) ----
     def lock_path(self):
         return self.dir / "shortlist-lock.json"
@@ -1089,6 +1189,7 @@ class VaccineCase:
             ("meta", self.meta),
             ("matrix", self.evidence_matrix()),
             ("shortlist", self.shortlist()),
+            ("coverage", self.coverage_report()),
             ("locked", self.lock_path().exists()),
             ("lock", json.loads(self.lock_path().read_text()) if self.lock_path().exists() else None),
         ])
@@ -1170,6 +1271,24 @@ class VaccineCaseStore:
                 ("specimen_type", m.get("specimen_type")), ("collection_time", "not stated (retrospective)"),
                 ("origin", "published_real"), ("published_key", key), ("synthetic", False),
                 ("source", m.get("source")), ("created", _now()),
+            ])
+            self._write_meta(meta)
+        return self.open(case_id)
+
+    def open_authentic_sahin(self, patient, source=None, title=None):
+        """Open (or re-open) the authentic Sahin et al., 2026 post-vaccination case for one patient. Coded and
+        real (not synthetic). One case history per patient; the caller imports candidates/prepost."""
+        case_id = f"sahin2026-{_slug(patient)}"
+        if not (self._case_dir(case_id) / "meta.json").exists():
+            meta = OrderedDict([
+                ("format", FORMAT), ("case_id", case_id), ("patient", patient),
+                ("title", title or f"Sahin et al., Nature 2026 — patient {patient}"),
+                ("description", "Authentic published post-vaccination case imported from the licensed "
+                                "Supplementary Data 1 workbook (git-ignored; never committed)."),
+                ("tumour_type", "breast cancer (vaccinated)"), ("specimen", f"{patient} PBMC"),
+                ("specimen_type", "PBMC"), ("collection_time", "post-vaccination (see source)"),
+                ("origin", "coded"), ("synthetic", False), ("source", source),
+                ("specimen_relationships", []), ("created", _now()),
             ])
             self._write_meta(meta)
         return self.open(case_id)

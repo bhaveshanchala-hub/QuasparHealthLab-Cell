@@ -34,6 +34,13 @@ python src/vaccine_case.py write-examples     # (re)write the coded SYNTHETIC ex
    Hover/read a cell to see the assay, specimen, time point and the citation behind it.
 3. The numerical shortlist is **withheld** here ("not shown") because a published case carries no per-candidate
    pretreatment-input table — the evidence is still fully shown, only the ranking is withheld.
+3b. Under **Authentic post-vaccination (real)**, click **Sahin et al., Nature 2026 — patient P5** (shown with
+   a *workbook verified* badge when the licensed workbook is in place). It opens **20 vaccinated targets** with
+   their authentic observed outcomes (2 newly detected, 1 amplified, 17 no response); row **78** is
+   `SAHIN2026-P5-SP100-H317Q` (no response). The coverage line reads **0 of 20 comparable** — the published
+   table has outcomes but no per-target pretreatment inputs — so the ranking comparison stays unavailable with
+   the exact missing-data request one click away. On a clean install without the workbook, the same click
+   shows the documented **pending** steps instead of inventing anything.
 4. Click **Synthetic demo** in the sidebar. This clearly-synthetic case has pretreatment inputs, so the
    **shortlist comparison** renders: the binding-only top 3, the QHL recognition top 3, and which candidate
    **moved into / out of** the top three, with the factors behind the order and a calibration note (it is a
@@ -106,29 +113,70 @@ and the paired pre/post outcome — is in **`experiments/vaccine-induced-1/partn
 without inventing data.
 
 - **Source.** Sahin et al., Nature 2026, DOI `10.1038/s41586-025-10004-2`, Supplementary Data 1, sheet
-  `n=251 targets`. That workbook is licensed/publisher-hosted and is **not** bundled here, nor reachable from
-  the CI network — a fresh clone has no Sahin data.
+  `n=251 targets` (workbook SHA-256 `87af2b42…4eea15d2`). That workbook is licensed/publisher-hosted and is
+  **not** bundled here, nor reachable from the CI network — a fresh clone has no Sahin data.
+- **Real layout (confirmed against the workbook).** One row per vaccinated target (patient × gene ×
+  substitution). The **ex vivo** response category is a column (`Ex-vivo response`: `de novo response` /
+  `amplified response` / `no response`); the **post-IVS** readouts are *separate* columns (CD4 / CD8 / best)
+  and are never folded into the ex-vivo call. Patient id is `Patient ID in paper`.
 - **Reproducible import.** The import records the workbook SHA-256, reads the named sheet (`xlsx` or a `TSV`
-  export) with no third-party dependency, and tags every row with its exact 1-based source row. It **refuses**
-  to emit a case unless the *ex vivo* totals reconcile to the published figures: **14 patients, 251 targets,
-  41 newly detected, 2 amplified, 208 no response**. The **post-IVS** assay is counted and kept separate,
-  never folded into the ex-vivo induced call.
-- **What a researcher sees.** Open one published patient and each vaccinated target is a row whose
-  *induced-after* cell carries the authors' category (newly detected / amplified / no response) with the
-  citation, sheet location, and the exact source row — so every result traces back to the publication. The
-  three display/recognition questions stay **unknown** (there is no tumour-RNA, immunopeptidomics or
-  pre-vaccination assay in this table), never silently filled.
+  export) with no third-party dependency, and tags every row with its exact **physical** worksheet row. It
+  **refuses** to emit a case unless the ex-vivo totals reconcile to the published figures: **14 patients,
+  251 targets, 41 newly detected (de novo), 2 amplified, 208 no response**.
+- **Open the authentic patient through the normal page.** On a clean install with the workbook in place, the
+  `/vaccine-cases` sidebar lists **"Authentic post-vaccination (real)"** with a *workbook verified* / *workbook
+  needed* badge. One click opens **patient P5** — **20 targets, 2 newly detected, 1 amplified, 17 no
+  response** — with no developer-specific path. Each vaccinated target is a row whose *induced-after* cell
+  carries the authors' category with the citation, sheet location and the exact source row; e.g. **physical
+  worksheet row 78 → `SAHIN2026-P5-SP100-H317Q`, no response**. The three display/recognition questions stay
+  **unknown** (there is no tumour-RNA, immunopeptidomics or pre-vaccination assay in this table), never
+  silently filled. CLI equivalent: `python src/sahin2026.py import --authentic --work-dir <wd>`.
+- **Clean install, no workbook.** The example still lists; clicking it returns the documented **pending**
+  state (available:false) with the steps to supply the workbook and the smallest data request — the four
+  questions are not shown because nothing was imported, and nothing is invented.
 - **No licensed data? The pipeline still runs.** `python src/sahin2026.py fixture --work-dir <wd>` builds a
-  clearly-SYNTHETIC case with the exact published totals so CI exercises import + reconciliation + case-open
-  with no licensed data, and `reconcile --fixture` is run in CI.
+  clearly-SYNTHETIC case (patient ids `BC01…BC14`, never `P1…P14`) with the exact published totals so CI
+  exercises import + reconciliation + case-open with no licensed data, and `reconcile --fixture` is run in CI.
 
 **If the real workbook is unavailable, this is the smallest data request** (`python src/sahin2026.py
 data-request`): Supplementary Data 1, sheet `n=251 targets` (xlsx or TSV), placed at
-`.data-cache/vaccine-induced-1/sahin2026-suppl-data-1.xlsx`, with columns — **patient id; vaccinated target
-id; assay (ex vivo vs post-IVS); response category (newly detected / amplified / no response)**; optional for
-display: gene, HLA allele, peptide. Header names can be overridden with a `--colmap` JSON file. Then:
-`python src/sahin2026.py import --xlsx <that file> --work-dir <wd>`. Until then the screen reads
-**"ranking comparison unavailable / published case pending"** and names exactly these missing columns.
+`.data-cache/vaccine-induced-1/sahin2026-suppl-data-1.xlsx` (SHA-256 `87af2b42…4eea15d2`), with columns —
+**patient id (`Patient ID in paper`); gene; amino-acid substitution; ex vivo response category
+(`de novo response` / `amplified response` / `no response`)**; optional for display: `Type of Cells`,
+`Mean Spot Count`, HLA restriction, minimal epitope; the post-IVS columns are kept as a separate assay.
+Header names can be overridden with a `--colmap` JSON file. Then: `python src/sahin2026.py import --authentic
+--work-dir <wd>`. Until then the screen reads **"authentic published case pending"** and names exactly these
+columns.
+
+### Which weights the researcher actually gets (deliverable: prove it)
+
+`src/vaccine_weights_proof.py` proves that the shortlist a researcher sees is produced by **one** versioned
+artifact — the TESLA-trained recognition ranker (`qhl-vaccine-benchmark-model/2`) — on the page, on the CLI,
+and in the exported lock, and that no held-out outcome can move it. `python src/vaccine_weights_proof.py prove
+--work-dir <wd>` reports the model **provenance** (training cohort = the TESLA development cohort, Wells et
+al., Cell 2020; endpoint = existing per-candidate recognition, *not* patient benefit; the feature definitions;
+the learned weights; and the artifact content hash), runs **one** eligible coded case through all three
+surfaces, and checks that **every candidate score and the final top three agree** across them and that
+**flipping the held-out outcomes leaves the saved weights, the scores and the picks unchanged**. The learned
+weights are a frozen research artifact under `.data-cache/` (git-ignored) and are reported only at runtime —
+never committed. On a clean install with no licensed TESLA artifact, the proof writes a clearly-labelled
+*deterministic* model/2 to the artifact path so the three surfaces still demonstrably read one identical file,
+and marks real-model verification **pending**, naming the missing dependency
+(`.data-cache/vaccine-feasibility-1/tesla-s4.xlsx`, then `vaccine_benchmark.py shared-model --tesla …`).
+
+### Can we compare this patient? (coverage / eligibility)
+
+The case page, the coverage report and the retrospective eligibility check all use the **same**
+provenance-enforced patient/specimen feature join (`candidates_with_pretreatment_checked`), so a feature
+record for another patient — or on a specimen not declared for the case — is **rejected**, never borrowed on a
+candidate-id match. The page's shortlist panel answers *"can we compare this patient?"*: how many targets can
+be placed in the numerical ranking (they carry the required pretreatment binding input), how many have an
+observed outcome, how many are both, and — for the rest — *why* (missing pretreatment input). Observed
+response categories and post-vaccination readouts are read **only to score** a comparison; they are never a
+prediction input, so a target with an outcome but no pretreatment input is **not comparable**. For Sahin P5
+this reads **0 of 20 comparable** (the published table has outcomes but no per-target pretreatment inputs), so
+the authentic observed outcomes are shown now while the ranking comparison stays unavailable, with the
+smallest missing-data request (the exact join fields) one click away.
 
 ## One honest retrospective test of the vaccine question
 
@@ -166,11 +214,14 @@ the response category stays outcome-side.
 | `experiments/vaccine-case-1/evidence-index.json` | The synthetic retrieval index for the demonstration. |
 | `experiments/vaccine-case-1/examples/*.json` | Coded SYNTHETIC example import files (rna, display, tcell, prepost, candidates). |
 | `src/vaccine_case.py` | The case engine (store, matrix, shortlist, lock, export) and its CLI. |
-| `src/sahin2026.py` | Reproducible importer for the Sahin et al., Nature 2026 post-vaccination table (workbook hash, named-sheet read, ex-vivo reconciliation, per-row provenance, post-IVS kept separate; `reconcile`/`import`/`fixture`/`data-request`). |
-| `tests/test_sahin2026.py` | 9 regression tests (named-sheet reader, reconciliation, provenance, ex-vivo/post-IVS split, open-patient trace-to-source-row, refusal + data request). |
-| `src/sahin2026_retro.py` | The honest retrospective-test module: pre-registration, join-feasibility audit (real product path), retrieval exclusion, smallest data request. |
+| `src/sahin2026.py` | Reproducible importer for the Sahin et al., Nature 2026 post-vaccination table in its real **columnar** schema (workbook hash, named-sheet read, ex-vivo reconciliation, physical-row provenance, post-IVS kept separate, openable authentic P5; `reconcile`/`import --authentic`/`fixture`/`data-request`/`status`). |
+| `tests/test_sahin2026.py` | 11 regression tests (named-sheet reader + physical source rows, reconciliation, provenance, ex-vivo/post-IVS split, open-patient trace-to-source-row, refusal + data request, and a workbook-gated full+P5 reconcile and row-78 check that is skipped when the licensed workbook is absent). |
+| `src/vaccine_weights_proof.py` | Deliverable-2 proof: model provenance (cohort, endpoint, features, learned weights, artifact hash — runtime only), page/CLI/export-lock parity on one eligible coded case, held-out-outcome invariance; CI-safe deterministic model/2 when the licensed artifact is absent. |
+| `tests/test_vaccine_weights_proof.py` | 1 regression test (all three surfaces agree; held-out outcomes cannot move the weights, scores or picks). |
+| `src/sahin2026_retro.py` | The honest retrospective-test module: pre-registration, join-feasibility audit (the **same** provenance-enforced product join the page uses), retrieval exclusion, smallest data request. |
 | `experiments/vaccine-case-1/sahin2026-retro-plan.json` | The retrospective pre-registration (eligible pool, endpoint, mapping, budget 3, baseline, missing-data policy, retrieval exclusion, single locked scoring pass), committed before any outcome join. |
 | `tests/test_sahin2026_retro.py` | 6 regression tests (pre-registration complete, retrieval exclusion, Sahin fixture infeasible + exact missing columns, positive control feasible, data request). |
-| `src/vaccine_cases.html` | The `/vaccine-cases` page. |
+| `tests/test_vaccine_part3.py` | 4 regression tests (wrong-patient feature upload rejected on page + in retro audit; correctly-scoped feature joins; partially-labelled patient withholds ranking and coverage explains; outcome-without-input is not comparable). |
+| `src/vaccine_cases.html` | The `/vaccine-cases` page (published + authentic examples, coverage line, pending state). |
 | `tests/test_vaccine_case.py` | 27 regression tests (matrix, guards, invariants, decision metric, export, defensible response labels, real-vs-synthetic model selection, provenance-before-join, case↔CLI parity). |
 | `tests/browser_vaccine_case.cjs` | Optional Playwright walkthrough (clean install → published → demo → lock → export → guard → restart). |

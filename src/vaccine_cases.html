@@ -50,6 +50,8 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
   </div>
   <h3 style="margin:8px 0 2px">Published examples (real)</h3>
   <ul class="caselist" id="publist" style="max-height:24vh"></ul>
+  <h3 style="margin:8px 0 2px">Authentic post-vaccination (real)</h3>
+  <ul class="caselist" id="authlist" style="max-height:20vh"></ul>
   <h3 style="margin:8px 0 2px">My cases</h3>
   <ul class="caselist" id="caselist"></ul>
 </aside>
@@ -63,6 +65,21 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
       <div class="panel"><h2>Create a coded case</h2><p>Start your own case for one patient, then import coded tumour-RNA, surface-display, T-cell and (optionally) paired pre/post files. No names leave this machine.</p><button class="primary big" id="go-create" type="button">Create a case</button></div>
     </div>
     <p class="fine">Research use only; not a treatment recommendation.</p>
+  </section>
+
+  <section id="pending" hidden>
+    <h1 id="pend-title">Authentic published case — pending</h1>
+    <div class="panel">
+      <p id="pend-onscreen" style="font-weight:600"></p>
+      <p class="fine" id="pend-reason"></p>
+      <h2>To open the authentic example</h2>
+      <ol id="pend-steps" class="fine"></ol>
+      <p class="fine" id="pend-source"></p>
+      <details style="margin-top:8px"><summary>Smallest missing-data request (exact fields)</summary>
+        <pre class="mono" id="pend-request" style="white-space:pre-wrap;font-size:12px"></pre>
+      </details>
+    </div>
+    <p class="fine">Research use only; not a treatment recommendation. The licensed workbook is never committed; this folder is git-ignored.</p>
   </section>
 
   <section id="create" hidden>
@@ -123,6 +140,7 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
 
     <div class="panel" id="p-shortlist">
       <h2>Shortlist: QHL recognition ranking vs binding only</h2>
+      <div id="coverage-body" class="fine" style="margin-bottom:8px"></div>
       <div id="shortlist-body"></div>
     </div>
 
@@ -140,7 +158,7 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
 "use strict";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-let cases = [], published = [], hasDemoModel = false, current = null, view = null;
+let cases = [], published = [], authentic = [], hasDemoModel = false, current = null, view = null;
 
 function toast(text){const t=$("toast");t.textContent=text;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,3500);}
 function showError(text){const e=$("err");e.textContent=text||"";e.hidden=!text;if(text)e.scrollIntoView({block:"nearest"});}
@@ -151,17 +169,26 @@ async function api(path,opts={}){
   if(!res.ok)throw new Error(body.error||("HTTP "+res.status));
   return body;
 }
-function show(section){for(const s of ["welcome","create","case"])$(s).hidden=s!==section;}
+function show(section){for(const s of ["welcome","pending","create","case"])$(s).hidden=s!==section;}
 
 async function loadList(){
   const data=await api("/api/vaccine-cases");
-  cases=data.cases||[];published=data.published||[];hasDemoModel=!!data.has_demo_model;
+  cases=data.cases||[];published=data.published||[];authentic=data.authentic||[];hasDemoModel=!!data.has_demo_model;
   const pub=$("publist");pub.innerHTML="";
   for(const p of published){
     const li=document.createElement("li");const b=document.createElement("button");b.type="button";
     b.setAttribute("aria-current",current==="published-"+slug(p.key)?"true":"false");
     b.innerHTML=`<span class="t">${esc(p.label)}</span><span class="s">${esc(p.cancer_type||"")} · real published</span>`;
     b.addEventListener("click",()=>openPublished(p.key));li.appendChild(b);pub.appendChild(li);
+  }
+  const auth=$("authlist");auth.innerHTML="";
+  if(!authentic.length)auth.innerHTML='<li class="fine">None available.</li>';
+  for(const a of authentic){
+    const li=document.createElement("li");const b=document.createElement("button");b.type="button";
+    b.setAttribute("aria-current",current==="sahin2026-"+slug(a.patient)?"true":"false");
+    const status=a.workbook_verified?'<span class="tag ok">workbook verified</span>':'<span class="tag wait">workbook needed</span>';
+    b.innerHTML=`<span class="t">${esc(a.label)}</span><span class="s">${esc(a.cancer_type||"")} · ${status}</span>`;
+    b.addEventListener("click",()=>openAuthentic(a.patient));li.appendChild(b);auth.appendChild(li);
   }
   const ul=$("caselist");ul.innerHTML="";
   if(!cases.length)ul.innerHTML='<li class="fine">No cases yet.</li>';
@@ -197,6 +224,27 @@ async function openDemo(){
   catch(e){toast(e.message);}
   await loadList();
 }
+async function openAuthentic(patient){
+  showError("");
+  try{
+    const v=await api("/api/vaccine-cases/open-authentic",{method:"POST",body:JSON.stringify({patient})});
+    // On a clean install the licensed workbook is absent: the server answers 200 with a documented
+    // pending payload (available:false) instead of a case view.
+    if(v&&v.available===false){current=null;renderPending(v);await loadList();return;}
+    current=v.meta.case_id;try{history.replaceState(null,"","#"+current);}catch(e){}render(v);
+  }catch(e){toast(e.message);}
+  await loadList();
+}
+function renderPending(p){
+  show("pending");
+  $("pend-onscreen").textContent=p.on_screen||"Authentic published case pending.";
+  $("pend-reason").textContent=p.reason||"";
+  const ol=$("pend-steps");ol.innerHTML="";
+  for(const s of (p.steps||[])){const li=document.createElement("li");li.textContent=s;ol.appendChild(li);}
+  const src=p.source||{};
+  $("pend-source").innerHTML=src.citation?("Source: "+esc(src.citation)+(src.doi?` · <span class="mono">${esc(src.doi)}</span>`:"")):"";
+  $("pend-request").textContent=(typeof p.data_request==="string")?p.data_request:JSON.stringify(p.data_request||{},null,1);
+}
 
 function tile(k,v){return `<div class="tile"><div class="v">${esc(v==null||v===""?"–":v)}</div><div class="k">${esc(k)}</div></div>`;}
 
@@ -215,7 +263,7 @@ function render(v){
   $("meta-source").innerHTML=src?("Source: "+esc(src.citation||src.doi||JSON.stringify(src))+(src.doi?` · <span class="mono">${esc(src.doi)}</span>`:"")):
     (m.origin==="published_real"?"":"No study source declared for this case.");
   $("p-import").hidden=(m.origin==="published_real");
-  renderImport(v);renderMatrix(v);renderShortlist(v);renderLock(v);
+  renderImport(v);renderMatrix(v);renderCoverage(v);renderShortlist(v);renderLock(v);
 }
 
 function renderImport(v){
@@ -269,6 +317,21 @@ function renderMatrix(v){
   $("rejected").hidden=!rej.length;
   if(rej.length)$("rejected").innerHTML=`<div class="warnbox"><b>Refused records (${rej.length}).</b> These were not used, so they cannot silently create a conclusion:<ul>`+
     rej.map(r=>`<li><span class="mono">${esc(r.candidate_id||"—")}</span> · <b>${esc(r.reason)}</b> — ${esc(r.detail||"")}</li>`).join("")+`</ul></div>`;
+}
+
+function renderCoverage(v){
+  const c=v.coverage||{};const b=$("coverage-body");
+  if(!c||!c.n_candidates){b.innerHTML="";return;}
+  let h=`<b>Can we compare this patient?</b> ${c.n_comparable} of ${c.n_candidates} target(s) can be placed in the numerical ranking`+
+    ` (they carry the required pretreatment input); ${c.n_with_observed_outcome} have an observed outcome, ${c.n_scorable} are both comparable and scorable.`;
+  if(c.n_not_comparable){
+    const reasons=c.unavailable_reason_counts||{};
+    const parts=Object.keys(reasons).map(k=>`${reasons[k]} × ${esc(k.replace(/_/g," "))}`);
+    h+=` <b>${c.n_not_comparable} unavailable:</b> ${parts.join("; ")||"missing inputs"}.`;
+  }
+  h+=` <span class="fine">Observed outcomes are read only to score a comparison — never as a prediction input.</span>`;
+  if(c.data_request){h+=`<details style="margin-top:6px"><summary>Smallest missing-data request (exact join fields)</summary><pre class="mono" style="white-space:pre-wrap;font-size:12px">${esc(c.data_request)}</pre></details>`;}
+  b.innerHTML=h;
 }
 
 function renderShortlist(v){

@@ -102,8 +102,11 @@ jobs:
           python tests/test_vaccine_case.py
           python tests/test_sahin2026.py
           python tests/test_sahin2026_retro.py
+          python tests/test_vaccine_part3.py
+          python tests/test_vaccine_weights_proof.py
           python src/vaccine_case.py benchmark > /dev/null
           python src/sahin2026.py reconcile --fixture > /dev/null
+          QHL_REAL_MODEL_PATH="$RUNNER_TEMP/wp-model.json" python src/vaccine_weights_proof.py prove --work-dir "$RUNNER_TEMP/wp" > /dev/null
           python tests/install_check.py --fresh
 
   optional-encoder:
