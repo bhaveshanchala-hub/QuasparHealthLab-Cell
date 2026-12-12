@@ -67,6 +67,7 @@ import helios_display_recognition as hdr  # noqa: E402
 import helios_evidence as hev  # noqa: E402
 import helios_review as hrev  # noqa: E402
 import screen_case as sc  # noqa: E402
+import vaccine_case as vcase  # noqa: E402
 
 
 def _load_evidence2():
@@ -84,6 +85,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
 REVIEW_PAGE = Path(__file__).resolve().parent / "review.html"
 CASES_PAGE = Path(__file__).resolve().parent / "cases.html"
+VACCINE_CASES_PAGE = Path(__file__).resolve().parent / "vaccine_cases.html"
 WORK_DIR = ROOT / ".data-cache" / "workspace"
 CHECKPOINT_ROOT = ROOT / ".data-cache" / "checkpoints"
 FROZEN_VERSION = "qhl-hts002-equation-candidate-0.3.0-{equation}"
@@ -1701,9 +1703,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         workspace = self.server.workspace
         url = urllib.parse.urlsplit(self.path)
-        if url.path in ("/", "/index.html", "/review", "/cases"):
+        if url.path in ("/", "/index.html", "/review", "/cases", "/vaccine-cases"):
             nonce = secrets.token_urlsafe(16)
-            source = {"/review": REVIEW_PAGE, "/cases": CASES_PAGE}.get(url.path, PAGE)
+            source = {"/review": REVIEW_PAGE, "/cases": CASES_PAGE,
+                      "/vaccine-cases": VACCINE_CASES_PAGE}.get(url.path, PAGE)
             page = source.read_text(encoding="utf-8").replace("__NONCE__", nonce)
             policy = ("default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'unsafe-inline'; "
                       "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
@@ -1713,6 +1716,8 @@ class Handler(BaseHTTPRequestHandler):
             self._review(url, None)
         elif url.path == "/api/cases" or url.path.startswith("/api/cases/"):
             self._cases("GET", url)
+        elif url.path == "/api/vaccine-cases" or url.path.startswith("/api/vaccine-cases/"):
+            self._vaccine_cases("GET", url)
         elif url.path == "/api/state":
             with workspace.lock:
                 self._json(200, workspace.session.state())
@@ -2311,6 +2316,65 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError, WorkspaceRefused) as error:
             self._json(400, {"error": f"Could not read the request: {error}"})
 
+    # -- vaccine cases (src/vaccine_case.py) ------------------------------------------------------------------
+    def _vaccine_cases(self, method, url):
+        """Tumour-vaccine cases: open a real published example or a synthetic demo, create a coded case, import
+        tumour-RNA / T-cell evidence, see the four immune questions per candidate, compare shortlists where
+        supported, lock the picks and export. Private files live under the work dir; nothing is committed."""
+        store = self.server.vaccine_cases
+        parts = [p for p in url.path[len("/api/vaccine-cases"):].split("/") if p]
+        try:
+            if method == "GET":
+                if not parts:
+                    self._json(200, {"cases": store.list(), "published": vcase.published_examples(),
+                                     "has_demo_model": bool(vcase.load_demo_model()),
+                                     "questions": vcase.QUESTIONS})
+                elif len(parts) == 1:
+                    self._json(200, store.open(parts[0]).view())
+                elif len(parts) == 2 and parts[1] == "record":
+                    case = store.open(parts[0])
+                    data = json.dumps(case.export_record(), indent=1, default=str).encode("utf-8")
+                    name = f"{case.case_id}-vaccine-case-record.json"
+                    self._send(200, data, "application/json",
+                               [("Content-Disposition", f'attachment; filename="{name}"')])
+                else:
+                    self._json(404, {"error": "Not found"})
+                return
+            raw = self._body()
+            payload = json.loads(raw.decode("utf-8") or "{}")
+            if parts == ["create"]:
+                case = store.create(title=payload.get("title") or "Untitled case",
+                                    patient=payload.get("patient") or payload.get("title") or "patient",
+                                    tumour_type=payload.get("tumour_type", ""),
+                                    specimen=payload.get("specimen", ""),
+                                    specimen_type=payload.get("specimen_type", ""),
+                                    collection_time=payload.get("collection_time", ""),
+                                    description=payload.get("description", ""),
+                                    synthetic=bool(payload.get("synthetic")))
+                self._json(200, case.view())
+                return
+            if parts == ["open-published"]:
+                self._json(200, store.open_published(payload.get("key")).view())
+                return
+            if parts == ["open-demo"]:
+                self._json(200, store.open_synthetic_demo().view())
+                return
+            if len(parts) == 2 and parts[1] == "import":
+                case = store.open(parts[0])
+                note = case.import_json(payload.get("kind"), payload.get("data") or {})
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if len(parts) == 2 and parts[1] == "lock":
+                case = store.open(parts[0])
+                case.lock_shortlist()
+                self._json(200, case.view())
+                return
+            self._json(404, {"error": "Not found"})
+        except vcase.CaseError as error:
+            self._json(409, {"error": str(error)})
+        except (ValueError, UnicodeDecodeError) as error:
+            self._json(400, {"error": f"Could not read the request: {error}"})
+
     def _receive_archive(self, folder):
         """Stream the request body to a file in the local work folder, hashing it on the way. Nothing else."""
         import hashlib
@@ -2395,6 +2459,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/api/cases" or url.path.startswith("/api/cases/"):
             self._cases("POST", url)
+            return
+        if url.path == "/api/vaccine-cases" or url.path.startswith("/api/vaccine-cases/"):
+            self._vaccine_cases("POST", url)
             return
         if url.path.startswith("/api/review/"):
             try:
@@ -2490,6 +2557,7 @@ def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=
     server.cases = sc.CaseStore(Path(work_dir) / "cases", bundle)
     if site:
         server.cases.set_site(site)
+    server.vaccine_cases = vcase.VaccineCaseStore(Path(work_dir) / "vaccine-cases")
     return server
 
 
