@@ -165,6 +165,38 @@ class CasePagePayloadReal(unittest.TestCase):
             self.assertIn("worksheet row", row["source"])
 
 
+class ExploratoryDiagnostics(unittest.TestCase):
+    """Part 1: the exploratory diagnostics are internally consistent and scored from the FROZEN selections."""
+
+    def test_diagnostics_are_consistent_on_synthetic_cohort(self):
+        r = ze.run_evaluation(targets=_cohort())
+        d = r["exploratory_diagnostics"]
+        pr = r["primary_result"]
+        n = pr["denominator_patients_gt3_eligible"]
+        self.assertEqual(d["denominator_primary_patients"], n)
+        # no-responder + with-responder partitions the primary patients
+        self.assertEqual(d["patients_with_no_responsive_target"]
+                         + d["patients_with_at_least_one_responsive_target"], n)
+        # forced-win + decidable partitions the with-responder patients
+        self.assertEqual(d["patients_any_three_selections_recover"]
+                         + d["patients_where_a_different_three_could_change_coverage"],
+                         d["patients_with_at_least_one_responsive_target"])
+        # uniform-random coverage is a probability
+        self.assertTrue(0.0 <= d["uniform_random_expected_coverage_at_3"] <= 1.0)
+        # identical-set count never exceeds the denominator
+        self.assertLessEqual(d["identical_selected_sets_learned_vs_binding"], n)
+
+    def test_scoring_reads_frozen_selections_not_a_rerank(self):
+        # coverage must equal the number of frozen top-3 lists containing a responder
+        targets = _cohort()
+        r = ze.run_evaluation(targets=targets)
+        by_row = {t["source_row"]: t for t in targets}
+        frozen = r["frozen_picks_before_scoring"]
+        cov_l = sum(1 for s in frozen.values() if any(by_row[x]["responder"] for x in s["learned_top3"]))
+        n = r["primary_result"]["denominator_patients_gt3_eligible"]
+        self.assertAlmostEqual(r["primary_result"]["coverage_at_3_learned"], cov_l / n, places=6)
+
+
 @unittest.skipUnless(HAVE_XLSX, "licensed Zhao workbook not present")
 class RealRun(unittest.TestCase):
     def test_real_run_reproduces_and_is_a_negative_result(self):
@@ -175,6 +207,21 @@ class RealRun(unittest.TestCase):
         # committed pre-registration => the learned ranking does NOT meet the improvement bar
         self.assertFalse(pr["decision_show_learned_by_default"])
         self.assertFalse(pr["ci_excludes_zero"])
+
+    def test_exploratory_diagnostics_reproduce_the_independent_audit(self):
+        d = ze.run_evaluation()["exploratory_diagnostics"]
+        self.assertEqual(d["total_eligible_targets_primary"], 585)
+        self.assertEqual(d["patients_with_no_responsive_target"], 53)
+        self.assertEqual(d["patients_with_at_least_one_responsive_target"], 27)
+        self.assertEqual(d["patients_any_three_selections_recover"], 6)
+        self.assertEqual(d["patients_where_a_different_three_could_change_coverage"], 21)
+        self.assertAlmostEqual(d["uniform_random_expected_coverage_at_3"], 0.2479, places=4)
+        self.assertEqual(d["identical_selected_sets_learned_vs_binding"], 22)
+        self.assertEqual(d["total_responsive_targets_recovered_learned"], 33)
+        self.assertEqual(d["total_responsive_targets_recovered_binding"], 34)
+        # the direction the note describes: learned covers MORE patients but recovers FEWER total responders
+        self.assertGreater(d["total_responsive_targets_recovered_binding"],
+                           d["total_responsive_targets_recovered_learned"])
 
 
 if __name__ == "__main__":

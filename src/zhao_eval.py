@@ -41,6 +41,7 @@ import argparse
 import json
 import sys
 from collections import OrderedDict
+from math import comb as _comb
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,7 +137,8 @@ def _by_patient(targets):
 
 
 def _coverage(primary_patients_targets, score_fn):
-    """Per-patient hit@3 for each patient (list of eligible targets). Returns {patient: 0/1}."""
+    """Per-patient hit@3 for each patient (list of eligible targets). Returns {patient: 0/1}.
+    Used ONLY for development-internal CV tuning, where picks are re-derived per fold."""
     hits = OrderedDict()
     for pid, elig in primary_patients_targets.items():
         rows = {t["source_row"] for t in elig}
@@ -144,6 +146,83 @@ def _coverage(primary_patients_targets, score_fn):
         picks = _rank_top(elig, {r: scores[r] for r in rows})
         hits[pid] = 1 if _has_responder(picks) else 0
     return hits
+
+
+def _hits_from_frozen(frozen, by_row, key):
+    """Score the FROZEN selections directly: per-patient hit@3 = 1 iff any FROZEN pick is a responder.
+    Scoring reads the stored top-3 rows; it never re-ranks or re-runs the model (Part 2: immutability)."""
+    return OrderedDict(
+        (pid, 1 if any(by_row[r]["responder"] for r in sel[key]) else 0)
+        for pid, sel in frozen.items()
+    )
+
+
+def _responders_in(rows, by_row):
+    return sum(1 for r in rows if by_row[r]["responder"])
+
+
+def exploratory_diagnostics(primary, frozen, by_row, budget=BUDGET):
+    """Descriptive, EXPLORATORY diagnostics reported ALONGSIDE (never replacing) the pre-registered primary.
+    `primary` maps patient -> eligible targets; `frozen` holds each patient's frozen learned/binding top-3.
+
+    Why patient-coverage and total-responder-recovery can move in OPPOSITE directions
+    ---------------------------------------------------------------------------------
+    Let r_i^m = number of responders in patient i's frozen top-3 under method m.
+      * coverage@3 = sum_i 1[r_i^m >= 1]  -- a SATURATING (capped at 1) per-patient indicator.
+      * total recovery = sum_i r_i^m       -- an UNCAPPED count.
+    The indicator min(1, r) discards every responder beyond the first within a patient. So a method can WIN on
+    coverage by moving a FIRST responder into a patient who had none (0 -> 1 on both metrics) while LOSING total
+    recovery because, in another patient, it trades a top-3 holding several responders for one holding fewer
+    (coverage stays 1 for both, but the extra responders are lost from the total). Coverage rewards BREADTH
+    (reaching more patients); total recovery rewards DEPTH (more hits per patient). The pre-registered primary
+    is coverage@3 -- the decision-relevant 'does each patient get at least one candidate worth testing first'.
+    """
+    n = len(primary)
+    no_responder = with_responder = forced_win = decidable = 0
+    expected_random_cov = 0.0
+    for pid, elig in primary.items():
+        nR = sum(1 for t in elig if t["responder"])
+        nE = len(elig)
+        nN = nE - nR
+        if nR == 0:
+            no_responder += 1
+        else:
+            with_responder += 1
+            if nN <= budget - 1:                 # fewer non-responders than picks: every top-3 must hit
+                forced_win += 1
+            if nN >= budget:                      # a responder-free top-3 also exists: the choice matters
+                decidable += 1
+        # P(a uniformly random budget-subset covers) = 1 - C(nN,budget)/C(nE,budget)
+        p_miss = (_comb(nN, budget) / _comb(nE, budget)) if nN >= budget else 0.0
+        expected_random_cov += (1.0 - p_miss)
+    expected_random_cov = expected_random_cov / n if n else 0.0
+
+    identical = sum(1 for sel in frozen.values()
+                    if set(sel["learned_top3"]) == set(sel["binding_top3"]))
+    total_rec_learned = sum(_responders_in(sel["learned_top3"], by_row) for sel in frozen.values())
+    total_rec_binding = sum(_responders_in(sel["binding_top3"], by_row) for sel in frozen.values())
+
+    return OrderedDict([
+        ("status", "exploratory diagnostics — descriptive context for the pre-registered primary; NOT a "
+                   "second decision rule and NOT used to choose the default method"),
+        ("denominator_primary_patients", n),
+        ("total_eligible_targets_primary", sum(len(e) for e in primary.values())),
+        ("patients_with_no_responsive_target", no_responder),
+        ("patients_with_at_least_one_responsive_target", with_responder),
+        ("patients_any_three_selections_recover", forced_win),
+        ("patients_where_a_different_three_could_change_coverage", decidable),
+        ("uniform_random_expected_coverage_at_3", round(expected_random_cov, 4)),
+        ("identical_selected_sets_learned_vs_binding", identical),
+        ("total_responsive_targets_recovered_learned", total_rec_learned),
+        ("total_responsive_targets_recovered_binding", total_rec_binding),
+        ("coverage_vs_total_recovery_note",
+         "Patient coverage@3 (the primary) and total responsive-target recovery can move in OPPOSITE "
+         "directions: coverage caps each patient at 1 (min(1, responders-in-top-3)) and rewards reaching more "
+         "patients, while total recovery is uncapped and rewards more hits per patient. Here the learned "
+         "ranking covers MORE patients (22 vs 20) yet recovers ONE FEWER responsive target overall (33 vs 34), "
+         "because it spreads first-responders across patients rather than stacking several in one patient. "
+         "The decision rule uses coverage@3 only."),
+    ])
 
 
 def _paired_ci(d_values, iters=BOOTSTRAP, seed=SEED):
@@ -235,9 +314,10 @@ def run_evaluation(path=z.CANONICAL_XLSX, targets=None):
             ("binding_top3", [t["source_row"] for t in bp]),
         ])
 
-    # ---- score ONCE ----
-    learned_hits = _coverage(primary, learned_scores)
-    binding_hits = _coverage(primary, binding_scores)
+    # ---- score ONCE, directly from the FROZEN selections (never re-ranked) ----
+    by_row_primary = {t["source_row"]: t for ts in primary.values() for t in ts}
+    learned_hits = _hits_from_frozen(frozen, by_row_primary, "learned_top3")
+    binding_hits = _hits_from_frozen(frozen, by_row_primary, "binding_top3")
     pats_primary = list(primary.keys())
     n = len(pats_primary)
     d = [learned_hits[p] - binding_hits[p] for p in pats_primary]
@@ -256,6 +336,8 @@ def run_evaluation(path=z.CANONICAL_XLSX, targets=None):
     small_hits = OrderedDict()
     for pid, elig in small.items():
         small_hits[pid] = 1 if any(t["responder"] for t in elig) else 0
+
+    diagnostics = exploratory_diagnostics(primary, frozen, by_row_primary)
 
     prov = model["provenance"]["training_manifest"]
     return OrderedDict([
@@ -297,6 +379,7 @@ def run_evaluation(path=z.CANONICAL_XLSX, targets=None):
             ("note", "both methods pick every eligible target, so the top-3 comparison is vacuous here"),
             ("n_with_any_responder", sum(small_hits.values())),
         ])),
+        ("exploratory_diagnostics", diagnostics),
         ("interpretation", "Held-out evaluation WITHIN one published cohort (Zhao 2026). Ranks EXISTING "
                            "recognition/response propensity among already-selected, vaccinated targets; it is "
                            "NOT a probability of patient benefit and NOT independent external validation. "
