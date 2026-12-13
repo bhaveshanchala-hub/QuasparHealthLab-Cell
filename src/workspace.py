@@ -2318,15 +2318,21 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError, WorkspaceRefused) as error:
             self._json(400, {"error": f"Could not read the request: {error}"})
 
-    # -- Zhao held-out evaluation (src/zhao_eval.py) -----------------------------------------------------------
+    # -- Zhao held-out evaluation (src/zhao_record.py; reads the IMMUTABLE record) ------------------------------
     def _vaccine_zhao_eval(self, url):
-        """The pre-registered held-out evaluation (Zhao 2026): headline coverage@3 numbers, the default method,
-        and ONE held-out example with both frozen shortlists, which outcomes they recovered, and source-row
-        traces. Degrades to the plan + 'data not present' when the licensed workbook is absent."""
+        """The pre-registered held-out evaluation (Zhao 2026), served from a persistent, fingerprinted record.
+        Opening the page, switching patients or refreshing NEVER retrains or rescores: the first request builds
+        the record once (if absent) and every request reads it. Returns the headline coverage@3 numbers, the
+        exploratory diagnostics, the default method, the neutral patient table with category filters, and one
+        selected patient's frozen shortlists with recovered outcomes and source-row traces. Degrades to the plan
+        + 'data not present' when the licensed workbook is absent."""
+        import zhao_record as zrec
         import zhao_eval as zeval
-        patient = (urllib.parse.parse_qs(url.query).get("patient") or [None])[0]
+        q = urllib.parse.parse_qs(url.query)
+        patient = (q.get("patient") or [None])[0]
+        category = (q.get("category") or [None])[0]
         try:
-            self._json(200, zeval.case_page_payload(patient=patient))
+            self._json(200, zrec.page_payload(patient=patient, category=category))
         except Exception as exc:  # pragma: no cover - importer/model guardrails return structured payloads
             self._json(200, {"available": False, "reason": f"evaluation unavailable: {exc}",
                              "plan": zeval.plan()})
