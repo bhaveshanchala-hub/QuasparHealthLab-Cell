@@ -1957,8 +1957,13 @@ class VaccineCase:
             raise CaseError("outcomes upload rejected (previous accepted record left unchanged): every row "
                             "failed validation — " + "; ".join(
                                 f"{x['candidate_id']}: {x['reason']}" for x in rejected[:8]))
-        # Surface contradictory rows (same candidate called both yes and no). These are reported at import
-        # and are also excluded from scoring (_resolve_outcomes), never silently last-wins.
+        # Contradictory rows (same candidate called both yes and no, unresolved) make the whole upload
+        # INVALID. We never silently pick a winner — not last-wins and not first-wins — and we never let a
+        # contradictory call change a result that was already saved. The upload is refused (naming the
+        # conflicted candidates) and any previously accepted outcomes record is left intact; the researcher
+        # must resolve the contradiction to one definite call per candidate and re-upload. (A single assay
+        # with one call per candidate is assumed for the pilot; genuine multi-assay disagreement is a
+        # separate, future feature, not a silent score.)
         by_cid = OrderedDict()
         for r in kept:
             cid = r.get("candidate_id") or r.get("candidate")
@@ -1968,11 +1973,16 @@ class VaccineCase:
         conflicts = [OrderedDict([("candidate_id", cid),
                                   ("calls", sorted("yes" if c else "no" for c in calls))])
                      for cid, calls in by_cid.items() if len(calls) > 1]
+        if conflicts:
+            names = ", ".join(c["candidate_id"] for c in conflicts)
+            raise CaseError(
+                "outcomes upload refused (previous accepted record left unchanged): contradictory responder "
+                f"calls for candidate(s) {names} (both yes and no). Resolve the contradiction to one definite "
+                "call per candidate and re-upload — the conflicting calls are never silently resolved to one "
+                "row, and a contradictory upload is not allowed to change an already-saved result.")
         obj = OrderedDict([("format", "qhl-vaccine-case-outcomes/1"), ("records", kept)])
         if rejected:
             obj["rejected"] = rejected
-        if conflicts:
-            obj["conflicts"] = conflicts
         res = self._store_versioned_input("outcomes.json", obj, reason=reason)
         note = ("Identical to the current accepted outcomes — nothing changed (idempotent re-import)."
                 if res["unchanged"] else
@@ -1981,11 +1991,6 @@ class VaccineCase:
                            ("version", res["version"]), ("unchanged", res["unchanged"]), ("note", note)])
         if rejected:
             out["rejected"] = rejected
-        if conflicts:
-            out["conflicts"] = conflicts
-            out["conflict_note"] = ("Candidate(s) with contradictory responder rows are reported here and "
-                                    "are EXCLUDED from scoring (treated as unknown), never silently resolved "
-                                    "to the last row.")
         return out
 
     def _resolve_outcomes(self):

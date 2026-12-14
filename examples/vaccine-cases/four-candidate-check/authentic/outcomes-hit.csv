@@ -1,0 +1,5 @@
+candidate_id,patient,specimen,responder,assay,source
+A,AUDIT1,S1,yes,Synthetic check,SYNTHETIC
+B,AUDIT1,S1,no,Synthetic check,SYNTHETIC
+C,AUDIT1,S1,no,Synthetic check,SYNTHETIC
+D,AUDIT1,S1,yes,Synthetic check,SYNTHETIC

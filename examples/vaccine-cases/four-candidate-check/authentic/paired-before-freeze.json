@@ -1,0 +1,16 @@
+{
+  "records": [
+    {
+      "candidate_id": "D",
+      "patient": "AUDIT1",
+      "specimen": "S1",
+      "prevax": 0,
+      "postvax": 8,
+      "threshold": 1,
+      "assay": "Synthetic check",
+      "source": {
+        "citation": "SYNTHETIC"
+      }
+    }
+  ]
+}

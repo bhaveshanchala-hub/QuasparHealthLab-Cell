@@ -272,13 +272,38 @@ def test_unknown_candidate_outcome_rejected():
     _assert("Z" not in case._measured_outcomes(), "Z must never reach the measured outcomes")
 
 
-def test_conflicting_outcomes_excluded_not_last_wins():
+def test_conflicting_outcomes_refused_not_last_wins():
+    # A self-contradictory outcomes upload (same candidate called both yes and no) is REFUSED, naming the
+    # conflicted candidate, and never silently resolved to one row (not last-wins, not first-wins).
     case = _frozen_four()
-    r = case.import_csv("outcomes", _fx("integrity/outcomes-conflicting.csv"))  # B yes + B no
-    _assert(r.get("conflicts"), "contradictory rows must be surfaced as conflicts")
+    try:
+        case.import_csv("outcomes", _fx("integrity/outcomes-conflicting.csv"))  # B yes + B no
+        raise AssertionError("a self-contradictory outcomes upload must be refused")
+    except vc.CaseError as e:
+        _assert("B" in str(e) and "contradictory" in str(e).lower(),
+                "the refusal must name the conflicted candidate B")
     _assert("B" not in case._measured_outcomes(),
-            "a candidate with contradictory rows must be EXCLUDED from measured outcomes, not last-wins")
-    _assert(any(c["candidate_id"] == "B" for c in case.outcome_conflicts()), "B must be listed as a conflict")
+            "nothing is stored for a refused contradictory upload (B must not be scored)")
+
+
+def test_conflicting_outcomes_do_not_change_a_saved_result():
+    # Save a valid result first, then attempt a replacement whose only change is a contradictory B repeat.
+    # The contradictory upload must be refused and the previously saved result left exactly as it was.
+    case = _frozen_four()
+    case.import_csv("outcomes", _fx("outcomes-A-unknown-B-neg-C-neg-D-pos.csv"))
+    before = dict(case._measured_outcomes())
+    conflict = ("candidate_id,patient,specimen,responder,assay\n"
+                "B,AUDIT1,S1,no,ex vivo IFN-g ELISPOT\n"
+                "C,AUDIT1,S1,no,ex vivo IFN-g ELISPOT\n"
+                "D,AUDIT1,S1,yes,ex vivo IFN-g ELISPOT\n"
+                "B,AUDIT1,S1,yes,ex vivo IFN-g ELISPOT\n")
+    try:
+        case.import_csv("outcomes", conflict)
+        raise AssertionError("a contradictory replacement must be refused")
+    except vc.CaseError:
+        pass
+    _assert(dict(case._measured_outcomes()) == before,
+            "the previously saved outcomes result must be left unchanged by a refused contradictory upload")
 
 
 def test_wrong_patient_and_undeclared_specimen_rejected():
@@ -339,7 +364,8 @@ def main():
         test_duplicate_candidate_id_rejected_prior_intact,
         test_invalid_numeric_rejected,
         test_unknown_candidate_outcome_rejected,
-        test_conflicting_outcomes_excluded_not_last_wins,
+        test_conflicting_outcomes_refused_not_last_wins,
+        test_conflicting_outcomes_do_not_change_a_saved_result,
         test_wrong_patient_and_undeclared_specimen_rejected,
         test_idempotent_reimport_and_versioned_correction,
         test_all_rejected_upload_preserves_prior,
