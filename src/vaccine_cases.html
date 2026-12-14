@@ -107,6 +107,22 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
         <th>Measured outcome</th><th>Recovered?</th></tr></thead><tbody id="ze-body"></tbody></table></div>
       <p class="fine" id="ze-trace-note"></p>
     </div>
+    <div class="panel" id="ze-diag-model">
+      <h2>Model diagnostics <span class="fine" style="font-weight:400">— are the weights learning?</span></h2>
+      <p class="fine" id="zd-note">The learned ranker's weights, stability and integrity tests. Built once from
+        development patients only (the held-out set stays closed); the page reads the cache.</p>
+      <button class="plain" id="zd-load" type="button">Load model diagnostics</button>
+      <div id="zd-body" hidden>
+        <p class="fine" id="zd-summary"></p>
+        <div class="scroll"><table class="matrix"><thead><tr>
+          <th>Feature</th><th>Weight</th><th>Fold mean ± sd</th><th>Always zero</th>
+          <th>Δ dev-CV if removed</th><th>Unit</th></tr></thead>
+          <tbody id="zd-ftbody"></tbody></table></div>
+        <div class="tiles" id="zd-tiles" style="margin-top:8px"></div>
+        <p class="fine" id="zd-learning"></p>
+        <p class="fine" id="zd-immut"></p>
+      </div>
+    </div>
     <p class="fine">Held-out evaluation within one published cohort; a rank of existing recognition/response
       propensity, not a probability of patient benefit and not independent external validation.</p>
   </section>
@@ -629,6 +645,43 @@ async function openZhaoEval(patient,category){
   $("ze-trace-note").textContent="Each row traces to its Zhao 2026 S1 worksheet row and peptide id. Measured ELISPOT outcomes are read only to score; they are never a ranking input.";
 }
 $("side-zhao").addEventListener("click",()=>openZhaoEval());
+
+let zdLoaded=false;
+async function loadZhaoDiag(){
+  const btn=$("zd-load");btn.disabled=true;btn.textContent="Loading… (first build may take ~30s)";
+  let d;try{d=await api("/api/vaccine-zhao-diag");}catch(e){toast(e.message);btn.disabled=false;btn.textContent="Load model diagnostics";return;}
+  if(!d.available){$("zd-note").textContent=d.reason||"Model diagnostics unavailable.";btn.hidden=true;return;}
+  btn.hidden=true;$("zd-body").hidden=false;zdLoaded=true;
+  const tc=d.training_cohort||{};
+  $("zd-summary").textContent="Model "+d.model_format+" — endpoint "+d.endpoint+". Trained on "+
+    tc.n_train_patients+" development patients ("+tc.n_train_targets+" targets), L2="+d.l2_selected+
+    ". Zero-weight features: "+(d.zero_weight_features||[]).join(", ")+".";
+  $("zd-ftbody").innerHTML=(d.feature_table||[]).map(r=>{
+    const fm=r.fold_mean==null?"–":Number(r.fold_mean).toFixed(3);
+    const fs=r.fold_sd==null?"":" ± "+Number(r.fold_sd).toFixed(3);
+    const dl=r.dev_cv_delta_when_removed;
+    return `<tr${r.zero_weight?' style="opacity:.55"':''}><td class="mono">${esc(r.feature)}</td>`+
+      `<td style="text-align:right">${esc(Number(r.weight).toFixed(4))}</td>`+
+      `<td style="text-align:right">${esc(fm)}${esc(fs)}</td>`+
+      `<td>${r.always_zero_across_folds?'<span class="tag neutral">always zero</span>':'–'}</td>`+
+      `<td style="text-align:right">${dl==null?"–":esc(Number(dl).toFixed(4))}</td>`+
+      `<td class="fine">${esc(r.unit||"")}</td></tr>`;}).join("");
+  const tv=d.train_vs_validation||{};const b=d.baselines||{};
+  $("zd-tiles").innerHTML=[
+    tile("dev train coverage@3",tv.dev_train_coverage_at_3),
+    tile("dev validation coverage@3",tv.dev_validation_coverage_at_3),
+    tile("overfitting gap",tv.overfitting_gap),
+    tile("held-out learned",b.held_out_learned_coverage_at_3),
+    tile("held-out binding",b.held_out_binding_coverage_at_3),
+    tile("dev uniform-random",b.dev_uniform_random_expected_coverage_at_3),
+  ].join("");
+  const lt=d.learning_test||{};const it=d.immutability_test||{};
+  $("zd-learning").textContent="Learning test: "+lt.verdict+" (L2 distance real vs permuted labels "+
+    lt.l2_distance_real_vs_permuted+", full vs disjoint half "+lt.l2_distance_full_vs_half+").";
+  $("zd-immut").textContent="Immutability test: "+it.verdict+" — "+it.patients_checked+
+    " held-out patients checked; flipping every outcome left all frozen selections unchanged.";
+}
+$("zd-load").addEventListener("click",loadZhaoDiag);
 
 const tgBool=v=>v===true?"yes":(v===false?"no":"–");
 async function openTG4050(patient){

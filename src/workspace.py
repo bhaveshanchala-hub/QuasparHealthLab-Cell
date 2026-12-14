@@ -1722,6 +1722,8 @@ class Handler(BaseHTTPRequestHandler):
             self._vaccine_zhao_eval(url)
         elif url.path == "/api/vaccine-tg4050":
             self._vaccine_tg4050(url)
+        elif url.path == "/api/vaccine-zhao-diag":
+            self._vaccine_zhao_diag(url)
         elif url.path == "/api/state":
             with workspace.lock:
                 self._json(200, workspace.session.state())
@@ -2352,6 +2354,17 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, tg.page_payload(patient=patient))
         except Exception as exc:  # pragma: no cover - importer guardrails return structured payloads
             self._json(200, {"available": False, "reason": f"TG4050 measurements unavailable: {exc}"})
+
+    def _vaccine_zhao_diag(self, url):
+        """Model diagnostics for the Zhao recognition ranker (Part 5): learned weights, zero-weight features,
+        weight stability across dev folds, missing-data sensitivity, dev train-vs-validation, baselines, and
+        the learning + immutability integrity tests. Built once and cached under .data-cache/ (git-ignored);
+        the page reads the cache. All refitting uses development patients only — the held-out set stays closed."""
+        import zhao_diag as zdiag
+        try:
+            self._json(200, zdiag.page_diagnostics())
+        except Exception as exc:  # pragma: no cover - guardrails return structured payloads
+            self._json(200, {"available": False, "reason": f"model diagnostics unavailable: {exc}"})
 
     # -- vaccine cases (src/vaccine_case.py) ------------------------------------------------------------------
     def _vaccine_cases(self, method, url):
