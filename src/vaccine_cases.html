@@ -54,6 +54,8 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
   <ul class="caselist" id="publist" style="max-height:24vh"></ul>
   <h3 style="margin:8px 0 2px">Authentic post-vaccination (real)</h3>
   <ul class="caselist" id="authlist" style="max-height:20vh"></ul>
+  <h3 style="margin:8px 0 2px">Authentic paired measurements (real)</h3>
+  <ul class="caselist"><li><button class="plain" id="side-tg4050" type="button"><span class="t">TG4050 ELISpot (Nat. Commun. 2026)</span><span class="s">HNSCC · baseline vs day 64</span></button></li></ul>
   <h3 style="margin:8px 0 2px">My cases</h3>
   <ul class="caselist" id="caselist"></ul>
 </aside>
@@ -107,6 +109,51 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
     </div>
     <p class="fine">Held-out evaluation within one published cohort; a rank of existing recognition/response
       propensity, not a probability of patient benefit and not independent external validation.</p>
+  </section>
+
+  <section id="tg4050" hidden>
+    <h1>TG4050 — authentic paired ELISpot measurements</h1>
+    <p class="fine" id="tg-source"></p>
+    <div id="tg-unavail" class="alert" role="alert" hidden></div>
+    <div class="panel" id="tg-recon">
+      <h2>Reconciliation of the original records</h2>
+      <p class="fine" id="tg-recon-line"></p>
+      <div class="tiles" id="tg-recon-tiles"></div>
+      <p class="fine" id="tg-recon-resp"></p>
+    </div>
+    <div class="panel" id="tg-fig3">
+      <h2>Figure 3 discrepancy <span class="fine" style="font-weight:400">— preserved, not reconciled away</span></h2>
+      <p id="tg-fig3-head" style="font-weight:600"></p>
+      <div class="scroll"><table class="matrix"><thead><tr><th>Hypothesis</th><th>Value</th><th>Verdict</th></tr></thead>
+        <tbody id="tg-fig3-body"></tbody></table></div>
+      <p class="fine" id="tg-fig3-concl"></p>
+      <details style="margin-top:6px"><summary>Exact Figure 3 legend (open-access source)</summary>
+        <p class="fine mono" id="tg-fig3-quote" style="white-space:pre-wrap"></p></details>
+    </div>
+    <div class="panel" id="tg-evidence">
+      <h2>Authentic measurements: baseline vs day 64</h2>
+      <p class="fine" id="tg-ev-summary"></p>
+      <div class="bar" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">
+        <label class="fine">Patient <select id="tg-patient"></select></label>
+      </div>
+      <div class="scroll"><table class="matrix" id="tg-ptable"><thead><tr>
+        <th>Neoantigen</th><th>Response call</th><th>Recognized before (baseline)</th>
+        <th>Response after (D64)</th><th>Baseline SFC/10⁶</th><th>Baseline DFR adjp</th>
+        <th>D64 SFC/10⁶</th><th>D64 DFR adjp</th><th>Fold change</th></tr></thead>
+        <tbody id="tg-ptbody"></tbody></table></div>
+      <p class="fine">Baseline answers "recognized before vaccination"; day 64 answers "response newly detected
+        or increased after". Peptide sequences are not shown on this page and are never committed.</p>
+    </div>
+    <div class="panel" id="tg-feas">
+      <h2>Can the pretreatment data be joined to targets?</h2>
+      <p id="tg-feas-verdict" style="font-weight:600"></p>
+      <p class="fine" id="tg-feas-baseline"></p>
+      <p class="fine" id="tg-feas-selection"></p>
+      <details style="margin-top:6px"><summary>Precise data request (for a collaborating laboratory)</summary>
+        <div id="tg-request" class="fine"></div></details>
+    </div>
+    <p class="fine">Research use only. Authentic published measurements; the licensed workbook is never committed
+      (git-ignored). Importing these measurements does not change any model or ranking.</p>
   </section>
 
   <section id="pending" hidden>
@@ -211,7 +258,7 @@ async function api(path,opts={}){
   if(!res.ok)throw new Error(body.error||("HTTP "+res.status));
   return body;
 }
-function show(section){for(const s of ["welcome","pending","create","case","zhao-eval"])$(s).hidden=s!==section;}
+function show(section){for(const s of ["welcome","pending","create","case","zhao-eval","tg4050"])$(s).hidden=s!==section;}
 
 async function loadList(){
   const data=await api("/api/vaccine-cases");
@@ -582,6 +629,78 @@ async function openZhaoEval(patient,category){
   $("ze-trace-note").textContent="Each row traces to its Zhao 2026 S1 worksheet row and peptide id. Measured ELISPOT outcomes are read only to score; they are never a ranking input.";
 }
 $("side-zhao").addEventListener("click",()=>openZhaoEval());
+
+const tgBool=v=>v===true?"yes":(v===false?"no":"–");
+async function openTG4050(patient){
+  show("tg4050");current="tg4050";try{history.replaceState(null,"","#tg4050");}catch(e){}
+  let d;try{d=await api("/api/vaccine-tg4050"+(patient?("?patient="+encodeURIComponent(patient)):""));}
+  catch(e){toast(e.message);return;}
+  const un=$("tg-unavail");
+  if(!d.available){un.hidden=false;
+    un.textContent=(d.on_screen||"TG4050 measurements pending.")+" "+(d.reason||"")+
+      (d.steps?(" Steps: "+d.steps.join(" ")):"");
+    for(const id of ["tg-recon-tiles","tg-fig3-body","tg-ptbody"])$(id).innerHTML="";
+    for(const id of ["tg-source","tg-recon-line","tg-recon-resp","tg-fig3-head","tg-fig3-concl","tg-fig3-quote",
+      "tg-ev-summary","tg-feas-verdict","tg-feas-baseline","tg-feas-selection"])$(id).textContent="";
+    $("tg-request").innerHTML="";$("tg-patient").innerHTML="";return;}
+  un.hidden=true;
+  const s=d.source||{};
+  $("tg-source").textContent=`${s.citation||""} (DOI ${s.doi||""}). ${s.location||""}.`;
+  // reconciliation
+  const r=d.reconciliation||{};
+  $("tg-recon-line").textContent="Reproduced exactly"+(r.matches_expected?"":" (DISCREPANCY)")+
+    ": the import refuses to emit anything unless these match the audited figures.";
+  $("tg-recon-tiles").innerHTML=[
+    tile("Patients",r.patients),tile("Total records",r.total_records),
+    tile("MVA controls",r.mva_control_records),tile("Patient-target records",r.patient_target_records),
+  ].join("");
+  const pr=r.patient_target_response||{};
+  $("tg-recon-resp").textContent="Patient-target responses — de novo "+(pr["De novo"])+", amplified "+
+    (pr["Amplified"])+", stable "+(pr["Stable"])+", no response "+(pr["No response"])+".";
+  // figure 3 discrepancy
+  const f=d.figure3_discrepancy||{};
+  $("tg-fig3-head").textContent=`Figure 3 legend states ${f.figure_reports_neoantigens} individual `+
+    `neoantigens; Supplementary Data 1 has ${f.supplementary_data_1_patient_target_records} patient-target `+
+    `records — an unexplained gap of ${f.unexplained_gap}. Status: ${f.status}`;
+  $("tg-fig3-body").innerHTML=(f.hypotheses_tested||[]).map(h=>
+    `<tr><td>${esc(h.hypothesis)}</td><td style="text-align:right">${esc(h.value)}</td>`+
+    `<td>${esc(h.verdict)}</td></tr>`).join("");
+  $("tg-fig3-concl").textContent=f.conclusion||"";
+  $("tg-fig3-quote").textContent=f.figure_legend_quote||"";
+  // evidence summary + patient table
+  const es=d.evidence_summary||{};const ic=es.induced_call_counts||{};
+  $("tg-ev-summary").textContent="Across "+es.patient_target_records+" patient-target records: "+
+    ic.newly_detected+" de novo, "+ic.amplified+" amplified, "+ic.pre_existing_unchanged+" pre-existing "+
+    "(stable), "+ic.no_response+" no response. Recognized before vaccination (baseline positive): "+
+    es.recognized_before_vaccination_baseline_positive+"; response after (de novo or amplified): "+
+    es.response_after_vaccination_de_novo_or_amplified+".";
+  const psel=$("tg-patient");
+  psel.innerHTML=(d.patients||[]).map(p=>`<option value="${esc(p)}"${p===d.selected_patient?" selected":""}>${esc(p)}</option>`).join("");
+  $("tg-ptbody").innerHTML=(d.patient_targets||[]).map(t=>{
+    const call=t.author_response_call;
+    const cls=call==="De novo"?"ok":(call==="Amplified"?"pred":(call==="Stable"?"grp":"neutral"));
+    return `<tr><td>${esc(t.neoantigen)}</td><td><span class="tag ${cls}">${esc(call)}</span></td>`+
+      `<td>${esc(tgBool(t.recognized_before_vaccination))}</td>`+
+      `<td>${esc(tgBool(t.response_newly_detected_or_increased_after))}</td>`+
+      `<td>${esc(t.baseline_bgsub_sfc_per_mio)}</td><td>${esc(t.baseline_dfr_adjusted_p)}</td>`+
+      `<td>${esc(t.day64_bgsub_sfc_per_mio)}</td><td>${esc(t.day64_dfr_adjusted_p)}</td>`+
+      `<td>${esc(t.fold_change_baseline_to_d64)}</td></tr>`;}).join("");
+  // feasibility
+  const fe=d.join_feasibility||{};
+  $("tg-feas-verdict").textContent=fe.verdict||"";
+  $("tg-feas-baseline").textContent="Baseline-to-target join: "+((fe.baseline_per_target_join||{}).feasible?"feasible":"not feasible")+
+    " — "+((fe.baseline_per_target_join||{}).reason||"");
+  $("tg-feas-selection").textContent="Candidate-selection comparison: "+((fe.candidate_selection_comparison||{}).feasible?"feasible":"NOT feasible")+
+    " — "+((fe.candidate_selection_comparison||{}).reason||"");
+  const dr=d.data_request||{};const miss=(dr.missing_fields_for_a_selection_comparison||[]);
+  const ud=dr.unresolved_denominator||{};
+  $("tg-request").innerHTML="<p>"+esc(dr.purpose||"")+"</p><ul>"+miss.map(m=>"<li>"+esc(m)+"</li>").join("")+
+    "</ul><p><b>Unresolved denominator:</b> Figure 3 counts "+esc(ud.figure3_individual_neoantigens)+
+    ", Supplementary Data 1 has "+esc(ud.supplementary_data_1_patient_target_records)+" (gap "+esc(ud.gap)+"). "+
+    esc(ud.request||"")+"</p><p class='fine'>"+esc(dr.status||"")+"</p>";
+}
+$("side-tg4050").addEventListener("click",()=>openTG4050());
+$("tg-patient").addEventListener("change",e=>openTG4050(e.target.value));
 $("go-demo").addEventListener("click",openDemo);$("side-demo").addEventListener("click",openDemo);
 $("go-create").addEventListener("click",startCreate);$("side-create").addEventListener("click",startCreate);
 function startCreate(){show("create");for(const id of ["new-patient","new-title","new-tumour","new-spec","new-time"])$(id).value="";$("new-syn").checked=false;$("new-patient").focus();}
@@ -602,6 +721,7 @@ for(const [id,kind] of [["u-rna","rna"],["u-display","display"],["u-tcell","tcel
   await loadList();
   const id=location.hash.slice(1);
   if(id==="zhao-eval")await openZhaoEval();
+  else if(id==="tg4050")await openTG4050();
   else if(id&&(cases.some(c=>c.case_id===id)))await openCase(id);else show("welcome");
 })();
 </script>

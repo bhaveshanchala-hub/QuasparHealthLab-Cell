@@ -1720,6 +1720,8 @@ class Handler(BaseHTTPRequestHandler):
             self._vaccine_cases("GET", url)
         elif url.path == "/api/vaccine-zhao-eval":
             self._vaccine_zhao_eval(url)
+        elif url.path == "/api/vaccine-tg4050":
+            self._vaccine_tg4050(url)
         elif url.path == "/api/state":
             with workspace.lock:
                 self._json(200, workspace.session.state())
@@ -2336,6 +2338,20 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:  # pragma: no cover - importer/model guardrails return structured payloads
             self._json(200, {"available": False, "reason": f"evaluation unavailable: {exc}",
                              "plan": zeval.plan()})
+
+    def _vaccine_tg4050(self, url):
+        """Authentic TG4050 paired-vaccine measurements (Nat. Commun. 2026), served from Supplementary Data 1
+        in the evidence viewer. Returns the reconciliation (387/13-MVA/374), the preserved Figure 3 '362'
+        discrepancy, the baseline-vs-D64 evidence summary and per-patient targets, the pretreatment-join
+        feasibility verdict, and the precise data request. No peptide sequences are returned. Degrades to the
+        'pending — workbook not present' payload when the licensed workbook is absent."""
+        import tg4050 as tg
+        q = urllib.parse.parse_qs(url.query)
+        patient = (q.get("patient") or [None])[0]
+        try:
+            self._json(200, tg.page_payload(patient=patient))
+        except Exception as exc:  # pragma: no cover - importer guardrails return structured payloads
+            self._json(200, {"available": False, "reason": f"TG4050 measurements unavailable: {exc}"})
 
     # -- vaccine cases (src/vaccine_case.py) ------------------------------------------------------------------
     def _vaccine_cases(self, method, url):
