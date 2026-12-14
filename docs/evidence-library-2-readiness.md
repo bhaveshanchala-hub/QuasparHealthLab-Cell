@@ -287,3 +287,42 @@ measure nothing.**
    currently its own group in grouped cross-validation.
 9. **Hosting with authentication,** if reviewers are not on this machine. That is a deployment and
    needs explicit approval.
+
+## 6. Model-free structured retrieval (usable today, no trained model)
+
+The verdict pipeline above (`interpret`) needs the trained decision model, which is gated behind the
+human-key policy and does not exist in a clean checkout. A separate, **model-free** surface does work in
+a clean checkout and is what a researcher can use now: `retrieve(question, specimen, k)` in
+`src/helios_evidence2.py`, the CLI `python src/helios_evidence2.py retrieve "<question>" --specimen
+<specimen>`, the route `POST /api/helios/evidence2/retrieve`, and the **Find literature for a research
+question** panel on the Biology tab.
+
+It ranks the 1,582 verified claims by lexical (BM25) and, when offline embeddings are present, neural
+sentence similarity, then lays out each retrieved publication with the fields a reviewer needs:
+
+- **cancer type, study population, and number of patients** — the count is parsed from the population
+  text only when the text states one (`n=…` or "… patients"); it is never fabricated, and a grouped
+  number such as "150,000 patient samples" is read whole, not as a truncated fragment;
+- **endpoint / assay**, the **quantitative finding** as the authors' verbatim quote, and **limitations**;
+- which of five **immune-response phenomena** the claim speaks to — pre-existing recognition,
+  post-vaccination reactivity, a newly detected response, an amplified response, or a clinical outcome
+  (a coarse tag over a broad library, stated as such; the quotation is authoritative);
+- the **DOI/PMID** and citation.
+
+Evidence that **applies** to the selected specimen is kept apart from related other-context evidence
+(same applicability check as `interpret`). Publications that draw on the **same registered patient
+cohort** (a trial id, or a shared dataset such as TCGA or CPTAC) are flagged so a researcher does not
+count overlapping patients as independent replications.
+
+`retrieve` makes **no supported/contradicted verdict** — that needs the tested model. And retrieved
+literature is **kept out of the numerical candidate ranking**: `ranking_separation.literature_in_ranking`
+is `False`, because adding retrieval on top of the shared-input recognition model showed no incremental
+ranking gain on independent development data (`vaccine_benchmark.py rag`). Literature stays an evidence
+display until an incremental predictive contribution is demonstrated on independent data.
+
+```bash
+python src/helios_evidence2.py retrieve "Are melanoma neoantigens recognised by T cells before vaccination?" --specimen tumor_tissue -k 8
+```
+
+Regression tests cover the pure functions and the route in `tests/test_helios_evidence2.py` and
+`tests/test_workspace.py` (the retrieval tests never skip, since no model is required).

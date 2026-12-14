@@ -81,6 +81,18 @@ def _load_evidence2():
         return None, "Evidence library 2 has no trained model in this checkout: python src/helios_evidence2.py train"
     return he2, None
 
+
+def _load_evidence2_retrieval():
+    """Model-free surface of evidence library 2 (Part 7): structured literature retrieval and display.
+    Unlike _load_evidence2, this does NOT need the trained decision model, so it works in a clean checkout.
+    It still needs NumPy for the index."""
+    try:
+        import helios_evidence2 as he2
+        he2._np()
+    except ImportError as error:
+        return None, f"Evidence library 2 needs NumPy ({error}). Install the workspace requirements."
+    return he2, None
+
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
 REVIEW_PAGE = Path(__file__).resolve().parent / "review.html"
@@ -1736,7 +1748,9 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/api/helios/evidence":
             self._json(200, hev.overview())
         elif url.path == "/api/helios/evidence2":
-            he2, err = _load_evidence2()
+            # Model-free: the overview (counts, specimens, benchmark tables) and the retrieval panel work in a
+            # clean checkout. overview() reports whether the trained model the interpret panel needs is present.
+            he2, err = _load_evidence2_retrieval()
             self._json(200, he2.overview()) if he2 else self._json(503, {"error": err})
         elif url.path == "/api/helios/display-recognition/cases":
             self._json(200, {"cases": hdr.published_index()})
@@ -1996,6 +2010,49 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             out = he2.interpret(question.strip(), conclusion.strip() if conclusion else None, specimen)
+        except SystemExit as error:
+            self._json(503, {"error": str(error)})
+            return
+        self._json(200, out)
+
+    def _helios_evidence2_retrieve(self):
+        """Evidence library 2 model-free retrieval (Part 7). For one research question and selected specimen,
+        returns the applicable publications and related other-context publications, each laid out with cancer
+        type, study population, patient count, endpoint/assay, the quantitative finding, limitations, the
+        immune-response phenomenon it speaks to, and its DOI/PMID; plus a map of patient cohorts shared across
+        the retrieved publications. It makes no supported/contradicted verdict (that needs the gated model) and
+        states that this literature is kept out of the numerical candidate ranking. Works in a clean checkout.
+        Read-only; nothing is persisted and nothing leaves the machine."""
+        he2, err = _load_evidence2_retrieval()
+        if he2 is None:
+            self._json(503, {"error": err})
+            return
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        if not isinstance(payload, dict):
+            self._json(400, {"error": "Send a JSON object."})
+            return
+        question = payload.get("question")
+        specimen = payload.get("specimen") or ""
+        k = payload.get("k", 8)
+        if not isinstance(question, str) or not question.strip():
+            self._json(400, {"error": "Provide a 'question' (in plain words)."})
+            return
+        if len(question) > 600:
+            self._json(400, {"error": "The question is too long (600 characters)."})
+            return
+        if specimen not in he2.SPECIMEN_CHOICES:
+            self._json(400, {"error": f"Unknown specimen {specimen!r}."})
+            return
+        if not isinstance(k, int) or not (1 <= k <= 20):
+            self._json(400, {"error": "'k' must be an integer from 1 to 20."})
+            return
+        try:
+            out = he2.retrieve(question.strip(), specimen, k)
         except SystemExit as error:
             self._json(503, {"error": str(error)})
             return
@@ -2554,6 +2611,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/api/helios/evidence2/interpret":
             self._helios_evidence2_interpret()
+            return
+        if url.path == "/api/helios/evidence2/retrieve":
+            self._helios_evidence2_retrieve()
             return
         if url.path == "/api/cases" or url.path.startswith("/api/cases/"):
             self._cases("POST", url)

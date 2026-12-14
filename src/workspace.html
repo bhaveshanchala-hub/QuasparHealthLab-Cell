@@ -282,6 +282,17 @@ C05,Abemaciclib,2,120</textarea></label>
 </details>
 
 <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
+<h3 id="re-title">Find literature for a research question <span class="mc-pill">retrieval only — no model needed</span></h3>
+<p class="helios-sub">Retrieve the publications in the library that bear on a question, laid out the way a reviewer reads them: cancer type, study population and <b>number of patients</b> (only when the text states one), the endpoint or assay, the quantitative finding in the authors' own words, the limitations, which immune-response phenomenon it speaks to — pre-existing recognition, post-vaccination reactivity, a newly detected response, an amplified response, or a clinical outcome — and its DOI/PMID. Evidence that <b>applies</b> to the specimen you chose is kept apart from related other-context evidence, and publications that draw on the <b>same patient cohort</b> are flagged so you do not count them twice. This makes <b>no supported/contradicted verdict</b> and works with no trained model. Retrieved literature is shown as evidence only; it is <b>not</b> a feature in the numerical candidate ranking.</p>
+<div class="ei-form">
+<label>Research question <input id="re-question" type="text" maxlength="600" placeholder="e.g. Are melanoma neoantigens recognised by T cells before vaccination?"></label>
+<label>Specimen <select id="re-specimen" aria-label="Specimen"></select></label>
+<button id="re-ask" class="primary" type="button">Find literature</button>
+</div>
+<div id="re-flag" class="syn-flag" role="note" hidden></div>
+<div id="re-result" aria-live="polite"></div>
+
+<hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
 <h3 id="dr-title">Display vs recognition — a published case <span class="mc-pill">retrospective reconstruction</span></h3>
 <p class="helios-sub">For one tumor case: which altered genes were <b>expressed</b>, which peptides were actually <b>displayed</b> on HLA, and did the patient's own T cells <b>recognize</b> and <b>kill</b> the tumor? Display and recognition can disagree. Each measurement is bound to its coded <b>patient, specimen and source</b> — a shared candidate id never transfers evidence — and each cell shows which specimen supplied it. States: <span class="tag ok">detected</span> <span class="tag bad">tested — not detected</span> <span class="tag held">unknown</span> <span class="tag pub">group-level</span> <span class="tag warn">measured (uninterpreted)</span> <span class="tag bad">conflict</span>.</p>
 <div class="mc-pickrow">
@@ -2294,16 +2305,78 @@ async function loadEvidence2() {
   let o = null, why = "";
   try { const resp = await fetch("/api/helios/evidence2", {headers: {"X-QHL-Workspace": "1"}}); const body = await resp.json(); if (resp.ok) o = body; else why = body.error || ""; }
   catch (e) { why = e.message; }
-  if (!o) { head.className = "mc-banner warn"; head.textContent = "Evidence library 2 is not available in this checkout. " + why; $("ei-ask").disabled = true; return; }
+  if (!o) { head.className = "mc-banner warn"; head.textContent = "Evidence library 2 is not available in this checkout. " + why; $("ei-ask").disabled = true; $("re-ask").disabled = true; return; }
   const c = o.counts;
   head.className = "mc-banner " + (o.status.verdict_method ? "ok" : "warn");
   clear(head).append(el("b", {text: `Evidence library ${o.version}: ${c.claims} checked entries from ${c.publications} publications in ${c.study_families} study families` }),
     document.createTextNode(` (${c.negative_or_inconclusive} negative or inconclusive findings; ${c.with_contradictions_recorded} with a contradiction recorded). ` + o.status.reason));
+  // Specimen lists for both panels; retrieval works without the trained model, interpret needs it.
   const sel = clear($("ei-specimen"));
   for (const sp of o.specimens) sel.append(el("option", {value: sp.value, text: sp.label}));
-  $("ei-ask").addEventListener("click", interpretEvidence);
-  for (const id of ["ei-question", "ei-conclusion"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter") interpretEvidence(); });
+  if (o.interpret_available === false) {
+    $("ei-ask").disabled = true;
+    eiFlag("This checkout has no trained decision model, so the context-aware interpretation (with a verdict) is unavailable. Use “Find literature” below — it needs no model.", "warn");
+  } else {
+    $("ei-ask").addEventListener("click", interpretEvidence);
+    for (const id of ["ei-question", "ei-conclusion"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter") interpretEvidence(); });
+  }
   renderEvidence2Bench(o);
+  // Model-free retrieval (Part 7): available even when interpret's trained model is not in this checkout.
+  const rsel = clear($("re-specimen"));
+  for (const sp of o.specimens) rsel.append(el("option", {value: sp.value, text: sp.label}));
+  $("re-ask").addEventListener("click", retrieveEvidence);
+  $("re-question").addEventListener("keydown", e => { if (e.key === "Enter") retrieveEvidence(); });
+}
+function reFlag(msg, cls) { const f = $("re-flag"); f.className = "syn-flag" + (cls ? " " + cls : ""); f.hidden = !msg; f.textContent = msg || ""; }
+const RE_PHEN = {pre_existing_recognition: "meas", post_vaccination_reactivity: "ok", newly_detected: "pub", amplified: "warn", clinical_outcome: "held"};
+function reCard(c, off) {
+  const s = c.science || {};
+  const card = el("div", {class: "ei-card" + (off ? " off" : "")});
+  const chips = el("div", {class: "ei-chips"});
+  if (c.applies === true) chips.append(tag("ok", "applies to your selection"));
+  if (c.applies === false) chips.append(tag("warn", "different context"));
+  for (const p of (s.response_phenomena || [])) chips.append(tag(RE_PHEN[p.key] || "held", p.label.replace(/\s*\(.*\)$/, "")));
+  card.append(chips, el("p", {text: c.statement}));
+  if (c.applicability && c.applicability.length) card.append(el("div", {class: "fine", style: "color:#8a4300"}, el("b", {text: "Applicability: "}), c.applicability.join(" ")));
+  const facts = [];
+  if (s.cancer_type) facts.push(["Cancer type", s.cancer_type]);
+  if (s.study_population) facts.push(["Study population", s.study_population + (s.n_patients ? ` (n = ${s.n_patients} patients stated)` : "")]);
+  else if (s.n_patients) facts.push(["Patients", `n = ${s.n_patients} (stated)`]);
+  if (s.endpoint_or_assay && s.endpoint_or_assay.length) facts.push(["Endpoint / assay", s.endpoint_or_assay.join(", ")]);
+  for (const [k, v] of facts) card.append(el("div", {class: "fine"}, el("b", {text: k + ": "}), String(v)));
+  card.append(el("blockquote", {class: "fine", text: "“" + (s.quantitative_finding || c.quote) + "”"}));
+  const lims = s.limitations || c.limitations;
+  if (lims && lims.length) card.append(el("div", {class: "fine"}, el("b", {text: "Limitations: "}), (Array.isArray(lims) ? lims.join("; ") : lims)));
+  card.append(el("div", {class: "fine"}, el("b", {text: "Source: "}), el("a", {href: c.url, target: "_blank", rel: "noopener", text: c.citation}),
+    c.title ? ` — ${c.title}` : "", c.database === "PubMed" ? ` (PubMed ${c.pmid}${c.doi ? ", doi:" + c.doi : ""})` : ` (${c.database})`));
+  return card;
+}
+async function retrieveEvidence() {
+  reFlag("");
+  const box = clear($("re-result"));
+  const question = $("re-question").value.trim();
+  if (!question) { reFlag("Type a research question first."); return; }
+  let r;
+  try {
+    const resp = await fetch("/api/helios/evidence2/retrieve", {method: "POST", headers: {"Content-Type": "application/json", "X-QHL-Workspace": "1"},
+      body: JSON.stringify({question, specimen: $("re-specimen").value, k: 8})});
+    r = await resp.json();
+    if (!resp.ok) { reFlag(r.error || "The literature could not be retrieved."); return; }
+  } catch (e) { reFlag("The literature could not be retrieved: " + e.message); return; }
+  box.append(el("div", {class: "mc-banner", style: "background:#fff"}, el("b", {text: "No verdict. "}), r.no_verdict_note));
+  if (r.cohort_overlap && r.cohort_overlap.length) {
+    const ul = el("ul", {class: "tight"});
+    for (const g of r.cohort_overlap) ul.append(el("li", {}, el("b", {text: g.cohort_label + ` (${g.n_publications} publications): `}), g.caution));
+    box.append(el("div", {class: "mc-banner warn"}, el("b", {text: "Overlapping patient cohorts: "}), ul));
+  }
+  const col = (title, items, off, empty) => el("div", {class: "ei-col"}, el("h4", {text: `${title} (${items.length})`}),
+    ...(items.length ? items.map(c => reCard(c, off)) : [el("p", {class: "fine", style: "color:var(--muted)", text: empty})]));
+  box.append(el("div", {class: "ei-grid"},
+    col("Evidence that applies to your specimen", r.applicable_evidence, false, "None in the library for this specimen."),
+    col("Related evidence from other contexts", r.related_other_context, true, "None.")));
+  box.append(el("div", {class: "mc-banner", style: "background:#fff"}, el("b", {text: "Kept out of ranking. "}), r.ranking_separation.statement,
+    el("div", {class: "fine", style: "color:var(--muted)", text: r.ranking_separation.development_result})));
+  box.append(el("p", {class: "fine", style: "color:var(--muted)", text: `${r.n_retrieved} publications retrieved by ${r.retrieval_method}. ` + r.research_use_only}));
 }
 const eiPct = v => v === null || v === undefined ? "\u2014" : Math.round(v * 100) + "%";
 const eiRate = r => r && r.n ? `${eiPct(r.rate)} (${r.k}/${r.n})` : "\u2014";

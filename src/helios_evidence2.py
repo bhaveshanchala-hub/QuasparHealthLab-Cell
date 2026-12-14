@@ -900,6 +900,128 @@ def product_status():
             "requirements": req["items"]}
 
 
+# --------------------------------------------------------------------------- Part 7: scientifically useful RAG
+# The five vaccine-relevant immune-response phenomena the milestone asks to be kept distinct, plus how a
+# library claim's measurement classes / timing map onto them. A claim can touch more than one. This is a
+# COARSE tag over a broad cancer-biology library, stated as such — it is not a per-candidate response call.
+RESPONSE_PHENOMENA = [
+    ("pre_existing_recognition", "Pre-existing T-cell recognition (before vaccination / at baseline)"),
+    ("post_vaccination_reactivity", "Post-vaccination T-cell reactivity (on/after treatment, longitudinal)"),
+    ("newly_detected", "A response newly detected after vaccination (absent at baseline)"),
+    ("amplified", "An existing response amplified / increased after vaccination"),
+    ("clinical_outcome", "A clinical outcome (survival, response, progression)"),
+]
+_PHENOM_LABELS = dict(RESPONSE_PHENOMENA)
+
+
+def response_phenomena(claim):
+    """Which of the five immune-response phenomena a claim speaks to, from its measurement classes, timing and
+    wording. Returns a list of keys (possibly empty). Coarse by design; the quotation is authoritative."""
+    ctx = claim.get("context") or {}
+    mclasses = set(ctx.get("measurement_classes") or [])
+    timing = ctx.get("timing")
+    text = " ".join([claim.get("statement", ""), claim.get("quote", "")]).lower()
+    tags = []
+    immune = bool(mclasses & {"immune_cell_function", "immune_cell_profile", "hla_presented_peptides"})
+    if "clinical_outcome" in mclasses or any(w in text for w in
+                                             ("overall survival", "progression-free", "objective response",
+                                              "recurrence", "survival")):
+        tags.append("clinical_outcome")
+    if immune:
+        if timing == "baseline" or any(w in text for w in ("pre-existing", "preexisting", "baseline", "pre-vaccination",
+                                                            "prevaccination", "spontaneous")):
+            tags.append("pre_existing_recognition")
+        if timing in ("post_treatment", "longitudinal", "on_treatment") or any(
+                w in text for w in ("post-vaccination", "postvaccination", "after vaccination", "induced", "boosted",
+                                    "vaccine-induced", "expanded")):
+            tags.append("post_vaccination_reactivity")
+        if any(w in text for w in ("de novo", "newly detected", "newly induced", "not detected at baseline",
+                                   "absent at baseline")):
+            tags.append("newly_detected")
+        if any(w in text for w in ("amplified", "increased", "boosted", "expanded", "augmented")):
+            tags.append("amplified")
+    return list(dict.fromkeys(tags))
+
+
+_INT_GROUP = r"\d{1,3}(?:,\d{3})+|\d{1,7}"  # 150,000 stays one token, not '000'
+
+
+def _n_patients(claim):
+    """Best-effort patient count parsed from the study_population text (e.g. 'n=42', '12 patients'). Returns a
+    positive int or None; never fabricated — only reported when the text states a number of patients/subjects.
+    Thousands separators are kept whole so '150,000 patient samples' is 150000, never 0."""
+    txt = (claim.get("study_population") or "")
+    m = re.search(rf"\bn\s*=\s*({_INT_GROUP})\b", txt, re.I)
+    if not m:
+        m = re.search(rf"\b({_INT_GROUP})\s+(?:patients?|subjects?|individuals?|cases?|donors?)\b", txt, re.I)
+    if not m:
+        return None
+    n = int(m.group(1).replace(",", ""))
+    return n if n > 0 else None
+
+
+def _science_fields(claim):
+    """The structured scientific fields the milestone asks for, per evidence card."""
+    ctx = claim.get("context") or {}
+    return {
+        "cancer_type": claim.get("cancer_type") or ctx.get("cancer_type"),
+        "study_population": claim.get("study_population"),
+        "n_patients": _n_patients(claim),
+        "endpoint_or_assay": [hc.label(m) if hasattr(hc, "label") else m
+                              for m in (ctx.get("measurement_classes") or [])] or [claim.get("measurement_type")],
+        "quantitative_finding": claim.get("quote"),
+        "limitations": claim.get("limitations"),
+        "response_phenomena": [{"key": k, "label": _PHENOM_LABELS[k]} for k in response_phenomena(claim)],
+    }
+
+
+def cohort_overlap(cards, index):
+    """Flag retrieved publications that draw on an OVERLAPPING patient cohort (same registered cohort key, e.g.
+    a trial id or a shared dataset like TCGA). Returns a list of {cohort, cohort_label, publications:[…]} where
+    more than one distinct publication in the answer shares the cohort — so a researcher does not count the same
+    patients twice as if they were independent replications."""
+    by_cohort = defaultdict(list)
+    seen = set()
+    for card in cards:
+        cid = card.get("id")
+        if cid is None or cid in seen:
+            continue
+        seen.add(cid)
+        i = index.pos.get(cid)
+        if i is None:
+            continue
+        claim = index.claims[i]
+        pub = claim["source"].get("pmid") or claim["source"].get("doi") or claim["source"].get("citation")
+        for key in (claim.get("cohort_keys") or []):
+            by_cohort[key].append({"id": cid, "publication": pub,
+                                   "citation": claim["source"].get("citation")})
+    out = []
+    for key, members in by_cohort.items():
+        pubs = {m["publication"] for m in members}
+        if len(pubs) > 1:
+            out.append({"cohort": key, "cohort_label": hc.label(key) if hasattr(hc, "label") else key,
+                        "n_publications": len(pubs), "publications": members,
+                        "caution": "These publications report on an overlapping patient cohort; treat them as "
+                                   "related evidence, not independent replications."})
+    out.sort(key=lambda d: -d["n_publications"])
+    return out
+
+
+def _ranking_separation():
+    """The explicit statement that retrieved literature is kept OUT of the numerical candidate ranking until an
+    incremental predictive contribution is demonstrated on independent data. Cites the committed development
+    result (the RAG comparison on the TESLA recognition benchmark)."""
+    return {
+        "literature_in_ranking": False,
+        "statement": "Retrieved literature is shown as evidence only. It is NOT a feature in the numerical "
+                     "candidate ranking. Adding retrieval on top of the shared-input recognition model showed no "
+                     "incremental ranking gain on independent development data, so retrieval stays an evidence "
+                     "display until such a gain is demonstrated.",
+        "development_result": "vaccine_benchmark.py rag — shared-input model 5/6 vs binding 4/6 at coverage@3; "
+                              "adding retrieval changed no shortlist (reported separately as development evidence).",
+    }
+
+
 def interpret(question, conclusion=None, specimen="", method=None):
     """Answer a free-text question with the registered method and lay out, for the researcher: the conclusion
     in plain words, supporting and contradicting evidence, whether each entry applies to the selected specimen,
@@ -930,6 +1052,7 @@ def interpret(question, conclusion=None, specimen="", method=None):
         card["applies"] = cmp["applies"]
         card["applicability"] = [hc.describe_mismatch(dim, asked, index.claims[i]["context"]) for dim in cmp["mismatches"]]
         card["matches"] = cmp["matches"]
+        card["science"] = _science_fields(index.claims[i])
         if not cmp["applies"]:
             if len(other_context) < 4:
                 other_context.append(card)
@@ -982,10 +1105,70 @@ def interpret(question, conclusion=None, specimen="", method=None):
             "declined": d["decline"], "reason": d.get("reason"), "measured_or_inferred": basis,
             "question_context": {k: hc.label(v_) for k, v_ in asked.items()},
             "supporting": support, "contradicting": against, "related_other_context": other_context,
+            "cohort_overlap": cohort_overlap(support + against, index),
+            "response_phenomena_key": [{"key": k, "label": lab} for k, lab in RESPONSE_PHENOMENA],
+            "ranking_separation": _ranking_separation(),
             "missing_information": list(dict.fromkeys(missing)), "neural_available": v.has_neural,
             "research_use_only": "Research use only. Literature evidence, not a patient-level prediction or a "
                                  "treatment recommendation. Answer keys and checks are automated; no expert has "
                                  "reviewed them."}
+
+
+def retrieve(question, specimen="", k=8):
+    """Model-free structured literature retrieval for one research question (Part 7). Unlike interpret(), this
+    does NOT require the trained decision model, so it works in a clean checkout: it ranks claims by lexical
+    (BM25) and, where embeddings are present, neural similarity, then lays out each retrieved publication with
+    the fields a reviewer needs — cancer type, study population and patient count, endpoint/assay, the
+    quantitative finding (verbatim quote), limitations, which immune-response phenomenon it speaks to, and its
+    DOI/PMID. It separates evidence that APPLIES to the selected specimen from related other-context evidence,
+    maps overlapping patient cohorts across the retrieved publications, and states that this literature is kept
+    OUT of the numerical candidate ranking. It makes no supported/contradicted verdict (that needs the tested
+    model); it is retrieval + structured display only."""
+    st = state()
+    index = st["index"]
+    if specimen not in SPECIMEN_CHOICES:
+        raise ValueError(f"unknown specimen choice {specimen!r}")
+    v = View(index, question)
+    for dim, vals in SPECIMEN_CHOICES[specimen].items():
+        v.qctx[dim] = vals
+    bm, bmn = v.bm, v.bmn
+    order = [i for i in range(len(index.claims)) if bm[i] > 0]
+    if v.has_neural:
+        order.sort(key=lambda i: (-(0.5 * float(bmn[i]) + 0.5 * float(v.nn[i])), index.ids[i]))
+    else:
+        order.sort(key=lambda i: (-float(bm[i]), index.ids[i]))
+    order = order[:max(k * 3, 24)]
+    applies, other = [], []
+    for i in order:
+        cmp = hc.compare(v.qctx, index.claims[i]["context"])
+        card = _card(index, i)
+        card["applies"] = cmp["applies"]
+        card["applicability"] = [hc.describe_mismatch(dim, v.qctx, index.claims[i]["context"])
+                                 for dim in cmp["mismatches"]]
+        card["matches"] = cmp["matches"]
+        card["science"] = _science_fields(index.claims[i])
+        (applies if cmp["applies"] else other).append(card)
+        if len(applies) >= k and len(other) >= 4:
+            break
+    applies, other = applies[:k], other[:4]
+    return {
+        "question": question, "specimen": specimen,
+        "specimen_label": SPECIMEN_LABELS.get(specimen, specimen),
+        "question_context": {kk: hc.label(vv) for kk, vv in v.qctx.items()},
+        "retrieval_method": "lexical BM25" + (" + neural sentence similarity" if v.has_neural else ""),
+        "neural_available": v.has_neural,
+        "n_retrieved": len(applies) + len(other),
+        "applicable_evidence": applies,
+        "related_other_context": other,
+        "cohort_overlap": cohort_overlap(applies + other, index),
+        "response_phenomena_key": [{"key": kk, "label": lab} for kk, lab in RESPONSE_PHENOMENA],
+        "ranking_separation": _ranking_separation(),
+        "no_verdict_note": "This is retrieval and structured display only. A supported/contradicted verdict "
+                           "needs the context-aware model, which is gated behind the expert-review key policy "
+                           "and is not loaded here.",
+        "research_use_only": "Research use only. Literature evidence, not a patient-level prediction or a "
+                             "treatment recommendation.",
+    }
 
 
 SPECIMEN_LABELS = {"": "Not specified", "tumor_tissue": "Tumour tissue", "tumor_primary": "Primary tumour tissue",
@@ -1016,7 +1199,8 @@ def overview():
            "verification_rule": lib["verification_rule"],
            "not_reachable": lib.get("sources_not_reachable_from_the_build_environment"),
            "specimens": [{"value": k, "label": v} for k, v in SPECIMEN_LABELS.items()],
-           "status": product_status(), "methods": METHOD_LABELS}
+           "status": product_status(), "methods": METHOD_LABELS,
+           "interpret_available": MODEL_PATH.exists(), "retrieval_available": True}
     audit = EXP / "claim-audit.json"
     if audit.exists():
         a = json.loads(audit.read_text())
@@ -1481,6 +1665,10 @@ def main(argv=None):
     a1.add_argument("question")
     a1.add_argument("conclusion", nargs="?")
     a1.add_argument("--method")
+    rt = sub.add_parser("retrieve")
+    rt.add_argument("question")
+    rt.add_argument("--specimen", default="")
+    rt.add_argument("-k", "--k", type=int, default=8)
     sub.add_parser("writer-inputs")
     p = sub.add_parser("pools"); p.add_argument("split", choices=["dev", "test"])
     i = sub.add_parser("ingest"); i.add_argument("split", choices=["dev", "test"])
@@ -1492,6 +1680,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "ask":
         print(json.dumps(ask(a.question, a.conclusion, a.method), indent=1))
+    elif a.cmd == "retrieve":
+        print(json.dumps(retrieve(a.question, a.specimen, a.k), indent=1))
     elif a.cmd == "writer-inputs":
         print(export_writer_inputs())
     elif a.cmd == "pools":
