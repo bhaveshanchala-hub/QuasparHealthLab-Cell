@@ -29,6 +29,13 @@ button,input,select,textarea{font:inherit}:focus-visible{outline:3px solid var(-
 select,input[type=text],textarea{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink);max-width:100%}
 .form{display:grid;gap:10px}.form label{display:grid;gap:3px;font-size:.86rem;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}.tile{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}.tile .v{font-size:1.1rem;font-weight:700}.tile .k{font-size:.78rem;color:var(--muted)}
+.ovsteps{list-style:none;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px}
+.ovsteps li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:.82rem;background:#fff}
+.ovsteps li .dot{width:9px;height:9px;border-radius:50%;background:#c9ced6;flex:0 0 auto}
+.ovsteps li.done{border-color:#107a4a;color:#0b5c38}.ovsteps li.done .dot{background:#107a4a}
+.ovsteps li.now{border-color:#b7791f;color:#8a5a09}.ovsteps li.now .dot{background:#d8920f}
+.ovfig{width:100%;border-collapse:collapse;margin-top:4px}.ovfig th,.ovfig td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.88rem}
+.ovfig th{font-weight:600;white-space:nowrap}.ovfig td.v{font-weight:700;white-space:nowrap}.ovfig td.src{color:var(--muted);font-size:.82rem}
 table{border-collapse:collapse;width:100%;font-size:.84rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.74rem;color:var(--muted);font-weight:700}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem;overflow-wrap:anywhere}.scroll{overflow-x:auto}
 .matrix th{position:sticky;top:0;background:#fff;z-index:1}.matrix td:first-child{font-weight:650;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem}
 .cell .d{display:block;color:var(--muted);font-size:.72rem;margin-top:3px;line-height:1.3}
@@ -209,6 +216,15 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
     </div>
     <div id="err" class="alert" role="alert" hidden></div>
 
+    <div class="panel" id="p-overview">
+      <h2>Case overview</h2>
+      <p class="fine">Where this case stands and the figures behind each step. Every number says its denominator, its source and — where a model produced it — the model version; nothing here is a percentage, a confidence score or a treatment recommendation.</p>
+      <ol id="ov-steps" class="ovsteps"></ol>
+      <div id="ov-figures"></div>
+      <div class="bar" id="ov-links" style="margin-top:10px;flex-wrap:wrap;gap:8px"></div>
+      <p class="fine" id="ov-model" style="margin-top:8px"></p>
+    </div>
+
     <div class="panel" id="p-meta">
       <h2>Patient and specimen</h2>
       <div class="tiles" id="meta-tiles"></div>
@@ -376,7 +392,79 @@ function render(v){
   $("meta-source").innerHTML=src?("Source: "+esc(src.citation||src.doi||JSON.stringify(src))+(src.doi?` · <span class="mono">${esc(src.doi)}</span>`:"")):
     (m.origin==="published_real"?"":"No study source declared for this case.");
   $("p-import").hidden=(m.origin==="published_real");
-  renderImport(v);renderTemplates();renderMatrix(v);renderCoverage(v);renderShortlist(v);renderLock(v);renderWorkflow(v);
+  renderOverview(v);renderImport(v);renderTemplates();renderMatrix(v);renderCoverage(v);renderShortlist(v);renderLock(v);renderWorkflow(v);
+}
+
+function ovFig(label,value,source,note){
+  return `<tr><th>${esc(label)}</th><td class="v">${esc(value)}</td>`+
+    `<td class="src">${esc(source)}${note?`<br><span>${esc(note)}</span>`:""}</td></tr>`;
+}
+function renderOverview(v){
+  const m=v.meta, cov=v.coverage||{}, sc=v.shortlist||{}, rr=v.recorded_ranking, cmp=v.recorded_vs_measured||{};
+  const nCand=(v.matrix&&v.matrix.candidates||[]).length;
+  const imported=nCand>0;
+  const hasShortlist=!!sc.supported;
+  const recorded=!!(rr&&rr.case_ranking&&rr.case_ranking.length);
+  const frozen=!!v.ranking_frozen;
+  const outcomes=!!v.has_outcomes;
+  const compared=!!cmp.supported;
+  // Step strip — done / current / not-yet. The current step is the first not-done one.
+  const steps=[
+    ["Candidates imported",imported],
+    ["Evidence read",imported],
+    ["Shortlist (QHL vs binding)",hasShortlist],
+    ["Your ranking recorded",recorded],
+    ["Frozen before outcomes",frozen],
+    ["Outcomes imported",outcomes],
+    ["Recorded vs measured",compared],
+    ["Exportable report",true],
+  ];
+  let cur=steps.findIndex(s=>!s[1]); if(cur<0)cur=steps.length;
+  $("ov-steps").innerHTML=steps.map(([lab,done],i)=>
+    `<li class="${done?"done":(i===cur?"now":"")}"><span class="dot"></span>${esc(lab)}</li>`).join("");
+  // Key figures — only numbers that exist in the payload, each with denominator / source / model version.
+  const candSrc=(m.origin==="published_real")?"reconstructed from the published study":
+                (m.synthetic?"this case's imported candidate table (SYNTHETIC)":"this case's imported candidate table");
+  let rows="";
+  if(imported){
+    rows+=ovFig("Candidates in this case",String(nCand),"Denominator for every count below · source: "+candSrc);
+    if(cov.n_candidates)   // only when the shortlist comparison is in scope (per-candidate pretreatment inputs exist)
+      rows+=ovFig("Comparable for the shortlist",`${cov.n_comparable} of ${cov.n_candidates}`,
+        "Candidates with the pretreatment inputs the ranking needs"+
+        (cov.n_not_comparable?` · ${cov.n_not_comparable} not comparable (see the shortlist panel for the reasons)`:""));
+  }
+  if(hasShortlist){
+    const mv=sc.model_version||"(unversioned)";
+    rows+=ovFig("Shortlist budget",`top ${sc.budget}`,
+      `Candidates a lab would test first · model: ${mv} (${sc.model_is_synthetic?"synthetic":"real"}`+
+      (sc.training_cohort?`, trained on ${sc.training_cohort}`:(sc.model_source?`, trained on ${sc.model_source}`:""))+")");
+  } else if(imported){
+    rows+=ovFig("Shortlist","not computed",sc.reason||"the per-candidate pretreatment inputs the ranking needs are not present");
+  }
+  if(outcomes&&compared){
+    rows+=ovFig("Measured outcomes",`${cmp.n_with_measured_outcome} of ${cmp.n_candidates} candidates · ${cmp.n_responders} responders`,
+      "Source: imported outcomes (read only to score; never a prediction input)");
+    for(const me of (cmp.methods||[])){
+      rows+=ovFig(`Responders in top-${cmp.budget} — ${me.method}`,
+        `${me.responders_in_top} of ${cmp.budget}`,
+        `Source: ${me.source||"—"}`,
+        "Count only, not a probability of benefit; retrospective within one case, no statistical weight");
+    }
+  } else if(outcomes){
+    rows+=ovFig("Measured outcomes","imported",cmp.reason||"freeze your ranking first to compare");
+  }
+  $("ov-figures").innerHTML=rows?`<table class="ovfig"><tbody>${rows}</tbody></table>`:
+    `<p class="fine">Import a candidate table to begin. A successful upload is not a successful analysis — the evidence matrix below shows what was interpretable.</p>`;
+  // Cross-links to the validation and diagnostics that sit outside this single case.
+  $("ov-links").innerHTML=
+    `<a class="plain" href="#" id="ov-validation">Held-out validation: does the learned ranking generalise?</a>`+
+    `<a class="plain" href="#" id="ov-diagnostics">Model diagnostics: are the learned weights learning?</a>`+
+    `<a class="plain" href="${"/api/vaccine-cases/"+encodeURIComponent(m.case_id)+"/record"}">Download the case record (JSON)</a>`;
+  $("ov-validation").addEventListener("click",e=>{e.preventDefault();openZhaoEval();});
+  $("ov-diagnostics").addEventListener("click",e=>{e.preventDefault();openZhaoEval().then(()=>{try{$("ze-diag-model").scrollIntoView({block:"start"});}catch(_){}loadZhaoDiag();});});
+  $("ov-model").innerHTML=hasShortlist
+    ? `Model version in this case: <span class="mono">${esc(sc.model_version||"(unversioned)")}</span> (${sc.model_is_synthetic?"synthetic — says nothing about any patient":"real"}). The held-out validation and model diagnostics above test this model family on a separate published cohort, not on this case. Research use only; not a treatment recommendation.`
+    : `No model ranking is in play for this case yet. Research use only; not a treatment recommendation.`;
 }
 
 function renderTemplates(){

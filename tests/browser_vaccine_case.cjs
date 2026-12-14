@@ -60,6 +60,17 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
       ok("shortlist carries the calibration note", sl.toLowerCase().includes("ranking") && sl.toLowerCase().includes("not"));
       await shot(page, "03-demo-shortlist");
 
+      // 3b. Case overview (Part 8): one coherent view; every figure labels denominator/source/model version.
+      await page.waitForSelector("#p-overview .ovsteps li");
+      ok("overview shows the full step strip", (await page.locator("#ov-steps li").count()) === 8);
+      const ovFigs = await page.locator("#ov-figures .ovfig tr").allInnerTexts();
+      ok("overview states the candidate denominator", ovFigs.some(t => /Candidates in this case/.test(t)));
+      ok("overview labels the shortlist with a model version", ovFigs.some(t => /Shortlist budget/.test(t) && /qhl-vaccine-case-demo-model/.test(t)));
+      ok("overview cross-links to held-out validation", (await page.locator("#ov-validation").count()) === 1);
+      ok("overview cross-links to model diagnostics", (await page.locator("#ov-diagnostics").count()) === 1);
+      const ovText = await text(page, "#p-overview");
+      ok("overview shows no percentage or placeholder", !/\d\s?%/.test(ovText) && !/\b(TODO|TBD|lorem|placeholder)\b/i.test(ovText));
+
       // 4. freeze the picks; a second lock is refused
       await page.click("#do-lock");
       await waitText(page, "#lock-body", "Locked");
