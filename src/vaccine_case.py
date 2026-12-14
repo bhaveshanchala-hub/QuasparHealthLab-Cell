@@ -35,7 +35,9 @@ Research use only; not a treatment recommendation.
 from __future__ import annotations
 
 import argparse
+import csv as _csv
 import hashlib
+import io as _io
 import json
 import math
 import os
@@ -1003,6 +1005,226 @@ def authentic_examples():
     return [d]
 
 
+# =========================================================================================
+#  Documented import formats (CSV + JSON) and downloadable templates (Part 4)
+# =========================================================================================
+# Each researcher-facing table has: the columns it accepts (name, meaning, whether required), a tiny worked
+# CSV template, and the equivalent JSON object. A researcher downloads one, fills it with CODED ids (never
+# patient-identifying text) and imports it. A successful import never means the analysis succeeded.
+TEMPLATE_SPECS = OrderedDict([
+    ("candidates", OrderedDict([
+        ("title", "Candidate assessment table"),
+        ("kind", "candidates"),
+        ("note", "One row per candidate. The binding column (predicted_binding_nm OR predicted_binding_rank) "
+                 "is what the numerical ranking needs; the other feature columns are optional and only add "
+                 "model features. Coded ids only — no patient-identifying text."),
+        ("columns", [
+            ("candidate_id", "stable coded id for this candidate (e.g. C01)", True),
+            ("patient", "coded patient id; must match the case patient", False),
+            ("specimen", "coded specimen id; must be declared for the case", False),
+            ("mhc_allele", "restricting HLA allele (e.g. A*02:01)", False),
+            ("peptide", "coded peptide tag or sequence", False),
+            ("predicted_binding_nm", "predicted binding affinity in nM (lower = stronger)", False),
+            ("predicted_binding_rank", "predicted binding percentile rank (lower = stronger)", False),
+            ("tumor_expression", "tumour expression level (TPM or coded units)", False),
+            ("measured_affinity", "measured binding affinity in nM, if available", False),
+            ("binding_stability", "pMHC stability (e.g. half-life, coded)", False),
+            ("frac_hydrophobic", "fraction hydrophobic residues", False),
+            ("agretopicity", "agretopicity (mutant vs wild-type binding ratio)", False),
+            ("foreignness", "foreignness / dissimilarity-to-self score", False),
+            ("number_predicting", "number of predictors flagging this candidate", False),
+        ]),
+        ("feature_columns", ["predicted_binding_nm", "predicted_binding_rank", "tumor_expression",
+                             "measured_affinity", "binding_stability", "frac_hydrophobic", "agretopicity",
+                             "foreignness", "number_predicting"]),
+    ])),
+    ("features", OrderedDict([
+        ("title", "Pretreatment measurements table"),
+        ("kind", "features"),
+        ("note", "Optional separate pretreatment-measurements table, one row per candidate, joined to the "
+                 "candidate table ONLY when patient and specimen also agree. Use this when measurements come "
+                 "from a different file than the candidate list."),
+        ("columns", [
+            ("candidate_id", "coded candidate id; must match a candidate row", True),
+            ("patient", "coded patient id; must match the case patient", False),
+            ("specimen", "coded specimen id; must be declared for the case", False),
+            ("predicted_binding_nm", "predicted binding affinity in nM (lower = stronger)", False),
+            ("predicted_binding_rank", "predicted binding percentile rank (lower = stronger)", False),
+            ("tumor_expression", "tumour expression level (TPM or coded units)", False),
+            ("measured_affinity", "measured binding affinity in nM, if available", False),
+            ("binding_stability", "pMHC stability (coded)", False),
+            ("frac_hydrophobic", "fraction hydrophobic residues", False),
+            ("agretopicity", "agretopicity", False),
+            ("foreignness", "foreignness score", False),
+            ("number_predicting", "number of predictors flagging this candidate", False),
+        ]),
+        ("feature_columns", []),
+    ])),
+    ("ranking", OrderedDict([
+        ("title", "Your lab's recorded ranking"),
+        ("kind", "ranking"),
+        ("note", "Your lab's own prioritisation of the candidates, highest priority first. This is recorded "
+                 "and frozen BEFORE any outcome is imported, so it can be compared against measured outcomes "
+                 "without hindsight. You may rank all candidates or only your top few."),
+        ("columns", [
+            ("rank", "1 = highest priority, 2 = next, …", True),
+            ("candidate_id", "coded candidate id; must be one of this case's candidates", True),
+        ]),
+        ("feature_columns", []),
+    ])),
+    ("outcomes", OrderedDict([
+        ("title", "Measured outcomes table"),
+        ("kind", "outcomes"),
+        ("note", "Observed outcome per candidate, imported ONLY after the ranking is frozen. The measured "
+                 "outcome is score-only: it is never fed back as a prediction input. Leave 'responder' blank "
+                 "for a candidate that was not evaluated."),
+        ("columns", [
+            ("candidate_id", "coded candidate id; must match a candidate row", True),
+            ("patient", "coded patient id; must match the case patient", False),
+            ("specimen", "coded specimen id; must be declared for the case", False),
+            ("responder", "yes / no — was a vaccine-relevant T-cell response observed for this candidate?", True),
+            ("assay", "assay that produced the call (e.g. ex vivo IFN-g ELISPOT)", False),
+            ("units", "units of the underlying measurement", False),
+            ("source", "citation / accession for the outcome", False),
+        ]),
+        ("feature_columns", []),
+    ])),
+])
+
+_TRUE_WORDS = {"yes", "y", "true", "1", "responder", "positive", "pos", "+"}
+_FALSE_WORDS = {"no", "n", "false", "0", "non_responder", "non-responder", "negative", "neg", "-"}
+
+
+def _coerce_num(s):
+    """Parse a CSV cell to int/float where it is numeric (so downstream numeric checks see a number, not a
+    string), else return the original text. Blank handled by the caller."""
+    try:
+        f = float(s)
+    except (TypeError, ValueError):
+        return s
+    if not math.isfinite(f):
+        return s
+    return int(f) if f.is_integer() and "." not in str(s) and "e" not in str(s).lower() else f
+
+
+def _responder_bool(value):
+    """Parse a measured-outcome responder cell to True / False / None (not evaluated)."""
+    if value is None:
+        return None
+    s = str(value).strip().lower()
+    if s == "" or s in ("na", "n/a", "nd", "not_tested", "not tested", "unknown", "?"):
+        return None
+    if s in _TRUE_WORDS:
+        return True
+    if s in _FALSE_WORDS:
+        return False
+    return None
+
+
+def template_text(kind, fmt):
+    """A downloadable template for one table, as CSV ('csv') or JSON ('json')."""
+    spec = TEMPLATE_SPECS.get(kind)
+    if spec is None:
+        raise CaseError(f"no template for {kind!r}")
+    cols = [c[0] for c in spec["columns"]]
+    if fmt == "csv":
+        buf = _io.StringIO()
+        w = _csv.writer(buf)
+        w.writerow(cols)
+        if kind == "ranking":
+            w.writerow(["1", "C01"])
+            w.writerow(["2", "C02"])
+            w.writerow(["3", "C03"])
+        elif kind == "outcomes":
+            w.writerow(["C01", "PATIENT", "TUMOUR", "yes", "ex vivo IFN-g ELISPOT", "SFC/1e6", ""])
+            w.writerow(["C02", "PATIENT", "TUMOUR", "no", "ex vivo IFN-g ELISPOT", "SFC/1e6", ""])
+        else:
+            w.writerow(["C01", "PATIENT", "TUMOUR", "A*02:01", "PEPTIDE1", "42", "0.2", "180",
+                        "", "", "", "", "", "2"][:len(cols)])
+        return buf.getvalue()
+    if fmt == "json":
+        example = {"patient": "PATIENT", "specimen": "TUMOUR", "source": {"citation": "", "doi": None}}
+        if kind == "ranking":
+            example = OrderedDict([("case_ranking", ["C01", "C02", "C03"]),
+                                   ("note", "highest priority first")])
+        elif kind == "candidates":
+            example["records"] = [OrderedDict([
+                ("candidate_id", "C01"), ("patient", "PATIENT"), ("specimen", "TUMOUR"),
+                ("mhc_allele", "A*02:01"), ("peptide", "PEPTIDE1"),
+                ("pretreatment", OrderedDict([("predicted_binding_nm", 42), ("tumor_expression", 180)]))])]
+        elif kind == "features":
+            example["records"] = [OrderedDict([("candidate_id", "C01"), ("patient", "PATIENT"),
+                                               ("specimen", "TUMOUR"), ("predicted_binding_nm", 42),
+                                               ("tumor_expression", 180)])]
+        elif kind == "outcomes":
+            example["records"] = [OrderedDict([("candidate_id", "C01"), ("patient", "PATIENT"),
+                                               ("specimen", "TUMOUR"), ("responder", "yes"),
+                                               ("assay", "ex vivo IFN-g ELISPOT")])]
+        return json.dumps(example, indent=1)
+    raise CaseError(f"unknown template format {fmt!r}")
+
+
+def templates_doc():
+    """The documented import formats (for the page and for a help/export)."""
+    out = []
+    for kind, spec in TEMPLATE_SPECS.items():
+        out.append(OrderedDict([
+            ("kind", kind), ("title", spec["title"]), ("note", spec["note"]),
+            ("columns", [OrderedDict([("name", n), ("meaning", m), ("required", req)])
+                         for (n, m, req) in spec["columns"]]),
+            ("csv_template", template_text(kind, "csv")),
+            ("json_template", template_text(kind, "json")),
+        ]))
+    return out
+
+
+def csv_to_import(kind, text):
+    """Parse an uploaded CSV for one table into the JSON object the importer stores. For candidates, the
+    feature columns are nested under 'pretreatment' so the join sees them; numbers are coerced where present
+    and blank cells are dropped (never coerced to 0)."""
+    spec = TEMPLATE_SPECS.get(kind)
+    if spec is None:
+        raise CaseError(f"no CSV format for {kind!r}")
+    reader = _csv.DictReader(_io.StringIO(text))
+    if reader.fieldnames is None:
+        raise CaseError("the CSV has no header row")
+    known = {c[0] for c in spec["columns"]}
+    header = [h.strip() for h in reader.fieldnames]
+    unknown = [h for h in header if h and h not in known]
+    if unknown:
+        raise CaseError(f"unknown column(s) for {kind!r}: {', '.join(unknown)}; "
+                        f"allowed: {', '.join(sorted(known))}")
+    feat_cols = set(spec.get("feature_columns") or [])
+    if kind == "ranking":
+        def _rank_key(rc):
+            v = _coerce_num((rc[0] or "").strip()) if rc[0] is not None else None
+            return v if isinstance(v, (int, float)) else 1e9
+        rows = sorted(((r.get("rank"), (r.get("candidate_id") or "").strip()) for r in reader),
+                      key=_rank_key)
+        ids = [cid for _, cid in rows if cid]
+        return OrderedDict([("case_ranking", ids)])
+    records = []
+    for raw in reader:
+        rec, feat = OrderedDict(), OrderedDict()
+        for col, val in raw.items():
+            col = (col or "").strip()
+            if col not in known:
+                continue
+            v = (val or "").strip()
+            if v == "":
+                continue
+            v2 = _coerce_num(v)
+            if col in feat_cols:
+                feat[col] = v2
+            else:
+                rec[col] = v2
+        if feat:
+            rec["pretreatment"] = feat
+        if rec:
+            records.append(rec)
+    return OrderedDict([("records", records)])
+
+
 class VaccineCase:
     def __init__(self, directory: Path):
         self.dir = Path(directory)
@@ -1257,6 +1479,200 @@ class VaccineCase:
         self.lock_path().write_text(json.dumps(lock, indent=1))
         return OrderedDict([("already_locked", False), ("lock", lock)])
 
+    # ---- CSV import (documented formats) ----
+    def import_csv(self, kind, text):
+        """Import one coded table from CSV text. candidates/features go through the normal import; ranking and
+        outcomes go through their own recorded/gated paths."""
+        if kind == "ranking":
+            obj = csv_to_import("ranking", text)
+            return self.record_ranking(obj["case_ranking"])
+        if kind == "outcomes":
+            return self.import_outcomes(csv_to_import("outcomes", text))
+        obj = csv_to_import(kind, text)
+        return self.import_json(kind, obj)
+
+    # ---- the lab's own recorded ranking (frozen before outcomes) ----
+    def _known_candidate_ids(self):
+        rows, _ = self.candidates_with_pretreatment_checked()
+        return [r.get("candidate_id") or r.get("candidate") for r in rows]
+
+    def ranking_path(self):
+        return self._input_path("recorded-ranking.json")
+
+    def ranking_lock_path(self):
+        return self.dir / "recorded-ranking-lock.json"
+
+    def recorded_ranking(self):
+        """The lab's recorded ranking and its frozen state (None if not yet recorded)."""
+        if self.ranking_lock_path().exists():
+            return json.loads(self.ranking_lock_path().read_text())
+        p = self.ranking_path()
+        return json.loads(p.read_text()) if p.exists() else None
+
+    def record_ranking(self, ranked_ids, note=None):
+        """Record (or revise) the lab's own priority order over this case's candidates. Every id must be one
+        of the case's candidates (identity check) and no id may repeat. Editable until frozen; refused after."""
+        if self.ranking_lock_path().exists():
+            raise CaseError("The ranking is frozen; it cannot be changed. Freeze happens once, before "
+                            "outcomes are imported.")
+        if not isinstance(ranked_ids, (list, tuple)) or not ranked_ids:
+            raise CaseError("Provide a non-empty ordered list of candidate ids.")
+        ranked = [str(c).strip() for c in ranked_ids if str(c).strip()]
+        known = set(self._known_candidate_ids())
+        if not known:
+            raise CaseError("Import the candidate table before recording a ranking.")
+        unknown = [c for c in ranked if c not in known]
+        if unknown:
+            raise CaseError(f"ranking references candidate id(s) not in this case: {', '.join(unknown)}")
+        if len(set(ranked)) != len(ranked):
+            raise CaseError("the ranking lists a candidate more than once")
+        (self.dir / "inputs").mkdir(parents=True, exist_ok=True)
+        rec = OrderedDict([("format", "qhl-vaccine-case-ranking/1"), ("case_id", self.case_id),
+                           ("patient", self.meta.get("patient")), ("case_ranking", ranked),
+                           ("note", note), ("recorded_at", _now()), ("frozen", False)])
+        self.ranking_path().write_text(json.dumps(rec, indent=1))
+        return OrderedDict([("recorded", True), ("n_ranked", len(ranked)), ("frozen", False)])
+
+    def freeze_ranking(self):
+        """Freeze the recorded ranking by content hash (write-once). This must happen BEFORE any outcome is
+        imported, so the comparison against measured outcomes carries no hindsight."""
+        if self.ranking_lock_path().exists():
+            return OrderedDict([("already_frozen", True),
+                                ("lock", json.loads(self.ranking_lock_path().read_text()))])
+        rec = self.recorded_ranking()
+        if rec is None:
+            raise CaseError("Record a ranking before freezing it.")
+        payload = OrderedDict([("case_ranking", rec["case_ranking"]), ("budget", BUDGET)])
+        lock = OrderedDict([
+            ("format", "qhl-vaccine-case-ranking-lock/1"), ("case_id", self.case_id),
+            ("patient", self.meta.get("patient")), ("case_ranking", rec["case_ranking"]),
+            ("note", rec.get("note")), ("ranking_sha256", _sha(payload)), ("frozen", True),
+            ("recorded_at", rec.get("recorded_at")), ("frozen_at", _now()),
+            ("integrity", "Ranking frozen before any outcome was imported; importing outcomes is refused "
+                          "until this freeze exists."),
+        ])
+        self.ranking_lock_path().write_text(json.dumps(lock, indent=1))
+        return OrderedDict([("already_frozen", False), ("lock", lock)])
+
+    def ranking_frozen(self):
+        return self.ranking_lock_path().exists()
+
+    # ---- measured outcomes (imported ONLY after the ranking is frozen) ----
+    def outcomes_path(self):
+        return self._input_path("outcomes.json")
+
+    def import_outcomes(self, data):
+        """Import the measured-outcome table. Refused until the ranking is frozen (freeze-before-outcomes).
+        Outcomes are score-only; they are never used as a prediction input."""
+        if not self.ranking_frozen():
+            raise CaseError("Freeze your recorded ranking before importing outcomes "
+                            "(outcomes must not be visible while the ranking is still open).")
+        if not isinstance(data, dict):
+            raise CaseError("the outcomes input must be a JSON object with a 'records' list")
+        records = data.get("records", [])
+        kept, rejected = [], []
+        for r in records:
+            cid = r.get("candidate_id") or r.get("candidate")
+            ok, reason, detail = self._provenance_ok(r, "outcome")
+            if not ok:
+                rejected.append(OrderedDict([("candidate_id", cid), ("reason", reason), ("detail", detail)]))
+                continue
+            kept.append(r)
+        obj = OrderedDict([("format", "qhl-vaccine-case-outcomes/1"), ("imported_at", _now()),
+                           ("records", kept)])
+        if rejected:
+            obj["rejected"] = rejected
+        (self.dir / "inputs").mkdir(parents=True, exist_ok=True)
+        self.outcomes_path().write_text(json.dumps(obj, indent=1))
+        out = OrderedDict([("imported", "outcomes"), ("records", len(kept)),
+                           ("note", "Outcomes stored. They are read only to score the comparison, never as a "
+                                    "prediction input.")])
+        if rejected:
+            out["rejected"] = rejected
+        return out
+
+    def _measured_outcomes(self):
+        """{candidate_id: responder_bool} over imported outcome rows that passed provenance and gave a
+        definite yes/no. Candidates with no row, or a blank responder cell, are simply absent."""
+        obj = self._load_input("outcomes.json")
+        measured = OrderedDict()
+        if not obj:
+            return measured
+        for r in obj.get("records", []):
+            cid = r.get("candidate_id") or r.get("candidate")
+            rb = _responder_bool(r.get("responder"))
+            if cid is not None and rb is not None:
+                measured[cid] = rb
+        return measured
+
+    @staticmethod
+    def _score_ranking(ranked_ids, measured, budget):
+        """Score one ranking against measured outcomes: how many responders its top-`budget` recovers, whether
+        it covers at least one, and the rank of its first responder over the whole order. Only candidates that
+        have a measured outcome count toward the denominator."""
+        scored = [c for c in ranked_ids if c in measured]
+        top = scored[:budget]
+        responders_in_top = sum(1 for c in top if measured[c])
+        rank_first = None
+        for i, c in enumerate(scored, start=1):
+            if measured[c]:
+                rank_first = i
+                break
+        return OrderedDict([
+            ("top", top),
+            ("responders_in_top", responders_in_top),
+            ("covered", responders_in_top >= 1),
+            ("rank_of_first_responder", rank_first),
+            ("n_scored", len(scored)),
+        ])
+
+    def compare_recorded_vs_measured(self):
+        """Compare the lab's FROZEN recorded ranking against the MEASURED outcomes, alongside the model's
+        ranking and the binding baseline for context. Retrospective, within one case, score-only; it is not
+        independent validation and not a probability of patient benefit."""
+        if not self.ranking_frozen():
+            return OrderedDict([("supported", False),
+                                ("reason", "Record and freeze your ranking first.")])
+        measured = self._measured_outcomes()
+        if not measured:
+            return OrderedDict([("supported", False),
+                                ("reason", "Import measured outcomes (after freezing the ranking) to compare.")])
+        lock = json.loads(self.ranking_lock_path().read_text())
+        lab = lock["case_ranking"]
+        n_responders = sum(1 for v in measured.values() if v)
+        methods = [OrderedDict([("method", "your recorded ranking"), ("source", "lab (frozen)"),
+                                ("ranking", lab)] + list(self._score_ranking(lab, measured, BUDGET).items()))]
+        sc = self.shortlist()
+        if sc.get("supported"):
+            for label, key, src in (("QHL recognition ranking", "qhl_top3", sc.get("model_version")),
+                                     ("binding-only baseline", "binding_baseline_top3", "binding affinity")):
+                order = sc.get(key) or []
+                methods.append(OrderedDict([("method", label), ("source", src), ("ranking", order)]
+                                           + list(self._score_ranking(order, measured, BUDGET).items())))
+            model_note = None
+        else:
+            model_note = (f"The model shortlist is not available for this case ({sc.get('reason')}), so only "
+                          "your recorded ranking is scored.")
+        out = OrderedDict([
+            ("supported", True),
+            ("budget", BUDGET),
+            ("n_candidates", len(self._known_candidate_ids())),
+            ("n_with_measured_outcome", len(measured)),
+            ("n_responders", n_responders),
+            ("frozen_before_outcomes", True),
+            ("frozen_at", lock.get("frozen_at")),
+            ("outcomes_imported_at", (self._load_input("outcomes.json") or {}).get("imported_at")),
+            ("methods", methods),
+            ("interpretation",
+             "Retrospective within a single case and score-only: measured outcomes are never fed back as a "
+             "prediction input, and 'responders in top-3' is not a probability of patient benefit. With a "
+             "handful of candidates these counts carry no statistical weight; they show whether each ranking "
+             "would have prioritised the responders that were later measured, nothing more."),
+        ])
+        if model_note:
+            out["model_note"] = model_note
+        return out
+
     # ---- page/API view ----
     def view(self):
         """The full payload the page renders: metadata, the four-question matrix, the shortlist (if any) and
@@ -1266,19 +1682,27 @@ class VaccineCase:
             ("matrix", self.evidence_matrix()),
             ("shortlist", self.shortlist()),
             ("coverage", self.coverage_report()),
+            ("recorded_ranking", self.recorded_ranking()),
+            ("ranking_frozen", self.ranking_frozen()),
+            ("has_outcomes", bool(self._measured_outcomes())),
+            ("recorded_vs_measured", self.compare_recorded_vs_measured()),
             ("locked", self.lock_path().exists()),
             ("lock", json.loads(self.lock_path().read_text()) if self.lock_path().exists() else None),
         ])
 
     # ---- export ----
     def export_record(self):
-        """The case record a researcher can keep: metadata, the four-question matrix, the shortlist (if any)
-        and the lock (if any). No private raw inputs beyond what the matrix already reconstructs."""
+        """The case record a researcher can keep: metadata, the four-question matrix, the shortlist (if any),
+        the lab's frozen ranking, the recorded-vs-measured comparison and the lock (if any). No private raw
+        inputs beyond what the matrix already reconstructs."""
         rec = OrderedDict([
             ("format", "qhl-vaccine-case-record/1"),
             ("meta", self.meta),
             ("evidence_matrix", self.evidence_matrix()),
             ("shortlist", self.shortlist()),
+            ("recorded_ranking", self.recorded_ranking()),
+            ("ranking_frozen", self.ranking_frozen()),
+            ("recorded_vs_measured", self.compare_recorded_vs_measured()),
             ("locked", self.lock_path().exists()),
             ("lock", json.loads(self.lock_path().read_text()) if self.lock_path().exists() else None),
             ("research_use_only", "Research use only; not a treatment recommendation."),
@@ -1450,6 +1874,9 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("examples")
+    tp = sub.add_parser("templates")
+    tp.add_argument("--kind", choices=list(TEMPLATE_SPECS.keys()), default=None)
+    tp.add_argument("--format", choices=["csv", "json"], default="csv")
     sub.add_parser("fit-demo-model")
     sub.add_parser("build-evidence-index")
     sub.add_parser("write-examples")
@@ -1471,6 +1898,12 @@ def main(argv=None):
     if args.command == "examples":
         print(json.dumps(OrderedDict([("published", published_examples()),
                                       ("synthetic_demo", "open_synthetic_demo()")]), indent=1))
+        return 0
+    if args.command == "templates":
+        if args.kind:
+            print(template_text(args.kind, args.format), end="")
+        else:
+            print(json.dumps(templates_doc(), indent=1))
         return 0
     if args.command == "fit-demo-model":
         model = fit_demo_model()

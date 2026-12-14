@@ -2380,7 +2380,20 @@ class Handler(BaseHTTPRequestHandler):
                                      "authentic": vcase.authentic_examples(),
                                      "has_demo_model": bool(vcase.load_demo_model()),
                                      "has_real_model": bool(vcase.load_real_model()),
+                                     "templates": vcase.templates_doc(),
                                      "questions": vcase.QUESTIONS})
+                elif parts == ["templates"]:
+                    self._json(200, {"templates": vcase.templates_doc()})
+                elif len(parts) == 2 and parts[0] == "template":
+                    # Downloadable template: /api/vaccine-cases/template/<kind>.<csv|json>
+                    base, _, ext = parts[1].rpartition(".")
+                    if ext not in ("csv", "json"):
+                        self._json(404, {"error": "template must be .csv or .json"})
+                        return
+                    text = vcase.template_text(base, ext)
+                    ctype = "text/csv" if ext == "csv" else "application/json"
+                    self._send(200, text.encode("utf-8"), ctype,
+                               [("Content-Disposition", f'attachment; filename="qhl-{base}-template.{ext}"')])
                 elif len(parts) == 1:
                     self._json(200, store.open(parts[0]).view())
                 elif len(parts) == 2 and parts[1] == "record":
@@ -2426,6 +2439,27 @@ class Handler(BaseHTTPRequestHandler):
             if len(parts) == 2 and parts[1] == "import":
                 case = store.open(parts[0])
                 note = case.import_json(payload.get("kind"), payload.get("data") or {})
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if len(parts) == 2 and parts[1] == "import-csv":
+                case = store.open(parts[0])
+                note = case.import_csv(payload.get("kind"), payload.get("text") or "")
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if len(parts) == 2 and parts[1] == "record-ranking":
+                case = store.open(parts[0])
+                note = case.record_ranking(payload.get("ranking") or payload.get("case_ranking") or [],
+                                           note=payload.get("note"))
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if len(parts) == 2 and parts[1] == "freeze-ranking":
+                case = store.open(parts[0])
+                note = case.freeze_ranking()
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if len(parts) == 2 and parts[1] == "import-outcomes":
+                case = store.open(parts[0])
+                note = case.import_outcomes(payload.get("data") or {})
                 self._json(200, dict(case.view(), notice=note))
                 return
             if len(parts) == 2 and parts[1] == "lock":

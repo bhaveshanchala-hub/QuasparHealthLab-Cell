@@ -514,6 +514,143 @@ def test_restart_persists_lock_and_matrix():
     _assert(len(v["matrix"]["candidates"]) == n_before, "the matrix must survive a reopen")
 
 
+# --------------------------------------------------------------------------- Part 4: researcher workflow
+def _demo_ids(case):
+    return case._known_candidate_ids()
+
+
+def test_templates_documented_csv_and_json():
+    """Every researcher table has a documented CSV + JSON template with its columns and a required flag."""
+    doc = vc.templates_doc()
+    kinds = {d["kind"] for d in doc}
+    _assert({"candidates", "features", "ranking", "outcomes"} <= kinds, "all four templates must be documented")
+    for d in doc:
+        _assert(d["csv_template"].strip() and d["json_template"].strip(), f"{d['kind']} needs both templates")
+        _assert(any(c["required"] for c in d["columns"]), f"{d['kind']} must mark a required column")
+    # the CSV header round-trips through the parser
+    hdr = vc.template_text("candidates", "csv").splitlines()[0]
+    _assert("candidate_id" in hdr and "predicted_binding_nm" in hdr, "candidate CSV header must name the key cols")
+
+
+def test_csv_import_coerces_numbers_and_rejects_unknown_columns():
+    txt = "candidate_id,predicted_binding_nm,tumor_expression\nC01,42,180\nC02,9e2,5.5\n"
+    obj = vc.csv_to_import("candidates", txt)
+    nm = obj["records"][0]["pretreatment"]["predicted_binding_nm"]
+    _assert(isinstance(nm, (int, float)) and nm == 42, "numeric CSV cells must become numbers, not strings")
+    _assert(obj["records"][1]["pretreatment"]["predicted_binding_nm"] == 900.0, "9e2 must parse to 900.0")
+    try:
+        vc.csv_to_import("candidates", "candidate_id,bogus\nC01,1\n")
+        raise AssertionError("an unknown column must be rejected")
+    except vc.CaseError:
+        pass
+    # ranking CSV sorts by the rank column, not file order
+    r = vc.csv_to_import("ranking", "rank,candidate_id\n2,C02\n1,C01\n3,C03\n")
+    _assert(r["case_ranking"] == ["C01", "C02", "C03"], "ranking CSV must sort by rank")
+
+
+def test_record_ranking_identity_checked_and_frozen_write_once():
+    store = _store()
+    case = store.open_synthetic_demo()
+    ids = _demo_ids(case)
+    # an id not in the case is rejected (identity check)
+    try:
+        case.record_ranking([ids[0], "NOT-A-CANDIDATE"])
+        raise AssertionError("ranking with an unknown candidate id must be rejected")
+    except vc.CaseError:
+        pass
+    # a duplicate id is rejected
+    try:
+        case.record_ranking([ids[0], ids[0]])
+        raise AssertionError("a repeated candidate id must be rejected")
+    except vc.CaseError:
+        pass
+    case.record_ranking(ids[:5], note="lab priority")
+    rr = case.recorded_ranking()
+    _assert(rr["case_ranking"] == ids[:5] and rr["frozen"] is False, "the ranking must be recorded, unfrozen")
+    first = case.freeze_ranking()
+    _assert(first["already_frozen"] is False and case.ranking_frozen(), "freeze must take and set frozen")
+    again = case.freeze_ranking()
+    _assert(again["already_frozen"] is True, "freeze is write-once (idempotent)")
+    _assert(again["lock"]["ranking_sha256"] == first["lock"]["ranking_sha256"], "same ranking hash on re-freeze")
+    # the frozen ranking cannot be revised
+    try:
+        case.record_ranking(ids[:3])
+        raise AssertionError("a frozen ranking must not be editable")
+    except vc.CaseError:
+        pass
+
+
+def test_outcomes_refused_until_ranking_frozen():
+    store = _store()
+    case = store.open_synthetic_demo()
+    ids = _demo_ids(case)
+    case.record_ranking(ids[:4])
+    # before freeze, importing outcomes is refused (freeze-before-outcomes)
+    try:
+        case.import_outcomes({"records": [{"candidate_id": ids[0], "responder": "yes"}]})
+        raise AssertionError("outcomes must be refused while the ranking is still open")
+    except vc.CaseError:
+        pass
+    case.freeze_ranking()
+    note = case.import_outcomes({"records": [{"candidate_id": ids[0], "patient": "CASE01",
+                                              "specimen": "SYNTHETIC-tumour", "responder": "yes"}]})
+    _assert(note["records"] == 1, "after freeze, outcomes import")
+
+
+def test_outcome_provenance_enforced():
+    store = _store()
+    case = store.open_synthetic_demo()
+    ids = _demo_ids(case)
+    case.record_ranking(ids[:4]); case.freeze_ranking()
+    note = case.import_outcomes({"records": [
+        {"candidate_id": ids[0], "patient": "CASE01", "specimen": "SYNTHETIC-tumour", "responder": "yes"},
+        {"candidate_id": ids[1], "patient": "SOMEONE-ELSE", "responder": "yes"},  # wrong patient -> rejected
+    ]})
+    _assert(note["records"] == 1 and "rejected" in note, "a wrong-patient outcome row must be rejected")
+
+
+def test_compare_recorded_vs_measured_scores_lab_model_and_baseline():
+    store = _store()
+    case = store.open_synthetic_demo()
+    ids = _demo_ids(case)
+    case.record_ranking(ids[:6]); case.freeze_ranking()
+    recs = [{"candidate_id": c, "patient": "CASE01", "specimen": "SYNTHETIC-tumour",
+             "responder": ("yes" if i < 4 else "no")} for i, c in enumerate(ids)]
+    case.import_outcomes({"records": recs})
+    cmp = case.compare_recorded_vs_measured()
+    _assert(cmp["supported"] and cmp["frozen_before_outcomes"] is True, "comparison must be supported, honest")
+    _assert(cmp["n_responders"] == 4, "four responders were measured")
+    methods = {m["method"]: m for m in cmp["methods"]}
+    _assert("your recorded ranking" in methods, "the lab's own ranking must be scored")
+    _assert(any("QHL" in k for k in methods) and any("binding" in k for k in methods),
+            "the model and the binding baseline must be scored alongside for context")
+    lab = methods["your recorded ranking"]
+    _assert(lab["responders_in_top"] == 3 and lab["covered"] is True,
+            "the lab ranked all four responders first, so its top-3 recovers 3")
+
+
+def test_compare_withheld_without_freeze_or_outcomes():
+    store = _store()
+    case = store.open_synthetic_demo()
+    ids = _demo_ids(case)
+    _assert(case.compare_recorded_vs_measured()["supported"] is False, "no ranking -> no comparison")
+    case.record_ranking(ids[:4]); case.freeze_ranking()
+    _assert(case.compare_recorded_vs_measured()["supported"] is False, "frozen but no outcomes -> no comparison")
+
+
+def test_export_includes_recorded_ranking_and_comparison():
+    store = _store()
+    case = store.open_synthetic_demo()
+    ids = _demo_ids(case)
+    case.record_ranking(ids[:4]); case.freeze_ranking()
+    case.import_outcomes({"records": [{"candidate_id": ids[0], "patient": "CASE01",
+                                       "specimen": "SYNTHETIC-tumour", "responder": "yes"}]})
+    rec = case.export_record()
+    _assert(rec["ranking_frozen"] is True, "export must record the frozen state")
+    _assert(rec["recorded_ranking"]["case_ranking"] == ids[:4], "export carries the lab ranking")
+    _assert(rec["recorded_vs_measured"]["supported"] is True, "export carries the comparison")
+
+
 def main():
     tests = [
         test_published_case_induced_unknown_and_questions_distinct,
@@ -543,6 +680,14 @@ def main():
         test_export_record_is_self_contained,
         test_one_case_per_patient,
         test_restart_persists_lock_and_matrix,
+        test_templates_documented_csv_and_json,
+        test_csv_import_coerces_numbers_and_rejects_unknown_columns,
+        test_record_ranking_identity_checked_and_frozen_write_once,
+        test_outcomes_refused_until_ranking_frozen,
+        test_outcome_provenance_enforced,
+        test_compare_recorded_vs_measured_scores_lab_model_and_baseline,
+        test_compare_withheld_without_freeze_or_outcomes,
+        test_export_includes_recorded_ranking_and_comparison,
     ]
     for t in tests:
         print(f"- {t.__name__}")

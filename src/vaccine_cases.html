@@ -217,17 +217,19 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
 
     <div class="panel" id="p-import">
       <h2>Import evidence (coded)</h2>
-      <p class="fine">Each file is one coded input for this patient. QHL interprets JSON of the form <span class="mono">{"patient":…, "specimen":…, "records":[…]}</span> today. A successful upload does <b>not</b> mean analysis succeeded — open the evidence matrix below to see what was actually interpretable, and which rows were refused and why.</p>
+      <p class="fine">Each file is one coded input for this patient. QHL accepts both <b>CSV</b> and <b>JSON</b> — download a documented template, fill it with coded ids (no patient-identifying text) and upload it. A successful upload does <b>not</b> mean analysis succeeded — open the evidence matrix below to see what was actually interpretable, and which rows were refused and why.</p>
       <div class="tiles" id="import-tiles"></div>
       <div class="bar" style="margin-top:8px">
-        <label class="plain">Tumour RNA (rna)<input type="file" id="u-rna" accept=".json,application/json" hidden></label>
-        <label class="plain">Surface display (display)<input type="file" id="u-display" accept=".json,application/json" hidden></label>
-        <label class="plain">Pre-vax T-cell (tcell)<input type="file" id="u-tcell" accept=".json,application/json" hidden></label>
-        <label class="plain">Paired pre/post (prepost)<input type="file" id="u-prepost" accept=".json,application/json" hidden></label>
-        <label class="plain">Candidates (candidates)<input type="file" id="u-candidates" accept=".json,application/json" hidden></label>
-        <label class="plain">Pretreatment features (features)<input type="file" id="u-features" accept=".json,application/json" hidden></label>
+        <label class="plain">Tumour RNA (rna)<input type="file" id="u-rna" accept=".json,.csv,application/json,text/csv" hidden></label>
+        <label class="plain">Surface display (display)<input type="file" id="u-display" accept=".json,.csv,application/json,text/csv" hidden></label>
+        <label class="plain">Pre-vax T-cell (tcell)<input type="file" id="u-tcell" accept=".json,.csv,application/json,text/csv" hidden></label>
+        <label class="plain">Paired pre/post (prepost)<input type="file" id="u-prepost" accept=".json,.csv,application/json,text/csv" hidden></label>
+        <label class="plain">Candidate table (candidates)<input type="file" id="u-candidates" accept=".json,.csv,application/json,text/csv" hidden></label>
+        <label class="plain">Pretreatment measurements (features)<input type="file" id="u-features" accept=".json,.csv,application/json,text/csv" hidden></label>
       </div>
       <p class="fine" id="import-note"></p>
+      <div class="note" style="margin-top:8px"><b>Documented formats — download a template:</b>
+        <span id="tmpl-links"></span></div>
       <p class="fine">Example import files (coded, invented): <span class="mono">experiments/vaccine-case-1/examples/</span></p>
     </div>
 
@@ -252,6 +254,12 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
     <div class="panel" id="p-lock">
       <h2>Freeze the shortlist</h2>
       <div id="lock-body"></div>
+    </div>
+
+    <div class="panel" id="p-workflow">
+      <h2>Your lab's ranking → freeze → outcomes → compare</h2>
+      <p class="fine">Record your own priority order over this case's candidates, freeze it <b>before</b> any outcome is imported, then import the measured outcomes and compare. Measured outcomes are read only to score the comparison — never fed back as a prediction input.</p>
+      <div id="wf-body"></div>
     </div>
 
     <p class="fine">Research use only; not a treatment recommendation.</p>
@@ -368,7 +376,85 @@ function render(v){
   $("meta-source").innerHTML=src?("Source: "+esc(src.citation||src.doi||JSON.stringify(src))+(src.doi?` · <span class="mono">${esc(src.doi)}</span>`:"")):
     (m.origin==="published_real"?"":"No study source declared for this case.");
   $("p-import").hidden=(m.origin==="published_real");
-  renderImport(v);renderMatrix(v);renderCoverage(v);renderShortlist(v);renderLock(v);
+  renderImport(v);renderTemplates();renderMatrix(v);renderCoverage(v);renderShortlist(v);renderLock(v);renderWorkflow(v);
+}
+
+function renderTemplates(){
+  const box=$("tmpl-links");if(!box)return;
+  const kinds=[["candidates","Candidate table"],["features","Pretreatment"],["ranking","Lab ranking"],["outcomes","Outcomes"]];
+  box.innerHTML=kinds.map(([k,lab])=>
+    `${esc(lab)}: <a class="mono" href="/api/vaccine-cases/template/${k}.csv" download>CSV</a> · `+
+    `<a class="mono" href="/api/vaccine-cases/template/${k}.json" download>JSON</a>`).join(" &nbsp;|&nbsp; ");
+}
+
+function renderWorkflow(v){
+  const b=$("wf-body");const ids=(v.matrix&&v.matrix.candidates||[]).map(c=>c.candidate_id);
+  if(!ids.length){b.innerHTML=`<p class="fine">Import a candidate table first — then you can record your lab's ranking over these candidates.</p>`;return;}
+  const rr=v.recorded_ranking, frozen=!!v.ranking_frozen, cmp=v.recorded_vs_measured||{};
+  let h="";
+  // Step 1/2: record + freeze
+  if(!frozen){
+    const cur=(rr&&rr.case_ranking||[]).join(", ");
+    h+=`<h3>1 · Record your ranking</h3>`+
+       `<p class="fine">Enter candidate ids in priority order (highest first), comma- or space-separated. They must be candidates in this case: <span class="mono">${ids.slice(0,8).map(esc).join(", ")}${ids.length>8?", …":""}</span></p>`+
+       `<textarea id="wf-rank" rows="2" style="width:100%;font-family:monospace;font-size:13px" placeholder="C01, C02, C03">${esc(cur)}</textarea>`+
+       `<div class="bar" style="margin-top:6px"><button class="plain" id="wf-record" type="button">Save ranking</button>`+
+       (rr?`<button class="primary" id="wf-freeze" type="button">Freeze ranking (before outcomes)</button>`:"")+`</div>`+
+       (rr?`<p class="fine">Recorded ${rr.case_ranking.length} candidate(s) at ${esc(rr.recorded_at||"")}. Not yet frozen — editable until you freeze.</p>`:"");
+  }else{
+    const k=rr||{};
+    h+=`<div class="okbox"><b>Ranking frozen.</b> ${k.case_ranking?k.case_ranking.length:0} candidate(s), before any outcome was imported.</div>`+
+       `<p class="fine">Your order: <span class="mono">${(k.case_ranking||[]).map(esc).join(", ")}</span><br>SHA-256: <span class="mono">${esc(k.ranking_sha256||"")}</span> · frozen ${esc(k.frozen_at||"")}</p>`;
+    // Step 3: outcomes
+    h+=`<h3>3 · Import measured outcomes</h3>`+
+       `<p class="fine">Upload the outcomes table (CSV or JSON). Allowed only now that the ranking is frozen. Score-only — never a prediction input.</p>`+
+       `<div class="bar"><label class="plain">Upload outcomes<input type="file" id="wf-outcomes" accept=".json,.csv,application/json,text/csv" hidden></label>`+
+       `<a class="plain" href="/api/vaccine-cases/template/outcomes.csv" download>outcomes template (CSV)</a></div>`;
+  }
+  // Step 4: comparison
+  if(cmp.supported){
+    h+=`<h3>4 · Recorded ranking vs measured outcomes</h3>`+
+       `<p class="fine">${cmp.n_with_measured_outcome} of ${cmp.n_candidates} candidate(s) have a measured outcome; ${cmp.n_responders} responder(s). Budget ${cmp.budget}. Frozen before outcomes: <b>${cmp.frozen_before_outcomes?"yes":"no"}</b>.</p>`+
+       `<div class="scroll"><table><thead><tr><th>Method</th><th>Top-${cmp.budget}</th><th>Responders in top-${cmp.budget}</th><th>Covers ≥1?</th><th>Rank of first responder</th></tr></thead><tbody>`+
+       (cmp.methods||[]).map(m=>`<tr><td>${esc(m.method)}</td><td class="mono">${(m.top||[]).map(esc).join(", ")||"–"}</td>`+
+          `<td style="text-align:center">${esc(m.responders_in_top)}</td><td style="text-align:center">${m.covered?'<span class="tag ok">yes</span>':'<span class="tag neutral">no</span>'}</td>`+
+          `<td style="text-align:center">${m.rank_of_first_responder==null?"–":esc(m.rank_of_first_responder)}</td></tr>`).join("")+
+       `</tbody></table></div>`+
+       (cmp.model_note?`<p class="fine">${esc(cmp.model_note)}</p>`:"")+
+       `<div class="warnbox" style="margin-top:8px">${esc(cmp.interpretation)}</div>`;
+  }else if(frozen){
+    h+=`<p class="fine">${esc(cmp.reason||"Import measured outcomes to compare.")}</p>`;
+  }
+  b.innerHTML=h;
+  if($("wf-record"))$("wf-record").addEventListener("click",wfRecord);
+  if($("wf-freeze"))$("wf-freeze").addEventListener("click",wfFreeze);
+  if($("wf-outcomes"))$("wf-outcomes").addEventListener("change",e=>wfOutcomes(e.target));
+}
+async function wfRecord(){
+  showError("");
+  const raw=$("wf-rank").value||"";
+  const ranking=raw.split(/[\s,]+/).map(s=>s.trim()).filter(Boolean);
+  if(!ranking.length){toast("Enter at least one candidate id.");return;}
+  try{render(await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/record-ranking",{method:"POST",body:JSON.stringify({ranking})}));toast("Ranking saved.");}
+  catch(e){showError(e.message);toast(e.message);}
+}
+async function wfFreeze(){
+  showError("");toast("Freezing ranking…");
+  try{render(await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/freeze-ranking",{method:"POST",body:"{}"}));toast("Ranking frozen.");}
+  catch(e){showError(e.message);toast(e.message);}
+}
+async function wfOutcomes(input){
+  const f=input.files[0];if(!f){return;}
+  showError("");
+  try{
+    const text=await f.text();
+    const isCsv=/\.csv$/i.test(f.name)||(!/^\s*[\[{]/.test(text)&&/,/.test(text.split(/\r?\n/)[0]||""));
+    let v;
+    if(isCsv){v=await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/import-csv",{method:"POST",body:JSON.stringify({kind:"outcomes",text})});}
+    else{const data=JSON.parse(text);v=await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/import-outcomes",{method:"POST",body:JSON.stringify({data})});}
+    render(v);toast(`Outcomes imported (${(v.notice&&v.notice.records)||0} record(s)).`);
+  }catch(e){showError(e.message);toast(e.message);}
+  input.value="";
 }
 
 function renderImport(v){
@@ -508,9 +594,16 @@ async function importKind(kind,input){
   const f=input.files[0];if(!f){return;}
   showError("");
   try{
-    const text=await f.text();let data;
-    try{data=JSON.parse(text);}catch(e){throw new Error("That file is not valid JSON. Import a coded JSON file like the examples in experiments/vaccine-case-1/examples/.");}
-    const v=await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/import",{method:"POST",body:JSON.stringify({kind,data})});
+    const text=await f.text();
+    const isCsv=/\.csv$/i.test(f.name)||(!/^\s*[\[{]/.test(text)&&/,/.test(text.split(/\r?\n/)[0]||""));
+    let v;
+    if(isCsv){
+      v=await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/import-csv",{method:"POST",body:JSON.stringify({kind,text})});
+    }else{
+      let data;
+      try{data=JSON.parse(text);}catch(e){throw new Error("That file is not valid JSON or CSV. Use a documented template (download links above) filled with coded ids.");}
+      v=await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/import",{method:"POST",body:JSON.stringify({kind,data})});
+    }
     v._notice=(v.notice&&v.notice.note)||"Imported. Open the matrix below to see what was interpretable.";
     render(v);toast(`${kind} imported (${(v.notice&&v.notice.records)||0} record(s)).`);
   }catch(e){showError(e.message);toast(e.message);}
