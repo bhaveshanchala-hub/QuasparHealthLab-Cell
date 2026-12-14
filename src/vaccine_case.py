@@ -1774,16 +1774,17 @@ class VaccineCase:
         return OrderedDict([("already_locked", False), ("lock", lock)])
 
     # ---- CSV import (documented formats) ----
-    def import_csv(self, kind, text):
+    def import_csv(self, kind, text, reason=None):
         """Import one coded table from CSV text. candidates/features go through the normal import; ranking and
-        outcomes go through their own recorded/gated paths."""
+        outcomes go through their own recorded/gated paths. `reason` records a correction reason in the
+        versioned import audit (candidates/features/outcomes)."""
         if kind == "ranking":
             obj = csv_to_import("ranking", text)
             return self.record_ranking(obj["case_ranking"])
         if kind == "outcomes":
-            return self.import_outcomes(csv_to_import("outcomes", text))
+            return self.import_outcomes(csv_to_import("outcomes", text), reason=reason)
         obj = csv_to_import(kind, text)
-        return self.import_json(kind, obj)
+        return self.import_json(kind, obj, reason=reason)
 
     # ---- the lab's own recorded ranking (frozen before outcomes) ----
     def _known_candidate_ids(self):

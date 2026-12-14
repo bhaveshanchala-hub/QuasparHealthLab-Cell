@@ -916,48 +916,100 @@ _PHENOM_LABELS = dict(RESPONSE_PHENOMENA)
 
 def response_phenomena(claim):
     """Which of the five immune-response phenomena a claim speaks to, from its measurement classes, timing and
-    wording. Returns a list of keys (possibly empty). Coarse by design; the quotation is authoritative."""
+    wording. Returns a list of keys (possibly empty). Coarse by design; the quotation is authoritative.
+
+    The four vaccine-specific recognition/reactivity labels (pre-existing, post-vaccination, newly detected,
+    amplified) require EXPLICIT source support and are withheld when the support is ambiguous:
+
+      * They are assigned only when the claim's measurement classes include an assay that actually measures
+        antigen recognition or T-cell function (``immune_cell_function`` or ``hla_presented_peptides``).
+        ``immune_cell_profile`` — bulk immune-cell abundance / deconvolution — does NOT establish that any
+        T cell recognised an antigen, so on its own it licenses none of these labels. A genomics or expression
+        study (mutation load, neoantigen load, RNA) is therefore never tagged with a T-cell recognition label
+        just because it mentions the word "baseline" or a cohort that received immunotherapy.
+      * ``post_vaccination_reactivity`` / ``newly_detected`` / ``amplified`` additionally require explicit
+        vaccination / induction wording — not merely longitudinal timing or a generic "increased"/"expanded",
+        which also describe clonal or transcriptional change unrelated to a vaccine.
+
+    (This fixes the extraction defect where a nivolumab mutation/neoantigen-load study — PMID 29033130, whose
+    only immune measurement is a cell profile — was tagged pre_existing_recognition + post_vaccination_reactivity.)"""
     ctx = claim.get("context") or {}
     mclasses = set(ctx.get("measurement_classes") or [])
     timing = ctx.get("timing")
     text = " ".join([claim.get("statement", ""), claim.get("quote", "")]).lower()
     tags = []
-    immune = bool(mclasses & {"immune_cell_function", "immune_cell_profile", "hla_presented_peptides"})
+    # Clinical outcome is not a vaccine-specific recognition label and keeps its broader trigger.
     if "clinical_outcome" in mclasses or any(w in text for w in
                                              ("overall survival", "progression-free", "objective response",
                                               "recurrence", "survival")):
         tags.append("clinical_outcome")
-    if immune:
-        if timing == "baseline" or any(w in text for w in ("pre-existing", "preexisting", "baseline", "pre-vaccination",
-                                                            "prevaccination", "spontaneous")):
+    # A recognition/reactivity assay must be present for ANY of the four vaccine-specific labels.
+    recognition_assay = bool(mclasses & {"immune_cell_function", "hla_presented_peptides"})
+    vaccine_ctx = any(w in text for w in ("vaccin", "immunisation", "immunization", "immunised", "immunized"))
+    if recognition_assay:
+        if timing == "baseline" or any(w in text for w in ("pre-existing", "preexisting", "pre-vaccination",
+                                                            "prevaccination", "spontaneous", "at baseline",
+                                                            "before vaccination")):
             tags.append("pre_existing_recognition")
-        if timing in ("post_treatment", "longitudinal", "on_treatment") or any(
-                w in text for w in ("post-vaccination", "postvaccination", "after vaccination", "induced", "boosted",
-                                    "vaccine-induced", "expanded")):
+        post_explicit = any(w in text for w in ("post-vaccination", "postvaccination", "after vaccination",
+                                                "vaccine-induced", "vaccine induced", "following vaccination",
+                                                "after immunisation", "after immunization"))
+        if post_explicit or (vaccine_ctx and (timing in ("post_treatment", "longitudinal", "on_treatment")
+                             or any(w in text for w in ("induced", "boosted", "expanded", "increased", "reactivity")))):
             tags.append("post_vaccination_reactivity")
-        if any(w in text for w in ("de novo", "newly detected", "newly induced", "not detected at baseline",
-                                   "absent at baseline")):
+        if (vaccine_ctx and any(w in text for w in ("de novo", "newly detected", "newly induced",
+                                                    "not detected at baseline", "absent at baseline"))):
             tags.append("newly_detected")
-        if any(w in text for w in ("amplified", "increased", "boosted", "expanded", "augmented")):
+        if any(w in text for w in ("amplified", "augmented")) or (
+                vaccine_ctx and any(w in text for w in ("boosted", "expanded", "increased"))):
             tags.append("amplified")
     return list(dict.fromkeys(tags))
 
 
 _INT_GROUP = r"\d{1,3}(?:,\d{3})+|\d{1,7}"  # 150,000 stays one token, not '000'
+# Head nouns that denote a specimen / observation, NOT a distinct patient. A number quantifying one of these
+# is a sample count, even when a word like "patient" sits in front of it as an adjective ("patient samples").
+_SPECIMEN_UNIT = r"(?:tumou?rs?|tissues?|samples?|specimens?|biopsies|biopsy|lesions?|sequences?|reads?|wells?)"
+
+
+def _study_counts(claim):
+    """Distinct counts parsed from the study_population text, attributed to the unit each number actually
+    quantifies. '150,000 patient tumour samples' is 150000 SAMPLES, not patients — 'patient' there is an
+    adjective and 'samples' is the head noun. Never fabricated; a kind that is not stated is None. Thousands
+    separators are kept whole so '150,000' is 150000, never 0."""
+    txt = claim.get("study_population") or ""
+    out = {"patients": None, "samples": None, "specimens": None, "observations": None,
+           "cell_lines": None, "models": None}
+
+    def grab(pat):
+        m = re.search(pat, txt, re.I)
+        if not m:
+            return None
+        n = int(m.group(1).replace(",", ""))
+        return n if n > 0 else None
+
+    adj = r"(?:[a-z][a-z-]*\s+){0,3}?"  # up to three adjectives before the head noun
+    out["samples"] = grab(rf"\b({_INT_GROUP})\s+{adj}(?:samples?|wells?)\b")
+    out["specimens"] = grab(rf"\b({_INT_GROUP})\s+{adj}(?:specimens?|biopsies|biopsy|lesions?)\b")
+    out["observations"] = grab(rf"\b({_INT_GROUP})\s+{adj}(?:observations?|measurements?|data\s*points?)\b")
+    out["cell_lines"] = grab(rf"\b({_INT_GROUP})\s+{adj}cell\s*lines?\b")
+    out["models"] = grab(rf"\b({_INT_GROUP})\s+{adj}(?:xenografts?|organoids?|pdx\s*models?|mouse\s*models?)\b")
+    # Patients: a number before a person noun, but only when that noun is the HEAD — i.e. it is not itself
+    # an adjective in front of a specimen unit ("150,000 patient tumour samples" must NOT count as patients).
+    out["patients"] = grab(rf"\b({_INT_GROUP})\s+(?:patients?|subjects?|individuals?|cases?|donors?|participants?)\b"
+                           rf"(?!\s+{_SPECIMEN_UNIT})")
+    if out["patients"] is None:  # a bare cohort size n=… is patients, unless a specimen unit follows it
+        m = re.search(rf"\bn\s*=\s*({_INT_GROUP})\b", txt, re.I)
+        if m and not re.search(rf"^\s*{_SPECIMEN_UNIT}", txt[m.end():], re.I):
+            n = int(m.group(1).replace(",", ""))
+            out["patients"] = n if n > 0 else None
+    return out
 
 
 def _n_patients(claim):
-    """Best-effort patient count parsed from the study_population text (e.g. 'n=42', '12 patients'). Returns a
-    positive int or None; never fabricated — only reported when the text states a number of patients/subjects.
-    Thousands separators are kept whole so '150,000 patient samples' is 150000, never 0."""
-    txt = (claim.get("study_population") or "")
-    m = re.search(rf"\bn\s*=\s*({_INT_GROUP})\b", txt, re.I)
-    if not m:
-        m = re.search(rf"\b({_INT_GROUP})\s+(?:patients?|subjects?|individuals?|cases?|donors?)\b", txt, re.I)
-    if not m:
-        return None
-    n = int(m.group(1).replace(",", ""))
-    return n if n > 0 else None
+    """The distinct-patient count parsed from study_population, or None. A specimen/sample count is never
+    reported here (see :func:`_study_counts`), so '150,000 patient tumour samples' yields None, not 150000."""
+    return _study_counts(claim)["patients"]
 
 
 def _science_fields(claim):
@@ -967,6 +1019,7 @@ def _science_fields(claim):
         "cancer_type": claim.get("cancer_type") or ctx.get("cancer_type"),
         "study_population": claim.get("study_population"),
         "n_patients": _n_patients(claim),
+        "study_counts": {k: v for k, v in _study_counts(claim).items() if v is not None},
         "endpoint_or_assay": [hc.label(m) if hasattr(hc, "label") else m
                               for m in (ctx.get("measurement_classes") or [])] or [claim.get("measurement_type")],
         "quantitative_finding": claim.get("quote"),

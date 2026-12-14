@@ -451,11 +451,23 @@ def demo_identity():
 
 
 def load_models(prefer="auto", work_dir=WORK_DIR, checkpoint_root=CHECKPOINT_ROOT):
-    """The frozen checkpoints when present (``auto``/``frozen``), otherwise the synthetic demonstration."""
+    """The frozen checkpoints when present (``auto``/``frozen``), otherwise the synthetic demonstration.
+
+    The drug-response models resolve compound structures with RDKit. RDKit is not part of the
+    documented minimal install for the vaccine-case pilot (numpy only), so when it is absent the
+    drug-response models are reported unavailable and the server still starts: the ``/vaccine-cases``
+    workflow needs no drug-response model. ``prefer="frozen"`` still raises, so the CLI drug-response
+    commands fail loudly rather than silently degrade."""
     work_dir = Path(work_dir)
     paths = frozen_paths(checkpoint_root) if prefer in ("auto", "frozen") else None
     if paths:
-        return ModelSet("frozen", paths, frozen_identity(paths, work_dir))
+        try:
+            return ModelSet("frozen", paths, frozen_identity(paths, work_dir))
+        except ModuleNotFoundError as exc:
+            if prefer == "frozen":
+                raise
+            _warn_models_unavailable(exc)
+            return UnavailableModels()
     if prefer == "frozen":
         raise WorkspaceRefused(f"The frozen checkpoints are not under {checkpoint_root}")
     demo_root = work_dir / "synthetic-demo-checkpoint"
@@ -464,8 +476,27 @@ def load_models(prefer="auto", work_dir=WORK_DIR, checkpoint_root=CHECKPOINT_ROO
         for path in paths.values():
             eb.load_checkpoint(path)
     except (OSError, ValueError, KeyError):
-        paths = build_demo_checkpoints(demo_root)
-    return ModelSet("synthetic-demo", paths, demo_identity())
+        try:
+            paths = build_demo_checkpoints(demo_root)
+        except ModuleNotFoundError as exc:
+            _warn_models_unavailable(exc)
+            return UnavailableModels()
+    try:
+        return ModelSet("synthetic-demo", paths, demo_identity())
+    except ModuleNotFoundError as exc:
+        _warn_models_unavailable(exc)
+        return UnavailableModels()
+
+
+def _warn_models_unavailable(exc):
+    """The drug-response models need an optional dependency (RDKit) that the minimal vaccine-pilot
+    install omits. Say so once, on stderr, so the operator sees why Compare is unavailable."""
+    missing = getattr(exc, "name", None) or str(exc)
+    sys.stderr.write(
+        f"[qhl] drug-response models unavailable: optional dependency {missing!r} is not installed. "
+        "The vaccine-case workflow (/vaccine-cases) does not need it; the Compare tab does. "
+        "Install the full workspace requirements (requirements-workspace.txt) to enable drug-response models.\n")
+    sys.stderr.flush()
 
 
 class UnavailableModels:
@@ -2497,8 +2528,14 @@ class Handler(BaseHTTPRequestHandler):
                                     specimen_type=payload.get("specimen_type", ""),
                                     collection_time=payload.get("collection_time", ""),
                                     description=payload.get("description", ""),
-                                    synthetic=bool(payload.get("synthetic")))
+                                    synthetic=bool(payload.get("synthetic")),
+                                    study_mode=payload.get("study_mode"))
                 self._json(200, case.view())
+                return
+            if len(parts) == 2 and parts[1] == "set-study-mode":
+                case = store.open(parts[0])
+                note = case.set_study_mode(payload.get("study_mode"))
+                self._json(200, dict(case.view(), notice=note))
                 return
             if parts == ["open-published"]:
                 self._json(200, store.open_published(payload.get("key")).view())
@@ -2520,12 +2557,14 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if len(parts) == 2 and parts[1] == "import":
                 case = store.open(parts[0])
-                note = case.import_json(payload.get("kind"), payload.get("data") or {})
+                note = case.import_json(payload.get("kind"), payload.get("data") or {},
+                                        reason=payload.get("reason"))
                 self._json(200, dict(case.view(), notice=note))
                 return
             if len(parts) == 2 and parts[1] == "import-csv":
                 case = store.open(parts[0])
-                note = case.import_csv(payload.get("kind"), payload.get("text") or "")
+                note = case.import_csv(payload.get("kind"), payload.get("text") or "",
+                                       reason=payload.get("reason"))
                 self._json(200, dict(case.view(), notice=note))
                 return
             if len(parts) == 2 and parts[1] == "record-ranking":
@@ -2536,12 +2575,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if len(parts) == 2 and parts[1] == "freeze-ranking":
                 case = store.open(parts[0])
-                note = case.freeze_ranking()
+                note = case.freeze_ranking(endpoint=payload.get("endpoint"),
+                                           comparators=payload.get("comparators"))
                 self._json(200, dict(case.view(), notice=note))
                 return
             if len(parts) == 2 and parts[1] == "import-outcomes":
                 case = store.open(parts[0])
-                note = case.import_outcomes(payload.get("data") or {})
+                note = case.import_outcomes(payload.get("data") or {}, reason=payload.get("reason"))
                 self._json(200, dict(case.view(), notice=note))
                 return
             if len(parts) == 2 and parts[1] == "lock":

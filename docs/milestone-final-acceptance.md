@@ -49,6 +49,28 @@ machinery. The one thing they cannot do is run the gated evidence-library-2
 *verdict* model — and the product says so explicitly instead of inventing an
 answer.
 
+> **Correction (vaccine-pilot milestone).** The clean-install test above exercised
+> module import, the model-free `retrieve` CLI and the test files on a NumPy-only
+> venv — but it did **not** launch the HTTP server. On that basis "a collaborator
+> who installs numpy can … open cases … and all the case machinery" overstated
+> what had been verified: `python src/workspace.py serve` itself did **not** start
+> on a NumPy-only install, because `main()` eagerly loaded the drug-response models,
+> whose compound-structure identity imports RDKit (`ModuleNotFoundError: No module
+> named 'rdkit'`). The documented researcher launch would therefore have failed on a
+> true minimal install.
+>
+> This is now fixed: `load_models` degrades gracefully when RDKit is absent (it
+> reports the drug-response models unavailable and the server still starts), because
+> the `/vaccine-cases` workflow needs no drug-response model. The **accurate minimum
+> for the vaccine-case pilot is NumPy only on Python 3.12** — see
+> `docs/pilot/installation-guide.md` for the one documented install path on Windows,
+> macOS and Linux. The full workspace requirements (`duckdb`, `rdkit`, in
+> `requirements-workspace.txt`) are needed only for the drug-response **Compare** tab,
+> not for the vaccine pilot. A new CI job, `.github/workflows/vaccine-pilot-install.yml`,
+> now **actually launches the server on a NumPy-only install and completes the coded
+> `/vaccine-cases` workflow in a real browser on all three operating systems**, so this
+> claim is from now on verified by what it says, not asserted.
+
 ## 2. Full test run
 
 The complete CI unit suite (the ~67 test files listed in

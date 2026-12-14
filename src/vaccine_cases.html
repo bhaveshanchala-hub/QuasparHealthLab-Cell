@@ -202,6 +202,14 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
       <label>Tumour type<input type="text" id="new-tumour" maxlength="80" placeholder="e.g. cutaneous melanoma"></label>
       <label>Specimen code<input type="text" id="new-spec" maxlength="80" placeholder="e.g. PT-014-tumour-baseline"></label>
       <label>Collection time<input type="text" id="new-time" maxlength="80" placeholder="e.g. pre-vaccination baseline"></label>
+      <label>Study mode
+        <select id="new-mode">
+          <option value="">Choose a study mode…</option>
+          <option value="blinded">Blinded evaluation — outcomes stay hidden until the ranking and plan are frozen</option>
+          <option value="retrospective">Retrospective review — outcomes already exist (no blinding claim)</option>
+        </select>
+      </label>
+      <p class="fine">Blinded is the stronger design: the post-vaccination outcome column is hidden, and outcomes cannot be imported, until you freeze. Retrospective is clearly labelled and makes no blinding claim. You can also set this later, but only before you freeze.</p>
       <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="new-syn"> Practice with invented inputs (the case and every export are labelled SYNTHETIC)</label>
       <div class="bar"><button class="primary" id="new-go" type="button">Create the case</button><button class="plain" id="new-cancel" type="button">Cancel</button></div>
     </div>
@@ -494,6 +502,26 @@ function renderWorkflow(v){
   if(!ids.length){b.innerHTML=`<p class="fine">Import a candidate table first — then you can record your lab's ranking over these candidates.</p>`;return;}
   const rr=v.recorded_ranking, frozen=!!v.ranking_frozen, cmp=v.recorded_vs_measured||{};
   let h="";
+  // Study-mode banner + (before freeze) a way to declare it.
+  const mode=v.study_mode||"unspecified", verifiable=!!v.blinding_verifiable;
+  const modeLabel={blinded:"Blinded evaluation",retrospective:"Retrospective review",unspecified:"Study mode not declared"}[mode]||mode;
+  const modeClass=mode==="blinded"?"okbox":(mode==="retrospective"?"":"warnbox");
+  let modeBody=mode==="blinded"
+      ?`Outcomes stay hidden until you freeze the ranking and evaluation plan.`
+      :(mode==="retrospective"?`Outcomes already exist; this is clearly labelled retrospective and makes no blinding claim.`
+        :`No study mode was declared, so the original blinding cannot be verified — this is treated as retrospective.`);
+  h+=`<div class="${modeClass||'fine'}" ${modeClass?'':'style="padding:8px;border:1px solid #ddd;border-radius:6px"'}><b>${esc(modeLabel)}.</b> ${modeBody}`;
+  if(mode==="blinded"&&v.matrix&&v.matrix.post_vaccination_withheld_blinded)
+    h+=` <span class="tag wait">post-vaccination outcomes withheld until freeze</span>`;
+  h+=`</div>`;
+  if(!frozen&&mode==="unspecified"){
+    h+=`<div class="bar" style="margin:6px 0"><label class="fine">Declare study mode before you freeze:&nbsp;`+
+       `<select id="wf-mode"><option value="">choose…</option>`+
+       `<option value="blinded">Blinded evaluation</option><option value="retrospective">Retrospective review</option></select></label>`+
+       `<button class="plain" id="wf-setmode" type="button">Set study mode</button></div>`;
+  }
+  if(cmp&&cmp.frozen_inputs_tampered)
+    h+=`<div class="alert" role="alert"><b>Frozen inputs changed after the freeze.</b> ${esc(cmp.frozen_inputs_warning||"")} The comparison below no longer matches the inputs that were frozen.</div>`;
   // Step 1/2: record + freeze
   if(!frozen){
     const cur=(rr&&rr.case_ranking||[]).join(", ");
@@ -534,6 +562,12 @@ function renderWorkflow(v){
   if($("wf-record"))$("wf-record").addEventListener("click",wfRecord);
   if($("wf-freeze"))$("wf-freeze").addEventListener("click",wfFreeze);
   if($("wf-outcomes"))$("wf-outcomes").addEventListener("change",e=>wfOutcomes(e.target));
+  if($("wf-setmode"))$("wf-setmode").addEventListener("click",wfSetMode);
+}
+async function wfSetMode(){
+  showError("");const m=$("wf-mode")&&$("wf-mode").value;if(!m){toast("Choose a study mode.");return;}
+  try{render(await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/set-study-mode",{method:"POST",body:JSON.stringify({study_mode:m})}));toast("Study mode set to "+m+".");}
+  catch(e){showError(e.message);toast(e.message);}
 }
 async function wfRecord(){
   showError("");
@@ -954,14 +988,15 @@ $("side-tg4050").addEventListener("click",()=>openTG4050());
 $("tg-patient").addEventListener("change",e=>openTG4050(e.target.value));
 $("go-demo").addEventListener("click",openDemo);$("side-demo").addEventListener("click",openDemo);
 $("go-create").addEventListener("click",startCreate);$("side-create").addEventListener("click",startCreate);
-function startCreate(){show("create");for(const id of ["new-patient","new-title","new-tumour","new-spec","new-time"])$(id).value="";$("new-syn").checked=false;$("new-patient").focus();}
+function startCreate(){show("create");for(const id of ["new-patient","new-title","new-tumour","new-spec","new-time"])$(id).value="";$("new-syn").checked=false;if($("new-mode"))$("new-mode").value="";$("new-patient").focus();}
 $("new-cancel").addEventListener("click",()=>current?openCase(current):show("welcome"));
 $("new-go").addEventListener("click",async()=>{
   const patient=$("new-patient").value.trim();if(!patient){toast("Enter a patient / case code.");return;}
   try{
     const v=await api("/api/vaccine-cases/create",{method:"POST",body:JSON.stringify({
       patient,title:$("new-title").value.trim()||patient,tumour_type:$("new-tumour").value.trim(),
-      specimen:$("new-spec").value.trim(),collection_time:$("new-time").value.trim(),synthetic:$("new-syn").checked})});
+      specimen:$("new-spec").value.trim(),collection_time:$("new-time").value.trim(),synthetic:$("new-syn").checked,
+      study_mode:($("new-mode")&&$("new-mode").value)||null})});
     current=v.meta.case_id;try{history.replaceState(null,"","#"+current);}catch(e){}render(v);await loadList();
   }catch(e){toast(e.message);}
 });

@@ -1,0 +1,1406 @@
+{
+ "format": "qhl-extraction-quality-audit/1",
+ "about": "Automated, deterministic extraction-quality heuristics over evidence library 2. These are mechanical flags for scientist review, NOT an accuracy judgement and NOT a substitute for the human-reviewed accuracy recorded in the library's counts.new_claims_independent_review block.",
+ "n_claims": 1582,
+ "findings": {
+  "number_is_samples_not_patients": [
+   {
+    "id": "assay_elispot_immune_response_associated_with_survival_e1696",
+    "pmid": "19228745",
+    "study_population": "120 patients enrolled, 115 analyzed; HLA-A2-positive patients with advanced metastatic melanoma who had failed prior therapies; immune responses seen in 26 of 75 patients with serial samples; ECOG multicenter phase II trial E1696; human",
+    "number": 75,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": 120,
+    "parsed_samples": 75,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "bintrafusp_alfa_sclc_hyperprogression_tgfb",
+    "pmid": "42018154",
+    "study_population": "34 evaluable patients with small cell lung cancer treated with bintrafusp alfa, plus 450 patients across other tumour types, with cell-line and tumour-sample validation",
+    "number": 450,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": 450,
+    "parsed_samples": null,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "cfdna_tumor_fraction_concordance",
+    "pmid": "34059130",
+    "study_population": "118 patients with metastatic solid tumours (plasma cfDNA profiling; 76 with matched MSK-IMPACT tumour data)",
+    "number": 118,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": 118,
+    "parsed_samples": null,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "cfmedip_csm_kinetics_pembrolizumab_outcomes",
+    "pmid": "38393391",
+    "study_population": "204 plasma samples from 87 patients with advanced solid tumours in the pan-cancer phase II INSPIRE trial of pembrolizumab",
+    "number": 87,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": 87,
+    "parsed_samples": 204,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "ct_radiomics_cd8_signature_os",
+    "pmid": "30120041",
+    "study_population": "137 patients with advanced solid tumours treated with anti-PD-1/PD-L1 in phase 1 trials; signature built on 135 patients (MOSCATO) and validated in TCGA data",
+    "number": 137,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": 137,
+    "parsed_samples": null,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "echo202_epacadostat_pembrolizumab_phase1",
+    "pmid": "30265610",
+    "study_population": "62 patients with advanced solid tumours in the open-label phase I part of ECHO-202/KEYNOTE-037 (22 with melanoma)",
+    "number": 62,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": 62,
+    "parsed_samples": null,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "edge_deep_learning_hla_ppv",
+    "pmid": "30556813",
+    "study_population": "HLA peptide and genomic dataset from 74 patients with various human tumours",
+    "number": 74,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": 74,
+    "parsed_samples": null,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "fda_pembrolizumab_tmb_high_keynote158",
+    "pmid": "34083238",
+    "study_population": "102 patients with tumor mutational burden-high (10 or more mutations per megabase) solid tumours across nine tumour types in KEYNOTE-158",
+    "number": 102,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": 102,
+    "parsed_samples": null,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "pembrolizumab_signatures_across_solid_tumours",
+    "pmid": "34965943",
+    "study_population": "1,188 patients across seven tumour types treated with pembrolizumab monotherapy in nine clinical trials",
+    "number": 1188,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": 1188,
+    "parsed_samples": null,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "plasmachord_ch_vs_tumour_origin",
+    "pmid": "42001480",
+    "study_population": "Training set of 426 variants from 225 patients with solid tumours; validation of 1,418 variants in 114 patients with metastatic cancers",
+    "number": 225,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": 225,
+    "parsed_samples": null,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "public_tcrs_150k_genomics",
+    "pmid": "42981429",
+    "study_population": "About 150,000 patient tumor samples with bulk RNA sequencing data",
+    "number": 150000,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": null,
+    "parsed_samples": 150000,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "tmb_gep_pembrolizumab_response",
+    "pmid": "30309915",
+    "study_population": "More than 300 patient samples across 22 tumour types from four KEYNOTE clinical trials of pembrolizumab",
+    "number": 300,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": null,
+    "parsed_samples": 300,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   },
+   {
+    "id": "total_mrna_expression_progression_pancancer",
+    "pmid": "35697807",
+    "study_population": "6,590 patient tumours across 15 cancer types (computational deconvolution of bulk sequencing data)",
+    "number": 6590,
+    "head_noun": "specimen/sample (the word 'patient' is adjectival here)",
+    "parsed_patients": null,
+    "parsed_samples": null,
+    "note": "Reported as a sample/specimen count, never as a patient count."
+   }
+  ],
+  "vaccine_wording_without_recognition_assay": [
+   {
+    "id": "adar1_inhibition_prostate",
+    "pmid": "39930013",
+    "measurement_classes": [
+     "functional_perturbation"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "pmid": "16237114",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "autogene_cevumeran_pdac_rfs",
+    "pmid": "39972124",
+    "measurement_classes": [
+     "clinical_outcome"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "clonal_replacement_pd1_bcc_scc",
+    "pmid": "31359002",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "lung_cancer_organoids_genotype_matched_drug_response",
+    "pmid": "31488816",
+    "measurement_classes": [
+     "dna_sequence",
+     "functional_perturbation"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "mcrpc_ecdna_in_over_half_biopsies",
+    "pmid": "41987223",
+    "measurement_classes": [
+     "dna_sequence"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "mycn_ferroptosis_neuroblastoma_combo",
+    "pmid": "35484422",
+    "measurement_classes": [
+     "functional_perturbation"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "nampt_inhibitors_myc_glioblastoma",
+    "pmid": "27076630",
+    "measurement_classes": [
+     "functional_perturbation"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "neoantigen_mrna_vaccine_tnbc",
+    "pmid": "41708868",
+    "measurement_classes": [
+     "clinical_outcome"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "procta4_probody_depletes_treg_less_toxic_mice",
+    "pmid": "41073424",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "prostate_denovo_single_region_genotyping",
+    "pmid": "38177459",
+    "measurement_classes": [
+     "dna_sequence"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "prostate_metastasis_to_metastasis_spread",
+    "pmid": "25830880",
+    "measurement_classes": [
+     "dna_sequence"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "prostate_progression_transcriptional_adaptation",
+    "pmid": "34857732",
+    "measurement_classes": [
+     "functional_perturbation",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "rec_mouse_sarcoma_tcell_dependent_immunoediting",
+    "pmid": "22318521",
+    "measurement_classes": [
+     "computational_prediction",
+     "dna_sequence",
+     "functional_perturbation"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "tlr4_inhibition_apd1_reduces_lung_metastases_tnbc_mice",
+    "pmid": "40957419",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   },
+   {
+    "id": "tme_pd1_blockade_requires_preexisting_cd8",
+    "pmid": "25428505",
+    "measurement_classes": [
+     "clinical_outcome",
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "No functional recognition/reactivity assay is recorded, so no vaccine-specific response label is asserted from this wording."
+   }
+  ],
+  "profile_only_no_response_label": [
+   {
+    "id": "amadeus_cd8_conversion",
+    "pmid": "39190534",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "ang2_upregulated_after_vegfr2_blockade_pnet",
+    "pmid": "25088418",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile",
+     "protein_abundance"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "apd1_bound_tpex_lymph_node_share_clonotypes_tumor_tex",
+    "pmid": "41951588",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "assay_vaccine_induced_t_cells_not_surrogate_for_efficacy",
+    "pmid": "16237114",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "barcoded_pmhc_miha_tcells",
+    "pmid": "39653555",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "bcc_low_hla1_t_cell_infiltrates",
+    "pmid": "40250424",
+    "timing": "baseline",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile",
+     "protein_abundance"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "beat_exosome_cd8_activation_icb_resistant_melanoma_mice",
+    "pmid": "41491256",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "bifidosumil2_suppresses_pdac_growth_mice",
+    "pmid": "42490449",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "bso_combined_dc_therapy_delays_melanoma_mouse",
+    "pmid": "42379703",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "car19_expansion_correlates_with_cd8_cd45ra_ccr7_tscm_like_subset",
+    "pmid": "24782509",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "ccrcc_immune_atlas_mass_cytometry",
+    "pmid": "28475899",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "ccrcc_immune_composition_conserved_within_patient",
+    "pmid": "35977503",
+    "timing": "baseline",
+    "measurement_classes": [
+     "dna_sequence",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "cd103_ctl_hcc_unfavorable_outcome",
+    "pmid": "39547231",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "cd11c_hi_dcs_restore_lymph_node_vascular_quiescence",
+    "pmid": "20231692",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "cd19_car_mass_cytometry_csf",
+    "pmid": "35223193",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "protein_abundance"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "cd39_cd8_hypoxia_anti_pd1_nsclc",
+    "pmid": "42350041",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "cd39_cd8_icb_lung",
+    "pmid": "36574773",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "cd48_tam_hcc_poor_outcome",
+    "pmid": "41482455",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "clonal_replacement_pd1_bcc_scc",
+    "pmid": "31359002",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "coup_tfii_venular_reprogramming_mouse",
+    "pmid": "40796746",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "cribriform_prostate_immunosuppressive_tme",
+    "pmid": "36229464",
+    "timing": "baseline",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "crlm_chemo_reverses_macrophage_state",
+    "pmid": "34417225",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "ctla4_blockade_glycolysis_low_tumours_mouse",
+    "pmid": "33588426",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "daratumumab_tcell_changes_myeloma",
+    "pmid": "27222480",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "dc_vaccine_dth_biopsy_tcells_clinical_outcome",
+    "pmid": "16110035",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "dmf_ms_cxcr3_gmcsf_ifng_th_cells_response",
+    "pmid": "35881799",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "dnmti_hdaci_nsclc_mouse",
+    "pmid": "29195073",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "emd_myeloma_exhausted_tcells_colocalize",
+    "pmid": "39172759",
+    "timing": "baseline",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "eomes_tr1_car_t_lymphoma",
+    "pmid": "41043413",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "escc_tcr_diversity_radiotherapy_pd1_survival",
+    "pmid": "35036077",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "gbm_higher_blood_flow_interface",
+    "pmid": "39738017",
+    "timing": "baseline",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "gvax_crs207_pancreatic_cytof_signature_os",
+    "pmid": "32132105",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "gvl_without_gvhd_mi_ha_magnitude",
+    "pmid": "28067665",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "hbv_hiv_coinfection_higher_tpex_cd8_than_hbv_mono",
+    "pmid": "41344698",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "protein_abundance"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "hcc_cxcl13_th_gzmk_cd8_response_pd1_blockade",
+    "pmid": "37322116",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "het_nsclc_immune_infiltration_varies_between_and_within_tumors",
+    "pmid": "30894752",
+    "timing": "baseline",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "hgsoc_mature_tls_cd8_phenotype",
+    "pmid": "38514660",
+    "timing": "baseline",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "hnscc_cd103_pd1_cd8_baseline_associated_response_neoadjuvant",
+    "pmid": "37683037",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "hyperoxia_reverses_hypoxia_adenosinergic_immunosuppression",
+    "pmid": "25739764",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "hyperprogression_fgf2_betacatenin_not_cr",
+    "pmid": "36638784",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "ibd_cytof_colon_blood_immune_signatures",
+    "pmid": "32428507",
+    "timing": "baseline",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "igm_gammopathy_three_molecular_clusters",
+    "pmid": "36534518",
+    "timing": "baseline",
+    "measurement_classes": [
+     "dna_sequence",
+     "immune_cell_profile",
+     "other_measurement",
+     "protein_abundance",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "immunoscore_crc_metastases_survival",
+    "pmid": "28922789",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "irae_il17a_cd4_increase_melanoma",
+    "pmid": "39210005",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "islet_ctl_combinatorial_multimer_t1d",
+    "pmid": "20357361",
+    "timing": "baseline",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "liver_tan_unfavorable_prognosis",
+    "pmid": "36352227",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "lung_til_therapy_clonotype_decay_progression",
+    "pmid": "40341231",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "mcpyv_til_fraction_mcc_survival",
+    "pmid": "28093446",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "mdsc_survival_melanoma",
+    "pmid": "24323899",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "melanoma_liver_brain_mets_low_tcell_infiltration",
+    "pmid": "36096531",
+    "timing": "baseline",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "mesothelioma_tcr_clusters_survival_ici",
+    "pmid": "37279993",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "mi_ha_tcr_frequency_gvhd",
+    "pmid": "42624530",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "mica_mic_b_tumors_vd1_frequency",
+    "pmid": "10359807",
+    "timing": "baseline",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "protein_abundance"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "mogamulizumab_atl_tcr_reconstitution",
+    "pmid": "29399406",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "mouse_splenic_tcell_aging_gzmk_tcr_diversity",
+    "pmid": "40163732",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "epigenetic",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "mpm_tcr_heterogeneity_dasatinib",
+    "pmid": "32816946",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "mregdc_predicts_icb_melanoma",
+    "pmid": "40890106",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "multiplex_tetramer_mouse_influenza",
+    "pmid": "20558170",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "myeloma_mrd_plus_imaging_pfs",
+    "pmid": "30573775",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "clinical_outcome",
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "neoantigen_tcells_responders_atezolizumab_nsclc",
+    "pmid": "31511069",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "dna_sequence",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "neotcr_pbl_vs_til_signature",
+    "pmid": "38039963",
+    "timing": "baseline",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "nivolumab_melanoma_neoantigen_load_response",
+    "pmid": "29033130",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "dna_sequence",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "nsclc_icb_tumor_specific_clones_persist_blood",
+    "pmid": "37001526",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "omip099_31color_t_cell_panel",
+    "pmid": "37814476",
+    "timing": "baseline",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "organ_specific_tcell_programming_agvhd_nhp",
+    "pmid": "39879321",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "osteopontin_inhibition_breast_mice_metastasis",
+    "pmid": "39448577",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "pan_cancer_taab_predict_immunotherapy",
+    "pmid": "39047727",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "pan_cancer_tcell_exhaustion_paths",
+    "pmid": "34914499",
+    "timing": "baseline",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "pasc_squamous_exhausted_t_cells",
+    "pmid": "40550564",
+    "timing": "baseline",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "pcnsl_heterogeneity_t_exhaustion",
+    "pmid": "36153593",
+    "timing": "baseline",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "pd1_blockade_hpd_proliferating_etreg_gastric",
+    "pmid": "31028147",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "pd1_tam_adt_pi3k_prostate_pten_p53_mouse",
+    "pmid": "36862086",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "pdac_gvax_pd1_ctla4_cytometry",
+    "pmid": "41524578",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "pdac_neoantigen_quality_immunoediting",
+    "pmid": "35589842",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "computational_prediction",
+     "dna_sequence",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "prostvac_nivolumab_t_cell_infiltration",
+    "pmid": "40550568",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "pseudoprogression_ascites_anti_pd1_bladder_case",
+    "pmid": "29618376",
+    "timing": "on_treatment",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "ptreg_elimination_delays_tumor_mouse",
+    "pmid": "39207730",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "functional_perturbation",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "quantiseq_cd8_cxcl9_vs_mutational_load",
+    "pmid": "31126321",
+    "timing": "baseline",
+    "measurement_classes": [
+     "computational_prediction",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "sclc_gd_t_cell_infiltration_anti_pdl1",
+    "pmid": "42759517",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "sezary_subclones_independent_evolution",
+    "pmid": "33106625",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "dna_sequence",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "sf3b1_neoantigen_cd8_uveal",
+    "pmid": "33811047",
+    "timing": "baseline",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "stem_like_til_responders",
+    "pmid": "33303615",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "tcr_seq_til_glioma_dc_vaccine",
+    "pmid": "26968205",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "dna_sequence",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "tg4010_muc1_response_survival_nsclc",
+    "pmid": "28923084",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "th22_cells_increased_poor_prognosis_myeloma",
+    "pmid": "26155400",
+    "timing": "baseline",
+    "measurement_classes": [
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "til_therapy_baseline_tumor_reactive_clonotypes_response",
+    "pmid": "39276771",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "tmb_t_cell_differentiation_nsclc",
+    "pmid": "32803172",
+    "timing": "baseline",
+    "measurement_classes": [
+     "dna_sequence",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "tme_immunoscore_predicts_colon_recurrence",
+    "pmid": "29754777",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "tme_macrophage_tcell_abundance_breast_prognosis",
+    "pmid": "22039576",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "tme_pd1_blockade_requires_preexisting_cd8",
+    "pmid": "25428505",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "clinical_outcome",
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "tme_tls_cd8_cd20_improved_survival_melanoma",
+    "pmid": "31942071",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "tnbc_mhc1_heterogeneity_pdl1_resistance",
+    "pmid": "37791898",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "treg_gvhd_tcr_repertoire_mouse",
+    "pmid": "36574344",
+    "timing": "longitudinal",
+    "measurement_classes": [
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "trm_count_lung_cancer_survival",
+    "pmid": "28537262",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "tvec_pembrolizumab_baseline_cd8_not_associated",
+    "pmid": "28886381",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "rna_expression"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "usp14_high_hcc_poorer_anti_pd1_response",
+    "pmid": "40966278",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile",
+     "protein_abundance"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "vedolizumab_proliferating_cd4_predict",
+    "pmid": "39343250",
+    "timing": "baseline",
+    "measurement_classes": [
+     "clinical_outcome",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   },
+   {
+    "id": "vs_bevacizumab_reduces_tams",
+    "pmid": "40140675",
+    "timing": "post_treatment",
+    "measurement_classes": [
+     "histology_or_imaging",
+     "immune_cell_profile"
+    ],
+    "asserted_response_labels": [],
+    "note": "Bulk immune-cell profile, no recognition assay: no vaccine-specific response label is asserted."
+   }
+  ]
+ },
+ "summary": {
+  "claims_with_a_sample_count_mistakable_for_patients": 13,
+  "claims_with_vaccine_wording_but_no_recognition_assay": 16,
+  "profile_only_baseline_or_longitudinal_studies": 98,
+  "response_labels_still_asserted_without_recognition_assay": 0,
+  "count_type_coverage": {
+   "patients": 269,
+   "samples": 60,
+   "specimens": 19,
+   "observations": 0,
+   "cell_lines": 17,
+   "models": 4
+  }
+ }
+}

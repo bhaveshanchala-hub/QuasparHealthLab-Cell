@@ -143,10 +143,60 @@ def test_n_patients_is_parsed_or_none_never_fabricated():
         assert n is None or (isinstance(n, int) and n > 0), (c["id"], n)
 
 
+def test_sample_counts_are_not_reported_as_patient_counts():
+    # A sample/specimen count is never attributed to patients ('patient' as an adjective before a specimen noun).
+    sc = he2._study_counts({"study_population": "About 150,000 patient tumor samples with bulk RNA sequencing data"})
+    assert sc["patients"] is None, sc
+    assert sc["samples"] == 150000, sc
+    # A genuine patient count still parses, and sits in 'patients' not 'samples'.
+    sc2 = he2._study_counts({"study_population": "68 patients with advanced melanoma, sampled before and after therapy"})
+    assert sc2["patients"] == 68 and sc2["samples"] is None, sc2
+    # Specimens and cell lines are their own kinds.
+    assert he2._study_counts({"study_population": "775 tumour specimens"})["specimens"] == 775
+    assert he2._study_counts({"study_population": "a panel of 24 cell lines"})["cell_lines"] == 24
+
+
+def test_pmid_42981429_150k_is_samples_not_patients():
+    # Regression: the 150,000-genomics-sample study must not present 150,000 as a patient count.
+    hits = [c for c in CLAIMS if c["source"].get("pmid") == "42981429"]
+    assert hits, "PMID 42981429 claim missing from the library"
+    for c in hits:
+        assert he2._n_patients(c) != 150000, c["id"]
+        s = he2._science_fields(c)
+        assert s["n_patients"] != 150000
+        # The sample count is still reported, under 'samples'.
+        assert s["study_counts"].get("samples") == 150000 or "sample" in (c.get("study_population") or "").lower()
+
+
+def test_pmid_29033130_nivolumab_not_tagged_vaccine_recognition():
+    # Regression: a nivolumab mutation/neoantigen-load study (immune_cell_profile only, no recognition assay,
+    # not a vaccine) must NOT carry vaccine-specific recognition/reactivity labels.
+    hits = [c for c in CLAIMS if c["source"].get("pmid") == "29033130"
+            and c["id"] == "nivolumab_melanoma_neoantigen_load_response"]
+    assert hits, "nivolumab neoantigen-load claim missing"
+    tags = he2.response_phenomena(hits[0])
+    assert "pre_existing_recognition" not in tags and "post_vaccination_reactivity" not in tags, tags
+
+
+def test_vaccine_labels_require_a_recognition_assay():
+    # immune_cell_profile alone (bulk abundance) never licenses a recognition/reactivity label, even with
+    # 'baseline' / longitudinal timing; a functional recognition assay does.
+    profile_only = {"statement": "Immune infiltrate shifted during therapy from baseline.",
+                    "quote": "the immune-cell profile changed on treatment compared with baseline",
+                    "context": {"measurement_classes": ["immune_cell_profile"], "timing": "longitudinal"}}
+    assert he2.response_phenomena(profile_only) == []
+    # A non-vaccine recognition study at baseline is pre-existing but never post-vaccination.
+    recog = {"statement": "Pre-existing recognition was present at baseline.",
+             "quote": "pre-existing T-cell recognition was detected at baseline",
+             "context": {"measurement_classes": ["immune_cell_function"], "timing": "baseline"}}
+    t = he2.response_phenomena(recog)
+    assert "pre_existing_recognition" in t and "post_vaccination_reactivity" not in t, t
+
+
 def test_science_fields_present_and_quote_is_verbatim():
     for c in CLAIMS:
         s = he2._science_fields(c)
-        assert set(s) == {"cancer_type", "study_population", "n_patients", "endpoint_or_assay",
+        assert set(s) == {"cancer_type", "study_population", "n_patients", "study_counts", "endpoint_or_assay",
                           "quantitative_finding", "limitations", "response_phenomena"}, c["id"]
         # The quantitative finding is the committed verbatim quote, not a paraphrase the code made up.
         assert s["quantitative_finding"] == c["quote"], c["id"]
@@ -212,6 +262,29 @@ def test_retrieve_rejects_unknown_specimen():
         assert "specimen" in str(e)
     else:
         raise AssertionError("expected ValueError for unknown specimen")
+
+
+def test_extraction_quality_audit_is_reproducible_and_clean():
+    import helios_literature_audit as hla
+    r1 = hla.audit_claims(CLAIMS, evidence_mod=he2)
+    r2 = hla.audit_claims(CLAIMS, evidence_mod=he2)
+    assert r1 == r2, "audit must be deterministic"
+    # The whole point of the fix: no vaccine-specific response label is ever asserted without a recognition assay.
+    assert r1["summary"]["response_labels_still_asserted_without_recognition_assay"] == 0
+    # Both named defects are surfaced by the audit.
+    assert any(x["pmid"] == "42981429" for x in r1["findings"]["number_is_samples_not_patients"])
+    assert any(x["pmid"] == "29033130" for x in r1["findings"]["profile_only_no_response_label"])
+    # It is explicitly NOT the human accuracy review.
+    assert "NOT an accuracy judgement" in r1["about"]
+
+
+def test_committed_audit_artifact_matches_a_fresh_run():
+    import helios_literature_audit as hla
+    if not hla.DEFAULT_OUT.exists():
+        return
+    committed = json.loads(hla.DEFAULT_OUT.read_text())
+    fresh = hla.audit_claims(CLAIMS, evidence_mod=he2)
+    assert committed["summary"] == fresh["summary"], "committed audit is stale — re-run helios_literature_audit --write"
 
 
 if __name__ == "__main__":
