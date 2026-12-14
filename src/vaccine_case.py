@@ -65,6 +65,20 @@ BUDGET = 3
 SYNTHETIC_PREFIX = "SYNTHETIC"
 SEED = 20261212
 
+# ---- study modes (how outcomes may be used; declared before the ranking is frozen) ----
+#   retrospective  -- outcomes already exist and are read retrospectively; the comparison is clearly
+#                     labelled retrospective and makes NO blinding claim.
+#   blinded        -- a prospective blinded evaluation: outcomes stay unavailable (hidden from the matrix
+#                     and un-importable) until the ranking AND the evaluation plan are frozen.
+#   unspecified    -- no mode was declared (legacy case, or a case created before a mode was set); the app
+#                     shows outcomes but states plainly that the original blinding CANNOT be verified.
+STUDY_MODE_RETROSPECTIVE = "retrospective"
+STUDY_MODE_BLINDED = "blinded"
+STUDY_MODE_UNSPECIFIED = "unspecified"
+STUDY_MODES = (STUDY_MODE_RETROSPECTIVE, STUDY_MODE_BLINDED)
+# The default endpoint recorded in the frozen evaluation plan when the researcher names none.
+DEFAULT_ENDPOINT = "vaccine-relevant T-cell responder within the frozen top-k (ex vivo assay)"
+
 # The four immune questions, in display order.
 QUESTIONS = [
     OrderedDict([("key", "expressed"), ("label", "Expressed in this tumour?"),
@@ -110,6 +124,45 @@ def _num_or_none(v):
 
 def _bool_or_none(v):
     return v if isinstance(v, bool) else None
+
+
+# Bookkeeping keys that are NOT part of an input's meaningful content: a re-import of identical data must be
+# recognised as unchanged even though its import timestamp, version counter and audit trail differ.
+_VOLATILE_INPUT_KEYS = frozenset({"imported_at", "recorded_at", "frozen_at", "stored_at",
+                                  "version", "content_sha256", "audit", "superseded"})
+
+
+def _content_sha(obj) -> str:
+    """Hash the meaningful content of a stored input, ignoring the volatile bookkeeping keys, so two imports
+    carrying the same data hash equal regardless of when they happened or which version they became."""
+    return _sha({k: v for k, v in obj.items() if k not in _VOLATILE_INPUT_KEYS})
+
+
+def _atomic_write_text(path, text):
+    """Write `text` to `path` crash-safely: write a sibling temp file, flush and fsync it, then os.replace()
+    it onto the target. os.replace is an atomic rename on POSIX and Windows, so a reader (or a crash) ever
+    sees either the whole previous file or the whole new file, never a half-written or truncated one. On any
+    failure the temp file is removed and the previous accepted file is left exactly as it was."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.parent / f".{path.name}.tmp-{os.getpid()}-{random.randint(0, 1 << 30)}"
+    try:
+        with open(tmp, "w") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def _atomic_write_json(path, obj):
+    _atomic_write_text(path, json.dumps(obj, indent=1))
 
 
 # =========================================================================================
@@ -331,10 +384,38 @@ def _induced_records_by_candidate(prepost, header_patient, accepted_specimens):
     return by_cid, rejected
 
 
-def build_evidence_matrix(meta, dr_matrix, prepost=None):
+def _all_unknown_row(cid, meta):
+    """A candidate row with every biological question UNKNOWN. Used for a candidate that is in the validated
+    registry (so its identity and count are authoritative) but has no tumour-RNA / immunopeptidomics /
+    pre-vaccination assay / post-vaccination record of its own yet. Unknown is never a negative and never a
+    hit; it only means 'not measured here'."""
+    return OrderedDict([
+        ("candidate_id", cid),
+        ("expressed", _unknown_cell("tumour RNA", "No tumour-RNA input for this candidate.",
+                                    meta.get("collection_time"))),
+        ("displayed", _unknown_cell("immunopeptidomics", "No immunopeptidomics input for this candidate.",
+                                    meta.get("collection_time"))),
+        ("recognized_before", _unknown_cell("pre-vaccination T-cell assay",
+                                             "No pre-vaccination T-cell assay for this candidate.",
+                                             "pre-vaccination")),
+        ("induced_after", _unknown_cell("post-vaccination response", "No paired post-vaccination record for "
+                                        "this candidate.", None)),
+        ("autologous_recognition", _unknown_cell("autologous tumour recognition",
+                                                 "No autologous-recognition input.", "pre-vaccination")),
+        ("killing", _unknown_cell("tumour-cell killing", "No killing input.", None)),
+    ])
+
+
+def build_evidence_matrix(meta, dr_matrix, prepost=None, registry_ids=None):
     """Assemble the four-question matrix for a case from a display-recognition matrix (expressed / displayed /
     recognized-before) plus an optional post-vaccination record set (induced). Provenance guards from the
-    display-recognition layer are preserved; the induced layer adds patient/specimen binding of its own."""
+    display-recognition layer are preserved; the induced layer adds patient/specimen binding of its own.
+
+    ``registry_ids`` (when given) is the ordered list of candidate ids from the case's VALIDATED candidate
+    registry. The registry is the authoritative source of candidate identity and count: every accepted
+    registry candidate gets a row even when all of its biological evidence is still unknown, so the researcher
+    always sees — and can rank — the full candidate set they uploaded, not only the candidates that happen to
+    carry an assay. Rows already built from an assay input are kept as-is and never duplicated."""
     accepted = {c["specimen"] for c in dr_matrix.get("accepted_specimens", [])} or None
     induced_by_cid, induced_rejected = _induced_records_by_candidate(
         prepost, dr_matrix.get("patient"), accepted)
@@ -386,9 +467,22 @@ def build_evidence_matrix(meta, dr_matrix, prepost=None):
                                                      "No autologous-recognition input.", "pre-vaccination")),
             ("killing", _unknown_cell("tumour-cell killing", "No killing input.", None)),
         ]))
+    # Registry candidates: the validated candidate registry is authoritative for identity and count. Add an
+    # all-unknown row for every accepted registry candidate not already represented by an assay input, in the
+    # registry's own order, so the full uploaded candidate set is always visible and rankable.
+    n_from_assays = len(seen)
+    registry_only = []
+    for cid in (registry_ids or []):
+        if cid in seen:
+            continue
+        seen.add(cid)
+        registry_only.append(cid)
+        rows.append(_all_unknown_row(cid, meta))
     inputs_present = list(dr_matrix.get("inputs_present", []))
     if induced_by_cid:
         inputs_present.append("prepost_tcell")
+    if registry_ids:
+        inputs_present.append("candidate_registry")
     return OrderedDict([
         ("format", FORMAT),
         ("case_id", meta.get("case_id")),
@@ -404,6 +498,11 @@ def build_evidence_matrix(meta, dr_matrix, prepost=None):
         ("source_declared", bool(dr_matrix.get("source_declared"))),
         ("questions", QUESTIONS),
         ("candidates", rows),
+        ("n_candidates", len(rows)),
+        ("candidates_from_assays", n_from_assays),
+        ("registry_only_candidates", registry_only),
+        ("candidate_identity_source", "validated candidate registry" if registry_ids else
+         ("assay inputs" if rows else "none")),
         ("pool_results", pool_results),
         ("rejected_records", list(dr_matrix.get("rejected_records", [])) + induced_rejected),
         ("conflicts", dr_matrix.get("conflicts", [])),
@@ -1095,6 +1194,11 @@ _TRUE_WORDS = {"yes", "y", "true", "1", "responder", "positive", "pos", "+"}
 _FALSE_WORDS = {"no", "n", "false", "0", "non_responder", "non-responder", "negative", "neg", "-"}
 
 
+# Columns that must stay verbatim text: identifiers (leading zeroes preserved) and free-text provenance.
+_NEVER_COERCE = frozenset({"candidate_id", "candidate", "patient", "specimen", "specimen_type",
+                           "mhc_allele", "peptide", "responder", "assay", "units", "source"})
+
+
 def _coerce_num(s):
     """Parse a CSV cell to int/float where it is numeric (so downstream numeric checks see a number, not a
     string), else return the original text. Blank handled by the caller."""
@@ -1213,7 +1317,11 @@ def csv_to_import(kind, text):
             v = (val or "").strip()
             if v == "":
                 continue
-            v2 = _coerce_num(v)
+            # Identifier and free-text columns are NEVER numerically coerced: a candidate id like "0042" must
+            # stay the string "0042" (leading zero preserved, never collapsed to the integer 42), and assay /
+            # units / source / responder text stays text. Only known numeric feature columns are coerced.
+            coerce = col not in _NEVER_COERCE
+            v2 = _coerce_num(v) if coerce else v
             if col in feat_cols:
                 feat[col] = v2
             else:
@@ -1234,6 +1342,58 @@ class VaccineCase:
     def case_id(self):
         return self.meta["case_id"]
 
+    # ---- study mode (retrospective vs blinded) ----
+    def study_mode(self):
+        """The declared study mode. A case with no declared mode (legacy, or not yet set) reports
+        'unspecified' — the app then states plainly that the original blinding cannot be verified."""
+        m = self.meta.get("study_mode")
+        return m if m in STUDY_MODES else STUDY_MODE_UNSPECIFIED
+
+    def blinding_verifiable(self):
+        """True only when a mode was explicitly declared on this case. For an 'unspecified' legacy case the
+        original blinding cannot be verified, so no blinding claim may be made about it."""
+        return self.meta.get("study_mode") in STUDY_MODES
+
+    def set_study_mode(self, mode):
+        """Declare the study mode. This is part of the evaluation design, so it may only be set BEFORE the
+        ranking is frozen; once frozen the mode is fixed and recorded in the frozen record."""
+        if mode not in STUDY_MODES:
+            raise CaseError(f"study_mode must be one of {STUDY_MODES}, not {mode!r}")
+        if self.ranking_frozen():
+            raise CaseError("The ranking is already frozen; the study mode is part of the frozen design and "
+                            "cannot be changed. Start a correction case if the design was wrong.")
+        self.meta["study_mode"] = mode
+        _atomic_write_json(self.dir / "meta.json", self.meta)
+        return OrderedDict([("study_mode", mode), ("blinding_verifiable", True)])
+
+    def outcomes_released(self):
+        """Whether post-vaccination outcomes may be shown/imported for this case yet.
+
+        * retrospective -> always released (clearly labelled retrospective, no blinding claim);
+        * blinded       -> released ONLY once the ranking + evaluation plan are frozen (one freeze captures
+                           both), so no endpoint can be seen while any ranking is still open;
+        * unspecified   -> released (legacy behaviour), but the app flags that blinding is unverifiable.
+        """
+        mode = self.study_mode()
+        if mode == STUDY_MODE_BLINDED:
+            return self.ranking_frozen()
+        return True
+
+    # ---- fingerprints of the frozen design inputs (to detect silent post-freeze changes) ----
+    def _registry_fingerprint(self):
+        """A content hash over the validated candidate registry: the WHOLE joined candidate row for each
+        candidate (identity, descriptive fields and joined pretreatment inputs), in registry order. Changing
+        the candidate set, a descriptive field or any pretreatment value after the freeze changes this
+        fingerprint, which is how a silent change to a frozen design input is caught. A separate per-candidate
+        pretreatment fingerprint is also reported so a change can be localised."""
+        rows, _ = self.candidates_with_pretreatment_checked()
+        ids = [r.get("candidate_id") or r.get("candidate") for r in rows]
+        pre_fp = OrderedDict([(r.get("candidate_id") or r.get("candidate"),
+                               _sha(r.get("pretreatment") or {})) for r in rows])
+        return OrderedDict([("registry_ids", ids), ("n_candidates", len(rows)),
+                            ("pretreatment_fingerprints", pre_fp),
+                            ("sha256", _sha([OrderedDict(r) for r in rows]))])
+
     # ---- inputs (private; under the case dir, never committed) ----
     def _input_path(self, name):
         return self.dir / "inputs" / name
@@ -1242,19 +1402,134 @@ class VaccineCase:
         p = self._input_path(name)
         return json.loads(p.read_text()) if p.exists() else None
 
-    def import_json(self, kind, data):
-        """Import one coded input file. kind in {rna, display, tcell, prepost, candidates}. The data is stored
-        verbatim under the case dir; it is validated only when the matrix/shortlist is built, and a successful
-        import never implies analysis succeeded."""
+    # ---- atomic, idempotent, versioned acceptance of an input file ----
+    def _versions_dir(self):
+        return self.dir / "inputs" / "versions"
+
+    def _store_versioned_input(self, name, obj, *, reason=None):
+        """Accept one input file atomically, idempotently and with full version history.
+
+        * Idempotent — if the new content matches the currently accepted content (ignoring timestamps and
+          bookkeeping keys), nothing is written and the existing version and audit trail are kept, so a
+          repeated identical import is harmless.
+        * Versioned correction — a genuine change archives the exact previous accepted file under
+          inputs/versions/<name>.v<N>.json and appends an audit entry carrying the correction reason BEFORE
+          the new file is written, so the previous accepted record and the reason it was superseded are
+          never lost.
+        * Crash-safe — the new file is written with os.replace() (atomic rename), so an interrupted write
+          never leaves a half-written accepted file; the previous one stays intact.
+
+        Returns {stored, unchanged, version, content_sha256}."""
+        path = self._input_path(name)
+        prev = self._load_input(name)
+        new_sha = _content_sha(obj)
+        if isinstance(prev, dict) and prev.get("content_sha256") == new_sha:
+            return OrderedDict([("stored", False), ("unchanged", True),
+                                ("version", int(prev.get("version", 1))), ("content_sha256", new_sha)])
+        version = 1 if not isinstance(prev, dict) else int(prev.get("version", 1)) + 1
+        audit = list(prev.get("audit", [])) if isinstance(prev, dict) else []
+        if isinstance(prev, dict):
+            self._versions_dir().mkdir(parents=True, exist_ok=True)
+            archive = self._versions_dir() / f"{name}.v{int(prev.get('version', 1))}.json"
+            _atomic_write_json(archive, prev)
+            audit.append(OrderedDict([
+                ("event", "corrected"), ("at", _now()),
+                ("from_version", int(prev.get("version", 1))), ("to_version", version),
+                ("from_content_sha256", prev.get("content_sha256")), ("to_content_sha256", new_sha),
+                ("reason", reason or "(no correction reason supplied)"),
+                ("archived_previous", str(archive.relative_to(self.dir)))]))
+        else:
+            audit.append(OrderedDict([("event", "created"), ("at", _now()), ("to_version", version),
+                                      ("to_content_sha256", new_sha), ("reason", reason)]))
+        stored = OrderedDict(obj)
+        stored["version"] = version
+        stored["content_sha256"] = new_sha
+        stored["stored_at"] = _now()
+        stored["audit"] = audit
+        _atomic_write_json(path, stored)
+        return OrderedDict([("stored", True), ("unchanged", False), ("version", version),
+                            ("content_sha256", new_sha)])
+
+    def input_versions(self, name):
+        """The accepted version number and audit history for one input file (empty if never imported)."""
+        obj = self._load_input(name)
+        if not isinstance(obj, dict):
+            return OrderedDict([("name", name), ("version", 0), ("audit", [])])
+        return OrderedDict([("name", name), ("version", int(obj.get("version", 1))),
+                            ("content_sha256", obj.get("content_sha256")), ("audit", obj.get("audit", []))])
+
+    @staticmethod
+    def _validate_candidate_table(kind, data):
+        """Hard validation of a candidate/feature upload BEFORE it is accepted, so an invalid file is
+        rejected and the previous accepted record is left intact. Rejects (CaseError) on a blank/missing
+        candidate id (an ambiguous row that cannot be attributed), a duplicate candidate id within the file,
+        or a non-numeric value in a numeric feature column. Returns the validated record list."""
+        records = data.get("records", data.get("candidates", []))
+        if not isinstance(records, list):
+            raise CaseError(f"the {kind!r} input must carry a 'records' list")
+        numeric_cols = {"predicted_binding_nm", "predicted_binding_rank", "tumor_expression",
+                        "measured_affinity", "binding_stability", "frac_hydrophobic", "agretopicity",
+                        "foreignness", "number_predicting"}
+        seen, dups, bad_num, missing_id = set(), [], [], 0
+        for r in records:
+            if not isinstance(r, dict):
+                raise CaseError(f"each {kind!r} record must be an object")
+            cid = r.get("candidate_id") or r.get("candidate")
+            cid = str(cid).strip() if cid is not None else ""
+            if not cid:
+                missing_id += 1
+                continue
+            if cid in seen:
+                dups.append(cid)
+            seen.add(cid)
+            for src in (r, r.get("pretreatment") if isinstance(r.get("pretreatment"), dict) else {}):
+                for col in numeric_cols:
+                    if col in src and str(src[col]).strip() != "":
+                        try:
+                            float(src[col])
+                        except (TypeError, ValueError):
+                            bad_num.append(f"{cid}.{col}={src[col]!r}")
+        problems = []
+        if missing_id:
+            problems.append(f"{missing_id} row(s) carry no candidate_id (every row needs a candidate id)")
+        if dups:
+            problems.append("duplicate candidate id(s) in the file: " + ", ".join(sorted(set(dups))))
+        if bad_num:
+            problems.append("non-numeric value(s) in numeric column(s): " + "; ".join(bad_num[:8]))
+        if problems:
+            raise CaseError("candidate upload rejected (previous accepted record left unchanged): "
+                            + "; ".join(problems))
+        return records
+
+    def import_json(self, kind, data, reason=None):
+        """Import one coded input file. kind in {rna, display, tcell, prepost, candidates, features}.
+
+        Candidate and feature uploads are hard-validated first (duplicate ids, missing ids, invalid numbers),
+        so an invalid file is rejected and the previous accepted record is left intact. The accepted file is
+        then stored atomically and idempotently with version history (a repeated identical import is a no-op;
+        a genuine change archives the previous version with the correction reason). A successful import never
+        implies analysis succeeded — the matrix/shortlist still validate at build time."""
         if kind not in ("rna", "display", "tcell", "prepost", "candidates", "features"):
             raise CaseError(f"unknown input kind {kind!r}")
         if not isinstance(data, dict):
             raise CaseError(f"the {kind!r} input must be a JSON object with a 'records' list")
-        (self.dir / "inputs").mkdir(parents=True, exist_ok=True)
-        (self._input_path(f"{kind}.json")).write_text(json.dumps(data, indent=1))
-        return OrderedDict([("imported", kind), ("records", len(data.get("records", []))),
-                            ("note", "Imported. A successful upload does NOT mean analysis succeeded — open "
-                                     "the evidence matrix to see what was actually interpretable.")])
+        # The candidate registry and its pretreatment inputs are part of the frozen design. Once the ranking
+        # is frozen they may not be silently changed: a re-import is refused so the frozen fingerprint stays
+        # true. (A genuine correction after freeze means a new correction case, not an in-place overwrite.)
+        if kind in ("candidates", "features", "rna", "display", "tcell") and self.ranking_frozen():
+            raise CaseError(f"the ranking is frozen; the {kind!r} design input can no longer be changed "
+                            "(this prevents a silent change to a frozen input). Open a correction case "
+                            "instead.")
+        if kind in ("candidates", "features"):
+            self._validate_candidate_table(kind, data)
+        res = self._store_versioned_input(f"{kind}.json", data, reason=reason)
+        n = len(data.get("records", data.get("candidates", [])))
+        note = ("Identical to the current accepted version — nothing changed (idempotent re-import)."
+                if res["unchanged"] else
+                "Imported. A successful upload does NOT mean analysis succeeded — open the evidence matrix "
+                "to see what was actually interpretable.")
+        return OrderedDict([("imported", kind), ("records", n), ("version", res["version"]),
+                            ("unchanged", res["unchanged"]), ("note", note)])
 
     # ---- evidence matrix ----
     def _dr_matrix(self):
@@ -1284,7 +1559,26 @@ class VaccineCase:
 
     def evidence_matrix(self):
         prepost = self._load_input("prepost.json")
-        return build_evidence_matrix(self.meta, self._dr_matrix(), prepost=prepost)
+        # Blinded evaluation: the post-vaccination ("induced after") readout is an OUTCOME, so it must not be
+        # visible while the ranking is still open. Until the ranking is frozen we build the matrix WITHOUT the
+        # paired post-vaccination record, so the induced-after column reads "unknown" rather than leaking the
+        # endpoint. This closes the paired pre/post upload route that could otherwise reveal outcomes early.
+        withheld = False
+        if self.study_mode() == STUDY_MODE_BLINDED and not self.outcomes_released():
+            prepost = None
+            withheld = True
+        registry_ids = None
+        if self.meta.get("origin") not in ("synthetic_demo", "published_real"):
+            reg_rows, _ = self.candidates_with_pretreatment_checked()
+            registry_ids = [r.get("candidate_id") or r.get("candidate") for r in reg_rows]
+        m = build_evidence_matrix(self.meta, self._dr_matrix(), prepost=prepost, registry_ids=registry_ids)
+        m["study_mode"] = self.study_mode()
+        m["blinding_verifiable"] = self.blinding_verifiable()
+        m["post_vaccination_withheld_blinded"] = withheld
+        if withheld:
+            m["post_vaccination_note"] = ("Blinded evaluation: post-vaccination outcomes are withheld until "
+                                          "the ranking and evaluation plan are frozen.")
+        return m
 
     # ---- candidates with pretreatment inputs (for the shortlist) ----
     def _accepted_specimens(self):
@@ -1476,7 +1770,7 @@ class VaccineCase:
             ("note", "Picks frozen before any outcome is read. Changing evaluation outcomes cannot change "
                      "this locked prediction; re-fitting the model on new TRAINING data would."),
         ])
-        self.lock_path().write_text(json.dumps(lock, indent=1))
+        _atomic_write_json(self.lock_path(), lock)
         return OrderedDict([("already_locked", False), ("lock", lock)])
 
     # ---- CSV import (documented formats) ----
@@ -1530,100 +1824,258 @@ class VaccineCase:
         rec = OrderedDict([("format", "qhl-vaccine-case-ranking/1"), ("case_id", self.case_id),
                            ("patient", self.meta.get("patient")), ("case_ranking", ranked),
                            ("note", note), ("recorded_at", _now()), ("frozen", False)])
-        self.ranking_path().write_text(json.dumps(rec, indent=1))
+        _atomic_write_json(self.ranking_path(), rec)
         return OrderedDict([("recorded", True), ("n_ranked", len(ranked)), ("frozen", False)])
 
-    def freeze_ranking(self):
-        """Freeze the recorded ranking by content hash (write-once). This must happen BEFORE any outcome is
-        imported, so the comparison against measured outcomes carries no hindsight."""
+    def freeze_ranking(self, endpoint=None, comparators=None):
+        """Freeze the recorded ranking AND the full evaluation plan by content hash (write-once). This must
+        happen BEFORE any outcome is imported, so the comparison against measured outcomes carries no
+        hindsight, and in blinded mode it is the single event that releases outcomes.
+
+        The frozen record captures everything needed to score the stored selections later WITHOUT recomputing
+        anything once outcomes are released:
+          * study mode (and whether blinding is verifiable);
+          * the candidate registry fingerprint and each pretreatment input fingerprint (so a later silent
+            change to a frozen design input is detected);
+          * the researcher's recorded order;
+          * the available comparator selections (the model and binding top-k lists), COMPUTED NOW and stored,
+            never recomputed after outcomes are seen;
+          * the model version and fingerprint;
+          * the evaluation budget and endpoint;
+          * a timestamp.
+        """
         if self.ranking_lock_path().exists():
             return OrderedDict([("already_frozen", True),
                                 ("lock", json.loads(self.ranking_lock_path().read_text()))])
         rec = self.recorded_ranking()
         if rec is None:
             raise CaseError("Record a ranking before freezing it.")
-        payload = OrderedDict([("case_ranking", rec["case_ranking"]), ("budget", BUDGET)])
+        # Comparator selections are computed HERE, before any outcome exists, and stored in the frozen record.
+        sc = self.shortlist()
+        comparator_selections = OrderedDict()
+        model_version = model_fp = None
+        if sc.get("supported"):
+            comparator_selections["qhl_recognition_top_k"] = sc.get("qhl_top3") or []
+            comparator_selections["binding_baseline_top_k"] = sc.get("binding_baseline_top3") or []
+            model_version = sc.get("model_version")
+            model_fp = (sc.get("fingerprints") or {}).get("model") or (sc.get("fingerprints") or {}).get(
+                "model_sha256")
+        else:
+            comparator_selections["unavailable_reason"] = sc.get("reason")
+        if comparators:  # caller may restrict which comparators are part of the plan
+            comparator_selections = OrderedDict(
+                [(k, v) for k, v in comparator_selections.items()
+                 if k in set(comparators) or k == "unavailable_reason"])
+        reg_fp = self._registry_fingerprint()
+        payload = OrderedDict([("case_ranking", rec["case_ranking"]), ("budget", BUDGET),
+                               ("registry_sha256", reg_fp["sha256"]),
+                               ("comparator_selections", comparator_selections),
+                               ("endpoint", endpoint or DEFAULT_ENDPOINT),
+                               ("study_mode", self.study_mode())])
         lock = OrderedDict([
-            ("format", "qhl-vaccine-case-ranking-lock/1"), ("case_id", self.case_id),
-            ("patient", self.meta.get("patient")), ("case_ranking", rec["case_ranking"]),
-            ("note", rec.get("note")), ("ranking_sha256", _sha(payload)), ("frozen", True),
+            ("format", "qhl-vaccine-case-ranking-lock/2"), ("case_id", self.case_id),
+            ("patient", self.meta.get("patient")),
+            ("study_mode", self.study_mode()), ("blinding_verifiable", self.blinding_verifiable()),
+            ("case_ranking", rec["case_ranking"]), ("note", rec.get("note")),
+            # the full frozen evaluation plan
+            ("evaluation_plan", OrderedDict([
+                ("budget", BUDGET), ("endpoint", endpoint or DEFAULT_ENDPOINT),
+                ("comparator_selections", comparator_selections),
+                ("model_version", model_version), ("model_fingerprint", model_fp)])),
+            ("candidate_registry_fingerprint", reg_fp),
+            ("ranking_sha256", _sha(payload)), ("frozen", True),
             ("recorded_at", rec.get("recorded_at")), ("frozen_at", _now()),
-            ("integrity", "Ranking frozen before any outcome was imported; importing outcomes is refused "
-                          "until this freeze exists."),
+            ("integrity", "Ranking AND evaluation plan frozen before any outcome was imported; outcomes are "
+                          "refused (and, in blinded mode, hidden) until this freeze exists. The comparator "
+                          "selections stored here are scored directly and are never recomputed after "
+                          "outcomes are released."),
         ])
-        self.ranking_lock_path().write_text(json.dumps(lock, indent=1))
+        _atomic_write_json(self.ranking_lock_path(), lock)
         return OrderedDict([("already_frozen", False), ("lock", lock)])
 
     def ranking_frozen(self):
         return self.ranking_lock_path().exists()
 
+    def frozen_inputs_status(self):
+        """Compare the current candidate-registry fingerprint with the one captured at freeze, to catch a
+        silent change to a frozen design input. Returns None if not frozen, else a dict with ok/changed."""
+        if not self.ranking_frozen():
+            return None
+        lock = json.loads(self.ranking_lock_path().read_text())
+        frozen = (lock.get("candidate_registry_fingerprint") or {}).get("sha256")
+        if frozen is None:
+            return OrderedDict([("verifiable", False),
+                                ("note", "This freeze predates registry fingerprinting; a post-freeze change "
+                                         "to the design inputs cannot be verified for this legacy record.")])
+        current = self._registry_fingerprint()["sha256"]
+        changed = current != frozen
+        return OrderedDict([("verifiable", True), ("changed", changed),
+                            ("frozen_sha256", frozen), ("current_sha256", current),
+                            ("note", "A frozen design input was changed after the freeze — the frozen record "
+                                     "no longer matches the current inputs." if changed else
+                                     "Frozen design inputs are unchanged since the freeze.")])
+
     # ---- measured outcomes (imported ONLY after the ranking is frozen) ----
     def outcomes_path(self):
         return self._input_path("outcomes.json")
 
-    def import_outcomes(self, data):
+    def import_outcomes(self, data, reason=None):
         """Import the measured-outcome table. Refused until the ranking is frozen (freeze-before-outcomes).
-        Outcomes are score-only; they are never used as a prediction input."""
+        Outcomes are score-only; they are never used as a prediction input.
+
+        Data-integrity gates applied here: a row for the wrong patient or an undeclared specimen is rejected
+        (provenance); a row whose candidate id is not in the case's validated candidate registry is rejected
+        (unknown candidate); candidates whose rows give BOTH yes and no are surfaced as conflicts and are
+        excluded from scoring, never silently resolved to the last row. The accepted file is stored
+        atomically with version history (a repeated identical import is a harmless no-op; a genuine change
+        archives the previous version with the correction reason)."""
         if not self.ranking_frozen():
             raise CaseError("Freeze your recorded ranking before importing outcomes "
                             "(outcomes must not be visible while the ranking is still open).")
         if not isinstance(data, dict):
             raise CaseError("the outcomes input must be a JSON object with a 'records' list")
+        registry = {str(c).strip() for c in self._known_candidate_ids()}
         records = data.get("records", [])
         kept, rejected = [], []
         for r in records:
             cid = r.get("candidate_id") or r.get("candidate")
-            ok, reason, detail = self._provenance_ok(r, "outcome")
+            ok, why, detail = self._provenance_ok(r, "outcome")
             if not ok:
-                rejected.append(OrderedDict([("candidate_id", cid), ("reason", reason), ("detail", detail)]))
+                rejected.append(OrderedDict([("candidate_id", cid), ("reason", why), ("detail", detail)]))
+                continue
+            if registry and cid is not None and str(cid).strip() not in registry:
+                rejected.append(OrderedDict([
+                    ("candidate_id", cid), ("reason", "outcome_unknown_candidate"),
+                    ("detail", f"candidate id {cid!r} is not in this case's validated candidate registry")]))
                 continue
             kept.append(r)
-        obj = OrderedDict([("format", "qhl-vaccine-case-outcomes/1"), ("imported_at", _now()),
-                           ("records", kept)])
-        if rejected:
-            obj["rejected"] = rejected
-        (self.dir / "inputs").mkdir(parents=True, exist_ok=True)
-        self.outcomes_path().write_text(json.dumps(obj, indent=1))
-        out = OrderedDict([("imported", "outcomes"), ("records", len(kept)),
-                           ("note", "Outcomes stored. They are read only to score the comparison, never as a "
-                                    "prediction input.")])
-        if rejected:
-            out["rejected"] = rejected
-        return out
-
-    def _measured_outcomes(self):
-        """{candidate_id: responder_bool} over imported outcome rows that passed provenance and gave a
-        definite yes/no. Candidates with no row, or a blank responder cell, are simply absent."""
-        obj = self._load_input("outcomes.json")
-        measured = OrderedDict()
-        if not obj:
-            return measured
-        for r in obj.get("records", []):
+        # An upload that carried rows but had EVERY row rejected is treated as an invalid upload: it is
+        # refused and the previous accepted outcomes record (if any) is left intact, rather than being
+        # overwritten with an empty table.
+        if records and not kept:
+            raise CaseError("outcomes upload rejected (previous accepted record left unchanged): every row "
+                            "failed validation — " + "; ".join(
+                                f"{x['candidate_id']}: {x['reason']}" for x in rejected[:8]))
+        # Surface contradictory rows (same candidate called both yes and no). These are reported at import
+        # and are also excluded from scoring (_resolve_outcomes), never silently last-wins.
+        by_cid = OrderedDict()
+        for r in kept:
             cid = r.get("candidate_id") or r.get("candidate")
             rb = _responder_bool(r.get("responder"))
             if cid is not None and rb is not None:
-                measured[cid] = rb
+                by_cid.setdefault(str(cid).strip(), set()).add(rb)
+        conflicts = [OrderedDict([("candidate_id", cid),
+                                  ("calls", sorted("yes" if c else "no" for c in calls))])
+                     for cid, calls in by_cid.items() if len(calls) > 1]
+        obj = OrderedDict([("format", "qhl-vaccine-case-outcomes/1"), ("records", kept)])
+        if rejected:
+            obj["rejected"] = rejected
+        if conflicts:
+            obj["conflicts"] = conflicts
+        res = self._store_versioned_input("outcomes.json", obj, reason=reason)
+        note = ("Identical to the current accepted outcomes — nothing changed (idempotent re-import)."
+                if res["unchanged"] else
+                "Outcomes stored. They are read only to score the comparison, never as a prediction input.")
+        out = OrderedDict([("imported", "outcomes"), ("records", len(kept)),
+                           ("version", res["version"]), ("unchanged", res["unchanged"]), ("note", note)])
+        if rejected:
+            out["rejected"] = rejected
+        if conflicts:
+            out["conflicts"] = conflicts
+            out["conflict_note"] = ("Candidate(s) with contradictory responder rows are reported here and "
+                                    "are EXCLUDED from scoring (treated as unknown), never silently resolved "
+                                    "to the last row.")
+        return out
+
+    def _resolve_outcomes(self):
+        """Reduce imported outcome rows to one responder call per candidate, resolving contradictions
+        EXPLICITLY rather than by silent last-wins. Returns (measured, conflicts):
+          * measured  -- {candidate_id: bool} for candidates with a single consistent definite yes/no;
+          * conflicts -- [{candidate_id, calls}] for candidates whose rows give BOTH yes and no — these are
+                         EXCLUDED from measured (treated as unknown), not resolved to whichever row came last.
+        A candidate with no row, or only blank/unknown responder cells, is absent from both."""
+        obj = self._load_input("outcomes.json")
+        by_cid = OrderedDict()
+        if isinstance(obj, dict):
+            for r in obj.get("records", []):
+                cid = r.get("candidate_id") or r.get("candidate")
+                rb = _responder_bool(r.get("responder"))
+                if cid is not None and rb is not None:
+                    by_cid.setdefault(str(cid).strip(), set()).add(rb)
+        measured, conflicts = OrderedDict(), []
+        for cid, calls in by_cid.items():
+            if len(calls) == 1:
+                measured[cid] = next(iter(calls))
+            else:
+                conflicts.append(OrderedDict([("candidate_id", cid),
+                                              ("calls", sorted("yes" if c else "no" for c in calls))]))
+        return measured, conflicts
+
+    def _measured_outcomes(self):
+        """{candidate_id: responder_bool} over outcome rows that passed provenance and gave a single
+        consistent definite yes/no. Candidates with contradictory rows are EXCLUDED (see _resolve_outcomes);
+        candidates with no row or a blank responder cell are simply absent."""
+        measured, _ = self._resolve_outcomes()
         return measured
+
+    def outcome_conflicts(self):
+        """Candidates whose imported outcome rows contradict each other (excluded from scoring)."""
+        _, conflicts = self._resolve_outcomes()
+        return conflicts
 
     @staticmethod
     def _score_ranking(ranked_ids, measured, budget):
-        """Score one ranking against measured outcomes: how many responders its top-`budget` recovers, whether
-        it covers at least one, and the rank of its first responder over the whole order. Only candidates that
-        have a measured outcome count toward the denominator."""
-        scored = [c for c in ranked_ids if c in measured]
-        top = scored[:budget]
-        responders_in_top = sum(1 for c in top if measured[c])
+        """Score one FROZEN ranking against measured outcomes, without ever reordering it.
+
+        The top-`budget` shortlist is taken from the ranking as recorded — BEFORE any outcome is examined —
+        so unmeasured candidates keep their place and are never dropped to pull a later candidate into the
+        shortlist. ``measured`` maps candidate id -> True/False only for candidates with a definite measured
+        outcome; a candidate absent from it is UNKNOWN (not measured), never a negative.
+
+        Decision over the shortlist:
+          * hit            -- at least one MEASURED POSITIVE sits in the top-`budget`;
+          * miss           -- the whole top-`budget` is measured and none is a responder;
+          * indeterminate  -- no measured positive in the top-`budget`, but at least one of its slots is
+                              unmeasured, so a miss cannot be established.
+        The rank of the first observed responder is its ORIGINAL position in the frozen ranking (1-based over
+        the whole order), so a responder outside the shortlist is reported at its true rank, not renumbered.
+        Measured and unmeasured counts are reported separately, for the shortlist and for the whole ranking."""
+        top = list(ranked_ids[:budget])
+        top_outcomes = []
+        for pos, c in enumerate(top, start=1):
+            if c in measured:
+                state = "positive" if measured[c] else "negative"
+            else:
+                state = "unknown"
+            top_outcomes.append(OrderedDict([("candidate_id", c), ("position", pos), ("outcome", state)]))
+        responders_in_top = sum(1 for o in top_outcomes if o["outcome"] == "positive")
+        measured_in_top = sum(1 for o in top_outcomes if o["outcome"] in ("positive", "negative"))
+        unmeasured_in_top = len(top) - measured_in_top
+        if responders_in_top >= 1:
+            result = "hit"
+        elif unmeasured_in_top == 0 and len(top) > 0:
+            result = "miss"
+        else:
+            result = "indeterminate"
         rank_first = None
-        for i, c in enumerate(scored, start=1):
-            if measured[c]:
+        for i, c in enumerate(ranked_ids, start=1):
+            if measured.get(c) is True:
                 rank_first = i
                 break
+        n_measured = sum(1 for c in ranked_ids if c in measured)
         return OrderedDict([
             ("top", top),
+            ("top_outcomes", top_outcomes),
+            ("result", result),
             ("responders_in_top", responders_in_top),
-            ("covered", responders_in_top >= 1),
+            ("measured_in_top", measured_in_top),
+            ("unmeasured_in_top", unmeasured_in_top),
+            ("covered", result == "hit"),
             ("rank_of_first_responder", rank_first),
-            ("n_scored", len(scored)),
+            ("n_ranked", len(ranked_ids)),
+            ("n_measured", n_measured),
+            ("n_unmeasured", len(ranked_ids) - n_measured),
+            ("n_scored", n_measured),  # back-compat alias: candidates with a measured outcome
         ])
 
     def compare_recorded_vs_measured(self):
@@ -1640,38 +2092,109 @@ class VaccineCase:
         lock = json.loads(self.ranking_lock_path().read_text())
         lab = lock["case_ranking"]
         n_responders = sum(1 for v in measured.values() if v)
+        n_candidates = len(self._known_candidate_ids())
+        lab_score = self._score_ranking(lab, measured, BUDGET)
         methods = [OrderedDict([("method", "your recorded ranking"), ("source", "lab (frozen)"),
-                                ("ranking", lab)] + list(self._score_ranking(lab, measured, BUDGET).items()))]
-        sc = self.shortlist()
-        if sc.get("supported"):
-            for label, key, src in (("QHL recognition ranking", "qhl_top3", sc.get("model_version")),
-                                     ("binding-only baseline", "binding_baseline_top3", "binding affinity")):
-                order = sc.get(key) or []
-                methods.append(OrderedDict([("method", label), ("source", src), ("ranking", order)]
+                                ("ranking", lab)] + list(lab_score.items()))]
+        # Score the comparator selections that were FROZEN at freeze time (before any outcome existed). The
+        # comparators are NEVER recomputed here: recomputing after outcomes are released would let the model
+        # or baseline silently change in response to the outcomes. A legacy lock (format /1) carried no
+        # frozen comparator selections; for it we fall back to the live shortlist and say so.
+        plan = lock.get("evaluation_plan") or {}
+        frozen_sel = plan.get("comparator_selections") or {}
+        comparators_frozen = bool(frozen_sel.get("qhl_recognition_top_k") is not None
+                                  or frozen_sel.get("binding_baseline_top_k") is not None)
+        model_note = None
+        if comparators_frozen:
+            for label, key, src in (
+                    ("QHL recognition ranking", "qhl_recognition_top_k", plan.get("model_version")),
+                    ("binding-only baseline", "binding_baseline_top_k", "binding affinity")):
+                order = frozen_sel.get(key)
+                if order is None:
+                    continue
+                methods.append(OrderedDict([("method", label), ("source", src),
+                                            ("ranking", order), ("selection", "frozen at freeze time")]
                                            + list(self._score_ranking(order, measured, BUDGET).items())))
-            model_note = None
         else:
-            model_note = (f"The model shortlist is not available for this case ({sc.get('reason')}), so only "
-                          "your recorded ranking is scored.")
+            sc = self.shortlist()
+            if sc.get("supported"):
+                for label, key, src in (("QHL recognition ranking", "qhl_top3", sc.get("model_version")),
+                                        ("binding-only baseline", "binding_baseline_top3", "binding affinity")):
+                    order = sc.get(key) or []
+                    methods.append(OrderedDict([("method", label), ("source", src), ("ranking", order),
+                                                ("selection", "recomputed (legacy lock without frozen "
+                                                              "comparators)")]
+                                               + list(self._score_ranking(order, measured, BUDGET).items())))
+                model_note = ("Legacy frozen record (no stored comparator selections): the model and baseline "
+                              "shown here were recomputed from current inputs, not scored from a frozen "
+                              "selection. New freezes store the comparator selections and score them directly.")
+            else:
+                model_note = (f"The model shortlist is not available for this case ({sc.get('reason')}), so "
+                              "only your recorded ranking is scored.")
+        inputs_status = self.frozen_inputs_status()
         out = OrderedDict([
             ("supported", True),
             ("budget", BUDGET),
-            ("n_candidates", len(self._known_candidate_ids())),
+            ("study_mode", self.study_mode()),
+            ("blinding_verifiable", self.blinding_verifiable()),
+            ("comparators_scored_from_frozen_selection", comparators_frozen),
+            ("frozen_inputs_status", inputs_status),
+            ("n_candidates", n_candidates),
             ("n_with_measured_outcome", len(measured)),
             ("n_responders", n_responders),
+            # Separate denominators: how many candidates (and how many of the frozen top-`budget`) carry a
+            # measured outcome versus are still unmeasured. The two are never mixed into one coverage number.
+            ("measured_denominator", len(measured)),
+            ("unmeasured_denominator", n_candidates - len(measured)),
+            ("your_result", lab_score["result"]),
+            ("your_measured_in_top", lab_score["measured_in_top"]),
+            ("your_unmeasured_in_top", lab_score["unmeasured_in_top"]),
+            ("your_rank_of_first_responder", lab_score["rank_of_first_responder"]),
+            ("result_legend", OrderedDict([
+                ("hit", "at least one measured responder sits in the frozen top-3"),
+                ("miss", "the whole frozen top-3 is measured and none is a responder"),
+                ("indeterminate", "no measured responder in the top-3, but at least one top-3 slot is "
+                                  "unmeasured, so a miss cannot be established"),
+            ])),
             ("frozen_before_outcomes", True),
             ("frozen_at", lock.get("frozen_at")),
-            ("outcomes_imported_at", (self._load_input("outcomes.json") or {}).get("imported_at")),
+            ("outcomes_stored_at", (self._load_input("outcomes.json") or {}).get("stored_at")),
             ("methods", methods),
-            ("interpretation",
-             "Retrospective within a single case and score-only: measured outcomes are never fed back as a "
-             "prediction input, and 'responders in top-3' is not a probability of patient benefit. With a "
-             "handful of candidates these counts carry no statistical weight; they show whether each ranking "
-             "would have prioritised the responders that were later measured, nothing more."),
+            ("interpretation", self._compare_interpretation()),
         ])
+        mode = self.study_mode()
+        if mode == STUDY_MODE_RETROSPECTIVE:
+            out["study_mode_note"] = ("Retrospective review: outcomes already existed when this case was "
+                                      "assembled. This is clearly labelled retrospective and makes no "
+                                      "blinding claim.")
+        elif mode == STUDY_MODE_BLINDED:
+            out["study_mode_note"] = ("Blinded evaluation: outcomes were hidden until the ranking and "
+                                      "evaluation plan were frozen, and the comparator selections scored "
+                                      "here were frozen before any outcome was seen.")
+        else:
+            out["study_mode_note"] = ("Study mode was NOT declared for this case, so the original blinding "
+                                      "cannot be verified. Treat this comparison as retrospective and make no "
+                                      "blinding claim.")
+        if isinstance(inputs_status, dict) and inputs_status.get("changed"):
+            out["frozen_inputs_tampered"] = True
+            out["frozen_inputs_warning"] = inputs_status["note"]
         if model_note:
             out["model_note"] = model_note
         return out
+
+    def _compare_interpretation(self):
+        mode = self.study_mode()
+        lead = {
+            STUDY_MODE_RETROSPECTIVE: "Retrospective review within a single case and score-only",
+            STUDY_MODE_BLINDED: "Blinded single-case evaluation, score-only",
+        }.get(mode, "Single case, score-only (study mode undeclared — treat as retrospective)")
+        return (f"{lead}: measured outcomes are never fed back as a prediction input, and 'responders in "
+                "top-3' is not a probability of patient benefit. The frozen ranking is scored as recorded — "
+                "unmeasured candidates keep their place and are never dropped to pull a later candidate into "
+                "the top-3 — so a top-3 with unmeasured slots and no measured responder is reported as "
+                "INDETERMINATE, not as a miss. With a handful of candidates these counts carry no statistical "
+                "weight; they show whether each ranking would have prioritised the responders that were later "
+                "measured, nothing more.")
 
     # ---- page/API view ----
     def view(self):
@@ -1682,8 +2205,12 @@ class VaccineCase:
             ("matrix", self.evidence_matrix()),
             ("shortlist", self.shortlist()),
             ("coverage", self.coverage_report()),
+            ("study_mode", self.study_mode()),
+            ("blinding_verifiable", self.blinding_verifiable()),
+            ("outcomes_released", self.outcomes_released()),
             ("recorded_ranking", self.recorded_ranking()),
             ("ranking_frozen", self.ranking_frozen()),
+            ("frozen_inputs_status", self.frozen_inputs_status()),
             ("has_outcomes", bool(self._measured_outcomes())),
             ("recorded_vs_measured", self.compare_recorded_vs_measured()),
             ("locked", self.lock_path().exists()),
@@ -1700,8 +2227,11 @@ class VaccineCase:
             ("meta", self.meta),
             ("evidence_matrix", self.evidence_matrix()),
             ("shortlist", self.shortlist()),
+            ("study_mode", self.study_mode()),
+            ("blinding_verifiable", self.blinding_verifiable()),
             ("recorded_ranking", self.recorded_ranking()),
             ("ranking_frozen", self.ranking_frozen()),
+            ("frozen_inputs_status", self.frozen_inputs_status()),
             ("recorded_vs_measured", self.compare_recorded_vs_measured()),
             ("locked", self.lock_path().exists()),
             ("lock", json.loads(self.lock_path().read_text()) if self.lock_path().exists() else None),
@@ -1742,16 +2272,21 @@ class VaccineCaseStore:
 
     def create(self, title, patient, tumour_type="", specimen="", specimen_type="",
                collection_time="", description="", synthetic=False, source=None,
-               specimen_relationships=None):
+               specimen_relationships=None, study_mode=None):
         case_id = f"{'SYNTHETIC-' if synthetic else ''}{_slug(patient or title)}"
         if (self._case_dir(case_id) / "meta.json").exists():
             raise CaseError(f"a case for {case_id!r} already exists (one case history per patient)")
+        if study_mode is not None and study_mode not in STUDY_MODES:
+            raise CaseError(f"study_mode must be one of {STUDY_MODES}, not {study_mode!r}")
         meta = OrderedDict([
             ("format", FORMAT), ("case_id", case_id), ("patient", patient), ("title", title),
             ("description", description), ("tumour_type", tumour_type), ("specimen", specimen),
             ("specimen_type", specimen_type), ("collection_time", collection_time),
             ("origin", "coded"), ("synthetic", bool(synthetic)), ("source", source),
             ("specimen_relationships", specimen_relationships or []),
+            # Study mode is part of the evaluation design: retrospective (no blinding claim) or blinded
+            # (outcomes hidden until the freeze). None here means 'not yet declared' (unspecified).
+            ("study_mode", study_mode),
             ("created", _now()),
         ])
         return self._write_meta(meta)
@@ -1770,6 +2305,7 @@ class VaccineCaseStore:
                 ("tumour_type", info["cancer_type"]), ("specimen", m.get("specimen")),
                 ("specimen_type", m.get("specimen_type")), ("collection_time", "not stated (retrospective)"),
                 ("origin", "published_real"), ("published_key", key), ("synthetic", False),
+                ("study_mode", STUDY_MODE_RETROSPECTIVE),
                 ("source", m.get("source")), ("created", _now()),
             ])
             self._write_meta(meta)
@@ -1788,6 +2324,7 @@ class VaccineCaseStore:
                 ("tumour_type", "breast cancer (vaccinated)"), ("specimen", f"{patient} PBMC"),
                 ("specimen_type", "PBMC"), ("collection_time", "post-vaccination (see source)"),
                 ("origin", "coded"), ("synthetic", False), ("source", source),
+                ("study_mode", STUDY_MODE_RETROSPECTIVE),
                 ("specimen_relationships", []), ("created", _now()),
             ])
             self._write_meta(meta)
@@ -1805,7 +2342,8 @@ class VaccineCaseStore:
                                 "numerical shortlist comparison, with no licensed data."),
                 ("tumour_type", "synthetic melanoma-like"), ("specimen", "SYNTHETIC-tumour"),
                 ("specimen_type", "synthetic"), ("collection_time", "synthetic baseline"),
-                ("origin", "synthetic_demo"), ("synthetic", True), ("source", None), ("created", _now()),
+                ("origin", "synthetic_demo"), ("synthetic", True), ("source", None),
+                ("study_mode", STUDY_MODE_RETROSPECTIVE), ("created", _now()),
             ])
             case = self._write_meta(meta)
             # write the synthetic evidence inputs (rna / display / tcell / prepost) so the matrix renders
@@ -1889,7 +2427,28 @@ def main(argv=None):
     pub.add_argument("--what", choices=["matrix", "shortlist", "record"], default="matrix")
     op = sub.add_parser("open")
     op.add_argument("case_id")
-    op.add_argument("--what", choices=["matrix", "shortlist", "record", "view"], default="shortlist")
+    op.add_argument("--what", choices=["matrix", "shortlist", "record", "view", "compare"], default="shortlist")
+    # Full researcher workflow from the command line (same engine the API and UI use).
+    cr = sub.add_parser("create")
+    cr.add_argument("--patient", required=True)
+    cr.add_argument("--title", default=None)
+    cr.add_argument("--specimen", default="")
+    cr.add_argument("--tumour-type", default="")
+    cr.add_argument("--specimen-type", default="")
+    cr.add_argument("--synthetic", action="store_true")
+    im = sub.add_parser("import")
+    im.add_argument("case_id")
+    im.add_argument("--kind", required=True,
+                    choices=["rna", "display", "tcell", "prepost", "candidates", "features"])
+    im.add_argument("--file", required=True)
+    rr = sub.add_parser("record-ranking")
+    rr.add_argument("case_id")
+    rr.add_argument("--file", required=True, help="ranking CSV (rank,candidate_id) or a comma/space id list")
+    fr = sub.add_parser("freeze-ranking")
+    fr.add_argument("case_id")
+    io_ = sub.add_parser("import-outcomes")
+    io_.add_argument("case_id")
+    io_.add_argument("--file", required=True)
     p.add_argument("--work-dir", default=None)
     args = p.parse_args(argv)
     root = Path(args.work_dir) / "vaccine-cases" if args.work_dir else _default_store_root()
@@ -1943,8 +2502,45 @@ def main(argv=None):
     if args.command == "open":
         case = store.open(args.case_id)
         out = {"matrix": case.evidence_matrix, "shortlist": case.shortlist,
-               "record": case.export_record, "view": case.view}[args.what]()
+               "record": case.export_record, "view": case.view,
+               "compare": case.compare_recorded_vs_measured}[args.what]()
         print(json.dumps(out, indent=1, default=str))
+        return 0
+    if args.command == "create":
+        case = store.create(title=args.title or args.patient, patient=args.patient,
+                            tumour_type=args.tumour_type, specimen=args.specimen,
+                            specimen_type=args.specimen_type, synthetic=args.synthetic)
+        print(json.dumps(OrderedDict([("created", True), ("case_id", case.case_id)]), indent=1))
+        return 0
+    if args.command == "import":
+        case = store.open(args.case_id)
+        text = Path(args.file).read_text()
+        if args.file.lower().endswith(".json"):
+            out = case.import_json(args.kind, json.loads(text))
+        else:
+            out = case.import_csv(args.kind, text)
+        print(json.dumps(out, indent=1, default=str))
+        return 0
+    if args.command == "record-ranking":
+        case = store.open(args.case_id)
+        text = Path(args.file).read_text()
+        header = text.splitlines()[0].lower() if text.strip() else ""
+        if args.file.lower().endswith(".csv") or "candidate_id" in header or "rank" in header:
+            out = case.import_csv("ranking", text)
+        else:
+            ids = [t.strip() for t in text.replace("\n", ",").split(",") if t.strip()]
+            out = case.record_ranking(ids)
+        print(json.dumps(out, indent=1, default=str))
+        return 0
+    if args.command == "freeze-ranking":
+        case = store.open(args.case_id)
+        print(json.dumps(case.freeze_ranking(), indent=1, default=str))
+        return 0
+    if args.command == "import-outcomes":
+        case = store.open(args.case_id)
+        text = Path(args.file).read_text()
+        data = json.loads(text) if args.file.lower().endswith(".json") else csv_to_import("outcomes", text)
+        print(json.dumps(case.import_outcomes(data), indent=1, default=str))
         return 0
     return 1
 

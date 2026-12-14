@@ -442,11 +442,11 @@ function renderOverview(v){
     rows+=ovFig("Shortlist","not computed",sc.reason||"the per-candidate pretreatment inputs the ranking needs are not present");
   }
   if(outcomes&&compared){
-    rows+=ovFig("Measured outcomes",`${cmp.n_with_measured_outcome} of ${cmp.n_candidates} candidates · ${cmp.n_responders} responders`,
-      "Source: imported outcomes (read only to score; never a prediction input)");
+    rows+=ovFig("Measured outcomes",`${cmp.measured_denominator} measured · ${cmp.unmeasured_denominator} unmeasured of ${cmp.n_candidates} candidates · ${cmp.n_responders} responders`,
+      "Source: imported outcomes (read only to score; never a prediction input). Measured and unmeasured counted separately.");
     for(const me of (cmp.methods||[])){
-      rows+=ovFig(`Responders in top-${cmp.budget} — ${me.method}`,
-        `${me.responders_in_top} of ${cmp.budget}`,
+      rows+=ovFig(`Top-${cmp.budget} result — ${me.method}`,
+        `${me.result} · ${me.responders_in_top} responder(s), ${me.measured_in_top} measured / ${me.unmeasured_in_top} unmeasured in top-${cmp.budget}`,
         `Source: ${me.source||"—"}`,
         "Count only, not a probability of benefit; retrospective within one case, no statistical weight");
     }
@@ -475,6 +475,20 @@ function renderTemplates(){
     `<a class="mono" href="/api/vaccine-cases/template/${k}.json" download>JSON</a>`).join(" &nbsp;|&nbsp; ");
 }
 
+function resultTag(r){
+  if(r==="hit")return '<span class="tag ok">hit</span>';
+  if(r==="miss")return '<span class="tag bad">miss</span>';
+  if(r==="indeterminate")return '<span class="tag wait">indeterminate</span>';
+  return '<span class="tag neutral">—</span>';
+}
+function topCell(m){
+  // Show the frozen top-k with each slot's measured outcome (positive/negative/unknown), positions preserved.
+  const outs=m.top_outcomes;
+  if(outs&&outs.length)
+    return outs.map(o=>{const cls=o.outcome==="positive"?"ok":(o.outcome==="negative"?"neutral":"wait");
+      return `<span class="tag ${cls}" title="${esc(o.outcome)}">${esc(o.candidate_id)}</span>`;}).join(" ");
+  return (m.top||[]).map(esc).join(", ")||"–";
+}
 function renderWorkflow(v){
   const b=$("wf-body");const ids=(v.matrix&&v.matrix.candidates||[]).map(c=>c.candidate_id);
   if(!ids.length){b.innerHTML=`<p class="fine">Import a candidate table first — then you can record your lab's ranking over these candidates.</p>`;return;}
@@ -502,12 +516,15 @@ function renderWorkflow(v){
   // Step 4: comparison
   if(cmp.supported){
     h+=`<h3>4 · Recorded ranking vs measured outcomes</h3>`+
-       `<p class="fine">${cmp.n_with_measured_outcome} of ${cmp.n_candidates} candidate(s) have a measured outcome; ${cmp.n_responders} responder(s). Budget ${cmp.budget}. Frozen before outcomes: <b>${cmp.frozen_before_outcomes?"yes":"no"}</b>.</p>`+
-       `<div class="scroll"><table><thead><tr><th>Method</th><th>Top-${cmp.budget}</th><th>Responders in top-${cmp.budget}</th><th>Covers ≥1?</th><th>Rank of first responder</th></tr></thead><tbody>`+
-       (cmp.methods||[]).map(m=>`<tr><td>${esc(m.method)}</td><td class="mono">${(m.top||[]).map(esc).join(", ")||"–"}</td>`+
-          `<td style="text-align:center">${esc(m.responders_in_top)}</td><td style="text-align:center">${m.covered?'<span class="tag ok">yes</span>':'<span class="tag neutral">no</span>'}</td>`+
+       `<p class="fine">Denominators are reported separately: <b>${cmp.measured_denominator}</b> of ${cmp.n_candidates} candidate(s) have a measured outcome, <b>${cmp.unmeasured_denominator}</b> are still unmeasured; ${cmp.n_responders} measured responder(s). Budget ${cmp.budget}. Frozen before outcomes: <b>${cmp.frozen_before_outcomes?"yes":"no"}</b>.</p>`+
+       `<div class="scroll"><table><thead><tr><th>Method</th><th>Top-${cmp.budget} (as frozen)</th><th>Result</th><th>Responders in top-${cmp.budget}</th><th>Measured / unmeasured in top-${cmp.budget}</th><th>Rank of first responder</th></tr></thead><tbody>`+
+       (cmp.methods||[]).map(m=>`<tr><td>${esc(m.method)}</td><td class="mono">${topCell(m)}</td>`+
+          `<td style="text-align:center">${resultTag(m.result)}</td>`+
+          `<td style="text-align:center">${esc(m.responders_in_top)}</td>`+
+          `<td style="text-align:center">${esc(m.measured_in_top)} / ${esc(m.unmeasured_in_top)}</td>`+
           `<td style="text-align:center">${m.rank_of_first_responder==null?"–":esc(m.rank_of_first_responder)}</td></tr>`).join("")+
        `</tbody></table></div>`+
+       `<p class="fine"><b>hit</b> — a measured responder sits in the frozen top-${cmp.budget}. <b>miss</b> — the whole top-${cmp.budget} is measured and none responded. <b>indeterminate</b> — no measured responder in the top-${cmp.budget}, but a slot is still unmeasured, so a miss cannot be established. The ranking is scored exactly as frozen; unmeasured candidates keep their place and a responder outside the top-${cmp.budget} is reported at its true rank.</p>`+
        (cmp.model_note?`<p class="fine">${esc(cmp.model_note)}</p>`:"")+
        `<div class="warnbox" style="margin-top:8px">${esc(cmp.interpretation)}</div>`;
   }else if(frozen){

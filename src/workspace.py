@@ -57,7 +57,32 @@ import literature_view as lit_view  # noqa: E402
 import equation_benchmark as eb  # noqa: E402
 import external_test as xt  # noqa: E402
 import known_drug_bundle as kb  # noqa: E402
-import workspace_intake as wi  # noqa: E402
+from intake_errors import IntakeError  # noqa: E402  (dependency-free; lets the server start NumPy-only)
+
+
+class _LazyModule:
+    """Defer a heavy import until first use, so the HTTP server starts with only the dependencies the
+    requested feature needs. ``workspace_intake`` pulls DuckDB and RDKit (the experiment-intake tab); the
+    tumour-vaccine researcher workflow needs neither, so importing it eagerly would force a researcher to
+    install packages their workflow never touches. On first attribute access the real module is imported;
+    if its dependencies are missing, a clear, catchable ``WorkspaceRefused`` names the install to run."""
+
+    def __init__(self, name, needs):
+        self._name, self._needs, self._mod = name, needs, None
+
+    def __getattr__(self, attr):
+        if self._mod is None:
+            import importlib
+            try:
+                self._mod = importlib.import_module(self._name)
+            except ImportError as error:
+                raise WorkspaceRefused(
+                    f"This feature needs the full workspace install ({self._needs}): {error}. "
+                    f"Install it with: pip install -r requirements-workspace.txt") from error
+        return getattr(self._mod, attr)
+
+
+wi = _LazyModule("workspace_intake", "DuckDB and RDKit")  # noqa: E402  (experiment-intake tab only)
 import helios_plan as hp  # noqa: E402
 import helios_shortlist2 as h2  # noqa: E402
 import helios_case as hcase  # noqa: E402
@@ -2673,7 +2698,7 @@ class Handler(BaseHTTPRequestHandler):
         except WorkspaceRefused as error:
             with workspace.lock:
                 self._json(409, {"error": str(error), "state": workspace.session.state()})
-        except (wi.IntakeError, kb.BundleError, eb.InferenceRefused, ValueError) as error:
+        except (IntakeError, kb.BundleError, eb.InferenceRefused, ValueError) as error:
             with workspace.lock:
                 self._json(400, {"error": str(error), "state": workspace.session.state()})
 
@@ -2877,7 +2902,7 @@ def main(argv=None):
                           for code in {r["reason_code"] for r in rows if r["reason_code"]})),
                       "sealed": state["seal"]["prediction_record_sha256"] if state["seal"] else None,
                       "files": ["state.json", "predictions.csv"]}
-    except (WorkspaceRefused, wi.IntakeError, kb.BundleError, eb.InferenceRefused) as error:
+    except (WorkspaceRefused, IntakeError, kb.BundleError, eb.InferenceRefused) as error:
         print(f"Refused: {error}", file=sys.stderr)
         return 2
     except ValueError as error:
