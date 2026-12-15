@@ -1349,14 +1349,44 @@ class VaccineCase:
         m = self.meta.get("study_mode")
         return m if m in STUDY_MODES else STUDY_MODE_UNSPECIFIED
 
+    def outcome_exposed_before_freeze(self):
+        """Whether a post-vaccination OUTCOME was ever visible for this case before the ranking was frozen.
+        This is a one-way fact: once an endpoint could be seen while a ranking was still open, that run's
+        blinding can never be verified afterwards, no matter what study mode is declared later. Persisted on
+        the case so it survives restarts, API calls and downloaded records."""
+        return bool(self.meta.get("outcome_exposed_before_freeze"))
+
+    def _note_outcome_exposure(self, source):
+        """Record — permanently and irreversibly — that a post-vaccination outcome was visible before the
+        freeze. Called whenever an outcome-bearing input is imported while it would be DISPLAYED (i.e. the
+        ranking is not yet frozen and the case is not withholding outcomes as a blinded run does). Switching
+        the case to 'blinded' afterwards cannot undo this."""
+        if self.meta.get("outcome_exposed_before_freeze"):
+            return
+        self.meta["outcome_exposed_before_freeze"] = True
+        self.meta["outcome_exposed_detail"] = OrderedDict([
+            ("source", source),
+            ("study_mode_at_exposure", self.study_mode()),
+            ("at", _now()),
+            ("note", "A post-vaccination outcome was visible before the ranking was frozen, so this run's "
+                     "blinding cannot be verified. The case is kept unverified regardless of any study mode "
+                     "declared later."),
+        ])
+        _atomic_write_json(self.dir / "meta.json", self.meta)
+
     def blinding_verifiable(self):
-        """True only when a mode was explicitly declared on this case. For an 'unspecified' legacy case the
-        original blinding cannot be verified, so no blinding claim may be made about it."""
-        return self.meta.get("study_mode") in STUDY_MODES
+        """True only when a mode was explicitly declared on this case AND no post-vaccination outcome was
+        ever visible before the freeze. A legacy/'unspecified' case cannot be verified; and a case where an
+        endpoint was exposed before the freeze is kept UNVERIFIED permanently, even if 'blinded' is declared
+        afterwards (that was defect 2 on the reference build)."""
+        return (self.meta.get("study_mode") in STUDY_MODES
+                and not self.outcome_exposed_before_freeze())
 
     def set_study_mode(self, mode):
         """Declare the study mode. This is part of the evaluation design, so it may only be set BEFORE the
-        ranking is frozen; once frozen the mode is fixed and recorded in the frozen record."""
+        ranking is frozen; once frozen the mode is fixed and recorded in the frozen record. Declaring
+        'blinded' does NOT restore verifiable blinding if an outcome was already exposed before the freeze —
+        the returned blinding_verifiable reflects that honestly."""
         if mode not in STUDY_MODES:
             raise CaseError(f"study_mode must be one of {STUDY_MODES}, not {mode!r}")
         if self.ranking_frozen():
@@ -1364,7 +1394,12 @@ class VaccineCase:
                             "cannot be changed. Start a correction case if the design was wrong.")
         self.meta["study_mode"] = mode
         _atomic_write_json(self.dir / "meta.json", self.meta)
-        return OrderedDict([("study_mode", mode), ("blinding_verifiable", True)])
+        out = OrderedDict([("study_mode", mode), ("blinding_verifiable", self.blinding_verifiable())])
+        if mode == STUDY_MODE_BLINDED and self.outcome_exposed_before_freeze():
+            out["warning"] = ("A post-vaccination outcome was already visible for this case before any "
+                              "freeze, so blinding cannot be verified. This run stays unverified; declaring "
+                              "'blinded' now does not change that.")
+        return out
 
     def outcomes_released(self):
         """Whether post-vaccination outcomes may be shown/imported for this case yet.
@@ -1523,6 +1558,12 @@ class VaccineCase:
         if kind in ("candidates", "features"):
             self._validate_candidate_table(kind, data)
         res = self._store_versioned_input(f"{kind}.json", data, reason=reason)
+        # A paired pre/post record carries a post-vaccination OUTCOME. If it is imported while the ranking is
+        # still open and the case is NOT withholding outcomes (i.e. not a blinded run), that endpoint is
+        # visible in the matrix before the freeze — a one-way loss of blinding we record permanently so no
+        # later 'blinded' declaration can claim verified blinding (defect 2).
+        if kind == "prepost" and not self.ranking_frozen() and self.study_mode() != STUDY_MODE_BLINDED:
+            self._note_outcome_exposure("paired pre/post import before freeze")
         n = len(data.get("records", data.get("candidates", [])))
         note = ("Identical to the current accepted version — nothing changed (idempotent re-import)."
                 if res["unchanged"] else
@@ -1578,6 +1619,11 @@ class VaccineCase:
         if withheld:
             m["post_vaccination_note"] = ("Blinded evaluation: post-vaccination outcomes are withheld until "
                                           "the ranking and evaluation plan are frozen.")
+        if self.outcome_exposed_before_freeze():
+            m["outcome_exposed_before_freeze"] = True
+            m["blinding_note"] = ("A post-vaccination outcome was visible before any freeze on this case, so "
+                                  "its blinding cannot be verified. The case is treated as unverified "
+                                  "regardless of the declared study mode.")
         return m
 
     # ---- candidates with pretreatment inputs (for the shortlist) ----
@@ -1877,6 +1923,7 @@ class VaccineCase:
             ("format", "qhl-vaccine-case-ranking-lock/2"), ("case_id", self.case_id),
             ("patient", self.meta.get("patient")),
             ("study_mode", self.study_mode()), ("blinding_verifiable", self.blinding_verifiable()),
+            ("outcome_exposed_before_freeze", self.outcome_exposed_before_freeze()),
             ("case_ranking", rec["case_ranking"]), ("note", rec.get("note")),
             # the full frozen evaluation plan
             ("evaluation_plan", OrderedDict([
@@ -1950,13 +1997,22 @@ class VaccineCase:
                     ("detail", f"candidate id {cid!r} is not in this case's validated candidate registry")]))
                 continue
             kept.append(r)
-        # An upload that carried rows but had EVERY row rejected is treated as an invalid upload: it is
-        # refused and the previous accepted outcomes record (if any) is left intact, rather than being
-        # overwritten with an empty table.
-        if records and not kept:
-            raise CaseError("outcomes upload rejected (previous accepted record left unchanged): every row "
-                            "failed validation — " + "; ".join(
-                                f"{x['candidate_id']}: {x['reason']}" for x in rejected[:8]))
+        # ATOMIC validation. An outcomes upload is accepted ONLY if EVERY row is valid. If ANY row fails
+        # provenance (wrong patient / undeclared specimen / missing id) or names a candidate that is not in
+        # this case's validated registry, the WHOLE file is refused and the previously accepted record,
+        # version, result, lock and audit history are left exactly as they were. A single bad row can
+        # therefore never slip a silent change to the other rows past the researcher: the reference build
+        # (f8a1950) accepted the four valid rows of outcomes-unknown-id.csv — whose only invalid row was an
+        # unregistered id, and which also quietly changed candidate A — and so flipped a saved HIT to MISS.
+        if rejected:
+            lines = "; ".join(
+                "{}: {}".format("(no id)" if x["candidate_id"] is None else x["candidate_id"], x["reason"])
+                for x in rejected[:12])
+            raise CaseError(
+                "outcomes upload refused (previous accepted record, version, result, lock and history left "
+                "unchanged): {} of {} row(s) failed validation — {}. Fix every flagged row and re-upload the "
+                "complete corrected file; QHL never accepts only part of an outcomes file.".format(
+                    len(rejected), len(records), lines))
         # Contradictory rows (same candidate called both yes and no, unresolved) make the whole upload
         # INVALID. We never silently pick a winner — not last-wins and not first-wins — and we never let a
         # contradictory call change a result that was already saved. The upload is refused (naming the
@@ -1981,8 +2037,16 @@ class VaccineCase:
                 "call per candidate and re-upload — the conflicting calls are never silently resolved to one "
                 "row, and a contradictory upload is not allowed to change an already-saved result.")
         obj = OrderedDict([("format", "qhl-vaccine-case-outcomes/1"), ("records", kept)])
-        if rejected:
-            obj["rejected"] = rejected
+        # A legitimate CORRECTION to an already-accepted outcomes record must carry an explicit reason, so
+        # the audit trail records WHY the measured outcomes changed (e.g. "re-read ELISPOT plate"). The very
+        # first import (no prior accepted record) and an identical idempotent re-import need no reason.
+        prev = self._load_input("outcomes.json")
+        would_change = not (isinstance(prev, dict) and prev.get("content_sha256") == _content_sha(obj))
+        if prev is not None and would_change and not (reason and str(reason).strip()):
+            raise CaseError(
+                "this outcomes file differs from the accepted record, so it is a correction and needs an "
+                "explicit reason (what changed and why). Re-upload with a reason — the current accepted "
+                "record, version and history are left unchanged until you do.")
         res = self._store_versioned_input("outcomes.json", obj, reason=reason)
         note = ("Identical to the current accepted outcomes — nothing changed (idempotent re-import)."
                 if res["unchanged"] else
@@ -2143,6 +2207,7 @@ class VaccineCase:
             ("budget", BUDGET),
             ("study_mode", self.study_mode()),
             ("blinding_verifiable", self.blinding_verifiable()),
+            ("outcome_exposed_before_freeze", self.outcome_exposed_before_freeze()),
             ("comparators_scored_from_frozen_selection", comparators_frozen),
             ("frozen_inputs_status", inputs_status),
             ("n_candidates", n_candidates),
@@ -2213,6 +2278,7 @@ class VaccineCase:
             ("coverage", self.coverage_report()),
             ("study_mode", self.study_mode()),
             ("blinding_verifiable", self.blinding_verifiable()),
+            ("outcome_exposed_before_freeze", self.outcome_exposed_before_freeze()),
             ("outcomes_released", self.outcomes_released()),
             ("recorded_ranking", self.recorded_ranking()),
             ("ranking_frozen", self.ranking_frozen()),
@@ -2235,6 +2301,7 @@ class VaccineCase:
             ("shortlist", self.shortlist()),
             ("study_mode", self.study_mode()),
             ("blinding_verifiable", self.blinding_verifiable()),
+            ("outcome_exposed_before_freeze", self.outcome_exposed_before_freeze()),
             ("recorded_ranking", self.recorded_ranking()),
             ("ranking_frozen", self.ranking_frozen()),
             ("frozen_inputs_status", self.frozen_inputs_status()),

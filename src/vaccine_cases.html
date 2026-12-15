@@ -504,16 +504,22 @@ function renderWorkflow(v){
   let h="";
   // Study-mode banner + (before freeze) a way to declare it.
   const mode=v.study_mode||"unspecified", verifiable=!!v.blinding_verifiable;
+  const exposed=!!v.outcome_exposed_before_freeze;
   const modeLabel={blinded:"Blinded evaluation",retrospective:"Retrospective review",unspecified:"Study mode not declared"}[mode]||mode;
-  const modeClass=mode==="blinded"?"okbox":(mode==="retrospective"?"":"warnbox");
+  // A blinded label only earns the green box when the blinding is actually verifiable (no prior exposure).
+  const modeClass=(mode==="blinded"&&verifiable)?"okbox":(mode==="retrospective"?"":"warnbox");
   let modeBody=mode==="blinded"
-      ?`Outcomes stay hidden until you freeze the ranking and evaluation plan.`
+      ?(verifiable?`Outcomes stay hidden until you freeze the ranking and evaluation plan.`
+                 :`This case is labelled blinded, but an outcome was already shown before the freeze, so the blinding cannot be verified for this case.`)
       :(mode==="retrospective"?`Outcomes already exist; this is clearly labelled retrospective and makes no blinding claim.`
         :`No study mode was declared, so the original blinding cannot be verified — this is treated as retrospective.`);
   h+=`<div class="${modeClass||'fine'}" ${modeClass?'':'style="padding:8px;border:1px solid #ddd;border-radius:6px"'}><b>${esc(modeLabel)}.</b> ${modeBody}`;
-  if(mode==="blinded"&&v.matrix&&v.matrix.post_vaccination_withheld_blinded)
+  if(mode==="blinded"&&verifiable&&v.matrix&&v.matrix.post_vaccination_withheld_blinded)
     h+=` <span class="tag wait">post-vaccination outcomes withheld until freeze</span>`;
   h+=`</div>`;
+  // Prior outcome exposure is persistent and irreversible for this case — surface it on its own, always.
+  if(exposed)
+    h+=`<div class="alert" role="alert"><b>An outcome was exposed before the freeze.</b> This fact is recorded permanently for this case and travels with the downloaded record; blinding cannot be verified here no matter which study mode is declared afterward. ${esc((v.matrix&&v.matrix.blinding_note)||"")}</div>`;
   if(!frozen&&mode==="unspecified"){
     h+=`<div class="bar" style="margin:6px 0"><label class="fine">Declare study mode before you freeze:&nbsp;`+
        `<select id="wf-mode"><option value="">choose…</option>`+
@@ -588,9 +594,22 @@ async function wfOutcomes(input){
   try{
     const text=await f.text();
     const isCsv=/\.csv$/i.test(f.name)||(!/^\s*[\[{]/.test(text)&&/,/.test(text.split(/\r?\n/)[0]||""));
+    const base="/api/vaccine-cases/"+encodeURIComponent(current);
+    const send=(reason)=>isCsv
+      ?api(base+"/import-csv",{method:"POST",body:JSON.stringify({kind:"outcomes",text,reason})})
+      :api(base+"/import-outcomes",{method:"POST",body:JSON.stringify({data:JSON.parse(text),reason})});
     let v;
-    if(isCsv){v=await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/import-csv",{method:"POST",body:JSON.stringify({kind:"outcomes",text})});}
-    else{const data=JSON.parse(text);v=await api("/api/vaccine-cases/"+encodeURIComponent(current)+"/import-outcomes",{method:"POST",body:JSON.stringify({data})});}
+    try{v=await send(null);}
+    catch(e){
+      // A legitimate correction to an already-accepted record needs an explicit reason; ask for it and retry.
+      if(/explicit reason/i.test(e.message)){
+        const reason=(window.prompt("This outcomes file differs from the accepted record, so it is a correction. "+
+          "Enter the reason (what changed and why) — the current accepted record stays unchanged until you do:")||"").trim();
+        if(!reason){showError("Correction cancelled — the accepted record, version and verdict are unchanged.");
+          toast("Correction cancelled.");input.value="";return;}
+        v=await send(reason);toast("Correction recorded.");
+      }else{throw e;}
+    }
     render(v);toast(`Outcomes imported (${(v.notice&&v.notice.records)||0} record(s)).`);
   }catch(e){showError(e.message);toast(e.message);}
   input.value="";

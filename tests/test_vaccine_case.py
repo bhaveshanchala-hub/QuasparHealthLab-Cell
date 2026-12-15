@@ -598,15 +598,23 @@ def test_outcomes_refused_until_ranking_frozen():
 
 
 def test_outcome_provenance_enforced():
+    # Atomic validation: an outcomes upload with ANY wrong-provenance row is refused in full. The valid
+    # row is NOT silently accepted on its own, and nothing from the upload reaches the measured outcomes.
     store = _store()
     case = store.open_synthetic_demo()
     ids = _demo_ids(case)
     case.record_ranking(ids[:4]); case.freeze_ranking()
-    note = case.import_outcomes({"records": [
-        {"candidate_id": ids[0], "patient": "CASE01", "specimen": "SYNTHETIC-tumour", "responder": "yes"},
-        {"candidate_id": ids[1], "patient": "SOMEONE-ELSE", "responder": "yes"},  # wrong patient -> rejected
-    ]})
-    _assert(note["records"] == 1 and "rejected" in note, "a wrong-patient outcome row must be rejected")
+    try:
+        case.import_outcomes({"records": [
+            {"candidate_id": ids[0], "patient": "CASE01", "specimen": "SYNTHETIC-tumour", "responder": "yes"},
+            {"candidate_id": ids[1], "patient": "SOMEONE-ELSE", "responder": "yes"},  # wrong patient
+        ]})
+        raise AssertionError("an upload containing a wrong-patient row must be refused in full")
+    except vc.CaseError as e:
+        _assert("mismatch" in str(e).lower() or "refused" in str(e).lower(),
+                "the refusal must name the provenance failure")
+    _assert(ids[0] not in case._measured_outcomes(),
+            "no row from a refused upload (not even the valid one) may reach the measured outcomes")
 
 
 def test_compare_recorded_vs_measured_scores_lab_model_and_baseline():
