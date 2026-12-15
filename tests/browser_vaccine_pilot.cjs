@@ -116,13 +116,15 @@ const SCENARIOS = [
 
         // On the miss case, drive the two integrity scenarios and confirm the saved result is left intact.
         if (sc.key === "miss") {
-          // (a) Unknown candidate id X: the 4 valid rows match the saved result, X is rejected; the upload
-          //     does not error and the saved MISS is unchanged (X never enters scoring).
+          // (a) Unknown candidate id X: atomic validation REFUSES the whole upload (it names X) and the saved
+          //     MISS is unchanged — the 4 otherwise-valid rows are NOT partially accepted behind an error.
           await page.setInputFiles("#wf-outcomes", path.join(FX, "outcomes-unknown-id.csv"));
-          await sleep(1500);
+          await page.waitForFunction(
+            () => { const e = document.querySelector("#err"); return e && !e.hidden && /refus|unknown|validation/i.test(e.textContent); },
+            { timeout: 15000 });
           let afterX = await page.$eval("#wf-body", e => e.innerText);
-          must(/\bmiss\b/i.test(afterX) && !/\bX\b/.test(afterX.replace(/AUDIT1|melanoma/g, "")),
-               "[miss] unknown-id X did not change the saved result (still MISS, X never scored)");
+          must(/\bmiss\b/i.test(afterX),
+               "[miss] unknown-id upload refused in full; saved result still MISS (no partial accept)");
           // (b) Self-contradictory B: the upload is REFUSED (error banner) and the saved result is unchanged.
           await page.setInputFiles("#wf-outcomes", path.join(FX, "outcomes-conflict.csv"));
           await page.waitForFunction(

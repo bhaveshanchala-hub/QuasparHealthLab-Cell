@@ -1,6 +1,6 @@
 name: vaccine-pilot-install
 
-# The first-researcher vaccine-case pilot install, run exactly as docs/pilot/installation-guide.md documents it,
+# The first-researcher vaccine-case pilot install, run exactly as docs/pilot/participant/installation-guide.md documents it,
 # on clean Windows, macOS and Linux runners: an empty Python 3.12 virtual environment, NumPy ONLY (no duckdb, no
 # rdkit — the documented minimal install for this pilot), then `python src/workspace.py serve` is launched and the
 # /vaccine-cases coded workflow is completed in a real browser (tests/browser_vaccine_pilot.cjs). This proves the
@@ -16,9 +16,10 @@ on:
       - "src/workspace_intake.py"
       - "examples/vaccine-cases/**"
       - "tests/browser_vaccine_pilot.cjs"
+      - "tests/browser_pilot_tasks.cjs"
       - "tests/test_vaccine_case.py"
       - "tests/test_vaccine_audit.py"
-      - "docs/pilot/installation-guide.md"
+      - "docs/pilot/**"
       - ".github/workflows/vaccine-pilot-install.yml"
   workflow_dispatch:
 
@@ -61,6 +62,8 @@ jobs:
           .venv/bin/python -I tests/test_vaccine_audit.py
           # The documented launch + the full coded browser workflow:
           node tests/browser_vaccine_pilot.cjs "$PWD/.venv/bin/python" "$PWD" "$RUNNER_TEMP/vaccine-pilot" 8797
+          # Both counterbalanced pilot tasks, freeze-before-outcomes + restart reproducibility (task A = HIT, task B = INDETERMINATE):
+          node tests/browser_pilot_tasks.cjs "$PWD/.venv/bin/python" "$PWD" "$RUNNER_TEMP/pilot-tasks" 8798
       - name: NumPy-only install and the coded workflow (Windows PowerShell, from the pilot guide)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -77,9 +80,12 @@ jobs:
           .\.venv\Scripts\python.exe -I tests\test_vaccine_case.py
           .\.venv\Scripts\python.exe -I tests\test_vaccine_audit.py
           node tests\browser_vaccine_pilot.cjs "$PWD\.venv\Scripts\python.exe" "$PWD" "$env:RUNNER_TEMP\vaccine-pilot" 8797
+          node tests\browser_pilot_tasks.cjs "$PWD\.venv\Scripts\python.exe" "$PWD" "$env:RUNNER_TEMP\pilot-tasks" 8798
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: vaccine-pilot-${{ matrix.os }}
-          path: ${{ runner.temp }}/vaccine-pilot
+          path: |
+            ${{ runner.temp }}/vaccine-pilot
+            ${{ runner.temp }}/pilot-tasks
           if-no-files-found: ignore
