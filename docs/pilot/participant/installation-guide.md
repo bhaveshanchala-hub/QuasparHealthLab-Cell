@@ -1,4 +1,10 @@
-# QHL pilot — installation guide (NumPy only)
+# QHL pilot — setup for the coordinator
+
+Prepare the application on a separate coordinator-managed account before timing.
+Keep the checkout, scoring guide and observations out of participant access.
+The full repository contains both tasks' answers. Participants need the open
+browser window, their assigned task sheet and its candidate file. Release
+the matching observations only after the participant saves the order.
 
 The researcher vaccine workflow needs **only NumPy** on **Python 3.12**. You do **not**
 need the full workspace install (`duckdb`, `rdkit`) for this pilot. The vaccine-cases page
@@ -8,15 +14,38 @@ runs entirely on your own machine; nothing is sent anywhere.
 
 - Install **Python 3.12** if you do not have it (<https://www.python.org/downloads/>).
   Check with `python --version` (Windows) or `python3.12 --version` (macOS/Linux).
-- Get the QHL project folder from your coordinator (a clone or a zip of the
-  `claude/qhl-vaccine-case` branch).
-  `<coordinator: insert the exact repo URL or distributed folder/zip the participant should use>`
+- Use one tested checkout of the [QHL repository](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell)
+  for all sessions. Record the full commit before starting.
+- The examples below use P1. Choose a fresh directory outside the repository
+  for each participant. Use a separate directory for the coordinator rehearsal.
+
+## Easiest path — the one-step launcher
+
+The `pilot/` folder ships a launcher that does every step below for you: it finds
+Python 3.12, creates the virtual environment, installs NumPy once, and starts the
+server. Run it from **inside the QHL project folder** (the one that contains the
+`src` directory).
+
+- **macOS:** double-click `pilot/launch-macos.command`, or in Terminal run
+  `./pilot/launch.sh P1` (the argument is the participant id; it defaults to `P1`).
+- **Linux:** run `./pilot/launch.sh P1`.
+- **Windows:** double-click `pilot\launch-windows.bat`, or in a Command Prompt run
+  `pilot\launch-windows.bat P1`.
+
+The launcher prints the address and tries to open the browser for you. To stop it,
+press **Ctrl + C** in its window. Each participant id gets its own work directory
+under `qhl-pilot/` in your home folder, so cases stay separate.
+
+If you prefer to run the steps yourself, or the launcher cannot find Python 3.12,
+use the manual blocks below.
+
+## Manual setup
 
 Each block below creates a virtual environment, installs NumPy, and launches the server.
 Run the commands from **inside the QHL project folder** (the one that contains the `src`
 directory).
 
-## Windows (PowerShell)
+### Windows (PowerShell)
 
 ```powershell
 cd path\to\QuasparHealthLab-Cell
@@ -24,10 +53,10 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install numpy==1.26.4
-python src\workspace.py serve --port 8787
+python src\workspace.py --work-dir "$HOME/qhl-pilot/P1" serve --port 8787
 ```
 
-## macOS (Terminal)
+### macOS (Terminal)
 
 ```bash
 cd path/to/QuasparHealthLab-Cell
@@ -35,10 +64,10 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install numpy==1.26.4
-python src/workspace.py serve --port 8787
+python src/workspace.py --work-dir "$HOME/qhl-pilot/P1" serve --port 8787
 ```
 
-## Linux (bash)
+### Linux (bash)
 
 ```bash
 cd path/to/QuasparHealthLab-Cell
@@ -46,7 +75,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install numpy==1.26.4
-python src/workspace.py serve --port 8787
+python src/workspace.py --work-dir "$HOME/qhl-pilot/P1" serve --port 8787
 ```
 
 ## Open the page
@@ -67,8 +96,8 @@ still be there the next time you start it with the same settings.
 ## Notes
 
 - The page is loopback-only (`127.0.0.1`); it is not reachable from other computers.
-- To keep each participant's cases separate and make resets easy, the coordinator may add
-  a work directory, e.g. `python src/workspace.py --work-dir ./pilot-work/P1 serve --port 8787`.
+- To keep each participant's cases separate and make resets easy, the coordinator uses a new
+  work directory for each participant.
   Private case files are stored there, **outside Git**.
 - If port `8787` is already in use, pick another (for example `--port 8788`) and open the
   matching address.

@@ -56,6 +56,17 @@ const bodyText = (page) => page.$eval("#wf-body", e => e.innerText).then(t => t.
 const shaOf = (txt) => (txt.match(/[0-9a-f]{64}/i) || [""])[0];
 const orderInSequence = (txt, ids) => new RegExp(ids.join("[\\s\\S]*?"), "i").test(txt);
 
+async function assertRecordedRow(page, t) {
+  const cells = await page.locator("#wf-body tbody tr").first().locator("td").allInnerTexts();
+  const norm = s => s.trim().replace(/\s+/g, " ");
+  must(cells.length === 6 && norm(cells[0]) === "your recorded ranking", "found the recorded order row");
+  must(norm(cells[1]) === t.order.slice(0, 3).join(" "), "exact frozen top three");
+  must(t.verdict.test(norm(cells[2])), "recorded verdict matches the key");
+  must(norm(cells[3]) === (t.key === "A" ? "1" : "0"), "positives in the recorded first three");
+  must(norm(cells[4]) === "2 / 1", "two measured and one unknown in the first three");
+  must(norm(cells[5]) === t.firstRank, "first measured positive at the original rank");
+}
+
 async function freezeAssigned(page, URL, t) {
   await page.goto(URL + "/vaccine-cases", { waitUntil: "networkidle" });
   await page.click("#side-create");
@@ -110,7 +121,7 @@ async function importObservations(page, t) {
         await page.screenshot({ path: path.join(out, "pilot-task-" + t.key + ".png"), fullPage: true });
         must(t.verdict.test(body), "[" + t.key + "] recorded-ranking verdict is " + (t.key === "A" ? "HIT" : "INDETERMINATE"));
         must(/Frozen before outcomes:\s*yes/i.test(body), "[" + t.key + "] frozen before outcomes = yes");
-        must(body.includes(t.firstRank), "[" + t.key + "] first measured positive reported at rank " + t.firstRank);
+        await assertRecordedRow(page, t);
         must(errors.length === 0, "[" + t.key + "] no uncaught page errors");
 
         // Restart reproducibility: same work directory, reopen the case, confirm order + SHA + verdict reproduce.
@@ -135,6 +146,7 @@ async function importObservations(page, t) {
         must(shaOf(after) === sha, "[" + t.key + "] SHA-256 reproduces after restart");
         must(orderInSequence(after, t.order), "[" + t.key + "] saved order reproduces after restart");
         must(t.verdict.test(after), "[" + t.key + "] verdict reproduces after restart");
+        await assertRecordedRow(page2, t);
         must(errors2.length === 0, "[" + t.key + "] no page errors after restart");
         receipt.tasks[t.key] = { sha256: sha, result_text: body.slice(0, 700), reproduced: true, page_errors: errors.length + errors2.length };
         await ctx2.close();

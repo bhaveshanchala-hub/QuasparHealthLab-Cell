@@ -1211,12 +1211,15 @@ def _coerce_num(s):
     return int(f) if f.is_integer() and "." not in str(s) and "e" not in str(s).lower() else f
 
 
+_UNKNOWN_CALLS = {"", "na", "n/a", "nd", "not_tested", "not tested", "unknown", "?"}
+
+
 def _responder_bool(value):
     """Parse a measured-outcome responder cell to True / False / None (not evaluated)."""
     if value is None:
         return None
     s = str(value).strip().lower()
-    if s == "" or s in ("na", "n/a", "nd", "not_tested", "not tested", "unknown", "?"):
+    if s in _UNKNOWN_CALLS:
         return None
     if s in _TRUE_WORDS:
         return True
@@ -1294,6 +1297,13 @@ def csv_to_import(kind, text):
         raise CaseError("the CSV has no header row")
     known = {c[0] for c in spec["columns"]}
     header = [h.strip() for h in reader.fieldnames]
+    if kind == "outcomes":
+        # Check the original header before DictReader collapses duplicate columns.
+        if len(set(header)) != len(header) or "" in header:
+            raise CaseError("Outcome headers must be unique and nonblank.")
+        missing = sorted({"candidate_id", "responder"} - set(header))
+        if missing:
+            raise CaseError("Missing required outcome column(s) " + ", ".join(missing))
     unknown = [h for h in header if h and h not in known]
     if unknown:
         raise CaseError(f"unknown column(s) for {kind!r}: {', '.join(unknown)}; "
@@ -1309,6 +1319,8 @@ def csv_to_import(kind, text):
         return OrderedDict([("case_ranking", ids)])
     records = []
     for raw in reader:
+        if kind == "outcomes" and (None in raw or None in raw.values()):
+            raise CaseError(f"Outcome CSV row {reader.line_num} has the wrong number of fields.")
         rec, feat = OrderedDict(), OrderedDict()
         for col, val in raw.items():
             col = (col or "").strip()
@@ -1328,7 +1340,7 @@ def csv_to_import(kind, text):
                 rec[col] = v2
         if feat:
             rec["pretreatment"] = feat
-        if rec:
+        if rec or kind == "outcomes":
             records.append(rec)
     return OrderedDict([("records", records)])
 
@@ -1375,11 +1387,9 @@ class VaccineCase:
         _atomic_write_json(self.dir / "meta.json", self.meta)
 
     def blinding_verifiable(self):
-        """True only when a mode was explicitly declared on this case AND no post-vaccination outcome was
-        ever visible before the freeze. A legacy/'unspecified' case cannot be verified; and a case where an
-        endpoint was exposed before the freeze is kept UNVERIFIED permanently, even if 'blinded' is declared
-        afterwards (that was defect 2 on the reference build)."""
-        return (self.meta.get("study_mode") in STUDY_MODES
+        """Only assert app-level masking when tracking was active from case creation."""
+        return (self.study_mode() == STUDY_MODE_BLINDED
+                and self.meta.get("exposure_tracking_version") == 1
                 and not self.outcome_exposed_before_freeze())
 
     def set_study_mode(self, mode):
@@ -1392,6 +1402,12 @@ class VaccineCase:
         if self.ranking_frozen():
             raise CaseError("The ranking is already frozen; the study mode is part of the frozen design and "
                             "cannot be changed. Start a correction case if the design was wrong.")
+        # A previously hidden paired file can become visible on a mode change.
+        # Mark it before the transition, even if the mode is changed back later.
+        self.meta = json.loads((self.dir / "meta.json").read_text())
+        if self._load_input("prepost.json") is not None and (
+                mode == STUDY_MODE_RETROSPECTIVE or self.study_mode() != STUDY_MODE_BLINDED):
+            self._note_outcome_exposure("paired data available during study mode change")
         self.meta["study_mode"] = mode
         _atomic_write_json(self.dir / "meta.json", self.meta)
         out = OrderedDict([("study_mode", mode), ("blinding_verifiable", self.blinding_verifiable())])
@@ -1399,6 +1415,8 @@ class VaccineCase:
             out["warning"] = ("A post-vaccination outcome was already visible for this case before any "
                               "freeze, so blinding cannot be verified. This run stays unverified; declaring "
                               "'blinded' now does not change that.")
+        elif mode == STUDY_MODE_BLINDED and not self.blinding_verifiable():
+            out["warning"] = "This case lacks a complete exposure history. Blinding is unverified."
         return out
 
     def outcomes_released(self):
@@ -1813,8 +1831,7 @@ class VaccineCase:
             ("training_cohort", sc.get("training_cohort")),
             # The exact model, inputs and evidence index behind these picks, frozen with them.
             ("fingerprints", sc.get("fingerprints")),
-            ("note", "Picks frozen before any outcome is read. Changing evaluation outcomes cannot change "
-                     "this locked prediction; re-fitting the model on new TRAINING data would."),
+            ("note", "The saved selection is fixed. This lock alone cannot establish blinding."),
         ])
         _atomic_write_json(self.lock_path(), lock)
         return OrderedDict([("already_locked", False), ("lock", lock)])
@@ -1933,10 +1950,9 @@ class VaccineCase:
             ("candidate_registry_fingerprint", reg_fp),
             ("ranking_sha256", _sha(payload)), ("frozen", True),
             ("recorded_at", rec.get("recorded_at")), ("frozen_at", _now()),
-            ("integrity", "Ranking AND evaluation plan frozen before any outcome was imported; outcomes are "
-                          "refused (and, in blinded mode, hidden) until this freeze exists. The comparator "
-                          "selections stored here are scored directly and are never recomputed after "
-                          "outcomes are released."),
+            ("integrity", "The ranking and plan were frozen before accepting the scoring table. "
+                          "The saved comparison uses the selections recorded in this lock. "
+                          "See blinding_verifiable for the separate assessment of masking."),
         ])
         _atomic_write_json(self.ranking_lock_path(), lock)
         return OrderedDict([("already_frozen", False), ("lock", lock)])
@@ -1971,27 +1987,37 @@ class VaccineCase:
         """Import the measured-outcome table. Refused until the ranking is frozen (freeze-before-outcomes).
         Outcomes are score-only; they are never used as a prediction input.
 
-        Data-integrity gates applied here: a row for the wrong patient or an undeclared specimen is rejected
-        (provenance); a row whose candidate id is not in the case's validated candidate registry is rejected
-        (unknown candidate); candidates whose rows give BOTH yes and no are surfaced as conflicts and are
-        excluded from scoring, never silently resolved to the last row. The accepted file is stored
-        atomically with version history (a repeated identical import is a harmless no-op; a genuine change
-        archives the previous version with the correction reason)."""
+        Validate all rows before saving. Blank calls remain unknown. A correction reason
+        cannot override malformed rows, conflicting calls or provenance errors."""
         if not self.ranking_frozen():
             raise CaseError("Freeze your recorded ranking before importing outcomes "
                             "(outcomes must not be visible while the ranking is still open).")
         if not isinstance(data, dict):
             raise CaseError("the outcomes input must be a JSON object with a 'records' list")
         registry = {str(c).strip() for c in self._known_candidate_ids()}
-        records = data.get("records", [])
+        if not registry:
+            raise CaseError("This case has no validated candidate IDs for scoring.")
+        records = data.get("records")
+        if not isinstance(records, list) or not records:
+            raise CaseError("Provide a nonempty list of outcome records.")
         kept, rejected = [], []
-        for r in records:
+        for number, r in enumerate(records, 1):
+            if not isinstance(r, dict):
+                raise CaseError(f"Outcome record {number} must be an object.")
             cid = r.get("candidate_id") or r.get("candidate")
+            if not isinstance(cid, (str, int)) or isinstance(cid, bool) or not str(cid).strip():
+                rejected.append({"candidate_id": f"record {number}", "reason": "missing candidate_id"})
+                continue
+            call = r.get("responder")
+            if (call is not None and _responder_bool(call) is None
+                    and str(call).strip().lower() not in _UNKNOWN_CALLS):
+                rejected.append({"candidate_id": cid, "reason": "invalid responder value"})
+                continue
             ok, why, detail = self._provenance_ok(r, "outcome")
             if not ok:
                 rejected.append(OrderedDict([("candidate_id", cid), ("reason", why), ("detail", detail)]))
                 continue
-            if registry and cid is not None and str(cid).strip() not in registry:
+            if str(cid).strip() not in registry:
                 rejected.append(OrderedDict([
                     ("candidate_id", cid), ("reason", "outcome_unknown_candidate"),
                     ("detail", f"candidate id {cid!r} is not in this case's validated candidate registry")]))
@@ -2042,7 +2068,7 @@ class VaccineCase:
         # first import (no prior accepted record) and an identical idempotent re-import need no reason.
         prev = self._load_input("outcomes.json")
         would_change = not (isinstance(prev, dict) and prev.get("content_sha256") == _content_sha(obj))
-        if prev is not None and would_change and not (reason and str(reason).strip()):
+        if prev is not None and would_change and not (isinstance(reason, str) and reason.strip()):
             raise CaseError(
                 "this outcomes file differs from the accepted record, so it is a correction and needs an "
                 "explicit reason (what changed and why). Re-upload with a reason — the current accepted "
@@ -2227,21 +2253,28 @@ class VaccineCase:
                 ("indeterminate", "no measured responder in the top-3, but at least one top-3 slot is "
                                   "unmeasured, so a miss cannot be established"),
             ])),
+            # Existing field describes the score-only import, separate from visibility.
             ("frozen_before_outcomes", True),
+            ("frozen_before_outcomes_scope", "Scoring table import only. See blinding_verifiable."),
+            ("outcomes_withheld_until_freeze", self.blinding_verifiable()),
             ("frozen_at", lock.get("frozen_at")),
             ("outcomes_stored_at", (self._load_input("outcomes.json") or {}).get("stored_at")),
             ("methods", methods),
             ("interpretation", self._compare_interpretation()),
         ])
         mode = self.study_mode()
-        if mode == STUDY_MODE_RETROSPECTIVE:
+        if self.outcome_exposed_before_freeze():
+            out["study_mode_note"] = ("An outcome was available before the freeze. "
+                                      "Treat this comparison as retrospective.")
+        elif mode == STUDY_MODE_BLINDED and not self.blinding_verifiable():
+            out["study_mode_note"] = "Incomplete exposure history. Blinding cannot be verified."
+        elif mode == STUDY_MODE_RETROSPECTIVE:
             out["study_mode_note"] = ("Retrospective review: outcomes already existed when this case was "
                                       "assembled. This is clearly labelled retrospective and makes no "
                                       "blinding claim.")
         elif mode == STUDY_MODE_BLINDED:
-            out["study_mode_note"] = ("Blinded evaluation: outcomes were hidden until the ranking and "
-                                      "evaluation plan were frozen, and the comparator selections scored "
-                                      "here were frozen before any outcome was seen.")
+            out["study_mode_note"] = ("QHL withheld outcome values in this case until freeze. "
+                                      "It cannot verify access outside the application.")
         else:
             out["study_mode_note"] = ("Study mode was NOT declared for this case, so the original blinding "
                                       "cannot be verified. Treat this comparison as retrospective and make no "
@@ -2259,7 +2292,10 @@ class VaccineCase:
             STUDY_MODE_RETROSPECTIVE: "Retrospective review within a single case and score-only",
             STUDY_MODE_BLINDED: "Blinded single-case evaluation, score-only",
         }.get(mode, "Single case, score-only (study mode undeclared — treat as retrospective)")
-        return (f"{lead}: measured outcomes are never fed back as a prediction input, and 'responders in "
+        if self.outcome_exposed_before_freeze() or (
+                mode == STUDY_MODE_BLINDED and not self.blinding_verifiable()):
+            lead = "Unverified blinding. Treat this comparison as retrospective"
+        return (f"{lead}. Measured outcomes are never fed back as a prediction input, and 'responders in "
                 "top-3' is not a probability of patient benefit. The frozen ranking is scored as recorded — "
                 "unmeasured candidates keep their place and are never dropped to pull a later candidate into "
                 "the top-3 — so a top-3 with unmeasured slots and no measured responder is reported as "
@@ -2360,6 +2396,7 @@ class VaccineCaseStore:
             # Study mode is part of the evaluation design: retrospective (no blinding claim) or blinded
             # (outcomes hidden until the freeze). None here means 'not yet declared' (unspecified).
             ("study_mode", study_mode),
+            ("exposure_tracking_version", 1),
             ("created", _now()),
         ])
         return self._write_meta(meta)

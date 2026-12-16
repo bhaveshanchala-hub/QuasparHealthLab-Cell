@@ -14,7 +14,7 @@ predictive performance, or patient benefit.
 
 ```
 docs/pilot/
-├── participant/     ← hand these to the researcher
+├── participant/     ← share individual files as directed below
 │   ├── researcher-intro-onepager.md   what QHL is and what the session asks
 │   ├── installation-guide.md          NumPy-only install for Windows / macOS / Linux
 │   ├── task-A.md                      Task A card — assigned order, NO answers
@@ -30,6 +30,12 @@ docs/pilot/
     ├── qhl_pilot_summary.py           dependency-free counts + paired-time summary
     └── invitation-email-draft.md      honest invitation email with placeholders
 ```
+
+Prepare the browser before the session. Keep the checkout, this index, the
+installation guide and the observations folder with the coordinator. Give
+each person the introduction and one assigned task card with its candidate
+file. Wait for their saved order before releasing the matching observations.
+Provide the questionnaire after both tasks.
 
 The two task cards and the candidate files contain **no answers** — the expected results live
 only in the coordinator's [answer key](coordinator/answer-key.md). The participant chooses

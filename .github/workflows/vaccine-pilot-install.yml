@@ -19,6 +19,7 @@ on:
       - "tests/browser_pilot_tasks.cjs"
       - "tests/test_vaccine_case.py"
       - "tests/test_vaccine_audit.py"
+      - "tests/check_pilot.py"
       - "docs/pilot/**"
       - ".github/workflows/vaccine-pilot-install.yml"
   workflow_dispatch:
@@ -60,6 +61,7 @@ jobs:
           # The module tests on the same minimal install:
           .venv/bin/python -I tests/test_vaccine_case.py
           .venv/bin/python -I tests/test_vaccine_audit.py
+          .venv/bin/python -I tests/check_pilot.py
           # The documented launch + the full coded browser workflow:
           node tests/browser_vaccine_pilot.cjs "$PWD/.venv/bin/python" "$PWD" "$RUNNER_TEMP/vaccine-pilot" 8797
           # Both counterbalanced pilot tasks, freeze-before-outcomes + restart reproducibility (task A = HIT, task B = INDETERMINATE):
@@ -79,6 +81,7 @@ jobs:
           .\.venv\Scripts\python.exe -m pip list
           .\.venv\Scripts\python.exe -I tests\test_vaccine_case.py
           .\.venv\Scripts\python.exe -I tests\test_vaccine_audit.py
+          .\.venv\Scripts\python.exe -I tests\check_pilot.py
           node tests\browser_vaccine_pilot.cjs "$PWD\.venv\Scripts\python.exe" "$PWD" "$env:RUNNER_TEMP\vaccine-pilot" 8797
           node tests\browser_pilot_tasks.cjs "$PWD\.venv\Scripts\python.exe" "$PWD" "$env:RUNNER_TEMP\pilot-tasks" 8798
       - uses: actions/upload-artifact@v4

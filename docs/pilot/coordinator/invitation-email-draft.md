@@ -17,13 +17,13 @@ you record and freeze your own candidate ranking, and then compares that frozen 
 against measured immune outcomes. It also surfaces sourced literature claims (with DOI/PMID)
 that are kept separate from any ranking.
 
-We're inviting **3–5 cancer-research labs** to try it on **synthetic (invented) data** and
+We're inviting **four researchers** to try it on **synthetic (invented) data** and
 tell us what is clear, what is confusing, and what is missing. We are **not** asking you to
 use any real patient data, and you don't need to prepare anything.
 
 **What it involves** — about **60–90 minutes**, at a time that suits you:
 
-- a short install (one Python package) on your own machine, or on a machine we provide;
+- a local session on a computer prepared by the coordinator,
 - two short practice tasks on invented data, with me observing and timing;
 - a brief feedback questionnaire.
 
@@ -39,7 +39,7 @@ under a participant code, not your name, and we'll keep any real data out of the
 entirely.
 
 Would you be willing to take part? If so, please reply with a few dates that work between
-`<date range>`, and I'll send the one-page overview and install guide ahead of time.
+`<date range>`, and I'll send the one-page overview ahead of time.
 
 Thank you for considering it.
 

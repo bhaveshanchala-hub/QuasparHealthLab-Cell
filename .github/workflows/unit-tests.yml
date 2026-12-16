@@ -100,6 +100,9 @@ jobs:
           python tests/test_vaccine_induced.py
           python src/vaccine_induced.py demo --arm cd8
           python tests/test_vaccine_case.py
+          python tests/test_vaccine_audit.py
+          python tests/check_pilot.py
+          python tests/test_pilot_package.py
           python tests/test_sahin2026.py
           python tests/test_sahin2026_retro.py
           python tests/test_vaccine_part3.py

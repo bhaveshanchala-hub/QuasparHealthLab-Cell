@@ -47,6 +47,8 @@ notes — your choice):
    and release the observations file.)*
 2. Using the observations file, match each response to its candidate **by ID**, keeping every
    candidate in its assigned position. A blank response means **unknown**.
+3. Save your final result in your usual tool. Show the coordinator this record,
+   just as you would show the downloaded record in QHL.
 
 ---
 

@@ -41,6 +41,9 @@ ________________________________________________________________________________
 
 ## C. Literature evidence
 
+This section is optional. Skip it if you did only the timed tasks.
+No literature lookup is required for this pilot.
+
 | # | Statement | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
 | C1 | I could find a cited paper (DOI/PMID) for a claim. | ☐ | ☐ | ☐ | ☐ | ☐ |

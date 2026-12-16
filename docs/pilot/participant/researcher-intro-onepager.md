@@ -23,15 +23,14 @@ indeterminate). A separate **literature-evidence** view shows sourced published 
 (cancer type, study population, number of patients, endpoint/assay, limitations, DOI/PMID)
 — kept **out** of any numerical ranking.
 
-Everything runs **on your own machine**. No data is sent anywhere.
+The coordinator prepares a local browser session for you.
 
 ## What this pilot asks of you (about 60–90 minutes)
 
-- A short install (NumPy only; Python 3.12) — see the installation guide.
-- **Two short practice tasks** on **synthetic (invented) data**. In each you create a
-  case, import a candidate table, read the evidence matrix, verify one literature
-  citation, record and **freeze** a ranking, import the provided outcomes, and read the
-  result.
+- The coordinator prepares QHL before the session.
+- Complete two tasks on invented data. Use QHL for one and your usual workflow
+  for the other. In each task, save an assigned order, wait for the coordinator
+  to release observations, save the result and explain your conclusions.
 - A short **feedback questionnaire** (clarity, trust, errors you noticed, missing
   features).
 

@@ -422,7 +422,7 @@ function renderOverview(v){
     ["Evidence read",imported],
     ["Shortlist (QHL vs binding)",hasShortlist],
     ["Your ranking recorded",recorded],
-    ["Frozen before outcomes",frozen],
+    ["Ranking frozen",frozen],
     ["Outcomes imported",outcomes],
     ["Recorded vs measured",compared],
     ["Exportable report",true],
@@ -505,12 +505,12 @@ function renderWorkflow(v){
   // Study-mode banner + (before freeze) a way to declare it.
   const mode=v.study_mode||"unspecified", verifiable=!!v.blinding_verifiable;
   const exposed=!!v.outcome_exposed_before_freeze;
-  const modeLabel={blinded:"Blinded evaluation",retrospective:"Retrospective review",unspecified:"Study mode not declared"}[mode]||mode;
+  const modeLabel={blinded:verifiable?"Blinded evaluation":"Unverified blinding",retrospective:"Retrospective review",unspecified:"Study mode not declared"}[mode]||mode;
   // A blinded label only earns the green box when the blinding is actually verifiable (no prior exposure).
   const modeClass=(mode==="blinded"&&verifiable)?"okbox":(mode==="retrospective"?"":"warnbox");
   let modeBody=mode==="blinded"
       ?(verifiable?`Outcomes stay hidden until you freeze the ranking and evaluation plan.`
-                 :`This case is labelled blinded, but an outcome was already shown before the freeze, so the blinding cannot be verified for this case.`)
+                 :`The declared mode cannot establish blinding for this case. Treat the comparison as retrospective.`)
       :(mode==="retrospective"?`Outcomes already exist; this is clearly labelled retrospective and makes no blinding claim.`
         :`No study mode was declared, so the original blinding cannot be verified — this is treated as retrospective.`);
   h+=`<div class="${modeClass||'fine'}" ${modeClass?'':'style="padding:8px;border:1px solid #ddd;border-radius:6px"'}><b>${esc(modeLabel)}.</b> ${modeBody}`;
@@ -539,7 +539,7 @@ function renderWorkflow(v){
        (rr?`<p class="fine">Recorded ${rr.case_ranking.length} candidate(s) at ${esc(rr.recorded_at||"")}. Not yet frozen — editable until you freeze.</p>`:"");
   }else{
     const k=rr||{};
-    h+=`<div class="okbox"><b>Ranking frozen.</b> ${k.case_ranking?k.case_ranking.length:0} candidate(s), before any outcome was imported.</div>`+
+    h+=`<div class="okbox"><b>Ranking frozen.</b> ${k.case_ranking?k.case_ranking.length:0} candidate(s). This order is fixed.</div>`+
        `<p class="fine">Your order: <span class="mono">${(k.case_ranking||[]).map(esc).join(", ")}</span><br>SHA-256: <span class="mono">${esc(k.ranking_sha256||"")}</span> · frozen ${esc(k.frozen_at||"")}</p>`;
     // Step 3: outcomes
     h+=`<h3>3 · Import measured outcomes</h3>`+
@@ -550,7 +550,7 @@ function renderWorkflow(v){
   // Step 4: comparison
   if(cmp.supported){
     h+=`<h3>4 · Recorded ranking vs measured outcomes</h3>`+
-       `<p class="fine">Denominators are reported separately: <b>${cmp.measured_denominator}</b> of ${cmp.n_candidates} candidate(s) have a measured outcome, <b>${cmp.unmeasured_denominator}</b> are still unmeasured; ${cmp.n_responders} measured responder(s). Budget ${cmp.budget}. Frozen before outcomes: <b>${cmp.frozen_before_outcomes?"yes":"no"}</b>.</p>`+
+       `<p class="fine">Denominators are reported separately: <b>${cmp.measured_denominator}</b> of ${cmp.n_candidates} candidate(s) have a measured outcome, <b>${cmp.unmeasured_denominator}</b> are still unmeasured; ${cmp.n_responders} measured responder(s). Budget ${cmp.budget}. ${verifiable?"Frozen before outcomes":"Frozen before scoring table import"}: <b>${cmp.frozen_before_outcomes?"yes":"no"}</b>. ${esc(cmp.study_mode_note||"")}</p>`+
        `<div class="scroll"><table><thead><tr><th>Method</th><th>Top-${cmp.budget} (as frozen)</th><th>Result</th><th>Responders in top-${cmp.budget}</th><th>Measured / unmeasured in top-${cmp.budget}</th><th>Rank of first responder</th></tr></thead><tbody>`+
        (cmp.methods||[]).map(m=>`<tr><td>${esc(m.method)}</td><td class="mono">${topCell(m)}</td>`+
           `<td style="text-align:center">${resultTag(m.result)}</td>`+
@@ -738,7 +738,7 @@ function renderLock(v){
     b.innerHTML=`<p class="fine">The shortlist can be frozen only where the numerical comparison is supported (every candidate carries at least the predicted-binding input).</p>`;
     return;
   }
-  b.innerHTML=`<p>Freeze the two shortlists (candidate ids only) by content hash <b>before any outcome is read</b>. Write-once: a second attempt is refused. Changing evaluation outcomes cannot change a frozen prediction; re-fitting the model on new <i>training</i> data would.</p>`+
+  b.innerHTML=`<p>Freeze the two shortlists (candidate ids only) by content hash. A second lock is refused. This lock alone cannot establish blinding. Changing evaluation outcomes cannot change a frozen prediction; re-fitting the model on new <i>training</i> data would.</p>`+
     `<div class="bar"><button class="primary" id="do-lock" type="button">Freeze the shortlist picks</button></div>`;
   $("do-lock").addEventListener("click",doLock);
 }
