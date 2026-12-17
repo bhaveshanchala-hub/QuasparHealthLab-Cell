@@ -90,3 +90,46 @@ The last command builds the ZIP, verifies every file against its manifest,
 extracts it to an empty folder, starts it with the platform's `Start Helios`
 script and confirms the Studio is what the application serves. Continuous
 integration runs all of these on Windows, macOS and Linux.
+
+## How targets are ordered
+
+Studio does not sort the binding column itself. `qhl_studio.ordering()` calls the scientific engine —
+`vaccine_benchmark.binding_scores`, `_is_binder` and `ranked_pick` — so the table a researcher reads and
+the order the engine computes cannot drift apart. The rules, all of them pre-existing engine rules:
+
+- **One scale at a time.** A target's binding is either an affinity in nM or a percentile (%Rank). A
+  target counts as a confident binder at or below **500 nM**, or at or below **2 %Rank** when only a
+  percentile is supplied. The two are different quantities with different thresholds.
+- **Mixed scales are refused.** If some targets in a case give nM and others give %Rank, Studio shows
+  the file order, starts no draft, and says why. It does not convert between them and does not pick one.
+- **Only confident binders start a draft.** Up to three, strongest first. A target above the threshold
+  stays in the table, greyed, and never starts a draft.
+- **Ties keep the order of the uploaded file.**
+- **No binding value, no order.** A case with no binding input at all is listed in file order and
+  Studio says there is nothing to rank on.
+- **Abstention is an answer.** If nothing clears the threshold, Studio starts an empty draft and states
+  that no target binds at or below the threshold, rather than offering the least-bad three.
+- **No learned model contributes to the order.** Where a verified model artifact exists, Studio shows a
+  side-by-side comparison of binding-only versus model top-3, labelled as information, together with
+  the held-out result in which that model did not rank observed responses better than binding alone.
+  Where the artifact is absent or rejected, Studio says which.
+
+Every one of these is pinned by `tests/test_studio_ranking.py` and re-checked over eight input shapes
+by `python src/studio_eval.py run`.
+
+## Asking the literature
+
+"Ask the literature" searches the committed claim library (`experiments/evidence-library-2/library.json`,
+1,582 verified claims) with BM25 lexical search. No model is involved and nothing leaves the machine.
+
+Four questions are offered. Three search the library (supporting passages, opposing findings,
+replication across study families); one reads the case record only and consults no literature (what is
+not measured). Each passage is shown with its own statement, quote, citation, DOI or PMID or database
+release, study population, limitations, recorded contradictions, assay context and finding direction.
+
+Helios does not judge whether a passage supports the observation. On the committed held-out benchmark
+retrieval put a correct passage first for 95.2% of answerable questions while the automatic verdict on
+top of it was right only 63.5% of the time and never abstained — so the passages are shown and the
+researcher judges. Questions with no close match are declined rather than answered with weak matches.
+
+**Literature has no weight in the ordering of targets.** It is evidence to read, not a score.

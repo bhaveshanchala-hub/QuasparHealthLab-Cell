@@ -59,6 +59,8 @@ INCLUDE = [
     'pilot/launch_studio.py', 'LICENSE', 'experiments/display-recognition-1/examples',
     'experiments/vaccine-case-1/demo-model.json', 'experiments/vaccine-case-1/evidence-index.json',
     'experiments/vaccine-case-1/plan.json',
+    # the verified claim library Studio searches (5.3 MB, BM25 only: no vectors, no model needed)
+    'experiments/evidence-library-2/library.json',
 ]
 def git(*args):
     return subprocess.check_output(['git', *args],cwd=ROOT).decode().strip()

@@ -146,7 +146,7 @@ function drawOrb(){
 }
 drawOrb();
 
-let files=[],catalog=[],data=null,rows=[],selected=[],start=[],saved=[],dirty=false,filter='all',query='',versionName='',note='',busy=false;
+let files=[],catalog=[],data=null,rows=[],ord=null,selected=[],start=[],saved=[],dirty=false,filter='all',query='',versionName='',note='',busy=false;
 const apiRoot='/api/vaccine-cases';
 const isSmall=()=>matchMedia('(max-width: 800px)').matches;
 const current=()=>data?.view.meta.case_id;
@@ -289,8 +289,8 @@ function activate(payload){
  data=payload;filter='all';query='';dirty=false;
  const m=data.view.meta;
  const cells=new Map(data.view.matrix.candidates.map(row=>[row.candidate_id,row]));
- rows=data.rows.map(r=>({...r,cells:cells.get(r.id)})).sort((a,b)=>(a.binding_nm??Infinity)-(b.binding_nm??Infinity));
- start=rows.filter(r=>r.binding_nm!=null).slice(0,3).map(r=>r.id);
+ rows=data.rows.map(r=>({...r,cells:cells.get(r.id)}));
+ ord=data.ordering;start=ord.starting_set.slice();
  const latest=data.drafts.at(-1),compatible=latest?.basis===data.basis;
  selected=compatible?latest.ids.slice():start.slice();saved=selected.slice();
  versionName=compatible?latest.name:'Vaccine draft';note=compatible?latest.note:'';
@@ -308,7 +308,8 @@ function activate(payload){
   <section class="results">
    <div class="hrow"><h2>Candidate targets</h2><div class="spacer"></div>${ib('findTarget','Find a target','search')}</div>
    <input type="search" id="query" placeholder="Find a target or HLA" aria-label="Find a target or HLA" hidden>
-   <p class="small">${start.length?'Ordered by predicted binding, lowest nM first.':'Listed from the case. No binding estimates supplied.'} ${btn('basis','How it works','','link')}</p>
+   <p class="small">${esc(ord.method_label)}. ${btn('basis','How it works','','link')}</p>
+   ${ord.abstained&&ord.abstain_reason?`<p class="small muted">${esc(ord.abstain_reason)}</p>`:''}
    <div class="filters" id="filters"></div><div id="table"></div>
   </section>
   <section id="draft" aria-label="Vaccine draft"></section>
@@ -324,10 +325,11 @@ function table(){
  });
  $('filters').innerHTML=[['all','All targets'],['picked','In draft'],['unknown','Missing data']].map(([k,name])=>btn('filter',name,'','tab',`data-f="${k}" aria-pressed="${filter===k}"`)).join('');
  if(!list.length){$('table').innerHTML=`<div class="none">${rows.length?'No targets match this view.':'No candidate targets found. Add a candidate table in Advanced tools.'}</div>`;return}
- $('table').innerHTML=`<div class="tgrid thead"><span>Target</span><span>Binding<span class="unit"> nM</span></span><span>RNA</span><span>Display</span><span>T cells</span><span></span></div>
+ const value=r=>ord.scale==='%Rank'?r.binding_rank:r.binding_nm;
+ $('table').innerHTML=`<div class="tgrid thead"><span>Target</span><span>Binding${ord.scale?`<span class="unit"> ${esc(ord.scale)}</span>`:''}</span><span>RNA</span><span>Display</span><span>T cells</span><span></span></div>
  ${list.map(([r,i])=>`<div class="tgrid trow">
  <button class="target openRow" data-act="detail" data-i="${i}" aria-label="View ${label(r.id)} evidence"><span class="cut">${label(r.id)}</span><small class="cut">${esc(r.allele||'')}</small></button>
- <span class="num">${esc(r.binding_nm??'—')}</span>
+ <span class="num${r.eligible?'':' weak'}"${!r.eligible&&value(r)!=null?` title="Above the ${ord.binder_threshold} ${esc(ord.scale)} confident-binder threshold"`:''}>${esc(value(r)??'—')}</span>
  ${evidence.slice(0,3).map(([k,t])=>{const [cls,txt]=state(r.cells[k]);return `<span title="${t} · ${txt}" aria-label="${t} ${txt}" class="status ${cls}">${icon(cls==='yes'?'check':cls==='no'?'minus':cls==='predict'?'pulse':'help',15)}</span>`}).join('')}
  ${btn('toggle',icon(shown(i)?'check':'plus',16),'','selectTarget',`aria-label="${shown(i)?'Remove':'Add'} ${label(r.id)}" aria-pressed="${shown(i)}" data-i="${i}"`)}
  </div>`).join('')}
@@ -357,9 +359,41 @@ function draft(){
  <div class="track" title="${c.pos} positive, ${c.neg} negative, ${c.unknown} unresolved"><i style="width:${100*c.pos/(selected.length||1)}%"></i><em class="dashed" style="width:${100*c.unknown/(selected.length||1)}%"></em></div></div>`;
  }).join('')}</div>
  <p class="key">Positive results / selected targets${evidence.slice(0,4).some(([k])=>count(selected,k).unknown)?'<br>Dashed segments indicate unresolved results.':''}</p>
- <div class="draftLinks">${btn('compare','Compare changes','swap','link')}${dirty?btn('reset','Reset','','link'):''}</div>
+ ${changeStrip()}
+ <div class="draftLinks">${btn('compare','Compare changes','swap','link')}${btn('research','Ask the literature','search','link')}${dirty?btn('reset','Reset','','link'):''}</div>
  ${btn('save','Save draft','','btn wide',(!dirty&&currentSave)||(!selected.length&&!latest)?'disabled':'')}
  ${currentSave?btn('versions','Version history','','link hist'):''}`;
+}
+// Resolved measurements over all measurements asked of the selected targets. Counts coverage of the
+// evidence, never anything about whether a vaccine would work.
+function resolved(ids){
+ let known=0,total=0;
+ for(const [key] of evidence.slice(0,4)){const c=count(ids,key);known+=c.pos+c.neg;total+=ids.length}
+ return {known,total};
+}
+function changeStrip(){
+ const base=saved,changed=JSON.stringify(selected)!==JSON.stringify(base);
+ if(!changed)return '';
+ const added=selected.filter(id=>!base.includes(id)),removed=base.filter(id=>!selected.includes(id));
+ const now=resolved(selected),was=resolved(base);
+ const gained=[],lost=[],fresh=[];
+ for(const [key,title] of evidence.slice(0,4)){
+  const a=count(selected,key),b=count(base,key);
+  if(a.pos>b.pos)gained.push(title);
+  if(a.pos<b.pos)lost.push(title);
+  if(a.unknown>b.unknown)fresh.push(title);
+ }
+ const pct=r=>r.total?Math.round(100*r.known/r.total):0;
+ const line=(t,v)=>v?`<div class="chgRow"><span>${t}</span><div class="spacer"></div><b>${v}</b></div>`:'';
+ return `<div class="changes"><div class="chgHead">Since the saved version</div>
+ ${line('Targets added',added.map(label).join(', '))}
+ ${line('Targets removed',removed.map(label).join(', '))}
+ ${!added.length&&!removed.length?'<div class="chgRow"><span>Order changed</span><div class="spacer"></div><b>same targets</b></div>':''}
+ ${line('Evidence gained',gained.join(', '))}
+ ${line('Evidence lost',lost.join(', '))}
+ ${line('New unresolved results',fresh.join(', '))}
+ <div class="chgRow"><span>Measurements resolved</span><div class="spacer"></div><b>${now.known} / ${now.total}<small>${pct(now)===pct(was)?'':` was ${pct(was)}%`}</small></b></div>
+ <p class="key">Coverage of the measurements in this case. It is not a prediction of vaccine effect or tumor response.</p></div>`;
 }
 function render(){table();draft()}
 function toggle(i){
@@ -379,11 +413,109 @@ function inspect(i){
    <div class="readout">${esc(c.result||'No evidence supplied.')} ${esc(c.note||'')}
    ${context.length?`<small>${context.map(esc).join(' · ')}</small>`:''}${source.length?`<small>${[...new Set(source)].map(esc).join('<br>')}</small>`:''}</div></details>`;
  }).join('');
- modal('Target '+short(r.id),`<p>${[data.view.meta.patient,r.allele,r.binding_nm!=null?'Predicted binding '+r.binding_nm+' nM':'Binding unknown',data.view.meta.synthetic?'Synthetic':''].filter(Boolean).map(esc).join(' · ')}</p>
+ const bind=ord.scale==='%Rank'?r.binding_rank:r.binding_nm;
+ modal('Target '+short(r.id),`<p>${[data.view.meta.patient,r.allele,bind!=null?`Predicted binding ${bind} ${ord.scale}`+(r.eligible?'':' · above the confident-binder threshold'):'Binding unknown',data.view.meta.synthetic?'Synthetic':''].filter(Boolean).map(esc).join(' · ')}</p>
  ${r.expression!=null?'<p class="small">Reported expression &nbsp; <b>'+esc(r.expression)+' '+esc(r.expression_units||'(units unspecified)')+'</b></p>':''}
  <div class="flow">${cells}</div>
  <p class="small">Open any row to see the reported assay and source. A peptide response alone does not establish tumor recognition or killing.</p>
+ ${evidenceSummary(r)}
+ <div class="lit" id="lit"><div class="footerrow">${btn('lookup','Find published evidence','search','link',`data-i="${i}"`)}</div></div>
  <div class="footerrow">${btn('toggle',shown(i)?'Remove from draft':'Add to draft',shown(i)?'minus':'plus','btn',`data-i="${i}"`)}</div>`);
+}
+// How each piece of this target's evidence is known, kept apart: measured, predicted, conflicting,
+// withheld and not measured are different things and Studio never merges them.
+function evidenceSummary(r){
+ const ev=r.evidence||{},counts=ev.counts||{},labels=ev.state_labels||{};
+ const seen=Object.keys(counts).filter(k=>counts[k]);
+ const miss=(ev.by_state?.unknown||[]).map(x=>x.question);
+ const held=(ev.by_state?.withheld||[]).map(x=>x.question);
+ const clash=(ev.by_state?.conflicting||[]).map(x=>x.question);
+ return `<div class="states">${seen.map(k=>`<span class="stateChip ${k}">${esc(labels[k]||k)} ${counts[k]}</span>`).join('')}</div>
+ ${miss.length?`<p class="small"><b>Not measured:</b> ${miss.map(esc).join(' · ')}</p>`:''}
+ ${held.length?`<p class="small"><b>Withheld:</b> ${held.map(esc).join(' · ')}</p>`:''}
+ ${clash.length?`<p class="small"><b>Conflicting:</b> ${clash.map(esc).join(' · ')}</p>`:''}
+ <p class="small">${miss.length?'A measurement that is absent was not performed. It is not a negative result. ':''}No learned model contributed to this target's place in the list.</p>`;
+}
+function citation(m){
+ const src=m.source||{},ctx=m.assay_context||{};
+ const idpart=[src.doi?'DOI '+src.doi:'',src.pmid?'PMID '+src.pmid:'',src.pmcid||'',src.database?src.database+' release':''].filter(Boolean).join(' · ');
+ const context=[ctx.evidence_system,ctx.species,ctx.specimen,ctx.cancer_type,ctx.observation_level,ctx.finding_direction&&'finding: '+ctx.finding_direction].filter(Boolean);
+ return `<details class="assay"><summary><span>${esc(m.statement)}</span><span class="spacer"></span><span class="call ${ctx.finding_direction==='negative'?'no':ctx.finding_direction==='inconclusive'?'warn':'other'}">${esc(m.evidence_strength||'')}</span>${icon('right',15)}</summary>
+  <div class="readout">${m.quote?`<em>&ldquo;${esc(m.quote)}&rdquo;</em> <small>quoted from the ${esc(m.quote_location||'abstract')}</small>`:''}
+  <small>${esc(src.citation||'')}${idpart?' · '+esc(idpart):''}</small>
+  ${context.length?`<small>${context.map(esc).join(' · ')}</small>`:''}
+  ${m.study_population?`<small><b>Study population:</b> ${esc(m.study_population)}</small>`:''}
+  ${m.limitations?.length?`<small><b>Limitations:</b> ${m.limitations.map(esc).join('; ')}</small>`:''}
+  ${m.contradictory_findings?.length?`<small><b>Recorded contradictions:</b> ${m.contradictory_findings.map(esc).join('; ')}</small>`:''}
+  <small>${m.is_primary_research?'Primary research':esc(m.publication_type||'')}${m.verified?' · citation verified against PubMed':''}</small></div></details>`;
+}
+function matches(found){
+ if(found.below_floor)return `<p>${esc(found.reason)}</p>`;
+ if(!found.matches.length)return '<p>No passage in the library matches closely enough to show.</p>';
+ return `<div class="flow">${found.matches.map(citation).join('')}</div>
+ <p class="key">${found.matches.length} passage${found.matches.length>1?'s':''} from ${found.study_families} distinct stud${found.study_families===1?'y':'ies'}, found by word match over 1,582 verified claims. Helios does not judge whether they support your observation, and they have no weight in the order of targets.</p>`;
+}
+async function lookup(i){
+ const r=rows[i],box=$('lit');
+ if(!box)return;
+ box.innerHTML='<p class="small">Searching the evidence library…</p>';
+ const terms=[data.view.matrix.tumour_type,...evidence.slice(0,3).map(([k])=>r.cells[k]?.assay).filter(Boolean)].filter(Boolean).join(' ');
+ try{
+  const out=await api('/'+encodeURIComponent(current())+'/studio-ask',{kind:'support',question:terms});
+  box.innerHTML=`<div class="litHead">Published evidence for these assays in ${esc(data.view.matrix.tumour_type||'this tumor type')}</div>
+   ${out.ok?matches(out.answer.retrieval):`<p>${esc(out.reason||'The evidence library is not available.')}</p>`}
+   <p class="key">Searched on the assays this case reports, not on the coded target id. No patient data leaves this machine.</p>`;
+ }catch(err){box.innerHTML=`<p class="small">${esc(err.message||'Search failed.')}</p>`}
+}
+let askKind='support';
+function research(){
+ const q=[['support','What published evidence supports this?'],['contradict','Which studies report the opposite?'],
+          ['replication','Has this been reported by more than one group?'],['gaps','What measurements are missing for this case?']];
+ modal('Ask the literature',`<div class="asks">${q.map(([k,t])=>`<button class="${k===askKind?'pill on':'pill'}" data-act="askKind" data-kind="${k}">${esc(t)}</button>`).join('')}</div>
+ <div id="askBox">${askKind==='gaps'?'<p class="small">Reads this case record only. No literature is consulted.</p>':'<p class="small">Type the observation in your own words. Helios returns verified passages with their citations; it does not decide the answer.</p>'}
+  ${askKind==='gaps'?'':'<input id="askText" type="text" placeholder="e.g. neoantigen specific T cells detected after peptide vaccination" autocomplete="off">'}
+  <div class="footerrow">${btn('ask','Search','search','btn')}</div></div>
+ <div id="askOut"></div>`);
+ setTimeout(()=>$('askText')?.focus(),30);
+}
+async function askNow(){
+ const out=$('askOut'),text=$('askText')?.value||'';
+ if(!out)return;
+ out.innerHTML='<p class="small">Searching…</p>';
+ try{
+  const res=await api('/'+encodeURIComponent(current())+'/studio-ask',{kind:askKind,question:text,ids:selected});
+  if(!res.ok){out.innerHTML=`<p>${esc(res.reason||'That question is not available.')}</p>`;return}
+  const a=res.answer;
+  if(a.grounded_in==='case record'){
+   const list=a.candidates.filter(c=>c.missing.length||c.withheld.length||c.conflicting.length);
+   out.innerHTML=`<div class="litHead">From this case record</div>
+    ${list.length?`<div class="compare"><div><b>Target</b><b>Not measured</b><b>Withheld or conflicting</b></div>
+    ${list.map(c=>`<div><span>${label(c.candidate_id)}</span><span>${c.missing.map(m=>esc(m.question)).join('<br>')||'—'}</span><span>${[...c.withheld,...c.conflicting].map(m=>esc(m.question)).join('<br>')||'—'}</span></div>`).join('')}</div>`
+    :'<p>Every question in this case has a result for the selected targets.</p>'}
+    <p class="key">${esc(a.note)}</p>`;
+   return;
+  }
+  out.innerHTML=`<div class="litHead">${esc(res.blurb)}</div>${matches(a.retrieval)}
+   ${a.replication?`<p class="small">${esc(a.replication.reading)}</p>`:''}
+   ${a.recorded_contradictions?.length?`<p class="small"><b>Contradictions the library records:</b><br>${a.recorded_contradictions.map(c=>esc(c.recorded)).join('<br>')}</p>`:''}
+   ${a.note?`<p class="small">${esc(a.note)}</p>`:''}
+   <p class="key">${esc(a.library.benchmark)}</p>`;
+ }catch(err){out.innerHTML=`<p class="small">${esc(err.message||'Search failed.')}</p>`}
+}
+function modelPanel(){
+ const c=ord.model_comparison||{};
+ const head='<p>No learned model produced the order above. It comes from the supplied binding values alone.</p>';
+ if(!c.available)return head+`<p>${esc(c.reason||'A learned-model comparison is not available for this case.')}</p>
+  ${c.model_status?`<p class="small">Model artifact: ${esc(c.model_status)}</p>`:''}
+  ${c.missing_binding_for?.length?`<p class="small">Targets without a binding value: ${c.missing_binding_for.map(esc).join(', ')}</p>`:''}`;
+ const list=ids=>ids?.length?ids.map(label).join(', '):'none';
+ return head+`<p>A separate comparison is available for this case: ${esc(c.model_version||'a fitted model')}${c.training_cohort?`, trained on ${esc(c.training_cohort)}`:''}${c.model_is_synthetic?' (synthetic demonstration model)':''}. It is shown for information and does not reorder the table.</p>
+ <div class="compare"><div><b>Top ${ord.budget}</b><b>Binding only</b><b>With the model</b></div>
+ <div><span>Targets</span><span>${list(c.binding_top3)}</span><span>${list(c.model_top3)}</span></div></div>
+ ${c.moved_in?.length||c.moved_out?.length?`<p class="small">The model would add ${list(c.moved_in)} and drop ${list(c.moved_out)}.</p>`:'<p class="small">Both methods select the same targets.</p>'}
+ <p class="small">${esc(c.endpoint||'')}</p>
+ <p class="small">${esc(c.calibration_note||'')}</p>
+ <p class="small">In the one held-out evaluation on an independent published cohort, this model did not rank observed responses better than binding alone. Helios therefore keeps binding as the default order.</p>`;
 }
 function comparison(baseline=saved,heading='Starting set'){
  const added=selected.filter(id=>!baseline.includes(id)),removed=baseline.filter(id=>!selected.includes(id));
@@ -420,7 +552,10 @@ function exportDraft(){
  const m=data.view.meta;
  const obj={format:'helios-target-draft/1',purpose:'Exploratory research target selection only. No prediction of clinical response.',synthetic:m.synthetic,case_id:current(),patient:m.patient,specimen:m.specimen,
   basis:data.basis,study_mode:data.view.study_mode,post_vaccination_withheld:data.view.matrix.post_vaccination_withheld_blinded,
-  name:versionName,note,starting_set:start,order:'Starting set uses up to three lowest supplied binding estimates (nM). Draft order can be edited manually.',
+  name:versionName,note,starting_set:start,
+  order:{method:ord.method,method_label:ord.method_label,binding_scale:ord.scale,binder_threshold:ord.binder_threshold,
+   abstained:ord.abstained,reason:ord.abstain_reason,limitations:ord.limitations,learned_model_used:ord.model_used,
+   learned_model_comparison:ord.model_comparison,note:'Draft order can be edited manually after the starting set.'},
   saved_version:dirty||data.drafts.at(-1)?.basis!==data.basis?null:data.drafts.length,
   targets:selected.map(id=>byId(id)),sources:data.files};
  download(current()+'-draft.json',JSON.stringify(obj,null,2));
@@ -447,9 +582,13 @@ const actions={
  reset:()=>readVersion(data.drafts.at(-1)?.basis===data.basis?data.drafts.at(-1):null),
  restore:({i})=>readVersion(data.drafts[+i]),
  export:exportDraft,
+ research,ask:askNow,lookup:({i})=>lookup(+i),
+ askKind:({kind})=>{askKind=kind;research()},
  compare:()=>comparison(saved,data.drafts.at(-1)?.basis===data.basis?'Last saved':'Starting set'),initial:()=>comparison(start),
- basis:()=>modal('How targets are shown',`<p>Helios lists targets already in the case. When predicted binding values are supplied, up to three targets with the lowest values start the draft. Missing values sort last. Ties keep their order in the evidence table.</p>
- <p>The order is a starting point for review. Lab evidence and literature do not change it. No response probabilities are calculated.</p>
+ basis:()=>modal('How targets are ordered',`<p><b>${esc(ord.method_label)}</b>${ord.scale?` · a target counts as a confident binder at or below ${ord.binder_threshold} ${esc(ord.scale)}, the threshold used by the Helios ranking engine`:''}. Up to ${ord.budget} confident binders start the draft; ties keep the order of your file.</p>
+ ${ord.abstain_reason?`<p>${esc(ord.abstain_reason)}</p>`:''}
+ <h3>Limitations</h3><ul>${ord.limitations.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <h3>Was a model used?</h3>${modelPanel()}
  <h3>Reading the columns</h3><p>RNA is reported gene expression. Display is peptide display on HLA. T cells refers to recognition before vaccination. A check indicates a positive result, a minus a negative result, and a gray question mark missing evidence. Click a target for details.</p>`),
  explain:()=>modal('Reading the evidence',`<p>Each bar counts the selected targets with a positive measurement, divided by all targets in your draft. The change beside a count is relative to your last save or the starting set.</p><p>Unknown results stay unknown. Use Compare changes to see unresolved counts. T-cell recognition refers to the pre-vaccination measurement. Tumor recognition requires a separately documented assay on this tumor. An unresolved row has no definitive individual calls.</p><p>Editing the set changes these counts only. It cannot simulate an immune response.</p>`)
 };

@@ -101,6 +101,14 @@ async function stop(){
     await p.locator('.trow').first().waitFor();
     await expectStill();
     assert.deepEqual(await names(),['C06','C02','C19']);
+    // The page states which method ordered the table, its limits, and whether a model took part.
+    assert.match(await p.innerText('.results'),/Predicted binding affinity, strongest first \(nM\)/);
+    await act('basis');
+    const basis=await p.innerText('#content');
+    assert.match(basis,/confident binder at or below 500 nM/);
+    assert.match(basis,/supplied predictions from your file, not laboratory measurements/);
+    assert.match(basis,/No learned model produced the order above/);
+    await act('close');
     await byName('View C02 evidence');
     assert.match(await p.innerText('#content'),/Tumor recognition/);await act('close');
     await byName('Remove C02');await byName('Add C10');await byName('Move C10 up');
@@ -135,6 +143,21 @@ async function stop(){
     assert.match(await p.innerText('#content'),/blinded/);
     await p.locator('#content .assay').filter({hasText:'Tumor recognition'}).locator('summary').click();
     assert.match(await p.innerText('#content'),/Synthetic report A/);
+    // How each measurement is known, kept apart, and no model credited for the order.
+    assert.match(await p.innerText('#content .states'),/Measured/);
+    assert.match(await p.innerText('#content'),/Not measured:/);
+    assert.match(await p.innerText('#content'),/No learned model contributed to this target/);
+    // Published evidence for the reported assays, with citations, on demand only.
+    await byName('Find published evidence');
+    await p.waitForFunction(()=>!/Searching the evidence library/.test(document.getElementById('lit')?.innerText||''),null,{timeout:60000});
+    const lit=await p.innerText('#lit');
+    assert.ok(/verified claims|matches closely enough|not available/.test(lit),'literature panel must answer: '+lit);
+    if(/verified claims/.test(lit)){
+      await p.locator('#lit .assay').first().locator('summary').click();
+      assert.match(await p.innerText('#lit'),/DOI |PMID |release/);
+      assert.match(await p.innerText('#lit'),/Limitations:/);
+      assert.match(await p.innerText('#lit'),/no weight in the order of targets/);
+    }
     await act('close');
     assert.equal(await p.locator('.choiceName').count(),3);
     await byName('New case');
@@ -145,6 +168,44 @@ async function stop(){
     await act('search');await p.fill('#find','CA069');await p.locator('#matches button').first().click();
     await p.locator('#advanced').click();await p.locator('#side-create').waitFor();await p.waitForLoadState('networkidle');await p.locator('#back-studio').click();
     await p.locator('.trow').first().waitFor();assert.deepEqual(await names(),['Z9']);
+    // A case given as a binding percentile is ordered on its own scale, and the weak binder is excluded.
+    await byName('New case');
+    await upload('candidate_id,patient,specimen,predicted_binding_rank\nR1,CB070,S1,0.2\nR2,CB070,S1,8\nR3,CB070,S1,1.1');
+    await act('run');
+    await p.locator('.trow').first().waitFor();
+    assert.deepEqual(await names(),['R1','R3']);
+    assert.match(await p.innerText('.results'),/Predicted binding percentile, strongest first \(%Rank\)/);
+    assert.match(await p.innerText('.thead'),/%Rank/);
+    // No confident binder: Helios explains the abstention instead of starting a draft.
+    await byName('New case');
+    await upload('candidate_id,patient,specimen,predicted_binding_nm\nW1,CB071,S1,900\nW2,CB071,S1,1500');
+    await act('run');
+    await p.locator('.trow').first().waitFor();
+    assert.deepEqual(await names(),[]);
+    assert.match(await p.innerText('.results'),/No target binds at or below 500 nM/);
+    // Editing a draft updates the evidence comparison immediately, in coverage terms only.
+    await byName('New case');
+    await upload('candidate_id,patient,specimen,predicted_binding_nm,gene_expressed,displayed\nE1,CB072,S1,120,yes,yes\nE2,CB072,S1,300,yes,\nE3,CB072,S1,480,,');
+    await act('run');
+    await p.locator('.trow').first().waitFor();
+    await act('save');await p.getByText('Saved · Version 1').waitFor();
+    assert.equal(await p.locator('.changes').count(),0,'a saved draft shows no pending changes');
+    await byName('Remove E3 from draft');
+    await p.locator('.changes').waitFor();
+    const chg=await p.innerText('.changes');
+    assert.match(chg,/Since the saved version/);
+    assert.match(chg,/Targets removed/);
+    assert.match(chg,/Measurements resolved/);
+    assert.match(chg,/not a prediction of vaccine effect/);
+    // The literature panel is reachable from the draft and keeps case questions off the library.
+    await byName('Ask the literature');
+    await byName('What measurements are missing for this case?');
+    await act('ask');
+    await p.locator('#askOut').waitFor();
+    await p.waitForFunction(()=>document.getElementById('askOut')?.innerText.length>20);
+    assert.match(await p.innerText('#askOut'),/From this case record|Every question in this case/);
+    assert.match(await p.innerText('#askOut'),/not a negative result/);
+    await act('close');
     assert.deepEqual(errors,[]);
     // Decorative only: the fixed frame is the same with no cases, with saved cases, and with a case open.
     assert.equal(await still(),design,'The sphere changed after cases were saved');

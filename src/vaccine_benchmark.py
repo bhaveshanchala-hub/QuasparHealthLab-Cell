@@ -780,14 +780,19 @@ def scoring_code_sha256():
     return vf.sha256_text(src)
 
 
-def save_model(model):
-    """Persist the fitted model locally (fold keys are cohort patient ids) and return its hash."""
-    LOCAL.mkdir(parents=True, exist_ok=True)
-    vf.write_json(LOCAL / "model.json", model)
+class FrozenArtifactError(RuntimeError):
+    """Raised when something other than the lock command tries to rewrite a committed freeze."""
+
+
+def save_model(model, out_dir=None):
+    """Persist the fitted model (fold keys are cohort patient ids) and return its hash."""
+    out = Path(out_dir) if out_dir is not None else LOCAL
+    out.mkdir(parents=True, exist_ok=True)
+    vf.write_json(out / "model.json", model)
     return _model_sha256(model)
 
 
-def freeze_picks(cands, picks, abstain, extras, model=None):
+def freeze_picks(cands, picks, abstain, extras, model=None, out_dir=None, allow_overwrite=False):
     """Freeze everything the reveal must verify BEFORE it reads any outcome: the per-method picks (local
     manifest, candidate ids embed licensed peptides), the fitted model (local), the scoring code, the coded
     patient list and the comparator/challenger. The committed lock carries only hashes + the coded patient
@@ -798,9 +803,22 @@ def freeze_picks(cands, picks, abstain, extras, model=None):
     hashable = _picks_hashable(picks, abstain, extras["control_per_shift"], code)
     picks_digest = vf.sha256_text(_canonical(hashable))
     manifest = OrderedDict([("made_utc", vf.utc_now()), ("picks_sha256", picks_digest)] + list(hashable.items()))
-    LOCAL.mkdir(parents=True, exist_ok=True)
-    vf.write_json(LOCAL / "picks-manifest.json", manifest)         # stays local (embeds peptide ids)
-    model_digest = save_model(model)
+    out = Path(out_dir) if out_dir is not None else LOCAL
+    if not allow_overwrite and out == LOCAL:
+        # Only the lock command may rewrite a freeze whose hashes are already committed. Without this the
+        # synthetic demo, or any test that forgot to redirect LOCAL, silently replaced the genuine frozen
+        # manifest and model with fixture content.
+        committed = EXP / "picks-lock.json"
+        if committed.exists():
+            frozen = vf.read_json(committed).get("picks_manifest_sha256")
+            if frozen and frozen != picks_digest:
+                raise FrozenArtifactError(
+                    f"refusing to overwrite the frozen pick manifest in {out}: the committed lock records "
+                    f"{frozen[:12]}… and these picks hash to {picks_digest[:12]}…. Pass out_dir= to freeze "
+                    f"elsewhere, or allow_overwrite=True to re-freeze deliberately.")
+    out.mkdir(parents=True, exist_ok=True)
+    vf.write_json(out / "picks-manifest.json", manifest)           # stays local (embeds peptide ids)
+    model_digest = save_model(model, out_dir=out)
     patient_list = list(code.values())
     lock = OrderedDict([
         ("format", "qhl-vaccine-benchmark-lock/2"),
@@ -1453,7 +1471,7 @@ def command_lock(args):
     model = fit_model(cands)                              # the ONLY label-reading step
     blind = blind_view(cands)                             # outcomes stripped; picks generated from this
     picks, abstain, extras = build_picks(blind, model=model)
-    lock = freeze_picks(blind, picks, abstain, extras, model=model)
+    lock = freeze_picks(blind, picks, abstain, extras, model=model, allow_overwrite=True)
     vf.write_json(EXP / "picks-lock.json", lock)                 # committed: hashes + coded patient list
     # evidence weights carry no peptide text; commit them for inspection (fold keys are cohort ids)
     vf.write_json(EXP / "evidence-weights.json", OrderedDict([
@@ -1759,7 +1777,7 @@ def command_rag(args):
 def command_demo(args):
     cands = synthetic_fixture()
     picks, abstain, extras = build_picks(cands)
-    freeze_picks(cands, picks, abstain, extras)
+    freeze_picks(cands, picks, abstain, extras, out_dir=LOCAL / "demo")   # never the frozen directory
     reveal = score_reveal(cands, picks, abstain, extras)
     reveal["power"] = power_needed(discordant_rate=_observed_discordant_rate(reveal))
     reveal["data"] = "SYNTHETIC fixture — public marginals only; splits/features/labels invented"

@@ -7,6 +7,7 @@ import re
 import tempfile
 from pathlib import Path
 
+import studio_research as sr
 import vaccine_case as vc
 
 CaseError = vc.CaseError
@@ -288,22 +289,140 @@ def ingest(store, payload):
         return result
 
 
+ORDER_LABELS = {
+    "binding_nm": "Predicted binding affinity, strongest first (nM)",
+    "binding_rank": "Predicted binding percentile, strongest first (%Rank)",
+    "case_order": "Order of the uploaded file",
+}
+SCALE_FOR_METHOD = {"binding_nm": vc.BINDING_SCALE_NM, "binding_rank": vc.BINDING_SCALE_RANK}
+NO_ORDER = ("No binding values were supplied, so Helios lists the targets in the order of the uploaded "
+            "file and starts an empty draft.")
+
+
+def _model_comparison(case, synthetic):
+    """Summarize the engine's own learned-model-versus-binding comparison for this case, including the
+    reason it is unavailable. The comparison never reorders the table; it is reported separately so a
+    researcher can see whether a model was involved at all."""
+    try:
+        result = case.shortlist()
+    except Exception as exc:  # pragma: no cover - the engine degrades rather than breaking the page
+        return {"available": False, "reason": f"The ranking engine is unavailable on this computer ({exc}).",
+                "model_status": None}
+    if result.get("supported"):
+        return {"available": True, "reason": None,
+                "model_status": "synthetic demonstration model" if synthetic else "verified",
+                "model_version": result.get("model_version"),
+                "training_cohort": result.get("training_cohort"),
+                "model_is_synthetic": bool(result.get("model_is_synthetic")),
+                "endpoint": result.get("endpoint_predicted"),
+                "binding_top3": result.get("binding_baseline_top3", []),
+                "model_top3": result.get("qhl_top3", []),
+                "moved_in": result.get("moved_into_top3_under_qhl", []),
+                "moved_out": result.get("moved_out_of_top3_under_qhl", []),
+                "calibration_note": result.get("calibration_note")}
+    out = {"available": False, "reason": result.get("reason"),
+           "model_status": result.get("real_model_status"),
+           "model_is_synthetic": False}
+    if result.get("missing_binding_for"):
+        out["missing_binding_for"] = result["missing_binding_for"]
+    if result.get("mixed_binding_scales"):
+        out["mixed_binding_scales"] = True
+    return out
+
+
+def ordering(case, rows, candidates):
+    """Order the candidate table with the engine's own binding rules and say so in plain words.
+
+    The order, the confident-binder threshold and the starting set all come from vaccine_benchmark
+    (binding_scores, _is_binder, ranked_pick), so the table a researcher reads cannot drift away from the
+    ranking the scientific engine would produce. No learned model takes part: that comparison is reported
+    separately under model_comparison.
+    """
+    meta = case.meta
+    synthetic = bool(meta.get("synthetic"))
+    patient = meta.get("patient") or meta.get("case_id")
+    limits = []
+    out = {"method": "case_order", "method_label": ORDER_LABELS["case_order"], "scale": None,
+           "binder_threshold": None, "order": [r["id"] for r in rows], "starting_set": [],
+           "eligible": {r["id"]: False for r in rows}, "abstained": True, "abstain_reason": NO_ORDER,
+           "model_used": False, "limitations": limits, "budget": vc.BUDGET}
+    units = {r["expression_units"] for r in rows if r.get("expression") is not None and r["expression_units"]}
+    if len(units) > 1:
+        limits.append("Reported expression uses more than one unit (" + ", ".join(sorted(units)) +
+                      "), so those values are not comparable with each other.")
+    try:
+        vb = vc._vb()
+        feature_rows, _ = vc.candidate_feature_rows(candidates, patient)
+    except Exception as exc:  # pragma: no cover - NumPy ships with the installer
+        limits.append(f"The ranking engine is unavailable on this computer ({exc}).")
+        out["model_comparison"] = {"available": False, "reason": str(exc), "model_status": None}
+        return out
+    scale, mixed = vc.binding_scale_report(feature_rows)
+    out["model_comparison"] = _model_comparison(case, synthetic)
+    if mixed:
+        out["abstain_reason"] = vc.MIXED_SCALE_REASON
+        limits.append("Binding is given in nM for some targets and as a percentile (%Rank) for others. "
+                      "The two scales are never compared, so no binding order is shown.")
+        return out
+    if scale is None:
+        limits.append("No target carries a predicted binding value, so there is no binding order to show.")
+        return out
+    method = "binding_nm" if scale == vc.BINDING_SCALE_NM else "binding_rank"
+    floor = vc.binder_floor(scale)
+    scores = vb.binding_scores(feature_rows)
+    by_id = {r["candidate"]: r for r in feature_rows}
+    index = {r["candidate"]: i for i, r in enumerate(feature_rows)}
+    score = {cid: scores[(str(patient), cid)] for cid in by_id}
+    eligible = {cid: bool(vb._is_binder(by_id[cid])) for cid in by_id}
+    order = sorted((r["id"] for r in rows), key=lambda cid: (-score.get(cid, -1e18), index.get(cid, 0)))
+    picks, abstained = vb.ranked_pick(feature_rows, score, budget=vc.BUDGET)
+    unknown = [cid for cid in by_id if vc.candidate_binding_scale(by_id[cid]) is None]
+    above = [cid for cid in by_id if not eligible[cid] and cid not in unknown]
+    out.update({"method": method, "method_label": ORDER_LABELS[method], "scale": scale,
+                "binder_threshold": floor, "order": order, "eligible": eligible,
+                "starting_set": [c["candidate"] for c in picks], "abstained": bool(abstained),
+                "abstain_reason": None})
+    if abstained:
+        comparison = "at or below" if scale == vc.BINDING_SCALE_NM else "at or below"
+        out["abstain_reason"] = (f"No target binds {comparison} {floor:g} {scale}, the threshold the engine "
+                                 "treats as a confident binder, so Helios starts an empty draft.")
+    limits.append("Binding values are supplied predictions from your file, not laboratory measurements.")
+    limits.append("The order uses binding alone. Reported assays and published literature do not change it, "
+                  "and no response probability is calculated.")
+    if above:
+        limits.append(f"{len(above)} target{'s' if len(above) != 1 else ''} above the {floor:g} {scale} "
+                      "binder threshold can be reviewed but do not start a draft.")
+    if unknown:
+        limits.append(f"{len(unknown)} target{'s' if len(unknown) != 1 else ''} without a binding value "
+                      "are listed last and cannot be ordered.")
+    return out
+
+
 def describe(case):
     """Project only accepted pretreatment features alongside the engine's blinded view."""
     view = case.view()
+    labels = sr.question_labels(view["matrix"])
     candidates = {c["candidate_id"]: c for c in case.candidates_with_pretreatment()}
-    rows = []
+    rows, ordered_candidates = [], []
     for record in view["matrix"]["candidates"]:
         cid = record["candidate_id"]
         row = candidates.get(cid, {})
         feat = row.get("pretreatment") or {}
+        ordered_candidates.append({**row, "candidate_id": cid})
         rows.append({"id": cid, "binding_nm": vc._num_or_none(feat.get("predicted_binding_nm")),
                      "binding_rank": vc._num_or_none(feat.get("predicted_binding_rank")),
                      "expression": vc._num_or_none(feat.get("tumor_expression")),
                      "expression_units": feat.get("tumor_expression_units") or None,
-                     "allele": row.get("mhc_allele") or None})
+                     "allele": row.get("mhc_allele") or None,
+                     "evidence": sr.candidate_evidence(record, labels)})
+    order = ordering(case, rows, ordered_candidates)
+    place = {cid: i for i, cid in enumerate(order["order"])}
+    rows.sort(key=lambda r: place.get(r["id"], 0))
+    for row in rows:
+        row["eligible"] = bool(order["eligible"].get(row["id"], False))
+    order.pop("eligible")
     source = case.meta.get("source")
     names = source.get("studio_files") if isinstance(source, dict) else None
     if not names:
         names = [f"{kind}.json" for kind in sorted(KINDS) if case._input_path(f"{kind}.json").is_file()]
-    return {"view": view, "rows": rows, "files": names}
+    return {"view": view, "rows": rows, "files": names, "ordering": order}

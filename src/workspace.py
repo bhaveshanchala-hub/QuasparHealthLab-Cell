@@ -2545,6 +2545,16 @@ class Handler(BaseHTTPRequestHandler):
                 import studio_drafts
                 self._json(200, studio_drafts.save(store.open(parts[0]), payload))
                 return
+            if len(parts) == 2 and parts[1] == "studio-ask":
+                # Literature retrieval and case-record questions for Studio. Retrieval has no weight in how
+                # targets are ordered; this route never touches the ranking or the draft.
+                import studio_research
+                case = store.open(parts[0])
+                ids = payload.get("ids")
+                self._json(200, studio_research.ask(
+                    case.view(), payload.get("kind"), question=payload.get("question"),
+                    ids=[i for i in ids if isinstance(i, str)][:50] if isinstance(ids, list) else None))
+                return
             if parts == ["create"]:
                 case = store.create(title=payload.get("title") or "Untitled case",
                                     patient=payload.get("patient") or payload.get("title") or "patient",
@@ -2900,6 +2910,12 @@ def main(argv=None):
             else:
                 threading.Thread(target=server.cases.bundle, daemon=True).start()   # verify the bundle once, early
             print(f"Models: {models.describe()['label']}")
+            # Build the evidence-library index off the request path: it takes about 11 s once, and a
+            # researcher should never wait for it. Studio works whether or not this succeeds.
+            def _warm_library():
+                import studio_research
+                studio_research.warm()
+            threading.Thread(target=_warm_library, daemon=True).start()
             print(f"Uploads stay in {Path(args.work_dir) / 'sessions'}. Press Ctrl+C to stop.", flush=True)
             try:
                 server.serve_forever()

@@ -70,10 +70,14 @@ python src/vaccine_case.py write-examples     # (re)write the coded SYNTHETIC ex
 
 See `experiments/vaccine-case-1/decision-metric.md` for the full numbers.
 
-- **Measured (real, TESLA development cohort, 6 patients, budget 3):** the recognition-aware model found a
-  recognized candidate for **5 of 6** patients vs **4 of 6** for binding alone; adding retrieved evidence
-  changed **none** of the shortlists. A development result on 6 patients — it establishes neither
-  vaccine-induced response nor patient benefit.
+- **Measured (real, TESLA development cohort, 6 patients, budget 3):** two different numbers are often
+  quoted here, so both belong in one place. The **pre-registered challenger** (`shortlist_selection`)
+  **lost**: it found a recognized candidate for 3 of 6 patients (0.5) against 4 of 6 (0.667) for binding
+  alone, CI [−0.667, +0.333] (`experiments/vaccine-benchmark-1/reveal.json`). A later, *not*
+  pre-registered variant (`shared_model`) found one for **5 of 6** against 4 of 6
+  (`reveal-rag.json`); adding retrieved evidence changed **none** of the shortlists. The registered
+  result is the one that counts. Either way this is a development result on 6 patients where roughly 391
+  are needed for power, and it establishes neither vaccine-induced response nor patient benefit.
 - **Software demonstration (synthetic, clean-install reproducible):** coverage@3 — binding 11/16, QHL 13/16,
   QHL+retrieval 13/16 (retrieval changed no shortlist). Every value is invented.
 
@@ -160,9 +164,11 @@ the learned weights; and the artifact content hash), runs **one** eligible coded
 surfaces, and checks that **every candidate score and the final top three agree** across them and that
 **flipping the held-out outcomes leaves the saved weights, the scores and the picks unchanged**. The learned
 weights are a frozen research artifact under `.data-cache/` (git-ignored) and are reported only at runtime —
-never committed. On a clean install with no licensed TESLA artifact, the proof writes a clearly-labelled
-*deterministic* model/2 to the artifact path so the three surfaces still demonstrably read one identical file,
-and marks real-model verification **pending**, naming the missing dependency
+never committed. On a clean install with no licensed TESLA artifact, the proof installs **no** placeholder at the canonical
+model path. It writes a deterministic placeholder to an *isolated fixture* instead and demonstrates that such
+a placeholder is rejected everywhere, including when planted at the model path, so a coded case can never load
+placeholder weights as real (`src/vaccine_weights_proof.py`). It then shows the ranking withheld on all three
+surfaces and marks real-model verification **pending**, naming the missing dependency
 (`.data-cache/vaccine-feasibility-1/tesla-s4.xlsx`, then `vaccine_benchmark.py shared-model --tesla …`).
 
 ### Can we compare this patient? (coverage / eligibility)

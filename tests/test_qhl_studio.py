@@ -40,10 +40,20 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(a["expressed"]["source_refs"][0]["citation"], "coded.csv")
         for field in ("expressed", "displayed", "recognized_before", "induced_after"):
             self.assertEqual(b[field]["state"], "unknown")
-        self.assertEqual(result["rows"][1]["expression"], 0)
-        self.assertEqual(result["rows"][0], {"id": "C01", "expression": 15, "binding_nm": 240,
-                                             "binding_rank": None, "allele": "HLA-A01",
-                                             "expression_units": None})
+        # Rows arrive in the engine's binding order (strongest binder first), not registry order.
+        self.assertEqual([row["id"] for row in result["rows"]], ["C02", "C01"])
+        rows = {row["id"]: row for row in result["rows"]}
+        self.assertEqual(rows["C02"]["expression"], 0)
+        self.assertEqual({k: v for k, v in rows["C01"].items() if k != "evidence"},
+                         {"id": "C01", "expression": 15, "binding_nm": 240,
+                          "binding_rank": None, "allele": "HLA-A01",
+                          "expression_units": None, "eligible": True})
+        # every row carries its evidence classified by how it is known
+        counts = rows["C01"]["evidence"]["counts"]
+        self.assertEqual(counts["measured"], 3)                     # RNA, display, pre-vaccination T cell
+        self.assertEqual(counts["unknown"], 3)                      # the three assays nobody supplied
+        self.assertEqual(rows["C02"]["evidence"]["counts"]["unknown"], 6)
+        self.assertIn("not a negative result", rows["C01"]["evidence"]["note"])
         reopened = vc.VaccineCaseStore(self.store.root).open("PILOT1")
         self.assertEqual(studio.describe(reopened), result)
 

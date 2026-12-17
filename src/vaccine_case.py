@@ -565,6 +565,45 @@ def candidate_feature_rows(candidates, patient):
     return rows, missing
 
 
+#  Binding scales. Predicted affinity in nM and NetMHCpan %Rank are different quantities with different
+#  binder thresholds, so one ranking never mixes them (see vaccine_benchmark._is_binder).
+BINDING_SCALE_NM = "nM"
+BINDING_SCALE_RANK = "%Rank"
+
+
+def binder_floor(scale):
+    """The engine's confident-binder threshold for a binding scale, read from vaccine_benchmark so that no
+    second copy of the threshold can drift away from the ranking code. Raises if numpy is unavailable."""
+    vb = _vb()
+    return {BINDING_SCALE_NM: float(vb.BINDER_FLOOR_NM),
+            BINDING_SCALE_RANK: float(vb.BINDER_FLOOR_RANK)}[scale]
+
+
+def candidate_binding_scale(row):
+    """Which binding quantity a single benchmark row supplies, or None. nM wins where both are given,
+    matching _is_binder() and binding_scores(), which read nM first."""
+    if row.get("net_affinity") is not None:
+        return BINDING_SCALE_NM
+    if row.get("net_affinity_rank") is not None:
+        return BINDING_SCALE_RANK
+    return None
+
+
+def binding_scale_report(rows):
+    """(scale, mixed): the single binding scale a candidate list uses, and whether it mixes both. A case that
+    states some targets in nM and others as a percentile rank cannot be put in one order, because the two are
+    different quantities on different thresholds; callers withhold the ranking instead of comparing them."""
+    scales = {s for s in (candidate_binding_scale(r) for r in rows) if s}
+    if len(scales) > 1:
+        return None, True
+    return (scales.pop() if scales else None), False
+
+
+MIXED_SCALE_REASON = ("This case states binding for some targets in nM and for others as a percentile "
+                      "(%Rank). They are different quantities with different binder thresholds, so Helios "
+                      "does not place them in one order. Supply one binding scale for every target.")
+
+
 def load_demo_model():
     """The clearly-SYNTHETIC demonstration ranker. Used only for a synthetic case — never for a coded or a
     published one."""
@@ -703,6 +742,15 @@ def shortlist_comparison(meta, candidates, model=None, index_rows=None):
                        "(predicted MHC binding at least) for every candidate."),
             ("missing_binding_for", missing),
             ("needed_inputs", list(PRETREATMENT_INPUTS)),
+            ("note", "Evidence for each candidate (the four questions) is still shown above; only the "
+                     "numerical ranking is withheld."),
+        ])
+    scale, mixed = binding_scale_report(rows)
+    if mixed:
+        return OrderedDict([
+            ("supported", False),
+            ("reason", MIXED_SCALE_REASON),
+            ("mixed_binding_scales", True),
             ("note", "Evidence for each candidate (the four questions) is still shown above; only the "
                      "numerical ranking is withheld."),
         ])

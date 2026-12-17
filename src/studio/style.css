@@ -125,6 +125,8 @@ code{background:#f6f5f9;font-size:12px;padding:2px 4px;border-radius:3px}
 .openRow:after{content:'';position:absolute;inset:0;cursor:pointer}
 .trow:hover{background:#faf9ff}
 .num,.summaryline b{font-variant-numeric:tabular-nums}
+.num.weak{color:var(--faint)}
+.small.muted{color:var(--faint)}
 .status,.selectTarget,.ordinal,.assayicon{place-self:center;display:grid;place-items:center;border-radius:50%;width:23px;height:23px;flex-shrink:0}
 .status svg{stroke-width:2.3}
 .yes{background:#e2f7ed;color:var(--green)}.no{background:#eeeef2;color:#64626e}.unk{color:#9a98a8}
@@ -211,3 +213,25 @@ code{background:#f6f5f9;font-size:12px;padding:2px 4px;border-radius:3px}
 @media(min-width:1031px) and (max-height:820px){#draft{top:12px;max-height:calc(100dvh - 24px);overflow:auto}.choices{max-height:155px}.evidRow{margin:12px 0}}
 @media(min-width:766px) and (max-width:800px){.bench{grid-template-columns:minmax(0,1fr)}#draft{position:static;grid-row:1}}
 @media(max-width:375px){.go.withFile{font-size:12px;gap:4px}.go.withFile svg{display:none}.attach{font-size:12px;padding:9px 7px}#options{padding:4px}}
+
+/* live draft comparison */
+.changes{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 2px}
+.chgHead{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.chgRow{display:flex;gap:10px;align-items:baseline;font-size:13px;padding:2px 0}
+.chgRow b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.chgRow small{display:block;color:var(--faint);font-weight:400;font-size:11.5px}
+.changes .key{margin:8px 0 0}
+/* how a measurement is known */
+.states{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.stateChip{font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+.stateChip.measured{color:var(--green);border-color:#bfe5d8}
+.stateChip.predicted{color:var(--deep);border-color:#d8cffb}
+.stateChip.conflicting,.stateChip.withheld{color:#8a5a00;border-color:#f0dcae}
+/* literature */
+.lit{margin-top:10px}
+.litHead{font-size:12.5px;font-weight:600;color:var(--muted);margin:2px 0 8px}
+.asks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pill{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.pill.on{border-color:var(--violet);color:var(--deep);background:var(--lilac)}
+#askText{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:13.5px;margin:4px 0 8px}
+#askText:focus{outline:2px solid var(--violet);outline-offset:-1px}
