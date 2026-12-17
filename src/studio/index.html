@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helios · Vaccine Studio</title>
+<style>__STUDIO_CSS__</style></head>
+<body>
+<div class="layout">
+<div id="scrim" data-act="menu"></div>
+<aside id="sidebar" aria-label="Case history">
+  <div class="brandline">
+    <button class="brand" data-act="home" aria-label="Helios home">
+      <svg width="31" height="31" viewBox="-16 -16 32 32" fill="none" stroke="currentColor" stroke-width="2.05" aria-hidden="true">
+        <ellipse rx="6" ry="14"/><ellipse rx="6" ry="14" transform="rotate(45)"/><ellipse rx="6" ry="14" transform="rotate(90)"/><ellipse rx="6" ry="14" transform="rotate(135)"/>
+      </svg>Helios</button>
+    <button class="icon" data-act="menu" aria-label="Close sidebar" data-icon="panel"></button>
+  </div>
+  <button class="nav new" data-act="home" data-icon="edit">New case</button>
+  <button class="nav" data-act="search" data-icon="search">Search cases</button>
+  <div class="recent"><div class="caption">Recent cases</div><div id="cases"></div></div>
+  <div class="sidefoot">
+    <button class="nav" data-act="guide" data-icon="book">File guide</button>
+    <a class="nav" id="advanced" href="/vaccine-cases?advanced=1" data-icon="sliders">Advanced tools</a>
+    <div class="local"><span class="localIcon" data-icon="device"></span><div>Local workspace<small>On this computer</small></div></div>
+  </div>
+</aside>
+<main>
+  <header><button class="icon reveal" data-act="menu" aria-label="Open sidebar" data-icon="panel"></button>
+    <span class="crumb">Vaccine Studio</span><div id="crumb"></div><div class="spacer"></div>
+    <div id="actions"></div><button class="icon" data-act="help" data-icon="help" aria-label="Help"></button>
+  </header>
+  <div id="home">
+    <section class="intro">
+      <button type="button" id="orbControl" aria-label="Pause animation">
+        <canvas id="orb" width="630" height="444" aria-hidden="true"></canvas>
+      </button>
+      <h1>Start with a tumor profile</h1>
+      <p>Review candidate targets and build a vaccine draft for one case.</p>
+      <div class="composer" id="drop">
+        <input id="upload" type="file" multiple accept=".csv,.json" hidden>
+        <div id="attached"></div>
+        <button id="choose" data-act="pick">Drop coded CSV or JSON files here</button>
+        <div class="toolbar">
+          <button class="attach" data-act="pick" data-icon="clip">Upload files</button>
+          <button class="ghost small" id="options" data-act="options" hidden>Case details</button>
+          <div class="spacer"></div>
+          <button id="run" class="go" data-act="run" aria-label="Choose tumor files" data-icon="up"></button>
+        </div>
+      </div>
+      <div id="extra" hidden>
+        <div class="grid"><label>Patient code<input id="patient" placeholder="From file" maxlength="64"></label>
+          <label>Specimen code<input id="specimen" placeholder="From file" maxlength="64"></label>
+          <label>Tumor type<input id="tumor" placeholder="Optional" maxlength="100"></label></div>
+        <label class="checkline"><input type="checkbox" id="synthetic"> These are synthetic data</label>
+      </div>
+      <div class="error" role="alert" id="error" hidden></div>
+      <div class="starters" id="starters">
+        <button class="chip" data-act="demo" data-icon="flask">Try a sample case</button>
+        <button class="chip" data-act="template" data-icon="download">Download CSV template</button>
+      </div>
+      <p id="intakeHint" class="small" hidden>Use coded data only. Leave out names, raw sequences and outcomes.</p>
+    </section>
+    <footer><span data-icon="lock"></span> Files stay on this device <span>·</span> Research use only</footer>
+  </div>
+  <section id="case" hidden></section>
+</main>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modtitle"><h2 id="modalTitle"></h2><button data-act="close" class="icon" data-icon="close" aria-label="Close"></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script nonce="__NONCE__">__STUDIO_JS__</script>
+</body></html>

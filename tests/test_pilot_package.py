@@ -7,7 +7,9 @@ tree) and asserts: the expected layout, a self-consistent MANIFEST + SHA256SUMS,
 the launchers and their pinned install, that participant materials carry no
 answers, and that no forbidden/private artifact is present.
 """
+import contextlib
 import hashlib
+import io
 import json
 import sys
 import tempfile
@@ -17,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pilot"))
 sys.dont_write_bytecode = True
+import launch_studio  # noqa: E402
 import make_pilot_package as mpp  # noqa: E402
 
 
@@ -80,16 +83,23 @@ class PilotPackage(unittest.TestCase):
         sh = (self.pkg / "pilot/launch.sh").read_text()
         bat = (self.pkg / "pilot/launch-windows.bat").read_text()
         for blob in (sh, bat):
-            self.assertIn("numpy==1.26.4", blob)
-            self.assertIn("workspace.py", blob)
-            self.assertIn("serve", blob)
+            self.assertIn("launch_studio.py", blob)
+        self.assertEqual(launch_studio.NUMPY, "numpy==1.26.4")
+        self.assertIn(launch_studio.NUMPY, json.loads((self.pkg / "MANIFEST.json").read_text())["dependencies"])
         self.assertIn("3.12", sh)
         self.assertIn("-3.12", bat)
 
+    def test_launch_defaults_and_workspace_isolation(self):
+        self.assertEqual(vars(launch_studio.options([])), {"code": "Studio", "port": 8787})
+        for code in ("P1", "REHEARSAL"):
+            self.assertEqual(vars(launch_studio.options([code, "8899"])), {"code": code, "port": 8899})
+        for args in (["/other"], [r"..\outside"], [".."], ["CON"], ["P1", "0"], ["P1", "65536"]):
+            with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                launch_studio.options(args)
+
 
 def main():
-    unittest.main(verbosity=2, exit=False)
-    print("All pilot-package tests passed.")
+    unittest.main(verbosity=2)
 
 
 if __name__ == "__main__":

@@ -50,6 +50,7 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
 <header><div class="mark">Q</div><span class="brand">Helios Lab</span><span>Tumour-vaccine cases · runs on this machine only</span><a href="/cases">Drug-response cases</a></header>
 <div class="shell">
 <aside aria-label="Cases">
+  <a id="back-studio" href="/vaccine-cases" style="font-size:14px;color:#6942c6">← Back to Helios Studio</a>
   <h2>Cases</h2>
   <div class="bar" style="margin-bottom:8px">
     <button class="plain" id="side-demo" type="button">Synthetic demo</button>
@@ -1025,6 +1026,7 @@ for(const [id,kind] of [["u-rna","rna"],["u-display","display"],["u-tcell","tcel
 (async()=>{
   await loadList();
   const id=location.hash.slice(1);
+  document.getElementById("back-studio").hash=location.hash;
   if(id==="zhao-eval")await openZhaoEval();
   else if(id==="tg4050")await openTG4050();
   else if(id&&(cases.some(c=>c.case_id===id)))await openCase(id);else show("welcome");

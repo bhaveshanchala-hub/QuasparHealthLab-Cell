@@ -1,0 +1,309 @@
+"""Local intake of coded candidate records. All interpretation stays in VaccineCase."""
+import csv
+import io
+import json
+import math
+import re
+import tempfile
+from pathlib import Path
+
+import vaccine_case as vc
+
+CaseError = vc.CaseError
+NUMBERS = set(vc.TEMPLATE_SPECS["candidates"]["feature_columns"])
+CALLS = {"rna": "gene_expressed", "display": "displayed", "tcell": "peptide_ifn_gamma"}
+DETAILS = {"rna": set(), "display": {"hla_class", "assay"},
+           "tcell": {"t_cell_source", "peptide_assay"}}
+RECOGNITION = {"tumor_recognition", "tumor_recognition_source"}
+COMMON = {"candidate_id", "candidate", "patient", "specimen"}
+EXTRA = {"predicted_binding_predictor", "tumor_expression_units", "mutation_class"}
+KINDS = {"candidates", "features", *CALLS}
+CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,62}[A-Za-z0-9_-]|[A-Za-z0-9]")
+UNSUPPORTED = ("Use coded candidate CSV or JSON only. Remove raw sequences, clinical "
+               "data and post-vaccination outcomes before importing.")
+
+
+def _text(value, field, limit=120):
+    if value is None:
+        return ""
+    if type(value) not in (str, int) or len(str(value)) > limit or (value != "" and not str(value).isprintable()):
+        raise CaseError(f"Enter a short, single-line value for {field}.")
+    return str(value).strip()
+
+
+def _code(value, field):
+    code = _text(value, field)
+    if not CODE.fullmatch(code) or re.fullmatch(r"(?i)(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?", code):
+        raise CaseError(f"Use a coded {field} of 1–64 letters, digits, dots, dashes or underscores.")
+    return code
+
+
+def _unique(pairs):
+    obj = {}
+    for key, val in pairs:
+        if key in obj:
+            raise CaseError(f"Duplicate field {key}. Keep one column per field.")
+        obj[key] = val
+    return obj
+
+
+def _read(file):
+    if not isinstance(file, dict) or not isinstance(file.get("text"), str):
+        raise CaseError("Each upload needs a filename and text content.")
+    name = _text(file.get("name"), "filename", 200)
+    if "/" in name or "\\" in name or not name.lower().endswith((".csv", ".json")):
+        raise CaseError(UNSUPPORTED)
+    raw = file["text"].lstrip("\ufeff")
+    try:
+        if name.lower().endswith(".json"):
+            obj = json.loads(raw, object_pairs_hook=_unique)
+            if isinstance(obj, list):
+                obj = {"records": obj}
+            if not isinstance(obj, dict) or ("records" in obj and "candidates" in obj):
+                raise CaseError(f"{name} needs one records list.")
+            rows = obj.pop("records", None) if "records" in obj else obj.pop("candidates", None)
+            _allowed(obj, {"patient", "specimen", "source"}, name)
+        else:
+            reader = csv.reader(io.StringIO(raw, newline=""), strict=True)
+            cols = [k.strip().lower() for k in next(reader, [])]
+            if not cols or "" in cols or len(set(cols)) != len(cols):
+                raise CaseError(f"{name} needs one header with unique, nonempty columns.")
+            obj, rows = {}, []
+            for line in reader:
+                if not line:
+                    continue
+                if len(line) != len(cols):
+                    raise CaseError(f"{name} row {reader.line_num} has the wrong number of columns.")
+                rows.append(dict(zip(cols, (x.strip() for x in line))))
+    except CaseError:
+        raise
+    except (csv.Error, ValueError, RecursionError) as exc:
+        raise CaseError(f"Cannot read {name}. Check the file format.") from exc
+    if not isinstance(rows, list) or not rows or not all(isinstance(r, dict) for r in rows):
+        raise CaseError(f"{name} needs at least one candidate record.")
+    kind = file.get("kind")
+    if not kind:
+        stem = Path(name).stem.lower()
+        kind = stem if stem in KINDS else "candidates"
+    if not isinstance(kind, str) or kind not in KINDS:
+        raise CaseError(UNSUPPORTED)
+    src = obj.get("source")
+    if src is None:
+        src = {}
+    if not isinstance(src, dict):
+        raise CaseError(f"{name} source must be an object with a citation.")
+    _allowed(src, {"citation", "method", "doi", "location", "doi_url"}, name)
+    source = {k: _text(v, k, 500) for k, v in src.items()}
+    source["citation"] = source.get("citation") or name
+    source["filename"] = name
+    return kind, name, obj, rows, source
+
+
+def _allowed(obj, allowed, label):
+    unexpected = sorted(obj.keys() - allowed)
+    if unexpected:
+        raise CaseError(f"{label} has an unsupported field ({unexpected[0]}). {UNSUPPORTED}")
+
+
+def _number(key, value, cid):
+    try:
+        number = float(value)
+    except (ValueError, TypeError, OverflowError):
+        number = math.nan
+    if (isinstance(value, bool) or not math.isfinite(number) or number < 0
+            or key == "predicted_binding_rank" and number > 100
+            or key == "frac_hydrophobic" and number > 1
+            or key == "number_predicting" and not number.is_integer()):
+        raise CaseError(f"{cid} needs a valid {key} or a blank cell.")
+    return number
+
+
+def _call(value, key, cid):
+    if value is None:
+        return None
+    word = str(value).lower().strip()
+    if word in ("", "unknown", "not_tested", "not tested", "na", "n/a"):
+        return None
+    if word in ("yes", "true", "positive"):
+        return True
+    if word in ("no", "false", "negative", "tested_negative"):
+        return False
+    raise CaseError(f"{cid} has an invalid {key} call. Use yes, no or blank.")
+
+
+def _recognition(row, cid):
+    """Require a direct call with an assay reference. Never infer it from a peptide test."""
+    call = _call(row.get("tumor_recognition"), "tumor_recognition", cid)
+    ref = row.get("tumor_recognition_source")
+    if ref is not None and not isinstance(ref, str):
+        raise CaseError(f"{cid} needs a short coded assay reference in tumor_recognition_source.")
+    basis = _text(ref, "tumor_recognition_source")
+    if basis and (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._(),#:/+–-]*", basis)
+                  or re.search(r"(?i)\b(?:dob|mrn|ssn|patient name|medical record|date of birth)\b", basis)):
+        raise CaseError(f"{cid} needs a coded tumor_recognition_source without personal information.")
+    if call is None:
+        return None
+    if (basis.lower() in {"", "unknown", "not_tested", "not tested", "na", "n/a", "none",
+                         "null", "undocumented", "not reported", "yes", "no"}
+            or not re.search("[A-Za-z]", basis)):
+        raise CaseError(f"{cid} needs a documented assay reference in tumor_recognition_source "
+                        "or a blank tumor_recognition cell.")
+    return {"call": "positive" if call else "negative", "basis": basis}
+
+
+def _prepare(payload):
+    files = payload.get("files")
+    if not isinstance(files, list) or not files or len(files) > len(KINDS):
+        raise CaseError("Attach a candidates file and up to four supporting files.")
+    tables = {}
+    for file in files:
+        kind, name, header, rows, source = _read(file)
+        if any(previous[0] == name for previous in tables.values()):
+            raise CaseError("Please give each file its own unique name.")
+        if kind in tables:
+            raise CaseError(f"Use only one {kind} file. Name separate tables features, rna, display or tcell.")
+        tables[kind] = (name, header, rows, source)
+    if "candidates" not in tables:
+        raise CaseError("Attach a candidates.csv or candidates.json registry.")
+    ids = {}
+    for key in ("patient", "specimen"):
+        values = [payload.get(key)]
+        for _, header, rows, _ in tables.values():
+            values.append(header.get(key))
+            values.extend(r.get(key) for r in rows)
+        codes = {_code(v, key) for v in values if v not in (None, "")}
+        if len(codes) != 1:
+            raise CaseError(f"Provide one coded {key}. All files and rows must agree on {key}.")
+        ids[key] = codes.pop()
+    blocks = {}
+    registry = {}
+    for kind in ["candidates"] + [k for k in tables if k != "candidates"]:
+        name, _, rows, source = tables[kind]
+        fields = set(COMMON)
+        if kind in ("candidates", "features"):
+            fields.update(NUMBERS | EXTRA | {"pretreatment"})
+        if kind in ("candidates", "tcell"):
+            fields.update(RECOGNITION)
+        if kind == "candidates":
+            fields.update({"mhc_allele", "peptide", *CALLS.values()})
+            fields.update(*DETAILS.values())
+        elif kind in CALLS:
+            fields.update({CALLS[kind]} | DETAILS[kind])
+        seen = set()
+        for index, row in enumerate(rows, 1):
+            _allowed(row, fields, name)
+            if "candidate" in row and "candidate_id" in row:
+                raise CaseError(f"{name} must use a single candidate_id field.")
+            cid = _code(row.get("candidate_id", row.get("candidate")), f"candidate_id in {name} record {index}")
+            if cid in seen:
+                raise CaseError(f"Duplicate candidate {cid} in {name}.")
+            seen.add(cid)
+            base = {**ids, "candidate_id": cid}
+            if kind == "candidates":
+                # The legacy template allows coded peptide tags. Never import sequences.
+                tag = _text(row.get("peptide"), "peptide")
+                if tag and not re.fullmatch(r"(?i)(?:peptide|pep|tag|p)[_-]?[0-9]+", tag):
+                    raise CaseError(UNSUPPORTED)
+                registry[cid] = dict(base)
+                if row.get("mhc_allele"):
+                    registry[cid]["mhc_allele"] = _text(row["mhc_allele"], "mhc_allele", 48)
+            elif cid not in registry:
+                raise CaseError(f"{cid} in {name} is missing from the candidate registry.")
+            if kind in ("features", "candidates"):
+                nested = row.get("pretreatment", {})
+                if not isinstance(nested, dict):
+                    raise CaseError(f"{cid} needs a pretreatment object.")
+                _allowed(nested, NUMBERS | EXTRA, name)
+                feat = {}
+                for src in [row, nested]:
+                    for key in sorted((NUMBERS | EXTRA).intersection(src)):
+                        if src[key] in ("", None):
+                            continue
+                        value = _number(key, src[key], cid) if key in NUMBERS else _text(src[key], key)
+                        if key in feat and value != feat[key]:
+                            raise CaseError(f"Conflicting {key} for {cid}.")
+                        feat[key] = value
+                if feat and kind == "candidates":
+                    registry[cid]["pretreatment"] = feat
+                if kind == "features":
+                    if "pretreatment" in registry[cid] and feat:
+                        raise CaseError(f"Provide {cid} measurements in just one file to avoid an ambiguous join.")
+                    if feat:
+                        blocks.setdefault(kind, {"source": source, "records": []})["records"].append({**base, **feat})
+            for assay, key in CALLS.items():
+                call = _call(row.get(key), key, cid)
+                direct = _recognition(row, cid) if assay == "tcell" else None
+                if call is None and direct is None:
+                    continue
+                if kind == "candidates" and assay in tables:
+                    label = "T-cell" if assay == "tcell" else key
+                    raise CaseError(f"Provide {label} calls in just one file.")
+                rec = dict(base)
+                if call is not None:
+                    rec[key] = ("positive" if call else "tested_negative") if assay == "tcell" else call
+                if direct is not None:
+                    rec["autologous_recognition"] = direct
+                for k in DETAILS[assay]:
+                    if row.get(k):
+                        rec[k] = _text(row[k], k)
+                blocks.setdefault(assay, {"source": source, "records": []})["records"].append(rec)
+        if kind != "candidates" and kind not in blocks:
+            label = "peptide_ifn_gamma or tumor_recognition" if kind == "tcell" else CALLS.get(kind, "feature")
+            raise CaseError(f"{name} has no reported {label} values. Omit empty tables.")
+    blocks["candidates"] = {"source": tables["candidates"][3], "records": list(registry.values())}
+    return ids, blocks, [x[0] for x in tables.values()]
+
+
+def ingest(store, payload):
+    """Stage a complete intake outside the store index and publish only after validation."""
+    if not isinstance(payload, dict):
+        raise CaseError("Attach a coded candidate table.")
+    ids, blocks, names = _prepare(payload)
+    mode = payload.get("study_mode", "blinded")
+    if mode not in vc.STUDY_MODES:
+        raise CaseError("Choose blinded or retrospective study mode.")
+    synthetic = payload.get("synthetic", False)
+    if not isinstance(synthetic, bool):
+        raise CaseError("The synthetic flag must be true or false.")
+    synthetic = synthetic or any(r["candidate_id"].upper().startswith("SYNTHETIC-")
+                                 for r in blocks["candidates"]["records"])
+    with tempfile.TemporaryDirectory(dir=store.root) as tmp:
+        staged = vc.VaccineCaseStore(tmp)
+        case = staged.create(title=_text(payload.get("title"), "title") or ids["patient"],
+                             tumour_type=_text(payload.get("tumour_type"), "tumour_type"),
+                             study_mode=mode, synthetic=synthetic,
+                             source={"citation": ", ".join(names), "studio_files": names}, **ids)
+        dest = store._case_dir(case.case_id)
+        if dest.exists():
+            raise CaseError("A case with this code already exists. Reopen it from your case list.")
+        for kind, block in blocks.items():
+            case.import_json(kind, {**ids, **block})
+        result = describe(case)
+        if result["view"]["matrix"]["rejected_records"]:
+            raise CaseError("Some assay rows could not be verified. Check the coded source data.")
+        try:
+            case.dir.rename(dest)
+        except OSError as exc:
+            raise CaseError("Could not save the new case. Check for duplicate codes and available disk space.") from exc
+        return result
+
+
+def describe(case):
+    """Project only accepted pretreatment features alongside the engine's blinded view."""
+    view = case.view()
+    candidates = {c["candidate_id"]: c for c in case.candidates_with_pretreatment()}
+    rows = []
+    for record in view["matrix"]["candidates"]:
+        cid = record["candidate_id"]
+        row = candidates.get(cid, {})
+        feat = row.get("pretreatment") or {}
+        rows.append({"id": cid, "binding_nm": vc._num_or_none(feat.get("predicted_binding_nm")),
+                     "binding_rank": vc._num_or_none(feat.get("predicted_binding_rank")),
+                     "expression": vc._num_or_none(feat.get("tumor_expression")),
+                     "expression_units": feat.get("tumor_expression_units") or None,
+                     "allele": row.get("mhc_allele") or None})
+    source = case.meta.get("source")
+    names = source.get("studio_files") if isinstance(source, dict) else None
+    if not names:
+        names = [f"{kind}.json" for kind in sorted(KINDS) if case._input_path(f"{kind}.json").is_file()]
+    return {"view": view, "rows": rows, "files": names}

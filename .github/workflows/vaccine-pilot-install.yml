@@ -12,6 +12,14 @@ on:
       - "src/workspace.py"
       - "src/vaccine_case.py"
       - "src/vaccine_cases.html"
+      - "src/studio/**"
+      - "src/qhl_studio.py"
+      - "src/studio_drafts.py"
+      - "pilot/**"
+      - "tests/browser_studio.cjs"
+      - "tests/test_qhl_studio.py"
+      - "tests/test_studio_drafts.py"
+      - "tests/check_studio_package.py"
       - "src/intake_errors.py"
       - "src/workspace_intake.py"
       - "examples/vaccine-cases/**"
@@ -60,12 +68,17 @@ jobs:
           .venv/bin/python -m pip list
           # The module tests on the same minimal install:
           .venv/bin/python -I tests/test_vaccine_case.py
+          .venv/bin/python -I tests/test_qhl_studio.py
+          .venv/bin/python -I tests/test_studio_drafts.py
           .venv/bin/python -I tests/test_vaccine_audit.py
           .venv/bin/python -I tests/check_pilot.py
           # The documented launch + the full coded browser workflow:
           node tests/browser_vaccine_pilot.cjs "$PWD/.venv/bin/python" "$PWD" "$RUNNER_TEMP/vaccine-pilot" 8797
+          node tests/browser_studio.cjs "$PWD/.venv/bin/python" 8914
           # Both counterbalanced pilot tasks, freeze-before-outcomes + restart reproducibility (task A = HIT, task B = INDETERMINATE):
           node tests/browser_pilot_tasks.cjs "$PWD/.venv/bin/python" "$PWD" "$RUNNER_TEMP/pilot-tasks" 8798
+          # The distributable itself: build Helios-Studio.zip, extract it to an empty folder and start it with "Start Helios.command".
+          .venv/bin/python tests/check_studio_package.py
       - name: NumPy-only install and the coded workflow (Windows PowerShell, from the pilot guide)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -80,10 +93,15 @@ jobs:
           "installed packages (must be NumPy only, no duckdb/rdkit):"
           .\.venv\Scripts\python.exe -m pip list
           .\.venv\Scripts\python.exe -I tests\test_vaccine_case.py
+          .\.venv\Scripts\python.exe -I tests\test_qhl_studio.py
+          .\.venv\Scripts\python.exe -I tests\test_studio_drafts.py
           .\.venv\Scripts\python.exe -I tests\test_vaccine_audit.py
           .\.venv\Scripts\python.exe -I tests\check_pilot.py
           node tests\browser_vaccine_pilot.cjs "$PWD\.venv\Scripts\python.exe" "$PWD" "$env:RUNNER_TEMP\vaccine-pilot" 8797
+          node tests\browser_studio.cjs "$PWD\.venv\Scripts\python.exe" 8914
           node tests\browser_pilot_tasks.cjs "$PWD\.venv\Scripts\python.exe" "$PWD" "$env:RUNNER_TEMP\pilot-tasks" 8798
+          # The distributable itself: build Helios-Studio.zip, extract it to an empty folder and double-click-equivalent "Start Helios.bat".
+          .\.venv\Scripts\python.exe tests\check_studio_package.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -103,6 +103,8 @@ jobs:
           python tests/test_vaccine_audit.py
           python tests/check_pilot.py
           python tests/test_pilot_package.py
+          python tests/test_qhl_studio.py
+          python tests/test_studio_drafts.py
           python tests/test_sahin2026.py
           python tests/test_sahin2026_retro.py
           python tests/test_vaccine_part3.py

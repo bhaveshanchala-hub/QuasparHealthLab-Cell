@@ -68,7 +68,7 @@ async function assertRecordedRow(page, t) {
 }
 
 async function freezeAssigned(page, URL, t) {
-  await page.goto(URL + "/vaccine-cases", { waitUntil: "networkidle" });
+  await page.goto(URL + "/vaccine-cases?advanced=1", { waitUntil: "networkidle" });
   await page.click("#side-create");
   await page.waitForSelector("#new-patient", { state: "visible", timeout: 15000 });
   await page.fill("#new-patient", t.patient);
@@ -136,7 +136,7 @@ async function importObservations(page, t) {
         const listed0 = await fetch(URL + "/api/vaccine-cases", { headers: HDR }).then(r => r.json());
         const caseId = (listed0.cases.find(c => c.patient === t.patient) || {}).case_id;  // practice mode prefixes SYNTHETIC-
         must(!!caseId, "[" + t.key + "] case persists on disk after restart");
-        await page2.goto(URL + "/vaccine-cases#" + caseId, { waitUntil: "networkidle" });  // page auto-opens the case from the hash
+        await page2.goto(URL + "/vaccine-cases?advanced=1#" + caseId, { waitUntil: "networkidle" });  // page auto-opens the case from the hash
         await page2.waitForFunction(() => {
           const e = document.querySelector("#wf-body");
           return e && /indeterminate|hit|miss/i.test(e.textContent);

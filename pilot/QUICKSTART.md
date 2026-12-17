@@ -20,25 +20,27 @@ virtual environment the first time it runs.
 
 ## 2. Launch (coordinator, on the prepared machine)
 
-Use a fresh participant id for each person so their cases never mix.
+Use a fresh participant id for each person so their cases never mix. Always pass
+the id for a pilot session: it opens the formal pilot workflow the task cards use.
 
-- **macOS** — double-click `pilot/launch-macos.command`, **or** in Terminal:
+- **macOS / Linux** — in Terminal:
   ```bash
   ./pilot/launch.sh P1 8787
   ```
-- **Windows** — double-click `pilot\launch-windows.bat`, **or** in PowerShell:
+- **Windows** — in PowerShell or Command Prompt:
   ```powershell
   pilot\launch-windows.bat P1 8787
-  ```
-- **Linux**:
-  ```bash
-  ./pilot/launch.sh P1 8787
   ```
 
 The arguments are the participant id (`P1`…`P4`) and the port (default `8787`).
 On first run the launcher creates the environment, installs NumPy, then opens
-`http://127.0.0.1:8787/vaccine-cases`. Stop the server with **Ctrl-C**. To reset a
+`http://127.0.0.1:8787/vaccine-cases?advanced=1`. Stop the server with **Ctrl-C**. To reset a
 participant, delete their work folder under `~/qhl-pilot/<id>` (`%USERPROFILE%\qhl-pilot\<id>` on Windows).
+
+Double-clicking a launcher, or running it with no id, opens **Helios Studio**
+instead (`/vaccine-cases`, work folder `qhl-pilot/Studio`). Studio is the everyday
+interface for exploring one case; it is not the pilot task workflow. The formal
+workflow stays one click away under **Advanced tools**. See `docs/helios-studio.md`.
 
 ## 3. What each person receives (participant materials only)
 

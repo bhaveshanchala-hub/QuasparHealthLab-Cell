@@ -19,7 +19,8 @@ Look up the participant's two assignments in the [design table](README.md#design
 For **each** of their two periods:
 
 - [ ] Prepare the assigned tool. For QHL, launch the server on a **fresh empty work directory**
-      for this participant and open `/vaccine-cases`. Record `setup_s` separately.
+      for this participant and open `/vaccine-cases?advanced=1` (the launcher does this when
+      given the participant id). Record `setup_s` separately.
 - [ ] Hand over **only** the one task card and its `candidates.csv`
       (`examples/vaccine-cases/pilot-tasks/task-<A|B>/candidates.csv`). Do not hand over the
       observations file yet, the other task, or anything from this folder.

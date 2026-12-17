@@ -20,7 +20,7 @@ by sorting the candidate file's numeric column — keep the assigned order.
 
 ## If your coordinator assigned **QHL**
 
-1. **Create the case.** In the open QHL window (`/vaccine-cases`), click **Create a case**.
+1. **Create the case.** In the open QHL window (**Helios Lab · Tumour-vaccine cases**), click **Create a case**.
    - Patient / case code: **PILOTA**
    - Specimen code: **S1**
    - Study mode: choose **Blinded evaluation** (outcomes stay hidden until you freeze).

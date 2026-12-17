@@ -1775,11 +1775,22 @@ class Handler(BaseHTTPRequestHandler):
             nonce = secrets.token_urlsafe(16)
             source = {"/review": REVIEW_PAGE, "/cases": CASES_PAGE,
                       "/vaccine-cases": VACCINE_CASES_PAGE}.get(url.path, PAGE)
+            studio = url.path == "/vaccine-cases" and urllib.parse.parse_qs(url.query).get("advanced") != ["1"]
+            if studio:
+                assets = VACCINE_CASES_PAGE.parent / "studio"
+                source = assets / "index.html"
             page = source.read_text(encoding="utf-8").replace("__NONCE__", nonce)
+            if studio:
+                page = page.replace("__STUDIO_CSS__", (assets / "style.css").read_text(encoding="utf-8"))
+                page = page.replace("__STUDIO_JS__", (assets / "studio.js").read_text(encoding="utf-8"))
             policy = ("default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'unsafe-inline'; "
                       "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
                       "frame-ancestors 'none'")
+            if studio:
+                policy += "; font-src 'self'"
             self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", [("Content-Security-Policy", policy)])
+        elif url.path == "/studio/dm-sans.woff2":
+            self._send(200, (VACCINE_CASES_PAGE.parent / "studio" / "dm-sans.woff2").read_bytes(), "font/woff2")
         elif url.path.startswith("/api/review/"):
             self._review(url, None)
         elif url.path == "/api/cases" or url.path.startswith("/api/cases/"):
@@ -2488,13 +2499,18 @@ class Handler(BaseHTTPRequestHandler):
         parts = [p for p in url.path[len("/api/vaccine-cases"):].split("/") if p]
         try:
             if method == "GET":
-                if not parts:
+                if not parts and url.query == "studio=1":
+                    self._json(200, {"cases": store.list()})
+                elif not parts:
                     self._json(200, {"cases": store.list(), "published": vcase.published_examples(),
                                      "authentic": vcase.authentic_examples(),
                                      "has_demo_model": bool(vcase.load_demo_model()),
                                      "has_real_model": bool(vcase.load_real_model()),
                                      "templates": vcase.templates_doc(),
                                      "questions": vcase.QUESTIONS})
+                elif len(parts) == 2 and parts[1] == "studio":
+                    import studio_drafts
+                    self._json(200, studio_drafts.load(store.open(parts[0])))
                 elif parts == ["templates"]:
                     self._json(200, {"templates": vcase.templates_doc()})
                 elif len(parts) == 2 and parts[0] == "template":
@@ -2520,6 +2536,15 @@ class Handler(BaseHTTPRequestHandler):
                 return
             raw = self._body()
             payload = json.loads(raw.decode("utf-8") or "{}")
+            if parts == ["studio-import"]:
+                import qhl_studio
+                import studio_drafts
+                self._json(200, studio_drafts.present(qhl_studio.ingest(store, payload)))
+                return
+            if len(parts) == 2 and parts[1] == "studio-drafts":
+                import studio_drafts
+                self._json(200, studio_drafts.save(store.open(parts[0]), payload))
+                return
             if parts == ["create"]:
                 case = store.create(title=payload.get("title") or "Untitled case",
                                     patient=payload.get("patient") or payload.get("title") or "patient",

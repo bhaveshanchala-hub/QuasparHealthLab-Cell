@@ -33,7 +33,7 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
   try {
     if (PHASE === "walk") {
       // 1. clean install: welcome
-      await page.goto(BASE + "/vaccine-cases");
+      await page.goto(BASE + "/vaccine-cases?advanced=1");
       await page.waitForSelector("#welcome:not([hidden])");
       ok("welcome asks the product question", (await text(page, "#welcome h1")).toLowerCase().includes("best supported"));
       ok("published examples listed", (await page.locator("#publist button").count()) >= 1);
@@ -99,10 +99,10 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
       ok("no page errors", errors.length === 0);
     } else if (PHASE === "reopen") {
       // after a restart with the same work-dir: the demo case, its matrix and its lock persist
-      await page.goto(BASE + "/vaccine-cases");
+      await page.goto(BASE + "/vaccine-cases?advanced=1");
       await page.waitForSelector("#welcome:not([hidden]), #case:not([hidden])");
       const id = fs.readFileSync(`${OUT}/demo-id.txt`, "utf8").trim();
-      await page.goto(BASE + "/vaccine-cases#" + id);
+      await page.goto(BASE + "/vaccine-cases?advanced=1#" + id);
       await page.reload();
       await waitText(page, "#syn", "SYNTHETIC");
       await waitText(page, "#lock-body", "Locked");

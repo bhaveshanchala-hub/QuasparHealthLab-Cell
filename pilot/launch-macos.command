@@ -1,5 +1,3 @@
 #!/usr/bin/env bash
-# QHL pilot launcher for macOS — double-click this file in Finder.
-# It just runs pilot/launch.sh next to it. Pass a participant id / port by
-# running launch.sh from Terminal instead (see the installation guide).
-exec "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/launch.sh" "$@"
+# Double-click in Finder to open Studio, or run from Terminal with a participant ID.
+exec bash "$(dirname "${BASH_SOURCE[0]}")/launch.sh" "$@"

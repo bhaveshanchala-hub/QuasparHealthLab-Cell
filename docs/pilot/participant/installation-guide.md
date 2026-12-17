@@ -26,11 +26,13 @@ Python 3.12, creates the virtual environment, installs NumPy once, and starts th
 server. Run it from **inside the QHL project folder** (the one that contains the
 `src` directory).
 
-- **macOS:** double-click `pilot/launch-macos.command`, or in Terminal run
-  `./pilot/launch.sh P1` (the argument is the participant id; it defaults to `P1`).
-- **Linux:** run `./pilot/launch.sh P1`.
-- **Windows:** double-click `pilot\launch-windows.bat`, or in a Command Prompt run
-  `pilot\launch-windows.bat P1`.
+- **macOS / Linux:** in Terminal run `./pilot/launch.sh P1`.
+- **Windows:** in a Command Prompt run `pilot\launch-windows.bat P1`.
+
+The argument is the participant id. Always pass it for a pilot session: with an id
+the launcher opens the pilot workflow (`/vaccine-cases?advanced=1`). Without one
+(for example on a double-click) it opens the separate Helios Studio interface,
+which the task cards do not use.
 
 The launcher prints the address and tries to open the browser for you. To stop it,
 press **Ctrl + C** in its window. Each participant id gets its own work directory
@@ -83,10 +85,12 @@ python src/workspace.py --work-dir "$HOME/qhl-pilot/P1" serve --port 8787
 The server prints the address when it starts. In a browser on the **same machine**, open:
 
 ```
-http://127.0.0.1:8787/vaccine-cases
+http://127.0.0.1:8787/vaccine-cases?advanced=1
 ```
 
 You should see **Helios Lab · Tumour-vaccine cases** with a list of cases on the left.
+The address without `?advanced=1` shows Helios Studio; its **Advanced tools** link
+leads back here.
 
 ## Stop the server
 

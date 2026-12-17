@@ -55,7 +55,7 @@ function stop(server) {
 }
 
 async function freezeFourCandidates(page, URL) {
-  await page.goto(URL + "/vaccine-cases", { waitUntil: "networkidle" });
+  await page.goto(URL + "/vaccine-cases?advanced=1", { waitUntil: "networkidle" });
   await page.click("#side-create");
   await page.waitForSelector("#new-patient", { state: "visible", timeout: 15000 });
   await page.fill("#new-patient", "AUDIT1");

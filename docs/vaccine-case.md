@@ -17,8 +17,9 @@ From a clean checkout, with the project's Python environment:
 python src/workspace.py --work-dir ~/qhl-work serve
 ```
 
-Then open **http://127.0.0.1:8765/vaccine-cases** (the page runs on this machine only; private case files
-stay under `--work-dir`, outside Git). The CLI mirror of the same engine:
+Then open **http://127.0.0.1:8765/vaccine-cases?advanced=1** (the page runs on this machine only; private case files
+stay under `--work-dir`, outside Git). Without `?advanced=1` the same address shows Helios Studio, the simplified
+everyday interface described in [helios-studio.md](helios-studio.md); its **Advanced tools** link opens this page. The CLI mirror of the same engine:
 
 ```bash
 python src/vaccine_case.py benchmark          # the synthetic coverage@3 comparison (A / B / C)
@@ -27,7 +28,7 @@ python src/vaccine_case.py write-examples     # (re)write the coded SYNTHETIC ex
 
 ## Shortest click path through a real case
 
-1. Open **/vaccine-cases**. Under **Published examples (real)**, click **12T** (Kalaora et al. melanoma).
+1. Open **/vaccine-cases?advanced=1**. Under **Published examples (real)**, click **12T** (Kalaora et al. melanoma).
 2. Read the four-question matrix. Each candidate row shows **Expressed? · Displayed? · Recognized before? ·
    Induced after?** For these published cases the **Induced after** column is *unknown* ("Not individually
    assayed after vaccination") because they carry no paired pre/post assay — the honest answer, not a blank.
