@@ -440,14 +440,14 @@ function citation(m){
  const src=m.source||{},ctx=m.assay_context||{};
  const idpart=[src.doi?'DOI '+src.doi:'',src.pmid?'PMID '+src.pmid:'',src.pmcid||'',src.database?src.database+' release':''].filter(Boolean).join(' · ');
  const context=[ctx.evidence_system,ctx.species,ctx.specimen,ctx.cancer_type,ctx.observation_level,ctx.finding_direction&&'finding: '+ctx.finding_direction].filter(Boolean);
- return `<details class="assay"><summary><span>${esc(m.statement)}</span><span class="spacer"></span><span class="call ${ctx.finding_direction==='negative'?'no':ctx.finding_direction==='inconclusive'?'warn':'other'}">${esc(m.evidence_strength||'')}</span>${icon('right',15)}</summary>
+ return `<details class="assay"><summary><span>${esc(m.statement)}</span><span class="spacer"></span><span class="call ${ctx.finding_direction==='negative'?'no':ctx.finding_direction==='inconclusive'?'warn':'other'}">${esc((m.evidence_strength||'').replace(/_/g,' '))}</span>${icon('right',15)}</summary>
   <div class="readout">${m.quote?`<em>&ldquo;${esc(m.quote)}&rdquo;</em> <small>quoted from the ${esc(m.quote_location||'abstract')}</small>`:''}
   <small>${esc(src.citation||'')}${idpart?' · '+esc(idpart):''}</small>
   ${context.length?`<small>${context.map(esc).join(' · ')}</small>`:''}
   ${m.study_population?`<small><b>Study population:</b> ${esc(m.study_population)}</small>`:''}
   ${m.limitations?.length?`<small><b>Limitations:</b> ${m.limitations.map(esc).join('; ')}</small>`:''}
   ${m.contradictory_findings?.length?`<small><b>Recorded contradictions:</b> ${m.contradictory_findings.map(esc).join('; ')}</small>`:''}
-  <small>${m.is_primary_research?'Primary research':esc(m.publication_type||'')}${m.verified?' · citation verified against PubMed':''}</small></div></details>`;
+  <small>${m.is_primary_research?'Primary research':esc((m.publication_type||'').replace(/_/g,' '))}${m.verified?' · citation verified against PubMed':''}</small></div></details>`;
 }
 function matches(found){
  if(found.below_floor)return `<p>${esc(found.reason)}</p>`;

@@ -56,8 +56,8 @@ def harvest(out_dir):
     """Run every topical search, fetch the candidate abstracts and write them in drafting batches."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    spec = json.loads(QUERIES_PATH.read_text())
-    lib1 = json.loads((EXP1 / "library.json").read_text())
+    spec = json.loads(QUERIES_PATH.read_text(encoding="utf-8"))
+    lib1 = json.loads((EXP1 / "library.json").read_text(encoding="utf-8"))
     used = {c["source"].get("pmid") for c in lib1["claims"] if c["source"].get("pmid")}
     journals = " OR ".join(f'"{j}"[jour]' for j in spec["journals"])
     found, log = {}, []
@@ -108,7 +108,7 @@ def harvest(out_dir):
                       f"YEAR: {r['year']}", f"PUBMED_TYPES: {'; '.join(r['publication_types'])}",
                       f"REGISTRY_IDS: {', '.join(r['registry_ids'])}", f"SEARCH_DOMAIN: {domain}",
                       f"ABSTRACT: {r['abstract_variants'][1]}", ""]
-        (out / f"abstracts_{b:02d}.txt").write_text("\n".join(lines))
+        (out / f"abstracts_{b:02d}.txt").write_text("\n".join(lines), encoding="utf-8")
     (out / "harvest_log.json").write_text(json.dumps({"queries": log, "candidates": len(keep), "batches": len(batches),
                                                       "batch_of_pmid": index}, indent=1))
     print(f"{len(spec['queries'])} searches -> {len(found)} new PMIDs -> {len(keep)} usable abstracts in {len(batches)} batches")
@@ -118,7 +118,7 @@ def harvest(out_dir):
 def read_abstracts(path):
     """-> {pmid: {"doi":..., "abstract":..., "registry":[...]}} from a harvested batch file."""
     out = {}
-    for block in Path(path).read_text().split("=== PMID ")[1:]:
+    for block in Path(path).read_text(encoding="utf-8").split("=== PMID ")[1:]:
         pmid = block.split("\n", 1)[0].strip()
         m = re.search(r"\nABSTRACT: (.*)", block, re.S)
         d = re.search(r"\nDOI: (.*)", block)
@@ -175,7 +175,7 @@ def draft_problems(c, abstracts, seen_quotes=None, seen_ids=None):
 
 
 def check(draft_path, abstracts_path):
-    claims = json.loads(Path(draft_path).read_text())
+    claims = json.loads(Path(draft_path).read_text(encoding="utf-8"))
     abstracts = read_abstracts(abstracts_path)
     bad, sq, si = 0, set(), set()
     for c in claims:
@@ -245,8 +245,8 @@ def review_problems(claims, reviews):
 
 
 def check_review(draft_path, review_path):
-    claims = json.loads(Path(draft_path).read_text())
-    reviews = json.loads(Path(review_path).read_text())
+    claims = json.loads(Path(draft_path).read_text(encoding="utf-8"))
+    reviews = json.loads(Path(review_path).read_text(encoding="utf-8"))
     probs = review_problems(claims, reviews)
     for p in probs:
         print(p)
@@ -258,8 +258,8 @@ def check_review(draft_path, review_path):
 
 
 def check_context(in_path, ctx_path):
-    items = json.loads(Path(in_path).read_text())
-    ctxs = json.loads(Path(ctx_path).read_text())
+    items = json.loads(Path(in_path).read_text(encoding="utf-8"))
+    ctxs = json.loads(Path(ctx_path).read_text(encoding="utf-8"))
     probs = []
     if [i["id"] for i in items] != [c.get("id") for c in ctxs]:
         probs.append("one object per claim, same ids, same order")
@@ -434,7 +434,7 @@ def _context_text(ctx):
 def _load_v1_contexts(claims_dir):
     out = {}
     for p in sorted(Path(claims_dir).glob("v1ctx_*.json")):
-        for c in json.loads(p.read_text()):
+        for c in json.loads(p.read_text(encoding="utf-8")):
             out[c["id"]] = c
     return out
 
@@ -449,7 +449,7 @@ def build(claims_dir, write=True):
                         "reason": reason, "detail": detail})
 
     # 1. library-1 claims (all development data), with the biological context annotated for this release
-    v1 = json.loads(V1_LIBRARY.read_text())
+    v1 = json.loads(V1_LIBRARY.read_text(encoding="utf-8"))
     v1ctx = _load_v1_contexts(claims_dir)
     v1_literature = 0
     for c in v1["claims"]:
@@ -474,7 +474,7 @@ def build(claims_dir, write=True):
                                                      "context_corrected": 0, "limitations_corrected": 0}
     for p in sorted(claims_dir.glob("claims_*.json")):
         nn = p.stem.split("_")[1]
-        drafts = json.loads(p.read_text())
+        drafts = json.loads(p.read_text(encoding="utf-8"))
         drafted += len(drafts)
         rp = claims_dir / f"review_{nn}.json"
         if not rp.exists():
@@ -482,7 +482,7 @@ def build(claims_dir, write=True):
                 drop(dict(c, _file=p.name), "not_independently_reviewed")
             reviewed_files.append({"file": p.name, "n": len(drafts), "review": None})
             continue
-        reviews = json.loads(rp.read_text())
+        reviews = json.loads(rp.read_text(encoding="utf-8"))
         probs = review_problems(drafts, reviews)
         if probs:
             raise SystemExit(f"{rp.name}: {probs[:3]}")
@@ -724,14 +724,14 @@ def build(claims_dir, write=True):
                "library_sha256": hashlib.sha256(json.dumps(kept, sort_keys=True).encode()).hexdigest()}
     if write:
         EXP.mkdir(parents=True, exist_ok=True)
-        LIBRARY_PATH.write_text(json.dumps(library, indent=1, ensure_ascii=False) + "\n")
-        RECEIPT_PATH.write_text(json.dumps(receipt, indent=1, ensure_ascii=False) + "\n")
+        LIBRARY_PATH.write_text(json.dumps(library, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        RECEIPT_PATH.write_text(json.dumps(receipt, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return library, receipt
 
 
 def recheck():
     """Re-fetch every cited PubMed record and re-run the literature checks on the committed library."""
-    lib = json.loads(LIBRARY_PATH.read_text())
+    lib = json.loads(LIBRARY_PATH.read_text(encoding="utf-8"))
     lit = [c for c in lib["claims"] if c["source"]["database"] == "PubMed"]
     recs = heb.fetch_pubmed([c["source"]["pmid"] for c in lit])
     bad = []
@@ -758,7 +758,7 @@ def embed():
     enc = helios_encoder.get()
     if enc is None:
         raise SystemExit("encoder not installed: python src/helios_encoder.py fetch")
-    lib = json.loads(LIBRARY_PATH.read_text())
+    lib = json.loads(LIBRARY_PATH.read_text(encoding="utf-8"))
     ids = [c["id"] for c in lib["claims"]]
     vec = enc.encode([he2.passage_text(c) for c in lib["claims"]])
     np.savez_compressed(EMBED_PATH, ids=np.array(ids), vectors=vec.astype(np.float16),

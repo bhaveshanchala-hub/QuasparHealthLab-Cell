@@ -112,14 +112,14 @@ ALIASES = [
 # ---------------------------------------------------------------------------------------------- loading
 
 def load_library(path=LIBRARY_PATH):
-    lib = json.loads(Path(path).read_text())
+    lib = json.loads(Path(path).read_text(encoding="utf-8"))
     if lib.get("format") != LIB_FORMAT:
         raise ValueError(f"unexpected library format {lib.get('format')!r}")
     return lib
 
 
 def load_questions(path=QUESTIONS_PATH):
-    q = json.loads(Path(path).read_text())
+    q = json.loads(Path(path).read_text(encoding="utf-8"))
     if q.get("format") != Q_FORMAT:
         raise ValueError(f"unexpected question format {q.get('format')!r}")
     return q
@@ -646,7 +646,7 @@ def train(lib=None, questions=None, embeddings=None, write=True):
     csplit = claim_split(lib, held)
     dev = [q for q in questions["questions"] if question_split(q, csplit) == "dev"]
     dev_ans = [q for q in dev if q.get("gold_claims")]
-    existing = json.loads(hb.WEIGHTS_PATH.read_text())
+    existing = json.loads(hb.WEIGHTS_PATH.read_text(encoding="utf-8"))
     model = {"format": "qhl-evidence-library-model/1", "library_version": lib["version"], "seed": SEED,
              "fitted_on": {"split": "dev", "n_questions": len(dev), "n_answerable": len(dev_ans),
                            "question_ids": [q["id"] for q in dev]},
@@ -719,16 +719,16 @@ def train(lib=None, questions=None, embeddings=None, write=True):
             model["thresholds"][method] = _best_threshold(rows, absn)
     model["sha256"] = hashlib.sha256(json.dumps(model, sort_keys=True).encode()).hexdigest()
     if write:
-        MODEL_PATH.write_text(json.dumps(model, indent=1) + "\n")
+        MODEL_PATH.write_text(json.dumps(model, indent=1) + "\n", encoding="utf-8")
     return model
 
 
 def load_model():
-    return json.loads(MODEL_PATH.read_text())
+    return json.loads(MODEL_PATH.read_text(encoding="utf-8"))
 
 
 def load_embeddings():
-    return json.loads(EMBED_PATH.read_text()) if EMBED_PATH.exists() else None
+    return json.loads(EMBED_PATH.read_text(encoding="utf-8")) if EMBED_PATH.exists() else None
 
 
 # ---------------------------------------------------------------------------------------------- benchmark
@@ -877,9 +877,9 @@ def benchmark_all(write=True):
                        ("dev", run_benchmark("dev", lib, questions, model)),
                        ("test", run_benchmark("test", lib, questions, model))])
     if FIRST_RUN_PATH.exists():
-        res["earlier_run"] = json.loads(FIRST_RUN_PATH.read_text())
+        res["earlier_run"] = json.loads(FIRST_RUN_PATH.read_text(encoding="utf-8"))
     if write:
-        BENCHMARK_PATH.write_text(json.dumps(res, indent=1) + "\n")
+        BENCHMARK_PATH.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     return res
 
 
@@ -904,7 +904,7 @@ def _state():
     if not _STATE:
         lib = load_library()
         model = load_model() if MODEL_PATH.exists() else None
-        bench = json.loads(BENCHMARK_PATH.read_text()) if BENCHMARK_PATH.exists() else None
+        bench = json.loads(BENCHMARK_PATH.read_text(encoding="utf-8")) if BENCHMARK_PATH.exists() else None
         held = set(model["held_out_families"]) if model else None
         _STATE.update(lib=lib, model=model, bench=bench, index=Index(lib, held, None))
     return _STATE
@@ -1066,7 +1066,7 @@ def overview():
                        "is not evidence of predictive value for any patient."),
         ])
     if AUDIT_PATH.exists():
-        a = json.loads(AUDIT_PATH.read_text())
+        a = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
         out["prospective_benchmark_audit"] = OrderedDict([
             ("headline", a["verdict"]["headline"]), ("n_sources_audited", len(a["sources"])),
             ("what_is_missing", a["verdict"]["exactly_what_is_missing"])])
@@ -1098,7 +1098,7 @@ def review_sheet(write=True):
                                  "score appears here and nothing here feeds the automated benchmark."),
                          ("reviewer", None), ("date", None), ("items", items)])
     if write:
-        REVIEW_PATH.write_text(json.dumps(sheet, indent=1, ensure_ascii=False) + "\n")
+        REVIEW_PATH.write_text(json.dumps(sheet, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return sheet
 
 
@@ -1117,7 +1117,7 @@ def posthoc_combined_abstention(write=True):
     is not a test of it, and it is not the method in use. It is tested, once, on new questions in
     experiments/evidence-library-2.
     """
-    bench = json.loads(BENCHMARK_PATH.read_text())
+    bench = json.loads(BENCHMARK_PATH.read_text(encoding="utf-8"))
     out = {"format": "qhl-evidence-library-posthoc/1", "status": "post-hoc hypothesis; not promoted",
            "rule": "Use the kg_guarded ranking. Decline when kg_guarded declines or when semantic_neural declines.",
            "why_it_is_not_evidence": (
@@ -1160,7 +1160,7 @@ def posthoc_combined_abstention(write=True):
                             for c in sorted({r["category"] for r in rows})},
             "per_question": rows}
     if write:
-        POSTHOC_PATH.write_text(json.dumps(out, indent=1) + "\n")
+        POSTHOC_PATH.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     return out
 
 

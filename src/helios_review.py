@@ -236,11 +236,11 @@ class Packets:
         if not result["ok"]:
             raise ReviewRefused("review packets are built only from consistent judging inputs: "
                                 + "; ".join(result["problems"][:5]))
-        mapping = json.loads((ctx.build / f"judge_map_{split}.json").read_text())
+        mapping = json.loads((ctx.build / f"judge_map_{split}.json").read_text(encoding="utf-8"))
         self.items, self.pool_of, self.pools = {}, {}, {}
         for p in hi.judging_files(ctx, split):
             pool = p.stem.replace("judge_in_", "")
-            items = json.loads(p.read_text())
+            items = json.loads(p.read_text(encoding="utf-8"))
             self.pools[pool] = items
             for it in items:
                 self.items[it["qid"]] = (it, mapping[it["qid"]])
@@ -760,7 +760,7 @@ class Review:
                 raise ReviewRefused(f"{pool}: {probs[:3]}")
             out_dir.mkdir(parents=True, exist_ok=True)
             kp = out_dir / f"judge_{pool}.json"
-            kp.write_text(json.dumps(judged, indent=1) + "\n")
+            kp.write_text(json.dumps(judged, indent=1) + "\n", encoding="utf-8")
             (out_dir / f"provenance_{pool}.json").write_text(json.dumps(
                 {"format": "qhl-human-key-provenance/1", "source": "independent expert review (human)",
                  "pool": pool, "key_file_sha256": hi.sha_file(kp), "history_head": st["chain"]["head"],
@@ -777,7 +777,7 @@ class Review:
         if got is None:
             return [f"{key_file.name}: the review history no longer has every {pool} question agreed or adjudicated"]
         try:
-            content = json.loads(key_file.read_text())
+            content = json.loads(key_file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return [f"{key_file.name} is not readable"]
         probs = []
@@ -797,7 +797,7 @@ class Review:
         probs = []
         for pool in pools:
             pv = Path(build) / "key-provenance" / f"provenance_{pool}.json"
-            prov = json.loads(pv.read_text()) if pv.exists() else None
+            prov = json.loads(pv.read_text(encoding="utf-8")) if pv.exists() else None
             probs += self._matches_history(st, pool, Path(build) / f"judge_{pool}.json", prov)
         return probs
 
@@ -817,12 +817,12 @@ class Review:
         hashes = {e["hash"] for e in self.history.events()}
         src = self.store / "keys"
         sp = build / f"key-sources-{split}.json"
-        sources = json.loads(sp.read_text()) if sp.exists() else {}
+        sources = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
         installed, skipped, archived = [], {}, []
         for kp in sorted(src.glob(f"judge_{split}_*.json")):
             pool = kp.stem.replace("judge_", "")
             prov_p = src / f"provenance_{pool}.json"
-            prov = json.loads(prov_p.read_text()) if prov_p.exists() else None
+            prov = json.loads(prov_p.read_text(encoding="utf-8")) if prov_p.exists() else None
             if not prov or prov.get("key_file_sha256") != hi.sha_file(kp) or prov.get("history_head") not in hashes:
                 raise ReviewRefused(f"{kp.name}: its provenance does not match the file or the review history")
             if prov.get("question_digest") != self.packets.question_digest:
@@ -847,7 +847,7 @@ class Review:
             sources[pool] = {"source": hi.HUMAN, "key_sha256": hi.sha_file(dest), "history_head": prov["history_head"]}
             installed.append(kp.name)
         if installed:
-            sp.write_text(json.dumps(sources, indent=1, sort_keys=True) + "\n")
+            sp.write_text(json.dumps(sources, indent=1, sort_keys=True) + "\n", encoding="utf-8")
             self.history.append("keys_installed", f"coordinator:{by}",
                                 {"split": split, "installed": installed, "archived_automated": archived})
         return {"installed": installed, "skipped": skipped, "archived_automated": archived}
@@ -924,8 +924,8 @@ def compare_automated(review, build=None):
         ap = build / kp.name
         if not ap.exists():
             continue
-        human = {j["qid"]: j for j in json.loads(kp.read_text())}
-        auto = {j["qid"]: j for j in json.loads(ap.read_text())}
+        human = {j["qid"]: j for j in json.loads(kp.read_text(encoding="utf-8"))}
+        auto = {j["qid"]: j for j in json.loads(ap.read_text(encoding="utf-8"))}
         pools.append(kp.stem.replace("judge_", ""))
         for q in sorted(set(human) & set(auto)):
             rows_v.append((human[q]["verdict"], auto[q]["verdict"]))
@@ -1005,7 +1005,7 @@ def main(argv=None):
         out = compare_automated(r)
         rp = r.store / "reports" / f"human-vs-automated-{args.split}.json"
         rp.parent.mkdir(parents=True, exist_ok=True)
-        rp.write_text(json.dumps(out, indent=1) + "\n")
+        rp.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
         out["written"] = str(rp)
     print(json.dumps(out, indent=1))
     return 0 if out.get("ok", True) else 1

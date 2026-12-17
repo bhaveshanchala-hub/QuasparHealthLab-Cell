@@ -128,7 +128,7 @@ def _has(text, cues):
 # ---------------------------------------------------------------------------- knowledge base
 
 def load_kb(path=KB_PATH):
-    kb = json.loads(Path(path).read_text())
+    kb = json.loads(Path(path).read_text(encoding="utf-8"))
     assert kb.get("format") == KB_FORMAT, f"unexpected KB format {kb.get('format')}"
     return kb
 
@@ -369,7 +369,7 @@ def top_passage(method, corpus, q, weights=None, k=1):
 # ---------------------------------------------------------------------------- questions + benchmark
 
 def load_questions(path=QUESTIONS_PATH):
-    data = json.loads(Path(path).read_text())
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
     assert data.get("format") == Q_FORMAT, data.get("format")
     return data
 
@@ -414,7 +414,7 @@ def run_benchmark(kb=None, questions=None, weights=None):
     questions = questions or load_questions()
     corpus = Corpus(kb)
     if weights is None and WEIGHTS_PATH.exists():
-        weights = json.loads(WEIGHTS_PATH.read_text())["weights"]
+        weights = json.loads(WEIGHTS_PATH.read_text(encoding="utf-8"))["weights"]
     out = OrderedDict([("format", "qhl-vaccine-biology-benchmark/1"), ("seed", SEED),
                        ("kb_version", kb["version"]), ("methods", ["keyword", "untrained", "trained"])])
     results = OrderedDict()
@@ -478,7 +478,7 @@ def train(kb=None, questions=None, write=True):
         ("kb_sha256", hashlib.sha256(Path(KB_PATH).read_bytes()).hexdigest()[:16]),
     ])
     if write:
-        WEIGHTS_PATH.write_text(json.dumps(out, indent=1) + "\n")
+        WEIGHTS_PATH.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     return out, weights, corpus
 
 
@@ -614,7 +614,7 @@ def explain_case_question(case, candidate_id, question_id, corpus=None, weights=
     kb = kb or load_kb()
     corpus = corpus or Corpus(kb)
     if weights is None and WEIGHTS_PATH.exists():
-        weights = json.loads(WEIGHTS_PATH.read_text())["weights"]
+        weights = json.loads(WEIGHTS_PATH.read_text(encoding="utf-8"))["weights"]
     by_id = {c["id"]: c for c in kb["claims"]}
     cand = _case_candidate(case, candidate_id)
     question = BIOLOGICAL_QUESTIONS[question_id]
@@ -744,7 +744,7 @@ def product_payload(case=None, kb=None, weights=None):
     kb = kb or load_kb()
     corpus = Corpus(kb)
     if weights is None and WEIGHTS_PATH.exists():
-        weights = json.loads(WEIGHTS_PATH.read_text())["weights"]
+        weights = json.loads(WEIGHTS_PATH.read_text(encoding="utf-8"))["weights"]
     case = case or load_case()
     answers = []
     for c in case["candidates"]:
@@ -761,7 +761,7 @@ def product_payload(case=None, kb=None, weights=None):
 
 
 def load_case(path=CASE_PATH):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def biology_overview(kb=None, case=None):
@@ -771,7 +771,7 @@ def biology_overview(kb=None, case=None):
     kb = kb or load_kb()
     case = case or load_case()
     ok, problems = validate_kb(kb)
-    bench = json.loads(BENCHMARK_PATH.read_text()) if BENCHMARK_PATH.exists() else None
+    bench = json.loads(BENCHMARK_PATH.read_text(encoding="utf-8")) if BENCHMARK_PATH.exists() else None
     bench_summary = None
     if bench:
         bench_summary = OrderedDict()
@@ -823,7 +823,7 @@ def score_answers(kb=None, questions=None, weights=None):
     corpus = Corpus(kb)
     by_id = {c["id"]: c for c in kb["claims"]}
     if weights is None and WEIGHTS_PATH.exists():
-        weights = json.loads(WEIGHTS_PATH.read_text())["weights"]
+        weights = json.loads(WEIGHTS_PATH.read_text(encoding="utf-8"))["weights"]
     items = []
     for qrec in questions["questions"]:
         if qrec["split"] != "test":
@@ -909,7 +909,7 @@ def command_train(args):
 
 def command_benchmark(args):
     bench, _ = run_benchmark()
-    BENCHMARK_PATH.write_text(json.dumps(bench, indent=1) + "\n")
+    BENCHMARK_PATH.write_text(json.dumps(bench, indent=1) + "\n", encoding="utf-8")
     for split in ("dev", "test"):
         print(f"\n== {split} ==")
         for method in ("keyword", "untrained", "trained"):
@@ -927,7 +927,7 @@ def command_benchmark(args):
 def command_ask(args):
     kb = load_kb()
     corpus = Corpus(kb)
-    weights = json.loads(WEIGHTS_PATH.read_text())["weights"] if WEIGHTS_PATH.exists() else None
+    weights = json.loads(WEIGHTS_PATH.read_text(encoding="utf-8"))["weights"] if WEIGHTS_PATH.exists() else None
     by_id = {c["id"]: c for c in kb["claims"]}
     q = args.question
     print(f"Q: {q}\n")
@@ -954,7 +954,7 @@ def command_explain_case(args):
 
 def command_score(args):
     sc = score_answers()
-    SCORING_PATH.write_text(json.dumps(sc, indent=1) + "\n")
+    SCORING_PATH.write_text(json.dumps(sc, indent=1) + "\n", encoding="utf-8")
     print("automated review rates (test):", dict(sc["automated_review_rates"]))
     print("training corrected case:", sc["training_corrected_case"])
     print("still failing case:", sc["still_failing_case"])

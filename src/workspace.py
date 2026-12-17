@@ -1706,13 +1706,13 @@ def helios_case():
     result_path = SHORTLIST_PUBLIC / "result.json"
     if result_path.exists():
         try:
-            result = json.loads(result_path.read_text())
+            result = json.loads(result_path.read_text(encoding="utf-8"))
         except Exception:
             result = None
         worked = []
         wx = SHORTLIST_PUBLIC / "worked-example.csv"
         if wx.exists():
-            rows = list(csv.reader(wx.read_text().splitlines()))
+            rows = list(csv.reader(wx.read_text(encoding="utf-8").splitlines()))
             if rows:
                 head = rows[0]
                 worked = [dict(zip(head, r)) for r in rows[1:]]

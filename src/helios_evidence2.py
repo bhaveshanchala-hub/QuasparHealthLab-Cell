@@ -87,7 +87,7 @@ def sha(obj):
 
 
 def load_library(path=LIBRARY_PATH):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def passage_text(c):
@@ -563,7 +563,7 @@ def _ensemble(index, view, model, ranked, out):
 # -------------------------------------------------------------------------------------------- questions
 
 def load_questions(path=QUESTIONS_PATH):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def key_relevant(q):
@@ -620,7 +620,7 @@ def fit(index, qs, views=None, base=None):
     np = _np()
     views = views or _views(index, qs)
     model = {"format": "qhl-evidence-model/2", "seed": SEED, "thresholds": {}}
-    base = base or json.loads((ROOT / "experiments" / "evidence-library-1" / "model.json").read_text())
+    base = base or json.loads((ROOT / "experiments" / "evidence-library-1" / "model.json").read_text(encoding="utf-8"))
     ans = [q for q in qs if key_relevant(q)]
 
     def hit(scores, q):
@@ -825,7 +825,7 @@ def state():
         lib = load_library()
         _STATE["lib"] = lib
         _STATE["index"] = Index(lib, load_vectors())
-        _STATE["model"] = json.loads(MODEL_PATH.read_text()) if MODEL_PATH.exists() else None
+        _STATE["model"] = json.loads(MODEL_PATH.read_text(encoding="utf-8")) if MODEL_PATH.exists() else None
     return _STATE
 
 
@@ -887,7 +887,7 @@ def product_status():
         return {"verdict_method": None, "evidence_method": "context",
                 "reason": "The verdict method is pre-registered but has not been scored on the reserved questions yet; "
                           "evidence is shown without a verdict."}
-    req = json.loads(BENCH_PATH.read_text())["registered_requirements"]
+    req = json.loads(BENCH_PATH.read_text(encoding="utf-8"))["registered_requirements"]
     if req["all_passed"]:
         return {"verdict_method": "ensemble", "evidence_method": "ensemble",
                 "reason": "The ensemble passed every pre-registered requirement on reserved test questions.",
@@ -1256,15 +1256,15 @@ def overview():
            "interpret_available": MODEL_PATH.exists(), "retrieval_available": True}
     audit = EXP / "claim-audit.json"
     if audit.exists():
-        a = json.loads(audit.read_text())
+        a = json.loads(audit.read_text(encoding="utf-8"))
         out["claim_audit"] = {k: a[k] for k in ("what", "sample", "material_statement_error_rate",
                                                 "material_context_error_rate", "statement_verdicts")}
     if CV_PATH.exists():
-        cv = json.loads(CV_PATH.read_text())
+        cv = json.loads(CV_PATH.read_text(encoding="utf-8"))
         out["development_cv"] = {"n": cv["n_written"], "rows": [_table_row(m, cv["written_questions_with_a_conclusion"][m])
                                                                 for m in METHODS]}
     if BENCH_PATH.exists():
-        b = json.loads(BENCH_PATH.read_text())
+        b = json.loads(BENCH_PATH.read_text(encoding="utf-8"))
         out["test"] = {"n": b["n_test_questions"], "key_verdicts": b["key_verdicts"],
                        "rows": [_table_row(m, b["scientific_interpretation_and_retrieval"][m]) for m in METHODS],
                        "paired": b["paired"], "requirements": b["registered_requirements"],
@@ -1273,7 +1273,7 @@ def overview():
                                                           for m in METHODS]},
                        "by_cancer_type": b["by_cancer_type"], "by_specimen": b["by_specimen"]}
     if PREREG_PATH.exists():
-        pr = json.loads(PREREG_PATH.read_text())
+        pr = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
         out["preregistration"] = {"created": pr["created"], "requirements": pr["requirements"],
                                   "product_rule": pr["product_rule"], "comparator": pr["comparator"]}
     return out
@@ -1303,7 +1303,7 @@ def export_writer_inputs(lib=None):
             items = [{"id": c["id"], "statement": c["statement"], "study_population": c["study_population"],
                       "context": c["context"], "limitations": c["limitations"]} for c in part]
             p = BUILD / f"write_in_{split}_{n}.json"
-            p.write_text(json.dumps(items, indent=1, ensure_ascii=False))
+            p.write_text(json.dumps(items, indent=1, ensure_ascii=False), encoding="utf-8")
             out[p.name] = len(items)
     return out
 
@@ -1320,13 +1320,13 @@ def _family_of(index, q):
 def collect_questions(index):
     """All questions without keys: library-1 benchmark questions (development) + written questions."""
     qs = []
-    for q in json.loads(V1_QUESTIONS.read_text())["questions"]:
+    for q in json.loads(V1_QUESTIONS.read_text(encoding="utf-8"))["questions"]:
         qs.append({"id": "v1_" + q["id"], "set": "dev", "origin": "library-1 benchmark", "question": q["question"],
                    "conclusion": None, "seed": None, "intended": None, "shift": None,
                    "category": q.get("category"), "v1_gold": list(q.get("gold_claims") or [])})
     for split in ("dev", "test"):
         for p in sorted(BUILD.glob(f"questions_{split}_*.json")):
-            for w in json.loads(p.read_text()):
+            for w in json.loads(p.read_text(encoding="utf-8")):
                 if not w.get("question") or w.get("seed") not in index.pos:
                     continue
                 if index.claims[index.pos[w["seed"]]]["split"] != split:
@@ -1355,7 +1355,7 @@ def cache_question_vectors(texts):
 
 def pooling_model():
     """For development pools before anything is trained: library-1's graph settings."""
-    m1 = json.loads((ROOT / "experiments" / "evidence-library-1" / "model.json").read_text())
+    m1 = json.loads((ROOT / "experiments" / "evidence-library-1" / "model.json").read_text(encoding="utf-8"))
     return {"graph": {"lambda": m1["kg"]["lambda"], "mu": m1["kg"]["mu"], "guard": m1["kg"].get("guard")},
             "thresholds": {"keyword": None, "neural": None, "graph": None, "relevance": 0.0, "context": 0.0}}
 
@@ -1370,7 +1370,7 @@ def write_pools(split, model=None):
         ctx = hi.Ctx()
         hi.library_digests(ctx)
         m_sha = hi.model_digest(ctx, model)
-        if ctx.problems or json.loads(PREREG_PATH.read_text())["frozen_model_sha256"] != m_sha:
+        if ctx.problems or json.loads(PREREG_PATH.read_text(encoding="utf-8"))["frozen_model_sha256"] != m_sha:
             raise SystemExit("test pools: the model is not the pre-registered frozen model " + "; ".join(ctx.problems))
     hi.require("questions")
     st = state()
@@ -1409,8 +1409,8 @@ def write_pools(split, model=None):
         old.unlink()
     for n in range(0, len(items), JUDGE_CHUNK):
         (BUILD / f"judge_in_{split}_{n // JUDGE_CHUNK}.json").write_text(
-            json.dumps(items[n:n + JUDGE_CHUNK], indent=1, ensure_ascii=False))
-    (BUILD / f"judge_map_{split}.json").write_text(json.dumps(mapping, indent=1))
+            json.dumps(items[n:n + JUDGE_CHUNK], indent=1, ensure_ascii=False), encoding="utf-8")
+    (BUILD / f"judge_map_{split}.json").write_text(json.dumps(mapping, indent=1), encoding="utf-8")
     return {"questions": len(items), "files": (len(items) + JUDGE_CHUNK - 1) // JUDGE_CHUNK,
             "mean_candidates": round(sum(len(i["candidates"]) for i in items) / max(1, len(items)), 2)}
 
@@ -1423,14 +1423,14 @@ judge_problems = hi.judge_problems   # one definition, shared with the integrity
 
 def derive_keys(split):
     """Answer keys re-derived from the judging map and the completed key files (nothing else)."""
-    mapping = json.loads((BUILD / f"judge_map_{split}.json").read_text())
+    mapping = json.loads((BUILD / f"judge_map_{split}.json").read_text(encoding="utf-8"))
     keys = {}
     for p in sorted(BUILD.glob(f"judge_in_{split}_*.json")):
         jp = BUILD / p.name.replace("judge_in_", "judge_")
-        items = json.loads(p.read_text())
+        items = json.loads(p.read_text(encoding="utf-8"))
         if not jp.exists():
             raise SystemExit(f"missing {jp.name}")
-        judged = json.loads(jp.read_text())
+        judged = json.loads(jp.read_text(encoding="utf-8"))
         probs = judge_problems(items, judged)
         if probs:
             raise SystemExit(f"{jp.name}: {probs[:5]}")
@@ -1475,7 +1475,7 @@ def ingest(split):
     r = hi.require(f"keys:{split}")
     pools = r["info"][f"key_sources_{split}"]["pools"]
     pool_of = {it["qid"]: p.stem.replace("judge_in_", "") for p in BUILD.glob(f"judge_in_{split}_*.json")
-               for it in json.loads(p.read_text())}
+               for it in json.loads(p.read_text(encoding="utf-8"))}
     st = state()
     index = st["index"]
     keys = derive_keys(split)
@@ -1498,7 +1498,7 @@ def ingest(split):
                          "evaluation": "this module's deterministic scoring code"},
                "key_sources": {split: r["info"][f"key_sources_{split}"]["questions_by_source"]},
                "questions": out}
-    QUESTIONS_PATH.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
+    QUESTIONS_PATH.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return dict(Counter(q["key"]["verdict"] for q in out if q["set"] == split))
 
 
@@ -1518,7 +1518,7 @@ def train(write=True):
     model["library_sha256"] = sha(st["lib"]["claims"])
     model["sha256"] = sha({k: v for k, v in model.items() if k != "sha256"})
     if write:
-        MODEL_PATH.write_text(json.dumps(model, indent=1) + "\n")
+        MODEL_PATH.write_text(json.dumps(model, indent=1) + "\n", encoding="utf-8")
     _STATE["model"] = model
     return model
 
@@ -1549,7 +1549,7 @@ def cross_validate(folds=5, write=True):
            "written_questions_with_a_conclusion": {m: metrics(written, out, m) for m in METHODS},
            "paired": [paired(written, out, a, b, correct_verdict) for a, b in COMPARISONS]}
     if write:
-        CV_PATH.write_text(json.dumps(res, indent=1) + "\n")
+        CV_PATH.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     return res
 
 
@@ -1575,7 +1575,7 @@ def score(write=True):
     _stored_keys_match("test")
     st = state()
     index, model = st["index"], st["model"]
-    prereg = json.loads(PREREG_PATH.read_text())
+    prereg = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
     if prereg["frozen_model_sha256"] != model["sha256"]:
         raise SystemExit("model differs from the pre-registered frozen model; refusing to score")
     if prereg["library_sha256"] != sha(st["lib"]["claims"]):
@@ -1616,10 +1616,10 @@ def score(write=True):
     res["registered_requirements"] = evaluate_requirements(prereg, res)
     if write:
         if BENCH_PATH.exists():
-            old = json.loads(BENCH_PATH.read_text())
+            old = json.loads(BENCH_PATH.read_text(encoding="utf-8"))
             if sha(old["answers"]) != sha(json.loads(json.dumps(out))):
                 raise SystemExit("a stored test result exists and differs; the test set is scored once")
-        BENCH_PATH.write_text(json.dumps(res, indent=1) + "\n")
+        BENCH_PATH.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     return res
 
 
@@ -1668,7 +1668,7 @@ def preregister(write=True):
         raise SystemExit("; ".join(ctx.problems))
     digest = r["info"]["question_digest"]["test"]
     n = r["info"]["question_counts"]["test_written"]
-    cv = json.loads(CV_PATH.read_text()) if CV_PATH.exists() else None
+    cv = json.loads(CV_PATH.read_text(encoding="utf-8")) if CV_PATH.exists() else None
     pr = {"format": "qhl-evidence-preregistration/2",
           "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
           "frozen_model_sha256": model["sha256"], "library_sha256": sha(st["lib"]["claims"]),
@@ -1692,7 +1692,7 @@ def preregister(write=True):
           "not_claimed": ["no patient-level predictive validation", "automated answer keys are not expert review",
                           "retrieval and interpretation accuracy say nothing about a patient's outcome"]}
     if write:
-        PREREG_PATH.write_text(json.dumps(pr, indent=1) + "\n")
+        PREREG_PATH.write_text(json.dumps(pr, indent=1) + "\n", encoding="utf-8")
     return pr
 
 
@@ -1738,7 +1738,7 @@ def main(argv=None):
     elif a.cmd == "writer-inputs":
         print(export_writer_inputs())
     elif a.cmd == "pools":
-        print(write_pools(a.split, json.loads(MODEL_PATH.read_text()) if a.split == "test" else None))
+        print(write_pools(a.split, json.loads(MODEL_PATH.read_text(encoding="utf-8")) if a.split == "test" else None))
     elif a.cmd == "ingest":
         print(ingest(a.split))
     elif a.cmd == "vectors":

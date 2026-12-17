@@ -71,7 +71,7 @@ def kind_of(rel):
 
 def _json_count(path):
     try:
-        data = json.loads(Path(path).read_text())
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (ValueError, UnicodeDecodeError) as error:
         return {"valid_json": False, "error": str(error)[:120]}
     if isinstance(data, list):
@@ -132,7 +132,7 @@ def backup(build=BUILD, out_dir=BACKUPS, stamp=None):
                 tar.addfile(ti, f)
     (out_dir / f"{archive.name}.MANIFEST.sha256").write_bytes(manifest)
     digest = sha256_file(archive)
-    (out_dir / f"{archive.name}.sha256").write_text(f"{digest}  {archive.name}\n")
+    (out_dir / f"{archive.name}.sha256").write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
     return {"archive": str(archive), "archive_sha256": digest, "archive_bytes": archive.stat().st_size,
             "files": inv["n_files"], "source_bytes": inv["total_bytes"]}
 
@@ -144,7 +144,7 @@ def verify_backup(archive, build=BUILD):
     side = archive.with_name(archive.name + ".sha256")
     problems = []
     if side.exists():
-        want = side.read_text().split()[0]
+        want = side.read_text(encoding="utf-8").split()[0]
         if sha256_file(archive) != want:
             problems.append("archive SHA-256 differs from its .sha256 file")
     with tempfile.TemporaryDirectory() as tmp:
@@ -155,7 +155,7 @@ def verify_backup(archive, build=BUILD):
             tar.extractall(tmp, filter="data")
         tmp = Path(tmp)
         listed = {}
-        for line in (tmp / "MANIFEST.sha256").read_text().splitlines():
+        for line in (tmp / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
             listed[name] = digest
         restored = {p.relative_to(tmp).as_posix() for p in (tmp / "evlib2").rglob("*") if p.is_file()}
@@ -186,13 +186,13 @@ def check_vectors(build=BUILD, qvec=QVEC_PATH):
     vec = z["vectors"]
     out = {"file": str(qvec.relative_to(ROOT)), "file_sha256": sha256_file(qvec), "n_texts": len(texts),
            "n_unique_texts": len(set(texts)), "vector_shape": list(vec.shape), "vector_dtype": str(vec.dtype)}
-    v1 = json.loads(V1_QUESTIONS.read_text())["questions"]
+    v1 = json.loads(V1_QUESTIONS.read_text(encoding="utf-8"))["questions"]
     legacy = [q["question"] for q in v1]
     written = {}
     for split in ("dev", "test"):
         rows = []
         for p in sorted(Path(build).glob(f"questions_{split}_*.json")):
-            rows += json.loads(p.read_text())
+            rows += json.loads(p.read_text(encoding="utf-8"))
         written[split] = rows
     out["legacy_questions"] = {"n": len(legacy), "n_unique": len(set(legacy))}
     out["written_questions"] = {s: len(r) for s, r in written.items()}
@@ -230,7 +230,7 @@ def main(argv=None):
     if a.cmd == "inventory":
         inv = inventory()
         if a.out:
-            Path(a.out).write_text(json.dumps(inv, indent=1) + "\n")
+            Path(a.out).write_text(json.dumps(inv, indent=1) + "\n", encoding="utf-8")
         print(json.dumps({k: inv[k] for k in inv if k != "files"}, indent=1))
     elif a.cmd == "backup":
         print(json.dumps(backup(out_dir=a.out_dir), indent=1))

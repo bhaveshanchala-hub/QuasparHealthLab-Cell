@@ -6,6 +6,9 @@ These tests pin the behaviour the milestone asks for: citations are the library'
 manufactured, retrieval carries no ranking weight, case questions never consult the library, and an
 off-domain question is declined instead of answered with the nearest weak match.
 """
+import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -149,6 +152,37 @@ class CaseQuestions(unittest.TestCase):
 
     def test_an_unknown_question_kind_is_refused(self):
         self.assertFalse(sr.ask(self.demo, "diagnose")["ok"])
+
+
+class ReadsTheLibraryOnAnyMachine(unittest.TestCase):
+    """The library is UTF-8. A machine whose default text encoding is not must still read it.
+
+    Windows runners decode text files as cp1252 unless an encoding is given, which made every
+    literature question fail there with UnicodeDecodeError while every Linux and macOS run passed.
+    Starting Python with UTF-8 mode off under the C locale gives the same narrow default encoding
+    here, so this reproduces that failure on any platform.
+    """
+
+    def test_the_library_loads_when_the_default_encoding_is_not_utf8(self):
+        root = Path(__file__).resolve().parent.parent
+        script = (
+            "import sys, locale, json;"
+            "sys.path.insert(0, %r);"
+            "import studio_research as sr;"
+            "found = sr.search('neoantigen presented on HLA class I in melanoma');"
+            "print(json.dumps({'encoding': locale.getpreferredencoding(False),"
+            " 'claims': sr.library_status()['claims'],"
+            " 'matches': len(found.get('matches', []))}))"
+        ) % str(root / "src")
+        env = {**os.environ, "LC_ALL": "C", "LANG": "C"}   # Windows ignores these and uses its code page
+        out = subprocess.run([sys.executable, "-I", "-X", "utf8=0", "-c", script],
+                             capture_output=True, text=True, env=env, cwd=str(root))
+        self.assertEqual(out.returncode, 0, out.stderr[-900:])
+        got = json.loads(out.stdout.strip().splitlines()[-1])
+        self.assertNotIn("UTF-8", got["encoding"].upper(),
+                         "this check is only meaningful when the default encoding is not UTF-8")
+        self.assertGreaterEqual(got["claims"], 1500)
+        self.assertGreater(got["matches"], 0)
 
 
 if __name__ == "__main__":

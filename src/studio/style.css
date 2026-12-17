@@ -163,7 +163,7 @@ code{background:#f6f5f9;font-size:12px;padding:2px 4px;border-radius:3px}
 .assayicon{width:34px;height:34px;border-radius:10px;color:var(--deep);background:#f2efff}
 .assay[open] summary>svg{transform:rotate(90deg)}
 .assay summary::-webkit-details-marker{display:none}
-.call{font-size:12px;padding:4px 10px;border-radius:20px}
+.call{font-size:12px;padding:4px 10px;border-radius:20px;white-space:nowrap;flex:none}
 .readout{padding:0 8px 15px 44px;font-size:14px}
 .readout small,.compare small{display:block;margin-top:6px}
 .flow{margin:10px 0 20px}

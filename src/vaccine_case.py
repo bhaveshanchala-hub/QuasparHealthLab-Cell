@@ -147,7 +147,7 @@ def _atomic_write_text(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.parent / f".{path.name}.tmp-{os.getpid()}-{random.randint(0, 1 << 30)}"
     try:
-        with open(tmp, "w") as fh:
+        with open(tmp, "w", encoding="utf-8") as fh:
             fh.write(text)
             fh.flush()
             os.fsync(fh.fileno())
@@ -608,7 +608,7 @@ def load_demo_model():
     """The clearly-SYNTHETIC demonstration ranker. Used only for a synthetic case — never for a coded or a
     published one."""
     if DEMO_MODEL_PATH.exists():
-        return json.loads(DEMO_MODEL_PATH.read_text())
+        return json.loads(DEMO_MODEL_PATH.read_text(encoding="utf-8"))
     return None
 
 
@@ -682,7 +682,7 @@ def real_model_diagnosis():
     if not p.exists():
         return None, "absent"
     try:
-        m = json.loads(p.read_text())
+        m = json.loads(p.read_text(encoding="utf-8"))
     except (ValueError, OSError) as exc:
         return None, f"rejected: unreadable artifact ({exc})"
     ok, reason = verify_genuine_model(m)
@@ -884,7 +884,7 @@ def load_evidence_index():
     coded peptide, HLA allele, a recognition flag, a coded donor and a source study + PMID. Synthetic: it
     exercises the retrieval display, it is not a real literature corpus."""
     if EVIDENCE_INDEX_PATH.exists():
-        obj = json.loads(EVIDENCE_INDEX_PATH.read_text())
+        obj = json.loads(EVIDENCE_INDEX_PATH.read_text(encoding="utf-8"))
         return obj.get("rows", [])
     return []
 
@@ -1396,7 +1396,7 @@ def csv_to_import(kind, text):
 class VaccineCase:
     def __init__(self, directory: Path):
         self.dir = Path(directory)
-        self.meta = json.loads((self.dir / "meta.json").read_text())
+        self.meta = json.loads((self.dir / "meta.json").read_text(encoding="utf-8"))
 
     @property
     def case_id(self):
@@ -1452,7 +1452,7 @@ class VaccineCase:
                             "cannot be changed. Start a correction case if the design was wrong.")
         # A previously hidden paired file can become visible on a mode change.
         # Mark it before the transition, even if the mode is changed back later.
-        self.meta = json.loads((self.dir / "meta.json").read_text())
+        self.meta = json.loads((self.dir / "meta.json").read_text(encoding="utf-8"))
         if self._load_input("prepost.json") is not None and (
                 mode == STUDY_MODE_RETROSPECTIVE or self.study_mode() != STUDY_MODE_BLINDED):
             self._note_outcome_exposure("paired data available during study mode change")
@@ -1501,7 +1501,7 @@ class VaccineCase:
 
     def _load_input(self, name):
         p = self._input_path(name)
-        return json.loads(p.read_text()) if p.exists() else None
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
     # ---- atomic, idempotent, versioned acceptance of an input file ----
     def _versions_dir(self):
@@ -1865,7 +1865,7 @@ class VaccineCase:
             raise CaseError("Cannot lock: the numerical shortlist is not supported for this case "
                             f"({sc.get('reason')}).")
         if self.lock_path().exists():
-            existing = json.loads(self.lock_path().read_text())
+            existing = json.loads(self.lock_path().read_text(encoding="utf-8"))
             return OrderedDict([("already_locked", True), ("lock", existing)])
         picks = OrderedDict([("binding_baseline_top3", sc["binding_baseline_top3"]),
                              ("qhl_top3", sc["qhl_top3"]), ("budget", BUDGET),
@@ -1911,9 +1911,9 @@ class VaccineCase:
     def recorded_ranking(self):
         """The lab's recorded ranking and its frozen state (None if not yet recorded)."""
         if self.ranking_lock_path().exists():
-            return json.loads(self.ranking_lock_path().read_text())
+            return json.loads(self.ranking_lock_path().read_text(encoding="utf-8"))
         p = self.ranking_path()
-        return json.loads(p.read_text()) if p.exists() else None
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
     def record_ranking(self, ranked_ids, note=None):
         """Record (or revise) the lab's own priority order over this case's candidates. Every id must be one
@@ -1958,7 +1958,7 @@ class VaccineCase:
         """
         if self.ranking_lock_path().exists():
             return OrderedDict([("already_frozen", True),
-                                ("lock", json.loads(self.ranking_lock_path().read_text()))])
+                                ("lock", json.loads(self.ranking_lock_path().read_text(encoding="utf-8")))])
         rec = self.recorded_ranking()
         if rec is None:
             raise CaseError("Record a ranking before freezing it.")
@@ -2013,7 +2013,7 @@ class VaccineCase:
         silent change to a frozen design input. Returns None if not frozen, else a dict with ok/changed."""
         if not self.ranking_frozen():
             return None
-        lock = json.loads(self.ranking_lock_path().read_text())
+        lock = json.loads(self.ranking_lock_path().read_text(encoding="utf-8"))
         frozen = (lock.get("candidate_registry_fingerprint") or {}).get("sha256")
         if frozen is None:
             return OrderedDict([("verifiable", False),
@@ -2233,7 +2233,7 @@ class VaccineCase:
         if not measured:
             return OrderedDict([("supported", False),
                                 ("reason", "Import measured outcomes (after freezing the ranking) to compare.")])
-        lock = json.loads(self.ranking_lock_path().read_text())
+        lock = json.loads(self.ranking_lock_path().read_text(encoding="utf-8"))
         lab = lock["case_ranking"]
         n_responders = sum(1 for v in measured.values() if v)
         n_candidates = len(self._known_candidate_ids())
@@ -2370,7 +2370,7 @@ class VaccineCase:
             ("has_outcomes", bool(self._measured_outcomes())),
             ("recorded_vs_measured", self.compare_recorded_vs_measured()),
             ("locked", self.lock_path().exists()),
-            ("lock", json.loads(self.lock_path().read_text()) if self.lock_path().exists() else None),
+            ("lock", json.loads(self.lock_path().read_text(encoding="utf-8")) if self.lock_path().exists() else None),
         ])
 
     # ---- export ----
@@ -2391,7 +2391,7 @@ class VaccineCase:
             ("frozen_inputs_status", self.frozen_inputs_status()),
             ("recorded_vs_measured", self.compare_recorded_vs_measured()),
             ("locked", self.lock_path().exists()),
-            ("lock", json.loads(self.lock_path().read_text()) if self.lock_path().exists() else None),
+            ("lock", json.loads(self.lock_path().read_text(encoding="utf-8")) if self.lock_path().exists() else None),
             ("research_use_only", "Research use only; not a treatment recommendation."),
         ])
         return rec
@@ -2408,7 +2408,7 @@ class VaccineCaseStore:
     def list(self):
         out = []
         for d in sorted(self.root.glob("*/meta.json")):
-            m = json.loads(d.read_text())
+            m = json.loads(d.read_text(encoding="utf-8"))
             out.append(OrderedDict([("case_id", m.get("case_id")), ("patient", m.get("patient")),
                                     ("title", m.get("title")), ("tumour_type", m.get("tumour_type")),
                                     ("origin", m.get("origin")), ("synthetic", bool(m.get("synthetic"))),
@@ -2424,7 +2424,7 @@ class VaccineCaseStore:
     def _write_meta(self, meta):
         d = self._case_dir(meta["case_id"])
         d.mkdir(parents=True, exist_ok=True)
-        (d / "meta.json").write_text(json.dumps(meta, indent=1))
+        (d / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
         return VaccineCase(d)
 
     def create(self, title, patient, tumour_type="", specimen="", specimen_type="",
@@ -2625,13 +2625,13 @@ def main(argv=None):
     if args.command == "fit-demo-model":
         model = fit_demo_model()
         EXPERIMENT_DIR.mkdir(parents=True, exist_ok=True)
-        DEMO_MODEL_PATH.write_text(json.dumps(model, indent=1))
+        DEMO_MODEL_PATH.write_text(json.dumps(model, indent=1), encoding="utf-8")
         print(f"wrote {DEMO_MODEL_PATH} ({DEMO_MODEL_PATH.stat().st_size} bytes)")
         return 0
     if args.command == "build-evidence-index":
         EXPERIMENT_DIR.mkdir(parents=True, exist_ok=True)
         idx = build_demo_evidence_index()
-        EVIDENCE_INDEX_PATH.write_text(json.dumps(idx, indent=1))
+        EVIDENCE_INDEX_PATH.write_text(json.dumps(idx, indent=1), encoding="utf-8")
         print(f"wrote {EVIDENCE_INDEX_PATH} ({idx['n_rows']} rows)")
         return 0
     if args.command == "write-examples":
@@ -2639,7 +2639,7 @@ def main(argv=None):
         names = {"rna": "rna.json", "display": "display.json", "tcell": "tcell.json",
                  "prepost": "prepost.json", "candidates": "candidates.json"}
         for kind, obj in synthetic_example_inputs().items():
-            (EXAMPLES_DIR / names[kind]).write_text(json.dumps(obj, indent=1))
+            (EXAMPLES_DIR / names[kind]).write_text(json.dumps(obj, indent=1), encoding="utf-8")
         print(f"wrote {len(names)} example files to {EXAMPLES_DIR}")
         return 0
     if args.command == "benchmark":
@@ -2672,7 +2672,7 @@ def main(argv=None):
         return 0
     if args.command == "import":
         case = store.open(args.case_id)
-        text = Path(args.file).read_text()
+        text = Path(args.file).read_text(encoding="utf-8")
         if args.file.lower().endswith(".json"):
             out = case.import_json(args.kind, json.loads(text))
         else:
@@ -2681,7 +2681,7 @@ def main(argv=None):
         return 0
     if args.command == "record-ranking":
         case = store.open(args.case_id)
-        text = Path(args.file).read_text()
+        text = Path(args.file).read_text(encoding="utf-8")
         header = text.splitlines()[0].lower() if text.strip() else ""
         if args.file.lower().endswith(".csv") or "candidate_id" in header or "rank" in header:
             out = case.import_csv("ranking", text)
@@ -2696,7 +2696,7 @@ def main(argv=None):
         return 0
     if args.command == "import-outcomes":
         case = store.open(args.case_id)
-        text = Path(args.file).read_text()
+        text = Path(args.file).read_text(encoding="utf-8")
         data = json.loads(text) if args.file.lower().endswith(".json") else csv_to_import("outcomes", text)
         print(json.dumps(case.import_outcomes(data), indent=1, default=str))
         return 0
