@@ -1,0 +1,243 @@
+{
+ "scorecard": "literature retrieval",
+ "commit": "087ac70c1895a32cd46ab181232a1cb15ecefcad",
+ "uncommitted_files_in_code": [],
+ "made_utc": "2026-12-18T17:22:36Z",
+ "python": "3.12.3",
+ "library": {
+  "version": "2.0.0",
+  "claims": 1582,
+  "publications": 1548,
+  "study_families": 1484,
+  "accuracy_measured": false
+ },
+ "accuracy_measured": false,
+ "statement": "Library 2 has no accuracy benchmark scored by people. The hit rate published for the earlier library (library 1) describes that library and is not this library's score.",
+ "human_reviewed_key": {
+  "required_by_policy": true,
+  "policy_file": "experiments/evidence-library-2/key-policy.json",
+  "questions_with_a_human_reviewed_key": 0,
+  "automated_or_generated_keys_used": 0,
+  "note": "No key was generated for this report. A key written by a model would measure agreement with that model, not relevance."
+ },
+ "not_measured": {
+  "recall_at_5": "Not measured. It needs relevance judgements by people on a frozen question set; none exists.",
+  "rank_of_first_relevant_passage": "Not measured. It needs relevance judgements by people on a frozen question set; none exists.",
+  "citation_correctness": "Not measured. Whether the cited paper supports the stated claim was checked by two automated readers when the library was built, which is not expert review.",
+  "false_answers": "Not measured. It needs relevance judgements by people on a frozen question set; none exists.",
+  "abstention_when_the_library_is_inadequate": "Not measured against human judgement. The counts below say when the software declined, not whether it should have.",
+  "stance_and_sufficiency": "Not measured. It needs relevance judgements by people on a frozen question set; none exists."
+ },
+ "measured_by_machine": {
+  "what_these_are": "Counts of what the software did on questions written by the developers. They are consistency checks, not accuracy.",
+  "citation_integrity": {
+   "passages": 51,
+   "with_identifier": 51,
+   "verified": 51,
+   "primary_research": 47,
+   "distinct_study_families": 50,
+   "identifier_rate": 1.0,
+   "verified_rate": 1.0
+  },
+  "on_and_off_topic_questions": {
+   "on_topic": 10,
+   "answered_on_topic": 10,
+   "off_topic": 10,
+   "declined_off_topic": 10,
+   "coverage_floor": 0.58,
+   "on_topic_coverage": {
+    "min": 0.666,
+    "median": 0.9265,
+    "max": 1.46
+   },
+   "off_topic_coverage": {
+    "min": 0.0,
+    "median": 0.3065,
+    "max": 0.502
+   },
+   "separated": true,
+   "held_out_benchmark": "Retrieval quality has not been measured for the library searched here (library 2 has no benchmark scored by people). It was measured once for the earlier library, on experiments/evidence-library-1/benchmark.json: lexical search ranked a correct passage first for 95.2% of the 42 answerable questions, while the automatic verdict built on it was correct for 63.5% and never abstained. That figure is the earlier library's, not this one's. Studio therefore shows passages and does not answer."
+  },
+  "repeatability": {
+   "searches_repeated": 96,
+   "identical_answers": 96
+  },
+  "passages_listed_as_matches": {
+   "probes": 48,
+   "listed": 201,
+   "below_the_floor_on_their_own": 0
+  },
+  "direction_filter": {
+   "format": "helios-direction-filter-check/1",
+   "made_utc": "2026-12-18T17:22:36Z",
+   "library": "2.0.0",
+   "probes": 48,
+   "coverage_floor": 0.58,
+   "what_is_counted": "A displayed passage is counted as 'below the floor on its own' when its own lexical coverage of the question is under the floor the library uses to say 'nothing here matches'. This is the software's own criterion applied per passage, not a human judgement of relevance.",
+   "methods": {
+    "legacy": {
+     "questions_where_the_library_matches": 44,
+     "of_those_top_passage_is_not_negative_or_inconclusive": 37,
+     "passages_shown_as_the_opposite": 264,
+     "shown_passages_below_the_floor_on_their_own": 227,
+     "questions_showing_at_least_one_such_passage": 43,
+     "questions_where_every_shown_passage_is_such": 22,
+     "lowest_own_coverage_examples": [
+      {
+       "question": "epitope spreading occurs after cancer vaccination",
+       "best_coverage_in_library": 0.644,
+       "top_passage_direction": "positive",
+       "shown_claim": "hyperprogression_not_increased_nivolumab_vs_placebo",
+       "shown_claim_direction": "negative",
+       "shown_claim_own_coverage": 0.03,
+       "words_shared_with_question": [
+        "cancer"
+       ],
+       "citation": "Kang et al. 2022, J Immunother Cancer"
+      },
+      {
+       "question": "epitope spreading occurs after cancer vaccination",
+       "best_coverage_in_library": 0.644,
+       "top_passage_direction": "positive",
+       "shown_claim": "tmb_high_fails_to_predict_icb_response_in_some_cancer_types",
+       "shown_claim_direction": "negative",
+       "shown_claim_own_coverage": 0.03,
+       "words_shared_with_question": [
+        "cancer"
+       ],
+       "citation": "McGrail et al. 2021, Ann Oncol"
+      },
+      {
+       "question": "CAR T cell persistence correlates with durable remission",
+       "best_coverage_in_library": 0.855,
+       "top_passage_direction": "positive",
+       "shown_claim": "scrnaseq_does_not_measure_surface_protein",
+       "shown_claim_direction": "negative",
+       "shown_claim_own_coverage": 0.041,
+       "words_shared_with_question": [],
+       "citation": "Stoeckius et al. 2017, Nat Methods"
+      },
+      {
+       "question": "immune editing removes immunogenic neoantigens during tumor evolution",
+       "best_coverage_in_library": 0.732,
+       "top_passage_direction": "positive",
+       "shown_claim": "assay_vaccine_optimism_surrogate_endpoints_low_objective_response",
+       "shown_claim_direction": "negative",
+       "shown_claim_own_coverage": 0.132,
+       "words_shared_with_question": [
+        "tumor"
+       ],
+       "citation": "Rosenberg et al. 2004, Nat Med"
+      },
+      {
+       "question": "immune editing removes immunogenic neoantigens during tumor evolution",
+       "best_coverage_in_library": 0.732,
+       "top_passage_direction": "positive",
+       "shown_claim": "pdl1_immune_cell_scoring_poor_interobserver_concordance",
+       "shown_claim_direction": "inconclusive",
+       "shown_claim_own_coverage": 0.133,
+       "words_shared_with_question": [
+        "immune",
+        "tumor"
+       ],
+       "citation": "Rimm et al. 2017, JAMA Oncol"
+      },
+      {
+       "question": "T cells recognizing mutant p53 can be isolated from patients",
+       "best_coverage_in_library": 0.763,
+       "top_passage_direction": "positive",
+       "shown_claim": "aged_mice_young_tcell_transfer_fails",
+       "shown_claim_direction": "negative",
+       "shown_claim_own_coverage": 0.134,
+       "words_shared_with_question": [
+        "cells"
+       ],
+       "citation": "Chen et al. 2024, Nat Immunol"
+      },
+      {
+       "question": "antigen presentation machinery defects are common in resistant tumors",
+       "best_coverage_in_library": 0.924,
+       "top_passage_direction": "positive",
+       "shown_claim": "pap_dna_vaccine_pretreatment_regulation_predicts_response",
+       "shown_claim_direction": "inconclusive",
+       "shown_claim_own_coverage": 0.14,
+       "words_shared_with_question": [],
+       "citation": "Johnson et al. 2017, J Immunother Cancer"
+      },
+      {
+       "question": "T cells recognizing mutant p53 can be isolated from patients",
+       "best_coverage_in_library": 0.763,
+       "top_passage_direction": "positive",
+       "shown_claim": "maga3_tcr_cardiac_toxicity_titin",
+       "shown_claim_direction": "negative",
+       "shown_claim_own_coverage": 0.147,
+       "words_shared_with_question": [
+        "cells"
+       ],
+       "citation": "Linette et al. 2013, Blood"
+      },
+      {
+       "question": "immune editing removes immunogenic neoantigens during tumor evolution",
+       "best_coverage_in_library": 0.732,
+       "top_passage_direction": "positive",
+       "shown_claim": "pres_most_exome_mutations_not_detected_on_hla_melanoma",
+       "shown_claim_direction": "negative",
+       "shown_claim_own_coverage": 0.16,
+       "words_shared_with_question": [],
+       "citation": "Kalaora et al. 2016, Oncotarget"
+      },
+      {
+       "question": "T cells recognizing mutant p53 can be isolated from patients",
+       "best_coverage_in_library": 0.763,
+       "top_passage_direction": "positive",
+       "shown_claim": "assay_high_tetramer_t_cells_despite_tumor_progression",
+       "shown_claim_direction": "negative",
+       "shown_claim_own_coverage": 0.168,
+       "words_shared_with_question": [
+        "cells"
+       ],
+       "citation": "Rosenberg et al. 2005, J Immunol"
+      },
+      {
+       "question": "antigen presentation machinery defects are common in resistant tumors",
+       "best_coverage_in_library": 0.924,
+       "top_passage_direction": "positive",
+       "shown_claim": "paola1_final_os_itt_not_significant",
+       "shown_claim_direction": "negative",
+       "shown_claim_own_coverage": 0.17,
+       "words_shared_with_question": [],
+       "citation": "Ray-Coquard et al. 2023, Ann Oncol"
+      },
+      {
+       "question": "driver mutations such as KRAS G12D are recognized by T cells",
+       "best_coverage_in_library": 0.694,
+       "top_passage_direction": "positive",
+       "shown_claim": "asco_mbc_biomarker_insufficient_evidence_esr1_hrd_trop2",
+       "shown_claim_direction": "inconclusive",
+       "shown_claim_own_coverage": 0.174,
+       "words_shared_with_question": [
+        "mutations"
+       ],
+       "citation": "Henry et al. 2022, J Clin Oncol"
+      }
+     ]
+    },
+    "passage": {
+     "questions_where_the_library_matches": 44,
+     "of_those_top_passage_is_not_negative_or_inconclusive": 37,
+     "passages_shown_as_the_opposite": 37,
+     "shown_passages_below_the_floor_on_their_own": 0,
+     "questions_showing_at_least_one_such_passage": 0,
+     "questions_where_every_shown_passage_is_such": 0,
+     "lowest_own_coverage_examples": []
+    }
+   }
+  }
+ },
+ "methods_selectable": {
+  "default": "passage: BM25 with citations; a passage is listed as a match only when it clears the coverage floor on its own",
+  "comparison": "legacy: BM25 with citations as first shipped; the floor is applied to the best passage only (search(..., method='legacy'))",
+  "other_challengers": "None promoted. Without a human-reviewed key there is nothing to compare a new retrieval method on, so none is offered as better."
+ },
+ "weight_in_target_order": 0
+}

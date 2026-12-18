@@ -1,0 +1,358 @@
+{
+ "what": "Engine-only import and export work (intake check, ingest, describe, snapshot; export record), no database and no web server, run inside each image alternately on the same machine. 12 repetitions at 200 targets, 4 at 1,000, per round.",
+ "why": "The third latency run (final image) showed more import and export engine time than the first two. This checks whether the dependency upgrade between the two images is the cause.",
+ "measured_utc": "2026-12-18T20:46Z",
+ "images": {
+  "helios-hosted:087ac70c1895": "starlette 0.47.2, PyJWT 2.10.1, cryptography 45.0.5",
+  "helios-hosted:15c961117523": "starlette 1.11.0, PyJWT 2.15.1, cryptography 51.0.1"
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "image": "helios-hosted:087ac70c1895",
+   "result": {
+    "200": {
+     "import_ms": [
+      115.7,
+      127.1,
+      127.4,
+      142.4,
+      126.9,
+      106.0,
+      165.8,
+      173.6,
+      205.1,
+      181.8,
+      207.9,
+      214.8
+     ],
+     "export_ms": [
+      48.4,
+      50.7,
+      52.5,
+      51.0,
+      72.6,
+      50.2,
+      89.4,
+      74.2,
+      72.0,
+      71.2,
+      90.2,
+      70.7
+     ],
+     "import_median": 154.1,
+     "export_median": 70.9
+    },
+    "1000": {
+     "import_ms": [
+      1179.0,
+      974.1,
+      996.9,
+      1059.0
+     ],
+     "export_ms": [
+      413.1,
+      439.9,
+      537.6,
+      307.5
+     ],
+     "import_median": 1027.9,
+     "export_median": 426.5
+    }
+   }
+  },
+  {
+   "round": 1,
+   "image": "helios-hosted:15c961117523",
+   "result": {
+    "200": {
+     "import_ms": [
+      132.5,
+      182.1,
+      190.5,
+      163.4,
+      150.1,
+      130.7,
+      134.7,
+      136.7,
+      184.5,
+      157.3,
+      156.1,
+      133.3
+     ],
+     "export_ms": [
+      79.6,
+      50.4,
+      79.7,
+      60.0,
+      80.9,
+      51.8,
+      77.9,
+      64.3,
+      73.6,
+      78.7,
+      52.2,
+      48.5
+     ],
+     "import_median": 153.1,
+     "export_median": 68.9
+    },
+    "1000": {
+     "import_ms": [
+      759.9,
+      808.7,
+      744.1,
+      864.1
+     ],
+     "export_ms": [
+      368.1,
+      366.9,
+      427.0,
+      376.5
+     ],
+     "import_median": 784.3,
+     "export_median": 372.3
+    }
+   }
+  },
+  {
+   "round": 2,
+   "image": "helios-hosted:087ac70c1895",
+   "result": {
+    "200": {
+     "import_ms": [
+      180.8,
+      254.4,
+      192.7,
+      160.2,
+      142.2,
+      133.4,
+      126.5,
+      124.8,
+      148.8,
+      124.8,
+      150.2,
+      149.4
+     ],
+     "export_ms": [
+      64.2,
+      113.8,
+      44.1,
+      87.5,
+      69.8,
+      53.3,
+      105.8,
+      52.2,
+      49.8,
+      47.6,
+      54.6,
+      62.9
+     ],
+     "import_median": 149.1,
+     "export_median": 58.7
+    },
+    "1000": {
+     "import_ms": [
+      763.9,
+      873.1,
+      732.8,
+      811.1
+     ],
+     "export_ms": [
+      307.7,
+      360.0,
+      373.9,
+      273.6
+     ],
+     "import_median": 787.5,
+     "export_median": 333.9
+    }
+   }
+  },
+  {
+   "round": 2,
+   "image": "helios-hosted:15c961117523",
+   "result": {
+    "200": {
+     "import_ms": [
+      102.0,
+      122.9,
+      117.4,
+      158.8,
+      118.4,
+      149.6,
+      122.6,
+      126.8,
+      125.6,
+      145.9,
+      156.8,
+      136.5
+     ],
+     "export_ms": [
+      38.8,
+      52.3,
+      44.2,
+      65.7,
+      70.4,
+      44.8,
+      65.3,
+      40.9,
+      38.5,
+      42.1,
+      52.9,
+      50.8
+     ],
+     "import_median": 126.2,
+     "export_median": 47.8
+    },
+    "1000": {
+     "import_ms": [
+      762.8,
+      858.9,
+      870.3,
+      897.6
+     ],
+     "export_ms": [
+      335.1,
+      375.9,
+      396.5,
+      380.9
+     ],
+     "import_median": 864.6,
+     "export_median": 378.4
+    }
+   }
+  },
+  {
+   "round": 3,
+   "image": "helios-hosted:087ac70c1895",
+   "result": {
+    "200": {
+     "import_ms": [
+      116.4,
+      165.1,
+      128.4,
+      160.0,
+      116.4,
+      204.5,
+      137.4,
+      158.9,
+      154.7,
+      118.6,
+      147.9,
+      144.8
+     ],
+     "export_ms": [
+      42.2,
+      51.1,
+      70.0,
+      61.8,
+      83.0,
+      59.6,
+      81.1,
+      50.3,
+      50.4,
+      42.1,
+      75.8,
+      51.5
+     ],
+     "import_median": 146.3,
+     "export_median": 55.5
+    },
+    "1000": {
+     "import_ms": [
+      718.4,
+      846.6,
+      812.3,
+      836.6
+     ],
+     "export_ms": [
+      346.5,
+      363.9,
+      379.3,
+      326.6
+     ],
+     "import_median": 824.4,
+     "export_median": 355.2
+    }
+   }
+  },
+  {
+   "round": 3,
+   "image": "helios-hosted:15c961117523",
+   "result": {
+    "200": {
+     "import_ms": [
+      136.3,
+      141.2,
+      124.6,
+      203.8,
+      120.8,
+      128.8,
+      135.2,
+      155.2,
+      168.3,
+      136.8,
+      158.3,
+      133.1
+     ],
+     "export_ms": [
+      54.8,
+      49.6,
+      72.9,
+      50.0,
+      69.4,
+      55.9,
+      84.0,
+      57.6,
+      45.8,
+      42.7,
+      48.7,
+      51.8
+     ],
+     "import_median": 136.5,
+     "export_median": 53.3
+    },
+    "1000": {
+     "import_ms": [
+      754.5,
+      910.4,
+      882.8,
+      888.3
+     ],
+     "export_ms": [
+      396.8,
+      367.3,
+      393.8,
+      330.3
+     ],
+     "import_median": 885.6,
+     "export_median": 380.6
+    }
+   }
+  }
+ ],
+ "release_image_spot_check": {
+  "what": "one round each, same script, after the image was rebuilt from f7dcf8d (base-image updates, pip removed)",
+  "helios-hosted:15c961117523": {
+   "200": {
+    "import_median": 124.7,
+    "export_median": 49.1
+   },
+   "1000": {
+    "import_median": 817.9,
+    "export_median": 344.4
+   }
+  },
+  "helios-hosted:f7dcf8d99a54": {
+   "200": {
+    "import_median": 138.5,
+    "export_median": 52.4
+   },
+   "1000": {
+    "import_median": 810.6,
+    "export_median": 327.7
+   }
+  }
+ }
+}

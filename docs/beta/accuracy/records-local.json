@@ -1,0 +1,242 @@
+{
+ "scorecard": "record correctness, local application",
+ "what_this_is": "A count of checked items and defects: whether the local application shows, saves, exports and keeps exactly what was imported. Synthetic tables only.",
+ "what_this_is_not": "Not a measure of scientific accuracy, of literature retrieval or of whether an order of targets is a good one. It is never combined with those scorecards.",
+ "expectation": "Written in src/studio_records.py from the uploaded numbers, not taken from the engine.",
+ "commit": "087ac70c1895a32cd46ab181232a1cb15ecefcad",
+ "uncommitted_files_in_code": [],
+ "made_utc": "2026-12-18T17:22:34Z",
+ "python": "3.12.3",
+ "sizes": [
+  1,
+  3,
+  20,
+  200,
+  1000
+ ],
+ "refused_sizes": [],
+ "categories": [
+  {
+   "name": "silent_omissions",
+   "defect_means": "A target in the uploaded table is missing from, or repeated in, an answer.",
+   "checked": 42,
+   "defects": 0
+  },
+  {
+   "name": "changed_values",
+   "defect_means": "A binding value, expression value, unit or allele differs from the uploaded table.",
+   "checked": 5176,
+   "defects": 0
+  },
+  {
+   "name": "evidence_states",
+   "defect_means": "An evidence state or call differs from the uploaded cell (a blank shown as a negative counts here).",
+   "checked": 5176,
+   "defects": 0
+  },
+  {
+   "name": "order_and_starting_set",
+   "defect_means": "The order, the within-threshold flags, the starting set or the stated abstention differs from the rules written in this file.",
+   "checked": 5382,
+   "defects": 0
+  },
+  {
+   "name": "scope_and_labels",
+   "defect_means": "The stated method, scale, threshold, synthetic flag, source file or the statement that no learned model contributed is wrong.",
+   "checked": 170,
+   "defects": 0
+  },
+  {
+   "name": "saved_drafts",
+   "defect_means": "A saved draft read back differently, or a refused save changed something.",
+   "checked": 56,
+   "defects": 0
+  },
+  {
+   "name": "exported_rows",
+   "defect_means": "The exported record differs from what was shown and saved.",
+   "checked": 1284,
+   "defects": 0
+  },
+  {
+   "name": "cross_case_joins",
+   "defect_means": "A value, draft or outcome from another case, patient or lab appeared, or another lab's case could be reached.",
+   "checked": 6460,
+   "defects": 0
+  },
+  {
+   "name": "refused_inputs",
+   "defect_means": "A malformed table was accepted in whole or in part, or was refused without naming the row and field.",
+   "checked": 20,
+   "defects": 0
+  },
+  {
+   "name": "restart",
+   "defect_means": "An answer after a restart of the service differs from the answer before it.",
+   "checked": 24,
+   "defects": 0
+  }
+ ],
+ "not_counted_here": "Measured outcomes and the freeze are counted by the hosted scorecard and by tests/test_vaccine_case.py for the local engine; filters and the comparison panel are computed in the page and exercised by tests/browser_studio.cjs.",
+ "checked": 23790,
+ "defects": 0,
+ "defect_list": [],
+ "tables_only_the_hosted_service_is_required_to_refuse": [
+  {
+   "table": "an unsupported expression unit",
+   "refused_locally": false
+  },
+  {
+   "table": "an amino-acid sequence in a cell",
+   "refused_locally": true
+  },
+  {
+   "table": "an e-mail address in a cell",
+   "refused_locally": true
+  },
+  {
+   "table": "an id that is not synthetic in a synthetic-only workspace",
+   "refused_locally": false
+  }
+ ],
+ "existing_local_measures": {
+  "ordering_consistency": {
+   "cases": 8,
+   "passed": 8,
+   "failures": [],
+   "detail": [
+    {
+     "case": "nanomolar",
+     "order_matches_engine": true,
+     "starting_set_matches_engine": true,
+     "method": "binding_nm",
+     "abstained": false
+    },
+    {
+     "case": "percentile",
+     "order_matches_engine": true,
+     "starting_set_matches_engine": true,
+     "method": "binding_rank",
+     "abstained": false
+    },
+    {
+     "case": "ties",
+     "order_matches_engine": true,
+     "starting_set_matches_engine": true,
+     "method": "binding_nm",
+     "abstained": false
+    },
+    {
+     "case": "some-missing",
+     "order_matches_engine": true,
+     "starting_set_matches_engine": true,
+     "method": "binding_nm",
+     "abstained": false
+    },
+    {
+     "case": "none-eligible",
+     "order_matches_engine": true,
+     "starting_set_matches_engine": true,
+     "method": "binding_nm",
+     "abstained": true
+    },
+    {
+     "case": "all-missing",
+     "order_matches_engine": true,
+     "starting_set_matches_engine": true,
+     "method": "case_order",
+     "abstained": true
+    },
+    {
+     "case": "mixed-scales",
+     "order_matches_engine": true,
+     "starting_set_matches_engine": true,
+     "method": "case_order",
+     "abstained": true
+    },
+    {
+     "case": "single",
+     "order_matches_engine": true,
+     "starting_set_matches_engine": true,
+     "method": "binding_nm",
+     "abstained": false
+    }
+   ]
+  },
+  "evidence_fidelity": {
+   "cases": 5,
+   "measurements_checked": 222,
+   "mismatched": 0,
+   "problems": [],
+   "accuracy": 1.0
+  },
+  "missing_detection": {
+   "candidates": 3,
+   "rna_supplied_for": [
+    "M1",
+    "M2"
+   ],
+   "rna_reported_missing_for": [
+    "M3"
+   ],
+   "correct": true,
+   "every_candidate_reports_the_absent_display_assay": true,
+   "never_called_negative": true
+  },
+  "conflict_detection": {
+   "outcome": "import refused",
+   "detail": "Duplicate candidate K1 in rna.json.",
+   "silently_resolved": false
+  },
+  "comparison_accuracy": {
+   "baseline": [
+    "P4",
+    "P1",
+    "P2"
+   ],
+   "edits": [
+    {
+     "edit": "remove last",
+     "added": [],
+     "removed": [
+      "P2"
+     ],
+     "positive_before": 2,
+     "positive_after": 2,
+     "resolved_before": 3,
+     "resolved_after": 2,
+     "coverage_before": "3 / 3",
+     "coverage_after": "2 / 2",
+     "order_only": false
+    },
+    {
+     "edit": "add P3",
+     "added": [
+      "P3"
+     ],
+     "removed": [],
+     "positive_before": 2,
+     "positive_after": 2,
+     "resolved_before": 3,
+     "resolved_after": 3,
+     "coverage_before": "3 / 3",
+     "coverage_after": "3 / 4",
+     "order_only": false
+    },
+    {
+     "edit": "reorder",
+     "added": [],
+     "removed": [],
+     "positive_before": 2,
+     "positive_after": 2,
+     "resolved_before": 3,
+     "resolved_after": 3,
+     "coverage_before": "3 / 3",
+     "coverage_after": "3 / 3",
+     "order_only": true
+    }
+   ],
+   "note": "Counts are coverage of measurements. Nothing here estimates an immune response or tumour outcome."
+  }
+ }
+}

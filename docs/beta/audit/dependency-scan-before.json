@@ -1,0 +1,150 @@
+{
+ "tool": "pip-audit",
+ "requirements": "hosted/requirements.txt as pinned before the upgrade (starlette 0.47.2, PyJWT 2.10.1, cryptography 45.0.5)",
+ "packages_checked": 18,
+ "packages": [
+  {
+   "name": "numpy",
+   "version": "1.26.4",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "starlette",
+   "version": "0.47.2",
+   "advisories": [
+    "PYSEC-2026-161",
+    "PYSEC-2026-1942",
+    "PYSEC-2026-2280",
+    "PYSEC-2026-2281",
+    "PYSEC-2026-248",
+    "PYSEC-2026-249"
+   ],
+   "highest_fix_version": "1.3.1"
+  },
+  {
+   "name": "uvicorn",
+   "version": "0.35.0",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "psycopg",
+   "version": "3.2.9",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "pyjwt",
+   "version": "2.10.1",
+   "advisories": [
+    "GHSA-pxh4-856f-4h89",
+    "PYSEC-2025-183",
+    "PYSEC-2026-120",
+    "PYSEC-2026-175",
+    "PYSEC-2026-176",
+    "PYSEC-2026-177",
+    "PYSEC-2026-178",
+    "PYSEC-2026-179",
+    "PYSEC-2026-4140",
+    "PYSEC-2026-4141",
+    "PYSEC-2026-4144",
+    "PYSEC-2026-4145",
+    "PYSEC-2026-4147",
+    "PYSEC-2026-4148",
+    "PYSEC-2026-4149",
+    "PYSEC-2026-4152",
+    "PYSEC-2026-4183"
+   ],
+   "highest_fix_version": "2.15.0"
+  },
+  {
+   "name": "cryptography",
+   "version": "45.0.5",
+   "advisories": [
+    "GHSA-537c-gmf6-5ccf",
+    "PYSEC-2026-2141",
+    "PYSEC-2026-35",
+    "PYSEC-2026-3552",
+    "PYSEC-2026-3553",
+    "PYSEC-2026-3554",
+    "PYSEC-2026-36"
+   ],
+   "highest_fix_version": "50.0.0"
+  },
+  {
+   "name": "httpx",
+   "version": "0.28.1",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "psycopg-binary",
+   "version": "3.2.9",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "anyio",
+   "version": "4.16.0",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "httpcore",
+   "version": "1.0.9",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "cffi",
+   "version": "2.1.1",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "click",
+   "version": "8.5.1",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "h11",
+   "version": "0.16.0",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "idna",
+   "version": "3.22",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "typing-extensions",
+   "version": "4.16.0",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "certifi",
+   "version": "2026.11.20",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "psycopg-pool",
+   "version": "3.3.4",
+   "advisories": [],
+   "highest_fix_version": null
+  },
+  {
+   "name": "pycparser",
+   "version": "3.12",
+   "advisories": [],
+   "highest_fix_version": null
+  }
+ ],
+ "packages_with_advisories": 3,
+ "distinct_advisories": 30
+}

@@ -1,0 +1,832 @@
+{
+ "tool": "trivy 0.58.1 (container aquasec/trivy:0.58.1), scanners: vuln, secret; one vulnerability database for both scans",
+ "note": "Identifiers and severities are the scanner's own output and were not independently verified. 'before' is the image built from commit 15c9611; 'after' is the image built from 5817c9f.",
+ "repository_secret_scan": {
+  "scope": "all 760 tracked files at f7dcf8d plus docs/beta",
+  "matches": 0
+ },
+ "before": {
+  "scanned_utc": "2026-12-18T20:49Z",
+  "os": {
+   "Family": "ubuntu",
+   "Name": "24.04"
+  },
+  "results": [
+   {
+    "target": "image (ubuntu 24.04)",
+    "type": "ubuntu",
+    "findings": 78,
+    "by_severity": {
+     "MEDIUM": 69,
+     "LOW": 7,
+     "HIGH": 2
+    },
+    "with_a_published_fix": [
+     {
+      "id": "CVE-2026-91094",
+      "severity": "MEDIUM",
+      "package": "dpkg",
+      "installed": "1.22.6ubuntu6.6",
+      "fixed_in": "1.22.6ubuntu6.7"
+     },
+     {
+      "id": "CVE-2026-150246",
+      "severity": "HIGH",
+      "package": "login",
+      "installed": "1:4.13+dfsg1-4ubuntu3.2",
+      "fixed_in": "1:4.13+dfsg1-4ubuntu3.4"
+     },
+     {
+      "id": "CVE-2026-150246",
+      "severity": "HIGH",
+      "package": "passwd",
+      "installed": "1:4.13+dfsg1-4ubuntu3.2",
+      "fixed_in": "1:4.13+dfsg1-4ubuntu3.4"
+     }
+    ],
+    "without_a_published_fix": [
+     [
+      "CVE-2024-35195",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2024-56433",
+      "LOW",
+      "login"
+     ],
+     [
+      "CVE-2024-56433",
+      "LOW",
+      "passwd"
+     ],
+     [
+      "CVE-2025-66382",
+      "MEDIUM",
+      "libexpat1"
+     ],
+     [
+      "CVE-2025-66418",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2025-66471",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-102473",
+      "MEDIUM",
+      "dash"
+     ],
+     [
+      "CVE-2026-102474",
+      "MEDIUM",
+      "dash"
+     ],
+     [
+      "CVE-2026-105712",
+      "LOW",
+      "gpgv"
+     ],
+     [
+      "CVE-2026-114690",
+      "MEDIUM",
+      "gcc-14-base"
+     ],
+     [
+      "CVE-2026-114690",
+      "MEDIUM",
+      "libgcc-s1"
+     ],
+     [
+      "CVE-2026-114690",
+      "MEDIUM",
+      "libstdc++6"
+     ],
+     [
+      "CVE-2026-114691",
+      "MEDIUM",
+      "gcc-14-base"
+     ],
+     [
+      "CVE-2026-114691",
+      "MEDIUM",
+      "libgcc-s1"
+     ],
+     [
+      "CVE-2026-114691",
+      "MEDIUM",
+      "libstdc++6"
+     ],
+     [
+      "CVE-2026-115455",
+      "MEDIUM",
+      "gcc-14-base"
+     ],
+     [
+      "CVE-2026-115455",
+      "MEDIUM",
+      "libgcc-s1"
+     ],
+     [
+      "CVE-2026-115455",
+      "MEDIUM",
+      "libstdc++6"
+     ],
+     [
+      "CVE-2026-115456",
+      "MEDIUM",
+      "gcc-14-base"
+     ],
+     [
+      "CVE-2026-115456",
+      "MEDIUM",
+      "libgcc-s1"
+     ],
+     [
+      "CVE-2026-115456",
+      "MEDIUM",
+      "libstdc++6"
+     ],
+     [
+      "CVE-2026-120666",
+      "MEDIUM",
+      "libssl3t64"
+     ],
+     [
+      "CVE-2026-120666",
+      "MEDIUM",
+      "openssl"
+     ],
+     [
+      "CVE-2026-121481",
+      "MEDIUM",
+      "libssl3t64"
+     ],
+     [
+      "CVE-2026-121481",
+      "MEDIUM",
+      "openssl"
+     ],
+     [
+      "CVE-2026-121757",
+      "MEDIUM",
+      "libc-bin"
+     ],
+     [
+      "CVE-2026-121757",
+      "MEDIUM",
+      "libc6"
+     ],
+     [
+      "CVE-2026-125709",
+      "MEDIUM",
+      "gcc-14-base"
+     ],
+     [
+      "CVE-2026-125709",
+      "MEDIUM",
+      "libgcc-s1"
+     ],
+     [
+      "CVE-2026-125709",
+      "MEDIUM",
+      "libstdc++6"
+     ],
+     [
+      "CVE-2026-127039",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-127040",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-13346",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-133949",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-136440",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-137717",
+      "MEDIUM",
+      "libgssapi-krb5-2"
+     ],
+     [
+      "CVE-2026-137717",
+      "MEDIUM",
+      "libk5crypto3"
+     ],
+     [
+      "CVE-2026-137717",
+      "MEDIUM",
+      "libkrb5-3"
+     ],
+     [
+      "CVE-2026-137717",
+      "MEDIUM",
+      "libkrb5support0"
+     ],
+     [
+      "CVE-2026-144713",
+      "MEDIUM",
+      "libgssapi-krb5-2"
+     ],
+     [
+      "CVE-2026-144713",
+      "MEDIUM",
+      "libk5crypto3"
+     ],
+     [
+      "CVE-2026-144713",
+      "MEDIUM",
+      "libkrb5-3"
+     ],
+     [
+      "CVE-2026-144713",
+      "MEDIUM",
+      "libkrb5support0"
+     ],
+     [
+      "CVE-2026-144714",
+      "MEDIUM",
+      "libgssapi-krb5-2"
+     ],
+     [
+      "CVE-2026-144714",
+      "MEDIUM",
+      "libk5crypto3"
+     ],
+     [
+      "CVE-2026-144714",
+      "MEDIUM",
+      "libkrb5-3"
+     ],
+     [
+      "CVE-2026-144714",
+      "MEDIUM",
+      "libkrb5support0"
+     ],
+     [
+      "CVE-2026-145112",
+      "MEDIUM",
+      "libc-bin"
+     ],
+     [
+      "CVE-2026-145112",
+      "MEDIUM",
+      "libc6"
+     ],
+     [
+      "CVE-2026-145576",
+      "MEDIUM",
+      "libsqlite3-0"
+     ],
+     [
+      "CVE-2026-145577",
+      "MEDIUM",
+      "libsqlite3-0"
+     ],
+     [
+      "CVE-2026-145817",
+      "MEDIUM",
+      "python3-setuptools-whl"
+     ],
+     [
+      "CVE-2026-146837",
+      "MEDIUM",
+      "libc-bin"
+     ],
+     [
+      "CVE-2026-146837",
+      "MEDIUM",
+      "libc6"
+     ],
+     [
+      "CVE-2026-146838",
+      "MEDIUM",
+      "libc-bin"
+     ],
+     [
+      "CVE-2026-146838",
+      "MEDIUM",
+      "libc6"
+     ],
+     [
+      "CVE-2026-1703",
+      "LOW",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-21441",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-25645",
+      "LOW",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-3219",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-40228",
+      "LOW",
+      "libsystemd0"
+     ],
+     [
+      "CVE-2026-40228",
+      "LOW",
+      "libudev1"
+     ],
+     [
+      "CVE-2026-44431",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-44432",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-45409",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-67693",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-8643",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-88647",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-88648",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-95184",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-95210",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-95690",
+      "MEDIUM",
+      "libssl3t64"
+     ],
+     [
+      "CVE-2026-95690",
+      "MEDIUM",
+      "openssl"
+     ],
+     [
+      "CVE-2026-97688",
+      "MEDIUM",
+      "python3-pip-whl"
+     ],
+     [
+      "CVE-2026-97689",
+      "MEDIUM",
+      "python3-pip-whl"
+     ]
+    ],
+    "secret_matches": []
+   },
+   {
+    "target": "Python",
+    "type": "python-pkg",
+    "findings": 6,
+    "by_severity": {
+     "MEDIUM": 5,
+     "LOW": 1
+    },
+    "with_a_published_fix": [
+     {
+      "id": "CVE-2025-8869",
+      "severity": "MEDIUM",
+      "package": "pip",
+      "installed": "24.0",
+      "fixed_in": "25.3"
+     },
+     {
+      "id": "CVE-2026-13346",
+      "severity": "MEDIUM",
+      "package": "pip",
+      "installed": "24.0",
+      "fixed_in": "26.2.0"
+     },
+     {
+      "id": "CVE-2026-3219",
+      "severity": "MEDIUM",
+      "package": "pip",
+      "installed": "24.0",
+      "fixed_in": "26.1"
+     },
+     {
+      "id": "CVE-2026-6357",
+      "severity": "MEDIUM",
+      "package": "pip",
+      "installed": "24.0",
+      "fixed_in": "26.1"
+     },
+     {
+      "id": "CVE-2026-8643",
+      "severity": "MEDIUM",
+      "package": "pip",
+      "installed": "24.0",
+      "fixed_in": "26.1.2"
+     },
+     {
+      "id": "CVE-2026-1703",
+      "severity": "LOW",
+      "package": "pip",
+      "installed": "24.0",
+      "fixed_in": "26.0"
+     }
+    ],
+    "without_a_published_fix": [],
+    "secret_matches": []
+   },
+   {
+    "target": "/opt/venv/lib/python3.12/site-packages/pyjwt-2.15.1.dist-info/METADATA",
+    "type": null,
+    "findings": 0,
+    "by_severity": {},
+    "with_a_published_fix": [],
+    "without_a_published_fix": [],
+    "secret_matches": [
+     {
+      "rule": "jwt-token",
+      "title": "JWT token"
+     }
+    ]
+   }
+  ]
+ },
+ "after": {
+  "scanned_utc": "2026-12-18T21:05Z",
+  "os": {
+   "Family": "ubuntu",
+   "Name": "24.04"
+  },
+  "results": [
+   {
+    "target": "image (ubuntu 24.04)",
+    "type": "ubuntu",
+    "findings": 58,
+    "by_severity": {
+     "MEDIUM": 53,
+     "LOW": 5
+    },
+    "with_a_published_fix": [],
+    "without_a_published_fix": [
+     [
+      "CVE-2024-56433",
+      "LOW",
+      "login"
+     ],
+     [
+      "CVE-2024-56433",
+      "LOW",
+      "passwd"
+     ],
+     [
+      "CVE-2025-66382",
+      "MEDIUM",
+      "libexpat1"
+     ],
+     [
+      "CVE-2026-102473",
+      "MEDIUM",
+      "dash"
+     ],
+     [
+      "CVE-2026-102474",
+      "MEDIUM",
+      "dash"
+     ],
+     [
+      "CVE-2026-105712",
+      "LOW",
+      "gpgv"
+     ],
+     [
+      "CVE-2026-114690",
+      "MEDIUM",
+      "gcc-14-base"
+     ],
+     [
+      "CVE-2026-114690",
+      "MEDIUM",
+      "libgcc-s1"
+     ],
+     [
+      "CVE-2026-114690",
+      "MEDIUM",
+      "libstdc++6"
+     ],
+     [
+      "CVE-2026-114691",
+      "MEDIUM",
+      "gcc-14-base"
+     ],
+     [
+      "CVE-2026-114691",
+      "MEDIUM",
+      "libgcc-s1"
+     ],
+     [
+      "CVE-2026-114691",
+      "MEDIUM",
+      "libstdc++6"
+     ],
+     [
+      "CVE-2026-115455",
+      "MEDIUM",
+      "gcc-14-base"
+     ],
+     [
+      "CVE-2026-115455",
+      "MEDIUM",
+      "libgcc-s1"
+     ],
+     [
+      "CVE-2026-115455",
+      "MEDIUM",
+      "libstdc++6"
+     ],
+     [
+      "CVE-2026-115456",
+      "MEDIUM",
+      "gcc-14-base"
+     ],
+     [
+      "CVE-2026-115456",
+      "MEDIUM",
+      "libgcc-s1"
+     ],
+     [
+      "CVE-2026-115456",
+      "MEDIUM",
+      "libstdc++6"
+     ],
+     [
+      "CVE-2026-120666",
+      "MEDIUM",
+      "libssl3t64"
+     ],
+     [
+      "CVE-2026-120666",
+      "MEDIUM",
+      "openssl"
+     ],
+     [
+      "CVE-2026-121481",
+      "MEDIUM",
+      "libssl3t64"
+     ],
+     [
+      "CVE-2026-121481",
+      "MEDIUM",
+      "openssl"
+     ],
+     [
+      "CVE-2026-121757",
+      "MEDIUM",
+      "libc-bin"
+     ],
+     [
+      "CVE-2026-121757",
+      "MEDIUM",
+      "libc6"
+     ],
+     [
+      "CVE-2026-125709",
+      "MEDIUM",
+      "gcc-14-base"
+     ],
+     [
+      "CVE-2026-125709",
+      "MEDIUM",
+      "libgcc-s1"
+     ],
+     [
+      "CVE-2026-125709",
+      "MEDIUM",
+      "libstdc++6"
+     ],
+     [
+      "CVE-2026-127039",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-127040",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-137717",
+      "MEDIUM",
+      "libgssapi-krb5-2"
+     ],
+     [
+      "CVE-2026-137717",
+      "MEDIUM",
+      "libk5crypto3"
+     ],
+     [
+      "CVE-2026-137717",
+      "MEDIUM",
+      "libkrb5-3"
+     ],
+     [
+      "CVE-2026-137717",
+      "MEDIUM",
+      "libkrb5support0"
+     ],
+     [
+      "CVE-2026-144713",
+      "MEDIUM",
+      "libgssapi-krb5-2"
+     ],
+     [
+      "CVE-2026-144713",
+      "MEDIUM",
+      "libk5crypto3"
+     ],
+     [
+      "CVE-2026-144713",
+      "MEDIUM",
+      "libkrb5-3"
+     ],
+     [
+      "CVE-2026-144713",
+      "MEDIUM",
+      "libkrb5support0"
+     ],
+     [
+      "CVE-2026-144714",
+      "MEDIUM",
+      "libgssapi-krb5-2"
+     ],
+     [
+      "CVE-2026-144714",
+      "MEDIUM",
+      "libk5crypto3"
+     ],
+     [
+      "CVE-2026-144714",
+      "MEDIUM",
+      "libkrb5-3"
+     ],
+     [
+      "CVE-2026-144714",
+      "MEDIUM",
+      "libkrb5support0"
+     ],
+     [
+      "CVE-2026-145112",
+      "MEDIUM",
+      "libc-bin"
+     ],
+     [
+      "CVE-2026-145112",
+      "MEDIUM",
+      "libc6"
+     ],
+     [
+      "CVE-2026-145576",
+      "MEDIUM",
+      "libsqlite3-0"
+     ],
+     [
+      "CVE-2026-145577",
+      "MEDIUM",
+      "libsqlite3-0"
+     ],
+     [
+      "CVE-2026-146837",
+      "MEDIUM",
+      "libc-bin"
+     ],
+     [
+      "CVE-2026-146837",
+      "MEDIUM",
+      "libc6"
+     ],
+     [
+      "CVE-2026-146838",
+      "MEDIUM",
+      "libc-bin"
+     ],
+     [
+      "CVE-2026-146838",
+      "MEDIUM",
+      "libc6"
+     ],
+     [
+      "CVE-2026-40228",
+      "LOW",
+      "libsystemd0"
+     ],
+     [
+      "CVE-2026-40228",
+      "LOW",
+      "libudev1"
+     ],
+     [
+      "CVE-2026-67693",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-88647",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-88648",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-95184",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-95210",
+      "MEDIUM",
+      "libgnutls30t64"
+     ],
+     [
+      "CVE-2026-95690",
+      "MEDIUM",
+      "libssl3t64"
+     ],
+     [
+      "CVE-2026-95690",
+      "MEDIUM",
+      "openssl"
+     ]
+    ],
+    "secret_matches": []
+   },
+   {
+    "target": "Python",
+    "type": "python-pkg",
+    "findings": 0,
+    "by_severity": {},
+    "with_a_published_fix": [],
+    "without_a_published_fix": [],
+    "secret_matches": []
+   },
+   {
+    "target": "/opt/venv/lib/python3.12/site-packages/pyjwt-2.15.1.dist-info/METADATA",
+    "type": null,
+    "findings": 0,
+    "by_severity": {},
+    "with_a_published_fix": [],
+    "without_a_published_fix": [],
+    "secret_matches": [
+     {
+      "rule": "jwt-token",
+      "title": "JWT token"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,151 @@
+{
+ "ok": true,
+ "base": "http://127.0.0.1:8080",
+ "steps": [
+  {
+   "step": "health",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "ready, with the evidence library loaded",
+   "ok": true,
+   "detail": "{\"ok\": true, \"schema\": 3, \"engine\": \"df89c7549f6605661948\", \"library\": true}"
+  },
+  {
+   "step": "home page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "every link on the page answers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "public status reports the ranking in use",
+   "ok": true,
+   "detail": "{\"ranking\": {\"label\": \"Binding only. No learned model takes part in the order.\", \"status\": \"binding_only\", \"model_version\": null, \"learned_model_contributed\": f"
+  },
+  {
+   "step": "demo: sample case opens with no account",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "demo: rows and synthetic label",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: no learned model is claimed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: a draft saves",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "demo: a literature question answers",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "demo: a second visitor sees none of it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: a visitor cannot reach lab routes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: reset empties the sandbox",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "labs: both import the same patient code",
+   "ok": true,
+   "detail": "200 200"
+  },
+  {
+   "step": "labs: each sees only its own values",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "labs: the other lab's addresses answer 404",
+   "ok": true,
+   "detail": "[404, 404, 404, 404]"
+  },
+  {
+   "step": "labs: a bad file is refused whole, naming row and field",
+   "ok": true,
+   "detail": "422"
+  },
+  {
+   "step": "labs: a draft saves",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "labs: the draft is there in a new browser session",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "labs: a stale save is refused, not merged",
+   "ok": true,
+   "detail": "409"
+  },
+  {
+   "step": "labs: the order freezes",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "labs: outcomes for another patient are refused",
+   "ok": true,
+   "detail": "422"
+  },
+  {
+   "step": "labs: measured outcomes attach after the freeze",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "labs: the record exports with the frozen order and outcomes",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "labs: nothing was contributed by ordinary use",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "labs: the case deletes",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "labs: the case deletes",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "labs: the lab closes",
+   "ok": true,
+   "detail": "200 {\"closed\":true}"
+  },
+  {
+   "step": "labs: the lab closes",
+   "ok": true,
+   "detail": "200 {\"closed\":true}"
+  }
+ ]
+}

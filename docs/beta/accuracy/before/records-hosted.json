@@ -1,0 +1,478 @@
+{
+ "scorecard": "record correctness, hosted workspace",
+ "what_this_is": "A count of checked items and defects: whether the workspace shows, saves, exports and keeps exactly what was uploaded. Synthetic tables only.",
+ "what_this_is_not": "Not a measure of scientific accuracy, of literature retrieval or of whether an order of targets is a good one. It is never combined with those scorecards.",
+ "expectation": "Written in hosted/bench/records.py from the uploaded numbers, not taken from the engine.",
+ "commit": "7a21d37a88ab07163fdd57ef2bb1c7ef1068b918",
+ "uncommitted_changes_in_code": true,
+ "engine": "e5bd0fa89ae1f0e621a9",
+ "python": "3.12.3",
+ "ran_at": "2026-12-18T17:14:31Z",
+ "seconds": 6.7,
+ "sizes": [
+  1,
+  3,
+  20,
+  200,
+  1000
+ ],
+ "refused_sizes": [
+  {
+   "targets": 1001,
+   "status": 422
+  }
+ ],
+ "labs": 2,
+ "restarts": 1,
+ "categories": [
+  {
+   "name": "silent_omissions",
+   "defect_means": "A target in the uploaded table is missing from, or repeated in, an answer.",
+   "checked": 57,
+   "defects": 0
+  },
+  {
+   "name": "changed_values",
+   "defect_means": "A binding value, expression value, unit or allele differs from the uploaded table.",
+   "checked": 5300,
+   "defects": 0
+  },
+  {
+   "name": "evidence_states",
+   "defect_means": "An evidence state or call differs from the uploaded cell (a blank shown as a negative counts here).",
+   "checked": 5305,
+   "defects": 0
+  },
+  {
+   "name": "order_and_starting_set",
+   "defect_means": "The order, the within-threshold flags, the starting set or the stated abstention differs from the rules written in this file.",
+   "checked": 5517,
+   "defects": 72
+  },
+  {
+   "name": "scope_and_labels",
+   "defect_means": "The stated method, scale, threshold, synthetic flag, source file or the statement that no learned model contributed is wrong.",
+   "checked": 201,
+   "defects": 0
+  },
+  {
+   "name": "saved_drafts",
+   "defect_means": "A saved draft read back differently, or a refused save changed something.",
+   "checked": 57,
+   "defects": 0
+  },
+  {
+   "name": "exported_rows",
+   "defect_means": "The exported record differs from what was shown and saved.",
+   "checked": 2623,
+   "defects": 0
+  },
+  {
+   "name": "outcome_labels",
+   "defect_means": "A measured outcome was stored or exported with a different label, or a state other than tested-negative was treated as a negative.",
+   "checked": 103,
+   "defects": 0
+  },
+  {
+   "name": "blinded_outcomes",
+   "defect_means": "A measured outcome could be attached or seen before the order was frozen, the frozen order moved, or the exposure record changed.",
+   "checked": 18,
+   "defects": 2
+  },
+  {
+   "name": "cross_case_joins",
+   "defect_means": "A value, draft or outcome from another case, patient or lab appeared, or another lab's case could be reached.",
+   "checked": 10,
+   "defects": 0
+  },
+  {
+   "name": "refused_inputs",
+   "defect_means": "A malformed table was accepted in whole or in part, or was refused without naming the row and field.",
+   "checked": 48,
+   "defects": 0
+  },
+  {
+   "name": "restart",
+   "defect_means": "An answer after a restart of the service differs from the answer before it.",
+   "checked": 25,
+   "defects": 0
+  }
+ ],
+ "checked": 19264,
+ "defects": 74,
+ "defect_list": [
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM import order",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0019', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0005', 'SYNTHETIC-R0007', 'SYNTHETIC-R0012', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0003', 'SYNTHETIC-R0002', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM import rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0019', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0005', 'SYNTHETIC-R0007', 'SYNTHETIC-R0012', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0003', 'SYNTHETIC-R0002', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM import starting set",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004'], expected ['SYNTHETIC-R0016', 'SYNTHETIC-R0020', 'SYNTHETIC-R0004']"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM open order",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0019', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0005', 'SYNTHETIC-R0007', 'SYNTHETIC-R0012', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0003', 'SYNTHETIC-R0002', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM open rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0019', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0005', 'SYNTHETIC-R0007', 'SYNTHETIC-R0012', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0003', 'SYNTHETIC-R0002', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM open starting set",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004'], expected ['SYNTHETIC-R0016', 'SYNTHETIC-R0020', 'SYNTHETIC-R0004']"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM open after saves order",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0019', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0005', 'SYNTHETIC-R0007', 'SYNTHETIC-R0012', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0003', 'SYNTHETIC-R0002', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM open after saves rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0019', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0005', 'SYNTHETIC-R0007', 'SYNTHETIC-R0012', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0003', 'SYNTHETIC-R0002', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM open after saves starting set",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004'], expected ['SYNTHETIC-R0016', 'SYNTHETIC-R0020', 'SYNTHETIC-R0004']"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM import order",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035', 'SYNTHETIC-R0045', 'SYNTHETIC-R0072', 'SYNTHETIC-R0127', 'SYNTHETIC-R0132', 'SYNTHETIC-R0013', 'SYNTHETIC-R0128', 'SYNTHETIC-R0135', 'SYNTHETIC-R0146', 'SYNTHETIC-R0153', 'SYNTHETIC-R0159', 'SYNTHETIC-R0180', 'SYNTHETIC-R0074', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM import rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035', 'SYNTHETIC-R0045', 'SYNTHETIC-R0072', 'SYNTHETIC-R0127', 'SYNTHETIC-R0132', 'SYNTHETIC-R0013', 'SYNTHETIC-R0128', 'SYNTHETIC-R0135', 'SYNTHETIC-R0146', 'SYNTHETIC-R0153', 'SYNTHETIC-R0159', 'SYNTHETIC-R0180', 'SYNTHETIC-R0074', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM import starting set",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035'], expected ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0013']"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM open order",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035', 'SYNTHETIC-R0045', 'SYNTHETIC-R0072', 'SYNTHETIC-R0127', 'SYNTHETIC-R0132', 'SYNTHETIC-R0013', 'SYNTHETIC-R0128', 'SYNTHETIC-R0135', 'SYNTHETIC-R0146', 'SYNTHETIC-R0153', 'SYNTHETIC-R0159', 'SYNTHETIC-R0180', 'SYNTHETIC-R0074', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM open rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035', 'SYNTHETIC-R0045', 'SYNTHETIC-R0072', 'SYNTHETIC-R0127', 'SYNTHETIC-R0132', 'SYNTHETIC-R0013', 'SYNTHETIC-R0128', 'SYNTHETIC-R0135', 'SYNTHETIC-R0146', 'SYNTHETIC-R0153', 'SYNTHETIC-R0159', 'SYNTHETIC-R0180', 'SYNTHETIC-R0074', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM open starting set",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035'], expected ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0013']"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM open after saves order",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035', 'SYNTHETIC-R0045', 'SYNTHETIC-R0072', 'SYNTHETIC-R0127', 'SYNTHETIC-R0132', 'SYNTHETIC-R0013', 'SYNTHETIC-R0128', 'SYNTHETIC-R0135', 'SYNTHETIC-R0146', 'SYNTHETIC-R0153', 'SYNTHETIC-R0159', 'SYNTHETIC-R0180', 'SYNTHETIC-R0074', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM open after saves rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035', 'SYNTHETIC-R0045', 'SYNTHETIC-R0072', 'SYNTHETIC-R0127', 'SYNTHETIC-R0132', 'SYNTHETIC-R0013', 'SYNTHETIC-R0128', 'SYNTHETIC-R0135', 'SYNTHETIC-R0146', 'SYNTHETIC-R0153', 'SYNTHETIC-R0159', 'SYNTHETIC-R0180', 'SYNTHETIC-R0074', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM open after saves starting set",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035'], expected ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0013']"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "1000 targets, nM import order",
+   "detail": "got ['SYNTHETIC-R0516', 'SYNTHETIC-R0519', 'SYNTHETIC-R0392', 'SYNTHETIC-R0758', 'SYNTHETIC-R0877', 'SYNTHETIC-R0189', 'SYNTHETIC-R0245', 'SYNTHETIC-R0247', 'SYNTHETIC-R0603', 'SYNTHETIC-R0423', 'SYNTHETIC-R0879', 'SYNTHETIC-R0010', 'SYNTHETIC-R0046', 'SYNTHETIC-R0058', 'SYNTHETIC-R0076', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "1000 targets, nM import rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0516', 'SYNTHETIC-R0519', 'SYNTHETIC-R0392', 'SYNTHETIC-R0758', 'SYNTHETIC-R0877', 'SYNTHETIC-R0189', 'SYNTHETIC-R0245', 'SYNTHETIC-R0247', 'SYNTHETIC-R0603', 'SYNTHETIC-R0423', 'SYNTHETIC-R0879', 'SYNTHETIC-R0010', 'SYNTHETIC-R0046', 'SYNTHETIC-R0058', 'SYNTHETIC-R0076', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "1000 targets, nM open order",
+   "detail": "got ['SYNTHETIC-R0516', 'SYNTHETIC-R0519', 'SYNTHETIC-R0392', 'SYNTHETIC-R0758', 'SYNTHETIC-R0877', 'SYNTHETIC-R0189', 'SYNTHETIC-R0245', 'SYNTHETIC-R0247', 'SYNTHETIC-R0603', 'SYNTHETIC-R0423', 'SYNTHETIC-R0879', 'SYNTHETIC-R0010', 'SYNTHETIC-R0046', 'SYNTHETIC-R0058', 'SYNTHETIC-R0076', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "1000 targets, nM open rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0516', 'SYNTHETIC-R0519', 'SYNTHETIC-R0392', 'SYNTHETIC-R0758', 'SYNTHETIC-R0877', 'SYNTHETIC-R0189', 'SYNTHETIC-R0245', 'SYNTHETIC-R0247', 'SYNTHETIC-R0603', 'SYNTHETIC-R0423', 'SYNTHETIC-R0879', 'SYNTHETIC-R0010', 'SYNTHETIC-R0046', 'SYNTHETIC-R0058', 'SYNTHETIC-R0076', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "1000 targets, nM open after saves order",
+   "detail": "got ['SYNTHETIC-R0516', 'SYNTHETIC-R0519', 'SYNTHETIC-R0392', 'SYNTHETIC-R0758', 'SYNTHETIC-R0877', 'SYNTHETIC-R0189', 'SYNTHETIC-R0245', 'SYNTHETIC-R0247', 'SYNTHETIC-R0603', 'SYNTHETIC-R0423', 'SYNTHETIC-R0879', 'SYNTHETIC-R0010', 'SYNTHETIC-R0046', 'SYNTHETIC-R0058', 'SYNTHETIC-R0076', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "1000 targets, nM open after saves rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0516', 'SYNTHETIC-R0519', 'SYNTHETIC-R0392', 'SYNTHETIC-R0758', 'SYNTHETIC-R0877', 'SYNTHETIC-R0189', 'SYNTHETIC-R0245', 'SYNTHETIC-R0247', 'SYNTHETIC-R0603', 'SYNTHETIC-R0423', 'SYNTHETIC-R0879', 'SYNTHETIC-R0010', 'SYNTHETIC-R0046', 'SYNTHETIC-R0058', 'SYNTHETIC-R0076', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, %Rank import order",
+   "detail": "got ['SYNTHETIC-R0009', 'SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0006', 'SYNTHETIC-R0008', 'SYNTHETIC-R0014', 'SYNTHETIC-R0003', 'SYNTHETIC-R0018', 'SYNTHETIC-R0012', 'SYNTHETIC-R0019', 'SYNTHETIC-R0005', 'SYNTHETIC-R0001', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0015', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, %Rank import rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0009', 'SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0006', 'SYNTHETIC-R0008', 'SYNTHETIC-R0014', 'SYNTHETIC-R0003', 'SYNTHETIC-R0018', 'SYNTHETIC-R0012', 'SYNTHETIC-R0019', 'SYNTHETIC-R0005', 'SYNTHETIC-R0001', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0015', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, %Rank open order",
+   "detail": "got ['SYNTHETIC-R0009', 'SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0006', 'SYNTHETIC-R0008', 'SYNTHETIC-R0014', 'SYNTHETIC-R0003', 'SYNTHETIC-R0018', 'SYNTHETIC-R0012', 'SYNTHETIC-R0019', 'SYNTHETIC-R0005', 'SYNTHETIC-R0001', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0015', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, %Rank open rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0009', 'SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0006', 'SYNTHETIC-R0008', 'SYNTHETIC-R0014', 'SYNTHETIC-R0003', 'SYNTHETIC-R0018', 'SYNTHETIC-R0012', 'SYNTHETIC-R0019', 'SYNTHETIC-R0005', 'SYNTHETIC-R0001', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0015', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, %Rank open after saves order",
+   "detail": "got ['SYNTHETIC-R0009', 'SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0006', 'SYNTHETIC-R0008', 'SYNTHETIC-R0014', 'SYNTHETIC-R0003', 'SYNTHETIC-R0018', 'SYNTHETIC-R0012', 'SYNTHETIC-R0019', 'SYNTHETIC-R0005', 'SYNTHETIC-R0001', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0015', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, %Rank open after saves rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0009', 'SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0006', 'SYNTHETIC-R0008', 'SYNTHETIC-R0014', 'SYNTHETIC-R0003', 'SYNTHETIC-R0018', 'SYNTHETIC-R0012', 'SYNTHETIC-R0019', 'SYNTHETIC-R0005', 'SYNTHETIC-R0001', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0015', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM and %Rank mixed import order",
+   "detail": "got ['SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0006', 'SYNTHETIC-R0007', 'SYNTHETIC-R0008', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0016', 'SYNTHETIC-R0018', 'SYNTHETIC-R0005', 'SYNTHETIC-R0012', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM and %Rank mixed import rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0006', 'SYNTHETIC-R0007', 'SYNTHETIC-R0008', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0016', 'SYNTHETIC-R0018', 'SYNTHETIC-R0005', 'SYNTHETIC-R0012', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM and %Rank mixed open order",
+   "detail": "got ['SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0006', 'SYNTHETIC-R0007', 'SYNTHETIC-R0008', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0016', 'SYNTHETIC-R0018', 'SYNTHETIC-R0005', 'SYNTHETIC-R0012', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM and %Rank mixed open rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0006', 'SYNTHETIC-R0007', 'SYNTHETIC-R0008', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0016', 'SYNTHETIC-R0018', 'SYNTHETIC-R0005', 'SYNTHETIC-R0012', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM and %Rank mixed open after saves order",
+   "detail": "got ['SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0006', 'SYNTHETIC-R0007', 'SYNTHETIC-R0008', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0016', 'SYNTHETIC-R0018', 'SYNTHETIC-R0005', 'SYNTHETIC-R0012', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM and %Rank mixed open after saves rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0006', 'SYNTHETIC-R0007', 'SYNTHETIC-R0008', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0016', 'SYNTHETIC-R0018', 'SYNTHETIC-R0005', 'SYNTHETIC-R0012', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, no binding values import order",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0007', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0013', 'SYNTHETIC-R0014', 'SYNTHETIC-R0017', 'SYNTHETIC-R0018', 'SYNTHETIC-R0019', 'SYNTHETIC-R0020', 'SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0005', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, no binding values import rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0007', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0013', 'SYNTHETIC-R0014', 'SYNTHETIC-R0017', 'SYNTHETIC-R0018', 'SYNTHETIC-R0019', 'SYNTHETIC-R0020', 'SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0005', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, no binding values open order",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0007', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0013', 'SYNTHETIC-R0014', 'SYNTHETIC-R0017', 'SYNTHETIC-R0018', 'SYNTHETIC-R0019', 'SYNTHETIC-R0020', 'SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0005', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, no binding values open rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0007', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0013', 'SYNTHETIC-R0014', 'SYNTHETIC-R0017', 'SYNTHETIC-R0018', 'SYNTHETIC-R0019', 'SYNTHETIC-R0020', 'SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0005', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, no binding values open after saves order",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0007', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0013', 'SYNTHETIC-R0014', 'SYNTHETIC-R0017', 'SYNTHETIC-R0018', 'SYNTHETIC-R0019', 'SYNTHETIC-R0020', 'SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0005', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, no binding values open after saves rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0007', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0013', 'SYNTHETIC-R0014', 'SYNTHETIC-R0017', 'SYNTHETIC-R0018', 'SYNTHETIC-R0019', 'SYNTHETIC-R0020', 'SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0005', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab two, shared code import order",
+   "detail": "got ['SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0009', 'SYNTHETIC-R0012', 'SYNTHETIC-R0010', 'SYNTHETIC-R0005', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0003', 'SYNTHETIC-R0020', 'SYNTHETIC-R0015', 'SYNTHETIC-R0006', 'SYNTHETIC-R0019', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab two, shared code import rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0009', 'SYNTHETIC-R0012', 'SYNTHETIC-R0010', 'SYNTHETIC-R0005', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0003', 'SYNTHETIC-R0020', 'SYNTHETIC-R0015', 'SYNTHETIC-R0006', 'SYNTHETIC-R0019', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab two, shared code import starting set",
+   "detail": "got ['SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0009'], expected ['SYNTHETIC-R0002', 'SYNTHETIC-R0013', 'SYNTHETIC-R0009']"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab one, same ids, second patient import order",
+   "detail": "got ['SYNTHETIC-R0019', 'SYNTHETIC-R0004', 'SYNTHETIC-R0018', 'SYNTHETIC-R0008', 'SYNTHETIC-R0012', 'SYNTHETIC-R0001', 'SYNTHETIC-R0003', 'SYNTHETIC-R0005', 'SYNTHETIC-R0006', 'SYNTHETIC-R0013', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0020', 'SYNTHETIC-R0007', 'SYNTHETIC-R0011', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab one, same ids, second patient import rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0019', 'SYNTHETIC-R0004', 'SYNTHETIC-R0018', 'SYNTHETIC-R0008', 'SYNTHETIC-R0012', 'SYNTHETIC-R0001', 'SYNTHETIC-R0003', 'SYNTHETIC-R0005', 'SYNTHETIC-R0006', 'SYNTHETIC-R0013', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0020', 'SYNTHETIC-R0007', 'SYNTHETIC-R0011', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab two shared code open order",
+   "detail": "got ['SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0009', 'SYNTHETIC-R0012', 'SYNTHETIC-R0010', 'SYNTHETIC-R0005', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0003', 'SYNTHETIC-R0020', 'SYNTHETIC-R0015', 'SYNTHETIC-R0006', 'SYNTHETIC-R0019', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab two shared code open rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0009', 'SYNTHETIC-R0012', 'SYNTHETIC-R0010', 'SYNTHETIC-R0005', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0003', 'SYNTHETIC-R0020', 'SYNTHETIC-R0015', 'SYNTHETIC-R0006', 'SYNTHETIC-R0019', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab two shared code open starting set",
+   "detail": "got ['SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0009'], expected ['SYNTHETIC-R0002', 'SYNTHETIC-R0013', 'SYNTHETIC-R0009']"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab one, same ids, second patient open order",
+   "detail": "got ['SYNTHETIC-R0019', 'SYNTHETIC-R0004', 'SYNTHETIC-R0018', 'SYNTHETIC-R0008', 'SYNTHETIC-R0012', 'SYNTHETIC-R0001', 'SYNTHETIC-R0003', 'SYNTHETIC-R0005', 'SYNTHETIC-R0006', 'SYNTHETIC-R0013', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0020', 'SYNTHETIC-R0007', 'SYNTHETIC-R0011', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab one, same ids, second patient open rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0019', 'SYNTHETIC-R0004', 'SYNTHETIC-R0018', 'SYNTHETIC-R0008', 'SYNTHETIC-R0012', 'SYNTHETIC-R0001', 'SYNTHETIC-R0003', 'SYNTHETIC-R0005', 'SYNTHETIC-R0006', 'SYNTHETIC-R0013', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0020', 'SYNTHETIC-R0007', 'SYNTHETIC-R0011', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "blind flow import order",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0006', 'SYNTHETIC-R0016', 'SYNTHETIC-R0005', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0022', 'SYNTHETIC-R0017', 'SYNTHETIC-R0001', 'SYNTHETIC-R0010', 'SYNTHETIC-R0018', 'SYNTHETIC-R0023', 'SYNTHETIC-R0009', 'SYNTHETIC-R0008', 'SYNTHETIC-R0024', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "blind flow import rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0006', 'SYNTHETIC-R0016', 'SYNTHETIC-R0005', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0022', 'SYNTHETIC-R0017', 'SYNTHETIC-R0001', 'SYNTHETIC-R0010', 'SYNTHETIC-R0018', 'SYNTHETIC-R0023', 'SYNTHETIC-R0009', 'SYNTHETIC-R0008', 'SYNTHETIC-R0024', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "blind flow import starting set",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0006', 'SYNTHETIC-R0016'], expected ['SYNTHETIC-R0003', 'SYNTHETIC-R0005', 'SYNTHETIC-R0006']"
+  },
+  {
+   "category": "blinded_outcomes",
+   "where": "blind flow order does not depend on outcomes",
+   "detail": "got (['SYNTHETIC-R0003', 'SYNTHETIC-R0006', 'SYNTHETIC-R0016', 'SYNTHETIC-R0005', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0022', 'SYNTHETIC-R0017', 'SYNTHETIC-R0001', 'SYNTHETIC-R0010', 'SYNTHETIC-R0018', 'SYNTHETIC-R0023', 'SYNTHETIC-R0009', 'SYNTHETIC-R0008', 'SYNTHETIC-R0024', 'SYNTHETI"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM after restart order",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0019', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0005', 'SYNTHETIC-R0007', 'SYNTHETIC-R0012', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0003', 'SYNTHETIC-R0002', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM after restart rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004', 'SYNTHETIC-R0009', 'SYNTHETIC-R0014', 'SYNTHETIC-R0019', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0005', 'SYNTHETIC-R0007', 'SYNTHETIC-R0012', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0003', 'SYNTHETIC-R0002', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM after restart starting set",
+   "detail": "got ['SYNTHETIC-R0020', 'SYNTHETIC-R0016', 'SYNTHETIC-R0004'], expected ['SYNTHETIC-R0016', 'SYNTHETIC-R0020', 'SYNTHETIC-R0004']"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM after restart order",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035', 'SYNTHETIC-R0045', 'SYNTHETIC-R0072', 'SYNTHETIC-R0127', 'SYNTHETIC-R0132', 'SYNTHETIC-R0013', 'SYNTHETIC-R0128', 'SYNTHETIC-R0135', 'SYNTHETIC-R0146', 'SYNTHETIC-R0153', 'SYNTHETIC-R0159', 'SYNTHETIC-R0180', 'SYNTHETIC-R0074', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM after restart rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035', 'SYNTHETIC-R0045', 'SYNTHETIC-R0072', 'SYNTHETIC-R0127', 'SYNTHETIC-R0132', 'SYNTHETIC-R0013', 'SYNTHETIC-R0128', 'SYNTHETIC-R0135', 'SYNTHETIC-R0146', 'SYNTHETIC-R0153', 'SYNTHETIC-R0159', 'SYNTHETIC-R0180', 'SYNTHETIC-R0074', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "200 targets, nM after restart starting set",
+   "detail": "got ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0035'], expected ['SYNTHETIC-R0174', 'SYNTHETIC-R0007', 'SYNTHETIC-R0013']"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "1000 targets, nM after restart order",
+   "detail": "got ['SYNTHETIC-R0516', 'SYNTHETIC-R0519', 'SYNTHETIC-R0392', 'SYNTHETIC-R0758', 'SYNTHETIC-R0877', 'SYNTHETIC-R0189', 'SYNTHETIC-R0245', 'SYNTHETIC-R0247', 'SYNTHETIC-R0603', 'SYNTHETIC-R0423', 'SYNTHETIC-R0879', 'SYNTHETIC-R0010', 'SYNTHETIC-R0046', 'SYNTHETIC-R0058', 'SYNTHETIC-R0076', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "1000 targets, nM after restart rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0516', 'SYNTHETIC-R0519', 'SYNTHETIC-R0392', 'SYNTHETIC-R0758', 'SYNTHETIC-R0877', 'SYNTHETIC-R0189', 'SYNTHETIC-R0245', 'SYNTHETIC-R0247', 'SYNTHETIC-R0603', 'SYNTHETIC-R0423', 'SYNTHETIC-R0879', 'SYNTHETIC-R0010', 'SYNTHETIC-R0046', 'SYNTHETIC-R0058', 'SYNTHETIC-R0076', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, %Rank after restart order",
+   "detail": "got ['SYNTHETIC-R0009', 'SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0006', 'SYNTHETIC-R0008', 'SYNTHETIC-R0014', 'SYNTHETIC-R0003', 'SYNTHETIC-R0018', 'SYNTHETIC-R0012', 'SYNTHETIC-R0019', 'SYNTHETIC-R0005', 'SYNTHETIC-R0001', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0015', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, %Rank after restart rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0009', 'SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0006', 'SYNTHETIC-R0008', 'SYNTHETIC-R0014', 'SYNTHETIC-R0003', 'SYNTHETIC-R0018', 'SYNTHETIC-R0012', 'SYNTHETIC-R0019', 'SYNTHETIC-R0005', 'SYNTHETIC-R0001', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0015', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM and %Rank mixed after restart order",
+   "detail": "got ['SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0006', 'SYNTHETIC-R0007', 'SYNTHETIC-R0008', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0016', 'SYNTHETIC-R0018', 'SYNTHETIC-R0005', 'SYNTHETIC-R0012', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, nM and %Rank mixed after restart rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0006', 'SYNTHETIC-R0007', 'SYNTHETIC-R0008', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0015', 'SYNTHETIC-R0016', 'SYNTHETIC-R0018', 'SYNTHETIC-R0005', 'SYNTHETIC-R0012', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, no binding values after restart order",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0007', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0013', 'SYNTHETIC-R0014', 'SYNTHETIC-R0017', 'SYNTHETIC-R0018', 'SYNTHETIC-R0019', 'SYNTHETIC-R0020', 'SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0005', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "20 targets, no binding values after restart rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0003', 'SYNTHETIC-R0004', 'SYNTHETIC-R0007', 'SYNTHETIC-R0009', 'SYNTHETIC-R0010', 'SYNTHETIC-R0011', 'SYNTHETIC-R0013', 'SYNTHETIC-R0014', 'SYNTHETIC-R0017', 'SYNTHETIC-R0018', 'SYNTHETIC-R0019', 'SYNTHETIC-R0020', 'SYNTHETIC-R0001', 'SYNTHETIC-R0002', 'SYNTHETIC-R0005', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab two, shared code after restart order",
+   "detail": "got ['SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0009', 'SYNTHETIC-R0012', 'SYNTHETIC-R0010', 'SYNTHETIC-R0005', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0003', 'SYNTHETIC-R0020', 'SYNTHETIC-R0015', 'SYNTHETIC-R0006', 'SYNTHETIC-R0019', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab two, shared code after restart rows in the stated order",
+   "detail": "got ['SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0009', 'SYNTHETIC-R0012', 'SYNTHETIC-R0010', 'SYNTHETIC-R0005', 'SYNTHETIC-R0018', 'SYNTHETIC-R0001', 'SYNTHETIC-R0003', 'SYNTHETIC-R0020', 'SYNTHETIC-R0015', 'SYNTHETIC-R0006', 'SYNTHETIC-R0019', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC"
+  },
+  {
+   "category": "order_and_starting_set",
+   "where": "lab two, shared code after restart starting set",
+   "detail": "got ['SYNTHETIC-R0013', 'SYNTHETIC-R0002', 'SYNTHETIC-R0009'], expected ['SYNTHETIC-R0002', 'SYNTHETIC-R0013', 'SYNTHETIC-R0009']"
+  },
+  {
+   "category": "blinded_outcomes",
+   "where": "blind flow after restart order does not depend on outcomes",
+   "detail": "got (['SYNTHETIC-R0003', 'SYNTHETIC-R0006', 'SYNTHETIC-R0016', 'SYNTHETIC-R0005', 'SYNTHETIC-R0011', 'SYNTHETIC-R0007', 'SYNTHETIC-R0022', 'SYNTHETIC-R0017', 'SYNTHETIC-R0001', 'SYNTHETIC-R0010', 'SYNTHETIC-R0018', 'SYNTHETIC-R0023', 'SYNTHETIC-R0009', 'SYNTHETIC-R0008', 'SYNTHETIC-R0024', 'SYNTHETI"
+  }
+ ],
+ "notes": [
+  "Filters, the selected subset on screen and the comparison panel are computed in the page from these answers; they are exercised by the browser tests (tests/browser_studio.cjs, hosted/tests/browser_hosted.cjs), not counted here."
+ ]
+}

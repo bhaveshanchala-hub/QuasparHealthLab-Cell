@@ -1,0 +1,58 @@
+{
+ "scorecard": "target order (ranking)",
+ "commit": "087ac70c1895a32cd46ab181232a1cb15ecefcad",
+ "uncommitted_files_in_code": [],
+ "made_utc": "2026-12-18T17:22:38Z",
+ "python": "3.12.3",
+ "default_method": "binding only: the binding value supplied in the file, on its own scale",
+ "clean_install": {
+  "how": "QHL_REAL_MODEL_PATH pointed at a file that does not exist, as on a fresh download",
+  "real_model_status": "absent",
+  "learned_or_licensed_weight_files_tracked_in_git": [],
+  "literature_text_vectors_tracked_in_git": {
+   "files": [
+    "experiments/evidence-library-2/embeddings.npz",
+    "experiments/evidence-library-2/question-vectors.npz"
+   ],
+   "note": "Text vectors of library passages and benchmark questions from the literature research. Not ranking weights; not read by the Studio search or by the target order."
+  },
+  "synthetic_demonstration_model": "experiments/vaccine-case-1/demo-model.json, fitted on generated data, shown on synthetic cases only and labelled as such"
+ },
+ "checks": {
+  "what_these_are": "Counts of what the software did on generated tables. They show which inputs move the order; they say nothing about whether the order predicts a response.",
+  "cases": 12,
+  "order_unchanged_when_every_column_except_binding_is_redrawn": 12,
+  "starting_set_unchanged_when_every_column_except_binding_is_redrawn": 12,
+  "cases_where_a_learned_model_took_part_in_the_order": 0,
+  "coded_cases": 6,
+  "coded_cases_offered_any_model_comparison": 0,
+  "synthetic_cases": 6,
+  "synthetic_cases_whose_demonstration_is_labelled_synthetic": 6,
+  "a_literature_search_between_imports_changed_nothing": true
+ },
+ "the_one_learned_ranker_evaluation": {
+  "source": "docs/zhao-eval-plan.md (registered plan) and docs/model-weight-verification.md",
+  "held_out_patients": 80,
+  "learned_top3_coverage": "22 of 80",
+  "binding_top3_coverage": "20 of 80",
+  "difference_percentage_points": 2.5,
+  "paired_95_interval_percentage_points": [
+   -2.5,
+   7.5
+  ],
+  "registered_bar_met": false,
+  "decision": "binding stays the default",
+  "rescored_for_this_report": false,
+  "tuned_for_this_report": false,
+  "note": "Quoted from the committed record of that evaluation. The held-out patients were not read, scored or used for tuning to produce this report."
+ },
+ "real_contributed_outcomes_eligible_for_training": 0,
+ "status_of_any_new_learned_model": "insufficient data",
+ "promotion_bar_proposed": "+5 percentage points in top-three coverage with the entire paired 95% interval above zero, on held-out patients from sites the model never saw, approved by a person; evidence in hosted/tests/test_pipeline.py on synthetic data",
+ "claims_not_made": [
+  "a probability of response",
+  "a treatment recommendation",
+  "tumor simulation",
+  "vaccine efficacy"
+ ]
+}

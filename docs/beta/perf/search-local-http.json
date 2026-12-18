@@ -1,0 +1,41 @@
+{
+  "measure": "Loopback HTTP POST through JSON decode on a synthetic case, single client, warm, no browser",
+  "scope": "20 existing Studio smoke questions x 3 modes. Output parity is not scientific accuracy.",
+  "python": "3.12.3",
+  "os": "Linux",
+  "arch": "x86_64",
+  "threads": 1,
+  "rounds": 5,
+  "order": [
+    "before",
+    "after",
+    "after",
+    "before"
+  ],
+  "library_sha256": "21f3187e1792e50fd34e6c02c982e99c5d8d25c3cf83874c98777f93062e5ee8",
+  "numpy": "1.26.4",
+  "unique_queries": 60,
+  "full_response_set_sha256": "181792dd67437d0b574795dd1a926306cbb9e15a258bd365f6438744c36a693a",
+  "before": {
+    "source_sha256": "4e268baabe848cf42e88ba6d0d4dfde76275d1da33f13e924177f79d1435740d",
+    "requests": 600,
+    "initialization_ms": [
+      1494.633,
+      1438.68
+    ],
+    "p50_ms": 46.211,
+    "p95_ms": 74.281,
+    "p99_ms": 89.259
+  },
+  "after": {
+    "source_sha256": "770de705c7c6733c91b39844a8c78da20171c6ac54aae4b717fbf530e3ea6478",
+    "requests": 600,
+    "initialization_ms": [
+      1554.43,
+      1535.301
+    ],
+    "p50_ms": 3.852,
+    "p95_ms": 6.132,
+    "p99_ms": 7.812
+  }
+}

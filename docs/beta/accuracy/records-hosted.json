@@ -1,0 +1,107 @@
+{
+ "scorecard": "record correctness, hosted workspace",
+ "what_this_is": "A count of checked items and defects: whether the workspace shows, saves, exports and keeps exactly what was uploaded. Synthetic tables only.",
+ "what_this_is_not": "Not a measure of scientific accuracy, of literature retrieval or of whether an order of targets is a good one. It is never combined with those scorecards.",
+ "expectation": "Written in hosted/bench/records.py from the uploaded numbers, not taken from the engine.",
+ "commit": "087ac70c1895a32cd46ab181232a1cb15ecefcad",
+ "uncommitted_files_in_code": [],
+ "engine": "9e81671f94ecfeee907b",
+ "python": "3.12.3",
+ "ran_at": "2026-12-18T17:22:46Z",
+ "seconds": 6.2,
+ "sizes": [
+  1,
+  3,
+  20,
+  200,
+  1000
+ ],
+ "refused_sizes": [
+  {
+   "targets": 1001,
+   "status": 422
+  }
+ ],
+ "labs": 2,
+ "restarts": 1,
+ "categories": [
+  {
+   "name": "silent_omissions",
+   "defect_means": "A target in the uploaded table is missing from, or repeated in, an answer.",
+   "checked": 57,
+   "defects": 0
+  },
+  {
+   "name": "changed_values",
+   "defect_means": "A binding value, expression value, unit or allele differs from the uploaded table.",
+   "checked": 5300,
+   "defects": 0
+  },
+  {
+   "name": "evidence_states",
+   "defect_means": "An evidence state or call differs from the uploaded cell (a blank shown as a negative counts here).",
+   "checked": 5306,
+   "defects": 0
+  },
+  {
+   "name": "order_and_starting_set",
+   "defect_means": "The order, the within-threshold flags, the starting set or the stated abstention differs from the rules written in this file.",
+   "checked": 5538,
+   "defects": 0
+  },
+  {
+   "name": "scope_and_labels",
+   "defect_means": "The stated method, scale, threshold, synthetic flag, source file or the statement that no learned model contributed is wrong.",
+   "checked": 201,
+   "defects": 0
+  },
+  {
+   "name": "saved_drafts",
+   "defect_means": "A saved draft read back differently, or a refused save changed something.",
+   "checked": 57,
+   "defects": 0
+  },
+  {
+   "name": "exported_rows",
+   "defect_means": "The exported record differs from what was shown and saved.",
+   "checked": 2623,
+   "defects": 0
+  },
+  {
+   "name": "outcome_labels",
+   "defect_means": "A measured outcome was stored or exported with a different label, or a state other than tested-negative was treated as a negative.",
+   "checked": 103,
+   "defects": 0
+  },
+  {
+   "name": "blinded_outcomes",
+   "defect_means": "A measured outcome could be attached or seen before the order was frozen, the frozen order moved, or the exposure record changed.",
+   "checked": 18,
+   "defects": 0
+  },
+  {
+   "name": "cross_case_joins",
+   "defect_means": "A value, draft or outcome from another case, patient or lab appeared, or another lab's case could be reached.",
+   "checked": 7898,
+   "defects": 0
+  },
+  {
+   "name": "refused_inputs",
+   "defect_means": "A malformed table was accepted in whole or in part, or was refused without naming the row and field.",
+   "checked": 57,
+   "defects": 0
+  },
+  {
+   "name": "restart",
+   "defect_means": "An answer after a restart of the service differs from the answer before it.",
+   "checked": 25,
+   "defects": 0
+  }
+ ],
+ "checked": 27183,
+ "defects": 0,
+ "defect_list": [],
+ "notes": [
+  "Filters, the selected subset on screen and the comparison panel are computed in the page from these answers; they are exercised by the browser tests (tests/browser_studio.cjs, hosted/tests/browser_hosted.cjs), not counted here."
+ ]
+}

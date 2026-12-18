@@ -1,0 +1,178 @@
+{
+ "format": "helios-coldstart/1",
+ "label": "after",
+ "base": "http://127.0.0.1:8080",
+ "container": "helios-app-1",
+ "note": "docker restart returns when the new process has been started; times after it are the application's own start. Sessions and cases survive the restart: they are in the database.",
+ "rounds": [
+  {
+   "stop_and_start_container_ms": 674.5,
+   "start_to_healthz_ms": 1148.7,
+   "start_to_readyz_ms": 3689.9,
+   "ten_simultaneous_first_searches_ms": {
+    "n": 10,
+    "p50": 2453.5,
+    "max": 2462.1
+   },
+   "ten_simultaneous_first_opens_ms": {
+    "n": 10,
+    "p50": 49.5,
+    "max": 65.1
+   },
+   "ten_simultaneous_warm_searches_ms": {
+    "n": 10,
+    "p50": 34.3,
+    "max": 40.9
+   },
+   "ten_simultaneous_warm_opens_ms": {
+    "n": 10,
+    "p50": 31.2,
+    "max": 45.0
+   },
+   "wrong_answers": 0,
+   "failed_requests": 0
+  },
+  {
+   "stop_and_start_container_ms": 1026.7,
+   "start_to_healthz_ms": 1069.1,
+   "start_to_readyz_ms": 3067.0,
+   "ten_simultaneous_first_searches_ms": {
+    "n": 10,
+    "p50": 1912.3,
+    "max": 1917.1
+   },
+   "ten_simultaneous_first_opens_ms": {
+    "n": 10,
+    "p50": 47.9,
+    "max": 59.1
+   },
+   "ten_simultaneous_warm_searches_ms": {
+    "n": 10,
+    "p50": 50.3,
+    "max": 62.0
+   },
+   "ten_simultaneous_warm_opens_ms": {
+    "n": 10,
+    "p50": 45.8,
+    "max": 59.7
+   },
+   "wrong_answers": 0,
+   "failed_requests": 0
+  },
+  {
+   "stop_and_start_container_ms": 812.4,
+   "start_to_healthz_ms": 1095.4,
+   "start_to_readyz_ms": 3261.0,
+   "ten_simultaneous_first_searches_ms": {
+    "n": 10,
+    "p50": 2039.4,
+    "max": 2048.5
+   },
+   "ten_simultaneous_first_opens_ms": {
+    "n": 10,
+    "p50": 66.7,
+    "max": 91.1
+   },
+   "ten_simultaneous_warm_searches_ms": {
+    "n": 10,
+    "p50": 60.6,
+    "max": 70.7
+   },
+   "ten_simultaneous_warm_opens_ms": {
+    "n": 10,
+    "p50": 40.8,
+    "max": 52.5
+   },
+   "wrong_answers": 0,
+   "failed_requests": 0
+  },
+  {
+   "stop_and_start_container_ms": 1039.0,
+   "start_to_healthz_ms": 1047.6,
+   "start_to_readyz_ms": 4050.4,
+   "ten_simultaneous_first_searches_ms": {
+    "n": 10,
+    "p50": 2902.4,
+    "max": 2923.3
+   },
+   "ten_simultaneous_first_opens_ms": {
+    "n": 10,
+    "p50": 49.8,
+    "max": 59.1
+   },
+   "ten_simultaneous_warm_searches_ms": {
+    "n": 10,
+    "p50": 60.7,
+    "max": 72.1
+   },
+   "ten_simultaneous_warm_opens_ms": {
+    "n": 10,
+    "p50": 53.2,
+    "max": 62.0
+   },
+   "wrong_answers": 0,
+   "failed_requests": 0
+  },
+  {
+   "stop_and_start_container_ms": 918.4,
+   "start_to_healthz_ms": 1055.3,
+   "start_to_readyz_ms": 3534.4,
+   "ten_simultaneous_first_searches_ms": {
+    "n": 10,
+    "p50": 1999.9,
+    "max": 2398.8
+   },
+   "ten_simultaneous_first_opens_ms": {
+    "n": 10,
+    "p50": 51.1,
+    "max": 65.6
+   },
+   "ten_simultaneous_warm_searches_ms": {
+    "n": 10,
+    "p50": 31.5,
+    "max": 42.3
+   },
+   "ten_simultaneous_warm_opens_ms": {
+    "n": 10,
+    "p50": 38.9,
+    "max": 48.7
+   },
+   "wrong_answers": 0,
+   "failed_requests": 0
+  }
+ ],
+ "summary": {
+  "start_to_healthz_ms": {
+   "n": 5,
+   "p50": 1069.1,
+   "max": 1148.7
+  },
+  "start_to_readyz_ms": {
+   "n": 5,
+   "p50": 3534.4,
+   "max": 4050.4
+  },
+  "ten_simultaneous_first_searches_ms": {
+   "n": 5,
+   "p50": 2398.8,
+   "max": 2923.3
+  },
+  "ten_simultaneous_first_opens_ms": {
+   "n": 5,
+   "p50": 65.1,
+   "max": 91.1
+  },
+  "ten_simultaneous_warm_searches_ms": {
+   "n": 5,
+   "p50": 62.0,
+   "max": 72.1
+  },
+  "ten_simultaneous_warm_opens_ms": {
+   "n": 5,
+   "p50": 52.5,
+   "max": 62.0
+  }
+ },
+ "wrong_answers": 0,
+ "failed_requests": 0
+}

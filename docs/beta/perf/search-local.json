@@ -1,0 +1,41 @@
+{
+  "measure": "studio_research.ask() after one warm-up sweep per process, no HTTP or browser",
+  "scope": "20 existing Studio smoke questions x 3 modes. Output parity is not scientific accuracy.",
+  "python": "3.12.3",
+  "os": "Linux",
+  "arch": "x86_64",
+  "threads": 1,
+  "rounds": 5,
+  "order": [
+    "before",
+    "after",
+    "after",
+    "before"
+  ],
+  "library_sha256": "21f3187e1792e50fd34e6c02c982e99c5d8d25c3cf83874c98777f93062e5ee8",
+  "numpy": "1.26.4",
+  "unique_queries": 60,
+  "full_response_set_sha256": "181792dd67437d0b574795dd1a926306cbb9e15a258bd365f6438744c36a693a",
+  "before": {
+    "source_sha256": "4e268baabe848cf42e88ba6d0d4dfde76275d1da33f13e924177f79d1435740d",
+    "requests": 600,
+    "initialization_ms": [
+      1456.085,
+      1473.337
+    ],
+    "p50_ms": 6.027,
+    "p95_ms": 8.228,
+    "p99_ms": 9.359
+  },
+  "after": {
+    "source_sha256": "770de705c7c6733c91b39844a8c78da20171c6ac54aae4b717fbf530e3ea6478",
+    "requests": 600,
+    "initialization_ms": [
+      1608.039,
+      1376.544
+    ],
+    "p50_ms": 1.624,
+    "p95_ms": 2.488,
+    "p99_ms": 2.869
+  }
+}

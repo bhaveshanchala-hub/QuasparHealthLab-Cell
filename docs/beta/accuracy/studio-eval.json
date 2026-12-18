@@ -1,0 +1,198 @@
+{
+ "format": "qhl-studio-usability/1",
+ "made_utc": "2026-12-18T17:22:47Z",
+ "python": "3.12.3",
+ "system_latency": {
+  "import_20_candidates_s": 0.066,
+  "reopen_and_order_s": 0.003,
+  "library_index_build_s": 1.08,
+  "first_search_after_build_s": 0.002,
+  "median_search_s": 0.001,
+  "note": "Machine time on one CPU container. The index build runs in a background thread at server start, so a researcher does not wait for it. No human timing is recorded here."
+ },
+ "library": {
+  "available": true,
+  "version": "2.0.0",
+  "format": "qhl-evidence-library/2",
+  "claims": 1582,
+  "publications": 1548,
+  "study_families": 1484,
+  "method": "BM25 lexical search over verified claim statements",
+  "method_note": "Lexical search only. The optional sentence encoder and the learned re-ranker are not part of a clean installation, so Studio does not depend on them.",
+  "accuracy_measured": false,
+  "benchmark": "This library (version 2) has no accuracy benchmark scored by people, so no accuracy figure is given for this search. An earlier, smaller library was scored on 63 questions: lexical search put a correct passage first for 95.2% of the 42 answerable ones. That figure describes the earlier library, not this one. The automatic verdict tried there was correct for 63.5% and never abstained, which is why Helios shows passages instead of answering.",
+  "ranking_weight": 0.0,
+  "ranking_note": "Literature has no weight in how targets are ordered."
+ },
+ "ordering_consistency": {
+  "cases": 8,
+  "passed": 8,
+  "failures": [],
+  "detail": [
+   {
+    "case": "nanomolar",
+    "order_matches_engine": true,
+    "starting_set_matches_engine": true,
+    "method": "binding_nm",
+    "abstained": false
+   },
+   {
+    "case": "percentile",
+    "order_matches_engine": true,
+    "starting_set_matches_engine": true,
+    "method": "binding_rank",
+    "abstained": false
+   },
+   {
+    "case": "ties",
+    "order_matches_engine": true,
+    "starting_set_matches_engine": true,
+    "method": "binding_nm",
+    "abstained": false
+   },
+   {
+    "case": "some-missing",
+    "order_matches_engine": true,
+    "starting_set_matches_engine": true,
+    "method": "binding_nm",
+    "abstained": false
+   },
+   {
+    "case": "none-eligible",
+    "order_matches_engine": true,
+    "starting_set_matches_engine": true,
+    "method": "binding_nm",
+    "abstained": true
+   },
+   {
+    "case": "all-missing",
+    "order_matches_engine": true,
+    "starting_set_matches_engine": true,
+    "method": "case_order",
+    "abstained": true
+   },
+   {
+    "case": "mixed-scales",
+    "order_matches_engine": true,
+    "starting_set_matches_engine": true,
+    "method": "case_order",
+    "abstained": true
+   },
+   {
+    "case": "single",
+    "order_matches_engine": true,
+    "starting_set_matches_engine": true,
+    "method": "binding_nm",
+    "abstained": false
+   }
+  ]
+ },
+ "evidence_fidelity": {
+  "cases": 5,
+  "measurements_checked": 222,
+  "mismatched": 0,
+  "problems": [],
+  "accuracy": 1.0
+ },
+ "missing_detection": {
+  "candidates": 3,
+  "rna_supplied_for": [
+   "M1",
+   "M2"
+  ],
+  "rna_reported_missing_for": [
+   "M3"
+  ],
+  "correct": true,
+  "every_candidate_reports_the_absent_display_assay": true,
+  "never_called_negative": true
+ },
+ "conflict_detection": {
+  "outcome": "import refused",
+  "detail": "Duplicate candidate K1 in rna.json.",
+  "silently_resolved": false
+ },
+ "comparison_accuracy": {
+  "baseline": [
+   "P4",
+   "P1",
+   "P2"
+  ],
+  "edits": [
+   {
+    "edit": "remove last",
+    "added": [],
+    "removed": [
+     "P2"
+    ],
+    "positive_before": 2,
+    "positive_after": 2,
+    "resolved_before": 3,
+    "resolved_after": 2,
+    "coverage_before": "3 / 3",
+    "coverage_after": "2 / 2",
+    "order_only": false
+   },
+   {
+    "edit": "add P3",
+    "added": [
+     "P3"
+    ],
+    "removed": [],
+    "positive_before": 2,
+    "positive_after": 2,
+    "resolved_before": 3,
+    "resolved_after": 3,
+    "coverage_before": "3 / 3",
+    "coverage_after": "3 / 4",
+    "order_only": false
+   },
+   {
+    "edit": "reorder",
+    "added": [],
+    "removed": [],
+    "positive_before": 2,
+    "positive_after": 2,
+    "resolved_before": 3,
+    "resolved_after": 3,
+    "coverage_before": "3 / 3",
+    "coverage_after": "3 / 3",
+    "order_only": true
+   }
+  ],
+  "note": "Counts are coverage of measurements. Nothing here estimates an immune response or tumour outcome."
+ },
+ "citation_integrity": {
+  "passages": 51,
+  "with_identifier": 51,
+  "verified": 51,
+  "primary_research": 47,
+  "distinct_study_families": 50,
+  "identifier_rate": 1.0,
+  "verified_rate": 1.0
+ },
+ "retrieval_discrimination": {
+  "on_topic": 10,
+  "answered_on_topic": 10,
+  "off_topic": 10,
+  "declined_off_topic": 10,
+  "coverage_floor": 0.58,
+  "on_topic_coverage": {
+   "min": 0.666,
+   "median": 0.9265,
+   "max": 1.46
+  },
+  "off_topic_coverage": {
+   "min": 0.0,
+   "median": 0.3065,
+   "max": 0.502
+  },
+  "separated": true,
+  "held_out_benchmark": "Retrieval quality has not been measured for the library searched here (library 2 has no benchmark scored by people). It was measured once for the earlier library, on experiments/evidence-library-1/benchmark.json: lexical search ranked a correct passage first for 95.2% of the 42 answerable questions, while the automatic verdict built on it was correct for 63.5% and never abstained. That figure is the earlier library's, not this one's. Studio therefore shows passages and does not answer."
+ },
+ "human_evaluation": {
+  "run": false,
+  "participants": 0,
+  "statement": "No researcher has used this build. Time to review a case, accuracy a researcher achieves, missing-evidence and conflict detection by a reader, and any improvement over a manual workflow are all unmeasured. The protocols exist unrun in experiments/evidence-review-pilot-1/ and pilot/; the protocol for THIS block is experiments/studio-pilot-1/ with its materials in docs/pilot/studio/, written, tested and registered to nobody."
+ }
+}

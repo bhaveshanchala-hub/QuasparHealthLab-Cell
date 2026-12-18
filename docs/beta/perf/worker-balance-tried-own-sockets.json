@@ -1,0 +1,251 @@
+{
+ "format": "helios-worker-balance/1",
+ "label": "own",
+ "base": "http://127.0.0.1:8080",
+ "started": "2026-12-18T20:23:58Z",
+ "worker_processes": 2,
+ "connections": 10,
+ "requests_per_connection": 150,
+ "patterns": {
+  "opened_together": {
+   "rounds": [
+    {
+     "wall_seconds": 1.63,
+     "cpu_seconds_per_worker": [
+      1.44,
+      0.56
+     ],
+     "smaller_share": 0.28,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.65,
+     "cpu_seconds_per_worker": [
+      1.41,
+      0.52
+     ],
+     "smaller_share": 0.27,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.77,
+     "cpu_seconds_per_worker": [
+      1.64,
+      0.35
+     ],
+     "smaller_share": 0.18,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.55,
+     "cpu_seconds_per_worker": [
+      0.67,
+      1.1
+     ],
+     "smaller_share": 0.38,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.57,
+     "cpu_seconds_per_worker": [
+      1.29,
+      0.53
+     ],
+     "smaller_share": 0.29,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.71,
+     "cpu_seconds_per_worker": [
+      1.45,
+      0.55
+     ],
+     "smaller_share": 0.28,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.8,
+     "cpu_seconds_per_worker": [
+      1.56,
+      0.59
+     ],
+     "smaller_share": 0.27,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 2.02,
+     "cpu_seconds_per_worker": [
+      0.18,
+      2.1
+     ],
+     "smaller_share": 0.08,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.49,
+     "cpu_seconds_per_worker": [
+      0.87,
+      0.81
+     ],
+     "smaller_share": 0.48,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.6,
+     "cpu_seconds_per_worker": [
+      0.49,
+      1.36
+     ],
+     "smaller_share": 0.26,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.56,
+     "cpu_seconds_per_worker": [
+      0.87,
+      0.84
+     ],
+     "smaller_share": 0.49,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.56,
+     "cpu_seconds_per_worker": [
+      0.91,
+      0.91
+     ],
+     "smaller_share": 0.5,
+     "failed_requests": 0
+    }
+   ],
+   "smaller_share_min": 0.08,
+   "smaller_share_median": 0.28,
+   "smaller_share_max": 0.5,
+   "rounds_with_one_worker_under_a_quarter": 2,
+   "wall_seconds_fastest": 1.49,
+   "wall_seconds_slowest": 2.02,
+   "failed_requests": 0
+  },
+  "opened_one_at_a_time": {
+   "rounds": [
+    {
+     "wall_seconds": 1.49,
+     "cpu_seconds_per_worker": [
+      0.5,
+      1.2
+     ],
+     "smaller_share": 0.29,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.39,
+     "cpu_seconds_per_worker": [
+      0.97,
+      0.61
+     ],
+     "smaller_share": 0.39,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.96,
+     "cpu_seconds_per_worker": [
+      2.1,
+      0.17
+     ],
+     "smaller_share": 0.07,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.38,
+     "cpu_seconds_per_worker": [
+      0.8,
+      0.79
+     ],
+     "smaller_share": 0.5,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.73,
+     "cpu_seconds_per_worker": [
+      1.64,
+      0.33
+     ],
+     "smaller_share": 0.17,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.95,
+     "cpu_seconds_per_worker": [
+      1.93,
+      0.2
+     ],
+     "smaller_share": 0.09,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.5,
+     "cpu_seconds_per_worker": [
+      1.04,
+      0.7
+     ],
+     "smaller_share": 0.4,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.41,
+     "cpu_seconds_per_worker": [
+      0.62,
+      0.97
+     ],
+     "smaller_share": 0.39,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.7,
+     "cpu_seconds_per_worker": [
+      0.75,
+      1.28
+     ],
+     "smaller_share": 0.37,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.46,
+     "cpu_seconds_per_worker": [
+      0.65,
+      1.02
+     ],
+     "smaller_share": 0.39,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.53,
+     "cpu_seconds_per_worker": [
+      0.87,
+      0.85
+     ],
+     "smaller_share": 0.49,
+     "failed_requests": 0
+    },
+    {
+     "wall_seconds": 1.57,
+     "cpu_seconds_per_worker": [
+      0.76,
+      1.11
+     ],
+     "smaller_share": 0.41,
+     "failed_requests": 0
+    }
+   ],
+   "smaller_share_min": 0.07,
+   "smaller_share_median": 0.39,
+   "smaller_share_max": 0.5,
+   "rounds_with_one_worker_under_a_quarter": 3,
+   "wall_seconds_fastest": 1.38,
+   "wall_seconds_slowest": 1.96,
+   "failed_requests": 0
+  }
+ },
+ "note": "smaller_share is the less-used worker's part of the CPU time: 0.5 is an even split, 0 means one process did everything. The client shares this machine with the service.",
+ "finished": "2026-12-18T20:26:17Z"
+}

@@ -1,0 +1,1973 @@
+{
+ "format": "helios-latency/1",
+ "label": "after",
+ "base": "http://127.0.0.1:8080",
+ "started": "2026-12-18T20:34:58Z",
+ "machine": {
+  "cpus": 4,
+  "platform": "Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "note": "the load generator and the service share this machine"
+ },
+ "reference_case_targets": 20,
+ "queries": 128,
+ "phases": [
+  {
+   "n": 200,
+   "ok": 200,
+   "wall_seconds": 2.265,
+   "throughput_per_second": 88.3,
+   "statuses": {
+    "200": 200
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 9.16,
+    "p95": 11.52,
+    "p99": 12.43,
+    "mean": 9.24,
+    "max": 13.92
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.01,
+     "p95": 0.02
+    },
+    "queue": {
+     "p50": 0.19,
+     "p95": 0.3
+    },
+    "pool": {
+     "p50": 0.03,
+     "p95": 0.05
+    },
+    "db": {
+     "p50": 5.55,
+     "p95": 7.44
+    },
+    "work": {
+     "p50": 1.17,
+     "p95": 1.57
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 7.06,
+     "p95": 9.16
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.06,
+    "p95": 2.73,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "open",
+   "concurrent_users": 1,
+   "containers": {
+    "helios-app-1": {
+     "samples": 1,
+     "cpu_percent_mean": 27.6,
+     "cpu_percent_max": 27.6,
+     "memory_mib_max": 296.2
+    },
+    "helios-db-1": {
+     "samples": 1,
+     "cpu_percent_mean": 30.9,
+     "cpu_percent_max": 30.9,
+     "memory_mib_max": 76.3
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 200,
+   "ok": 200,
+   "wall_seconds": 1.799,
+   "throughput_per_second": 111.17,
+   "statuses": {
+    "200": 200
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 8.71,
+    "p95": 11.4,
+    "p99": 11.94,
+    "mean": 8.72,
+    "max": 14.5
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.07,
+     "p95": 0.12
+    },
+    "queue": {
+     "p50": 0.2,
+     "p95": 0.32
+    },
+    "pool": {
+     "p50": 0.03,
+     "p95": 0.06
+    },
+    "db": {
+     "p50": 2.13,
+     "p95": 3.21
+    },
+    "work": {
+     "p50": 3.74,
+     "p95": 5.34
+    },
+    "write": {
+     "p50": 0.2,
+     "p95": 0.3
+    },
+    "total": {
+     "p50": 6.61,
+     "p95": 8.85
+    }
+   },
+   "outside_server_ms": {
+    "p50": 1.97,
+    "p95": 2.69,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "search",
+   "concurrent_users": 1,
+   "containers": {},
+   "unexpected_errors": 0
+  },
+  {
+   "n": 200,
+   "ok": 200,
+   "wall_seconds": 4.015,
+   "throughput_per_second": 49.82,
+   "statuses": {
+    "200": 200
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 17.09,
+    "p95": 20.35,
+    "p99": 21.67,
+    "mean": 17.26,
+    "max": 37.26
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.08,
+     "p95": 0.12
+    },
+    "queue": {
+     "p50": 0.2,
+     "p95": 0.3
+    },
+    "pool": {
+     "p50": 0.04,
+     "p95": 0.06
+    },
+    "db": {
+     "p50": 11.02,
+     "p95": 13.53
+    },
+    "work": {
+     "p50": 3.21,
+     "p95": 4.64
+    },
+    "write": {
+     "p50": 0.06,
+     "p95": 0.09
+    },
+    "total": {
+     "p50": 14.7,
+     "p95": 17.54
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.23,
+    "p95": 3.0,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "save",
+   "concurrent_users": 1,
+   "containers": {
+    "helios-app-1": {
+     "samples": 2,
+     "cpu_percent_mean": 35.9,
+     "cpu_percent_max": 38.1,
+     "memory_mib_max": 296.6
+    },
+    "helios-db-1": {
+     "samples": 2,
+     "cpu_percent_mean": 33.7,
+     "cpu_percent_max": 53.9,
+     "memory_mib_max": 81.1
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 200,
+   "ok": 200,
+   "wall_seconds": 4.37,
+   "throughput_per_second": 45.76,
+   "statuses": {
+    "200": 200
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 19.69,
+    "p95": 28.9,
+    "p99": 32.04,
+    "mean": 20.8,
+    "max": 82.53
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.01,
+     "p95": 0.02
+    },
+    "queue": {
+     "p50": 0.21,
+     "p95": 0.31
+    },
+    "pool": {
+     "p50": 0.04,
+     "p95": 0.06
+    },
+    "db": {
+     "p50": 3.9,
+     "p95": 5.18
+    },
+    "work": {
+     "p50": 13.28,
+     "p95": 20.68
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 17.2,
+     "p95": 25.77
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.37,
+    "p95": 3.27,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "export",
+   "concurrent_users": 1,
+   "containers": {
+    "helios-app-1": {
+     "samples": 1,
+     "cpu_percent_mean": 72.6,
+     "cpu_percent_max": 72.6,
+     "memory_mib_max": 296.1
+    },
+    "helios-db-1": {
+     "samples": 1,
+     "cpu_percent_mean": 11.2,
+     "cpu_percent_max": 11.2,
+     "memory_mib_max": 82.5
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 200,
+   "ok": 200,
+   "wall_seconds": 11.425,
+   "throughput_per_second": 17.51,
+   "statuses": {
+    "200": 200
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 46.54,
+    "p95": 54.73,
+    "p99": 61.96,
+    "mean": 46.73,
+    "max": 116.51
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.1,
+     "p95": 0.15
+    },
+    "queue": {
+     "p50": 0.22,
+     "p95": 0.32
+    },
+    "pool": {
+     "p50": 0.04,
+     "p95": 0.05
+    },
+    "db": {
+     "p50": 17.11,
+     "p95": 21.38
+    },
+    "work": {
+     "p50": 25.81,
+     "p95": 31.71
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.06
+    },
+    "total": {
+     "p50": 43.81,
+     "p95": 51.62
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.69,
+    "p95": 3.53,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "import",
+   "concurrent_users": 1,
+   "containers": {
+    "helios-app-1": {
+     "samples": 4,
+     "cpu_percent_mean": 54.3,
+     "cpu_percent_max": 56.1,
+     "memory_mib_max": 296.6
+    },
+    "helios-db-1": {
+     "samples": 4,
+     "cpu_percent_mean": 26.2,
+     "cpu_percent_max": 33.2,
+     "memory_mib_max": 87.9
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 1000,
+   "ok": 1000,
+   "wall_seconds": 4.51,
+   "throughput_per_second": 221.74,
+   "statuses": {
+    "200": 1000
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 36.65,
+    "p95": 69.1,
+    "p99": 81.17,
+    "mean": 39.66,
+    "max": 111.86
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.01,
+     "p95": 0.04
+    },
+    "queue": {
+     "p50": 0.26,
+     "p95": 1.93
+    },
+    "pool": {
+     "p50": 0.03,
+     "p95": 0.07
+    },
+    "db": {
+     "p50": 10.62,
+     "p95": 22.89
+    },
+    "work": {
+     "p50": 1.81,
+     "p95": 6.2
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 13.69,
+     "p95": 28.42
+    }
+   },
+   "outside_server_ms": {
+    "p50": 21.4,
+    "p95": 53.06,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "open",
+   "concurrent_users": 10,
+   "containers": {
+    "helios-app-1": {
+     "samples": 1,
+     "cpu_percent_mean": 78.2,
+     "cpu_percent_max": 78.2,
+     "memory_mib_max": 303.7
+    },
+    "helios-db-1": {
+     "samples": 1,
+     "cpu_percent_mean": 114.9,
+     "cpu_percent_max": 114.9,
+     "memory_mib_max": 105.1
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 1000,
+   "ok": 1000,
+   "wall_seconds": 3.389,
+   "throughput_per_second": 295.04,
+   "statuses": {
+    "200": 1000
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 33.05,
+    "p95": 47.56,
+    "p99": 54.33,
+    "mean": 33.3,
+    "max": 64.24
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.08,
+     "p95": 4.49
+    },
+    "queue": {
+     "p50": 0.86,
+     "p95": 4.73
+    },
+    "pool": {
+     "p50": 0.03,
+     "p95": 0.06
+    },
+    "db": {
+     "p50": 11.36,
+     "p95": 21.94
+    },
+    "work": {
+     "p50": 11.79,
+     "p95": 21.14
+    },
+    "write": {
+     "p50": 0.19,
+     "p95": 0.33
+    },
+    "total": {
+     "p50": 26.55,
+     "p95": 40.24
+    }
+   },
+   "outside_server_ms": {
+    "p50": 5.83,
+    "p95": 13.21,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "search",
+   "concurrent_users": 10,
+   "containers": {
+    "helios-app-1": {
+     "samples": 1,
+     "cpu_percent_mean": 111.3,
+     "cpu_percent_max": 111.3,
+     "memory_mib_max": 304.3
+    },
+    "helios-db-1": {
+     "samples": 1,
+     "cpu_percent_mean": 112.7,
+     "cpu_percent_max": 112.7,
+     "memory_mib_max": 105.2
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 1000,
+   "ok": 1000,
+   "wall_seconds": 5.65,
+   "throughput_per_second": 177.0,
+   "statuses": {
+    "200": 1000
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 45.41,
+    "p95": 72.3,
+    "p99": 85.14,
+    "mean": 47.17,
+    "max": 149.03
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.08,
+     "p95": 2.73
+    },
+    "queue": {
+     "p50": 0.43,
+     "p95": 3.31
+    },
+    "pool": {
+     "p50": 0.03,
+     "p95": 0.06
+    },
+    "db": {
+     "p50": 30.18,
+     "p95": 46.66
+    },
+    "work": {
+     "p50": 8.38,
+     "p95": 21.71
+    },
+    "write": {
+     "p50": 0.05,
+     "p95": 0.1
+    },
+    "total": {
+     "p50": 41.05,
+     "p95": 65.28
+    }
+   },
+   "outside_server_ms": {
+    "p50": 3.64,
+    "p95": 9.58,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "save",
+   "concurrent_users": 10,
+   "containers": {
+    "helios-app-1": {
+     "samples": 1,
+     "cpu_percent_mean": 128.5,
+     "cpu_percent_max": 128.5,
+     "memory_mib_max": 308.2
+    },
+    "helios-db-1": {
+     "samples": 1,
+     "cpu_percent_mean": 173.4,
+     "cpu_percent_max": 173.4,
+     "memory_mib_max": 143.8
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 1000,
+   "ok": 1000,
+   "wall_seconds": 10.474,
+   "throughput_per_second": 95.47,
+   "statuses": {
+    "200": 1000
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 99.69,
+    "p95": 153.82,
+    "p99": 192.06,
+    "mean": 103.3,
+    "max": 222.61
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.02,
+     "p95": 0.91
+    },
+    "queue": {
+     "p50": 0.78,
+     "p95": 6.56
+    },
+    "pool": {
+     "p50": 0.04,
+     "p95": 0.06
+    },
+    "db": {
+     "p50": 28.06,
+     "p95": 47.02
+    },
+    "work": {
+     "p50": 61.72,
+     "p95": 108.44
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.06
+    },
+    "total": {
+     "p50": 93.23,
+     "p95": 145.09
+    }
+   },
+   "outside_server_ms": {
+    "p50": 6.16,
+    "p95": 15.84,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "export",
+   "concurrent_users": 10,
+   "containers": {
+    "helios-app-1": {
+     "samples": 4,
+     "cpu_percent_mean": 174.3,
+     "cpu_percent_max": 194.6,
+     "memory_mib_max": 309.4
+    },
+    "helios-db-1": {
+     "samples": 4,
+     "cpu_percent_mean": 62.3,
+     "cpu_percent_max": 172.8,
+     "memory_mib_max": 162.2
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 1000,
+   "ok": 1000,
+   "wall_seconds": 23.961,
+   "throughput_per_second": 41.73,
+   "statuses": {
+    "200": 1000
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 197.11,
+    "p95": 287.45,
+    "p99": 330.62,
+    "mean": 199.68,
+    "max": 396.36
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.1,
+     "p95": 1.15
+    },
+    "queue": {
+     "p50": 0.5,
+     "p95": 4.93
+    },
+    "pool": {
+     "p50": 0.05,
+     "p95": 0.09
+    },
+    "db": {
+     "p50": 36.59,
+     "p95": 55.41
+    },
+    "work": {
+     "p50": 150.62,
+     "p95": 232.37
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 191.06,
+     "p95": 280.46
+    }
+   },
+   "outside_server_ms": {
+    "p50": 5.23,
+    "p95": 13.24,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "import",
+   "concurrent_users": 10,
+   "containers": {
+    "helios-app-1": {
+     "samples": 8,
+     "cpu_percent_mean": 171.3,
+     "cpu_percent_max": 176.5,
+     "memory_mib_max": 310.1
+    },
+    "helios-db-1": {
+     "samples": 8,
+     "cpu_percent_mean": 71.2,
+     "cpu_percent_max": 74.8,
+     "memory_mib_max": 189.6
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 1000,
+   "ok": 1000,
+   "wall_seconds": 4.667,
+   "throughput_per_second": 214.27,
+   "statuses": {
+    "200": 1000
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 157.65,
+    "p95": 402.17,
+    "p99": 534.21,
+    "mean": 181.98,
+    "max": 828.12
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.01,
+     "p95": 0.07
+    },
+    "queue": {
+     "p50": 0.28,
+     "p95": 2.99
+    },
+    "pool": {
+     "p50": 0.03,
+     "p95": 0.08
+    },
+    "db": {
+     "p50": 10.37,
+     "p95": 24.21
+    },
+    "work": {
+     "p50": 1.77,
+     "p95": 7.75
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 13.02,
+     "p95": 32.91
+    }
+   },
+   "outside_server_ms": {
+    "p50": 141.68,
+    "p95": 386.09,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "open",
+   "concurrent_users": 50,
+   "containers": {
+    "helios-app-1": {
+     "samples": 1,
+     "cpu_percent_mean": 74.7,
+     "cpu_percent_max": 74.7,
+     "memory_mib_max": 316.7
+    },
+    "helios-db-1": {
+     "samples": 1,
+     "cpu_percent_mean": 86.1,
+     "cpu_percent_max": 86.1,
+     "memory_mib_max": 199.6
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 1000,
+   "ok": 1000,
+   "wall_seconds": 4.128,
+   "throughput_per_second": 242.22,
+   "statuses": {
+    "200": 1000
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 205.99,
+    "p95": 261.27,
+    "p99": 294.19,
+    "mean": 201.14,
+    "max": 336.38
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.08,
+     "p95": 4.47
+    },
+    "queue": {
+     "p50": 13.46,
+     "p95": 44.45
+    },
+    "pool": {
+     "p50": 85.09,
+     "p95": 144.0
+    },
+    "db": {
+     "p50": 35.13,
+     "p95": 60.2
+    },
+    "work": {
+     "p50": 37.75,
+     "p95": 69.11
+    },
+    "write": {
+     "p50": 0.2,
+     "p95": 0.34
+    },
+    "total": {
+     "p50": 179.66,
+     "p95": 238.17
+    }
+   },
+   "outside_server_ms": {
+    "p50": 24.82,
+    "p95": 61.79,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "search",
+   "concurrent_users": 50,
+   "containers": {
+    "helios-app-1": {
+     "samples": 1,
+     "cpu_percent_mean": 180.1,
+     "cpu_percent_max": 180.1,
+     "memory_mib_max": 341.4
+    },
+    "helios-db-1": {
+     "samples": 1,
+     "cpu_percent_mean": 35.3,
+     "cpu_percent_max": 35.3,
+     "memory_mib_max": 207.2
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 1000,
+   "ok": 1000,
+   "wall_seconds": 6.314,
+   "throughput_per_second": 158.38,
+   "statuses": {
+    "200": 1000
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 258.61,
+    "p95": 342.49,
+    "p99": 401.87,
+    "mean": 248.56,
+    "max": 470.79
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.08,
+     "p95": 3.6
+    },
+    "queue": {
+     "p50": 2.08,
+     "p95": 12.6
+    },
+    "pool": {
+     "p50": 157.32,
+     "p95": 219.28
+    },
+    "db": {
+     "p50": 57.22,
+     "p95": 93.94
+    },
+    "work": {
+     "p50": 22.59,
+     "p95": 58.23
+    },
+    "write": {
+     "p50": 0.06,
+     "p95": 0.11
+    },
+    "total": {
+     "p50": 248.24,
+     "p95": 332.18
+    }
+   },
+   "outside_server_ms": {
+    "p50": 8.35,
+    "p95": 23.81,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "save",
+   "concurrent_users": 50,
+   "containers": {
+    "helios-app-1": {
+     "samples": 2,
+     "cpu_percent_mean": 114.7,
+     "cpu_percent_max": 128.8,
+     "memory_mib_max": 345.0
+    },
+    "helios-db-1": {
+     "samples": 2,
+     "cpu_percent_mean": 125.3,
+     "cpu_percent_max": 198.5,
+     "memory_mib_max": 219.8
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 1000,
+   "ok": 1000,
+   "wall_seconds": 12.508,
+   "throughput_per_second": 79.95,
+   "statuses": {
+    "200": 1000
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 613.79,
+    "p95": 758.92,
+    "p99": 808.1,
+    "mean": 608.94,
+    "max": 875.15
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.02,
+     "p95": 1.43
+    },
+    "queue": {
+     "p50": 1.61,
+     "p95": 12.53
+    },
+    "pool": {
+     "p50": 398.79,
+     "p95": 510.19
+    },
+    "db": {
+     "p50": 56.08,
+     "p95": 97.22
+    },
+    "work": {
+     "p50": 137.93,
+     "p95": 217.28
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 601.77,
+     "p95": 747.58
+    }
+   },
+   "outside_server_ms": {
+    "p50": 9.35,
+    "p95": 28.84,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "export",
+   "concurrent_users": 50,
+   "containers": {
+    "helios-app-1": {
+     "samples": 4,
+     "cpu_percent_mean": 195.5,
+     "cpu_percent_max": 196.8,
+     "memory_mib_max": 351.1
+    },
+    "helios-db-1": {
+     "samples": 4,
+     "cpu_percent_mean": 22.2,
+     "cpu_percent_max": 23.8,
+     "memory_mib_max": 224.1
+    }
+   },
+   "unexpected_errors": 0
+  },
+  {
+   "n": 1000,
+   "ok": 998,
+   "wall_seconds": 25.044,
+   "throughput_per_second": 39.85,
+   "statuses": {
+    "200": 998,
+    "429": 2
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 1212.6,
+    "p95": 1363.44,
+    "p99": 1404.24,
+    "mean": 1179.75,
+    "max": 1469.46
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.1,
+     "p95": 1.16
+    },
+    "queue": {
+     "p50": 0.53,
+     "p95": 5.93
+    },
+    "pool": {
+     "p50": 0.05,
+     "p95": 0.1
+    },
+    "db": {
+     "p50": 38.72,
+     "p95": 59.69
+    },
+    "work": {
+     "p50": 1162.59,
+     "p95": 1310.14
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 1205.93,
+     "p95": 1354.29
+    }
+   },
+   "outside_server_ms": {
+    "p50": 5.78,
+    "p95": 14.58,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "import",
+   "concurrent_users": 50,
+   "containers": {
+    "helios-app-1": {
+     "samples": 8,
+     "cpu_percent_mean": 166.0,
+     "cpu_percent_max": 173.2,
+     "memory_mib_max": 354.2
+    },
+    "helios-db-1": {
+     "samples": 8,
+     "cpu_percent_mean": 70.2,
+     "cpu_percent_max": 82.3,
+     "memory_mib_max": 243.4
+    }
+   },
+   "unexpected_errors": 0
+  }
+ ],
+ "sizes": [
+  {
+   "n": 20,
+   "ok": 20,
+   "wall_seconds": 0.947,
+   "throughput_per_second": 21.13,
+   "statuses": {
+    "200": 20
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 46.54,
+    "p95": 61.75,
+    "p99": 63.14,
+    "mean": 47.33,
+    "max": 63.48
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.09,
+     "p95": 0.14
+    },
+    "queue": {
+     "p50": 0.2,
+     "p95": 0.41
+    },
+    "pool": {
+     "p50": 0.03,
+     "p95": 0.06
+    },
+    "db": {
+     "p50": 17.23,
+     "p95": 23.99
+    },
+    "work": {
+     "p50": 24.72,
+     "p95": 32.97
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 43.84,
+     "p95": 59.06
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.52,
+    "p95": 3.57,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "import",
+   "targets": 20,
+   "upload_bytes": 2210
+  },
+  {
+   "n": 20,
+   "ok": 20,
+   "wall_seconds": 0.201,
+   "throughput_per_second": 99.4,
+   "statuses": {
+    "200": 20
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 10.04,
+    "p95": 12.44,
+    "p99": 13.58,
+    "mean": 10.06,
+    "max": 13.87
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.01,
+     "p95": 0.03
+    },
+    "queue": {
+     "p50": 0.22,
+     "p95": 0.35
+    },
+    "pool": {
+     "p50": 0.04,
+     "p95": 0.07
+    },
+    "db": {
+     "p50": 5.72,
+     "p95": 8.04
+    },
+    "work": {
+     "p50": 1.29,
+     "p95": 1.66
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.04
+    },
+    "total": {
+     "p50": 7.59,
+     "p95": 10.11
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.23,
+    "p95": 2.82,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "open_first",
+   "targets": 20,
+   "upload_bytes": 2210
+  },
+  {
+   "n": 60,
+   "ok": 60,
+   "wall_seconds": 0.599,
+   "throughput_per_second": 100.23,
+   "statuses": {
+    "200": 60
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 9.74,
+    "p95": 12.63,
+    "p99": 13.89,
+    "mean": 9.98,
+    "max": 14.51
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.01,
+     "p95": 0.02
+    },
+    "queue": {
+     "p50": 0.22,
+     "p95": 0.39
+    },
+    "pool": {
+     "p50": 0.03,
+     "p95": 0.06
+    },
+    "db": {
+     "p50": 5.86,
+     "p95": 7.66
+    },
+    "work": {
+     "p50": 1.25,
+     "p95": 1.53
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.04
+    },
+    "total": {
+     "p50": 7.45,
+     "p95": 10.5
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.22,
+    "p95": 2.62,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "open",
+   "targets": 20,
+   "upload_bytes": 2210
+  },
+  {
+   "n": 20,
+   "ok": 20,
+   "wall_seconds": 0.372,
+   "throughput_per_second": 53.82,
+   "statuses": {
+    "200": 20
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 18.55,
+    "p95": 24.68,
+    "p99": 24.75,
+    "mean": 18.58,
+    "max": 24.77
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.09,
+     "p95": 0.23
+    },
+    "queue": {
+     "p50": 0.21,
+     "p95": 0.26
+    },
+    "pool": {
+     "p50": 0.03,
+     "p95": 0.04
+    },
+    "db": {
+     "p50": 11.64,
+     "p95": 17.06
+    },
+    "work": {
+     "p50": 3.37,
+     "p95": 4.2
+    },
+    "write": {
+     "p50": 0.07,
+     "p95": 0.14
+    },
+    "total": {
+     "p50": 15.61,
+     "p95": 20.78
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.18,
+    "p95": 4.03,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "save",
+   "targets": 20,
+   "upload_bytes": 2210
+  },
+  {
+   "n": 20,
+   "ok": 20,
+   "wall_seconds": 0.413,
+   "throughput_per_second": 48.37,
+   "statuses": {
+    "200": 20
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 19.62,
+    "p95": 25.11,
+    "p99": 28.14,
+    "mean": 20.67,
+    "max": 28.9
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.01,
+     "p95": 0.02
+    },
+    "queue": {
+     "p50": 0.22,
+     "p95": 0.32
+    },
+    "pool": {
+     "p50": 0.03,
+     "p95": 0.07
+    },
+    "db": {
+     "p50": 3.86,
+     "p95": 5.97
+    },
+    "work": {
+     "p50": 13.27,
+     "p95": 18.06
+    },
+    "write": {
+     "p50": 0.03,
+     "p95": 0.04
+    },
+    "total": {
+     "p50": 17.59,
+     "p95": 22.51
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.18,
+    "p95": 2.6,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "export",
+   "targets": 20,
+   "upload_bytes": 2210
+  },
+  {
+   "n": 20,
+   "ok": 20,
+   "wall_seconds": 5.264,
+   "throughput_per_second": 3.8,
+   "statuses": {
+    "200": 20
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 275.79,
+    "p95": 311.33,
+    "p99": 361.62,
+    "mean": 263.2,
+    "max": 374.2
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.15,
+     "p95": 0.21
+    },
+    "queue": {
+     "p50": 0.21,
+     "p95": 0.33
+    },
+    "pool": {
+     "p50": 0.04,
+     "p95": 0.08
+    },
+    "db": {
+     "p50": 54.17,
+     "p95": 64.81
+    },
+    "work": {
+     "p50": 217.54,
+     "p95": 248.49
+    },
+    "write": {
+     "p50": 0.04,
+     "p95": 0.1
+    },
+    "total": {
+     "p50": 270.47,
+     "p95": 307.82
+    }
+   },
+   "outside_server_ms": {
+    "p50": 4.13,
+    "p95": 5.41,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "import",
+   "targets": 200,
+   "upload_bytes": 20253
+  },
+  {
+   "n": 20,
+   "ok": 20,
+   "wall_seconds": 0.695,
+   "throughput_per_second": 28.8,
+   "statuses": {
+    "200": 20
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 34.18,
+    "p95": 40.1,
+    "p99": 42.01,
+    "mean": 34.73,
+    "max": 42.48
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.02,
+     "p95": 0.04
+    },
+    "queue": {
+     "p50": 0.24,
+     "p95": 0.52
+    },
+    "pool": {
+     "p50": 0.05,
+     "p95": 0.06
+    },
+    "db": {
+     "p50": 26.64,
+     "p95": 32.72
+    },
+    "work": {
+     "p50": 3.08,
+     "p95": 3.94
+    },
+    "write": {
+     "p50": 0.04,
+     "p95": 0.07
+    },
+    "total": {
+     "p50": 30.06,
+     "p95": 36.34
+    }
+   },
+   "outside_server_ms": {
+    "p50": 3.74,
+    "p95": 4.84,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "open_first",
+   "targets": 200,
+   "upload_bytes": 20253
+  },
+  {
+   "n": 60,
+   "ok": 60,
+   "wall_seconds": 2.268,
+   "throughput_per_second": 26.45,
+   "statuses": {
+    "200": 60
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 37.05,
+    "p95": 45.23,
+    "p99": 69.07,
+    "mean": 37.8,
+    "max": 85.59
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.02,
+     "p95": 0.04
+    },
+    "queue": {
+     "p50": 0.28,
+     "p95": 0.48
+    },
+    "pool": {
+     "p50": 0.05,
+     "p95": 0.09
+    },
+    "db": {
+     "p50": 28.09,
+     "p95": 34.45
+    },
+    "work": {
+     "p50": 3.23,
+     "p95": 4.12
+    },
+    "write": {
+     "p50": 0.04,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 31.72,
+     "p95": 38.48
+    }
+   },
+   "outside_server_ms": {
+    "p50": 4.2,
+    "p95": 5.46,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "open",
+   "targets": 200,
+   "upload_bytes": 20253
+  },
+  {
+   "n": 20,
+   "ok": 20,
+   "wall_seconds": 1.046,
+   "throughput_per_second": 19.13,
+   "statuses": {
+    "200": 20
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 53.55,
+    "p95": 60.22,
+    "p99": 61.18,
+    "mean": 52.28,
+    "max": 61.41
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.12,
+     "p95": 0.19
+    },
+    "queue": {
+     "p50": 0.29,
+     "p95": 0.37
+    },
+    "pool": {
+     "p50": 0.06,
+     "p95": 0.14
+    },
+    "db": {
+     "p50": 44.9,
+     "p95": 50.29
+    },
+    "work": {
+     "p50": 4.67,
+     "p95": 6.25
+    },
+    "write": {
+     "p50": 0.1,
+     "p95": 0.15
+    },
+    "total": {
+     "p50": 49.98,
+     "p95": 55.51
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.99,
+    "p95": 5.96,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "save",
+   "targets": 200,
+   "upload_bytes": 20253
+  },
+  {
+   "n": 20,
+   "ok": 20,
+   "wall_seconds": 2.358,
+   "throughput_per_second": 8.48,
+   "statuses": {
+    "200": 20
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 114.17,
+    "p95": 172.93,
+    "p99": 226.71,
+    "mean": 117.88,
+    "max": 240.16
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.02,
+     "p95": 0.05
+    },
+    "queue": {
+     "p50": 0.25,
+     "p95": 0.38
+    },
+    "pool": {
+     "p50": 0.05,
+     "p95": 0.07
+    },
+    "db": {
+     "p50": 4.68,
+     "p95": 6.15
+    },
+    "work": {
+     "p50": 104.49,
+     "p95": 164.35
+    },
+    "write": {
+     "p50": 0.04,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 110.55,
+     "p95": 169.62
+    }
+   },
+   "outside_server_ms": {
+    "p50": 3.72,
+    "p95": 5.87,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "export",
+   "targets": 200,
+   "upload_bytes": 20253
+  },
+  {
+   "n": 5,
+   "ok": 5,
+   "wall_seconds": 5.954,
+   "throughput_per_second": 0.84,
+   "statuses": {
+    "200": 5
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 1183.84,
+    "p95": 1291.98,
+    "p99": 1292.46,
+    "mean": 1190.79,
+    "max": 1292.58
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.32,
+     "p95": 0.39
+    },
+    "queue": {
+     "p50": 0.27,
+     "p95": 0.35
+    },
+    "pool": {
+     "p50": 0.05,
+     "p95": 0.05
+    },
+    "db": {
+     "p50": 251.5,
+     "p95": 285.08
+    },
+    "work": {
+     "p50": 959.75,
+     "p95": 1019.33
+    },
+    "write": {
+     "p50": 0.04,
+     "p95": 0.06
+    },
+    "total": {
+     "p50": 1173.83,
+     "p95": 1276.91
+    }
+   },
+   "outside_server_ms": {
+    "p50": 12.16,
+    "p95": 15.07,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "import",
+   "targets": 1000,
+   "upload_bytes": 100212
+  },
+  {
+   "n": 5,
+   "ok": 5,
+   "wall_seconds": 0.667,
+   "throughput_per_second": 7.5,
+   "statuses": {
+    "200": 5
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 119.42,
+    "p95": 166.08,
+    "p99": 169.09,
+    "mean": 133.4,
+    "max": 169.84
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.01,
+     "p95": 0.02
+    },
+    "queue": {
+     "p50": 0.23,
+     "p95": 0.3
+    },
+    "pool": {
+     "p50": 0.05,
+     "p95": 0.05
+    },
+    "db": {
+     "p50": 99.87,
+     "p95": 142.77
+    },
+    "work": {
+     "p50": 9.91,
+     "p95": 11.53
+    },
+    "write": {
+     "p50": 0.04,
+     "p95": 0.05
+    },
+    "total": {
+     "p50": 110.1,
+     "p95": 154.5
+    }
+   },
+   "outside_server_ms": {
+    "p50": 8.41,
+    "p95": 11.76,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "open_first",
+   "targets": 1000,
+   "upload_bytes": 100212
+  },
+  {
+   "n": 15,
+   "ok": 15,
+   "wall_seconds": 1.909,
+   "throughput_per_second": 7.86,
+   "statuses": {
+    "200": 15
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 129.23,
+    "p95": 141.37,
+    "p99": 142.19,
+    "mean": 127.27,
+    "max": 142.39
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.02,
+     "p95": 0.02
+    },
+    "queue": {
+     "p50": 0.28,
+     "p95": 0.39
+    },
+    "pool": {
+     "p50": 0.05,
+     "p95": 0.07
+    },
+    "db": {
+     "p50": 108.11,
+     "p95": 118.07
+    },
+    "work": {
+     "p50": 10.4,
+     "p95": 12.23
+    },
+    "write": {
+     "p50": 0.04,
+     "p95": 0.08
+    },
+    "total": {
+     "p50": 120.46,
+     "p95": 130.09
+    }
+   },
+   "outside_server_ms": {
+    "p50": 9.22,
+    "p95": 11.74,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "open",
+   "targets": 1000,
+   "upload_bytes": 100212
+  },
+  {
+   "n": 5,
+   "ok": 5,
+   "wall_seconds": 0.874,
+   "throughput_per_second": 5.72,
+   "statuses": {
+    "200": 5
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 176.99,
+    "p95": 189.25,
+    "p99": 190.77,
+    "mean": 174.86,
+    "max": 191.15
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.11,
+     "p95": 0.14
+    },
+    "queue": {
+     "p50": 0.24,
+     "p95": 0.26
+    },
+    "pool": {
+     "p50": 0.05,
+     "p95": 0.06
+    },
+    "db": {
+     "p50": 166.89,
+     "p95": 178.94
+    },
+    "work": {
+     "p50": 6.55,
+     "p95": 8.1
+    },
+    "write": {
+     "p50": 0.07,
+     "p95": 0.11
+    },
+    "total": {
+     "p50": 173.13,
+     "p95": 185.98
+    }
+   },
+   "outside_server_ms": {
+    "p50": 2.74,
+    "p95": 3.77,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "save",
+   "targets": 1000,
+   "upload_bytes": 100212
+  },
+  {
+   "n": 5,
+   "ok": 5,
+   "wall_seconds": 2.524,
+   "throughput_per_second": 1.98,
+   "statuses": {
+    "200": 5
+   },
+   "incorrect": 0,
+   "ms": {
+    "p50": 456.54,
+    "p95": 605.34,
+    "p99": 614.64,
+    "mean": 504.85,
+    "max": 616.97
+   },
+   "server_ms": {
+    "recv": {
+     "p50": 0.01,
+     "p95": 0.02
+    },
+    "queue": {
+     "p50": 0.24,
+     "p95": 0.35
+    },
+    "pool": {
+     "p50": 0.05,
+     "p95": 0.07
+    },
+    "db": {
+     "p50": 5.64,
+     "p95": 6.65
+    },
+    "work": {
+     "p50": 442.21,
+     "p95": 590.94
+    },
+    "write": {
+     "p50": 0.05,
+     "p95": 0.11
+    },
+    "total": {
+     "p50": 449.62,
+     "p95": 596.87
+    }
+   },
+   "outside_server_ms": {
+    "p50": 7.48,
+    "p95": 8.53,
+    "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+   },
+   "endpoint": "export",
+   "targets": 1000,
+   "upload_bytes": 100212
+  }
+ ],
+ "refused": [
+  {
+   "targets": 1001,
+   "why": "one target over the documented limit",
+   "status": 422,
+   "ms": 14.35,
+   "stored": false
+  },
+  {
+   "targets": 5000,
+   "why": "five times the limit",
+   "status": 422,
+   "ms": 30.02,
+   "stored": false
+  },
+  {
+   "upload_bytes": 6291486,
+   "why": "larger than the request limit",
+   "status": 413,
+   "ms": 19.37,
+   "stored": false
+  }
+ ],
+ "first_pass_over_queries": {
+  "n": 128,
+  "ok": 128,
+  "wall_seconds": 1.029,
+  "throughput_per_second": 124.36,
+  "statuses": {
+   "200": 128
+  },
+  "incorrect": 0,
+  "ms": {
+   "p50": 7.83,
+   "p95": 10.98,
+   "p99": 12.06,
+   "mean": 8.04,
+   "max": 14.57
+  },
+  "server_ms": {
+   "recv": {
+    "p50": 0.06,
+    "p95": 0.11
+   },
+   "queue": {
+    "p50": 0.18,
+    "p95": 0.28
+   },
+   "pool": {
+    "p50": 0.03,
+    "p95": 0.05
+   },
+   "db": {
+    "p50": 2.02,
+    "p95": 2.99
+   },
+   "work": {
+    "p50": 3.37,
+    "p95": 5.07
+   },
+   "write": {
+    "p50": 0.17,
+    "p95": 0.3
+   },
+   "total": {
+    "p50": 5.96,
+    "p95": 8.47
+   }
+  },
+  "outside_server_ms": {
+   "p50": 1.76,
+   "p95": 2.48,
+   "note": "client time minus server total: loopback network, HTTP framing, client JSON"
+  },
+  "first_request_ms": 10.98
+ },
+ "search_is_deterministic": true,
+ "cases_wrong_after_load": 0,
+ "cases_left_by_refused_uploads": 0,
+ "goals_at_10_users_20_targets": [
+  {
+   "endpoint": "open",
+   "goal_p95_ms": 300,
+   "measured_p95_ms": 69.1,
+   "met": true
+  },
+  {
+   "endpoint": "search",
+   "goal_p95_ms": 300,
+   "measured_p95_ms": 47.56,
+   "met": true
+  },
+  {
+   "endpoint": "save",
+   "goal_p95_ms": 500,
+   "measured_p95_ms": 72.3,
+   "met": true
+  }
+ ],
+ "totals": {
+  "requests": 11000,
+  "unexpected_errors": 0,
+  "unexpected_error_rate": 0.0,
+  "backpressure_429": 2,
+  "incorrect_answers": 0
+ },
+ "finished": "2026-12-18T20:37:47Z"
+}

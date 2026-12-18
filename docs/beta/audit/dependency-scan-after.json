@@ -1,0 +1,98 @@
+{
+ "tool": "pip-audit",
+ "requirements": "hosted/requirements.txt after the upgrade",
+ "packages_checked": 18,
+ "packages": [
+  {
+   "name": "numpy",
+   "version": "1.26.4",
+   "advisories": []
+  },
+  {
+   "name": "starlette",
+   "version": "1.11.0",
+   "advisories": []
+  },
+  {
+   "name": "uvicorn",
+   "version": "0.35.0",
+   "advisories": []
+  },
+  {
+   "name": "psycopg",
+   "version": "3.2.9",
+   "advisories": []
+  },
+  {
+   "name": "pyjwt",
+   "version": "2.15.1",
+   "advisories": []
+  },
+  {
+   "name": "cryptography",
+   "version": "51.0.1",
+   "advisories": []
+  },
+  {
+   "name": "httpx",
+   "version": "0.28.1",
+   "advisories": []
+  },
+  {
+   "name": "psycopg-binary",
+   "version": "3.2.9",
+   "advisories": []
+  },
+  {
+   "name": "anyio",
+   "version": "4.16.0",
+   "advisories": []
+  },
+  {
+   "name": "httpcore",
+   "version": "1.0.9",
+   "advisories": []
+  },
+  {
+   "name": "cffi",
+   "version": "2.1.1",
+   "advisories": []
+  },
+  {
+   "name": "click",
+   "version": "8.5.1",
+   "advisories": []
+  },
+  {
+   "name": "h11",
+   "version": "0.16.0",
+   "advisories": []
+  },
+  {
+   "name": "idna",
+   "version": "3.22",
+   "advisories": []
+  },
+  {
+   "name": "typing-extensions",
+   "version": "4.16.0",
+   "advisories": []
+  },
+  {
+   "name": "certifi",
+   "version": "2026.11.20",
+   "advisories": []
+  },
+  {
+   "name": "psycopg-pool",
+   "version": "3.3.4",
+   "advisories": []
+  },
+  {
+   "name": "pycparser",
+   "version": "3.12",
+   "advisories": []
+  }
+ ],
+ "packages_with_advisories": 0
+}
