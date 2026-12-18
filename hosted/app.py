@@ -6,6 +6,7 @@ and freezing are the engine's; this file only decides who may call them and on w
 """
 import asyncio
 import contextlib
+import html
 import json
 import secrets
 import threading
@@ -466,7 +467,7 @@ def idp_authorize(ctx):
         code = idp.issue_code(q["user"], q.get("nonce", ""), q.get("code_challenge", ""), q["redirect_uri"])
         return RedirectResponse(f"{q['redirect_uri']}?code={quote(code)}&state={quote(q.get('state', ''))}", 303)
     nonce = secrets.token_urlsafe(16)
-    keep = "".join(f'<input type="hidden" name="{k}" value="{quote(q.get(k, ""), safe="")}">'
+    keep = "".join(f'<input type="hidden" name="{k}" value="{html.escape(q.get(k, ""), quote=True)}">'
                    for k in ("client_id", "redirect_uri", "state", "nonce", "code_challenge"))
     people = "".join(f'<button name="user" value="{k}">{v["name"]} &lt;{v["email"]}&gt;</button>'
                      for k, v in devidp.USERS.items())

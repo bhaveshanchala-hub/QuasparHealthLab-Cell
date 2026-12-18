@@ -49,6 +49,7 @@ if(demo){
 // ---------------------------------------------------------------- hooks the Studio script calls
 H.onFail=err=>{
  if(err.status===401&&!demo){location.href='/auth/login';return true}
+ if(!demo&&!lab)return true;          // signed in without a workspace: the create/join panel is already open
  if(err.issues?.length){
   if(q('modal').open&&q('issueSlot')){q('issueSlot').innerHTML=`<div class="error" role="alert">${issueList(err)}</div>`;return true}
   if(!data){q('error').innerHTML=issueList(err);q('error').hidden=false;q('error').scrollIntoView({block:'nearest'});return true}
@@ -58,7 +59,7 @@ H.onFail=err=>{
 H.onCase=payload=>{
  state=payload.hosted||null;
  if(demo)return;
- q('actions').insertAdjacentHTML('afterbegin',btn('record','Case record','lock','outline'));
+ q('actions').insertAdjacentHTML('afterbegin',`<button class="outline" data-act="record" aria-label="Case record" title="Case record">${icon('lock',16)}<span class="wideOnly">Case record</span></button>`);
  q('whereText').innerHTML=`Hosted workspace<small>${safe(lab.name)} · ${state?.frozen?'frozen record':'draft'}</small>`;
 };
 H.onHome=()=>{state=null;if(!demo&&lab)q('whereText').innerHTML=`Hosted workspace<small>${safe(lab.name)}</small>`};

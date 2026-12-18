@@ -1,0 +1,104 @@
+name: hosted
+
+# The hosted service: its tests against a real PostgreSQL, the browser test, and the production container
+# started with one command and checked end to end. Synthetic data only. Nothing here deploys anything.
+on:
+  pull_request:
+    paths: ["hosted/**", "src/**", ".github/workflows/hosted.yml"]
+  push:
+    branches: [claude/helios-research-beta]
+    paths: ["hosted/**", "src/**", ".github/workflows/hosted.yml"]
+
+concurrency:
+  group: hosted-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  service:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-bookworm
+        env:
+          POSTGRES_PASSWORD: ci-only-postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      HELIOS_SUPERUSER_DATABASE_URL: postgresql://postgres:ci-only-postgres@127.0.0.1:5432/postgres
+      HELIOS_OWNER_PASSWORD: ci-only-owner-0123456789
+      HELIOS_APP_PASSWORD: ci-only-app-0123456789
+      HELIOS_WORKER_PASSWORD: ci-only-worker-0123456789
+      HELIOS_OPERATOR_PASSWORD: ci-only-operator-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the hosted requirements and the PostgreSQL 16 client
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r hosted/requirements.txt
+          pg_dump --version | grep -q " 16\." || (sudo apt-get update && sudo apt-get install -y postgresql-client-16)
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - name: Hosted workspace, tenancy and security tests
+        run: python hosted/tests/test_hosted.py
+      - name: Contribution, offline evaluation and promotion tests
+        run: python hosted/tests/test_pipeline.py
+      - name: Encrypted backup, restore and deletion replay
+        run: python hosted/tests/test_backup.py
+      - name: The desktop engine still passes with the hosted hook present
+        run: |
+          python tests/test_qhl_studio.py
+          python tests/test_studio_drafts.py
+          python tests/test_studio_research.py
+          python tests/test_studio_ranking.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm install --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Browser test of the public demonstration and two lab workspaces
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: python hosted/tests/run_browser.py
+
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the image from the committed files and start the stack with one command
+        run: |
+          python -m pip install numpy==1.26.4 httpx==0.28.1
+          PYTHON=python sh hosted/deploy/start-dev.sh
+      - name: The image holds no tests, pilot material, research records or private files
+        run: |
+          found=$(docker run --rm --entrypoint sh helios-hosted:local -c 'find /app \( -name "*pilot*" -o -name "test_*" -o -name "*.xlsx" -o -name "model.json" -o -name "workspace.py" -o -name "*.env" -o -name ".git" \) | head')
+          test -z "$found" || { echo "$found"; exit 1; }
+          test "$(docker run --rm --entrypoint id helios-hosted:local -u)" = "10001"
+      - name: End-to-end check over HTTP
+        run: python -m hosted.deploy.smoke http://127.0.0.1:8080
+      - name: Operator commands, monitor, backup and migration status inside the stack
+        working-directory: hosted/deploy
+        run: |
+          export HELIOS_BACKUP_KEY=$(python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())")
+          c="docker compose --env-file dev.env -f compose.yml -f compose.dev.yml run --rm -e HELIOS_BACKUP_KEY ops"
+          $c python -m hosted.cli check-config
+          $c python -m hosted.cli report
+          $c python -m hosted.backup create --dir /var/lib/helios/backups
+          $c python -m hosted.monitor --backups /var/lib/helios/backups
+          $c python -m hosted.migrate status
+      - name: Stop
+        if: always()
+        run: sh hosted/deploy/start-dev.sh down
