@@ -75,7 +75,11 @@ class LibraryStatus(unittest.TestCase):
         self.assertGreaterEqual(st["publications"], 1000)
         self.assertEqual(st["ranking_weight"], 0.0)
         self.assertIn("BM25", st["method"])
-        self.assertIn("95.2%", st["benchmark"])          # the measured retrieval number, not a claim of truth
+        # The earlier library's hit rate may be quoted only as the earlier library's, never as this one's.
+        self.assertFalse(st["accuracy_measured"])
+        self.assertIn("no accuracy benchmark scored by people", st["benchmark"])
+        self.assertIn("describes the earlier library, not this one", st["benchmark"])
+        self.assertLess(st["benchmark"].index("no accuracy benchmark"), st["benchmark"].index("95.2%"))
 
     def test_the_question_menu_needs_no_library(self):
         kinds = [q["kind"] for q in sr.menu()]

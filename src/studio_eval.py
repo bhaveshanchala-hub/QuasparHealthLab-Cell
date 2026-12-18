@@ -311,11 +311,13 @@ def retrieval_discrimination():
         ("off_topic_coverage", OrderedDict([("min", min(off_cov)), ("median", statistics.median(off_cov)),
                                             ("max", max(off_cov))])),
         ("separated", min(on_cov) > max(off_cov)),
-        ("held_out_benchmark", "Retrieval quality itself was measured once, on the committed held-out set "
-                               "experiments/evidence-library-1/benchmark.json: lexical search ranked a "
-                               "correct passage first for 95.2% of the 42 answerable questions, while the "
-                               "automatic verdict built on it was correct for 63.5% and never abstained. "
-                               "Studio therefore shows passages and does not answer."),
+        ("held_out_benchmark", "Retrieval quality has not been measured for the library searched here "
+                               "(library 2 has no benchmark scored by people). It was measured once for "
+                               "the earlier library, on experiments/evidence-library-1/benchmark.json: "
+                               "lexical search ranked a correct passage first for 95.2% of the 42 "
+                               "answerable questions, while the automatic verdict built on it was correct "
+                               "for 63.5% and never abstained. That figure is the earlier library's, not "
+                               "this one's. Studio therefore shows passages and does not answer."),
     ])
 
 

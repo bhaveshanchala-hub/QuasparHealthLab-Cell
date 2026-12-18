@@ -14,12 +14,16 @@ Three rules hold everywhere in this file:
    quote, citation, DOI/PMID, population, limitations and recorded contradictions. Helios does not write
    sentences about the biology.
 
-3. Helios does not answer the question itself. On the committed held-out retrieval benchmark
-   (experiments/evidence-library-1/benchmark.json, 63 questions, 42 answerable) lexical search put a
-   correct passage first for 95.2% of answerable questions, but the automatic verdict built on top of it
-   was right only 63.5% of the time and never abstained: it answered all 21 questions whose answer is not
-   in the library. So Studio shows the retrieved passages and the researcher reads them. It states how
-   closely each one matches and says plainly when nothing matches.
+3. Helios does not answer the question itself. On the committed held-out retrieval benchmark of the
+   EARLIER library (experiments/evidence-library-1/benchmark.json, 63 questions, 42 answerable) lexical
+   search put a correct passage first for 95.2% of answerable questions, but the automatic verdict built
+   on top of it was right only 63.5% of the time and never abstained: it answered all 21 questions whose
+   answer is not in the library. So Studio shows the retrieved passages and the researcher reads them. It
+   states how closely each one matches and says plainly when nothing matches.
+
+   That 95.2% is NOT the score of the library searched here. Library 2 has no benchmark scored by people
+   (experiments/evidence-library-2/key-policy.json refuses automated keys), so no accuracy figure is
+   stated for it anywhere.
 """
 import math
 import re
@@ -125,9 +129,12 @@ def library_status():
         ("method", "BM25 lexical search over verified claim statements"),
         ("method_note", "Lexical search only. The optional sentence encoder and the learned re-ranker are "
                         "not part of a clean installation, so Studio does not depend on them."),
-        ("benchmark", "On the committed held-out set (evidence-library-1, 63 questions) lexical search put "
-                      "a correct passage first for 95.2% of the 42 answerable questions. The automatic "
-                      "verdict layered on top was correct for 63.5% and never abstained, so Helios shows "
+        ("accuracy_measured", False),
+        ("benchmark", "This library (version 2) has no accuracy benchmark scored by people, so no accuracy "
+                      "figure is given for this search. An earlier, smaller library was scored on 63 "
+                      "questions: lexical search put a correct passage first for 95.2% of the 42 answerable "
+                      "ones. That figure describes the earlier library, not this one. The automatic verdict "
+                      "tried there was correct for 63.5% and never abstained, which is why Helios shows "
                       "passages instead of answering."),
         ("ranking_weight", 0.0),
         ("ranking_note", "Literature has no weight in how targets are ordered."),

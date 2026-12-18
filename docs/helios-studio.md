@@ -128,8 +128,11 @@ not measured). Each passage is shown with its own statement, quote, citation, DO
 release, study population, limitations, recorded contradictions, assay context and finding direction.
 
 Helios does not judge whether a passage supports the observation. On the committed held-out benchmark
-retrieval put a correct passage first for 95.2% of answerable questions while the automatic verdict on
-top of it was right only 63.5% of the time and never abstained — so the passages are shown and the
-researcher judges. Questions with no close match are declined rather than answered with weak matches.
+of the earlier library, retrieval put a correct passage first for 95.2% of answerable questions while
+the automatic verdict on top of it was right only 63.5% of the time and never abstained — so the
+passages are shown and the researcher judges. That figure belongs to the earlier library. The library
+searched now (version 2) has no benchmark scored by people, and no accuracy figure is claimed for it.
+A passage is listed as a match only when it matches the wording closely on its own; see
+[docs/beta/ACCURACY.md](beta/ACCURACY.md). Questions with no close match are declined rather than answered with weak matches.
 
 **Literature has no weight in the ordering of targets.** It is evidence to read, not a score.
