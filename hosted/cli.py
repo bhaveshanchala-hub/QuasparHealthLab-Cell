@@ -91,6 +91,10 @@ def run(args, settings):
                 raise ValueError("No such lab.")
             _audit(conn, "lab.data_class", "lab", args.lab, args.by, args.reason, lab=args.lab, state=args.value)
             _show({"ok": True, "lab": args.lab, "data_class": args.value})
+        elif args.command == "end-sessions":
+            ended = conn.execute("select core.end_all_sessions() as n").fetchone()["n"]
+            _audit(conn, "sessions.end_all", "sessions", "all", args.by, args.reason, count=ended)
+            _show({"ok": True, "sessions_ended": ended})
         elif args.command == "receipts":
             _show(conn.execute(
                 "select receipt_id, lab_id, synthetic, endpoint_dataset, state, purposes, received_at, review, "
@@ -137,6 +141,7 @@ def parser():
     c = named("lab-data-class", "lab")
     c.add_argument("value", choices=("real_authorized", "synthetic_only"))
     sub.add_parser("receipts").add_argument("--state", choices=("quarantined", "accepted", "rejected", "withdrawn"))
+    named("end-sessions")
     named("accept", "receipt")
     named("reject", "receipt")
     named("shadow", "model", reason=False)

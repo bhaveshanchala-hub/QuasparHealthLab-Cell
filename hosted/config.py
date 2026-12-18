@@ -54,6 +54,8 @@ class Settings:
     reviews: dict = field(default_factory=dict)
     contact_email: str = ""
     operator_name: str = ""
+    local_download_url: str = ""           # where this operator publishes Helios-Studio.zip; empty = not published
+    local_download_sha256: str = ""
     max_upload_bytes: int = 5 * 1024 * 1024
     max_targets: int = 1000
     max_body_bytes: int = 6 * 1024 * 1024
@@ -120,6 +122,16 @@ def problems(s):
                        "from HELIOS_SECRET_KEY so sessions can be rotated without breaking withdrawal)")
     if s.gate_model_promotion == "on" and not s.reviews.get("model_promotion"):
         out.append("HELIOS_GATE_MODEL_PROMOTION=on needs HELIOS_REVIEW_MODEL_PROMOTION")
+    if s.local_download_url and not s.local_download_url.startswith("https://") and (
+            s.production or not s.local_download_url.startswith("http://127.0.0.1")):
+        out.append("HELIOS_LOCAL_DOWNLOAD_URL must be an https:// address")
+    if any(c in s.local_download_url for c in "\"'<> \\"):
+        out.append("HELIOS_LOCAL_DOWNLOAD_URL contains a character that is not allowed in a link")
+    if s.local_download_sha256 and not (len(s.local_download_sha256) == 64
+                                        and all(c in "0123456789abcdef" for c in s.local_download_sha256)):
+        out.append("HELIOS_LOCAL_DOWNLOAD_SHA256 must be 64 lowercase hexadecimal characters")
+    if s.local_download_sha256 and not s.local_download_url:
+        out.append("HELIOS_LOCAL_DOWNLOAD_SHA256 is set without HELIOS_LOCAL_DOWNLOAD_URL")
     if s.production:
         if s.oidc_dev_fixture:
             out.append("the development sign-in fixture is refused in production")
@@ -163,6 +175,8 @@ def load(env=None):
                      for k in REVIEW_KEYS + ("contribution_program", "model_promotion")},
             contact_email=env.get("HELIOS_CONTACT_EMAIL", "").strip(),
             operator_name=env.get("HELIOS_OPERATOR_NAME", "").strip(),
+            local_download_url=env.get("HELIOS_LOCAL_DOWNLOAD_URL", "").strip(),
+            local_download_sha256=env.get("HELIOS_LOCAL_DOWNLOAD_SHA256", "").strip().lower(),
             max_upload_bytes=_number(env, "HELIOS_MAX_UPLOAD_BYTES", 5 * 1024 * 1024, 1024, 20 * 1024 * 1024),
             max_targets=_number(env, "HELIOS_MAX_TARGETS", 1000, 1, 1000),
             max_body_bytes=_number(env, "HELIOS_MAX_BODY_BYTES", 6 * 1024 * 1024, 1024, 24 * 1024 * 1024),

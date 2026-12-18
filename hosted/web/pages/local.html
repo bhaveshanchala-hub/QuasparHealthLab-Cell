@@ -1,15 +1,16 @@
 <h1>Run Helios on your own computer</h1>
 <p class="lede">The same Studio as a private application. Your files never leave your computer, it works offline, and it never sends a contribution.</p>
+{{local_download}}
 <h2>Windows</h2>
-<ol><li>Download <code>Helios-Studio.zip</code> from the project's release page and unzip it.</li>
-<li>Double-click <code>Start Helios.bat</code>.</li>
-<li>Your browser opens the Studio at an address that starts with <code>http://127.0.0.1</code>. Keep the small window open while you work.</li></ol>
+<ol><li>Unzip <code>Helios-Studio.zip</code> (right-click, Extract All).</li>
+<li>Open the folder and double-click <code>Start Helios.bat</code>.</li>
+<li>The Studio opens in your browser. Keep the small black window open while you work, and close it to stop.</li></ol>
 <h2>macOS</h2>
-<ol><li>Download <code>Helios-Studio.zip</code> and double-click it to unzip.</li>
-<li>Double-click <code>Start Helios.command</code>. The first time, right-click it and choose Open.</li>
-<li>Your browser opens the Studio. Keep the Terminal window open while you work.</li></ol>
-<h2>What you need</h2>
-<p>Python 3.12. The first start downloads one package, NumPy 1.26.4, if it is not already installed; after that the application works without a network connection.</p>
+<ol><li>Double-click <code>Helios-Studio.zip</code> to unzip it.</li>
+<li>Open the folder, right-click <code>Start Helios.command</code> and choose Open. After the first time a double-click is enough.</li>
+<li>The Studio opens in your browser. Keep the Terminal window open while you work, and close it to stop.</li></ol>
+<h2>If it does not start</h2>
+<p>Helios needs Python 3.12, which is free from <code>python.org</code>. On Windows, tick "Add python.exe to PATH" in the installer. The first start downloads one package, NumPy 1.26.4, if it is not already installed; after that the application works without a network connection. The address in your browser always starts with <code>http://127.0.0.1</code>, which means this computer only.</p>
 <h2>How it differs from the hosted workspace</h2>
 <table><thead><tr><th></th><th>On your computer</th><th>Hosted lab workspace</th></tr></thead><tbody>
 <tr><td>Where files live</td><td>A folder on your computer</td><td>Your lab's private workspace on this server</td></tr>

@@ -82,6 +82,36 @@ class Hosted(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             devidp.DevIdP(settings, "https://idp.example", Path("/nonexistent"))
 
+    def test_01b_the_local_download_link_exists_only_when_the_operator_published_one(self):
+        base = dict(HELIOS_DATABASE_URL="postgresql://x/y", HELIOS_SECRET_KEY="k" * 40)
+        self.assertEqual(config.problems(config.load(base)), [])
+        ok = dict(base, HELIOS_LOCAL_DOWNLOAD_URL="https://downloads.example.org/Helios-Studio.zip",
+                  HELIOS_LOCAL_DOWNLOAD_SHA256="ab" * 32)
+        self.assertEqual(config.problems(config.load(ok)), [])
+        for bad in (dict(base, HELIOS_LOCAL_DOWNLOAD_URL="http://downloads.example.org/Helios-Studio.zip"),
+                    dict(base, HELIOS_LOCAL_DOWNLOAD_URL="javascript:alert(1)"),
+                    dict(base, HELIOS_LOCAL_DOWNLOAD_URL='https://x.example/"><script>'),
+                    dict(ok, HELIOS_LOCAL_DOWNLOAD_SHA256="abc"),
+                    dict(base, HELIOS_LOCAL_DOWNLOAD_SHA256="ab" * 32)):
+            with self.assertRaises(config.ConfigError, msg=bad):
+                config.load(bad)
+        page = self.stack.browser().get("/about/local").text
+        self.assertNotIn("{{", page)
+        self.assertNotIn('class="download"', page, "no link when nothing is published")
+        self.assertIn("has not published a download", page)
+        self.assertIn("Start Helios.bat", page)
+        self.assertIn("Start Helios.command", page)
+        other = Stack(HELIOS_LOCAL_DOWNLOAD_URL=ok["HELIOS_LOCAL_DOWNLOAD_URL"],
+                      HELIOS_LOCAL_DOWNLOAD_SHA256=ok["HELIOS_LOCAL_DOWNLOAD_SHA256"])
+        try:
+            page = other.browser().get("/about/local").text
+            self.assertIn('<a class="download" href="https://downloads.example.org/Helios-Studio.zip"', page)
+            self.assertIn("ab" * 32, page)
+            self.assertNotIn("has not published a download", page)
+        finally:
+            other.close()
+            support.logsafe.set_sink(self.stack.lines.append)      # the second stack had taken the log capture
+
     def test_02_only_listed_routes_answer(self):
         anon = self.stack.browser()
         for path in ("/vaccine-cases", "/api/vaccine-cases", "/api/cases", "/cases", "/workspace", "/static/x",
@@ -516,6 +546,42 @@ class Hosted(unittest.TestCase):
                     conn.execute(statement)
 
     # ------------------------------------------------------------------ logs
+    def test_12b_the_operator_can_end_every_session_and_nothing_else_about_them(self):
+        import contextlib
+        import io
+        from hosted import cli
+        fay = self.stack.browser("fay")
+        self.assertEqual(fay.get("/api/me").status_code, 200)
+        before = self.stack.one("select count(*) as n from core.sessions where revoked_at is null")["n"]
+        self.assertGreaterEqual(before, 1)
+        with self.stack.sql("helios_operator") as conn:
+            for forbidden in ("select 1 from core.sessions limit 1", "select count(*) from core.sessions",
+                              "select token_sha256 from core.sessions", "select user_id from core.sessions",
+                              "delete from core.sessions", "update core.sessions set revoked_at = null",
+                              "update core.sessions set expires_at = now() + interval '1 year'"):
+                with self.assertRaises(Exception, msg=forbidden):
+                    with conn.transaction():
+                        conn.execute(forbidden)
+        for role in ("helios_app", "helios_worker"):
+            with self.stack.sql(role) as conn:
+                with self.assertRaises(Exception, msg=role):
+                    conn.execute("select core.end_all_sessions()")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cli.main(["end-sessions", "--by", "Op", "--reason", "rehearsal"],
+                                      settings=self.stack.settings), 0)
+        self.assertEqual(json.loads(out.getvalue())["sessions_ended"], before)
+        self.assertEqual(self.stack.one("select count(*) as n from core.sessions where revoked_at is null")["n"], 0)
+        self.assertEqual(fay.get("/api/me").status_code, 401)
+        event = self.stack.one("select detail from core.audit where action = 'sessions.end_all' order by at desc limit 1")
+        self.assertEqual(event["detail"]["count"], before)
+        self.assertEqual(event["detail"]["operator"], "Op")
+        # Everyone signs in again; the class fixtures are used by later tests.
+        for browser, user in ((self.ada, "ada"), (self.ben, "ben"), (self.chen, "chen"), (self.dana, "dana")):
+            lab = browser.lab
+            browser.sign_in(user)
+            browser.lab = lab
+
     def test_13_nothing_from_a_case_reaches_the_logs(self):
         markers = ["ZQXMARKERPATIENT", "ZQXMARKERSPECIMEN", "ZQXMARKERTARGET", "ZQXMARKERFILE", "ZQXMARKERQUERY",
                    "ZQXMARKERNOTE", "ZQXMARKERTITLE", "ZQXMARKERREASON", "ZQXMARKERSOURCE", "ZQXMARKERBODY"]

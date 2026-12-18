@@ -259,7 +259,18 @@ class Helios:
         body = (WEB / "pages" / f"{name}.html").read_text(encoding="utf-8")
         contact = (f'<a href="mailto:{s.contact_email}">{s.contact_email}</a>' if s.contact_email else
                    "<em>No contact address is configured for this instance.</em>")
+        if s.local_download_url:
+            check = (f' Its SHA-256 checksum is <code class="sum">{s.local_download_sha256}</code>.'
+                     if s.local_download_sha256 else "")
+            download = (f'<p><a class="download" href="{html.escape(s.local_download_url, quote=True)}" '
+                        f'rel="noopener noreferrer">Download Helios-Studio.zip</a></p>'
+                        f'<p class="note">Published by {html.escape(s.operator_name or "the operator of this instance")}. '
+                        f'The file is served from another address, outside this site.{check}</p>')
+        else:
+            download = ('<p class="note">The operator of this instance has not published a download of the '
+                        f'application yet, so there is no link here. To ask for it: {contact}</p>')
         fill = {"{{contact}}": contact, "{{operator}}": s.operator_name or "the operator of this instance",
+                "{{local_download}}": download,
                 "{{max_targets}}": str(s.max_targets), "{{max_upload_kb}}": str(s.max_upload_bytes // 1024),
                 "{{demo_ttl}}": str(s.demo_ttl_minutes), "{{session_hours}}": str(s.session_hours),
                 "{{terms_version}}": config.TERMS_VERSION, "{{version}}": VERSION, "{{engine}}": ENGINE_KEY,
