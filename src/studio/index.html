@@ -13,9 +13,9 @@
       <svg width="31" height="31" viewBox="-16 -16 32 32" fill="none" stroke="currentColor" stroke-width="2.05" aria-hidden="true">
         <ellipse rx="6" ry="14"/><ellipse rx="6" ry="14" transform="rotate(45)"/><ellipse rx="6" ry="14" transform="rotate(90)"/><ellipse rx="6" ry="14" transform="rotate(135)"/>
       </svg>Helios</button>
-    <button class="icon" data-act="menu" aria-label="Close sidebar" data-icon="panel"></button>
+    <button class="icon" data-act="menu" aria-label="Close sidebar" title="Close sidebar" data-icon="panelClose"></button>
   </div>
-  <button class="nav new" data-act="home" data-icon="edit">New case</button>
+  <button class="nav new" data-act="home" data-icon="newCase">New case</button>
   <button class="nav" data-act="search" data-icon="search">Search cases</button>
   <div class="recent"><div class="caption">Recent cases</div><div id="cases"></div></div>
   <div class="sidefoot">
@@ -25,9 +25,9 @@
   </div>
 </aside>
 <main>
-  <header><button class="icon reveal" data-act="menu" aria-label="Open sidebar" data-icon="panel"></button>
+  <header><button class="icon reveal" data-act="menu" aria-label="Open sidebar" title="Open sidebar" data-icon="panelOpen"></button>
     <span class="crumb">Vaccine Studio</span><div id="crumb"></div><div class="spacer"></div>
-    <div id="actions"></div><button class="icon" data-act="help" data-icon="help" aria-label="Help"></button>
+    <div id="actions"></div><button class="icon" data-act="help" data-icon="help" aria-label="Help" title="Help"></button>
   </header>
   <div id="home">
     <section class="intro">
@@ -41,10 +41,10 @@
         <div id="attached"></div>
         <button id="choose" data-act="pick">Drop coded CSV or JSON files here</button>
         <div class="toolbar">
-          <button class="attach" data-act="pick" data-icon="clip">Upload files</button>
+          <button class="attach" data-act="pick" data-icon="upload">Upload files</button>
           <button class="ghost small" id="options" data-act="options" hidden>Case details</button>
           <div class="spacer"></div>
-          <button id="run" class="go" data-act="run" aria-label="Choose tumor files" data-icon="up"></button>
+          <button id="run" class="go" data-act="run" aria-label="Choose tumor files" title="Choose tumor files" data-icon="plus"></button>
         </div>
       </div>
       <div id="extra" hidden>
@@ -65,7 +65,7 @@
   <section id="case" hidden></section>
 </main>
 </div>
-<dialog id="modal" aria-labelledby="modalTitle"><div class="modtitle"><h2 id="modalTitle"></h2><button data-act="close" class="icon" data-icon="close" aria-label="Close"></button></div><div id="content"></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modtitle"><h2 id="modalTitle"></h2><button data-act="close" class="icon" data-icon="close" aria-label="Close" title="Close"></button></div><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script nonce="__NONCE__">__STUDIO_JS__</script>
 </body></html>

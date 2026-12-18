@@ -101,6 +101,14 @@ async function stop(){
     await p.locator('.trow').first().waitFor();
     await expectStill();
     assert.deepEqual(await names(),['C06','C02','C19']);
+    // Adding a target to a draft must never look like an assay result.
+    const glyphs=selector=>p.locator(selector+' svg').evaluateAll(nodes=>nodes.map(n=>n.dataset.glyph));
+    assert.deepEqual(await glyphs('.selectTarget[aria-pressed=true]'),['bookmark','bookmark','bookmark']);
+    assert.equal(await p.locator('.selectTarget[aria-pressed=false] [data-glyph=addBookmark]').count(),17);
+    assert.deepEqual(await p.locator('.trow').first().locator('.status svg').evaluateAll(nodes=>nodes.map(n=>n.dataset.glyph)),['check','check','minus']);
+    const unknown=p.locator('.trow .status.unk').first();
+    assert.match(await unknown.getAttribute('aria-label'),/Unknown/);
+    await unknown.click();await p.locator('#content .assay').first().waitFor();await act('close');
     // The page states which method ordered the table, its limits, and whether a model took part.
     assert.match(await p.innerText('.results'),/Predicted binding affinity, strongest first \(nM\)/);
     await act('basis');
@@ -110,6 +118,8 @@ async function stop(){
     assert.match(basis,/No learned model produced the order above/);
     await act('close');
     await byName('View C02 evidence');
+    assert.deepEqual(await glyphs('#content .assayicon'),['rna','display','tCell','tumor','vaccinated']);
+    assert.deepEqual(await glyphs('#content [data-act=toggle]'),['removeBookmark']);
     assert.match(await p.innerText('#content'),/Tumor recognition/);await act('close');
     await byName('Remove C02');await byName('Add C10');await byName('Move C10 up');
     await act('compare');assert.match(await p.innerText('#content'),/Added C10/);await act('close');
@@ -199,7 +209,11 @@ async function stop(){
     assert.match(chg,/not a prediction of vaccine effect/);
     // The literature panel is reachable from the draft and keeps case questions off the library.
     await byName('Ask the literature');
+    assert.deepEqual(await glyphs('.asks button'),['support','contradict','replication','gaps']);
+    assert.deepEqual(await glyphs('#askBox [data-act=ask]'),['search']);
     await byName('What measurements are missing for this case?');
+    assert.deepEqual(await glyphs('#askBox [data-act=ask]'),['gaps']);
+    assert.equal(await p.innerText('#askBox [data-act=ask]'),'Check case');
     await act('ask');
     await p.locator('#askOut').waitFor();
     await p.waitForFunction(()=>document.getElementById('askOut')?.innerText.length>20);

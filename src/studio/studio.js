@@ -2,28 +2,58 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+// 24-unit, round-stroke drawings. The result symbols describe observations.
+// Draft membership and navigation have their own separate visual vocabulary.
+const panelFrame='M4 3.5H20Q22 3.5 22 5.5V18.5Q22 20.5 20 20.5H4Q2 20.5 2 18.5V5.5Q2 3.5 4 3.5ZM9 4V20';
+const circle='M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z';
+const sheet='M14 2H6Q4 2 4 4V20Q4 22 6 22H18Q20 22 20 20V8L14 2V8H20';
+const bookmark='M6 3.5Q6 2.5 7 2.5H17Q18 2.5 18 3.5V21L12 17L6 21Z';
 const paths = {
- panel:'M4 3.5H20Q22 3.5 22 5.5V18.5Q22 20.5 20 20.5H4Q2 20.5 2 18.5V5.5Q2 3.5 4 3.5ZM9 4V20',
- edit:'M13 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V11M10 10L18 2Q19 1 21 3T22 6L14 14L9 15Z',
+ panelClose:panelFrame+'M17 9l-3 3 3 3', panelOpen:panelFrame+'M14 9l3 3-3 3',
+ newCase:'M3 8V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8h18M12 11v6m-3-3h6',
+ edit:'M4 16L16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1 1-5ZM14.5 5.5l4 4',
  search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',
  sliders:'M3 6H7M13 6H21M3 18H12M18 18H21M13 6A3 3 0 1 1 7 6A3 3 0 1 1 13 6M18 18A3 3 0 1 1 12 18A3 3 0 1 1 18 18',
- help:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M9 9A3 3 0 1 1 13.3 11.7Q12 12.3 12 14M12 17H12.01',
+ help:circle+'M9 9A3 3 0 1 1 13.3 11.7Q12 12.3 12 14M12 17H12.01',
+ info:circle+'M12 11v5M12 7h.01',
  device:'M4 4H20Q22 4 22 6V15Q22 17 20 17H4Q2 17 2 15V6Q2 4 4 4ZM12 17V20M8 21H16',
  book:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20',
- clip:'M20 11.5L12.4 19.1A6 6 0 0 1 3.9 10.6L11 3.5A4.2 4.2 0 1 1 17 9.5L10 16.5A2.15 2.15 0 0 1 7 13.5L13.5 7',
+ upload:'M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 16V3M6.5 8.5 12 3l5.5 5.5',
+ forward:'M4 12H20M13 5l7 7-7 7',
  up:'M12 20V4M5 11L12 4L19 11',down:'M12 4V20M5 13L12 20L19 13',
  flask:'M8 3H16M10 3V10L4 19Q3 21 5 21H19Q21 21 20 19L14 10V3M8 13H16',
  download:'M12 3V15M7 10L12 15L17 10M3 15V19Q3 21 5 21H19Q21 21 21 19V15',
  lock:'M6 10H18Q20 10 20 12V19Q20 21 18 21H6Q4 21 4 19V12Q4 10 6 10M7 10V7A5 5 0 1 1 17 7V10M12 14V17',
- close:'M6 6L18 18M6 18L18 6',plus:'M5 12H19M12 5V19',minus:'M5 12H19',right:'M9 6L15 12L9 18',check:'M4 12L10 18L20 6',
- file:'M14 2H6Q4 2 4 4V20Q4 22 6 22H18Q20 22 20 20V8L14 2V8H20M8 13H16M8 17H14',
+ close:'M6 6L18 18M6 18L18 6',plus:'M5 12H19M12 5V19',minus:'M5 12H19',right:'M9 6L15 12L9 18',
+ file:sheet+'M8 13H16M8 17H14',
  history:'M3 11A9 9 0 1 1 5 18M3 5V11H9M12 7V12L15 15',
- dna:'M5 2C5 14 19 10 19 22M19 2C19 14 5 10 5 22M6 5H18M8 8H16M8 16H16M6 19H18',
- cell:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M15 11A4 4 0 1 1 7 11A4 4 0 1 1 15 11M16 16H16.01',
- shield:'M12 2L21 6V10Q21 18 12 22Q3 18 3 10V6L12 2ZM8 12L11 15L16 9',
- pulse:'M2 12H7L10 5L14 19L17 12H22',swap:'M4 8H20L16 4M20 16H4L8 20',
+ undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
+ compare:'M10 4H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h6ZM14 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6ZM6 9h1m-1 4h1m10-4h1m-1 4h1',
+ bookmark,addBookmark:bookmark+'M9 10h6M12 7v6',removeBookmark:bookmark+'M9 10h6',
+ // A single folded strand, a displayed marker, a receptor, and a tumor cell in focus.
+ rna:'M4 21c0-2.8 2.2-4.6 5.6-5.3l4.8-1c3.2-.7 5.1-2.5 5.1-5.4A5.8 5.8 0 0 0 13.7 3H4M7 3v4m5-4v4m4-3-1.5 3.5M9 16l1 4m4-5 1 4m3-6 2.5 2.5',
+ display:'M2 17Q12 14 22 17M3 21q9-2.5 18 0M12 15V10M6 5v1a5 4 0 0 0 5 4h2a5 4 0 0 0 5-4V5M9.5 4h5',
+ tCell:'M17 11a7.5 7.5 0 1 1-5-5M8 5V2M3.5 8 1.8 6.5M4.5 18l-2 1.5M12 20.3l.5 2M17 16l3 1M12.5 10.5 18 5M18 2v3.5h3.5M11 13a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 1 1 4.5 0Z',
+ tumor:'M3 8V5q0-2 2-2h3M16 3h3q2 0 2 2v3M21 16v3q0 2-2 2h-3M8 21H5q-2 0-2-2v-3M8 9c.6-3.7 6-4.1 7.1-.9 3.3.1 4.3 5.4 1.3 6.7-.5 3.6-5.3 4.4-7.1 1.7C5.4 17 4.4 10.7 8 9ZM12 12h.01',
+ vaccinated:'M14 3l7 7m-4-4 3-3m-1.5-1.5 4 4M15 5 5 15v4h4L19 9M5 19l-3 3M9 11l2 2m1-5 2 2',
+ // Observation states never double as draft buttons.
+ check:'M4 12L10 18L20 6',unknown:'M8 8a4 4 0 1 1 6 3.45C12.4 12.4 12 13 12 14.5M12 19h.01',
+ conflict:'M10.4 4a1.85 1.85 0 0 1 3.2 0l8 14a1.8 1.8 0 0 1-1.6 2.7H4A1.8 1.8 0 0 1 2.4 18ZM12 9v4.5M12 17h.01',
+ predicted:'M12 2.5 21.5 12 12 21.5 2.5 12ZM12 12h.01',
+ measured:'M3 6h18v12H3ZM7.5 6v5M12 6v3M16.5 6v5',
+ pooled:'M12 3 2 8l10 5 10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
+ // A book with a lens is a lookup, never a verdict on a paper.
+ literature:'M11 19q-4-3-9-1V5q5-2 10 1 5-3 10-1v5M12 6v5M19.5 15.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM18.5 18.5l3.5 3.5',
+ support:'M19 10V4q0-2-2-2H5Q3 2 3 4v16q0 2 2 2h6M7 7h8M7 11h4M19 15.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM18 18l4 4',
+ contradict:'M4 8H20L16 4M20 16H4L8 20',
+ replication:'M7 4q0-2 2-2h10q2 0 2 2v11q0 2-2 2H9q-2 0-2-2ZM3 7v13q0 2 2 2h12M11 7h6M11 11h4',
+ gaps:'M9 4H6Q4 4 4 6v14q0 2 2 2h12q2 0 2-2V6q0-2-2-2h-3M9 2h6v4H9ZM9.5 12a2.5 2.5 0 1 1 3.5 2.3Q12 15 12 16M12 19h.01',
+ quote:'M3 7h7v6q0 5-6 6m-1-12v6h7M14 7h7v6q0 5-6 6m-1-12v6h7'
 };
-const icon=(name,size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+const icon=(name,size=19)=>{
+ if(!Object.hasOwn(paths,name))throw new Error('Unregistered icon '+name);
+ return `<svg data-glyph="${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="${paths[name]}"/></svg>`;
+};
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 
 // Decorative only. Positions, color and timing are independent of case data.
@@ -208,7 +238,7 @@ function guide(){
 function help(){
  modal('Using Helios',`<h3>1. Open one case</h3><p>Choose a coded candidate file or try the synthetic sample. Files and drafts stay in the local workspace on this computer.</p>
  <h3>2. Review the evidence</h3><p>Select a target to see the recorded assays and sources. Binding is a supplied prediction. Missing data stay unknown.</p>
- <h3>3. Edit the target set</h3><p>Add, remove or reorder targets and compare their reported evidence. Saving a draft keeps a version you can reopen. Advanced tools has the separate formal ranking and freeze workflow.</p>
+ <h3>3. Edit the target set</h3><p>Select a bookmark to add or remove a target. Reorder targets with the arrows, then compare the reported evidence. Saving a draft keeps a version you can reopen. Advanced tools has the separate formal ranking and freeze workflow.</p>
  <p>For research only. Helios cannot simulate a vaccine, estimate clinical benefit or recommend treatment.</p>
  <div class="footerrow">${btn('guide','File guide','book')}${btn('close','Got it','','btn')}</div>`);
 }
@@ -220,7 +250,8 @@ function attachments(){
  if(!files.length)$('extra').hidden=true;
  $('run').setAttribute('aria-label',files.length?'Review case':'Choose tumor files');
  $('run').classList.toggle('withFile',!!files.length);
- $('run').innerHTML=(files.length?'Review case':'')+icon('up');
+ $('run').title=$('run').getAttribute('aria-label');
+ $('run').innerHTML=(files.length?'Review case':'')+icon(files.length?'forward':'plus');
 }
 function attach(list){
  const incoming=Array.from(list);
@@ -257,11 +288,12 @@ async function submit(){
 
 
 const evidence=[
- ['expressed','Tumor RNA','dna'],['displayed','Surface display','cell'],
- ['recognized_before','T-cell recognition','pulse'],['autologous_recognition','Tumor recognition','shield'],
- ['induced_after','After vaccination','flask']
+ ['expressed','Tumor RNA','rna'],['displayed','Surface display','display'],
+ ['recognized_before','T-cell recognition','tCell'],['autologous_recognition','Tumor recognition','tumor'],
+ ['induced_after','After vaccination','vaccinated']
 ];
 function state(c){
+ if(c?.state==='withheld')return ['held','Withheld'];
  if(c?.state==='group')return ['other','Pooled'];
  if(c?.state==='conflicting')return ['warn','Conflict'];
  if(c?.state==='predicted')return ['predict','Predicted'];
@@ -269,6 +301,24 @@ function state(c){
  if(c?.state==='measured'&&c.call==='negative')return ['no','Negative'];
  if(c?.state==='measured')return ['other','Measured'];
  return ['unk','Unknown'];
+}
+// Results use the same text, glyph and color in the table and legend.
+const resultIcons={Positive:'check',Negative:'minus',Unknown:'unknown',Predicted:'predicted',
+ Conflict:'conflict',Pooled:'pooled',Measured:'measured',Withheld:'lock'};
+function mark(cls,txt,title){
+ const description=esc(title?title+' · '+txt:txt);
+ return `<span class="status ${cls}" title="${description}" ${title?'role="img" aria-label="'+description+'"':'aria-hidden="true"'}>${icon(resultIcons[txt],16)}</span>`;
+}
+function legend(list){
+ const available=new Map();
+ for(const [r] of list){
+  for(const [key] of evidence.slice(0,3)){
+   const [cls,txt]=state(r.cells[key]);
+   available.set(txt,cls);
+  }
+ }
+ return Object.keys(resultIcons).filter(txt=>available.has(txt)).map(txt=>
+  `<span class="legendItem">${mark(available.get(txt),txt)}${txt}</span>`).join('');
 }
 const shown=i=>rows[i]&&selected.includes(rows[i].id);
 function setLocation(){
@@ -326,14 +376,14 @@ function table(){
  $('filters').innerHTML=[['all','All targets'],['picked','In draft'],['unknown','Missing data']].map(([k,name])=>btn('filter',name,'','tab',`data-f="${k}" aria-pressed="${filter===k}"`)).join('');
  if(!list.length){$('table').innerHTML=`<div class="none">${rows.length?'No targets match this view.':'No candidate targets found. Add a candidate table in Advanced tools.'}</div>`;return}
  const value=r=>ord.scale==='%Rank'?r.binding_rank:r.binding_nm;
- $('table').innerHTML=`<div class="tgrid thead"><span>Target</span><span>Binding${ord.scale?`<span class="unit"> ${esc(ord.scale)}</span>`:''}</span><span>RNA</span><span>Display</span><span>T cells</span><span></span></div>
- ${list.map(([r,i])=>`<div class="tgrid trow">
- <button class="target openRow" data-act="detail" data-i="${i}" aria-label="View ${label(r.id)} evidence"><span class="cut">${label(r.id)}</span><small class="cut">${esc(r.allele||'')}</small></button>
+ $('table').innerHTML=`<div class="tgrid thead"><span>Target</span><span>Binding${ord.scale?`<span class="unit"> ${esc(ord.scale)}</span>`:''}</span><span>RNA</span><span>Display</span><span>T cells</span><span title="Select a bookmark to add or remove a target">Draft</span></div>
+ ${list.map(([r,i])=>`<div class="tgrid trow" data-act="detail" data-i="${i}">
+ <button class="target" aria-label="View ${label(r.id)} evidence"><span class="cut">${label(r.id)}</span><small class="cut">${esc(r.allele||'')}</small></button>
  <span class="num${r.eligible?'':' weak'}"${!r.eligible&&value(r)!=null?` title="Above the ${ord.binder_threshold} ${esc(ord.scale)} confident-binder threshold"`:''}>${esc(value(r)??'—')}</span>
- ${evidence.slice(0,3).map(([k,t])=>{const [cls,txt]=state(r.cells[k]);return `<span title="${t} · ${txt}" aria-label="${t} ${txt}" class="status ${cls}">${icon(cls==='yes'?'check':cls==='no'?'minus':cls==='predict'?'pulse':'help',15)}</span>`}).join('')}
- ${btn('toggle',icon(shown(i)?'check':'plus',16),'','selectTarget',`aria-label="${shown(i)?'Remove':'Add'} ${label(r.id)}" aria-pressed="${shown(i)}" data-i="${i}"`)}
+ ${evidence.slice(0,3).map(([k,t])=>mark(...state(r.cells[k]),t)).join('')}
+ ${btn('toggle',icon(shown(i)?'bookmark':'addBookmark',19),'','selectTarget',`aria-label="${shown(i)?'Remove':'Add'} ${label(r.id)}" title="${shown(i)?'Remove from':'Add to'} draft · ${label(r.id)}" aria-pressed="${shown(i)}" data-i="${i}"`)}
  </div>`).join('')}
- <div class="legend">${[['yes','check','Positive'],['no','minus','Negative'],['unk','help','Unknown']].map(([cl,g,t])=>`<span class="status ${cl}">${icon(g,14)}</span>${t}`).join('')} ${btn('basis','Details','','link')}</div>`;
+ <div class="legend">${legend(list)} ${btn('basis','Details','','link')}</div>`;
 }
 function count(ids,key){
  const states=ids.map(id=>state(byId(id).cells[key])[0]);
@@ -346,13 +396,13 @@ function draft(){
  const latest=data.drafts.at(-1),currentSave=latest?.basis===data.basis;
  dirty=JSON.stringify(selected)!==JSON.stringify(saved)||versionName!==(currentSave?latest.name:'Vaccine draft')||note!==(currentSave?latest.note:'');
  $('draft').innerHTML=`<div class="draftHead"><h2>${esc(versionName)}</h2><div class="spacer"></div>${ib('name','Edit name and notes','edit')}</div>
- <p class="small">${dirty?'Unsaved changes':currentSave?'Saved · Version '+latest.revision:start.length?'Starting set by binding':'Select targets from this case'}</p>
+ <p class="small draftStatus">${dirty?'Unsaved changes':currentSave?'Saved · Version '+latest.revision:start.length?'Starting set by binding':'Select targets from this case'}${dirty?btn('reset','Reset','undo','link'):''}</p>
  <div class="choices">${selected.map((id,j)=>`<div class="choice"><span class="ordinal">${j+1}</span>
  <button class="choiceName cut" data-act="detail" data-i="${rows.indexOf(byId(id))}">${label(id)}</button>
  <div class="spacer"></div>${ib('move','Move '+short(id)+' up','up',`data-j="${j}" ${j===0?'disabled':''}`)}
  ${ib('moveDown','Move '+short(id)+' down','down',`data-j="${j}" ${j===selected.length-1?'disabled':''}`)}
- ${ib('toggle','Remove '+short(id)+' from draft','close',`data-i="${rows.indexOf(byId(id))}"`)}</div>`).join('')||'<div class="emptyDraft">Use + to add a target.</div>'}</div>
- <div class="sumhead"><b>Evidence in this tumor</b>${ib('explain','About the evidence','help')}</div>
+ ${ib('toggle','Remove '+short(id)+' from draft','close',`data-i="${rows.indexOf(byId(id))}"`)}</div>`).join('')||'<div class="emptyDraft">Select a bookmark in the Draft column to add a target.</div>'}</div>
+ <div class="sumhead"><b>Evidence in this tumor</b>${ib('explain','About the evidence','info')}</div>
  <div class="counts">${evidence.slice(0,4).map(([key,t,g])=>{
  const c=count(selected,key),unresolved=selected.length&&c.unknown===selected.length,delta=c.pos-count(saved,key).pos;
  return `<div class="evidRow"><div class="summaryline">${icon(g,16)}<span>${t}</span><div class="spacer"></div>${delta?`<span class="delta">${delta>0?'+':''}${delta}</span>`:''}<b>${!selected.length?"—":unresolved?"Unresolved":c.pos+" / "+selected.length}</b></div>
@@ -360,7 +410,7 @@ function draft(){
  }).join('')}</div>
  <p class="key">Positive results / selected targets${evidence.slice(0,4).some(([k])=>count(selected,k).unknown)?'<br>Dashed segments indicate unresolved results.':''}</p>
  ${changeStrip()}
- <div class="draftLinks">${btn('compare','Compare changes','swap','link')}${btn('research','Ask the literature','search','link')}${dirty?btn('reset','Reset','','link'):''}</div>
+ <div class="draftLinks">${btn('compare','Compare changes','compare','link')}${btn('research','Ask the literature','literature','link')}</div>
  ${btn('save','Save draft','','btn wide',(!dirty&&currentSave)||(!selected.length&&!latest)?'disabled':'')}
  ${currentSave?btn('versions','Version history','','link hist'):''}`;
 }
@@ -419,8 +469,8 @@ function inspect(i){
  <div class="flow">${cells}</div>
  <p class="small">Open any row to see the reported assay and source. A peptide response alone does not establish tumor recognition or killing.</p>
  ${evidenceSummary(r)}
- <div class="lit" id="lit"><div class="footerrow">${btn('lookup','Find published evidence','search','link',`data-i="${i}"`)}</div></div>
- <div class="footerrow">${btn('toggle',shown(i)?'Remove from draft':'Add to draft',shown(i)?'minus':'plus','btn',`data-i="${i}"`)}</div>`);
+ <div class="lit" id="lit"><div class="footerrow">${btn('lookup','Find published evidence','literature','link',`data-i="${i}"`)}</div></div>
+ <div class="footerrow">${btn('toggle',shown(i)?'Remove from draft':'Add to draft',shown(i)?'removeBookmark':'addBookmark','btn',`data-i="${i}"`)}</div>`);
 }
 // How each piece of this target's evidence is known, kept apart: measured, predicted, conflicting,
 // withheld and not measured are different things and Studio never merges them.
@@ -430,7 +480,7 @@ function evidenceSummary(r){
  const miss=(ev.by_state?.unknown||[]).map(x=>x.question);
  const held=(ev.by_state?.withheld||[]).map(x=>x.question);
  const clash=(ev.by_state?.conflicting||[]).map(x=>x.question);
- return `<div class="states">${seen.map(k=>`<span class="stateChip ${k}">${esc(labels[k]||k)} ${counts[k]}</span>`).join('')}</div>
+ return `<div class="states">${seen.map(k=>`<span class="stateChip ${k}">${icon(({measured:'measured',predicted:'predicted',conflicting:'conflict',withheld:'lock',unknown:'unknown',group:'pooled'})[k]||'file',14)}${esc(labels[k]||k)} ${counts[k]}</span>`).join('')}</div>
  ${miss.length?`<p class="small"><b>Not measured:</b> ${miss.map(esc).join(' · ')}</p>`:''}
  ${held.length?`<p class="small"><b>Withheld:</b> ${held.map(esc).join(' · ')}</p>`:''}
  ${clash.length?`<p class="small"><b>Conflicting:</b> ${clash.map(esc).join(' · ')}</p>`:''}
@@ -441,7 +491,7 @@ function citation(m){
  const idpart=[src.doi?'DOI '+src.doi:'',src.pmid?'PMID '+src.pmid:'',src.pmcid||'',src.database?src.database+' release':''].filter(Boolean).join(' · ');
  const context=[ctx.evidence_system,ctx.species,ctx.specimen,ctx.cancer_type,ctx.observation_level,ctx.finding_direction&&'finding: '+ctx.finding_direction].filter(Boolean);
  return `<details class="assay"><summary><span>${esc(m.statement)}</span><span class="spacer"></span><span class="call ${ctx.finding_direction==='negative'?'no':ctx.finding_direction==='inconclusive'?'warn':'other'}">${esc((m.evidence_strength||'').replace(/_/g,' '))}</span>${icon('right',15)}</summary>
-  <div class="readout">${m.quote?`<em>&ldquo;${esc(m.quote)}&rdquo;</em> <small>quoted from the ${esc(m.quote_location||'abstract')}</small>`:''}
+  <div class="readout">${m.quote?`<span class="quotation">${icon('quote',17)}<em>&ldquo;${esc(m.quote)}&rdquo;</em></span> <small>quoted from the ${esc(m.quote_location||'abstract')}</small>`:''}
   <small>${esc(src.citation||'')}${idpart?' · '+esc(idpart):''}</small>
   ${context.length?`<small>${context.map(esc).join(' · ')}</small>`:''}
   ${m.study_population?`<small><b>Study population:</b> ${esc(m.study_population)}</small>`:''}
@@ -471,26 +521,27 @@ let askKind='support';
 function research(){
  const q=[['support','What published evidence supports this?'],['contradict','Which studies report the opposite?'],
           ['replication','Has this been reported by more than one group?'],['gaps','What measurements are missing for this case?']];
- modal('Ask the literature',`<div class="asks">${q.map(([k,t])=>`<button class="${k===askKind?'pill on':'pill'}" data-act="askKind" data-kind="${k}">${esc(t)}</button>`).join('')}</div>
+ modal('Ask the literature',`<div class="asks">${q.map(([k,t])=>`<button class="${k===askKind?'pill on':'pill'}" data-act="askKind" data-kind="${k}" aria-pressed="${k===askKind}">${icon(k,17)}<span>${esc(t)}</span></button>`).join('')}</div>
  <div id="askBox">${askKind==='gaps'?'<p class="small">Reads this case record only. No literature is consulted.</p>':'<p class="small">Type the observation in your own words. Helios returns verified passages with their citations; it does not decide the answer.</p>'}
   ${askKind==='gaps'?'':'<input id="askText" type="text" placeholder="e.g. neoantigen specific T cells detected after peptide vaccination" autocomplete="off">'}
-  <div class="footerrow">${btn('ask','Search','search','btn')}</div></div>
+  <div class="footerrow">${askKind==='gaps'?btn('ask','Check case','gaps','btn'):btn('ask','Search','search','btn')}</div></div>
  <div id="askOut"></div>`);
  setTimeout(()=>$('askText')?.focus(),30);
 }
+const flagged=(m,glyph,kind)=>`<span class="flag">${icon(glyph,14)}<span><b>${kind}</b> ${esc(m.question)}</span></span>`;
 async function askNow(){
  const out=$('askOut'),text=$('askText')?.value||'';
  if(!out)return;
- out.innerHTML='<p class="small">Searching…</p>';
+ out.innerHTML=askKind==='gaps'?'<p class="small">Checking this case…</p>':'<p class="small">Searching…</p>';
  try{
   const res=await api('/'+encodeURIComponent(current())+'/studio-ask',{kind:askKind,question:text,ids:selected});
   if(!res.ok){out.innerHTML=`<p>${esc(res.reason||'That question is not available.')}</p>`;return}
   const a=res.answer;
   if(a.grounded_in==='case record'){
    const list=a.candidates.filter(c=>c.missing.length||c.withheld.length||c.conflicting.length);
-   out.innerHTML=`<div class="litHead">From this case record</div>
+   out.innerHTML=`<div class="litHead withIcon">${icon('file',15)} From this case record</div>
     ${list.length?`<div class="compare"><div><b>Target</b><b>Not measured</b><b>Withheld or conflicting</b></div>
-    ${list.map(c=>`<div><span>${label(c.candidate_id)}</span><span>${c.missing.map(m=>esc(m.question)).join('<br>')||'—'}</span><span>${[...c.withheld,...c.conflicting].map(m=>esc(m.question)).join('<br>')||'—'}</span></div>`).join('')}</div>`
+    ${list.map(c=>`<div><span>${label(c.candidate_id)}</span><span>${c.missing.map(m=>esc(m.question)).join('<br>')||'—'}</span><span>${[...c.withheld.map(m=>flagged(m,'lock','Withheld')),...c.conflicting.map(m=>flagged(m,'conflict','Conflict'))].join('')||'—'}</span></div>`).join('')}</div>`
     :'<p>Every question in this case has a result for the selected targets.</p>'}
     <p class="key">${esc(a.note)}</p>`;
    return;
@@ -589,7 +640,7 @@ const actions={
  ${ord.abstain_reason?`<p>${esc(ord.abstain_reason)}</p>`:''}
  <h3>Limitations</h3><ul>${ord.limitations.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
  <h3>Was a model used?</h3>${modelPanel()}
- <h3>Reading the columns</h3><p>RNA is reported gene expression. Display is peptide display on HLA. T cells refers to recognition before vaccination. A check indicates a positive result, a minus a negative result, and a gray question mark missing evidence. Click a target for details.</p>`),
+ <h3>Reading the columns</h3><p>RNA is reported gene expression. Display is peptide display on HLA. T cells refers to recognition before vaccination. A check indicates a positive result, a minus a negative result, and a gray question mark missing evidence. Click a target for details. A filled purple bookmark means the target is in your draft. Click the bookmark to add or remove it.</p>`),
  explain:()=>modal('Reading the evidence',`<p>Each bar counts the selected targets with a positive measurement, divided by all targets in your draft. The change beside a count is relative to your last save or the starting set.</p><p>Unknown results stay unknown. Use Compare changes to see unresolved counts. T-cell recognition refers to the pre-vaccination measurement. Tumor recognition requires a separately documented assay on this tumor. An unresolved row has no definitive individual calls.</p><p>Editing the set changes these counts only. It cannot simulate an immune response.</p>`)
 };
 document.addEventListener('click',async e=>{

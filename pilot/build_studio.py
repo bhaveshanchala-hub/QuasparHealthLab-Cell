@@ -24,8 +24,9 @@ Use Python 3.12. First launch downloads NumPy 1.26.4 if needed. After setup,
 the app runs locally. If a browser tab does not open, go to
 http://127.0.0.1:8787/vaccine-cases
 
-Try a sample case to start. Click a target for its evidence. Use + or the
-check mark to change your selection. Compare changes, then save your draft.
+Try a sample case to start. Click a target for its evidence. Use the bookmark
+in the Draft column to add or remove a target. A filled bookmark means the
+target is in the draft. Compare changes, then save your draft.
 Export downloads a JSON snapshot. Advanced tools opens formal study records.
 
 For your own research, download the CSV template. Replace all example rows.
