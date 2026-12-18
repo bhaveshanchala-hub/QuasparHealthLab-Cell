@@ -1,0 +1,32 @@
+# TLS for the hosted service. The application sets its own security headers; this adds transport rules.
+{
+	admin off
+}
+
+{$HELIOS_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 6MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy app:8080 {
+		header_up X-Forwarded-For {remote_host}
+		transport http {
+			response_header_timeout 30s
+		}
+	}
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri query delete
+				request>headers delete
+				resp_headers delete
+			}
+		}
+	}
+}

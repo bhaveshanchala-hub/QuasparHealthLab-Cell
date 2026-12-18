@@ -1,0 +1,201 @@
+# Running the Helios hosted service
+
+Nothing in this directory is deployed anywhere. It is the package an operator uses to run Helios on a
+machine they control. Starting a public instance, or anything that costs money, is a decision for the
+owner of the project and is not made by any script here.
+
+## What runs
+
+One machine, one `docker compose` project, isolated from every other project:
+
+| Service | What it is | Reachable from |
+|---|---|---|
+| `edge` | Caddy: TLS and HTTP to HTTPS | the internet, ports 80 and 443 (production only) |
+| `app` | the web application (`hosted.asgi:app`), read-only filesystem, non-root | `edge` only |
+| `worker` | scheduled deletion, withdrawal enforcement, offline evaluation; its own database role | nothing |
+| `db` | PostgreSQL 16, no published port | `app`, `worker`, `ops` |
+| `migrate` | one-shot: creates the four roles, applies migrations | — |
+| `ops` | operator commands, started by hand | — |
+
+The image is built from `build_context.py`, which copies an allowlist of committed files: the hosted
+package, the engine modules it imports (found by import analysis and then proven by loading them), the
+synthetic sample and the verified claim library. It refuses to include the local developer server
+(`src/workspace.py`), the pilot package, tests, research records, model files or anything under a
+private-data name. The local desktop application is unchanged and still needs only NumPy.
+
+## Start it on your own machine (development)
+
+```bash
+sh hosted/deploy/start-dev.sh
+```
+
+This builds the image from the current commit, starts the database, applies migrations and serves
+`http://127.0.0.1:8080` with the development sign-in fixture (seven invented researchers). The fixture
+refuses to start when `HELIOS_ENV=production`. Then check the whole flow, with synthetic data:
+
+```bash
+python -m hosted.deploy.smoke http://127.0.0.1:8080
+```
+
+Stop and remove everything, including the development database:
+
+```bash
+sh hosted/deploy/start-dev.sh down
+```
+
+## Tests
+
+The tests need PostgreSQL 16 and the packages in `hosted/requirements.txt`. Set
+`HELIOS_SUPERUSER_DATABASE_URL` and the four role passwords (see `dev.env.example`); each test file
+creates and drops its own database.
+
+```bash
+python hosted/tests/test_hosted.py
+python hosted/tests/test_pipeline.py
+python hosted/tests/test_backup.py
+python hosted/tests/run_browser.py
+```
+
+`run_browser.py` starts the real server on a throwaway database and drives it in Chromium (needs Node
+with Playwright).
+
+## Production: one dedicated virtual machine
+
+The documented target is a single Linux VM that runs nothing else, with Docker Engine and the compose
+plugin, a DNS name, and ports 80 and 443 open. The compose file caps the services at 6 CPU-shares and
+5 GB of memory in total; a machine with 4 vCPU, 8 GB of memory and 80 GB of disk fits it. No managed
+service, load balancer, object store or autoscaling group is used, so the running cost is the fixed
+price of that one machine plus backup storage, and it cannot grow with traffic.
+
+1. Build and tag the image from a reviewed commit, on a build machine or the server:
+
+   ```bash
+   python3 hosted/deploy/build_context.py /tmp/helios-ctx
+   ```
+
+   ```bash
+   docker build -t helios-hosted:$(git rev-parse --short=12 HEAD) /tmp/helios-ctx
+   ```
+
+2. Copy `compose.yml`, `Caddyfile` and `production.env.example` to the server. Rename the last to
+   `production.env`, mode 600, and fill it in. Configuration is validated at start and the service
+   refuses to run if anything is unsafe: a development secret, the sign-in fixture, a plain-HTTP base
+   address, a gate that is on without its review reference.
+
+   ```bash
+   docker compose --env-file production.env run --rm ops python -m hosted.cli check-config
+   ```
+
+3. Start:
+
+   ```bash
+   docker compose --env-file production.env --profile edge up -d
+   ```
+
+### The four gates
+
+| Setting | Default | Turning it on needs |
+|---|---|---|
+| `HELIOS_GATE_PUBLIC_DEMO` | on | nothing: synthetic data in a per-visitor sandbox |
+| `HELIOS_GATE_REAL_DATA` | off | four review references (institutional, privacy, security, rights), then an operator decision per lab (`hosted.cli lab-data-class`) |
+| `HELIOS_GATE_CONTRIBUTIONS` | off | real data on, a contribution-programme review reference, a separate linkage key |
+| `HELIOS_GATE_MODEL_PROMOTION` | off | its own review reference, then an operator `promote` of a model that met the registered bar |
+
+`synthetic` is a third value for contributions: it opens the whole workflow for synthetic rehearsal data
+on a separate channel that never reaches the public ranking.
+
+## Health, readiness and monitoring
+
+- `/healthz`: the process is up. `/readyz`: the database answers, the schema matches the code and the
+  claim library is loaded.
+- Run the monitor from cron every five minutes. It exits non-zero and names each problem: service not
+  ready, schema mismatch, no worker pass in the last hour, a failed job, a backup older than 26 hours,
+  less than 10% free disk, or a learned model serving while the promotion gate is off. It reads counts
+  and times only.
+
+  ```bash
+  docker compose --env-file production.env run --rm ops python -m hosted.monitor --backups /var/lib/helios/backups
+  ```
+
+- Logs are JSON lines with an allowlist of keys (route template, status, duration, request id, user and
+  lab ids). Case data, file names, queries and request bodies are never logged; the tests plant
+  recognisable markers and fail if one appears.
+
+## Limits that bound cost and abuse
+
+Per request: 5 MB uploads, 1,000 targets per case, 15 s statement timeout, 5 s lock timeout. Per person:
+a request-rate limit per minute, five workspaces. Per workspace: a case quota. Per visitor to the demo:
+a sandbox that is cleared after a period without use and lives in memory-backed storage with a fixed
+size. Container CPU and memory limits are set in `compose.yml`. The worker trains only offline, never
+inside a request.
+
+## Migrations and rollback
+
+```bash
+docker compose --env-file production.env run --rm migrate python -m hosted.migrate status
+```
+
+```bash
+docker compose --env-file production.env run --rm migrate python -m hosted.migrate up
+```
+
+Rolling back the schema one step is destructive for the tables that step created, so it asks for the
+target twice:
+
+```bash
+docker compose --env-file production.env run --rm migrate python -m hosted.migrate down --to 1 --confirm 1
+```
+
+Rolling back the application is a change of image tag: set `HELIOS_IMAGE` in `production.env` to the
+previous commit and run `up -d` again. Take a backup first; a schema newer than the code makes
+`/readyz` fail rather than serve.
+
+Rolling back a served model is one command and always available, including back to binding only:
+
+```bash
+docker compose --env-file production.env run --rm ops python -m hosted.cli rollback --channel production --by "your name" --reason "why"
+```
+
+## Backup, restore and deletion
+
+Backups are a PostgreSQL dump plus the model directory, encrypted with AES-256-GCM under
+`HELIOS_BACKUP_KEY`. Keep that key somewhere other than the server.
+
+```bash
+docker compose --env-file production.env run --rm ops python -m hosted.backup create --dir /var/lib/helios/backups
+```
+
+```bash
+docker compose --env-file production.env run --rm ops python -m hosted.backup expire --dir /var/lib/helios/backups
+```
+
+A restore goes into an empty database only (named in `HELIOS_RESTORE_DATABASE_URL`, so it can never be
+pointed at the live one by accident), and needs the deletion ledger. The ledger is a small file
+the worker keeps outside the database: content-free records of every case deletion, workspace closure
+and contribution withdrawal. After the dump is loaded, everything deleted or withdrawn since the backup
+was taken is deleted or withdrawn again before the service starts, and all sessions are cleared.
+
+```bash
+docker compose --env-file production.env run --rm ops python -m hosted.backup restore --file /var/lib/helios/backups/NAME.backup --ledger /var/lib/helios/ledger/deletion-ledger.json
+```
+
+Backups expire after `HELIOS_BACKUP_DAYS` (35 by default); the privacy and deletion pages quote the
+configured value. `hosted/tests/test_backup.py` runs the full create, tamper, restore and replay cycle
+against a real PostgreSQL.
+
+## Operator commands
+
+```bash
+docker compose --env-file production.env run --rm ops python -m hosted.cli report
+```
+
+`report` (counts by dataset, exclusions by reason, drift, models, evaluations), `authorizations`,
+`verify-authorization`, `revoke-authorization`, `lab-data-class`, `receipts`, `accept`, `reject`, `pass`
+(one worker pass now), `shadow`, `promote`, `rollback`, `serving`. Every action is written to the audit
+trail with the operator's name and reason.
+
+## What this package does not do
+
+It does not provision a machine, register a domain, configure your identity provider, send email, or
+arrange off-site storage for backups. It makes no compliance claim: the gates exist so that real data,
+contributions and model promotion stay closed until the reviews that decide those questions are done.

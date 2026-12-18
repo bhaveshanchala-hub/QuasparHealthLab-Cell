@@ -1,0 +1,153 @@
+# Helios hosted service on one dedicated machine. Nothing here is shared with any other project.
+#
+#   production:   docker compose --env-file production.env --profile edge up -d
+#   development:  docker compose --env-file dev.env -f compose.yml -f compose.dev.yml up
+#
+# The database has no published port. The application has none either in production: only the TLS proxy
+# (profile "edge") is reachable from outside.
+name: helios
+
+x-app: &app
+  image: ${HELIOS_IMAGE:-helios-hosted:local}
+  restart: unless-stopped
+  read_only: true
+  user: "10001:10001"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [inner]
+  logging:
+    driver: json-file
+    options: {max-size: "20m", max-file: "5"}
+
+x-env: &env
+  HELIOS_ENV: ${HELIOS_ENV:?set HELIOS_ENV}
+  HELIOS_BASE_URL: ${HELIOS_BASE_URL:?set HELIOS_BASE_URL}
+  HELIOS_SECRET_KEY: ${HELIOS_SECRET_KEY:?set HELIOS_SECRET_KEY}
+  HELIOS_LINKAGE_KEY: ${HELIOS_LINKAGE_KEY:-}
+  HELIOS_DB_TLS: internal
+  HELIOS_OIDC_ISSUER: ${HELIOS_OIDC_ISSUER:-}
+  HELIOS_OIDC_CLIENT_ID: ${HELIOS_OIDC_CLIENT_ID:-}
+  HELIOS_OIDC_CLIENT_SECRET: ${HELIOS_OIDC_CLIENT_SECRET:-}
+  HELIOS_OIDC_DEV_FIXTURE: ${HELIOS_OIDC_DEV_FIXTURE:-off}
+  HELIOS_GATE_PUBLIC_DEMO: ${HELIOS_GATE_PUBLIC_DEMO:-on}
+  HELIOS_GATE_REAL_DATA: ${HELIOS_GATE_REAL_DATA:-off}
+  HELIOS_GATE_CONTRIBUTIONS: ${HELIOS_GATE_CONTRIBUTIONS:-off}
+  HELIOS_GATE_MODEL_PROMOTION: ${HELIOS_GATE_MODEL_PROMOTION:-off}
+  HELIOS_REVIEW_INSTITUTIONAL: ${HELIOS_REVIEW_INSTITUTIONAL:-}
+  HELIOS_REVIEW_PRIVACY: ${HELIOS_REVIEW_PRIVACY:-}
+  HELIOS_REVIEW_SECURITY: ${HELIOS_REVIEW_SECURITY:-}
+  HELIOS_REVIEW_RIGHTS: ${HELIOS_REVIEW_RIGHTS:-}
+  HELIOS_REVIEW_CONTRIBUTION_PROGRAM: ${HELIOS_REVIEW_CONTRIBUTION_PROGRAM:-}
+  HELIOS_REVIEW_MODEL_PROMOTION: ${HELIOS_REVIEW_MODEL_PROMOTION:-}
+  HELIOS_CONTACT_EMAIL: ${HELIOS_CONTACT_EMAIL:-}
+  HELIOS_OPERATOR_NAME: ${HELIOS_OPERATOR_NAME:-}
+  HELIOS_BACKUP_DAYS: ${HELIOS_BACKUP_DAYS:-35}
+  HELIOS_MIN_NEW_OUTCOMES: ${HELIOS_MIN_NEW_OUTCOMES:-0}
+
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: helios
+      POSTGRES_INITDB_ARGS: "--data-checksums --auth-host=scram-sha-256"
+    command: ["postgres", "-c", "max_connections=60", "-c", "shared_buffers=512MB", "-c", "log_statement=none",
+              "-c", "log_min_duration_statement=-1", "-c", "log_parameter_max_length_on_error=0",
+              "-c", "password_encryption=scram-sha-256"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    networks: [inner]
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d helios"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy: {resources: {limits: {cpus: "2", memory: 2g}}}
+    logging: {driver: json-file, options: {max-size: "20m", max-file: "5"}}
+
+  # One-shot: create the four roles and bring the schema to the image's version. Safe to run again.
+  migrate:
+    <<: *app
+    restart: "no"
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      HELIOS_SUPERUSER_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/helios
+      HELIOS_OWNER_DATABASE_URL: postgresql://helios_owner:${HELIOS_OWNER_PASSWORD:?set HELIOS_OWNER_PASSWORD}@db:5432/helios
+      HELIOS_OWNER_PASSWORD: ${HELIOS_OWNER_PASSWORD}
+      HELIOS_APP_PASSWORD: ${HELIOS_APP_PASSWORD:?set HELIOS_APP_PASSWORD}
+      HELIOS_WORKER_PASSWORD: ${HELIOS_WORKER_PASSWORD:?set HELIOS_WORKER_PASSWORD}
+      HELIOS_OPERATOR_PASSWORD: ${HELIOS_OPERATOR_PASSWORD:?set HELIOS_OPERATOR_PASSWORD}
+    command: ["sh", "-c", "python -m hosted.migrate bootstrap && python -m hosted.migrate up && python -m hosted.migrate status"]
+
+  app:
+    <<: *app
+    depends_on: {migrate: {condition: service_completed_successfully}}
+    environment:
+      <<: *env
+      HELIOS_DATABASE_URL: postgresql://helios_app:${HELIOS_APP_PASSWORD}@db:5432/helios
+    tmpfs: ["/run/helios:mode=0700,uid=10001,gid=10001,size=512m", "/tmp:size=64m"]
+    deploy: {resources: {limits: {cpus: "2", memory: 2g}}}
+
+  worker:
+    <<: *app
+    depends_on: {migrate: {condition: service_completed_successfully}}
+    environment:
+      <<: *env
+      HELIOS_DATABASE_URL: postgresql://helios_app:${HELIOS_APP_PASSWORD}@db:5432/helios
+      HELIOS_WORKER_DATABASE_URL: postgresql://helios_worker:${HELIOS_WORKER_PASSWORD}@db:5432/helios
+      HELIOS_WORKER_INTERVAL_SECONDS: ${HELIOS_WORKER_INTERVAL_SECONDS:-300}
+    command: ["python", "-m", "hosted.worker", "run"]
+    healthcheck: {disable: true}
+    volumes: ["models:/var/lib/helios/models", "ledger:/var/lib/helios/ledger"]
+    tmpfs: ["/tmp:size=64m"]
+    deploy: {resources: {limits: {cpus: "1", memory: 1g}}}
+
+  # Operator tools. Not started by `up`. Examples:
+  #   docker compose --env-file production.env run --rm ops python -m hosted.cli report
+  #   docker compose --env-file production.env run --rm ops python -m hosted.backup create --dir /var/lib/helios/backups
+  ops:
+    <<: *app
+    profiles: [ops]
+    restart: "no"
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      <<: *env
+      HELIOS_DATABASE_URL: postgresql://helios_app:${HELIOS_APP_PASSWORD}@db:5432/helios
+      HELIOS_WORKER_DATABASE_URL: postgresql://helios_worker:${HELIOS_WORKER_PASSWORD}@db:5432/helios
+      HELIOS_OPERATOR_DATABASE_URL: postgresql://helios_operator:${HELIOS_OPERATOR_PASSWORD}@db:5432/helios
+      HELIOS_OWNER_DATABASE_URL: postgresql://helios_owner:${HELIOS_OWNER_PASSWORD}@db:5432/helios
+      HELIOS_BACKUP_KEY: ${HELIOS_BACKUP_KEY:-}
+      HELIOS_RESTORE_DATABASE_URL: ${HELIOS_RESTORE_DATABASE_URL:-}
+      HELIOS_MONITOR_URL: http://app:8080
+    healthcheck: {disable: true}
+    volumes: ["models:/var/lib/helios/models", "ledger:/var/lib/helios/ledger",
+              "${HELIOS_BACKUP_PATH:-backups}:/var/lib/helios/backups"]
+    tmpfs: ["/tmp:size=2g"]
+    command: ["python", "-m", "hosted.cli", "check-config"]
+
+  # TLS termination. Certificates are obtained and renewed automatically for HELIOS_DOMAIN.
+  edge:
+    image: caddy:2
+    profiles: [edge]
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    environment: {HELIOS_DOMAIN: "${HELIOS_DOMAIN:-localhost}"}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    networks: [inner, outer]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {cpus: "1", memory: 256m}}}
+
+networks:
+  inner: {internal: true}
+  outer: {}
+
+volumes:
+  db: {}
+  models: {}
+  ledger: {}
+  backups: {}
+  caddy: {}

@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 unpublished/
 .venv/
+hosted/deploy/dev.env
+hosted/deploy/production.env
+*.backup
