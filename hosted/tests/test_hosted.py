@@ -597,8 +597,15 @@ class Hosted(unittest.TestCase):
         for n, patient in ((20, "SYNTH-QUICK"), (200, "SYNTH-QUICK-B")):
             data = self.fresh_case(self.ada, patient, n=n, seed=11)
             case_id, chosen = data["view"]["meta"]["case_id"], [r["id"] for r in data["rows"]]
+            # Importing stores the engine's description of the new case; it equals a fresh one.
+            self.assertTrue(stored(case_id)["held"])
+            at_import = opened(case_id)
+            forget(case_id)
+            self.assertEqual(opened(case_id), at_import, "the description stored at import differs from a fresh one")
+            self.assertEqual({k: v for k, v in at_import.items() if k != "hosted"},
+                             {k: v for k, v in data.items() if k != "hosted"})
             # Without a stored description the engine describes the case afresh (the path used until now).
-            self.assertFalse(stored(case_id)["held"])
+            forget(case_id)
             slow = self.save(self.ada, case_id, chosen[:2], 0, data["basis"])
             self.assertEqual(slow.status_code, 200, slow.text)
             self.assertFalse(stored(case_id)["held"])

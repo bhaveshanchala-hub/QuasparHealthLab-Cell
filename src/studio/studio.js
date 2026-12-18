@@ -329,7 +329,7 @@ function legend(list){
 const shown=i=>rows[i]&&selected.includes(rows[i].id);
 function setLocation(){
  const hash=current()?'#'+encodeURIComponent(current()):'';
- if(hash!==location.hash)history.replaceState(null,'',location.pathname+hash);
+ if(hash!==location.hash)history.replaceState(null,'',location.pathname+location.search+hash);
  $('advanced').href=adv();$('modal').close();
  document.body.classList.remove('navOpen');window.scrollTo(0,0);
 }

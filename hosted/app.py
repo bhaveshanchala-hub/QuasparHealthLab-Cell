@@ -671,8 +671,13 @@ def case_import(ctx):
 
 def case_load(ctx):
     with _tenant(ctx) as conn:
+        def extend(hosted):
+            hosted["contribution"] = contributions.case_state(conn, ctx.settings, ctx.lab, hosted)
+        stored = cases.load_stored(conn, ctx.lab, ctx.params["case_id"], ctx.role, extend)
+        if stored is not None:                   # already described for this version: answer straight from it
+            return Response(stored, media_type="application/json")
         data = cases.load(conn, ctx.settings, ctx.lab, ctx.params["case_id"], ctx.role)
-        data["hosted"]["contribution"] = contributions.case_state(conn, ctx.settings, ctx.lab, data["hosted"])
+        extend(data["hosted"])
         return data
 
 
