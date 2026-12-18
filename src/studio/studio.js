@@ -539,10 +539,11 @@ async function askNow(){
   const a=res.answer;
   if(a.grounded_in==='case record'){
    const list=a.candidates.filter(c=>c.missing.length||c.withheld.length||c.conflicting.length);
-   out.innerHTML=`<div class="litHead withIcon">${icon('file',15)} From this case record</div>
+   const scope=selected.length?'Draft':'Entire case';
+   out.innerHTML=`<div class="litHead withIcon">${icon('file',15)} From this case record · ${scope} (${a.candidates.length})</div>
     ${list.length?`<div class="compare"><div><b>Target</b><b>Not measured</b><b>Withheld or conflicting</b></div>
     ${list.map(c=>`<div><span>${label(c.candidate_id)}</span><span>${c.missing.map(m=>esc(m.question)).join('<br>')||'—'}</span><span>${[...c.withheld.map(m=>flagged(m,'lock','Withheld')),...c.conflicting.map(m=>flagged(m,'conflict','Conflict'))].join('')||'—'}</span></div>`).join('')}</div>`
-    :'<p>Every question in this case has a result for the selected targets.</p>'}
+    :'<p>No missing, withheld or conflicting results were found for the targets checked.</p>'}
     <p class="key">${esc(a.note)}</p>`;
    return;
   }

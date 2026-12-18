@@ -1,7 +1,9 @@
 """Local Studio intake, store compatibility and blinded projections."""
+import http.client
 import json
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -176,6 +178,60 @@ class StudioTests(unittest.TestCase):
         result = studio.describe(case)
         self.assertNotIn("PRIVATE_OUTCOME", json.dumps(result))
         self.assertEqual(result["view"]["matrix"]["candidates"][0]["induced_after"]["state"], "unknown")
+
+
+class GapScopeHTTP(unittest.TestCase):
+    """Scope is checked at the real HTTP boundary, before the local case query runs."""
+
+    @classmethod
+    def setUpClass(cls):
+        import workspace
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.server = workspace.make_server(workspace.UnavailableModels(), port=0, work_dir=directory.name)
+        cls.addClassCleanup(cls.server.server_close)
+        cls.ids = [f"C{i:02d}" for i in range(1, 53)]
+        rows = [f"{cid},SCOPE,S1," + ("" if cid == "C51" else "yes") for cid in cls.ids]
+        text = "candidate_id,patient,specimen,gene_expressed\n" + "\n".join(rows)
+        studio.ingest(cls.server.vaccine_cases, {"files": [file(text)], "synthetic": True})
+        thread = threading.Thread(target=cls.server.serve_forever, args=(0.02,), daemon=True)
+        thread.start()
+        cls.addClassCleanup(thread.join, 2)
+        cls.addClassCleanup(cls.server.shutdown)
+
+    def ask(self, **fields):
+        conn = http.client.HTTPConnection(*self.server.server_address, timeout=10)
+        try:
+            conn.request("POST", "/api/vaccine-cases/SYNTHETIC-SCOPE/studio-ask",
+                         json.dumps({"kind": "gaps", **fields}),
+                         {"Content-Type": "application/json", "X-QHL-Workspace": "1"})
+            response = conn.getresponse()
+            return response.status, json.loads(response.read())
+        finally:
+            conn.close()
+
+    def test_all_51_selected_targets_including_the_only_missing_rna(self):
+        status, data = self.ask(ids=self.ids[:51])
+        self.assertEqual(status, 200)
+        candidates = data["answer"]["candidates"]
+        self.assertCountEqual([c["candidate_id"] for c in candidates], self.ids[:51])
+        missing = [c["candidate_id"] for c in candidates
+                   if any("Expressed" in q["question"] for q in c["missing"])]
+        self.assertEqual(missing, ["C51"])
+
+    def test_absent_or_empty_selection_checks_the_whole_case(self):
+        for fields in ({}, {"ids": []}):
+            status, data = self.ask(**fields)
+            self.assertEqual(status, 200)
+            self.assertCountEqual([c["candidate_id"] for c in data["answer"]["candidates"]], self.ids)
+
+    def test_invalid_selection_never_falls_back_to_all_or_a_partial_list(self):
+        for ids in (None, "C01", {}, [None], [""], ["C01", 2], ["C01", "C01"], self.ids[:50] + ["UNKNOWN"]):
+            with self.subTest(ids=ids):
+                status, data = self.ask(ids=ids)
+                self.assertEqual(status, 400)
+                self.assertIn("error", data)
+                self.assertNotIn("answer", data)
 
 
 if __name__ == "__main__":

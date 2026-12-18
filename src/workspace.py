@@ -2549,11 +2549,21 @@ class Handler(BaseHTTPRequestHandler):
                 # Literature retrieval and case-record questions for Studio. Retrieval has no weight in how
                 # targets are ordered; this route never touches the ranking or the draft.
                 import studio_research
-                case = store.open(parts[0])
-                ids = payload.get("ids")
+                if not isinstance(payload, dict):
+                    raise ValueError("Expected a Studio question.")
+                view = store.open(parts[0]).view()
+                ids = None
+                if payload.get("kind") == "gaps":
+                    # Omitted or [] means the entire case. Never silently widen or truncate a draft.
+                    ids = payload.get("ids", [])
+                    if not isinstance(ids, list):
+                        raise ValueError("Expected a list of target IDs.")
+                    known = {row["candidate_id"] for row in view["matrix"]["candidates"]}
+                    if (len(ids) > len(known) or any(not isinstance(i, str) or i not in known for i in ids)
+                            or len(set(ids)) != len(ids)):
+                        raise ValueError("Choose each target at most once from this case.")
                 self._json(200, studio_research.ask(
-                    case.view(), payload.get("kind"), question=payload.get("question"),
-                    ids=[i for i in ids if isinstance(i, str)][:50] if isinstance(ids, list) else None))
+                    view, payload.get("kind"), question=payload.get("question"), ids=ids))
                 return
             if parts == ["create"]:
                 case = store.create(title=payload.get("title") or "Untitled case",
