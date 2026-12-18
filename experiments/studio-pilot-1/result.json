@@ -1,0 +1,11 @@
+{
+  "format": "qhl-studio-pilot/1-result",
+  "pilot": "studio-pilot-1",
+  "run": false,
+  "participants": 0,
+  "observations": 0,
+  "decision": "incomplete",
+  "note": "No researcher has used this build. This file is the empty record the pilot writes into. It is replaced only by the output of `python src/studio_pilot.py score --obs OBSERVATIONS.csv --out experiments/studio-pilot-1/result.json` on observations written down during a real session. A rehearsal on made-up input may not be written here; the scorer refuses it.",
+  "studio": null,
+  "manual": null
+}

@@ -376,7 +376,9 @@ def run():
             ("statement", "No researcher has used this build. Time to review a case, accuracy a researcher "
                           "achieves, missing-evidence and conflict detection by a reader, and any "
                           "improvement over a manual workflow are all unmeasured. The protocols exist "
-                          "unrun in experiments/evidence-review-pilot-1/ and pilot/."),
+                          "unrun in experiments/evidence-review-pilot-1/ and pilot/; the protocol for "
+                          "THIS block is experiments/studio-pilot-1/ with its materials in "
+                          "docs/pilot/studio/, written, tested and registered to nobody."),
         ])),
     ])
     return result

@@ -21,8 +21,12 @@ on:
       - "tests/test_studio_ranking.py"
       - "tests/test_studio_research.py"
       - "tests/test_studio_eval.py"
+      - "tests/test_studio_pilot.py"
       - "src/studio_research.py"
       - "src/studio_eval.py"
+      - "src/studio_pilot.py"
+      - "docs/pilot/studio/**"
+      - "experiments/studio-pilot-1/**"
       - "experiments/evidence-library-2/library.json"
       - "tests/test_studio_drafts.py"
       - "tests/check_studio_package.py"
@@ -78,6 +82,7 @@ jobs:
           .venv/bin/python -I tests/test_studio_ranking.py
           .venv/bin/python -I tests/test_studio_research.py
           .venv/bin/python -I tests/test_studio_eval.py
+          .venv/bin/python -I tests/test_studio_pilot.py
           .venv/bin/python -I tests/test_studio_drafts.py
           .venv/bin/python -I tests/test_vaccine_audit.py
           .venv/bin/python -I tests/check_pilot.py
@@ -106,6 +111,7 @@ jobs:
           .\.venv\Scripts\python.exe -I tests\test_studio_ranking.py
           .\.venv\Scripts\python.exe -I tests\test_studio_research.py
           .\.venv\Scripts\python.exe -I tests\test_studio_eval.py
+          .\.venv\Scripts\python.exe -I tests\test_studio_pilot.py
           .\.venv\Scripts\python.exe -I tests\test_studio_drafts.py
           .\.venv\Scripts\python.exe -I tests\test_vaccine_audit.py
           .\.venv\Scripts\python.exe -I tests\check_pilot.py

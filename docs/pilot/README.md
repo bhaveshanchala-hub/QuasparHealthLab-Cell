@@ -10,6 +10,12 @@ predictive performance, or patient benefit.
 > learned ranking did not beat binding-affinity ranking, so binding-affinity ranking remains
 > the default. This pilot measures whether the tool is **usable and feasible**, nothing more.
 
+> **A second, separate pilot exists.** This package tests the *formal* freeze-and-score ranking
+> workflow. The human evaluation of **Helios Studio** — whether a researcher reading a Studio case
+> comes away believing something the data do not support — is a different instrument with its own
+> cases, probes and decision rule: `docs/pilot/studio/`, protocol in
+> `experiments/studio-pilot-1/plan.md`. Neither pilot has been run.
+
 ## Participant and coordinator materials are separate
 
 ```

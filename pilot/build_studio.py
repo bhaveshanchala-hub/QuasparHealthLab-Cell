@@ -62,12 +62,17 @@ INCLUDE = [
     # the verified claim library Studio searches (5.3 MB, BM25 only: no vectors, no model needed)
     'experiments/evidence-library-2/library.json',
 ]
+# The pilot instrument holds the answers to the pilot's marked statements. It is run by
+# the coordinator from the Helios checkout and must never reach a participant's install.
+EXCLUDE = {'src/studio_pilot.py'}
+
+
 def git(*args):
     return subprocess.check_output(['git', *args],cwd=ROOT).decode().strip()
 
 
 def archive(out):
-    paths=git('ls-files','--',*INCLUDE).splitlines()
+    paths=[p for p in git('ls-files','--',*INCLUDE).splitlines() if p not in EXCLUDE]
     if git('status','--porcelain','--',*INCLUDE):
         raise RuntimeError("Commit the release files in the local source checkout before packaging.")
     files={'Start Helios.bat':BATCH.replace('\n','\r\n').encode(),

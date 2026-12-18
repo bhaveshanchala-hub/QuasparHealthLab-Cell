@@ -1,0 +1,52 @@
+{
+ "format": "qhl-studio-pilot/1-design",
+ "synthetic": true,
+ "about": "Operating characteristics of the registered decision rule, from simulated marks on abstract statements. No researcher took part; these numbers describe the rule, not people.",
+ "participants": 8,
+ "scored_statements_each": 6,
+ "replicates": 600,
+ "bootstrap_resamples": 400,
+ "between_participant_concentration": 12.0,
+ "thresholds": {
+  "proceed_point_estimate_at_most": 0.06,
+  "proceed_upper_bound_at_most": 0.15,
+  "stop_point_estimate_above": 0.25
+ },
+ "by_true_rate": {
+  "0.02": {
+   "true_misinterpretation_rate": 0.02,
+   "median_estimate": 0.0208,
+   "share_proceed": 0.895,
+   "share_revise": 0.105,
+   "share_stop_and_fix": 0.0
+  },
+  "0.05": {
+   "true_misinterpretation_rate": 0.05,
+   "median_estimate": 0.0417,
+   "share_proceed": 0.575,
+   "share_revise": 0.425,
+   "share_stop_and_fix": 0.0
+  },
+  "0.1": {
+   "true_misinterpretation_rate": 0.1,
+   "median_estimate": 0.0833,
+   "share_proceed": 0.192,
+   "share_revise": 0.807,
+   "share_stop_and_fix": 0.002
+  },
+  "0.2": {
+   "true_misinterpretation_rate": 0.2,
+   "median_estimate": 0.1875,
+   "share_proceed": 0.003,
+   "share_revise": 0.802,
+   "share_stop_and_fix": 0.195
+  },
+  "0.35": {
+   "true_misinterpretation_rate": 0.35,
+   "median_estimate": 0.3542,
+   "share_proceed": 0.0,
+   "share_revise": 0.123,
+   "share_stop_and_fix": 0.877
+  }
+ }
+}

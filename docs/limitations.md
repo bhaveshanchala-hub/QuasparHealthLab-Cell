@@ -36,7 +36,11 @@ scientific-usefulness milestone.
 
 11. **No researcher has used this build.** Time to review a case, accuracy a researcher achieves, task
     completion and improvement over a manual workflow are all unmeasured. The protocols sit unrun in
-    `experiments/evidence-review-pilot-1/` and `pilot/`.
+    `experiments/evidence-review-pilot-1/`, `pilot/`, and — for Studio itself —
+    `experiments/studio-pilot-1/` with its materials in `docs/pilot/studio/`. That last one is
+    written, tested and registered to nobody; its `result.json` says `run: false, participants: 0`,
+    and the scorer refuses to run until a human registers the plan. Whether Studio's wording is
+    read as intended is therefore still a hypothesis, not a finding.
 12. **The literature feature needs the claim library.** It is now shipped in the Studio ZIP (5.3 MB).
     The optional sentence encoder (~90 MB) is not shipped and not needed; Studio is lexical-only by
     design.

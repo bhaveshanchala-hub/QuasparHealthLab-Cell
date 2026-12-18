@@ -107,6 +107,7 @@ jobs:
           python tests/test_studio_ranking.py
           python tests/test_studio_research.py
           python tests/test_studio_eval.py
+          python tests/test_studio_pilot.py
           python tests/test_studio_drafts.py
           python tests/test_sahin2026.py
           python tests/test_sahin2026_retro.py

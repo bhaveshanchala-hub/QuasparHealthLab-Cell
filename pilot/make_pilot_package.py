@@ -35,8 +35,12 @@ FORBIDDEN_SUFFIX = (".npz", ".npy", ".pt", ".ckpt", ".xlsx", ".xls")
 # The expected results live only with the coordinator. No participant-facing
 # file may contain these literal answer lines.
 ANSWER_LINES = ("A = HIT", "B = INDETERMINATE", "Task A = HIT", "Task B = INDETERMINATE")
-PARTICIPANT_PREFIX = "docs/pilot/participant/"
+PARTICIPANT_PREFIXES = ("docs/pilot/participant/", "docs/pilot/studio/participant/")
 ANSWER_KEY = "docs/pilot/coordinator/answer-key.md"
+
+# The Studio pilot instrument holds the marked-statement answers in its source. The
+# coordinator runs it from the Helios checkout; it never ships to a participant.
+EXCLUDE_FILES = ("src/studio_pilot.py",)
 
 
 def _run(root, *args):
@@ -45,7 +49,7 @@ def _run(root, *args):
 
 def _tracked_files(root):
     out = _run(root, "git", "ls-files", "--", *INCLUDE)
-    return sorted(p for p in out.splitlines() if p.strip())
+    return sorted(p for p in out.splitlines() if p.strip() and p not in EXCLUDE_FILES)
 
 
 def _commit(root):
@@ -85,7 +89,7 @@ def build(root, out_dir):
         raise SystemExit("the answer key must not live under participant/")
     leaks = []
     for f in files:
-        if f.startswith(PARTICIPANT_PREFIX):
+        if f.startswith(PARTICIPANT_PREFIXES):
             text = (root / f).read_text(encoding="utf-8", errors="replace")
             for line in ANSWER_LINES:
                 if line in text:

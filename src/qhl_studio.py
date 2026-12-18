@@ -394,7 +394,7 @@ def ordering(case, rows, candidates):
                       "binder threshold can be reviewed but do not start a draft.")
     if unknown:
         limits.append(f"{len(unknown)} target{'s' if len(unknown) != 1 else ''} without a binding value "
-                      "are listed last and cannot be ordered.")
+                      f"{'are' if len(unknown) != 1 else 'is'} listed last and cannot be ordered.")
     return out
 
 
