@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - cursor/expression-contribution-9f3f
+      - claude/helios-research-beta
 
 jobs:
   synthetic-unit-tests:
