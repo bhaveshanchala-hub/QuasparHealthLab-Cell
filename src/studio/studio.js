@@ -177,22 +177,27 @@ function drawOrb(){
 drawOrb();
 
 let files=[],catalog=[],data=null,rows=[],ord=null,selected=[],start=[],saved=[],dirty=false,filter='all',query='',versionName='',note='',busy=false;
-const apiRoot='/api/vaccine-cases';
+// Set only by the hosted service. The local application never defines it, so every default below is
+// what the local application has always shown.
+const host=window.HELIOS_HOST||{};
+const place={saved:'saved on this computer',unreachable:'Could not reach Helios. Check that its local window is still open.',
+ kept:'Files and drafts stay in the local workspace on this computer.',searched:'No patient data leaves this machine.',...(host.text||{})};
+const apiRoot=host.apiRoot||'/api/vaccine-cases';
 const isSmall=()=>matchMedia('(max-width: 800px)').matches;
 const current=()=>data?.view.meta.case_id;
 const pretty=m=>m.origin==='synthetic_demo'?'Melanoma sample':m.title||m.patient;
 const short=id=>data?.view.meta.origin==='synthetic_demo'?id.replace(/^SYNTHETIC-CASE01-/,''):id;
 const label=id=>esc(short(id));
-const adv=()=>'/vaccine-cases?advanced=1'+(current()?'#'+encodeURIComponent(current()):'');
+const adv=()=>host.advanced||'/vaccine-cases?advanced=1'+(current()?'#'+encodeURIComponent(current()):'');
 const byId=id=>rows.find(r=>r.id===id);
 const btn=(act,text,glyph='',cls='outline',attrs='')=>`<button class="${cls}" data-act="${act}" ${attrs}>${glyph?icon(glyph,16):''}${text}</button>`;
 const ib=(act,title,glyph,attrs='')=>btn(act,'',glyph,'icon',`aria-label="${esc(title)}" title="${esc(title)}" ${attrs}`);
 async function api(path,body){
- const options={headers:{'X-QHL-Workspace':'1'}};
+ const options={headers:{'X-QHL-Workspace':'1',...(host.headers||{})}};
  if(body!==undefined) Object.assign(options,{method:'POST',body:JSON.stringify(body),headers:{...options.headers,'Content-Type':'application/json'}});
  const r=await fetch(apiRoot+path,options);
  const obj=await r.json();
- if(!r.ok) throw new Error(obj.error||'Unable to open this case.');
+ if(!r.ok) throw Object.assign(new Error(obj.error||'Unable to open this case.'),{status:r.status,issues:obj.issues});
  return obj;
 }
 let timer;
@@ -205,7 +210,8 @@ function modal(title,content){
  $('modal').scrollTop=0;
 }
 function fail(err){
- const msg=err.message==='Failed to fetch'?'Could not reach Helios. Check that its local window is still open.':err.message;
+ if(host.onFail?.(err))return;
+ const msg=err.message==='Failed to fetch'?place.unreachable:err.message;
  if($('modal').open){$('content').querySelector('.error')?.remove();$('content').insertAdjacentHTML('beforeend',`<div class="error" role="alert">${esc(msg)}</div>`);return}
  if(!data){
   $('error').textContent=msg;$('error').hidden=false;
@@ -236,7 +242,7 @@ function guide(){
  <div class="footerrow">${btn('template','Download CSV template','download','btn')}</div>`);
 }
 function help(){
- modal('Using Helios',`<h3>1. Open one case</h3><p>Choose a coded candidate file or try the synthetic sample. Files and drafts stay in the local workspace on this computer.</p>
+ modal('Using Helios',`<h3>1. Open one case</h3><p>Choose a coded candidate file or try the synthetic sample. ${esc(place.kept)}</p>
  <h3>2. Review the evidence</h3><p>Select a target to see the recorded assays and sources. Binding is a supplied prediction. Missing data stay unknown.</p>
  <h3>3. Edit the target set</h3><p>Select a bookmark to add or remove a target. Reorder targets with the arrows, then compare the reported evidence. Saving a draft keeps a version you can reopen. Advanced tools has the separate formal ranking and freeze workflow.</p>
  <p>For research only. Helios cannot simulate a vaccine, estimate clinical benefit or recommend treatment.</p>
@@ -333,7 +339,7 @@ function clean(){
 function home(){
  data=null;rows=[];dirty=false;clean();
  $('case').hidden=true;$('case').innerHTML=$('actions').innerHTML=$('crumb').innerHTML='';$('home').hidden=false;
- document.title='Helios · Vaccine Studio';setLocation();drawList($('cases'));
+ document.title='Helios · Vaccine Studio';setLocation();drawList($('cases'));host.onHome?.();
 }
 function activate(payload){
  data=payload;filter='all';query='';dirty=false;
@@ -366,7 +372,7 @@ function activate(payload){
  </div><div class="casefoot">Research use only · Drafts summarize reported evidence and cannot predict a patient’s response.</div>`;
  $('query').oninput=e=>{query=e.target.value;table()};
  catalog=[m,...catalog.filter(other=>other.case_id!==m.case_id)];
- drawList($('cases'));render();
+ drawList($('cases'));render();host.onCase?.(data);
 }
 function table(){
  const list=rows.map((r,i)=>[r,i]).filter(([r,i])=>{
@@ -514,7 +520,7 @@ async function lookup(i){
   const out=await api('/'+encodeURIComponent(current())+'/studio-ask',{kind:'support',question:terms});
   box.innerHTML=`<div class="litHead">Published evidence for these assays in ${esc(data.view.matrix.tumour_type||'this tumor type')}</div>
    ${out.ok?matches(out.answer.retrieval):`<p>${esc(out.reason||'The evidence library is not available.')}</p>`}
-   <p class="key">Searched on the assays this case reports, not on the coded target id. No patient data leaves this machine.</p>`;
+   <p class="key">Searched on the assays this case reports, not on the coded target id. ${esc(place.searched)}</p>`;
  }catch(err){box.innerHTML=`<p class="small">${esc(err.message||'Search failed.')}</p>`}
 }
 let askKind='support';
@@ -599,7 +605,7 @@ function versions(){
 }
 async function save(){
  const revision=await api('/'+encodeURIComponent(current())+'/studio-drafts',{basis:data.basis,ids:selected,revision:data.drafts.length,name:versionName,note});
- data.drafts.push(revision);saved=selected.slice();draft();notify('Version '+revision.revision+' saved on this computer');
+ data.drafts.push(revision);saved=selected.slice();draft();notify('Version '+revision.revision+' '+place.saved);
 }
 function exportDraft(){
  const m=data.view.meta;
