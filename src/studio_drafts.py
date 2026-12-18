@@ -27,11 +27,19 @@ def load(case):
     return data
 
 
-def save(case, payload):
+def save(case, payload, current=None):
+    """Append one revision. ``current`` may carry what load() returned for exactly this state of the case, so
+    a host that already holds it does not describe the case again; the saved revisions are always read from
+    the case itself. Without it nothing changes: the case is described afresh."""
     if not isinstance(payload, dict):
         raise CaseError("Expected a draft.")
     with _write_lock:
-        data = load(case)
+        if current is None:
+            data = load(case)
+        else:
+            path = case.dir / "studio-drafts.json"
+            data = {"basis": current["basis"], "rows": current["rows"],
+                    "drafts": json.loads(path.read_text(encoding="utf-8")) if path.exists() else []}
         revisions = data["drafts"]
         if (type(payload.get("revision")) is not int or payload.get("basis") != data["basis"]
                 or payload.get("revision") != len(revisions)):

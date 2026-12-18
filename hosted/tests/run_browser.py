@@ -24,9 +24,10 @@ def serve(stack, port, workers=1):
     env.update({"HELIOS_ENV": "development", "HELIOS_BASE_URL": base, "HELIOS_OIDC_ISSUER": base + "/dev-idp",
                 "HELIOS_GATE_CONTRIBUTIONS": "synthetic", "HELIOS_CONTACT_EMAIL": "operator@example.org",
                 "HELIOS_OPERATOR_NAME": "Test instance", "NO_PROXY": "127.0.0.1,localhost"})
-    server = subprocess.Popen([sys.executable, "-m", "uvicorn", "hosted.asgi:app", "--host", "127.0.0.1", "--port",
-                               str(port), "--workers", str(workers), "--no-server-header", "--no-access-log",
-                               "--log-level", "warning"], cwd=support.ROOT, env=env, stdout=subprocess.DEVNULL)
+    env.update({"HELIOS_WEB_HOST": "127.0.0.1", "HELIOS_WEB_PORT": str(port), "HELIOS_WEB_WORKERS": str(workers),
+                "HELIOS_WEB_LOG_LEVEL": "warning"})
+    server = subprocess.Popen([sys.executable, "-m", "hosted.serve"], cwd=support.ROOT, env=env,
+                              stdout=subprocess.DEVNULL)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     for _ in range(120):
         if server.poll() is not None:

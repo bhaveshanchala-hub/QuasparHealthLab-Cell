@@ -27,6 +27,7 @@ ENDPOINTS = {
 }
 MODEL_INPUTS = ("net_affinity", "net_affinity_rank", "tumor_abundance", "binding_stability", "frac_hydrophobic",
                 "agretopicity", "foreignness")
+DRAFTS = "studio-drafts.json"            # the engine's own file of saved drafts for a case
 TIE_POLICY = "Stronger supplied binding first; ties keep the order of the uploaded table."
 
 
@@ -90,8 +91,11 @@ def _listing(meta):
         "synthetic": bool(meta.get("synthetic"))}
 
 
-def _row(conn, lab_id, case_id, lock=False):
-    row = conn.execute("select case_id, uid, version, synthetic, frozen, cache, cache_key from ws.cases "
+def _row(conn, lab_id, case_id, lock=False, cached=False):
+    """The case's own row. The stored description is read only when asked for: it is large for a large case
+    and most requests do not use it."""
+    row = conn.execute("select case_id, uid, version, synthetic, frozen, cache_key"
+                       + (", cache" if cached else ", null::jsonb as cache") + " from ws.cases "
                        "where lab_id = %s and case_id = %s" + (" for update" if lock else ""),
                        (lab_id, case_id)).fetchone()
     if row is None:
@@ -135,17 +139,19 @@ def _store_changes(conn, lab_id, case_id, before, after, version, meta):
     return version
 
 
-def _mutate(conn, settings, lab_id, case_id, fn, expect_version=None):
+def _mutate(conn, settings, lab_id, case_id, fn, expect_version=None, with_row=False, seen=None):
     """Run ``fn(case)`` on a locked working copy and persist what it wrote, or nothing at all."""
-    row = _row(conn, lab_id, case_id, lock=True)
+    row = _row(conn, lab_id, case_id, lock=True, cached=with_row)
     if expect_version is not None and expect_version != row["version"]:
         raise Conflict("This case changed elsewhere. Reopen the case to review the latest version.")
     before = _files(conn, lab_id, case_id)
     with working_copy(settings, case_id, before) as (_, case):
-        result = fn(case)
+        result = fn(case, row) if with_row else fn(case)
         after = snapshot(case.dir)
         meta = json.loads(after["meta.json"])
     version = _store_changes(conn, lab_id, case_id, before, after, row["version"], meta)
+    if seen is not None:
+        seen.update(before=before, after=after)
     return result, version, row
 
 
@@ -235,7 +241,7 @@ def open_sample(conn, settings, lab_id, user_id, request_id=""):
 
 
 def load(conn, settings, lab_id, case_id, role=None):
-    row = _row(conn, lab_id, case_id)
+    row = _row(conn, lab_id, case_id, cached=True)
     key = f"{ENGINE_KEY}:{row['version']}"
     files = None
     if row["cache"] is not None and row["cache_key"] == key:
@@ -252,8 +258,29 @@ def load(conn, settings, lab_id, case_id, role=None):
     return data
 
 
+def _current(row):
+    """The stored description of this exact version of the case, computed by this exact engine, or None.
+    The row is locked by the caller, so the version cannot move while it is used."""
+    if row["cache"] is not None and row["cache_key"] == f"{ENGINE_KEY}:{row['version']}":
+        return row["cache"]
+    return None
+
+
 def save_draft(conn, settings, lab_id, user_id, case_id, payload, request_id=""):
-    entry, version, row = _mutate(conn, settings, lab_id, case_id, lambda case: studio_drafts.save(case, payload))
+    # Saving checks the request against the case as described now. Opening the case already stored that
+    # description for this version; reuse it instead of describing the case again. Same checks, same result.
+    seen = {}
+    entry, version, row = _mutate(conn, settings, lab_id, case_id,
+                                  lambda case, row: studio_drafts.save(case, payload, current=_current(row)),
+                                  with_row=True, seen=seen)
+    current, before, after = _current(row), seen["before"], seen["after"]
+    if current is not None and {p for p in set(before) | set(after) if before.get(p) != after.get(p)} == {DRAFTS}:
+        # Only the list of saved drafts changed, and the description of a case does not depend on it (checked
+        # against a fresh description in hosted/tests). Carry the description to the new version, so the next
+        # save or reopen is as quick as this one.
+        data = dict(current, drafts=json.loads(after[DRAFTS]), hosted=hosted_block(after, {"version": version}, None))
+        conn.execute("update ws.cases set cache = %s, cache_key = %s where lab_id = %s and case_id = %s "
+                     "and version = %s", (json.dumps(data), f"{ENGINE_KEY}:{version}", lab_id, case_id, version))
     _audit(conn, lab_id, user_id, "draft.save", row["uid"], {"revision": entry["revision"], "targets": len(entry["ids"])},
            request_id)
     return dict(entry, case_version=version)
@@ -411,7 +438,7 @@ def export_record(conn, settings, lab_id, user_id, case_id, request_id=""):
     files = _files(conn, lab_id, case_id)
     with working_copy(settings, case_id, files) as (_, case):
         record = json.loads(json.dumps(case.export_record(), default=str))
-        drafts = studio_drafts.load(case)["drafts"]
+    drafts = json.loads(files[DRAFTS]) if DRAFTS in files else []
     hosted = {p[len("hosted/"):]: json.loads(b) for p, b in files.items() if p.startswith("hosted/")}
     record.update({"hosted_export": {"format": "helios-hosted-case-export/1", "exported_at": _now(),
                                      "case_version": row["version"], "engine": ENGINE_KEY,

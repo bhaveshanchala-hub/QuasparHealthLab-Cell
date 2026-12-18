@@ -38,6 +38,6 @@ ENV HELIOS_SCRATCH_DIR=/run/helios/scratch HELIOS_DEMO_DIR=/run/helios/demo \
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=4).status == 200 else 1)"]
-CMD ["uvicorn", "hosted.asgi:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "2", \
-     "--proxy-headers", "--forwarded-allow-ips", "*", "--no-server-header", "--timeout-keep-alive", "5", \
-     "--limit-concurrency", "200", "--no-access-log"]
+# hosted.serve is uvicorn with two worker processes and a listening socket bound as TCP, so small responses
+# are not held back by Nagle's algorithm (see hosted/serve.py for the measurement).
+CMD ["python", "-m", "hosted.serve"]

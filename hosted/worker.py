@@ -6,6 +6,7 @@ public pages may show. It cannot read a lab's workspace (cases, drafts, files): 
 
     python -m hosted.worker once        one pass, print a summary, exit
     python -m hosted.worker run         a pass every HELIOS_WORKER_INTERVAL_SECONDS (default 300)
+    python -m hosted.worker alive       exit 0 while the loop is running (the container health check)
 
 A pass never promotes a model. Promotion is an operator decision behind its own gate.
 """
@@ -102,9 +103,29 @@ def connect(settings):
     return conn
 
 
+# The loop touches this file every second while it waits and at the start of each pass. A pass is bounded by
+# the database timeouts, so a file older than ALIVE_SECONDS means the loop is stuck or gone.
+ALIVE = os.environ.get("HELIOS_WORKER_ALIVE_FILE", "/tmp/helios-worker.alive")
+ALIVE_SECONDS = 900
+
+
+def _alive():
+    try:
+        with open(ALIVE, "w") as handle:
+            handle.write(str(int(time.time())))
+    except OSError:
+        pass
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     mode = argv[0] if argv else "once"
+    if mode == "alive":                                 # the container health check
+        try:
+            age = time.time() - os.path.getmtime(ALIVE)
+        except OSError:
+            return 1
+        return 0 if age < ALIVE_SECONDS else 1
     if mode not in ("once", "run"):
         print(__doc__)
         return 2
@@ -124,6 +145,7 @@ def main(argv=None):
     log("worker.start", count=interval)
     while not stop["now"]:
         started = time.time()
+        _alive()
         try:
             with connect(settings) as conn:
                 once(settings, conn)
@@ -131,6 +153,7 @@ def main(argv=None):
         except Exception as error:                      # keep running; the failed pass is recorded as a job
             log("worker.pass", ms=round((time.time() - started) * 1000), state="failed", error=type(error).__name__)
         while not stop["now"] and time.time() - started < interval:
+            _alive()
             time.sleep(1)
     log("worker.stop")
     return 0

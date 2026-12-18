@@ -101,7 +101,13 @@ services:
       HELIOS_WORKER_DATABASE_URL: postgresql://helios_worker:${HELIOS_WORKER_PASSWORD}@db:5432/helios
       HELIOS_WORKER_INTERVAL_SECONDS: ${HELIOS_WORKER_INTERVAL_SECONDS:-300}
     command: ["python", "-m", "hosted.worker", "run"]
-    healthcheck: {disable: true}
+    healthcheck:
+      test: ["CMD", "python", "-m", "hosted.worker", "alive"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      start_interval: 2s
+      retries: 3
     volumes: ["models:/var/lib/helios/models", "ledger:/var/lib/helios/ledger"]
     tmpfs: ["/tmp:size=64m"]
     deploy: {resources: {limits: {cpus: "1", memory: 1g}}}

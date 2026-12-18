@@ -578,6 +578,68 @@ class Hosted(unittest.TestCase):
         self.assertFalse(status["ranking"]["learned_model_contributed"])
         self.assertEqual(status["contributions"]["status"], "insufficient data")
 
+    # ------------------------------------------------------------------ the quick save path gives the same answers
+    def test_15_a_save_reusing_the_stored_description_changes_no_answer(self):
+        def stored(case_id):
+            return self.stack.one("select cache is not null as held, cache_key, version from ws.cases "
+                                  "where lab_id = %s and case_id = %s", (self.lab_one, case_id))
+
+        def forget(case_id):
+            with self.stack.sql() as conn:
+                conn.execute("update ws.cases set cache = null, cache_key = null where lab_id = %s and case_id = %s",
+                             (self.lab_one, case_id))
+
+        def opened(case_id):
+            r = self.ada.get(self.ada.case(case_id))
+            self.assertEqual(r.status_code, 200, r.text)
+            return r.json()
+
+        for n, patient in ((20, "SYNTH-QUICK"), (200, "SYNTH-QUICK-B")):
+            data = self.fresh_case(self.ada, patient, n=n, seed=11)
+            case_id, chosen = data["view"]["meta"]["case_id"], [r["id"] for r in data["rows"]]
+            # Without a stored description the engine describes the case afresh (the path used until now).
+            self.assertFalse(stored(case_id)["held"])
+            slow = self.save(self.ada, case_id, chosen[:2], 0, data["basis"])
+            self.assertEqual(slow.status_code, 200, slow.text)
+            self.assertFalse(stored(case_id)["held"])
+            first = opened(case_id)                                     # opening stores the description
+            self.assertTrue(stored(case_id)["held"])
+            # The quick path refuses exactly what the slow path refuses.
+            self.assertEqual(self.save(self.ada, case_id, chosen[:3], 0, data["basis"]).status_code, 409)
+            self.assertEqual(self.save(self.ada, case_id, chosen[:3], 1, "wrong-basis").status_code, 409)
+            self.assertEqual(self.save(self.ada, case_id, ["SYNTHETIC-NOPE"], 1, data["basis"]).status_code, 409)
+            self.assertEqual(self.save(self.ada, case_id, chosen[:1] * 2, 1, data["basis"]).status_code, 409)
+            self.assertEqual(self.save(self.ada, case_id, chosen[:3], 1, data["basis"], name="x" * 81).status_code, 409)
+            self.assertEqual(opened(case_id), first, "a refused save changed the case")
+            # Three quick saves in a row: each carries the description to the new version.
+            for revision in (1, 2, 3):
+                quick = self.save(self.ada, case_id, chosen[:revision + 2], revision, data["basis"])
+                self.assertEqual(quick.status_code, 200, quick.text)
+                body = quick.json()
+                self.assertEqual((body["revision"], body["ids"], body["basis"]),
+                                 (revision + 1, chosen[:revision + 2], data["basis"]))
+                self.assertEqual(set(body), set(slow.json()))
+                held = stored(case_id)
+                self.assertTrue(held["held"])
+                self.assertTrue(held["cache_key"].endswith(f":{held['version']}"))
+            carried = opened(case_id)
+            forget(case_id)                                              # describe it again from the stored files
+            fresh = opened(case_id)
+            self.assertEqual(carried, fresh, "the carried description differs from a fresh one")
+            self.assertEqual([d["revision"] for d in fresh["drafts"]], [1, 2, 3, 4])
+            self.assertEqual({k: v for k, v in fresh.items() if k not in ("drafts", "hosted")},
+                             {k: v for k, v in first.items() if k not in ("drafts", "hosted")},
+                             "saving a draft changed the description of the case")
+            record = self.ada.get(self.ada.case(case_id, "/record")).json()
+            self.assertEqual(record["drafts"], fresh["drafts"])
+        # A description stored by another engine version is never reused.
+        with self.stack.sql() as conn:
+            conn.execute("update ws.cases set cache_key = 'another-engine:' || version where lab_id = %s "
+                         "and case_id = %s", (self.lab_one, case_id))
+        again = self.save(self.ada, case_id, chosen[:1], 4, data["basis"])
+        self.assertEqual(again.status_code, 200, again.text)
+        self.assertEqual(opened(case_id)["drafts"][-1]["ids"], chosen[:1])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
