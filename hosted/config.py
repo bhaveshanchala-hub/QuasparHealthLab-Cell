@@ -38,6 +38,7 @@ class Settings:
     base_url: str = "http://127.0.0.1:8080"
     database_url: str = ""
     worker_database_url: str = ""
+    operator_database_url: str = ""
     owner_database_url: str = ""
     secret_key: str = ""
     linkage_key: str = ""
@@ -146,6 +147,7 @@ def load(env=None):
             base_url=env.get("HELIOS_BASE_URL", "http://127.0.0.1:8080").rstrip("/"),
             database_url=env.get("HELIOS_DATABASE_URL", ""),
             worker_database_url=env.get("HELIOS_WORKER_DATABASE_URL", ""),
+            operator_database_url=env.get("HELIOS_OPERATOR_DATABASE_URL", ""),
             owner_database_url=env.get("HELIOS_OWNER_DATABASE_URL", ""),
             secret_key=env.get("HELIOS_SECRET_KEY", ""),
             linkage_key=env.get("HELIOS_LINKAGE_KEY", ""),

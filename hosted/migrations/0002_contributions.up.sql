@@ -168,7 +168,7 @@ create trigger evaluations_guard before update or delete on restricted.evaluatio
 create function ws.submit_contribution(request uuid, lab_tok text, donor_tok text, case_tok text) returns uuid
 language plpgsql security definer set search_path = restricted, core, ws, pg_temp as $$
 declare lab uuid := core.current_lab(); who uuid := core.app_user(); req ws.contribution_requests;
-        purpose text; receipt uuid; wanted text[]; is_synthetic boolean; dataset text;
+        want text; receipt uuid; wanted text[]; is_synthetic boolean; dataset text;
 begin
     if lab is null or core.current_role_name() not in ('owner', 'reviewer') then
         raise exception 'only a lab reviewer can approve a contribution' using errcode = 'P0001';
@@ -185,10 +185,10 @@ begin
     if wanted is null then
         raise exception 'no reuse purpose was permitted' using errcode = 'P0001';
     end if;
-    foreach purpose in array wanted loop
-        if not exists (select 1 from core.lab_authorizations a where a.lab_id = lab and a.purpose = purpose
+    foreach want in array wanted loop
+        if not exists (select 1 from core.lab_authorizations a where a.lab_id = lab and a.purpose = want
                        and a.verified_at is not null and a.revoked_at is null and a.valid_until > now()) then
-            raise exception 'no verified authorisation is on file for %', purpose using errcode = 'P0001';
+            raise exception 'no verified authorisation is on file for %', want using errcode = 'P0001';
         end if;
     end loop;
     is_synthetic := (req.payload ->> 'synthetic')::boolean;
@@ -249,8 +249,14 @@ grant usage on schema restricted to helios_worker, helios_operator;
 grant select, insert, update on all tables in schema restricted to helios_worker;
 grant select on all tables in schema restricted to helios_operator;
 grant update (state, review, reviewed_at, reviewed_by) on restricted.contributions to helios_operator;
+-- Promotion and rollback are operator decisions: which model serves, a model's status, and the history row.
+grant update (model_version, previous_version, updated_at, updated_by, reason) on restricted.serving to helios_operator;
+grant update (status) on restricted.model_versions to helios_operator;
+grant insert on restricted.serving_history to helios_operator;
 grant usage on schema core to helios_operator;
 grant select on core.lab_authorizations, core.labs, core.public_stats to helios_worker, helios_operator;
+grant select, insert, update on core.public_stats to helios_operator;
+grant select on core.tombstones, core.jobs to helios_operator;
 grant update (verified_at, verified_by, revoked_at) on core.lab_authorizations to helios_operator;
 grant update (data_class) on core.labs to helios_operator;
 grant select, update (is_operator) on core.users to helios_operator;
@@ -261,4 +267,5 @@ create policy labs_ops_read on core.labs for select to helios_worker, helios_ope
 create policy labs_ops_class on core.labs for update to helios_operator using (true) with check (true);
 create policy auth_ops_read on core.lab_authorizations for select to helios_worker, helios_operator using (true);
 create policy auth_ops_verify on core.lab_authorizations for update to helios_operator using (true) with check (true);
+create policy jobs_ops_read on core.jobs for select to helios_operator using (true);
 create policy audit_ops_insert on core.audit for insert to helios_worker, helios_operator with check (true);

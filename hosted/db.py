@@ -12,9 +12,13 @@ MIGRATIONS = Path(__file__).resolve().parent / "migrations"
 
 
 class Database:
-    def __init__(self, url, size=8, name="helios"):
+    def __init__(self, url, size=8, name="helios", statement_ms=15000):
+        # Every statement, lock wait and idle transaction is bounded, so one slow request cannot hold the pool.
+        limits = (f"-c statement_timeout={int(statement_ms)} -c lock_timeout=5000 "
+                  f"-c idle_in_transaction_session_timeout={int(statement_ms) * 2}")
         self.pool = ConnectionPool(url, min_size=min(2, size), max_size=size, open=False, name=name,
-                                   timeout=10, kwargs={"row_factory": dict_row, "application_name": name})
+                                   timeout=10, kwargs={"row_factory": dict_row, "application_name": name,
+                                                       "options": limits})
         self.pool.open(wait=True, timeout=15)
 
     def close(self):

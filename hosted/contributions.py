@@ -58,10 +58,18 @@ def _assay_class(text):
 
 
 def _days(text):
-    m = re.search(r"(\d{1,4})\s*(day|d\b|week|wk|w\b|month|mo\b)", (text or "").lower())
-    if not m:
-        return None
-    return int(m.group(1)) * {"d": 1, "w": 7, "m": 30}[m.group(2)[0]]
+    """Days after the reference point, read from wording such as "12 weeks", "week 12" or "day 21"."""
+    low = (text or "").lower()
+    unit = r"(days?|d|weeks?|wks?|w|months?|mos?)"
+    m = re.search(r"(\d{1,4})\s*" + unit + r"\b", low)
+    if m:
+        number, word = m.group(1), m.group(2)
+    else:
+        m = re.search(r"\b" + unit + r"\s*(\d{1,4})\b", low)
+        if not m:
+            return None
+        word, number = m.group(1), m.group(2)
+    return int(number) * {"d": 1, "w": 7, "m": 30}[word[0]]
 
 
 def serving_status(conn):

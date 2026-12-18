@@ -422,7 +422,16 @@ def export_record(conn, settings, lab_id, user_id, case_id, request_id=""):
 
 
 def delete(conn, lab_id, case_id):
+    """Delete a case and everything the workspace holds for it. A record already contributed from it lives in
+    the separate restricted store and is not removed by this: the lab withdraws it there, and is told so."""
+    sent = conn.execute("select count(*) as n from ws.contribution_requests r join ws.cases c on c.lab_id = r.lab_id "
+                        "and c.uid = r.case_uid where c.lab_id = %s and c.case_id = %s and r.state = 'submitted'",
+                        (lab_id, case_id)).fetchone()["n"]
     done = conn.execute("select ws.delete_case(%s) as ok", (case_id,)).fetchone()
     if not done["ok"]:
         raise NotFound()
-    return {"deleted": True}
+    out = {"deleted": True, "contributed_records": sent}
+    if sent:
+        out["note"] = ("This case is deleted from your workspace. Records contributed from it earlier are held "
+                       "separately and stay until an owner or reviewer withdraws them under Workspace, Receipts.")
+    return out
