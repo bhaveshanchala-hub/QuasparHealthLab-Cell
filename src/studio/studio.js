@@ -506,10 +506,13 @@ function citation(m){
   <small>${m.is_primary_research?'Primary research':esc((m.publication_type||'').replace(/_/g,' '))}${m.verified?' · citation verified against PubMed':''}</small></div></details>`;
 }
 function matches(found){
- if(found.below_floor)return `<p>${esc(found.reason)}</p>`;
- if(!found.matches.length)return '<p>No passage in the library matches closely enough to show.</p>';
- return `<div class="flow">${found.matches.map(citation).join('')}</div>
- <p class="key">${found.matches.length} passage${found.matches.length>1?'s':''} from ${found.study_families} distinct stud${found.study_families===1?'y':'ies'}, found by word match over 1,582 verified claims. Helios does not judge whether they support your observation, and they have no weight in the order of targets.</p>`;
+ const close=found.matches||[],loose=found.related||[];
+ if(found.below_floor||!close.length&&!loose.length)return `<p>${esc(found.reason||'No passage in the library matches closely enough to show.')}</p>`;
+ return `${close.length?`<div class="flow">${close.map(citation).join('')}</div>
+ <p class="key">${close.length} closely matching passage${close.length>1?'s':''} from ${found.study_families} distinct stud${found.study_families===1?'y':'ies'}, found by word match over 1,582 verified claims. Helios does not judge whether they support your observation, and they have no weight in the order of targets.</p>`:`<p>${esc(found.reason||'')}</p>`}
+ ${loose.length?`<details class="loose"><summary>${icon('right',15)}<span>${loose.length} loosely related passage${loose.length>1?'s':''}, not counted</span></summary>
+ <p class="key">These share some words with your wording but do not match it closely. They are shown so nothing is hidden, and are not counted as matches.</p>
+ <div class="flow">${loose.map(citation).join('')}</div></details>`:''}`;
 }
 async function lookup(i){
  const r=rows[i],box=$('lit');

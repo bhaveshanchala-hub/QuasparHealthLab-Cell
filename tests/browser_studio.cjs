@@ -161,7 +161,7 @@ async function stop(){
     await byName('Find published evidence');
     await p.waitForFunction(()=>!/Searching the evidence library/.test(document.getElementById('lit')?.innerText||''),null,{timeout:60000});
     const lit=await p.innerText('#lit');
-    assert.ok(/verified claims|matches closely enough|not available/.test(lit),'literature panel must answer: '+lit);
+    assert.ok(/verified claims|closely enough|not available/.test(lit),'literature panel must answer: '+lit);
     if(/verified claims/.test(lit)){
       await p.locator('#lit .assay').first().locator('summary').click();
       assert.match(await p.innerText('#lit'),/DOI |PMID |release/);
@@ -219,6 +219,33 @@ async function stop(){
     await p.waitForFunction(()=>document.getElementById('askOut')?.innerText.length>20);
     assert.match(await p.innerText('#askOut'),/From this case record|Every question in this case/);
     assert.match(await p.innerText('#askOut'),/not a negative result/);
+    // "The opposite" lists a passage only when that passage itself matches closely. For an observation
+    // whose close passages are all positive it says so instead of listing loosely related negative papers.
+    const askLibrary=async(kind,text)=>{
+      await byName(kind);
+      await p.fill('#askText',text);
+      await act('ask');
+      await p.waitForFunction(()=>{const t=document.getElementById('askOut')?.innerText||'';return t.length>20&&!/^Searching/.test(t)},null,{timeout:60000});
+      return p.innerText('#askOut');
+    };
+    const opposite=await askLibrary('Which studies report the opposite?','epitope spreading occurs after cancer vaccination');
+    if(!/not available/.test(opposite)){
+      assert.match(opposite,/none of them is recorded as a negative or inconclusive finding/);
+      assert.match(opposite,/not evidence that no such study exists/);
+      assert.equal(await p.locator('#askOut .assay').count(),0,'no loosely related paper may be listed as the opposite');
+      const support=await askLibrary('What published evidence supports this?','epitope spreading occurs after cancer vaccination');
+      assert.match(support,/closely matching passage/);
+      const close=await p.locator('#askOut>.flow .assay').count();
+      assert.ok(close>=1,'a close passage is listed');
+      if(await p.locator('#askOut details.loose').count()){
+        assert.match(await p.innerText('#askOut details.loose summary'),/loosely related passages?, not counted/);
+        assert.equal(await p.locator('#askOut details.loose').evaluate(e=>e.open),false,'loosely related passages start collapsed');
+        await p.locator('#askOut details.loose>summary').focus();
+        await p.keyboard.press('Enter');
+        assert.equal(await p.locator('#askOut details.loose').evaluate(e=>e.open),true,'opens from the keyboard');
+        assert.match(await p.innerText('#askOut details.loose'),/are not counted as matches/);
+      }
+    }
     await act('close');
     assert.deepEqual(errors,[]);
     // Decorative only: the fixed frame is the same with no cases, with saved cases, and with a case open.

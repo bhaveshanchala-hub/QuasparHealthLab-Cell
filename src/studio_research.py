@@ -48,15 +48,15 @@ QUESTIONS = OrderedDict([
         "label": "Which studies report the opposite?",
         "needs_text": True,
         "scope": "library",
-        "blurb": "Passages recorded as a negative or inconclusive finding, plus contradictions the library "
-                 "records against a matching passage.",
+        "blurb": "Closely matching passages recorded as a negative or inconclusive finding, plus "
+                 "contradictions the library records against a closely matching passage.",
     }),
     ("replication", {
         "label": "Has this been reported by more than one group?",
         "needs_text": True,
         "scope": "library",
-        "blurb": "Counts distinct study families among the matches. This counts retrieved papers, not a "
-                 "systematic review.",
+        "blurb": "Counts distinct study families among the closely matching passages. This counts "
+                 "retrieved papers, not a systematic review.",
     }),
     ("gaps", {
         "label": "What measurements are missing for this case?",
@@ -185,11 +185,30 @@ def _match(claim, score, coverage):
     ])
 
 
-def search(question, limit=MATCH_LIMIT, direction=None):
-    """Retrieve verified claims whose wording matches `question`. Returns passages, never a verdict."""
+METHODS = ("passage", "legacy")
+DIRECTION_WORDS = {"negative": "negative", "inconclusive": "inconclusive", "positive": "positive"}
+
+
+def search(question, limit=MATCH_LIMIT, direction=None, method="passage"):
+    """Retrieve verified claims whose wording matches `question`. Returns passages, never a verdict.
+
+    Two questions are kept apart. `below_floor` says whether the library holds anything close to the
+    question at all. Whether an individual passage is close is decided per passage: a passage is listed
+    under `matches` only when its own coverage of the question clears the same floor. Passages that share
+    some words but do not clear it are returned under `related`, flagged, and never counted. With a
+    `direction` filter nothing loosely related is returned: a passage that merely shares a word and happens
+    to be recorded as negative is not a study reporting the opposite.
+
+    method="legacy" is the earlier behaviour, kept only so the two can be compared
+    (src/studio_scorecard.py direction-filter): it applied the floor to the best passage in the library and
+    then listed the top passages of the requested direction whatever their own coverage.
+    """
+    if method not in METHODS:
+        raise ValueError(f"unknown retrieval method: {method}")
     text = (question or "").strip()
     if len(text) < 8 or not _words(text):
-        return OrderedDict([("asked", text), ("matches", []), ("below_floor", True),
+        return OrderedDict([("asked", text), ("matches", []), ("related", []), ("below_floor", True),
+                            ("abstained", True),
                             ("reason", "Type a few words of the observation you want to look up.")])
     ev = _lib()
     index, _ = _index()
@@ -198,8 +217,9 @@ def search(question, limit=MATCH_LIMIT, direction=None):
     bm = index.bm25(text)
     cov = bm / index.idf_mass(text)
     coverage = float(cov.max()) if len(cov) else 0.0
+    below = coverage < COVERAGE_FLOOR
     order = ev._order(bm, index.ids)
-    picked, seen = [], set()
+    picked, related, seen = [], [], set()
     for pos in order:
         claim = index.claims[pos]
         ctx = claim.get("context") or {}
@@ -208,24 +228,45 @@ def search(question, limit=MATCH_LIMIT, direction=None):
         family = claim.get("study_family")
         if family and family in seen:              # one passage per study family: no padded citation lists
             continue
+        own = float(cov[pos])
+        close = own >= COVERAGE_FLOOR
+        if method == "passage" and not close and (direction or own <= 0.0):
+            break                                  # ordered by score, so nothing closer follows
         seen.add(family)
-        picked.append(_match(claim, bm[pos], coverage))
-        if len(picked) >= limit:
+        match = _match(claim, bm[pos], coverage)
+        match["passage_coverage"] = round(own, 3)
+        match["close_match"] = close
+        (picked if close or method == "legacy" else related).append(match)
+        if len(picked) + len(related) >= limit:
             break
-    below = coverage < COVERAGE_FLOOR
+    if below:
+        picked, related = [], []
     out = OrderedDict([
         ("asked", text),
         ("method", "BM25 lexical search over 1,582 verified claims"),
+        ("relevance_rule", "each passage must clear the coverage floor on its own" if method == "passage"
+                           else "legacy: only the best passage in the library must clear the coverage floor"),
+        ("direction", list(direction) if direction else None),
         ("question_coverage", round(coverage, 3)),
         ("coverage_floor", COVERAGE_FLOOR),
         ("below_floor", below),
-        ("matches", [] if below else picked),
-        ("study_families", 0 if below else len({m["study_family"] for m in picked if m["study_family"]})),
+        ("abstained", not picked),
+        ("matches", picked),
+        ("related", related),
+        ("study_families", len({m["study_family"] for m in picked if m["study_family"]})),
         ("ranking_weight", 0.0),
     ])
     if below:
         out["reason"] = ("Nothing in this library matches those words closely enough to show. The library "
                          "covers part of the field, so this is not evidence that no such study exists.")
+    elif not picked and direction:
+        kinds = " or ".join(DIRECTION_WORDS.get(d, str(d)) for d in direction)
+        out["reason"] = (f"The library holds passages close to these words, but none of them is recorded as "
+                         f"a {kinds} finding. That is not evidence that no such study exists: the library "
+                         f"covers part of the field.")
+    elif not picked:
+        out["reason"] = ("No single passage matches those words closely enough to list as a match. The "
+                         "library covers part of the field, so this is not evidence that no such study exists.")
     return out
 
 
@@ -341,26 +382,28 @@ def ask(case_data, kind, question=None, ids=None):
     direction = ("negative", "inconclusive") if kind == "contradict" else None
     found = search(question, direction=direction)
     answer = OrderedDict([("grounded_in", "evidence library"), ("library", status), ("retrieval", found)])
-    if kind == "replication" and not found.get("below_floor"):
+    if kind == "replication" and not found.get("abstained"):
         families = found["study_families"]
         strengths = [m["evidence_strength"] for m in found["matches"]]
         answer["replication"] = OrderedDict([
             ("distinct_study_families", families),
             ("recorded_strengths", strengths),
             ("reading", f"{families} distinct study famil{'y' if families == 1 else 'ies'} among the "
-                        f"retrieved passages. The library records each passage's own strength; "
+                        f"closely matching passages. The library records each passage's own strength; "
                         f"'replicated' or 'established' is the library's judgement, not Helios's."),
         ])
     if kind == "contradict":
+        # Contradictions the library itself records against a passage that closely matches the observation,
+        # whatever that passage's own direction. A loosely related passage contributes none.
+        close = list(found.get("matches") or [])
+        if not found.get("below_floor"):
+            close += [m for m in search(question)["matches"] if m["id"] not in {c["id"] for c in close}]
         recorded = []
-        for m in found.get("matches") or []:
+        for m in close:
             for note in m["contradictory_findings"]:
                 recorded.append(OrderedDict([("against", m["statement"]), ("recorded", note),
                                              ("source", m["source"])]))
         answer["recorded_contradictions"] = recorded
-        if not found.get("below_floor") and not found.get("matches"):
-            answer["note"] = ("No retrieved passage is recorded as a negative or inconclusive finding. That "
-                              "is not the same as no contradicting study existing.")
     return OrderedDict([("ok", True), ("kind", kind), ("label", spec["label"]),
                         ("blurb", spec["blurb"]), ("answer", answer)])
 

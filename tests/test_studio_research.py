@@ -138,6 +138,99 @@ class Retrieval(unittest.TestCase):
         for m in out["answer"]["retrieval"]["matches"]:
             self.assertIn(m["assay_context"]["finding_direction"], ("negative", "inconclusive"))
 
+    def _own(self, question):
+        index, _ = sr._index()
+        cov = index.bm25(question) / index.idf_mass(question)
+        return {c.get("id"): float(cov[i]) for i, c in enumerate(index.claims)}
+
+    # Observations whose closest passage in the library is a positive finding. The earlier search listed
+    # negative passages under "the opposite" for these although they share at most a word with the question.
+    LOOSE = ("epitope spreading occurs after cancer vaccination",
+             "CAR T cell persistence correlates with durable remission",
+             "T cells recognizing mutant p53 can be isolated from patients",
+             "immune editing removes immunogenic neoantigens during tumor evolution")
+
+    def test_a_passage_is_listed_as_a_match_only_when_it_is_close_on_its_own(self):
+        for q in self.LOOSE + ("tumour mutational burden and response to immune checkpoint blockade",
+                               "neoantigen presentation on HLA class I in melanoma tumour tissue"):
+            own = self._own(q)
+            for direction in (None, ("negative", "inconclusive")):
+                found = sr.search(q, direction=direction)
+                for m in found["matches"]:
+                    self.assertGreaterEqual(own[m["id"]], sr.COVERAGE_FLOOR, (q, m["id"]))
+                    self.assertTrue(m["close_match"])
+                    self.assertEqual(m["passage_coverage"], round(own[m["id"]], 3))
+                for m in found["related"]:
+                    self.assertLess(own[m["id"]], sr.COVERAGE_FLOOR)
+                    self.assertFalse(m["close_match"])
+                self.assertEqual(found["study_families"],
+                                 len({m["study_family"] for m in found["matches"] if m["study_family"]}))
+                self.assertEqual(found["abstained"], not found["matches"])
+
+    def test_the_opposite_is_not_filled_with_unrelated_negative_papers(self):
+        """The defect, kept reproducible: the earlier rule shows them, the current rule declines."""
+        for q in self.LOOSE:
+            own = self._own(q)
+            before = sr.search(q, direction=("negative", "inconclusive"), method="legacy")
+            self.assertFalse(before["below_floor"])
+            self.assertTrue(before["matches"])
+            self.assertLess(max(own[m["id"]] for m in before["matches"]), sr.COVERAGE_FLOOR,
+                            "the earlier rule listed only loosely related passages here")
+            now = sr.search(q, direction=("negative", "inconclusive"))
+            self.assertFalse(now["below_floor"], "the library does hold something close")
+            self.assertEqual(now["matches"], [])
+            self.assertEqual(now["related"], [], "nothing loosely related is offered as the opposite")
+            self.assertTrue(now["abstained"])
+            self.assertIn("none of them is recorded as a negative or inconclusive finding", now["reason"])
+            self.assertIn("not evidence that no such study exists", now["reason"])
+            out = sr.ask({}, "contradict", q)
+            self.assertEqual(out["answer"]["retrieval"]["matches"], [])
+
+    def test_a_close_negative_passage_is_still_found(self):
+        q = "tumor mutational burden fails to predict response to immune checkpoint blockade"
+        found = sr.search(q, direction=("negative", "inconclusive"))
+        self.assertTrue(found["matches"])
+        self.assertFalse(found["abstained"])
+        for m in found["matches"]:
+            self.assertIn(m["assay_context"]["finding_direction"], ("negative", "inconclusive"))
+
+    def test_the_scores_and_order_are_the_same_lexical_search_as_before(self):
+        """Only the listing rule changed. The close matches are the head of the earlier list, in order."""
+        for q in self.LOOSE + ("neoantigen specific T cells detected after peptide vaccination",):
+            for direction in (None, ("negative", "inconclusive")):
+                before = sr.search(q, direction=direction, method="legacy")
+                now = sr.search(q, direction=direction)
+                self.assertEqual(now["question_coverage"], before["question_coverage"])
+                self.assertEqual(now["below_floor"], before["below_floor"])
+                listed = [m["id"] for m in now["matches"] + now["related"]]
+                self.assertEqual(listed, [m["id"] for m in before["matches"]][:len(listed)])
+                for a, b in zip(now["matches"] + now["related"], before["matches"]):
+                    self.assertEqual(a["match_strength"], b["match_strength"])
+                    self.assertEqual(a["source"], b["source"])
+
+    def test_recorded_contradictions_come_only_from_closely_matching_passages(self):
+        q = self.LOOSE[0]
+        own = self._own(q)
+        out = sr.ask({}, "contradict", q)
+        close = {m["statement"] for m in sr.search(q)["matches"]}
+        for c in out["answer"]["recorded_contradictions"]:
+            self.assertIn(c["against"], close)
+        self.assertTrue(all(own[m["id"]] >= sr.COVERAGE_FLOOR for m in sr.search(q)["matches"]))
+
+    def test_replication_counts_only_close_matches(self):
+        q = "dendritic cell vaccines improve survival in glioblastoma"
+        out = sr.ask({}, "replication", q)
+        found = out["answer"]["retrieval"]
+        if found["matches"]:
+            self.assertEqual(out["answer"]["replication"]["distinct_study_families"], found["study_families"])
+            self.assertEqual(len(out["answer"]["replication"]["recorded_strengths"]), len(found["matches"]))
+        else:
+            self.assertNotIn("replication", out["answer"])
+
+    def test_an_unknown_method_is_refused(self):
+        with self.assertRaises(ValueError):
+            sr.search("neoantigen presentation on HLA class I", method="vector")
+
     def test_replication_counts_study_families_and_says_what_that_means(self):
         out = sr.ask({}, "replication", "neoantigen specific T cells detected after peptide vaccination")
         rep = out["answer"].get("replication")
