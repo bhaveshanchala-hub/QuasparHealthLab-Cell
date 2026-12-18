@@ -12,17 +12,23 @@ COPY extra-ca.crt /tmp/extra-ca.crt
 COPY requirements.txt /tmp/requirements.txt
 
 # Python 3.12 and the PostgreSQL 16 client tools (pg_dump and pg_restore, for backup and restore only).
+# The base image's own packages are brought up to date first, so published fixes are not left out.
 RUN if [ "$APT_HTTPS" = 1 ]; then sed -i 's|http://|https://|g' /etc/apt/sources.list.d/ubuntu.sources \
       && printf 'Acquire::https::CAInfo "/tmp/extra-ca.crt";\n' > /etc/apt/apt.conf.d/99build-ca; fi \
  && apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends python3 python3-venv postgresql-client-16 ca-certificates tzdata \
  && rm -rf /var/lib/apt/lists/* /etc/apt/apt.conf.d/99build-ca \
  && sed -i 's|https://|http://|g' /etc/apt/sources.list.d/ubuntu.sources
 
+# The installer and the tools that build an environment are removed once the packages are in: nothing
+# installs into a running image.
 RUN python3 -m venv /opt/venv \
  && if [ -s /tmp/extra-ca.crt ]; then cat /etc/ssl/certs/ca-certificates.crt /tmp/extra-ca.crt > /tmp/build-ca.crt; \
     else cp /etc/ssl/certs/ca-certificates.crt /tmp/build-ca.crt; fi \
  && /opt/venv/bin/pip install --cert /tmp/build-ca.crt --require-virtualenv -r /tmp/requirements.txt \
+ && /opt/venv/bin/python -m pip uninstall -y pip \
+ && apt-get purge -y python3-venv python3.12-venv python3-pip-whl python3-setuptools-whl \
  && rm -f /tmp/extra-ca.crt /tmp/build-ca.crt /tmp/requirements.txt
 
 RUN useradd --system --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin helios \
