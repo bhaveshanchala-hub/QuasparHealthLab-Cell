@@ -1,0 +1,130 @@
+{
+ "patient": "CASE01",
+ "specimen": "SYNTHETIC-tumour",
+ "source": {
+  "citation": "SYNTHETIC demonstration (invented)",
+  "doi": null
+ },
+ "records": [
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C00",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C01",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": false
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C02",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C03",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C04",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": false
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C05",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C06",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C07",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": false
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C08",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C09",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": false
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C10",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C11",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": false
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C12",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": false
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C13",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C14",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": false
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C15",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C16",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": false
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C17",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C18",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": false
+  },
+  {
+   "candidate_id": "SYNTHETIC-CASE01-C19",
+   "patient": "CASE01",
+   "specimen": "SYNTHETIC-tumour",
+   "displayed": true
+  }
+ ]
+}

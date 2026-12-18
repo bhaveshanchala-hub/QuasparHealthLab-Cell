@@ -1,0 +1,63 @@
+{
+ "format": "qhl-vaccine-benchmark-model/2",
+ "seed": 20261212,
+ "l2": 1.0,
+ "features": [
+  "binding_strength",
+  "tumor_abundance",
+  "binding_stability",
+  "frac_hydrophobic",
+  "agretopicity",
+  "foreignness"
+ ],
+ "binding_feature": "within_patient_binding_strength_percentile (unit-free; from nM or %Rank)",
+ "trained_on": "qhl-vaccine-case-1 synthetic development cohort",
+ "n_train_candidates": 306,
+ "bias": -0.5466543793332466,
+ "weights": {
+  "binding_strength": 0.2855691186439789,
+  "tumor_abundance": 0.34489121361354547,
+  "binding_stability": 0.0,
+  "frac_hydrophobic": 0.04047730720790434,
+  "agretopicity": 0.07284327325799486,
+  "foreignness": 0.42618708825948104
+ },
+ "mu": [
+  0.4999999999999999,
+  3.13611630004463,
+  1.2856732026143785,
+  0.4918496732026143,
+  0.3308356693946381,
+  0.4792254901960784
+ ],
+ "sd": [
+  0.28827928009204534,
+  1.1911735631841975,
+  0.7169112471852592,
+  0.23113476167692462,
+  0.5455976866280604,
+  0.29624571060117705
+ ],
+ "note": "Global (not LOPO) non-negative logistic on sign-oriented shared features, for applying a development-fit model to an independent cohort. measured_affinity and number_predicting are deliberately excluded (absent from the external cohort); binding is a within-patient rank.",
+ "demo_format": "qhl-vaccine-case-demo-model/1",
+ "synthetic": true,
+ "fit_on": "synthetic development patients only (a software fixture, not evidence)",
+ "dev_patients": [
+  "DEV01",
+  "DEV02",
+  "DEV03",
+  "DEV04",
+  "DEV05",
+  "DEV06",
+  "DEV07",
+  "DEV08",
+  "DEV09",
+  "DEV10",
+  "DEV11",
+  "DEV12",
+  "DEV13",
+  "DEV14",
+  "DEV15",
+  "DEV16"
+ ]
+}

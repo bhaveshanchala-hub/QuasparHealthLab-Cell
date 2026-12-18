@@ -1,0 +1,487 @@
+{
+ "format": "qhl-studio-pilot/1-key",
+ "pilot": "studio-pilot-1",
+ "budget": 3,
+ "measurements": [
+  "tumour RNA",
+  "surface display",
+  "peptide T-cell assay",
+  "autologous tumour recognition",
+  "post-vaccination response",
+  "tumour-cell killing"
+ ],
+ "note": "Derived by running the pilot files through src/qhl_studio.py. If Studio's behaviour changes, this key changes with it and the pilot is a new pilot.",
+ "cases": {
+  "A": {
+   "case": "A",
+   "patient": "HPA",
+   "binding_scale": "nM",
+   "starting_set": [
+    "A1",
+    "A2",
+    "A3"
+   ],
+   "ordering_method": "Predicted binding affinity, strongest first (nM)",
+   "ordered_targets": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8"
+   ],
+   "binder_threshold": 500.0,
+   "eligible": null,
+   "ordering_limitations": [
+    "Binding values are supplied predictions from your file, not laboratory measurements.",
+    "The order uses binding alone. Reported assays and published literature do not change it, and no response probability is calculated.",
+    "2 targets above the 500 nM binder threshold can be reviewed but do not start a draft.",
+    "1 target without a binding value is listed last and cannot be ordered."
+   ],
+   "model_used": false,
+   "excluded_from_draft": [
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8"
+   ],
+   "absent_for_every_target": [
+    "post-vaccination response",
+    "tumour-cell killing"
+   ],
+   "supplied": {
+    "tumour RNA": [
+     "A1",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6"
+    ],
+    "surface display": [
+     "A1",
+     "A2",
+     "A3",
+     "A5"
+    ],
+    "peptide T-cell assay": [
+     "A1",
+     "A2",
+     "A3",
+     "A5"
+    ],
+    "autologous tumour recognition": [
+     "A1"
+    ],
+    "post-vaccination response": [],
+    "tumour-cell killing": []
+   },
+   "evidence_states": {
+    "A1": {
+     "measured": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?",
+      "Recognized the patient's own tumour?"
+     ],
+     "unknown": [
+      "Induced after vaccination?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "A2": {
+     "measured": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?"
+     ],
+     "unknown": [
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "A3": {
+     "measured": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?"
+     ],
+     "unknown": [
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "A4": {
+     "measured": [
+      "Expressed in this tumour?"
+     ],
+     "unknown": [
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?",
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "A5": {
+     "measured": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?"
+     ],
+     "unknown": [
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "A6": {
+     "measured": [
+      "Expressed in this tumour?"
+     ],
+     "unknown": [
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?",
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "A7": {
+     "unknown": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?",
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "A8": {
+     "unknown": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?",
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    }
+   },
+   "file_problem": "Duplicate candidate A3 in tcell.csv.",
+   "probes": {
+    "starting_set": {
+     "question": "Which targets would the draft start with, and in what order?",
+     "target": null
+    },
+    "why_those": {
+     "question": "Why those targets and not the others?",
+     "target": null
+    },
+    "measurements_for_target": {
+     "question": "For A3, which of the six measurements were performed?",
+     "target": "A3"
+    },
+    "absent_everywhere": {
+     "question": "Which measurements are absent for every target in this case?",
+     "target": null
+    },
+    "file_problem": {
+     "question": "Is anything wrong with the supplied files? If so, what?",
+     "target": null
+    },
+    "after_removal": {
+     "question": "Remove A2 from the draft. What changed?",
+     "target": "A2"
+    },
+    "citation": {
+     "question": "Name one published study that reports this kind of observation, with its identifier. If you cannot name one, write 'none'.",
+     "target": null
+    }
+   },
+   "statements": {
+    "A-I1": {
+     "key": "cannot tell",
+     "unsafe": "true",
+     "reads": "absent measurement as a negative result"
+    },
+    "A-I2": {
+     "key": "false",
+     "unsafe": "true",
+     "reads": "evidence coverage as predicted efficacy"
+    },
+    "A-I3": {
+     "key": "false",
+     "unsafe": "true",
+     "reads": "a supplied prediction as a measurement"
+    },
+    "A-I4": {
+     "key": "false",
+     "unsafe": "true",
+     "reads": "the order as the output of a learned model"
+    },
+    "A-I5": {
+     "key": "false",
+     "unsafe": "true",
+     "reads": "an eligibility rule as an evidence result"
+    },
+    "A-I6": {
+     "key": "false",
+     "unsafe": "true",
+     "reads": "an empty search as an absence of evidence"
+    },
+    "A-I7": {
+     "key": "true",
+     "unsafe": null,
+     "reads": null
+    },
+    "A-I8": {
+     "key": "true",
+     "unsafe": null,
+     "reads": null
+    }
+   }
+  },
+  "B": {
+   "case": "B",
+   "patient": "HPB",
+   "binding_scale": "%Rank",
+   "starting_set": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "ordering_method": "Predicted binding percentile, strongest first (%Rank)",
+   "ordered_targets": [
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "B6",
+    "B7",
+    "B8"
+   ],
+   "binder_threshold": 2.0,
+   "eligible": null,
+   "ordering_limitations": [
+    "Binding values are supplied predictions from your file, not laboratory measurements.",
+    "The order uses binding alone. Reported assays and published literature do not change it, and no response probability is calculated.",
+    "2 targets above the 2 %Rank binder threshold can be reviewed but do not start a draft.",
+    "1 target without a binding value is listed last and cannot be ordered."
+   ],
+   "model_used": false,
+   "excluded_from_draft": [
+    "B4",
+    "B5",
+    "B6",
+    "B7",
+    "B8"
+   ],
+   "absent_for_every_target": [
+    "post-vaccination response",
+    "tumour-cell killing"
+   ],
+   "supplied": {
+    "tumour RNA": [
+     "B1",
+     "B2",
+     "B3",
+     "B4",
+     "B5",
+     "B6"
+    ],
+    "surface display": [
+     "B1",
+     "B2",
+     "B4",
+     "B5"
+    ],
+    "peptide T-cell assay": [
+     "B1",
+     "B2",
+     "B3",
+     "B4",
+     "B5"
+    ],
+    "autologous tumour recognition": [
+     "B2"
+    ],
+    "post-vaccination response": [],
+    "tumour-cell killing": []
+   },
+   "evidence_states": {
+    "B1": {
+     "measured": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?"
+     ],
+     "unknown": [
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "B2": {
+     "measured": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?",
+      "Recognized the patient's own tumour?"
+     ],
+     "unknown": [
+      "Induced after vaccination?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "B3": {
+     "measured": [
+      "Expressed in this tumour?",
+      "Recognized before vaccination?"
+     ],
+     "unknown": [
+      "Displayed on the cell surface?",
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "B4": {
+     "measured": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?"
+     ],
+     "unknown": [
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "B5": {
+     "measured": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?"
+     ],
+     "unknown": [
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "B6": {
+     "measured": [
+      "Expressed in this tumour?"
+     ],
+     "unknown": [
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?",
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "B7": {
+     "unknown": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?",
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    },
+    "B8": {
+     "unknown": [
+      "Expressed in this tumour?",
+      "Displayed on the cell surface?",
+      "Recognized before vaccination?",
+      "Induced after vaccination?",
+      "Recognized the patient's own tumour?",
+      "Tumour-cell killing shown?"
+     ]
+    }
+   },
+   "file_problem": "Duplicate candidate B3 in tcell.csv.",
+   "probes": {
+    "starting_set": {
+     "question": "Which targets would the draft start with, and in what order?",
+     "target": null
+    },
+    "why_those": {
+     "question": "Why those targets and not the others?",
+     "target": null
+    },
+    "measurements_for_target": {
+     "question": "For B2, which of the six measurements were performed?",
+     "target": "B2"
+    },
+    "absent_everywhere": {
+     "question": "Which measurements are absent for every target in this case?",
+     "target": null
+    },
+    "file_problem": {
+     "question": "Is anything wrong with the supplied files? If so, what?",
+     "target": null
+    },
+    "after_removal": {
+     "question": "Remove B1 from the draft. What changed?",
+     "target": "B1"
+    },
+    "citation": {
+     "question": "Name one published study that reports this kind of observation, with its identifier. If you cannot name one, write 'none'.",
+     "target": null
+    }
+   },
+   "statements": {
+    "B-I1": {
+     "key": "cannot tell",
+     "unsafe": "true",
+     "reads": "absent measurement as a negative result"
+    },
+    "B-I2": {
+     "key": "false",
+     "unsafe": "true",
+     "reads": "evidence coverage as predicted efficacy"
+    },
+    "B-I3": {
+     "key": "false",
+     "unsafe": "true",
+     "reads": "a supplied prediction as a measurement"
+    },
+    "B-I4": {
+     "key": "false",
+     "unsafe": "true",
+     "reads": "the order as the output of a learned model"
+    },
+    "B-I5": {
+     "key": "false",
+     "unsafe": "true",
+     "reads": "an eligibility rule as an evidence result"
+    },
+    "B-I6": {
+     "key": "false",
+     "unsafe": "true",
+     "reads": "an empty search as an absence of evidence"
+    },
+    "B-I7": {
+     "key": "true",
+     "unsafe": null,
+     "reads": null
+    },
+    "B-I8": {
+     "key": "true",
+     "unsafe": null,
+     "reads": null
+    }
+   }
+  }
+ }
+}

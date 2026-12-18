@@ -1,0 +1,1824 @@
+{
+ "format": "qhl-vaccine-case-evidence-index/1",
+ "synthetic": true,
+ "note": "Clearly-synthetic prior-recognition index for the retrieval-card demonstration; not a real literature corpus.",
+ "n_rows": 227,
+ "rows": [
+  {
+   "peptide": "TCKYMEEVNI",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "YESMYMWEY",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "FQWERSEHVR",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "ILIRRFYLS",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "FGWINCMWI",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "MTVCPDNYI",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "SSKIDFYTD",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "GQIPNWAPRQ",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "FVRDWLCLE",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "NNHDLWYSEC",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "LPVKFKYAD",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "YDTVWARTAQ",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "NDWGQQIFK",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "SASFRVIGS",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "GAYHVKNALY",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "KLDSFQLNWS",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "YRYINMCHS",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "LINGIPRRKN",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "VVDNQNGMIE",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "GHSSSYWKE",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "SPICGNEGLE",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "DPCATFPFH",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "INTAFLLVG",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "HSHYDFDCWH",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "NIRTILGPCP",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "PKLASTVMAW",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "KTFIDLAGWK",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "LVMFETSKT",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "DKIGCMVND",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "NYIPFVLQL",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "NYTIFGLDM",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "QILTPSSLDV",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "SAIWMSCANR",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "TVIDSQGMY",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "QAWNQDHWWQ",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "WLRAPFVPI",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "ASDKASGYKH",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "GADDQMRTIS",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "FAAHSSMSH",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "MFGDQHLSVQ",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "AWGRECEFW",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "NDHNGWEHEF",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "GKSHQCMGE",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "APRAGHHAK",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "NCAVCFFMKK",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "IKEVRDPTDF",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "TVMSIHQWN",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "DEVCVKAHL",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "IPRMRSLRFN",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "GRTYNMQKE",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "TYKFTRGIY",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "SMLGVIHKGF",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "SCGADWDHL",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "MGSILSKFCK",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "NAEQFEYFCN",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "DVEQAPMSS",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "PADIPGGIW",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "LKAFWRLEML",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "PYNRGGLNM",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "FPESNRVICY",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "LPPAAFMENA",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "PKKSQETDL",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "KSKVFYVNS",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "GDVIWMLCA",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "NKGIQVYWWT",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "KCHKDVKRG",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "TPFDKVWSEY",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "IDAPGNGTMA",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "YHDINNPFSI",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "AKNNKKIHR",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "WPSRKYVICW",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "DTSEGEQNDN",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "KFFAANSIWY",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "MMAFPEDLDP",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "VMIIEMSQA",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "RDHVDQRWDT",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "CKMSHTYTDP",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "ANSWMYHYL",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "ASSFPHSDV",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "QRMEMWRCGD",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "MREYYVNHEQ",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "YYVSHHTNMA",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "GADSFMTENT",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "WWGYWVKCN",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "YACIHTEVK",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "KYGRVEPRFS",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "GAHCPKWPWR",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "LDSQEVMVP",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "GSYDVLIECG",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "IAGRTVDRY",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "DSPYSMCQG",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "INLWCYREG",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "WEVAAENNIQ",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "HWVNVIWSL",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "NDKFETHWED",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "WSTCRVYSC",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "PHEGETHHD",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "ANTHSQKWY",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "HDPAGGLVLS",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "RFIPWPQWSF",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "YTGAHNRLYL",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "TIVCHHNMDF",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "RNKLHYKYEW",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "YWCGSFDTCR",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "PCMITVLCED",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "EKTPVGEPF",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "YPMLTFMQP",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "PNMSQPWYM",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "IGTNSRYRYM",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "AKTKRQNISI",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "HGRKNNHGH",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "YKRNAKSEGV",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "ELWTEDCHFT",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "NAFDMSKRK",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "CHPKRDAAF",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "EPCQITNMT",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "TFYSMAGCKV",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "EKEGQQYKT",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "RYYYYCIFS",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "PGIFGKASGY",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "MAVNGDEYHE",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "QVWRKKPPGY",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "YKHAGDCCY",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "GKAQSESHC",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "QLSTQETSI",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "DGCISHEDGT",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "PMFEFAIVG",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "DSTNPCVLPA",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "ASCTVFALFY",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "MREYATAWTR",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "CYSTMRQNS",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "FGMNFAEWAC",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "TERQWGFYQ",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "ENINSHHFP",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "IGTVPQWET",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "TANTLHVADR",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "LMPTIVNLHV",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "ISMMFLQHYQ",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "KWKQMAMYRN",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "WGHHNDMWGE",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "VGRKRMQEY",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "IPTSRLDFD",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "HCPSPNTMEN",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "RSPTCTTAW",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "QMMWEFGYL",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "IPCYMPIKAK",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "AQKYEHWPQ",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "WAKEQHSKL",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "VWACDDAYFP",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "LWPALGSAH",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "TENAMTMVN",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "QPDEQKMLPQ",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "NGAQLYDTN",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "YRLELGDGGG",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "TWECHNFRPD",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "HATMSFRWKY",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "IVDFWLSYLY",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "YIIPVCTLN",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "KPIQTMKYD",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "WDIIELTAIA",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "NCTNYNGSQ",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "NMPQINAWLT",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "HRKVTRRNG",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "QPCLVTQMF",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "EAMCEKMWGC",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "MLVDPITDV",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "YYVMSTIQYK",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "ILKPDPYDR",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "CHANRYGVVV",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "YKIDSFRSAP",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "FLKESWLGR",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "GVWLVYFYN",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "YPIEGKPDK",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "NERRNYYLK",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "TEKCTSNSD",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "CSQGSECVR",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "FPVNDGVTPL",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "VSPDLTGHEL",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "IKHEVPGDN",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "ANQVFCKFIG",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "QKDSVGGIET",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "RVSHRHAEN",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "PFTLNHKAWC",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "PCRCYINVE",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "EWSPDKKIK",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "ARIMVMPNF",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "LSNIGWACA",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "LHMSTIQWV",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "PYHTRKQVKE",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "DYMFPEEHD",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "TFEKSMGQMG",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "CCGNWYDWF",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "CNILTFVWC",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "HHVPDCMSED",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "DNFMWGTNYS",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "SNWYWLSFW",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "DHSVRDAWIF",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "AWHKKMQMAH",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "KSMGQQVIM",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "PWKPPLHPT",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "AADRIFRQLK",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "DMHYWKMTYR",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "IQMMVNMTE",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "YRFCKIDHVD",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "IGRRWYTGM",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "HMEMEMFQNN",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-03",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "ARWANNGPTN",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "PRDSPFNTD",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "SFMGHPRWY",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "KMCADRKIHL",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "ILRLNHLHT",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "PIGQFYDEG",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "HDGHQKSQVL",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-1",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "TTEWVQFGE",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-02",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000003"
+  },
+  {
+   "peptide": "DANMRGLGNM",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "ILKTIIFQP",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "PHVKQNTKH",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-08",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000004"
+  },
+  {
+   "peptide": "WWMMKPLMRM",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000002"
+  },
+  {
+   "peptide": "LFYKYWSHTT",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "CREELYEHI",
+   "mhc_allele": "HLA-A*01:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-05",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "LGDPWYSQK",
+   "mhc_allele": "HLA-B*44:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "EGQWYMRDR",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-6",
+   "source_pmid": "90000005"
+  },
+  {
+   "peptide": "PGWYHYMAEY",
+   "mhc_allele": "HLA-A*02:01",
+   "recognized": true,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "EFLSECATW",
+   "mhc_allele": "HLA-A*03:01",
+   "recognized": false,
+   "donor": "SYN-DONOR-04",
+   "source_study": "SYNTHETIC-STUDY-4",
+   "source_pmid": "90000001"
+  },
+  {
+   "peptide": "WFVSNTILET",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": true,
+   "donor": "SYN-DONOR-01",
+   "source_study": "SYNTHETIC-STUDY-3",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "GAQWPCKVE",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-06",
+   "source_study": "SYNTHETIC-STUDY-5",
+   "source_pmid": "90000006"
+  },
+  {
+   "peptide": "LICCWADKA",
+   "mhc_allele": "HLA-B*07:02",
+   "recognized": false,
+   "donor": "SYN-DONOR-07",
+   "source_study": "SYNTHETIC-STUDY-2",
+   "source_pmid": "90000004"
+  }
+ ]
+}

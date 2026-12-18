@@ -100,7 +100,7 @@ class ImportRefused(ValueError):
 
 # ------------------------------------------------------------------- loading
 def _load(path):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def load_inputs(rna=None, display=None, tcell=None):

@@ -57,7 +57,32 @@ import literature_view as lit_view  # noqa: E402
 import equation_benchmark as eb  # noqa: E402
 import external_test as xt  # noqa: E402
 import known_drug_bundle as kb  # noqa: E402
-import workspace_intake as wi  # noqa: E402
+from intake_errors import IntakeError  # noqa: E402  (dependency-free; lets the server start NumPy-only)
+
+
+class _LazyModule:
+    """Defer a heavy import until first use, so the HTTP server starts with only the dependencies the
+    requested feature needs. ``workspace_intake`` pulls DuckDB and RDKit (the experiment-intake tab); the
+    tumour-vaccine researcher workflow needs neither, so importing it eagerly would force a researcher to
+    install packages their workflow never touches. On first attribute access the real module is imported;
+    if its dependencies are missing, a clear, catchable ``WorkspaceRefused`` names the install to run."""
+
+    def __init__(self, name, needs):
+        self._name, self._needs, self._mod = name, needs, None
+
+    def __getattr__(self, attr):
+        if self._mod is None:
+            import importlib
+            try:
+                self._mod = importlib.import_module(self._name)
+            except ImportError as error:
+                raise WorkspaceRefused(
+                    f"This feature needs the full workspace install ({self._needs}): {error}. "
+                    f"Install it with: pip install -r requirements-workspace.txt") from error
+        return getattr(self._mod, attr)
+
+
+wi = _LazyModule("workspace_intake", "DuckDB and RDKit")  # noqa: E402  (experiment-intake tab only)
 import helios_plan as hp  # noqa: E402
 import helios_shortlist2 as h2  # noqa: E402
 import helios_case as hcase  # noqa: E402
@@ -67,6 +92,7 @@ import helios_display_recognition as hdr  # noqa: E402
 import helios_evidence as hev  # noqa: E402
 import helios_review as hrev  # noqa: E402
 import screen_case as sc  # noqa: E402
+import vaccine_case as vcase  # noqa: E402
 
 
 def _load_evidence2():
@@ -80,10 +106,23 @@ def _load_evidence2():
         return None, "Evidence library 2 has no trained model in this checkout: python src/helios_evidence2.py train"
     return he2, None
 
+
+def _load_evidence2_retrieval():
+    """Model-free surface of evidence library 2 (Part 7): structured literature retrieval and display.
+    Unlike _load_evidence2, this does NOT need the trained decision model, so it works in a clean checkout.
+    It still needs NumPy for the index."""
+    try:
+        import helios_evidence2 as he2
+        he2._np()
+    except ImportError as error:
+        return None, f"Evidence library 2 needs NumPy ({error}). Install the workspace requirements."
+    return he2, None
+
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).resolve().parent / "workspace.html"
 REVIEW_PAGE = Path(__file__).resolve().parent / "review.html"
 CASES_PAGE = Path(__file__).resolve().parent / "cases.html"
+VACCINE_CASES_PAGE = Path(__file__).resolve().parent / "vaccine_cases.html"
 WORK_DIR = ROOT / ".data-cache" / "workspace"
 CHECKPOINT_ROOT = ROOT / ".data-cache" / "checkpoints"
 FROZEN_VERSION = "qhl-hts002-equation-candidate-0.3.0-{equation}"
@@ -412,11 +451,23 @@ def demo_identity():
 
 
 def load_models(prefer="auto", work_dir=WORK_DIR, checkpoint_root=CHECKPOINT_ROOT):
-    """The frozen checkpoints when present (``auto``/``frozen``), otherwise the synthetic demonstration."""
+    """The frozen checkpoints when present (``auto``/``frozen``), otherwise the synthetic demonstration.
+
+    The drug-response models resolve compound structures with RDKit. RDKit is not part of the
+    documented minimal install for the vaccine-case pilot (numpy only), so when it is absent the
+    drug-response models are reported unavailable and the server still starts: the ``/vaccine-cases``
+    workflow needs no drug-response model. ``prefer="frozen"`` still raises, so the CLI drug-response
+    commands fail loudly rather than silently degrade."""
     work_dir = Path(work_dir)
     paths = frozen_paths(checkpoint_root) if prefer in ("auto", "frozen") else None
     if paths:
-        return ModelSet("frozen", paths, frozen_identity(paths, work_dir))
+        try:
+            return ModelSet("frozen", paths, frozen_identity(paths, work_dir))
+        except ModuleNotFoundError as exc:
+            if prefer == "frozen":
+                raise
+            _warn_models_unavailable(exc)
+            return UnavailableModels()
     if prefer == "frozen":
         raise WorkspaceRefused(f"The frozen checkpoints are not under {checkpoint_root}")
     demo_root = work_dir / "synthetic-demo-checkpoint"
@@ -425,8 +476,27 @@ def load_models(prefer="auto", work_dir=WORK_DIR, checkpoint_root=CHECKPOINT_ROO
         for path in paths.values():
             eb.load_checkpoint(path)
     except (OSError, ValueError, KeyError):
-        paths = build_demo_checkpoints(demo_root)
-    return ModelSet("synthetic-demo", paths, demo_identity())
+        try:
+            paths = build_demo_checkpoints(demo_root)
+        except ModuleNotFoundError as exc:
+            _warn_models_unavailable(exc)
+            return UnavailableModels()
+    try:
+        return ModelSet("synthetic-demo", paths, demo_identity())
+    except ModuleNotFoundError as exc:
+        _warn_models_unavailable(exc)
+        return UnavailableModels()
+
+
+def _warn_models_unavailable(exc):
+    """The drug-response models need an optional dependency (RDKit) that the minimal vaccine-pilot
+    install omits. Say so once, on stderr, so the operator sees why Compare is unavailable."""
+    missing = getattr(exc, "name", None) or str(exc)
+    sys.stderr.write(
+        f"[qhl] drug-response models unavailable: optional dependency {missing!r} is not installed. "
+        "The vaccine-case workflow (/vaccine-cases) does not need it; the Compare tab does. "
+        "Install the full workspace requirements (requirements-workspace.txt) to enable drug-response models.\n")
+    sys.stderr.flush()
 
 
 class UnavailableModels:
@@ -1636,13 +1706,13 @@ def helios_case():
     result_path = SHORTLIST_PUBLIC / "result.json"
     if result_path.exists():
         try:
-            result = json.loads(result_path.read_text())
+            result = json.loads(result_path.read_text(encoding="utf-8"))
         except Exception:
             result = None
         worked = []
         wx = SHORTLIST_PUBLIC / "worked-example.csv"
         if wx.exists():
-            rows = list(csv.reader(wx.read_text().splitlines()))
+            rows = list(csv.reader(wx.read_text(encoding="utf-8").splitlines()))
             if rows:
                 head = rows[0]
                 worked = [dict(zip(head, r)) for r in rows[1:]]
@@ -1701,18 +1771,38 @@ class Handler(BaseHTTPRequestHandler):
             return
         workspace = self.server.workspace
         url = urllib.parse.urlsplit(self.path)
-        if url.path in ("/", "/index.html", "/review", "/cases"):
+        if url.path in ("/", "/index.html", "/review", "/cases", "/vaccine-cases"):
             nonce = secrets.token_urlsafe(16)
-            source = {"/review": REVIEW_PAGE, "/cases": CASES_PAGE}.get(url.path, PAGE)
+            source = {"/review": REVIEW_PAGE, "/cases": CASES_PAGE,
+                      "/vaccine-cases": VACCINE_CASES_PAGE}.get(url.path, PAGE)
+            studio = url.path == "/vaccine-cases" and urllib.parse.parse_qs(url.query).get("advanced") != ["1"]
+            if studio:
+                assets = VACCINE_CASES_PAGE.parent / "studio"
+                source = assets / "index.html"
             page = source.read_text(encoding="utf-8").replace("__NONCE__", nonce)
+            if studio:
+                page = page.replace("__STUDIO_CSS__", (assets / "style.css").read_text(encoding="utf-8"))
+                page = page.replace("__STUDIO_JS__", (assets / "studio.js").read_text(encoding="utf-8"))
             policy = ("default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'unsafe-inline'; "
                       "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
                       "frame-ancestors 'none'")
+            if studio:
+                policy += "; font-src 'self'"
             self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", [("Content-Security-Policy", policy)])
+        elif url.path == "/studio/dm-sans.woff2":
+            self._send(200, (VACCINE_CASES_PAGE.parent / "studio" / "dm-sans.woff2").read_bytes(), "font/woff2")
         elif url.path.startswith("/api/review/"):
             self._review(url, None)
         elif url.path == "/api/cases" or url.path.startswith("/api/cases/"):
             self._cases("GET", url)
+        elif url.path == "/api/vaccine-cases" or url.path.startswith("/api/vaccine-cases/"):
+            self._vaccine_cases("GET", url)
+        elif url.path == "/api/vaccine-zhao-eval":
+            self._vaccine_zhao_eval(url)
+        elif url.path == "/api/vaccine-tg4050":
+            self._vaccine_tg4050(url)
+        elif url.path == "/api/vaccine-zhao-diag":
+            self._vaccine_zhao_diag(url)
         elif url.path == "/api/state":
             with workspace.lock:
                 self._json(200, workspace.session.state())
@@ -1725,7 +1815,9 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/api/helios/evidence":
             self._json(200, hev.overview())
         elif url.path == "/api/helios/evidence2":
-            he2, err = _load_evidence2()
+            # Model-free: the overview (counts, specimens, benchmark tables) and the retrieval panel work in a
+            # clean checkout. overview() reports whether the trained model the interpret panel needs is present.
+            he2, err = _load_evidence2_retrieval()
             self._json(200, he2.overview()) if he2 else self._json(503, {"error": err})
         elif url.path == "/api/helios/display-recognition/cases":
             self._json(200, {"cases": hdr.published_index()})
@@ -1985,6 +2077,49 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             out = he2.interpret(question.strip(), conclusion.strip() if conclusion else None, specimen)
+        except SystemExit as error:
+            self._json(503, {"error": str(error)})
+            return
+        self._json(200, out)
+
+    def _helios_evidence2_retrieve(self):
+        """Evidence library 2 model-free retrieval (Part 7). For one research question and selected specimen,
+        returns the applicable publications and related other-context publications, each laid out with cancer
+        type, study population, patient count, endpoint/assay, the quantitative finding, limitations, the
+        immune-response phenomenon it speaks to, and its DOI/PMID; plus a map of patient cohorts shared across
+        the retrieved publications. It makes no supported/contradicted verdict (that needs the gated model) and
+        states that this literature is kept out of the numerical candidate ranking. Works in a clean checkout.
+        Read-only; nothing is persisted and nothing leaves the machine."""
+        he2, err = _load_evidence2_retrieval()
+        if he2 is None:
+            self._json(503, {"error": err})
+            return
+        try:
+            data = self._body()
+            payload = json.loads(data.decode("utf-8")) if data else {}
+        except (ValueError, WorkspaceRefused) as error:
+            self._json(400, {"error": str(error)})
+            return
+        if not isinstance(payload, dict):
+            self._json(400, {"error": "Send a JSON object."})
+            return
+        question = payload.get("question")
+        specimen = payload.get("specimen") or ""
+        k = payload.get("k", 8)
+        if not isinstance(question, str) or not question.strip():
+            self._json(400, {"error": "Provide a 'question' (in plain words)."})
+            return
+        if len(question) > 600:
+            self._json(400, {"error": "The question is too long (600 characters)."})
+            return
+        if specimen not in he2.SPECIMEN_CHOICES:
+            self._json(400, {"error": f"Unknown specimen {specimen!r}."})
+            return
+        if not isinstance(k, int) or not (1 <= k <= 20):
+            self._json(400, {"error": "'k' must be an integer from 1 to 20."})
+            return
+        try:
+            out = he2.retrieve(question.strip(), specimen, k)
         except SystemExit as error:
             self._json(503, {"error": str(error)})
             return
@@ -2311,6 +2446,190 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError, WorkspaceRefused) as error:
             self._json(400, {"error": f"Could not read the request: {error}"})
 
+    # -- Zhao held-out evaluation (src/zhao_record.py; reads the IMMUTABLE record) ------------------------------
+    def _vaccine_zhao_eval(self, url):
+        """The pre-registered held-out evaluation (Zhao 2026), served from a persistent, fingerprinted record.
+        Opening the page, switching patients or refreshing NEVER retrains or rescores: the first request builds
+        the record once (if absent) and every request reads it. Returns the headline coverage@3 numbers, the
+        exploratory diagnostics, the default method, the neutral patient table with category filters, and one
+        selected patient's frozen shortlists with recovered outcomes and source-row traces. Degrades to the plan
+        + 'data not present' when the licensed workbook is absent."""
+        import zhao_record as zrec
+        import zhao_eval as zeval
+        q = urllib.parse.parse_qs(url.query)
+        patient = (q.get("patient") or [None])[0]
+        category = (q.get("category") or [None])[0]
+        try:
+            self._json(200, zrec.page_payload(patient=patient, category=category))
+        except Exception as exc:  # pragma: no cover - importer/model guardrails return structured payloads
+            self._json(200, {"available": False, "reason": f"evaluation unavailable: {exc}",
+                             "plan": zeval.plan()})
+
+    def _vaccine_tg4050(self, url):
+        """Authentic TG4050 paired-vaccine measurements (Nat. Commun. 2026), served from Supplementary Data 1
+        in the evidence viewer. Returns the reconciliation (387/13-MVA/374), the preserved Figure 3 '362'
+        discrepancy, the baseline-vs-D64 evidence summary and per-patient targets, the pretreatment-join
+        feasibility verdict, and the precise data request. No peptide sequences are returned. Degrades to the
+        'pending — workbook not present' payload when the licensed workbook is absent."""
+        import tg4050 as tg
+        q = urllib.parse.parse_qs(url.query)
+        patient = (q.get("patient") or [None])[0]
+        try:
+            self._json(200, tg.page_payload(patient=patient))
+        except Exception as exc:  # pragma: no cover - importer guardrails return structured payloads
+            self._json(200, {"available": False, "reason": f"TG4050 measurements unavailable: {exc}"})
+
+    def _vaccine_zhao_diag(self, url):
+        """Model diagnostics for the Zhao recognition ranker (Part 5): learned weights, zero-weight features,
+        weight stability across dev folds, missing-data sensitivity, dev train-vs-validation, baselines, and
+        the learning + immutability integrity tests. Built once and cached under .data-cache/ (git-ignored);
+        the page reads the cache. All refitting uses development patients only — the held-out set stays closed."""
+        import zhao_diag as zdiag
+        try:
+            self._json(200, zdiag.page_diagnostics())
+        except Exception as exc:  # pragma: no cover - guardrails return structured payloads
+            self._json(200, {"available": False, "reason": f"model diagnostics unavailable: {exc}"})
+
+    # -- vaccine cases (src/vaccine_case.py) ------------------------------------------------------------------
+    def _vaccine_cases(self, method, url):
+        """Tumour-vaccine cases: open a real published example or a synthetic demo, create a coded case, import
+        tumour-RNA / T-cell evidence, see the four immune questions per candidate, compare shortlists where
+        supported, lock the picks and export. Private files live under the work dir; nothing is committed."""
+        store = self.server.vaccine_cases
+        parts = [p for p in url.path[len("/api/vaccine-cases"):].split("/") if p]
+        try:
+            if method == "GET":
+                if not parts and url.query == "studio=1":
+                    self._json(200, {"cases": store.list()})
+                elif not parts:
+                    self._json(200, {"cases": store.list(), "published": vcase.published_examples(),
+                                     "authentic": vcase.authentic_examples(),
+                                     "has_demo_model": bool(vcase.load_demo_model()),
+                                     "has_real_model": bool(vcase.load_real_model()),
+                                     "templates": vcase.templates_doc(),
+                                     "questions": vcase.QUESTIONS})
+                elif len(parts) == 2 and parts[1] == "studio":
+                    import studio_drafts
+                    self._json(200, studio_drafts.load(store.open(parts[0])))
+                elif parts == ["templates"]:
+                    self._json(200, {"templates": vcase.templates_doc()})
+                elif len(parts) == 2 and parts[0] == "template":
+                    # Downloadable template: /api/vaccine-cases/template/<kind>.<csv|json>
+                    base, _, ext = parts[1].rpartition(".")
+                    if ext not in ("csv", "json"):
+                        self._json(404, {"error": "template must be .csv or .json"})
+                        return
+                    text = vcase.template_text(base, ext)
+                    ctype = "text/csv" if ext == "csv" else "application/json"
+                    self._send(200, text.encode("utf-8"), ctype,
+                               [("Content-Disposition", f'attachment; filename="qhl-{base}-template.{ext}"')])
+                elif len(parts) == 1:
+                    self._json(200, store.open(parts[0]).view())
+                elif len(parts) == 2 and parts[1] == "record":
+                    case = store.open(parts[0])
+                    data = json.dumps(case.export_record(), indent=1, default=str).encode("utf-8")
+                    name = f"{case.case_id}-vaccine-case-record.json"
+                    self._send(200, data, "application/json",
+                               [("Content-Disposition", f'attachment; filename="{name}"')])
+                else:
+                    self._json(404, {"error": "Not found"})
+                return
+            raw = self._body()
+            payload = json.loads(raw.decode("utf-8") or "{}")
+            if parts == ["studio-import"]:
+                import qhl_studio
+                import studio_drafts
+                self._json(200, studio_drafts.present(qhl_studio.ingest(store, payload)))
+                return
+            if len(parts) == 2 and parts[1] == "studio-drafts":
+                import studio_drafts
+                self._json(200, studio_drafts.save(store.open(parts[0]), payload))
+                return
+            if len(parts) == 2 and parts[1] == "studio-ask":
+                # Literature retrieval and case-record questions for Studio. Retrieval has no weight in how
+                # targets are ordered; this route never touches the ranking or the draft.
+                import studio_research
+                case = store.open(parts[0])
+                ids = payload.get("ids")
+                self._json(200, studio_research.ask(
+                    case.view(), payload.get("kind"), question=payload.get("question"),
+                    ids=[i for i in ids if isinstance(i, str)][:50] if isinstance(ids, list) else None))
+                return
+            if parts == ["create"]:
+                case = store.create(title=payload.get("title") or "Untitled case",
+                                    patient=payload.get("patient") or payload.get("title") or "patient",
+                                    tumour_type=payload.get("tumour_type", ""),
+                                    specimen=payload.get("specimen", ""),
+                                    specimen_type=payload.get("specimen_type", ""),
+                                    collection_time=payload.get("collection_time", ""),
+                                    description=payload.get("description", ""),
+                                    synthetic=bool(payload.get("synthetic")),
+                                    study_mode=payload.get("study_mode"))
+                self._json(200, case.view())
+                return
+            if len(parts) == 2 and parts[1] == "set-study-mode":
+                case = store.open(parts[0])
+                note = case.set_study_mode(payload.get("study_mode"))
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if parts == ["open-published"]:
+                self._json(200, store.open_published(payload.get("key")).view())
+                return
+            if parts == ["open-demo"]:
+                self._json(200, store.open_synthetic_demo().view())
+                return
+            if parts == ["open-authentic"]:
+                # Open the authentic Sahin et al., 2026 post-vaccination case through the normal page. On a
+                # clean install the licensed workbook is absent: return 200 with the documented pending steps
+                # (available:false) rather than an error, so the researcher sees exactly how to supply it.
+                import sahin2026 as _sahin
+                try:
+                    case, _report = _sahin.open_authentic(store, patient=payload.get("patient")
+                                                           or _sahin.AUTHENTIC_PATIENT)
+                    self._json(200, dict(case.view(), available=True))
+                except _sahin.WorkbookUnavailable as exc:
+                    self._json(200, exc.payload)
+                return
+            if len(parts) == 2 and parts[1] == "import":
+                case = store.open(parts[0])
+                note = case.import_json(payload.get("kind"), payload.get("data") or {},
+                                        reason=payload.get("reason"))
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if len(parts) == 2 and parts[1] == "import-csv":
+                case = store.open(parts[0])
+                note = case.import_csv(payload.get("kind"), payload.get("text") or "",
+                                       reason=payload.get("reason"))
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if len(parts) == 2 and parts[1] == "record-ranking":
+                case = store.open(parts[0])
+                note = case.record_ranking(payload.get("ranking") or payload.get("case_ranking") or [],
+                                           note=payload.get("note"))
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if len(parts) == 2 and parts[1] == "freeze-ranking":
+                case = store.open(parts[0])
+                note = case.freeze_ranking(endpoint=payload.get("endpoint"),
+                                           comparators=payload.get("comparators"))
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if len(parts) == 2 and parts[1] == "import-outcomes":
+                case = store.open(parts[0])
+                note = case.import_outcomes(payload.get("data") or {}, reason=payload.get("reason"))
+                self._json(200, dict(case.view(), notice=note))
+                return
+            if len(parts) == 2 and parts[1] == "lock":
+                case = store.open(parts[0])
+                case.lock_shortlist()
+                self._json(200, case.view())
+                return
+            self._json(404, {"error": "Not found"})
+        except vcase.CaseError as error:
+            self._json(409, {"error": str(error)})
+        except (ValueError, UnicodeDecodeError) as error:
+            self._json(400, {"error": f"Could not read the request: {error}"})
+
     def _receive_archive(self, folder):
         """Stream the request body to a file in the local work folder, hashing it on the way. Nothing else."""
         import hashlib
@@ -2393,8 +2712,14 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/helios/evidence2/interpret":
             self._helios_evidence2_interpret()
             return
+        if url.path == "/api/helios/evidence2/retrieve":
+            self._helios_evidence2_retrieve()
+            return
         if url.path == "/api/cases" or url.path.startswith("/api/cases/"):
             self._cases("POST", url)
+            return
+        if url.path == "/api/vaccine-cases" or url.path.startswith("/api/vaccine-cases/"):
+            self._vaccine_cases("POST", url)
             return
         if url.path.startswith("/api/review/"):
             try:
@@ -2448,7 +2773,7 @@ class Handler(BaseHTTPRequestHandler):
         except WorkspaceRefused as error:
             with workspace.lock:
                 self._json(409, {"error": str(error), "state": workspace.session.state()})
-        except (wi.IntakeError, kb.BundleError, eb.InferenceRefused, ValueError) as error:
+        except (IntakeError, kb.BundleError, eb.InferenceRefused, ValueError) as error:
             with workspace.lock:
                 self._json(400, {"error": str(error), "state": workspace.session.state()})
 
@@ -2490,6 +2815,7 @@ def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=
     server.cases = sc.CaseStore(Path(work_dir) / "cases", bundle)
     if site:
         server.cases.set_site(site)
+    server.vaccine_cases = vcase.VaccineCaseStore(Path(work_dir) / "vaccine-cases")
     return server
 
 
@@ -2584,6 +2910,12 @@ def main(argv=None):
             else:
                 threading.Thread(target=server.cases.bundle, daemon=True).start()   # verify the bundle once, early
             print(f"Models: {models.describe()['label']}")
+            # Build the evidence-library index off the request path: it takes about 11 s once, and a
+            # researcher should never wait for it. Studio works whether or not this succeeds.
+            def _warm_library():
+                import studio_research
+                studio_research.warm()
+            threading.Thread(target=_warm_library, daemon=True).start()
             print(f"Uploads stay in {Path(args.work_dir) / 'sessions'}. Press Ctrl+C to stop.", flush=True)
             try:
                 server.serve_forever()
@@ -2651,7 +2983,7 @@ def main(argv=None):
                           for code in {r["reason_code"] for r in rows if r["reason_code"]})),
                       "sealed": state["seal"]["prediction_record_sha256"] if state["seal"] else None,
                       "files": ["state.json", "predictions.csv"]}
-    except (WorkspaceRefused, wi.IntakeError, kb.BundleError, eb.InferenceRefused) as error:
+    except (WorkspaceRefused, IntakeError, kb.BundleError, eb.InferenceRefused) as error:
         print(f"Refused: {error}", file=sys.stderr)
         return 2
     except ValueError as error:

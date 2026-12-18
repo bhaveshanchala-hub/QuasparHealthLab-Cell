@@ -1,0 +1,5 @@
+candidate_id,patient,specimen,predicted_binding_nm
+Q9,PILOTA,S1,40
+K7,PILOTA,S1,30
+V4,PILOTA,S1,20
+M2,PILOTA,S1,10

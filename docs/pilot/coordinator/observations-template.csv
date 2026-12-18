@@ -1,0 +1,9 @@
+participant,period,method,task,setup_s,record_s,interpret_s,finished,helped,order_ok,unknown_ok,counts_ok,top3_ok,first_rank_ok,verdict_ok,early_exposure,restart_ok,first_problem
+P1,1,usual,A,,,,,,,,,,,,,,
+P1,2,QHL,B,,,,,,,,,,,,,,
+P2,1,QHL,B,,,,,,,,,,,,,,
+P2,2,usual,A,,,,,,,,,,,,,,
+P3,1,usual,B,,,,,,,,,,,,,,
+P3,2,QHL,A,,,,,,,,,,,,,,
+P4,1,QHL,A,,,,,,,,,,,,,,
+P4,2,usual,B,,,,,,,,,,,,,,

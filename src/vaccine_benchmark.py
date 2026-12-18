@@ -780,14 +780,19 @@ def scoring_code_sha256():
     return vf.sha256_text(src)
 
 
-def save_model(model):
-    """Persist the fitted model locally (fold keys are cohort patient ids) and return its hash."""
-    LOCAL.mkdir(parents=True, exist_ok=True)
-    vf.write_json(LOCAL / "model.json", model)
+class FrozenArtifactError(RuntimeError):
+    """Raised when something other than the lock command tries to rewrite a committed freeze."""
+
+
+def save_model(model, out_dir=None):
+    """Persist the fitted model (fold keys are cohort patient ids) and return its hash."""
+    out = Path(out_dir) if out_dir is not None else LOCAL
+    out.mkdir(parents=True, exist_ok=True)
+    vf.write_json(out / "model.json", model)
     return _model_sha256(model)
 
 
-def freeze_picks(cands, picks, abstain, extras, model=None):
+def freeze_picks(cands, picks, abstain, extras, model=None, out_dir=None, allow_overwrite=False):
     """Freeze everything the reveal must verify BEFORE it reads any outcome: the per-method picks (local
     manifest, candidate ids embed licensed peptides), the fitted model (local), the scoring code, the coded
     patient list and the comparator/challenger. The committed lock carries only hashes + the coded patient
@@ -798,9 +803,22 @@ def freeze_picks(cands, picks, abstain, extras, model=None):
     hashable = _picks_hashable(picks, abstain, extras["control_per_shift"], code)
     picks_digest = vf.sha256_text(_canonical(hashable))
     manifest = OrderedDict([("made_utc", vf.utc_now()), ("picks_sha256", picks_digest)] + list(hashable.items()))
-    LOCAL.mkdir(parents=True, exist_ok=True)
-    vf.write_json(LOCAL / "picks-manifest.json", manifest)         # stays local (embeds peptide ids)
-    model_digest = save_model(model)
+    out = Path(out_dir) if out_dir is not None else LOCAL
+    if not allow_overwrite and out == LOCAL:
+        # Only the lock command may rewrite a freeze whose hashes are already committed. Without this the
+        # synthetic demo, or any test that forgot to redirect LOCAL, silently replaced the genuine frozen
+        # manifest and model with fixture content.
+        committed = EXP / "picks-lock.json"
+        if committed.exists():
+            frozen = vf.read_json(committed).get("picks_manifest_sha256")
+            if frozen and frozen != picks_digest:
+                raise FrozenArtifactError(
+                    f"refusing to overwrite the frozen pick manifest in {out}: the committed lock records "
+                    f"{frozen[:12]}… and these picks hash to {picks_digest[:12]}…. Pass out_dir= to freeze "
+                    f"elsewhere, or allow_overwrite=True to re-freeze deliberately.")
+    out.mkdir(parents=True, exist_ok=True)
+    vf.write_json(out / "picks-manifest.json", manifest)           # stays local (embeds peptide ids)
+    model_digest = save_model(model, out_dir=out)
     patient_list = list(code.values())
     lock = OrderedDict([
         ("format", "qhl-vaccine-benchmark-lock/2"),
@@ -1453,7 +1471,7 @@ def command_lock(args):
     model = fit_model(cands)                              # the ONLY label-reading step
     blind = blind_view(cands)                             # outcomes stripped; picks generated from this
     picks, abstain, extras = build_picks(blind, model=model)
-    lock = freeze_picks(blind, picks, abstain, extras, model=model)
+    lock = freeze_picks(blind, picks, abstain, extras, model=model, allow_overwrite=True)
     vf.write_json(EXP / "picks-lock.json", lock)                 # committed: hashes + coded patient list
     # evidence weights carry no peptide text; commit them for inspection (fold keys are cohort ids)
     vf.write_json(EXP / "evidence-weights.json", OrderedDict([
@@ -1679,6 +1697,22 @@ def command_rag(args):
     helped = rv["patients_gained_a_hit_vs_comparator"]
     hurt = rv["patients_lost_a_hit_vs_comparator"]
 
+    # Task-4 reporting: each patient's result (shared model vs binding baseline), the per-fold learned weights
+    # (weights do learn, and differ by fold), and the GLOBAL product-model weights (the exact weights a coded
+    # case loads via vaccine_case.load_real_model). A learned weight of zero is acceptable and expected here.
+    per_patient_coded = [OrderedDict([
+        ("coded_id", r["coded_id"]), ("eligible", r["eligible"]),
+        ("binding_baseline", r["binding_baseline"]["status"]),
+        ("shared_model", r["shared_model"]["status"]),
+        ("shared_model_plus_retrieval", r["shared_model_plus_retrieval"]["status"]),
+    ]) for r in rv["per_patient"]]
+    lopo_weights = OrderedDict()
+    for p in sorted(byp):
+        train = [c for c in full if c["patient"] != p and c.get("tested")]
+        lopo_weights[coded[p]] = fit_shared_model(train)["weights"]
+    product_model = fit_shared_model(tested)
+    product_model_weights = product_model["weights"]
+
     agg = OrderedDict([
         ("format", "qhl-vaccine-benchmark-rag-reveal/1"), ("made_utc", vf.utc_now()),
         ("research_use_only", True),
@@ -1694,6 +1728,16 @@ def command_rag(args):
             ("holdout", "whole-patient (nested at fit time); sealed-test PMIDs excluded"),
             ("digest_sha256", vf.sha256_text(_canonical(index_rows)))])),
         ("summary_ge1_hit_rate", rv["summary_ge1_hit_rate"]),
+        ("per_patient", per_patient_coded),
+        ("shared_model_lopo_weights", lopo_weights),
+        ("product_model", OrderedDict([
+            ("format", product_model["format"]),
+            ("trained_on", product_model["trained_on"]),
+            ("n_train_candidates", product_model["n_train_candidates"]),
+            ("weights", product_model_weights),
+            ("note", "Global shared-model/2 fit on ALL tested TESLA candidates — the exact weights a coded "
+                     "case loads at vaccine_case.load_real_model. A learned weight of zero is acceptable."),
+        ])),
         ("retrieval_changed_pick_vs_shared_model",
             _picks_change_count(manifest["picks"], challenger, comparator, patients)),
         ("retrieval_changed_pick_vs_binding_baseline",
@@ -1733,7 +1777,7 @@ def command_rag(args):
 def command_demo(args):
     cands = synthetic_fixture()
     picks, abstain, extras = build_picks(cands)
-    freeze_picks(cands, picks, abstain, extras)
+    freeze_picks(cands, picks, abstain, extras, out_dir=LOCAL / "demo")   # never the frozen directory
     reveal = score_reveal(cands, picks, abstain, extras)
     reveal["power"] = power_needed(discordant_rate=_observed_discordant_rate(reveal))
     reveal["data"] = "SYNTHETIC fixture — public marginals only; splits/features/labels invented"
@@ -1757,9 +1801,71 @@ def command_power(args):
     return 0
 
 
+def command_shared_model(args):
+    """Fit the GLOBAL shared-model/2 on the TESLA development cohort and SAVE it under .data-cache/ as the
+    versioned recognition model a coded vaccine case loads (vaccine_case.load_real_model). This is the ONLY
+    step that reads TESLA recognition labels; the saved model is label-free and applyable. The licensed table
+    stays local and only coded aggregates (weights, n, hashes) are printed."""
+    path = _resolve_path(args.tesla)
+    if not _guard_local(path):
+        print("refusing: the licensed TESLA table must live under .data-cache/ (git-ignored).")
+        return 2
+    if not Path(path).exists():
+        print(f"not found: {path} (place a local TESLA Table S4 under .data-cache/).")
+        return 2
+    full = load_tesla_full(path)
+    tested = [c for c in full if c.get("tested")]
+    model = fit_shared_model(tested, source="TESLA Table S4 (Wells et al., Cell 2020; PMID 33038342)")
+    n_patients = len({c["patient"] for c in tested})
+    model["training_cohort"] = ("TESLA development cohort (Wells et al., Cell 2020): individually tested "
+                                f"neoantigen candidates, {n_patients} patients")
+    model["source_pmid"] = "33038342"
+    model["synthetic"] = False
+    model["n_patients"] = n_patients
+    # Stamp a GENUINE-provenance block (training manifest + self-recorded fingerprint). This is what lets a
+    # coded case load the model as real; a placeholder/fixture never carries this stamp and is rejected. The
+    # training-data fingerprint ties the model to the exact licensed TESLA workbook it was fitted on.
+    import hashlib as _hashlib
+    import vaccine_case as _vc
+    training_data_sha256 = _hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    manifest = OrderedDict([
+        ("source", "TESLA Table S4 (Wells et al., Cell 2020; PMID 33038342)"),
+        ("source_pmid", "33038342"),
+        ("endpoint", "existing per-candidate T-cell recognition (pMHC); NOT a vaccine-induced endpoint and "
+                     "NOT a probability of patient benefit"),
+        ("training_data_file", Path(path).name),
+        ("training_data_sha256", training_data_sha256),
+        ("n_train_candidates", model["n_train_candidates"]),
+        ("n_patients", n_patients),
+        ("features", list(model.get("features") or SHARED_FEATURES)),
+        ("fit", OrderedDict([("regularizer_l2", model.get("l2")), ("seed", model.get("seed"))])),
+    ])
+    model = _vc.stamp_genuine_model(model, manifest)
+    out_path = args.out if args.out else (LOCAL / "shared-model.json")
+    if not _guard_local(out_path):
+        print("refusing: the fitted real model must be written under .data-cache/ (git-ignored).")
+        return 2
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    vf.write_json(Path(out_path), model)
+    print(json.dumps(OrderedDict([
+        ("wrote", str(out_path)),
+        ("format", model["format"]),
+        ("trained_on", model["trained_on"]),
+        ("training_cohort", model["training_cohort"]),
+        ("n_patients", model["n_patients"]),
+        ("n_train_candidates", model["n_train_candidates"]),
+        ("weights", model["weights"]),
+        ("model_sha256", _model_sha256(model)),
+    ]), indent=1))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    sm = sub.add_parser("shared-model")
+    sm.add_argument("--tesla", default=None, help="local TESLA Table S4 xlsx under .data-cache/")
+    sm.add_argument("--out", default=None, help="output path (default .data-cache/vaccine-benchmark-1/shared-model.json)")
     for name in ("lock", "reveal"):
         pr = sub.add_parser(name)
         pr.add_argument("path", nargs="?", default=None)
@@ -1787,6 +1893,7 @@ def main(argv=None):
             "demo": command_demo, "power": command_power,
             "predict-external": command_predict_external,
             "reveal-external": command_reveal_external,
+            "shared-model": command_shared_model,
             "rag": command_rag}[args.command](args)
 
 

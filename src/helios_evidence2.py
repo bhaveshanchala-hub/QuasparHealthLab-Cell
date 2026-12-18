@@ -87,7 +87,7 @@ def sha(obj):
 
 
 def load_library(path=LIBRARY_PATH):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def passage_text(c):
@@ -563,7 +563,7 @@ def _ensemble(index, view, model, ranked, out):
 # -------------------------------------------------------------------------------------------- questions
 
 def load_questions(path=QUESTIONS_PATH):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def key_relevant(q):
@@ -620,7 +620,7 @@ def fit(index, qs, views=None, base=None):
     np = _np()
     views = views or _views(index, qs)
     model = {"format": "qhl-evidence-model/2", "seed": SEED, "thresholds": {}}
-    base = base or json.loads((ROOT / "experiments" / "evidence-library-1" / "model.json").read_text())
+    base = base or json.loads((ROOT / "experiments" / "evidence-library-1" / "model.json").read_text(encoding="utf-8"))
     ans = [q for q in qs if key_relevant(q)]
 
     def hit(scores, q):
@@ -825,7 +825,7 @@ def state():
         lib = load_library()
         _STATE["lib"] = lib
         _STATE["index"] = Index(lib, load_vectors())
-        _STATE["model"] = json.loads(MODEL_PATH.read_text()) if MODEL_PATH.exists() else None
+        _STATE["model"] = json.loads(MODEL_PATH.read_text(encoding="utf-8")) if MODEL_PATH.exists() else None
     return _STATE
 
 
@@ -887,7 +887,7 @@ def product_status():
         return {"verdict_method": None, "evidence_method": "context",
                 "reason": "The verdict method is pre-registered but has not been scored on the reserved questions yet; "
                           "evidence is shown without a verdict."}
-    req = json.loads(BENCH_PATH.read_text())["registered_requirements"]
+    req = json.loads(BENCH_PATH.read_text(encoding="utf-8"))["registered_requirements"]
     if req["all_passed"]:
         return {"verdict_method": "ensemble", "evidence_method": "ensemble",
                 "reason": "The ensemble passed every pre-registered requirement on reserved test questions.",
@@ -898,6 +898,181 @@ def product_status():
                       f"test questions ({', '.join(failed)}). Evidence is ranked by the context-aware classifier and "
                       "shown with its applicability, for you to judge.",
             "requirements": req["items"]}
+
+
+# --------------------------------------------------------------------------- Part 7: scientifically useful RAG
+# The five vaccine-relevant immune-response phenomena the milestone asks to be kept distinct, plus how a
+# library claim's measurement classes / timing map onto them. A claim can touch more than one. This is a
+# COARSE tag over a broad cancer-biology library, stated as such — it is not a per-candidate response call.
+RESPONSE_PHENOMENA = [
+    ("pre_existing_recognition", "Pre-existing T-cell recognition (before vaccination / at baseline)"),
+    ("post_vaccination_reactivity", "Post-vaccination T-cell reactivity (on/after treatment, longitudinal)"),
+    ("newly_detected", "A response newly detected after vaccination (absent at baseline)"),
+    ("amplified", "An existing response amplified / increased after vaccination"),
+    ("clinical_outcome", "A clinical outcome (survival, response, progression)"),
+]
+_PHENOM_LABELS = dict(RESPONSE_PHENOMENA)
+
+
+def response_phenomena(claim):
+    """Which of the five immune-response phenomena a claim speaks to, from its measurement classes, timing and
+    wording. Returns a list of keys (possibly empty). Coarse by design; the quotation is authoritative.
+
+    The four vaccine-specific recognition/reactivity labels (pre-existing, post-vaccination, newly detected,
+    amplified) require EXPLICIT source support and are withheld when the support is ambiguous:
+
+      * They are assigned only when the claim's measurement classes include an assay that actually measures
+        antigen recognition or T-cell function (``immune_cell_function`` or ``hla_presented_peptides``).
+        ``immune_cell_profile`` — bulk immune-cell abundance / deconvolution — does NOT establish that any
+        T cell recognised an antigen, so on its own it licenses none of these labels. A genomics or expression
+        study (mutation load, neoantigen load, RNA) is therefore never tagged with a T-cell recognition label
+        just because it mentions the word "baseline" or a cohort that received immunotherapy.
+      * ``post_vaccination_reactivity`` / ``newly_detected`` / ``amplified`` additionally require explicit
+        vaccination / induction wording — not merely longitudinal timing or a generic "increased"/"expanded",
+        which also describe clonal or transcriptional change unrelated to a vaccine.
+
+    (This fixes the extraction defect where a nivolumab mutation/neoantigen-load study — PMID 29033130, whose
+    only immune measurement is a cell profile — was tagged pre_existing_recognition + post_vaccination_reactivity.)"""
+    ctx = claim.get("context") or {}
+    mclasses = set(ctx.get("measurement_classes") or [])
+    timing = ctx.get("timing")
+    text = " ".join([claim.get("statement", ""), claim.get("quote", "")]).lower()
+    tags = []
+    # Clinical outcome is not a vaccine-specific recognition label and keeps its broader trigger.
+    if "clinical_outcome" in mclasses or any(w in text for w in
+                                             ("overall survival", "progression-free", "objective response",
+                                              "recurrence", "survival")):
+        tags.append("clinical_outcome")
+    # A recognition/reactivity assay must be present for ANY of the four vaccine-specific labels.
+    recognition_assay = bool(mclasses & {"immune_cell_function", "hla_presented_peptides"})
+    vaccine_ctx = any(w in text for w in ("vaccin", "immunisation", "immunization", "immunised", "immunized"))
+    if recognition_assay:
+        if timing == "baseline" or any(w in text for w in ("pre-existing", "preexisting", "pre-vaccination",
+                                                            "prevaccination", "spontaneous", "at baseline",
+                                                            "before vaccination")):
+            tags.append("pre_existing_recognition")
+        post_explicit = any(w in text for w in ("post-vaccination", "postvaccination", "after vaccination",
+                                                "vaccine-induced", "vaccine induced", "following vaccination",
+                                                "after immunisation", "after immunization"))
+        if post_explicit or (vaccine_ctx and (timing in ("post_treatment", "longitudinal", "on_treatment")
+                             or any(w in text for w in ("induced", "boosted", "expanded", "increased", "reactivity")))):
+            tags.append("post_vaccination_reactivity")
+        if (vaccine_ctx and any(w in text for w in ("de novo", "newly detected", "newly induced",
+                                                    "not detected at baseline", "absent at baseline"))):
+            tags.append("newly_detected")
+        if any(w in text for w in ("amplified", "augmented")) or (
+                vaccine_ctx and any(w in text for w in ("boosted", "expanded", "increased"))):
+            tags.append("amplified")
+    return list(dict.fromkeys(tags))
+
+
+_INT_GROUP = r"\d{1,3}(?:,\d{3})+|\d{1,7}"  # 150,000 stays one token, not '000'
+# Head nouns that denote a specimen / observation, NOT a distinct patient. A number quantifying one of these
+# is a sample count, even when a word like "patient" sits in front of it as an adjective ("patient samples").
+_SPECIMEN_UNIT = r"(?:tumou?rs?|tissues?|samples?|specimens?|biopsies|biopsy|lesions?|sequences?|reads?|wells?)"
+
+
+def _study_counts(claim):
+    """Distinct counts parsed from the study_population text, attributed to the unit each number actually
+    quantifies. '150,000 patient tumour samples' is 150000 SAMPLES, not patients — 'patient' there is an
+    adjective and 'samples' is the head noun. Never fabricated; a kind that is not stated is None. Thousands
+    separators are kept whole so '150,000' is 150000, never 0."""
+    txt = claim.get("study_population") or ""
+    out = {"patients": None, "samples": None, "specimens": None, "observations": None,
+           "cell_lines": None, "models": None}
+
+    def grab(pat):
+        m = re.search(pat, txt, re.I)
+        if not m:
+            return None
+        n = int(m.group(1).replace(",", ""))
+        return n if n > 0 else None
+
+    adj = r"(?:[a-z][a-z-]*\s+){0,3}?"  # up to three adjectives before the head noun
+    out["samples"] = grab(rf"\b({_INT_GROUP})\s+{adj}(?:samples?|wells?)\b")
+    out["specimens"] = grab(rf"\b({_INT_GROUP})\s+{adj}(?:specimens?|biopsies|biopsy|lesions?)\b")
+    out["observations"] = grab(rf"\b({_INT_GROUP})\s+{adj}(?:observations?|measurements?|data\s*points?)\b")
+    out["cell_lines"] = grab(rf"\b({_INT_GROUP})\s+{adj}cell\s*lines?\b")
+    out["models"] = grab(rf"\b({_INT_GROUP})\s+{adj}(?:xenografts?|organoids?|pdx\s*models?|mouse\s*models?)\b")
+    # Patients: a number before a person noun, but only when that noun is the HEAD — i.e. it is not itself
+    # an adjective in front of a specimen unit ("150,000 patient tumour samples" must NOT count as patients).
+    out["patients"] = grab(rf"\b({_INT_GROUP})\s+(?:patients?|subjects?|individuals?|cases?|donors?|participants?)\b"
+                           rf"(?!\s+{_SPECIMEN_UNIT})")
+    if out["patients"] is None:  # a bare cohort size n=… is patients, unless a specimen unit follows it
+        m = re.search(rf"\bn\s*=\s*({_INT_GROUP})\b", txt, re.I)
+        if m and not re.search(rf"^\s*{_SPECIMEN_UNIT}", txt[m.end():], re.I):
+            n = int(m.group(1).replace(",", ""))
+            out["patients"] = n if n > 0 else None
+    return out
+
+
+def _n_patients(claim):
+    """The distinct-patient count parsed from study_population, or None. A specimen/sample count is never
+    reported here (see :func:`_study_counts`), so '150,000 patient tumour samples' yields None, not 150000."""
+    return _study_counts(claim)["patients"]
+
+
+def _science_fields(claim):
+    """The structured scientific fields the milestone asks for, per evidence card."""
+    ctx = claim.get("context") or {}
+    return {
+        "cancer_type": claim.get("cancer_type") or ctx.get("cancer_type"),
+        "study_population": claim.get("study_population"),
+        "n_patients": _n_patients(claim),
+        "study_counts": {k: v for k, v in _study_counts(claim).items() if v is not None},
+        "endpoint_or_assay": [hc.label(m) if hasattr(hc, "label") else m
+                              for m in (ctx.get("measurement_classes") or [])] or [claim.get("measurement_type")],
+        "quantitative_finding": claim.get("quote"),
+        "limitations": claim.get("limitations"),
+        "response_phenomena": [{"key": k, "label": _PHENOM_LABELS[k]} for k in response_phenomena(claim)],
+    }
+
+
+def cohort_overlap(cards, index):
+    """Flag retrieved publications that draw on an OVERLAPPING patient cohort (same registered cohort key, e.g.
+    a trial id or a shared dataset like TCGA). Returns a list of {cohort, cohort_label, publications:[…]} where
+    more than one distinct publication in the answer shares the cohort — so a researcher does not count the same
+    patients twice as if they were independent replications."""
+    by_cohort = defaultdict(list)
+    seen = set()
+    for card in cards:
+        cid = card.get("id")
+        if cid is None or cid in seen:
+            continue
+        seen.add(cid)
+        i = index.pos.get(cid)
+        if i is None:
+            continue
+        claim = index.claims[i]
+        pub = claim["source"].get("pmid") or claim["source"].get("doi") or claim["source"].get("citation")
+        for key in (claim.get("cohort_keys") or []):
+            by_cohort[key].append({"id": cid, "publication": pub,
+                                   "citation": claim["source"].get("citation")})
+    out = []
+    for key, members in by_cohort.items():
+        pubs = {m["publication"] for m in members}
+        if len(pubs) > 1:
+            out.append({"cohort": key, "cohort_label": hc.label(key) if hasattr(hc, "label") else key,
+                        "n_publications": len(pubs), "publications": members,
+                        "caution": "These publications report on an overlapping patient cohort; treat them as "
+                                   "related evidence, not independent replications."})
+    out.sort(key=lambda d: -d["n_publications"])
+    return out
+
+
+def _ranking_separation():
+    """The explicit statement that retrieved literature is kept OUT of the numerical candidate ranking until an
+    incremental predictive contribution is demonstrated on independent data. Cites the committed development
+    result (the RAG comparison on the TESLA recognition benchmark)."""
+    return {
+        "literature_in_ranking": False,
+        "statement": "Retrieved literature is shown as evidence only. It is NOT a feature in the numerical "
+                     "candidate ranking. Adding retrieval on top of the shared-input recognition model showed no "
+                     "incremental ranking gain on independent development data, so retrieval stays an evidence "
+                     "display until such a gain is demonstrated.",
+        "development_result": "vaccine_benchmark.py rag — shared-input model 5/6 vs binding 4/6 at coverage@3; "
+                              "adding retrieval changed no shortlist (reported separately as development evidence).",
+    }
 
 
 def interpret(question, conclusion=None, specimen="", method=None):
@@ -930,6 +1105,7 @@ def interpret(question, conclusion=None, specimen="", method=None):
         card["applies"] = cmp["applies"]
         card["applicability"] = [hc.describe_mismatch(dim, asked, index.claims[i]["context"]) for dim in cmp["mismatches"]]
         card["matches"] = cmp["matches"]
+        card["science"] = _science_fields(index.claims[i])
         if not cmp["applies"]:
             if len(other_context) < 4:
                 other_context.append(card)
@@ -982,10 +1158,70 @@ def interpret(question, conclusion=None, specimen="", method=None):
             "declined": d["decline"], "reason": d.get("reason"), "measured_or_inferred": basis,
             "question_context": {k: hc.label(v_) for k, v_ in asked.items()},
             "supporting": support, "contradicting": against, "related_other_context": other_context,
+            "cohort_overlap": cohort_overlap(support + against, index),
+            "response_phenomena_key": [{"key": k, "label": lab} for k, lab in RESPONSE_PHENOMENA],
+            "ranking_separation": _ranking_separation(),
             "missing_information": list(dict.fromkeys(missing)), "neural_available": v.has_neural,
             "research_use_only": "Research use only. Literature evidence, not a patient-level prediction or a "
                                  "treatment recommendation. Answer keys and checks are automated; no expert has "
                                  "reviewed them."}
+
+
+def retrieve(question, specimen="", k=8):
+    """Model-free structured literature retrieval for one research question (Part 7). Unlike interpret(), this
+    does NOT require the trained decision model, so it works in a clean checkout: it ranks claims by lexical
+    (BM25) and, where embeddings are present, neural similarity, then lays out each retrieved publication with
+    the fields a reviewer needs — cancer type, study population and patient count, endpoint/assay, the
+    quantitative finding (verbatim quote), limitations, which immune-response phenomenon it speaks to, and its
+    DOI/PMID. It separates evidence that APPLIES to the selected specimen from related other-context evidence,
+    maps overlapping patient cohorts across the retrieved publications, and states that this literature is kept
+    OUT of the numerical candidate ranking. It makes no supported/contradicted verdict (that needs the tested
+    model); it is retrieval + structured display only."""
+    st = state()
+    index = st["index"]
+    if specimen not in SPECIMEN_CHOICES:
+        raise ValueError(f"unknown specimen choice {specimen!r}")
+    v = View(index, question)
+    for dim, vals in SPECIMEN_CHOICES[specimen].items():
+        v.qctx[dim] = vals
+    bm, bmn = v.bm, v.bmn
+    order = [i for i in range(len(index.claims)) if bm[i] > 0]
+    if v.has_neural:
+        order.sort(key=lambda i: (-(0.5 * float(bmn[i]) + 0.5 * float(v.nn[i])), index.ids[i]))
+    else:
+        order.sort(key=lambda i: (-float(bm[i]), index.ids[i]))
+    order = order[:max(k * 3, 24)]
+    applies, other = [], []
+    for i in order:
+        cmp = hc.compare(v.qctx, index.claims[i]["context"])
+        card = _card(index, i)
+        card["applies"] = cmp["applies"]
+        card["applicability"] = [hc.describe_mismatch(dim, v.qctx, index.claims[i]["context"])
+                                 for dim in cmp["mismatches"]]
+        card["matches"] = cmp["matches"]
+        card["science"] = _science_fields(index.claims[i])
+        (applies if cmp["applies"] else other).append(card)
+        if len(applies) >= k and len(other) >= 4:
+            break
+    applies, other = applies[:k], other[:4]
+    return {
+        "question": question, "specimen": specimen,
+        "specimen_label": SPECIMEN_LABELS.get(specimen, specimen),
+        "question_context": {kk: hc.label(vv) for kk, vv in v.qctx.items()},
+        "retrieval_method": "lexical BM25" + (" + neural sentence similarity" if v.has_neural else ""),
+        "neural_available": v.has_neural,
+        "n_retrieved": len(applies) + len(other),
+        "applicable_evidence": applies,
+        "related_other_context": other,
+        "cohort_overlap": cohort_overlap(applies + other, index),
+        "response_phenomena_key": [{"key": kk, "label": lab} for kk, lab in RESPONSE_PHENOMENA],
+        "ranking_separation": _ranking_separation(),
+        "no_verdict_note": "This is retrieval and structured display only. A supported/contradicted verdict "
+                           "needs the context-aware model, which is gated behind the expert-review key policy "
+                           "and is not loaded here.",
+        "research_use_only": "Research use only. Literature evidence, not a patient-level prediction or a "
+                             "treatment recommendation.",
+    }
 
 
 SPECIMEN_LABELS = {"": "Not specified", "tumor_tissue": "Tumour tissue", "tumor_primary": "Primary tumour tissue",
@@ -1016,18 +1252,19 @@ def overview():
            "verification_rule": lib["verification_rule"],
            "not_reachable": lib.get("sources_not_reachable_from_the_build_environment"),
            "specimens": [{"value": k, "label": v} for k, v in SPECIMEN_LABELS.items()],
-           "status": product_status(), "methods": METHOD_LABELS}
+           "status": product_status(), "methods": METHOD_LABELS,
+           "interpret_available": MODEL_PATH.exists(), "retrieval_available": True}
     audit = EXP / "claim-audit.json"
     if audit.exists():
-        a = json.loads(audit.read_text())
+        a = json.loads(audit.read_text(encoding="utf-8"))
         out["claim_audit"] = {k: a[k] for k in ("what", "sample", "material_statement_error_rate",
                                                 "material_context_error_rate", "statement_verdicts")}
     if CV_PATH.exists():
-        cv = json.loads(CV_PATH.read_text())
+        cv = json.loads(CV_PATH.read_text(encoding="utf-8"))
         out["development_cv"] = {"n": cv["n_written"], "rows": [_table_row(m, cv["written_questions_with_a_conclusion"][m])
                                                                 for m in METHODS]}
     if BENCH_PATH.exists():
-        b = json.loads(BENCH_PATH.read_text())
+        b = json.loads(BENCH_PATH.read_text(encoding="utf-8"))
         out["test"] = {"n": b["n_test_questions"], "key_verdicts": b["key_verdicts"],
                        "rows": [_table_row(m, b["scientific_interpretation_and_retrieval"][m]) for m in METHODS],
                        "paired": b["paired"], "requirements": b["registered_requirements"],
@@ -1036,7 +1273,7 @@ def overview():
                                                           for m in METHODS]},
                        "by_cancer_type": b["by_cancer_type"], "by_specimen": b["by_specimen"]}
     if PREREG_PATH.exists():
-        pr = json.loads(PREREG_PATH.read_text())
+        pr = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
         out["preregistration"] = {"created": pr["created"], "requirements": pr["requirements"],
                                   "product_rule": pr["product_rule"], "comparator": pr["comparator"]}
     return out
@@ -1066,7 +1303,7 @@ def export_writer_inputs(lib=None):
             items = [{"id": c["id"], "statement": c["statement"], "study_population": c["study_population"],
                       "context": c["context"], "limitations": c["limitations"]} for c in part]
             p = BUILD / f"write_in_{split}_{n}.json"
-            p.write_text(json.dumps(items, indent=1, ensure_ascii=False))
+            p.write_text(json.dumps(items, indent=1, ensure_ascii=False), encoding="utf-8")
             out[p.name] = len(items)
     return out
 
@@ -1083,13 +1320,13 @@ def _family_of(index, q):
 def collect_questions(index):
     """All questions without keys: library-1 benchmark questions (development) + written questions."""
     qs = []
-    for q in json.loads(V1_QUESTIONS.read_text())["questions"]:
+    for q in json.loads(V1_QUESTIONS.read_text(encoding="utf-8"))["questions"]:
         qs.append({"id": "v1_" + q["id"], "set": "dev", "origin": "library-1 benchmark", "question": q["question"],
                    "conclusion": None, "seed": None, "intended": None, "shift": None,
                    "category": q.get("category"), "v1_gold": list(q.get("gold_claims") or [])})
     for split in ("dev", "test"):
         for p in sorted(BUILD.glob(f"questions_{split}_*.json")):
-            for w in json.loads(p.read_text()):
+            for w in json.loads(p.read_text(encoding="utf-8")):
                 if not w.get("question") or w.get("seed") not in index.pos:
                     continue
                 if index.claims[index.pos[w["seed"]]]["split"] != split:
@@ -1118,7 +1355,7 @@ def cache_question_vectors(texts):
 
 def pooling_model():
     """For development pools before anything is trained: library-1's graph settings."""
-    m1 = json.loads((ROOT / "experiments" / "evidence-library-1" / "model.json").read_text())
+    m1 = json.loads((ROOT / "experiments" / "evidence-library-1" / "model.json").read_text(encoding="utf-8"))
     return {"graph": {"lambda": m1["kg"]["lambda"], "mu": m1["kg"]["mu"], "guard": m1["kg"].get("guard")},
             "thresholds": {"keyword": None, "neural": None, "graph": None, "relevance": 0.0, "context": 0.0}}
 
@@ -1133,7 +1370,7 @@ def write_pools(split, model=None):
         ctx = hi.Ctx()
         hi.library_digests(ctx)
         m_sha = hi.model_digest(ctx, model)
-        if ctx.problems or json.loads(PREREG_PATH.read_text())["frozen_model_sha256"] != m_sha:
+        if ctx.problems or json.loads(PREREG_PATH.read_text(encoding="utf-8"))["frozen_model_sha256"] != m_sha:
             raise SystemExit("test pools: the model is not the pre-registered frozen model " + "; ".join(ctx.problems))
     hi.require("questions")
     st = state()
@@ -1172,8 +1409,8 @@ def write_pools(split, model=None):
         old.unlink()
     for n in range(0, len(items), JUDGE_CHUNK):
         (BUILD / f"judge_in_{split}_{n // JUDGE_CHUNK}.json").write_text(
-            json.dumps(items[n:n + JUDGE_CHUNK], indent=1, ensure_ascii=False))
-    (BUILD / f"judge_map_{split}.json").write_text(json.dumps(mapping, indent=1))
+            json.dumps(items[n:n + JUDGE_CHUNK], indent=1, ensure_ascii=False), encoding="utf-8")
+    (BUILD / f"judge_map_{split}.json").write_text(json.dumps(mapping, indent=1), encoding="utf-8")
     return {"questions": len(items), "files": (len(items) + JUDGE_CHUNK - 1) // JUDGE_CHUNK,
             "mean_candidates": round(sum(len(i["candidates"]) for i in items) / max(1, len(items)), 2)}
 
@@ -1186,14 +1423,14 @@ judge_problems = hi.judge_problems   # one definition, shared with the integrity
 
 def derive_keys(split):
     """Answer keys re-derived from the judging map and the completed key files (nothing else)."""
-    mapping = json.loads((BUILD / f"judge_map_{split}.json").read_text())
+    mapping = json.loads((BUILD / f"judge_map_{split}.json").read_text(encoding="utf-8"))
     keys = {}
     for p in sorted(BUILD.glob(f"judge_in_{split}_*.json")):
         jp = BUILD / p.name.replace("judge_in_", "judge_")
-        items = json.loads(p.read_text())
+        items = json.loads(p.read_text(encoding="utf-8"))
         if not jp.exists():
             raise SystemExit(f"missing {jp.name}")
-        judged = json.loads(jp.read_text())
+        judged = json.loads(jp.read_text(encoding="utf-8"))
         probs = judge_problems(items, judged)
         if probs:
             raise SystemExit(f"{jp.name}: {probs[:5]}")
@@ -1238,7 +1475,7 @@ def ingest(split):
     r = hi.require(f"keys:{split}")
     pools = r["info"][f"key_sources_{split}"]["pools"]
     pool_of = {it["qid"]: p.stem.replace("judge_in_", "") for p in BUILD.glob(f"judge_in_{split}_*.json")
-               for it in json.loads(p.read_text())}
+               for it in json.loads(p.read_text(encoding="utf-8"))}
     st = state()
     index = st["index"]
     keys = derive_keys(split)
@@ -1261,7 +1498,7 @@ def ingest(split):
                          "evaluation": "this module's deterministic scoring code"},
                "key_sources": {split: r["info"][f"key_sources_{split}"]["questions_by_source"]},
                "questions": out}
-    QUESTIONS_PATH.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
+    QUESTIONS_PATH.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return dict(Counter(q["key"]["verdict"] for q in out if q["set"] == split))
 
 
@@ -1281,7 +1518,7 @@ def train(write=True):
     model["library_sha256"] = sha(st["lib"]["claims"])
     model["sha256"] = sha({k: v for k, v in model.items() if k != "sha256"})
     if write:
-        MODEL_PATH.write_text(json.dumps(model, indent=1) + "\n")
+        MODEL_PATH.write_text(json.dumps(model, indent=1) + "\n", encoding="utf-8")
     _STATE["model"] = model
     return model
 
@@ -1312,7 +1549,7 @@ def cross_validate(folds=5, write=True):
            "written_questions_with_a_conclusion": {m: metrics(written, out, m) for m in METHODS},
            "paired": [paired(written, out, a, b, correct_verdict) for a, b in COMPARISONS]}
     if write:
-        CV_PATH.write_text(json.dumps(res, indent=1) + "\n")
+        CV_PATH.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     return res
 
 
@@ -1338,7 +1575,7 @@ def score(write=True):
     _stored_keys_match("test")
     st = state()
     index, model = st["index"], st["model"]
-    prereg = json.loads(PREREG_PATH.read_text())
+    prereg = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
     if prereg["frozen_model_sha256"] != model["sha256"]:
         raise SystemExit("model differs from the pre-registered frozen model; refusing to score")
     if prereg["library_sha256"] != sha(st["lib"]["claims"]):
@@ -1379,10 +1616,10 @@ def score(write=True):
     res["registered_requirements"] = evaluate_requirements(prereg, res)
     if write:
         if BENCH_PATH.exists():
-            old = json.loads(BENCH_PATH.read_text())
+            old = json.loads(BENCH_PATH.read_text(encoding="utf-8"))
             if sha(old["answers"]) != sha(json.loads(json.dumps(out))):
                 raise SystemExit("a stored test result exists and differs; the test set is scored once")
-        BENCH_PATH.write_text(json.dumps(res, indent=1) + "\n")
+        BENCH_PATH.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     return res
 
 
@@ -1431,7 +1668,7 @@ def preregister(write=True):
         raise SystemExit("; ".join(ctx.problems))
     digest = r["info"]["question_digest"]["test"]
     n = r["info"]["question_counts"]["test_written"]
-    cv = json.loads(CV_PATH.read_text()) if CV_PATH.exists() else None
+    cv = json.loads(CV_PATH.read_text(encoding="utf-8")) if CV_PATH.exists() else None
     pr = {"format": "qhl-evidence-preregistration/2",
           "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
           "frozen_model_sha256": model["sha256"], "library_sha256": sha(st["lib"]["claims"]),
@@ -1455,7 +1692,7 @@ def preregister(write=True):
           "not_claimed": ["no patient-level predictive validation", "automated answer keys are not expert review",
                           "retrieval and interpretation accuracy say nothing about a patient's outcome"]}
     if write:
-        PREREG_PATH.write_text(json.dumps(pr, indent=1) + "\n")
+        PREREG_PATH.write_text(json.dumps(pr, indent=1) + "\n", encoding="utf-8")
     return pr
 
 
@@ -1481,6 +1718,10 @@ def main(argv=None):
     a1.add_argument("question")
     a1.add_argument("conclusion", nargs="?")
     a1.add_argument("--method")
+    rt = sub.add_parser("retrieve")
+    rt.add_argument("question")
+    rt.add_argument("--specimen", default="")
+    rt.add_argument("-k", "--k", type=int, default=8)
     sub.add_parser("writer-inputs")
     p = sub.add_parser("pools"); p.add_argument("split", choices=["dev", "test"])
     i = sub.add_parser("ingest"); i.add_argument("split", choices=["dev", "test"])
@@ -1492,10 +1733,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "ask":
         print(json.dumps(ask(a.question, a.conclusion, a.method), indent=1))
+    elif a.cmd == "retrieve":
+        print(json.dumps(retrieve(a.question, a.specimen, a.k), indent=1))
     elif a.cmd == "writer-inputs":
         print(export_writer_inputs())
     elif a.cmd == "pools":
-        print(write_pools(a.split, json.loads(MODEL_PATH.read_text()) if a.split == "test" else None))
+        print(write_pools(a.split, json.loads(MODEL_PATH.read_text(encoding="utf-8")) if a.split == "test" else None))
     elif a.cmd == "ingest":
         print(ingest(a.split))
     elif a.cmd == "vectors":

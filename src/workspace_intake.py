@@ -31,8 +31,7 @@ import external_test as xt  # noqa: E402
 import known_drug_bundle as kb  # noqa: E402
 
 
-class IntakeError(ValueError):
-    """An uploaded file that cannot be used as the kind of file it was uploaded as."""
+from intake_errors import IntakeError  # noqa: E402  (dependency-free; shared with the HTTP server)
 
 
 # ---------------------------------------------------------------------------

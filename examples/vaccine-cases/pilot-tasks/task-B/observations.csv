@@ -1,0 +1,5 @@
+candidate_id,patient,specimen,responder,assay,source
+F3,PILOTB,S1,no,Invented observation,SYNTHETIC
+R5,PILOTB,S1,yes,Invented observation,SYNTHETIC
+T6,PILOTB,S1,,Invented observation,SYNTHETIC
+N8,PILOTB,S1,no,Invented observation,SYNTHETIC

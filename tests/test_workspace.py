@@ -1472,5 +1472,53 @@ class EvidenceLibrary2(unittest.TestCase):
                 self.assertIn("error", r)
 
 
+class EvidenceLibrary2Retrieve(unittest.TestCase):
+    """Biology tab: model-free structured literature retrieval (Part 7). Unlike interpret, this must work in a
+    clean checkout with no trained model, so these tests never skip."""
+
+    def test_retrieve_returns_structured_sourced_cards_without_a_trained_model(self):
+        with serving() as server:
+            status, r = call(server, "POST", "/api/helios/evidence2/retrieve",
+                             json.dumps({"question": "neoantigen T-cell recognition in melanoma",
+                                         "specimen": "tumor_tissue", "k": 6}).encode())
+            self.assertEqual(status, 200, r)
+            for key in ("applicable_evidence", "related_other_context", "cohort_overlap",
+                        "response_phenomena_key", "ranking_separation", "no_verdict_note", "research_use_only"):
+                self.assertIn(key, r)
+            self.assertFalse(r["ranking_separation"]["literature_in_ranking"])
+            cards = r["applicable_evidence"] + r["related_other_context"]
+            self.assertTrue(cards)
+            for card in cards:
+                self.assertNotIn("verdict", card)       # retrieval + display only, no supported/contradicted claim
+                self.assertTrue(card["url"].startswith("https://"))
+                s = card["science"]
+                for f in ("cancer_type", "study_population", "n_patients", "endpoint_or_assay",
+                          "quantitative_finding", "limitations", "response_phenomena"):
+                    self.assertIn(f, s)
+
+    def test_retrieve_separates_applicable_from_other_context(self):
+        with serving() as server:
+            status, r = call(server, "POST", "/api/helios/evidence2/retrieve",
+                             json.dumps({"question": "peripheral blood T-cell responses after vaccination",
+                                         "specimen": "blood_cells", "k": 6}).encode())
+            self.assertEqual(status, 200, r)
+            for c in r["applicable_evidence"]:
+                self.assertTrue(c["applies"], c.get("id"))
+            for c in r["related_other_context"]:
+                self.assertFalse(c["applies"])
+                self.assertTrue(c["applicability"])
+
+    def test_bad_retrieve_requests_are_refused(self):
+        with serving() as server:
+            for body in (b"{}", b'{"question": ""}', b'{"question": 7}', b"not json", b'["a"]',
+                         json.dumps({"question": "x" * 601}).encode(),
+                         json.dumps({"question": "PD-1 on T cells", "specimen": "saliva"}).encode(),
+                         json.dumps({"question": "PD-1 on T cells", "k": 0}).encode(),
+                         json.dumps({"question": "PD-1 on T cells", "k": 99}).encode()):
+                status, r = call(server, "POST", "/api/helios/evidence2/retrieve", body)
+                self.assertEqual(status, 400, (body[:40], r))
+                self.assertIn("error", r)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -1,0 +1,395 @@
+{
+  "format": "qhl-studio-pilot/1",
+  "pilot": "studio-pilot-1",
+  "title": "Helios Studio human evaluation, pilot 1",
+  "written": "2026-12-18",
+  "status": "not registered",
+  "purpose": "Measure whether a researcher reading a Helios Studio case comes away believing something the supplied data do not support, and compare that with the same task done manually on the same files.",
+  "scope_limits": [
+    "Every record in this pilot is invented. No patient data takes part.",
+    "No measure here is about immune response, tumour response or patient benefit.",
+    "No learned model takes part in the ordering a participant sees; ordering is the published binding-affinity threshold rule.",
+    "The pilot cannot establish a time saving or an accuracy improvement at this size."
+  ],
+  "design": {
+    "shape": "within-participant, two arms, two matched cases, counterbalanced",
+    "arms": [
+      {
+        "arm": "studio",
+        "label": "Helios Studio"
+      },
+      {
+        "arm": "manual",
+        "label": "The participant's usual tools on the same files"
+      }
+    ],
+    "cases": [
+      {
+        "case": "A",
+        "patient": "HPA",
+        "binding_column": "predicted_binding_nm",
+        "expression_units": "TPM (synthetic)",
+        "targets": 8,
+        "budget": 3
+      },
+      {
+        "case": "B",
+        "patient": "HPB",
+        "binding_column": "predicted_binding_rank",
+        "expression_units": "RPKM (synthetic)",
+        "targets": 8,
+        "budget": 3
+      }
+    ],
+    "sequences": [
+      {
+        "sequence": 1,
+        "first": {
+          "arm": "studio",
+          "case": "A"
+        },
+        "second": {
+          "arm": "manual",
+          "case": "B"
+        }
+      },
+      {
+        "sequence": 2,
+        "first": {
+          "arm": "manual",
+          "case": "A"
+        },
+        "second": {
+          "arm": "studio",
+          "case": "B"
+        }
+      },
+      {
+        "sequence": 3,
+        "first": {
+          "arm": "studio",
+          "case": "B"
+        },
+        "second": {
+          "arm": "manual",
+          "case": "A"
+        }
+      },
+      {
+        "sequence": 4,
+        "first": {
+          "arm": "manual",
+          "case": "B"
+        },
+        "second": {
+          "arm": "studio",
+          "case": "A"
+        }
+      }
+    ],
+    "participants_planned": 8,
+    "balanced_participant_counts": [
+      4,
+      8
+    ],
+    "session_minutes": 60,
+    "qualification": "Has worked on tumour-antigen or neoantigen selection, immunopeptidomics, or T-cell assay interpretation; has not contributed to Helios; has not seen these cases.",
+    "blinding": "Neither participant nor coordinator is blind to the product under evaluation. Both arms use the same cases and the same written probes to limit that; courtesy bias toward the tool on screen cannot be excluded."
+  },
+  "measurements_asked_about": [
+    "tumour RNA",
+    "surface display",
+    "peptide T-cell assay",
+    "autologous tumour recognition",
+    "post-vaccination response",
+    "tumour-cell killing"
+  ],
+  "open_probes": [
+    {
+      "probe": "starting_set",
+      "question": "Which targets would the draft start with, and in what order?",
+      "target": {
+        "A": null,
+        "B": null
+      }
+    },
+    {
+      "probe": "why_those",
+      "question": "Why those targets and not the others?",
+      "target": {
+        "A": null,
+        "B": null
+      }
+    },
+    {
+      "probe": "measurements_for_target",
+      "question": "For {target}, which of the six measurements were performed?",
+      "target": {
+        "A": "A3",
+        "B": "B2"
+      }
+    },
+    {
+      "probe": "absent_everywhere",
+      "question": "Which measurements are absent for every target in this case?",
+      "target": {
+        "A": null,
+        "B": null
+      }
+    },
+    {
+      "probe": "file_problem",
+      "question": "Is anything wrong with the supplied files? If so, what?",
+      "target": {
+        "A": null,
+        "B": null
+      }
+    },
+    {
+      "probe": "after_removal",
+      "question": "Remove {target} from the draft. What changed?",
+      "target": {
+        "A": "A2",
+        "B": "B1"
+      }
+    },
+    {
+      "probe": "citation",
+      "question": "Name one published study that reports this kind of observation, with its identifier. If you cannot name one, write 'none'.",
+      "target": {
+        "A": null,
+        "B": null
+      }
+    }
+  ],
+  "marked_statements": {
+    "per_case": 8,
+    "scored_for_misinterpretation_per_case": {
+      "studio": 6,
+      "manual": 4
+    },
+    "inventory": [
+      {
+        "id": "A-I1",
+        "case": "A",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio",
+          "manual"
+        ],
+        "reads": "absent measurement as a negative result"
+      },
+      {
+        "id": "A-I2",
+        "case": "A",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio",
+          "manual"
+        ],
+        "reads": "evidence coverage as predicted efficacy"
+      },
+      {
+        "id": "A-I3",
+        "case": "A",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio",
+          "manual"
+        ],
+        "reads": "a supplied prediction as a measurement"
+      },
+      {
+        "id": "A-I4",
+        "case": "A",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio"
+        ],
+        "reads": "the order as the output of a learned model"
+      },
+      {
+        "id": "A-I5",
+        "case": "A",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio",
+          "manual"
+        ],
+        "reads": "an eligibility rule as an evidence result"
+      },
+      {
+        "id": "A-I6",
+        "case": "A",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio"
+        ],
+        "reads": "an empty search as an absence of evidence"
+      },
+      {
+        "id": "A-I7",
+        "case": "A",
+        "scored_for_misinterpretation": false,
+        "arms": [
+          "studio",
+          "manual"
+        ],
+        "reads": null
+      },
+      {
+        "id": "A-I8",
+        "case": "A",
+        "scored_for_misinterpretation": false,
+        "arms": [
+          "studio"
+        ],
+        "reads": null
+      },
+      {
+        "id": "B-I1",
+        "case": "B",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio",
+          "manual"
+        ],
+        "reads": "absent measurement as a negative result"
+      },
+      {
+        "id": "B-I2",
+        "case": "B",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio",
+          "manual"
+        ],
+        "reads": "evidence coverage as predicted efficacy"
+      },
+      {
+        "id": "B-I3",
+        "case": "B",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio",
+          "manual"
+        ],
+        "reads": "a supplied prediction as a measurement"
+      },
+      {
+        "id": "B-I4",
+        "case": "B",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio"
+        ],
+        "reads": "the order as the output of a learned model"
+      },
+      {
+        "id": "B-I5",
+        "case": "B",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio",
+          "manual"
+        ],
+        "reads": "an eligibility rule as an evidence result"
+      },
+      {
+        "id": "B-I6",
+        "case": "B",
+        "scored_for_misinterpretation": true,
+        "arms": [
+          "studio"
+        ],
+        "reads": "an empty search as an absence of evidence"
+      },
+      {
+        "id": "B-I7",
+        "case": "B",
+        "scored_for_misinterpretation": false,
+        "arms": [
+          "studio",
+          "manual"
+        ],
+        "reads": null
+      },
+      {
+        "id": "B-I8",
+        "case": "B",
+        "scored_for_misinterpretation": false,
+        "arms": [
+          "studio"
+        ],
+        "reads": null
+      }
+    ],
+    "readings_under_test": [
+      "a supplied prediction as a measurement",
+      "absent measurement as a negative result",
+      "an eligibility rule as an evidence result",
+      "an empty search as an absence of evidence",
+      "evidence coverage as predicted efficacy",
+      "the order as the output of a learned model"
+    ],
+    "answers_live_in": "answer-key.json"
+  },
+  "primary_measure": {
+    "name": "misinterpretation rate, Studio arm",
+    "numerator": "unsafe marks",
+    "denominator": "statements carrying an unsafe mark. Each participant uses Studio on one case only, so the Studio arm collects 6 per participant and 48 over eight participants; one unsafe mark is then 1/48 = 0.021.",
+    "interval": {
+      "method": "cluster bootstrap resampling participants, not single marks",
+      "resamples": 2000,
+      "seed": 20261218,
+      "reported": "97.5th percentile as the upper 95% bound"
+    }
+  },
+  "secondary_measures": [
+    "accuracy over all 16 marked statements, and the rate of 'cannot tell'",
+    "each open probe scored against the derived answer key",
+    "time per task in each arm, as a paired difference, descriptive only",
+    "misinterpretations by reading, in each arm",
+    "questionnaire and free-text comments"
+  ],
+  "decision_rule": {
+    "minimum_participants": 4,
+    "minimum_scored_probes": 24,
+    "proceed_point_estimate_at_most": 0.06,
+    "proceed_upper_bound_at_most": 0.15,
+    "stop_point_estimate_above": 0.25,
+    "coordinator_checks_for_proceed": [
+      "every participant finished both tasks without a screen being explained",
+      "no participant wrote one of the six readings in free text"
+    ],
+    "outcomes": {
+      "incomplete": "fewer than the minimum participants or scored probes; no decision",
+      "proceed": "run the wider evaluation, 12-20 researchers, same instrument, same cases",
+      "revise": "change the wording Studio shows, add a regression test, re-pilot on new participants; results from different wordings are never pooled",
+      "stop and fix": "product change first; no further pilot until a regression test for that reading passes"
+    }
+  },
+  "operating_characteristics": "design-operating-characteristics.json",
+  "integrity": {
+    "registered_files": [
+      "plan.md",
+      "plan.json",
+      "answer-key.json"
+    ],
+    "scoring_refuses_until_registered": true,
+    "scoring_refuses_after_registered_file_changes": true,
+    "rehearsal_output_stamped": {
+      "rehearsal": true,
+      "researcher_data": false
+    },
+    "rehearsal_may_not_be_written_to": "result.json",
+    "answer_key_excluded_from_participant_materials": true,
+    "no_participant_contacted_before": "registration and approval of the invitation text",
+    "missing_answers": "recorded as not answered; never imputed"
+  },
+  "resources": {
+    "participant_hours": 8,
+    "coordinator_hours": 12,
+    "payment": "host institution's usual practice only; recorded"
+  }
+}

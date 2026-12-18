@@ -1,0 +1,5 @@
+candidate_id,patient,specimen,responder,assay,units,source
+A,AUDIT1,S1,no,ex vivo IFN-g ELISPOT,SFC/1e6,synthetic audit fixture
+B,AUDIT1,S1,no,ex vivo IFN-g ELISPOT,SFC/1e6,synthetic audit fixture
+C,AUDIT1,S1,no,ex vivo IFN-g ELISPOT,SFC/1e6,synthetic audit fixture
+D,AUDIT1,S1,yes,ex vivo IFN-g ELISPOT,SFC/1e6,synthetic audit fixture

@@ -82,10 +82,10 @@ class Ctx:
         self.build = Path(build or BUILD)
         self.exp = Path(exp or EXP)
         self.review_store = Path(review_store or REVIEW_STORE)
-        self.library = library if library is not None else json.loads((self.exp / "library.json").read_text())
+        self.library = library if library is not None else json.loads((self.exp / "library.json").read_text(encoding="utf-8"))
         self.claims = self.library["claims"]
         self.pos = {c["id"]: c for c in self.claims}
-        self.legacy = legacy if legacy is not None else json.loads(V1_QUESTIONS.read_text())["questions"]
+        self.legacy = legacy if legacy is not None else json.loads(V1_QUESTIONS.read_text(encoding="utf-8"))["questions"]
         self.expected = dict(EXPECTED, **(expected or {}))
         self.write_files = write_files or WRITE_FILES
         self.problems = []
@@ -96,7 +96,7 @@ class Ctx:
 
     def load(self, path, what):
         try:
-            return json.loads(Path(path).read_text())
+            return json.loads(Path(path).read_text(encoding="utf-8"))
         except FileNotFoundError:
             self.bad(f"missing {what}: {Path(path).name}")
         except ValueError as error:
@@ -497,7 +497,7 @@ def policy(ctx, require_human=None):
         lp = ledger_path(ctx, split)
         if lp.exists():
             try:
-                led = json.loads(lp.read_text())
+                led = json.loads(lp.read_text(encoding="utf-8"))
             except ValueError:
                 continue                       # frozen() reports an unreadable ledger
             if (led.get("policy") or {}).get("human_keys_required"):
@@ -505,7 +505,7 @@ def policy(ctx, require_human=None):
     pp = ctx.exp / "preregistration.json"
     if pp.exists():
         try:
-            if json.loads(pp.read_text()).get("human_keys_required"):
+            if json.loads(pp.read_text(encoding="utf-8")).get("human_keys_required"):
                 because.append("recorded in the pre-registration")
         except ValueError:
             pass
@@ -524,7 +524,7 @@ def set_policy(ctx, human_keys_required=True, by=""):
     if not str(by).strip():
         raise SystemExit("say who sets the policy (--by)")
     mp = manifest_path(ctx)
-    old = json.loads(mp.read_text()) if mp.exists() else None
+    old = json.loads(mp.read_text(encoding="utf-8")) if mp.exists() else None
     if old and old.get("human_keys_required") and not human_keys_required:
         raise SystemExit(f"{mp.name} requires human answer keys; the policy is never weakened by this command")
     if not human_keys_required:
@@ -537,7 +537,7 @@ def set_policy(ctx, human_keys_required=True, by=""):
                       "come from independent expert review; automated judge keys are refused.",
            "how_to_change": "Only by editing this committed file, which version control records."}
     mp.parent.mkdir(parents=True, exist_ok=True)
-    mp.write_text(json.dumps(rec, indent=1) + "\n")
+    mp.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
     return rec
 
 

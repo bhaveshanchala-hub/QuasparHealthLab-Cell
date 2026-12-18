@@ -1,0 +1,3 @@
+candidate_id,patient,specimen,responder,assay
+B,AUDIT1,S1,yes,ex vivo IFN-g ELISPOT
+B,AUDIT1,S1,no,ex vivo IFN-g ELISPOT

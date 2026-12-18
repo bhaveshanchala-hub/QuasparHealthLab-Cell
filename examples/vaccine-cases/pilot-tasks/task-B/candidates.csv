@@ -1,0 +1,5 @@
+candidate_id,patient,specimen,predicted_binding_nm
+N8,PILOTB,S1,40
+T6,PILOTB,S1,30
+R5,PILOTB,S1,20
+F3,PILOTB,S1,10

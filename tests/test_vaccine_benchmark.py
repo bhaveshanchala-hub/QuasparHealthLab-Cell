@@ -155,11 +155,16 @@ class SyntheticPipeline(unittest.TestCase):
         self.assertGreater(s["binding_baseline"]["ge1_hit_rate"], s["random_pick"]["ge1_hit_rate"])
 
     def test_freeze_hash_is_stable_and_label_blind(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        orig = vb.LOCAL
+        vb.LOCAL = Path(tmp) / "cache"          # never freeze into the real .data-cache from a test
+        self.addCleanup(lambda: setattr(vb, "LOCAL", orig))
         cands = vb.synthetic_fixture()
         picks, abstain, extras = vb.build_picks(cands)
-        lock1 = vb.freeze_picks(cands, picks, abstain, extras)
+        lock1 = vb.freeze_picks(cands, picks, abstain, extras, allow_overwrite=True)
         # the digest must be STABLE across runs (no timestamp in the hashed content)
-        lock1b = vb.freeze_picks(cands, picks, abstain, extras)
+        lock1b = vb.freeze_picks(cands, picks, abstain, extras, allow_overwrite=True)
         self.assertEqual(lock1["picks_manifest_sha256"], lock1b["picks_manifest_sha256"])
         # binding picks are fully label-blind; evidence/shortlist depend on training labels, so compare binding
         cands2 = [OrderedDict(c) for c in cands]
@@ -643,6 +648,61 @@ class RagRealTesla(unittest.TestCase):
         feats = vb._feats_for(byp[p], idx, exclude_donors={p})       # whole-patient hold-out
         self.assertTrue(all(f["ret_exact_pos"] == 0.0 for f in feats.values()))
         self.assertTrue(all(f["ret_kmer_pos"] == 0.0 for f in feats.values()))
+
+
+class FrozenArtifactsStayFrozen(unittest.TestCase):
+    """A frozen TESLA freeze may only be rewritten by the lock command itself.
+
+    Reproduces a real defect: `command_demo` and one unit test called `freeze_picks()` with no output
+    directory, so running the synthetic demo (or the test suite) overwrote the genuine frozen
+    `picks-manifest.json` and `model.json` under .data-cache with synthetic-fixture content. The committed
+    lock still detected the mismatch, so no wrong result could be scored, but the freeze itself was
+    destroyed and could only be restored by refitting from the licensed workbook.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.orig = (vb.EXP, vb.LOCAL)
+        vb.EXP = Path(self.tmp) / "exp"; vb.EXP.mkdir()
+        vb.LOCAL = Path(self.tmp) / "cache"; vb.LOCAL.mkdir()
+        self.addCleanup(self._restore)
+
+    def _restore(self):
+        vb.EXP, vb.LOCAL = self.orig
+
+    def test_synthetic_demo_never_writes_into_the_frozen_directory(self):
+        class A:
+            pass
+        vb.command_demo(A())
+        self.assertFalse((vb.LOCAL / "picks-manifest.json").exists(),
+                         "the synthetic demo overwrote the frozen pick manifest")
+        self.assertFalse((vb.LOCAL / "model.json").exists(),
+                         "the synthetic demo overwrote the frozen model")
+
+    def test_freezing_again_over_a_committed_lock_refuses(self):
+        cands = vb.synthetic_fixture()
+        picks, abstain, extras = vb.build_picks(cands)
+        lock = vb.freeze_picks(cands, picks, abstain, extras, allow_overwrite=True)
+        vb.vf.write_json(vb.EXP / "picks-lock.json", lock)
+        before = (vb.LOCAL / "picks-manifest.json").read_bytes()
+        # different picks produce a different manifest: freezing them again must be refused outright
+        picks2 = {m: {k: v for k, v in d.items() if k != sorted(d)[-1]} for m, d in picks.items()}
+        with self.assertRaises(vb.FrozenArtifactError):
+            vb.freeze_picks(cands, picks2, abstain, extras)
+        self.assertEqual((vb.LOCAL / "picks-manifest.json").read_bytes(), before,
+                         "a refused freeze must leave the frozen manifest byte-identical")
+        # the lock command is the one caller allowed to re-freeze
+        vb.freeze_picks(cands, picks2, abstain, extras, allow_overwrite=True)
+        self.assertNotEqual((vb.LOCAL / "picks-manifest.json").read_bytes(), before)
+
+    def test_freezing_the_same_picks_again_is_allowed(self):
+        cands = vb.synthetic_fixture()
+        picks, abstain, extras = vb.build_picks(cands)
+        lock = vb.freeze_picks(cands, picks, abstain, extras, allow_overwrite=True)
+        vb.vf.write_json(vb.EXP / "picks-lock.json", lock)
+        again = vb.freeze_picks(cands, picks, abstain, extras)   # identical content: no overwrite happens
+        self.assertEqual(lock["picks_manifest_sha256"], again["picks_manifest_sha256"])
 
 
 if __name__ == "__main__":

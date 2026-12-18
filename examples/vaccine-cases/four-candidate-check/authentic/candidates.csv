@@ -1,0 +1,5 @@
+candidate_id,patient,specimen,predicted_binding_nm
+A,AUDIT1,S1,10
+B,AUDIT1,S1,20
+C,AUDIT1,S1,30
+D,AUDIT1,S1,40

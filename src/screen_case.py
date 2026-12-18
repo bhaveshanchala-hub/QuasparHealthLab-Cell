@@ -180,7 +180,17 @@ def bundle_status(path=None):
     with _BUNDLE_LOCK:
         if key in _BUNDLE_CACHE:
             return dict(_BUNDLE_CACHE[key])
-        fm = ps.sap()["frozen_model"]
+        try:
+            fm = ps.sap()["frozen_model"]
+        except (FileNotFoundError, KeyError, ValueError) as error:
+            # The analysis plan is optional and is not part of the minimal
+            # vaccine-cases pilot package. Report "not available" instead of
+            # letting a background status probe raise.
+            out = {"available": False, "path": key, "format": None, "arrays_sha256": None,
+                   "reason": ("The partner analysis plan (sap.json) is not on this machine, so the frozen "
+                              "model bundle cannot be checked. The vaccine-case workflow does not need it.")}
+            _BUNDLE_CACHE[key] = out
+            return dict(out)
         out = {"available": False, "path": key, "format": fm["bundle_format"],
                "arrays_sha256": fm["arrays_sha256"]}
         if not (path / "manifest.json").exists():

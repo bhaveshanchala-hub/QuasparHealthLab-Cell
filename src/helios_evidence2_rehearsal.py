@@ -85,7 +85,7 @@ def synthetic_writers(build, meta, split):
     for p in sorted(build.glob(f"write_in_{split}_*.json")):
         n = int(p.stem.rsplit("_", 1)[1])
         out = []
-        for k, w in enumerate(json.loads(p.read_text())):
+        for k, w in enumerate(json.loads(p.read_text(encoding="utf-8"))):
             m = meta[w["id"]]
             intended = ("supported", "contradicted", "insufficient")[k % 3]
             if intended == "insufficient":
@@ -100,20 +100,20 @@ def synthetic_writers(build, meta, split):
                     intended = "supported" if not agrees else "contradicted"
             out.append({"qid": f"{split}_{n}_{k + 1:03d}", "seed": w["id"], "question": q, "conclusion": c,
                         "intended": intended, "shift": None})
-        (build / f"questions_{split}_{n}.json").write_text(json.dumps(out, indent=1))
+        (build / f"questions_{split}_{n}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
 def synthetic_judges(build, split, legacy, skip=()):
     """Stand-in for the judges: keys from the synthetic writers' intended answers (rehearsal only)."""
-    mapping = json.loads((build / f"judge_map_{split}.json").read_text())
-    written = {w["qid"]: w for p in build.glob(f"questions_{split}_*.json") for w in json.loads(p.read_text())}
+    mapping = json.loads((build / f"judge_map_{split}.json").read_text(encoding="utf-8"))
+    written = {w["qid"]: w for p in build.glob(f"questions_{split}_*.json") for w in json.loads(p.read_text(encoding="utf-8"))}
     gold = {"v1_" + q["id"]: set(q["gold_claims"]) for q in legacy["questions"]}
     label_of = {"supported": "supports", "contradicted": "contradicts", "insufficient": "related_not_applicable"}
     for p in sorted(build.glob(f"judge_in_{split}_*.json")):
         if p.name in skip:
             continue
         out = []
-        for it in json.loads(p.read_text()):
+        for it in json.loads(p.read_text(encoding="utf-8")):
             m, qid = mapping[it["qid"]], it["qid"]
             if qid in written:
                 w = written[qid]
@@ -127,7 +127,7 @@ def synthetic_judges(build, split, legacy, skip=()):
             out.append({"qid": qid, "labels": labels, "verdict": verdict,
                         "directness": None if verdict == "insufficient" else "measured",
                         "missing": "synthetic: no applicable entry" if verdict == "insufficient" else None})
-        (build / p.name.replace("judge_in_", "judge_")).write_text(json.dumps(out, indent=1))
+        (build / p.name.replace("judge_in_", "judge_")).write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
 @contextlib.contextmanager
@@ -135,8 +135,8 @@ def redirected(root, lib, legacy):
     exp, build = root / "exp", root / "build"
     exp.mkdir()
     build.mkdir()
-    (exp / "library.json").write_text(json.dumps(lib))
-    (exp / "legacy-questions.json").write_text(json.dumps(legacy))
+    (exp / "library.json").write_text(json.dumps(lib), encoding="utf-8")
+    (exp / "legacy-questions.json").write_text(json.dumps(legacy), encoding="utf-8")
     patches = [
         mock.patch.object(he2, "BUILD", build), mock.patch.object(he2, "EXP", exp),
         mock.patch.object(he2, "QUESTIONS_PATH", exp / "questions.json"),
@@ -147,8 +147,8 @@ def redirected(root, lib, legacy):
         mock.patch.object(he2, "V1_QUESTIONS", exp / "legacy-questions.json"),
         mock.patch.object(he2, "WRITE_TARGET", {"dev": COUNTS["dev_written"], "test": COUNTS["test_written"]}),
         mock.patch.object(he2, "JUDGE_CHUNK", 10),
-        mock.patch.object(he2, "load_library", lambda path=None: json.loads((exp / "library.json").read_text())),
-        mock.patch.object(he2, "load_questions", lambda path=None: json.loads((exp / "questions.json").read_text())),
+        mock.patch.object(he2, "load_library", lambda path=None: json.loads((exp / "library.json").read_text(encoding="utf-8"))),
+        mock.patch.object(he2, "load_questions", lambda path=None: json.loads((exp / "questions.json").read_text(encoding="utf-8"))),
         mock.patch.object(he2, "question_vector", lambda text: None),        # no neural encoder in the rehearsal
         mock.patch.object(hi, "BUILD", build), mock.patch.object(hi, "EXP", exp),
         mock.patch.object(hi, "V1_QUESTIONS", exp / "legacy-questions.json"),
@@ -218,17 +218,17 @@ def rehearse():
             again = he2.score(write=True)
             stages.append(("scored once; rescoring reproduces", again["answers"] == res["answers"]))
             # tampering after the fact
-            altered = json.loads((exp / "model.json").read_text())
+            altered = json.loads((exp / "model.json").read_text(encoding="utf-8"))
             altered["thresholds"] = {k: (v or 0) + 0.01 for k, v in (altered.get("thresholds") or {}).items()}
-            (exp / "model.json").write_text(json.dumps(altered))
+            (exp / "model.json").write_text(json.dumps(altered), encoding="utf-8")
             he2._STATE["model"] = altered
             refusals["altered_model_weights"] = _refused(he2.score, False)
-            (exp / "model.json").write_text(json.dumps(model))
+            (exp / "model.json").write_text(json.dumps(model), encoding="utf-8")
             he2._STATE["model"] = model
             kp = sorted(build.glob("judge_test_*.json"))[0]
-            keys = json.loads(kp.read_text())
+            keys = json.loads(kp.read_text(encoding="utf-8"))
             keys[0]["missing"] = (keys[0].get("missing") or "") + " edited"
-            kp.write_text(json.dumps(keys))
+            kp.write_text(json.dumps(keys), encoding="utf-8")
             refusals["test_key_edited_after_freezing"] = _refused(he2.score, False)
             metrics = res["scientific_interpretation_and_retrieval"]
             synthetic = {m: {k: metrics[m][k]["rate"] for k in (
@@ -257,7 +257,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     r = rehearse()
     if a.write:
-        RECEIPT.write_text(json.dumps(r, indent=1) + "\n")
+        RECEIPT.write_text(json.dumps(r, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(r, indent=1))
     return 0 if r["ok"] else 1
 
