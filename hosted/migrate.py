@@ -13,7 +13,7 @@ import sys
 
 from psycopg import sql
 
-from . import db
+from . import config, db
 
 
 def status(conn):
@@ -74,6 +74,12 @@ def bootstrap(conn, database, passwords):
                                                                          sql.Identifier(role)))
 
 
+def published_examples(env):
+    """Names of the bootstrap secrets that are the published development examples. Production refuses them."""
+    names = ["HELIOS_SUPERUSER_DATABASE_URL"] + [role.upper() + "_PASSWORD" for role in ROLES]
+    return [name for name in names if any(mark in env.get(name, "") for mark in config.PUBLISHED_EXAMPLE_MARKS)]
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="python -m hosted.migrate", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -90,6 +96,9 @@ def main(argv=None):
             passwords[role] = os.environ.get(role.upper() + "_PASSWORD", "")
             if len(passwords[role]) < 16:
                 sys.exit(f"Set {role.upper()}_PASSWORD (16 characters or more).")
+        if os.environ.get("HELIOS_ENV", "development").strip().lower() == "production" and published_examples(os.environ):
+            sys.exit("Refused in production: these are published development examples, generate new values: "
+                     + ", ".join(published_examples(os.environ)))
         with db.connect(url) as conn:
             name = conn.execute("select current_database() as d").fetchone()["d"]
             conn.commit()

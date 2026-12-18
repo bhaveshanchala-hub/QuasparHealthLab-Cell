@@ -97,6 +97,14 @@ class Settings:
 
 REVIEW_KEYS = ("institutional", "privacy", "security", "rights")
 DEV_SECRET = "development-only-secret-key-never-use-in-production"
+# Every secret in hosted/deploy/dev.env.example carries one of these. They are published in this repository,
+# so anyone can read them: production refuses a secret or a database address that contains one.
+PUBLISHED_EXAMPLE_MARKS = ("dev-only-", "devonly-", "dev-client-secret", "development-only-")
+SECRET_SETTINGS = (("HELIOS_SECRET_KEY", "secret_key"), ("HELIOS_LINKAGE_KEY", "linkage_key"),
+                   ("HELIOS_OIDC_CLIENT_SECRET", "oidc_client_secret"), ("HELIOS_DATABASE_URL", "database_url"),
+                   ("HELIOS_WORKER_DATABASE_URL", "worker_database_url"),
+                   ("HELIOS_OPERATOR_DATABASE_URL", "operator_database_url"),
+                   ("HELIOS_OWNER_DATABASE_URL", "owner_database_url"))
 
 
 def problems(s):
@@ -139,6 +147,9 @@ def problems(s):
             out.append("HELIOS_BASE_URL must be an https:// origin in production")
         if s.secret_key == DEV_SECRET:
             out.append("HELIOS_SECRET_KEY is the development default")
+        for name, attribute in SECRET_SETTINGS:
+            if any(mark in getattr(s, attribute) for mark in PUBLISHED_EXAMPLE_MARKS):
+                out.append(f"{name} is a published development example; generate a new value for production")
         if not s.oidc_issuer.startswith("https://"):
             out.append("HELIOS_OIDC_ISSUER must be an https:// issuer in production")
         if not (s.oidc_client_id and s.oidc_client_secret):

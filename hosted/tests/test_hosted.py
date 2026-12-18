@@ -8,6 +8,8 @@ saves, the write-once freeze, atomic outcome tables with reasoned corrections, e
 database roles can reach, and what reaches the logs.
 """
 import json
+import os
+import subprocess
 import sys
 import threading
 import unittest
@@ -61,9 +63,13 @@ class Hosted(unittest.TestCase):
         for expected in ("development sign-in fixture is refused", "https:// origin", "https:// issuer",
                          "HELIOS_CONTACT_EMAIL", "sslmode"):
             self.assertIn(expected, text)
+        # The test database may itself run on the published example passwords; a production configuration
+        # may not, so the addresses here carry generated ones. Nothing in this test connects with them.
+        generated = {name: f"postgresql://role:{'g' * 40}@db:5432/helios" for name in base if name.endswith("DATABASE_URL")}
         good = dict(base, HELIOS_OIDC_DEV_FIXTURE="off", HELIOS_BASE_URL="https://helios.example",
                     HELIOS_OIDC_ISSUER="https://idp.example", HELIOS_CONTACT_EMAIL="ops@example.org",
-                    HELIOS_OPERATOR_NAME="Example operator", HELIOS_DB_TLS="internal", HELIOS_GATE_CONTRIBUTIONS="off")
+                    HELIOS_OPERATOR_NAME="Example operator", HELIOS_DB_TLS="internal", HELIOS_GATE_CONTRIBUTIONS="off",
+                    **generated)
         settings = config.load(good)
         self.assertTrue(settings.production and settings.secure_cookies)
         self.assertEqual((settings.gate_real_data, settings.gate_contributions, settings.gate_model_promotion),
@@ -78,6 +84,38 @@ class Hosted(unittest.TestCase):
         self.assertIn("requires HELIOS_GATE_REAL_DATA=on", str(caught.exception))
         with self.assertRaises(config.ConfigError):
             config.load(dict(good, HELIOS_SECRET_KEY=config.DEV_SECRET))
+        # Every secret printed in dev.env.example is public, so production refuses each of them by name and
+        # never repeats the value. The example file itself is read, so a new example cannot be missed.
+        example = dict(line.split("=", 1) for line in (Path(__file__).resolve().parents[1] / "deploy/dev.env.example").read_text().splitlines()
+                       if "=" in line and not line.startswith("#"))
+        urls = {"HELIOS_DATABASE_URL": "HELIOS_APP_PASSWORD", "HELIOS_WORKER_DATABASE_URL": "HELIOS_WORKER_PASSWORD",
+                "HELIOS_OPERATOR_DATABASE_URL": "HELIOS_OPERATOR_PASSWORD",
+                "HELIOS_OWNER_DATABASE_URL": "HELIOS_OWNER_PASSWORD"}
+        published = {"HELIOS_SECRET_KEY": example["HELIOS_SECRET_KEY"],
+                     "HELIOS_OIDC_CLIENT_SECRET": example["HELIOS_OIDC_CLIENT_SECRET"],
+                     "HELIOS_LINKAGE_KEY": example["HELIOS_SECRET_KEY"]}
+        published.update({name: f"postgresql://role:{example[password]}@db:5432/helios" for name, password in urls.items()})
+        self.assertEqual(sorted(k for k in example if k.endswith(("PASSWORD", "SECRET", "SECRET_KEY"))),
+                         sorted(["HELIOS_SECRET_KEY", "HELIOS_OIDC_CLIENT_SECRET", "POSTGRES_PASSWORD",
+                                 *urls.values()]), "a new example secret needs a refusal")
+        for name, value in published.items():
+            with self.assertRaises(config.ConfigError, msg=name) as caught:
+                config.load(dict(good, **{name: value}))
+            self.assertIn(name + " is a published development example", str(caught.exception))
+            self.assertNotIn(value, str(caught.exception))
+        self.assertEqual(config.load(dict(base, HELIOS_ENV="development", **published)).env, "development")
+        # The one-time database set-up sees secrets the application never receives, and refuses them the same way.
+        from hosted import migrate
+        setup = {"HELIOS_SUPERUSER_DATABASE_URL": f"postgresql://postgres:{example['POSTGRES_PASSWORD']}@db:5432/helios",
+                 **{password: example[password] for password in urls.values()}}
+        self.assertEqual(sorted(migrate.published_examples(setup)), sorted(setup))
+        self.assertEqual(migrate.published_examples({name: "g" * 40 for name in setup}), [])
+        refused = subprocess.run([sys.executable, "-m", "hosted.migrate", "bootstrap"], capture_output=True, text=True,
+                                 cwd=Path(__file__).resolve().parents[2], env=dict(os.environ, HELIOS_ENV="production", **setup))
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("Refused in production", refused.stderr)
+        for value in setup.values():
+            self.assertNotIn(value, refused.stderr + refused.stdout)
         from hosted import devidp
         with self.assertRaises(RuntimeError):
             devidp.DevIdP(settings, "https://idp.example", Path("/nonexistent"))
