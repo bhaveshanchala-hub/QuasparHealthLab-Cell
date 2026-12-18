@@ -1,0 +1,7 @@
+# Benchmark on your own machine: the production command (two worker processes) published on the loopback
+# address, with the development sign-in fixture so synthetic researchers can sign in. Set
+# HELIOS_RATE_PER_MINUTE high in the env file: the per-person rate limit would otherwise refuse the load.
+services:
+  app:
+    ports: ["127.0.0.1:${HELIOS_DEV_PORT:-8080}:8080"]
+    networks: [inner, outer]

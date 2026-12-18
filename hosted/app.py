@@ -43,6 +43,21 @@ def _json(obj, status=200, headers=None):
     return Response(body, status, media_type="application/json", headers=headers)
 
 
+def _timing(started, marks, clock):
+    """Where the time went, as durations only: reading the request, waiting for a worker thread, waiting for a
+    database connection, SQL, everything else in the handler (engine and checks), writing the answer."""
+    now = time.perf_counter()
+    recv, start, done = marks.get("recv", started), marks.get("start"), marks.get("done")
+    parts = {"recv": recv - started, "total": now - started}
+    if start is not None:
+        parts["queue"] = start - recv
+        parts["pool"], parts["db"] = clock[1], clock[0]
+        if done is not None:
+            parts["work"] = max(0.0, done - start - clock[0] - clock[1])
+            parts["write"] = now - done
+    return ", ".join(f"{k};dur={v * 1000:.2f}" for k, v in parts.items())
+
+
 def _script_json(obj):
     # Safe to place inside a <script> element.
     return (json.dumps(obj, default=str).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
@@ -111,6 +126,8 @@ class Helios:
         async def endpoint(request):
             started, rid = time.perf_counter(), secrets.token_hex(8)
             status, ctx = 500, None
+            clock, marks = [0.0, 0.0], {}
+            dbm.CLOCK.set(clock)
             try:
                 body = None
                 if write:
@@ -133,7 +150,10 @@ class Helios:
                             except (ValueError, RecursionError):
                                 raise Halt(400, "The request is not valid JSON.") from None
                 ctx = Ctx(app, request, body, rid)
+                marks["recv"] = time.perf_counter()
+                ctx.marks = marks
                 result = await run_in_threadpool(app._guarded, ctx, handler, auth, write, cost, path)
+                marks["done"] = time.perf_counter()
                 response = result if isinstance(result, Response) else _json(result)
                 status = response.status_code
             except Halt as halt:
@@ -149,6 +169,7 @@ class Helios:
             for key, value in security.base_headers(secure).items():
                 response.headers.setdefault(key, value)
             response.headers["X-Request-Id"] = rid
+            response.headers["Server-Timing"] = _timing(started, marks, clock)
             log("request", request_id=rid, method=request.method, route=path, status=status,
                 ms=round((time.perf_counter() - started) * 1000, 2),
                 user=ctx and ctx.user and ctx.user["user_id"], lab=ctx and ctx.lab)
@@ -156,6 +177,7 @@ class Helios:
         return Route(path, endpoint, methods=list(methods))
 
     def _guarded(self, ctx, handler, auth, write, cost, path):
+        ctx.marks["start"] = time.perf_counter()
         s, request = self.settings, ctx.request
         cookies = request.cookies
         raw = cookies.get(security.cookie_name(security.SESSION_COOKIE, s.secure_cookies))
