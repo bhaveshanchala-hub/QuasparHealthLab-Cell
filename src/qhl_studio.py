@@ -415,8 +415,16 @@ def describe(case):
                      "expression_units": feat.get("tumor_expression_units") or None,
                      "allele": row.get("mhc_allele") or None,
                      "evidence": sr.candidate_evidence(record, labels)})
+    # The evidence matrix lists targets that carry an assay result before those that carry none. That is a
+    # listing order, not a ranking input: put the rows back in the order of the candidate table before the
+    # engine orders them, so "ties keep the order of the uploaded file" and "listed in the order of the
+    # uploaded file" are true whatever evidence a row happens to carry.
+    table_place = {cid: i for i, cid in enumerate(candidates)}
+    in_table_order = sorted(range(len(rows)), key=lambda i: table_place.get(rows[i]["id"], len(table_place)))
+    rows = [rows[i] for i in in_table_order]
+    ordered_candidates = [ordered_candidates[i] for i in in_table_order]
     order = ordering(case, rows, ordered_candidates)
-    place = {cid: i for i, cid in enumerate(order["order"])}
+    place ={cid: i for i, cid in enumerate(order["order"])}
     rows.sort(key=lambda r: place.get(r["id"], 0))
     for row in rows:
         row["eligible"] = bool(order["eligible"].get(row["id"], False))

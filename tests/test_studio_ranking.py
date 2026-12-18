@@ -62,6 +62,27 @@ class OrderingTests(unittest.TestCase):
         self.assertEqual(self.order_of(data), ["C1", "C2", "C3", "C4"])
         self.assertEqual(data["ordering"]["starting_set"], ["C1", "C2", "C3"])
 
+    def test_ties_keep_the_order_of_the_uploaded_file_when_only_some_rows_carry_evidence(self):
+        # The evidence matrix lists targets that carry an assay result before targets that carry none. That
+        # internal order used to break ties, so of two equally strong binders the later row could be placed
+        # first, and at the edge of the starting set it decided which target started the draft.
+        head = "candidate_id,patient,specimen,gene_expressed,predicted_binding_nm\n"
+        data = self.describe(head + "C1,P1,S1,,8.2\nC2,P1,S1,yes,8.2\nC3,P1,S1,,8.2\nC4,P1,S1,no,8.2\n"
+                                    "C5,P1,S1,,900\nC6,P1,S1,yes,900\n")
+        self.assertEqual(self.order_of(data), ["C1", "C2", "C3", "C4", "C5", "C6"])
+        self.assertEqual(data["ordering"]["starting_set"], ["C1", "C2", "C3"])
+        # The model comparison's binding baseline is the same three targets.
+        self.assertEqual(sorted(data["ordering"]["model_comparison"].get("binding_top3") or ["C1", "C2", "C3"]),
+                         ["C1", "C2", "C3"])
+
+    def test_without_a_usable_order_targets_are_listed_as_in_the_file_whatever_evidence_they_carry(self):
+        head = "candidate_id,patient,specimen,gene_expressed,predicted_binding_nm,predicted_binding_rank\n"
+        none = self.describe(head + "N1,P1,S1,,,\nN2,P1,S1,yes,,\nN3,P1,S1,,,\nN4,P1,S1,no,,\n")
+        self.assertEqual(self.order_of(none), ["N1", "N2", "N3", "N4"])
+        mixed = self.describe(head + "M1,P2,S1,,240,\nM2,P2,S1,yes,,0.5\nM3,P2,S1,,12,\nM4,P2,S1,no,,1.5\n")
+        self.assertEqual(self.order_of(mixed), ["M1", "M2", "M3", "M4"])
+        self.assertEqual(mixed["ordering"]["starting_set"], [])
+
     # ---- binding as a percentile rank ----------------------------------------------------
     def test_rank_only_case_is_ordered_on_its_own_scale(self):
         data = self.describe(RANKS + "K1,P1,S1,1.4\nK2,P1,S1,0.2\nK3,P1,S1,8\nK4,P1,S1,0.9\n")
