@@ -1,0 +1,26 @@
+
+/* Hosted layer: only what the Studio style does not already provide. Same palette, no new colours. */
+.aboutLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:12px;margin:-8px 20px 26px}
+.aboutLinks a{color:#6d6c79;text-decoration:none;padding:4px 0}.aboutLinks a:hover,.aboutLinks a:focus-visible{color:var(--deep);text-decoration:underline}
+.account{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:10px 10px 0;min-width:0}
+.account .cut{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.nav{text-decoration:none}
+.danger{color:#933e30}.btn.danger{background:#933e30;color:white}.btn.danger:hover:not(:disabled){background:#7a3226}
+#content h4{margin:18px 0 6px;font-size:13px}
+#content fieldset{border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;margin:12px 0}
+#content legend{font-size:13px;font-weight:550;padding:0 6px}
+#content .checkline{align-items:flex-start}#content .checkline input{margin-top:3px;flex:none}
+#content .purpose{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+#content .footerrow.start{justify-content:flex-start;margin-top:8px}
+#content label{display:block;margin-top:14px;font-size:13px;font-weight:550}#content label input,#content label select{margin-top:6px;font-weight:400}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.members>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.members>div>span:nth-child(2){color:var(--muted)}
+.fields>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fields small{grid-column:1/-1}.fields span{overflow-wrap:anywhere}
+.recordText{max-height:260px;overflow:auto;background:var(--bg);border-radius:10px;padding:12px;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+.issues{font-size:13px;margin-top:8px;max-height:300px;overflow:auto}
+.issues>div{display:grid;grid-template-columns:minmax(70px,.9fr) 46px minmax(70px,1fr) minmax(0,3fr);gap:8px;padding:6px 0;border-top:1px solid #f1d9d3;overflow-wrap:anywhere}
+.issues .issueHead{font-weight:600;border-top:0}
+.error p{margin:0 0 4px}
+@media(max-width:580px){.issues>div{grid-template-columns:1fr 40px;}.issues>div>span:nth-child(3){grid-column:1}.issues>div>span:nth-child(4){grid-column:1/-1}.members>div{grid-template-columns:1fr auto}.members>div>span:nth-child(2){grid-column:1/-1;grid-row:2}.fields>div{grid-template-columns:1fr}}

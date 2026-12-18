@@ -1,0 +1,5 @@
+candidate_id,patient,specimen,gene_expressed,displayed,peptide_ifn_gamma,predicted_binding_nm,tumor_expression,mhc_allele,tumor_recognition,tumor_recognition_source
+SYNTHETIC-T01,DEMO07,S1,yes,yes,no,190,12,HLA-A*02:01,no,Synthetic report A
+SYNTHETIC-T02,DEMO07,S1,yes,,yes,240,18,HLA-A*02:01,yes,Synthetic report B
+SYNTHETIC-T03,DEMO07,S1,no,no,,370,0,HLA-A*02:01,,
+SYNTHETIC-T04,DEMO07,S1,yes,yes,yes,410,8,HLA-A*02:01,,

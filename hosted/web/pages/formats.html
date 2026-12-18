@@ -1,0 +1,31 @@
+<h1>File formats</h1>
+<p class="lede">Coded CSV or JSON tables for one patient and one tumour specimen. At most {{max_targets}} targets and {{max_upload_kb}} KB per case.</p>
+<p><a href="/sample/candidates.csv" download>Download a synthetic sample file</a> · <a href="/sample/template.csv" download>Download the candidate template</a> · <a href="/sample/outcomes-template.csv" download>Download the outcome template</a></p>
+<h2>Candidate table (required)</h2>
+<table><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>candidate_id</code></td><td>Required. One unique coded id per row: letters, digits, dots, dashes, underscores.</td></tr>
+<tr><td><code>patient</code>, <code>specimen</code></td><td>One coded patient and one coded specimen for the whole case, in the file or under Case details.</td></tr>
+<tr><td><code>gene_expressed</code>, <code>displayed</code>, <code>peptide_ifn_gamma</code></td><td>yes, no or blank. Blank means not measured.</td></tr>
+<tr><td><code>predicted_binding_nm</code> or <code>predicted_binding_rank</code></td><td>Your predicted binding, in nanomolar or as a percentile rank. Use one scale per case.</td></tr>
+<tr><td><code>tumor_expression</code>, <code>tumor_expression_units</code></td><td>A non-negative number and its unit (tpm, fpkm, counts and similar).</td></tr>
+<tr><td><code>mhc_allele</code></td><td>The presenting HLA allele.</td></tr>
+<tr><td><code>measured_affinity</code>, <code>binding_stability</code>, <code>frac_hydrophobic</code>, <code>agretopicity</code>, <code>foreignness</code>, <code>number_predicting</code></td><td>Optional numeric inputs.</td></tr>
+<tr><td><code>tumor_recognition</code>, <code>tumor_recognition_source</code></td><td>Only when a documented assay measured recognition of this patient's tumour before vaccination.</td></tr>
+</tbody></table>
+<h2>Supporting tables (optional)</h2>
+<p>Name them <code>features</code>, <code>rna</code>, <code>display</code> or <code>tcell</code>, with matching <code>candidate_id</code> values. Put each measurement in one file only.</p>
+<h2>What is refused</h2>
+<p>The whole upload is refused, with the file, row and field of every problem, and nothing is saved, when it contains: an unknown column; a duplicated column or id; a malformed value or unit; rows naming a different patient or specimen; a raw peptide or nucleotide sequence; a direct identifier such as a name, email address or calendar date; a report or free-text notes column; or an outcome column. Outcomes are attached separately after an order is frozen.</p>
+<p class="note">These are pattern checks. They cannot establish that a file is de-identified.</p>
+<h2>Synthetic data</h2>
+<p>Ids beginning with <code>SYNTHETIC-</code> mark a case as synthetic. The public demonstration and every new lab workspace accept synthetic cases only.</p>
+<h2>Measured-outcome table</h2>
+<p>One table per endpoint dataset, attached to a frozen case. Every target appears exactly once.</p>
+<table><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>candidate_id</code>, <code>patient</code>, <code>specimen</code></td><td>Must match the case.</td></tr>
+<tr><td><code>result_state</code></td><td>One of tested_positive, tested_negative, unknown, withheld, pooled, conflicting, failed_qc, untested.</td></tr>
+<tr><td><code>value</code>, <code>qc_status</code></td><td>The measured number, and pass, fail or not_reported.</td></tr>
+<tr><td><code>endpoint_dataset</code></td><td>baseline_recognition, post_vaccination_readout or paired_newly_detected. The same on every row.</td></tr>
+<tr><td><code>assay</code>, <code>time_point</code>, <code>threshold</code>, <code>units</code>, <code>selection_method</code>, <code>source</code></td><td>How the readout was made and how tested targets were chosen. The same on every row.</td></tr>
+</tbody></table>
+<p>All rows are accepted or none are. Replacing an attached table is a correction: it needs a reason, and the earlier version is kept.</p>

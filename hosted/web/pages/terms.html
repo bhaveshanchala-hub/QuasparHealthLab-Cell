@@ -1,0 +1,23 @@
+<h1>Contribution terms</h1>
+<p class="lede">Version <code>{{terms_version}}</code>. A draft for institutional review; contributions of real data stay closed until these terms are approved.</p>
+<p>Contributions are <strong>{{contributions}}</strong> on this instance.</p>
+<h2>1. Contributing is optional and separate</h2>
+<p>Using the workspace never contributes anything. Importing, editing, saving, freezing, attaching outcomes, searching and exporting send nothing to the contribution store.</p>
+<h2>2. What a contribution is</h2>
+<p>A minimal coded record built from one frozen case and its measured-outcome table for the frozen endpoint: the endpoint dataset, a coded assay class, a numeric time point where stated, the threshold and units, how tested targets were chosen, the conditions of the freeze, and per target its frozen position, its numeric prediction-time inputs and its measured state. It contains no file, no local identifier, no free text, no allele and no sequence. The lab, donor and case are replaced by keyed tokens.</p>
+<h2>3. Who must agree</h2>
+<p>One lab member prepares the contribution after reviewing its field-by-field preview and permitting each purpose separately. A different owner or reviewer of the same lab approves it. The lab must have, for each permitted purpose, an authorisation on file that the operator has verified against the lab's own approval or agreement document. A click alone does not establish permission to reuse patient data.</p>
+<h2>4. Purposes</h2>
+<ul><li><strong>Quality review:</strong> checking completeness, duplicates and conflicts.</li>
+<li><strong>Model evaluation:</strong> measuring a ranking method on data it never trained on.</li>
+<li><strong>Model training:</strong> fitting a ranking model offline, followed by an evaluation on separate data.</li></ul>
+<p>A record is used only for the purposes permitted for it.</p>
+<h2>5. Storage and review</h2>
+<p>Records are kept in a restricted store separate from every workspace. Each starts in quarantine and is used for nothing until reviewed for quality, duplicates, conflicts, suspicious batches and selection bias. No single lab may dominate a training dataset.</p>
+<h2>6. Withdrawal</h2>
+<p>An owner or reviewer of the contributing lab can withdraw a record at any time. Withdrawal is enforced before a record enters a dataset, at every dataset snapshot and before any model is promoted.</p>
+<h2>7. No clinical claims</h2>
+<p>Contributed readouts are laboratory measurements. No statement about clinical benefit is made from them.</p>
+<h2>8. Models</h2>
+<p>Model weights are never changed by an upload and never fitted during a request. A model takes part in ordering only after a pre-registered evaluation on independent data and an explicit approval, and can be rolled back with one command.</p>
+<p>{{contact}}</p>

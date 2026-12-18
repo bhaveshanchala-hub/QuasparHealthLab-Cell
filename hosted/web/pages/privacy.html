@@ -1,0 +1,33 @@
+<h1>Privacy</h1>
+<p class="lede">What this instance collects, where it is kept and who can see it. Operated by {{operator}}.</p>
+<p class="note">This notice describes what the software does. It is not a statement of compliance with any regulation; whether your use is permitted is decided by your institution and the agreements you work under.</p>
+<h2>Three ways to use Helios, three different places</h2>
+<table><thead><tr><th>Where you work</th><th>What is stored</th><th>Who can see it</th></tr></thead><tbody>
+<tr><td>Public demonstration (no account)</td><td>Synthetic cases only, in a temporary area tied to a cookie in your browser. Never written to the database. Cleared after {{demo_ttl}} minutes without use.</td><td>Only the browser holding that cookie.</td></tr>
+<tr><td>The application on your own computer</td><td>Everything stays on your computer. It makes no network requests and never sends a contribution.</td><td>You.</td></tr>
+<tr><td>Hosted lab workspace (signed in)</td><td>The coded tables you import, your drafts, frozen orders, outcome tables and an audit trail of actions.</td><td>Active members of your lab. Access is checked in the database on every read and write.</td></tr>
+</tbody></table>
+<h2>What the hosted workspace collects</h2>
+<ul>
+<li><strong>Account:</strong> the identifier, email address, display name and email-verified flag your sign-in provider sends. Helios stores no password.</li>
+<li><strong>Case data:</strong> only the fields in the <a href="/about/formats">supported format</a>. Uploaded files are parsed and stored as coded tables under a standard name; the original file name is not kept. Unknown fields, raw sequences, direct identifiers, reports and free-text notes are refused, and a refused upload stores nothing.</li>
+<li><strong>Audit trail:</strong> who did what and when (for example "draft saved", "case exported"), with counts and versions but no case content. Kept {{audit_days}} days.</li>
+<li><strong>Sessions:</strong> a random session token, stored only as a hash, valid {{session_hours}} hours.</li>
+</ul>
+<h2>What is not collected</h2>
+<ul>
+<li>No analytics, advertising or third-party scripts. Pages load nothing from other sites.</li>
+<li>No case data, search text, file names, target or patient codes, notes or request bodies in application logs or error reports. Logs hold the route pattern, status, timing and internal identifiers only.</li>
+<li>Searches run on this server over its own library. Nothing you type is sent to another service.</li>
+<li>Your clicks, bookmarks, ordering, edits, time on page and searches are never used as biological labels and never used to train a model.</li>
+</ul>
+<h2>Real data</h2>
+<p>Real hosted data is <strong>{{real_data}}</strong> on this instance. Every lab workspace starts as synthetic-data only. The operator opens a workspace to real coded data only after that lab's authorisation has been recorded.</p>
+<h2>Research contributions</h2>
+<p>Contributions are <strong>{{contributions}}</strong> on this instance. Nothing is contributed by using the workspace. A contribution happens only when a researcher chooses "Contribute reviewed results" on a frozen case with measured outcomes, reviews a field-by-field preview, permits each reuse purpose separately, and a different reviewer in the same lab approves it, and only if the lab has an authorisation on file for each purpose that the operator has verified. A contribution is a minimal coded record: no file, no local identifier, no free text, no allele, no sequence. It is held in a store the web application cannot read, starts in quarantine, and can be withdrawn at any time by the lab. Terms version: <code>{{terms_version}}</code> (<a href="/about/terms">read</a>).</p>
+<h2>Security measures in the software</h2>
+<p>Sign-in through your institution's identity provider with the result verified on the server; lab separation enforced by database row-level security; write requests protected against cross-site forgery; a restrictive content security policy; upload size limits and rate limits ({{rate}} requests a minute per person); encrypted backups. Transport encryption and storage encryption are provided by the deployment described in the operations guide.</p>
+<h2>Retention and deletion</h2>
+<p>See <a href="/about/deletion">Deletion</a>.</p>
+<h2>Questions</h2>
+<p>{{contact}}</p>

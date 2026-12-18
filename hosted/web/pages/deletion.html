@@ -1,0 +1,16 @@
+<h1>Deletion</h1>
+<p class="lede">How to remove your data, and how long anything is kept.</p>
+<h2>Public demonstration</h2>
+<p>Choose "Clear this demonstration" in the sidebar to remove every case immediately. Otherwise the demonstration is removed after {{demo_ttl}} minutes without use. It was never written to the database or to a backup.</p>
+<h2>A case in a lab workspace</h2>
+<p>An owner or reviewer opens the case, chooses "Case record", then "Delete this case". The case, its drafts, its frozen record and its outcome tables are removed from the database at once. A record that the case was deleted (its internal identifier and the time, nothing else) is kept so the deletion can be replayed.</p>
+<h2>A whole workspace</h2>
+<p>An owner chooses "Close workspace". Members lose access immediately. The workspace and every case in it are removed {{lab_grace_days}} days later, which leaves time to reverse a mistake by contacting the operator.</p>
+<h2>Backups</h2>
+<p>Encrypted backups are kept {{backup_days}} days and then destroyed. If a backup is ever restored, every deletion recorded after that backup was taken is applied again before the service is reopened, so a deleted case does not come back.</p>
+<h2>Contributions</h2>
+<p>Deleting a case does not withdraw a contribution already submitted from it, because the two are stored separately. An owner or reviewer withdraws a contribution under "Workspace and members". A withdrawn record is excluded from every later dataset and from model promotion. A model that was fitted on a dataset containing it cannot be promoted without being refitted.</p>
+<h2>Your account</h2>
+<p>Sessions end after {{session_hours}} hours or when you sign out; ended sessions are removed {{session_grace_days}} days later. To remove your account record, write to the operator. Audit events are kept {{audit_days}} days.</p>
+<h2>Contact</h2>
+<p>{{contact}}</p>

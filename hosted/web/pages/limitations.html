@@ -1,0 +1,14 @@
+<h1>Limitations</h1>
+<p class="lede">What Helios Studio cannot tell you.</p>
+<ul>
+<li><strong>It does not predict a patient's response.</strong> The Studio summarises evidence you reported. It gives no probability of response, no treatment recommendation, no tumour simulation and no vaccine efficacy claim.</li>
+<li><strong>It is for research use only.</strong> It is not a medical device and must not be used to make decisions about the care of a patient.</li>
+<li><strong>Binding values are predictions you supplied.</strong> Helios does not compute binding. A strong predicted binder may never be presented or recognised.</li>
+<li><strong>No learned model orders targets.</strong> The one held-out evaluation of a fitted ranker did not beat binding alone by the pre-registered margin. See <a href="/about/methods">Methods</a>.</li>
+<li><strong>The literature library is small and fixed.</strong> It has no human-scored accuracy benchmark. A passage that matches your question is not proof that the finding applies to your case.</li>
+<li><strong>Unknown stays unknown.</strong> A target with no measurement is not a negative. Untested, withheld, pooled, conflicting and failed-quality results are kept as separate states.</li>
+<li><strong>Measured outcomes are laboratory readouts.</strong> A T-cell response in an assay is not evidence of clinical benefit.</li>
+<li><strong>Checks for identifying details are pattern checks.</strong> They catch obvious mistakes such as an email address, a calendar date or a raw sequence. They cannot establish that a file is de-identified. That remains your responsibility.</li>
+<li><strong>Size limit.</strong> A case holds at most {{max_targets}} targets and an upload at most {{max_upload_kb}} KB. Larger tables are refused, not truncated.</li>
+<li><strong>This is a research beta.</strong> Real hosted data is {{real_data}} on this instance, and research contributions are {{contributions}}.</li>
+</ul>
