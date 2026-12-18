@@ -218,7 +218,8 @@ def hosted_block(files, row, role):
             "outcomes": attached, "endpoints": ENDPOINTS, "engine": ENGINE_KEY}
 
 
-def import_case(conn, settings, lab_id, user_id, payload, request_id=""):
+def import_case(conn, settings, lab_id, user_id, payload, request_id="", role=None):
+    """Import one case and return its description as JSON text, ready to send."""
     lab = _quota(conn, lab_id, 0)
     clean, n = intake.check(payload, settings, synthetic_only=lab["data_class"] != "real_authorized")
     with working_copy(settings) as (store, _):
@@ -233,13 +234,17 @@ def import_case(conn, settings, lab_id, user_id, payload, request_id=""):
     _audit(conn, lab_id, user_id, "case.import", uid, {"targets": n, "synthetic": bool(meta.get("synthetic"))},
            request_id)
     row = _row(conn, lab_id, meta["case_id"])
-    data = json.loads(json.dumps(data, default=str))
-    data["hosted"] = hosted_block(files, row, None)
+    if "hosted" in data:
+        raise RuntimeError("the engine description already carries a hosted block")
+    hosted = hosted_block(files, row, None)
     # What the engine returned for the import is its description of the new case: store it, so the first save
     # and the first reopen do not describe the case again (compared with a fresh description in hosted/tests).
-    conn.execute("update ws.cases set cache = %s, cache_key = %s where lab_id = %s and case_id = %s and version = %s",
-                 (json.dumps(data), f"{ENGINE_KEY}:{row['version']}", lab_id, meta["case_id"], row["version"]))
-    return data
+    # It is written out once; the same text is stored and sent, each with its own hosted block.
+    text = json.dumps(data, default=str)
+    conn.execute("update ws.cases set cache = jsonb_set(%s::jsonb, '{hosted}', %s::jsonb), cache_key = %s "
+                 "where lab_id = %s and case_id = %s and version = %s",
+                 (text, json.dumps(hosted), f"{ENGINE_KEY}:{row['version']}", lab_id, meta["case_id"], row["version"]))
+    return text[:-1] + ', "hosted": ' + json.dumps(dict(hosted, role=role)) + "}"
 
 
 def open_sample(conn, settings, lab_id, user_id, request_id=""):

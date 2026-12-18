@@ -664,9 +664,9 @@ def case_sample(ctx):
 
 def case_import(ctx):
     with _import_slot(ctx.app), _tenant(ctx, write=True) as conn:
-        data = cases.import_case(conn, ctx.settings, ctx.lab, ctx.user["user_id"], ctx.data(), ctx.request_id)
-        data["hosted"]["role"] = ctx.role
-        return data
+        body = cases.import_case(conn, ctx.settings, ctx.lab, ctx.user["user_id"], ctx.data(), ctx.request_id,
+                                 role=ctx.role)
+        return Response(body, media_type="application/json")
 
 
 def case_load(ctx):
