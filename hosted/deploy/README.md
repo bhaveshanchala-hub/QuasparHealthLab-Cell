@@ -11,7 +11,7 @@ One machine, one `docker compose` project, isolated from every other project:
 | Service | What it is | Reachable from |
 |---|---|---|
 | `edge` | Caddy: TLS and HTTP to HTTPS | the internet, ports 80 and 443 (production only) |
-| `app` | the web application (`hosted.asgi:app`), read-only filesystem, non-root | `edge` only |
+| `app` | the web application (`hosted.asgi:app`, started by `python -m hosted.serve`), read-only filesystem, non-root | `edge` only |
 | `worker` | scheduled deletion, withdrawal enforcement, offline evaluation; its own database role | nothing |
 | `db` | PostgreSQL 16, no published port | `app`, `worker`, `ops` |
 | `migrate` | one-shot: creates the four roles, applies migrations | — |
@@ -53,11 +53,55 @@ creates and drops its own database.
 python hosted/tests/test_hosted.py
 python hosted/tests/test_pipeline.py
 python hosted/tests/test_backup.py
+python hosted/tests/test_records.py
+python hosted/tests/test_serve.py
 python hosted/tests/run_browser.py
 ```
 
 `run_browser.py` starts the real server on a throwaway database and drives it in Chromium (needs Node
-with Playwright).
+with Playwright). `test_records.py` is the record-correctness scorecard at small sizes: two labs, drafts,
+a freeze, outcomes, a correction and a restart, with every answer compared against an expectation worked
+out from the uploaded table alone. `test_serve.py` starts the production launcher and checks that small
+responses are not delayed.
+
+## Measuring it
+
+Each command writes machine-readable results to a directory you name (the timing commands replace a
+result with the same label there; the record scorecard refuses to overwrite). They use synthetic cases
+and the development sign-in fixture, so they run against a development or benchmark stack, never
+production. Results from this repository's own runs, with the method and the misses, are in
+`docs/beta/PERFORMANCE.md` and `docs/beta/ACCURACY.md`.
+
+```bash
+python -m hosted.bench.latency http://127.0.0.1:8080 --out /tmp/helios-perf --label after --containers helios-app-1,helios-db-1
+```
+
+```bash
+python -m hosted.bench.coldstart http://127.0.0.1:8080 --container helios-app-1 --out /tmp/helios-perf
+```
+
+```bash
+python -m hosted.bench.browser http://127.0.0.1:8080 --out /tmp/helios-perf
+```
+
+```bash
+python -m hosted.bench.compare docs/beta/perf/latency-before.json /tmp/helios-perf/latency-after.json
+```
+
+```bash
+python -m hosted.bench.records --out /tmp/helios-records
+```
+
+```bash
+python -m hosted.bench.balance http://127.0.0.1:8080 --container helios-app-1 --out /tmp/helios-perf
+```
+
+The last one shows how evenly the two web processes share ten connections. They do not share them evenly,
+and that is why ten-user timings of one image differ from run to run; `docs/beta/PERFORMANCE.md` has the
+numbers and what would fix it.
+
+`compose.bench.yml` runs the production command (two worker processes) on the loopback address for these
+measurements; set `HELIOS_RATE_PER_MINUTE` high in its env file or the per-person limit refuses the load.
 
 ## Production: one dedicated virtual machine
 
@@ -92,6 +136,15 @@ price of that one machine plus backup storage, and it cannot grow with traffic.
    docker compose --env-file production.env --profile edge up -d
    ```
 
+The web process is `python -m hosted.serve`: uvicorn with `HELIOS_WEB_WORKERS` processes (2 by default),
+listening on `HELIOS_WEB_HOST`:`HELIOS_WEB_PORT` inside the container network. Use this launcher rather
+than `uvicorn --workers`: the latter left a 40 ms wait on every small response (measured; the reason is in
+`hosted/serve.py`).
+
+To offer the desktop application from the public page, publish `Helios-Studio.zip` yourself and set
+`HELIOS_LOCAL_DOWNLOAD_URL` (https only) and `HELIOS_LOCAL_DOWNLOAD_SHA256`. While they are empty the page
+says that no download is published; it never shows a link that leads nowhere.
+
 ### The four gates
 
 | Setting | Default | Turning it on needs |
@@ -107,7 +160,11 @@ on a separate channel that never reaches the public ranking.
 ## Health, readiness and monitoring
 
 - `/healthz`: the process is up. `/readyz`: the database answers, the schema matches the code and the
-  claim library is loaded.
+  claim library is loaded. After a restart the process answers `/healthz` in about one second and
+  `/readyz` in about four on the measured machine; the first literature searches wait for the library to
+  load (about 2.4 s when ten arrive at once). Route traffic on `/readyz`, as the compose file does.
+- The worker container reports healthy only while its last pass is recent (`python -m hosted.worker
+  alive`), so a stalled worker shows in `docker compose ps` as well as in the monitor.
 - Run the monitor from cron every five minutes. It exits non-zero and names each problem: service not
   ready, schema mismatch, no worker pass in the last hour, a failed job, a backup older than 26 hours,
   less than 10% free disk, or a learned model serving while the promotion gate is off. It reads counts
@@ -138,6 +195,9 @@ docker compose --env-file production.env run --rm migrate python -m hosted.migra
 ```bash
 docker compose --env-file production.env run --rm migrate python -m hosted.migrate up
 ```
+
+There are three steps: 1 creates the workspace schema, 2 the restricted contribution store, 3 one
+function that lets the operator role end every session without being able to read the sessions table.
 
 Rolling back the schema one step is destructive for the tables that step created, so it asks for the
 target twice:
@@ -191,8 +251,16 @@ docker compose --env-file production.env run --rm ops python -m hosted.cli repor
 
 `report` (counts by dataset, exclusions by reason, drift, models, evaluations), `authorizations`,
 `verify-authorization`, `revoke-authorization`, `lab-data-class`, `receipts`, `accept`, `reject`, `pass`
-(one worker pass now), `shadow`, `promote`, `rollback`, `serving`. Every action is written to the audit
-trail with the operator's name and reason.
+(one worker pass now), `shadow`, `promote`, `rollback`, `serving`, `end-sessions` (everyone signs in
+again; the incident runbook says when). Every action is written to the audit trail with the operator's
+name and reason.
+
+```bash
+docker compose --env-file production.env run --rm ops python -m hosted.cli end-sessions --by "your name" --reason "why"
+```
+
+Changing `HELIOS_SECRET_KEY` does not end researcher sessions: they are stored as hashes in the database
+and are not derived from that key. Use `end-sessions`.
 
 ## What this package does not do
 
