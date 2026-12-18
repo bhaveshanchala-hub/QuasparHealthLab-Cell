@@ -199,16 +199,30 @@ class GapScopeHTTP(unittest.TestCase):
         cls.addClassCleanup(thread.join, 2)
         cls.addClassCleanup(cls.server.shutdown)
 
-    def ask(self, **fields):
+    def ask(self, case_id="SYNTHETIC-SCOPE", **fields):
         conn = http.client.HTTPConnection(*self.server.server_address, timeout=10)
         try:
-            conn.request("POST", "/api/vaccine-cases/SYNTHETIC-SCOPE/studio-ask",
+            conn.request("POST", f"/api/vaccine-cases/{case_id}/studio-ask",
                          json.dumps({"kind": "gaps", **fields}),
                          {"Content-Type": "application/json", "X-QHL-Workspace": "1"})
             response = conn.getresponse()
             return response.status, json.loads(response.read())
         finally:
             conn.close()
+
+    def test_literature_query_requires_case_but_never_builds_private_case_view(self):
+        # The public library can answer from the question alone. Keep scope checks in place.
+        with patch.object(vc.VaccineCase, "view", return_value={"private": "test-only"}) as view, \
+             patch.object(studio.sr, "ask", return_value={"ok": True}) as ask:
+            for mode in ("support", "contradict", "replication"):
+                status, _ = self.ask(kind=mode, question="test query")
+                self.assertEqual(status, 200)
+                self.assertEqual(ask.call_args.args[0], {})
+            self.assertEqual(view.call_count, 0)
+            ask.reset_mock()
+            status, _ = self.ask(case_id="NOT-HERE", kind="support", question="test query")
+            self.assertEqual(status, 409)  # workspace returns 409 for a missing case
+            ask.assert_not_called()
 
     def test_all_51_selected_targets_including_the_only_missing_rna(self):
         status, data = self.ask(ids=self.ids[:51])

@@ -534,7 +534,8 @@ async function askNow(){
  if(!out)return;
  out.innerHTML=askKind==='gaps'?'<p class="small">Checking this case…</p>':'<p class="small">Searching…</p>';
  try{
-  const res=await api('/'+encodeURIComponent(current())+'/studio-ask',{kind:askKind,question:text,ids:selected});
+  const request=askKind==='gaps'?{kind:askKind,ids:selected}:{kind:askKind,question:text};
+  const res=await api('/'+encodeURIComponent(current())+'/studio-ask',request);
   if(!res.ok){out.innerHTML=`<p>${esc(res.reason||'That question is not available.')}</p>`;return}
   const a=res.answer;
   if(a.grounded_in==='case record'){

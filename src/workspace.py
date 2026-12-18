@@ -2551,9 +2551,13 @@ class Handler(BaseHTTPRequestHandler):
                 import studio_research
                 if not isinstance(payload, dict):
                     raise ValueError("Expected a Studio question.")
-                view = store.open(parts[0]).view()
+                # Keep the case existence check for every mode, but never recompute a
+                # shortlist or pass a private case view to a public-library question.
+                case = store.open(parts[0])
+                view = {}
                 ids = None
                 if payload.get("kind") == "gaps":
+                    view = case.view()
                     # Omitted or [] means the entire case. Never silently widen or truncate a draft.
                     ids = payload.get("ids", [])
                     if not isinstance(ids, list):
