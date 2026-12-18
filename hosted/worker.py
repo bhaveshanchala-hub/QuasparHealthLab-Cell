@@ -71,6 +71,11 @@ def once(settings, conn):
                     "independent_donors", "new_since_last_run", "needed")})
                 log("worker.cycle", kind=dataset, state=result["status"], count=result["independent_donors"])
         summary["published"] = modeling.publish(conn, settings)
+        ledger_dir = os.environ.get("HELIOS_LEDGER_DIR", "")
+        if ledger_dir:                 # the content-free record that lets a restore replay deletions
+            from . import backup
+            done = backup.export_ledger(conn, ledger_dir)
+            summary["ledger"] = {k: done[k] for k in ("tombstones", "withdrawals")}
         conn.execute("update core.jobs set state = 'done', finished_at = now(), result = %s where id = %s",
                      (json.dumps({"datasets": [{k: d[k] for k in ("endpoint_dataset", "synthetic", "status")}
                                                for d in summary["datasets"]],
