@@ -65,6 +65,9 @@ def main():
     models = workspace.load_models(work_dir=work) if importlib.util.find_spec("rdkit") else workspace.UnavailableModels()
     # make_server binds and starts listening before opening a browser tab.
     with workspace.make_server(models, host="127.0.0.1", port=args.port, work_dir=work) as server:
+        # Match the CLI's background warm-up. Search and warm-up share the same index.
+        import studio_research
+        threading.Thread(target=studio_research.warm, daemon=True).start()
         url = f"http://127.0.0.1:{args.port}/vaccine-cases"
         if args.code.lower() != "studio":
             url += "?advanced=1"

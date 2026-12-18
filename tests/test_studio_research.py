@@ -32,6 +32,41 @@ OFF_DOMAIN = [
 ]
 
 
+class SearchCost(unittest.TestCase):
+    def test_studio_search_does_not_compute_graph_or_embed_researchers_questions(self):
+        from unittest.mock import patch
+        ev = sr._lib()
+        index, _ = sr._index()
+        with patch.object(ev, "question_vector", side_effect=AssertionError("text reached encoder")), \
+             patch.object(index, "propagate", side_effect=AssertionError("computed unused graph score")):
+            found = sr.search("neoantigen presentation on HLA class I in melanoma tumour tissue")
+        self.assertTrue(found["matches"])
+
+    def test_first_visitors_share_one_index_even_during_warmup(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        from unittest.mock import patch
+        import time
+        ev = sr._lib()
+        start = Barrier(6, timeout=10)
+
+        def load():
+            time.sleep(0.03)  # permit concurrent first callers while the first one is reading
+            return {"claims": []}
+
+        def open_once(_):
+            start.wait()
+            return sr._index()
+
+        with patch.object(sr, "_CACHE", {}), patch.object(ev, "load_library", side_effect=load) as reads, \
+             patch.object(ev, "Index", side_effect=lambda lib, v: object()) as builds, \
+             ThreadPoolExecutor(max_workers=6) as workers:
+            got = list(workers.map(open_once, range(6)))
+        self.assertEqual(reads.call_count, 1)
+        self.assertEqual(builds.call_count, 1)
+        self.assertTrue(all(i is got[0][0] and lib is got[0][1] for i, lib in got))
+
+
 class LibraryStatus(unittest.TestCase):
     def test_status_reports_the_committed_library_and_zero_ranking_weight(self):
         st = sr.library_status()

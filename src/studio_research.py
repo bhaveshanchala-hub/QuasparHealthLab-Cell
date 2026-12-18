@@ -23,6 +23,7 @@ Three rules hold everywhere in this file:
 """
 import math
 import re
+import threading
 from collections import OrderedDict
 
 LIBRARY_MODULE = "helios_evidence2"
@@ -83,16 +84,17 @@ def _lib():
 
 
 _CACHE = {}
+_INDEX_LOCK = threading.Lock()
 
 
 def _index():
-    """Build (and keep) the BM25 index. ~0.8 s on first use, then reused for the life of the process."""
-    if "index" not in _CACHE:
-        ev = _lib()
-        lib = ev.load_library()
-        _CACHE["lib"] = lib
-        _CACHE["index"] = ev.Index(lib, None)        # no vectors: identical on a clean install
-    return _CACHE["index"], _CACHE["lib"]
+    """Publish one complete read-only library/index pair per process, retrying failed starts."""
+    with _INDEX_LOCK:
+        if "pair" not in _CACHE:
+            ev = _lib()
+            lib = ev.load_library()
+            _CACHE["pair"] = (ev.Index(lib, None), lib)
+        return _CACHE["pair"]
 
 
 def warm():
@@ -190,16 +192,16 @@ def search(question, limit=MATCH_LIMIT, direction=None):
         return OrderedDict([("asked", text), ("matches", []), ("below_floor", True),
                             ("reason", "Type a few words of the observation you want to look up.")])
     ev = _lib()
-    index, lib = _index()
-    view = ev.View(index, text)
-    coverage = float(view.cov.max()) if len(view.cov) else 0.0
-    order = ev._order(view.bm, index.ids)
-    by_id = {c["id"]: c for c in lib["claims"]}
+    index, _ = _index()
+    # Match View's lexical scores exactly. Its other features are unused here and
+    # can send arbitrary query text into an optional encoder's process-wide cache.
+    bm = index.bm25(text)
+    cov = bm / index.idf_mass(text)
+    coverage = float(cov.max()) if len(cov) else 0.0
+    order = ev._order(bm, index.ids)
     picked, seen = [], set()
     for pos in order:
-        claim = by_id.get(index.ids[pos])
-        if claim is None:
-            continue
+        claim = index.claims[pos]
         ctx = claim.get("context") or {}
         if direction and ctx.get("finding_direction") not in direction:
             continue
@@ -207,7 +209,7 @@ def search(question, limit=MATCH_LIMIT, direction=None):
         if family and family in seen:              # one passage per study family: no padded citation lists
             continue
         seen.add(family)
-        picked.append(_match(claim, view.bm[pos], coverage))
+        picked.append(_match(claim, bm[pos], coverage))
         if len(picked) >= limit:
             break
     below = coverage < COVERAGE_FLOOR
