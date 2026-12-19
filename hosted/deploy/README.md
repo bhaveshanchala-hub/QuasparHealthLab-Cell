@@ -121,8 +121,8 @@ price of that one machine plus backup storage, and it cannot grow with traffic.
    docker build -t helios-hosted:$(git rev-parse --short=12 HEAD) /tmp/helios-ctx
    ```
 
-2. Copy `compose.yml`, `Caddyfile` and `production.env.example` to the server. Rename the last to
-   `production.env`, mode 600, and fill it in. Configuration is validated at start and the service
+2. Copy `compose.yml`, `Caddyfile`, `production.env.example` and `new_env.py` to the server. Rename the
+   example to `production.env`, mode 600, and fill it in, or generate the file as shown below. Configuration is validated at start and the service
    refuses to run if anything is unsafe: a development secret, the sign-in fixture, a plain-HTTP base
    address, a gate that is on without its review reference.
 
