@@ -23,6 +23,7 @@ part of the security review the real-data gate asks for.
 | A served model is suspect | Roll back to binding only (one command, below). |
 | The service is being flooded | Stop the edge proxy: `docker compose --env-file production.env stop edge`. The database and data are untouched. |
 | Anything you cannot classify | Stop the edge proxy first, investigate second. |
+| A rights holder asks for a quoted excerpt to be removed | Acknowledge from the contact address the same day. No switch hides a single excerpt: it is a field of that record in `experiments/evidence-library-2/library.json`, which is built into the image and the desktop download. Remove the quotation from the record, rebuild the image and the download, redeploy. Record the request and the commit. |
 
 End every session (members must sign in again):
 
@@ -114,4 +115,5 @@ a refit; the promotion command already refuses when a withdrawn record is in the
 | Gate off refuses the workflow | Yes, automated | `hosted/tests/test_pipeline.py` test 1 |
 | End all sessions | Yes, automated | `hosted/tests/test_hosted.py` |
 | A real incident with people | No | |
+| Removing an excerpt at a rights holder's request | No | |
 | Notification of labs | No | |

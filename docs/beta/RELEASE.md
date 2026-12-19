@@ -3,14 +3,14 @@
 Five things that could be released, decided separately. Nothing in this repository is deployed. There is
 no public address, and "running" below means a container on the development machine.
 
-Branch `claude/helios-research-beta`. Written 2026-12-18.
+Branch `claude/helios-research-beta`. Written 2026-12-18; quotation decision recorded 2026-12-19.
 
 ## Decision table
 
 | | What works today | Evidence | What blocks it | Owner | Decision |
 |---|---|---|---|---|---|
-| **Public synthetic beta** | A visitor opens a synthetic case with no account, edits and compares a draft, asks the literature, exports; a second visitor sees none of it; methods, limitations, privacy, deletion, formats and contact pages | browser test (24 checks), smoke check of the production container (29 steps), `test_02`, `test_03`, record scorecard | 1. Approval of a host, a domain and the cost. 2. A decision on the 1,582 short quotations from abstracts (`RIGHTS-AUDIT.md`). 3. A real contact address and operator name on the pages. 4. A first start behind real TLS, never yet done | Project owner (1–3), engineering (4) | **Hold until 1 and 2 are decided.** The software is ready to deploy |
-| **Local application** | Private, offline desktop Studio: import, evidence, drafts, version comparison, literature, export. Needs Python 3.12 and NumPy only | package check (build, manifest, clean install, launch); desktop tests; local record scorecard 23,790 checks, 0 defects; three-system CI below | A public download carries the same quotations as above. Nothing is code-signed, so Windows or macOS may warn on first start | Project owner | **Release to named collaborators. Hold the public download** with the public site |
+| **Public synthetic beta** | A visitor opens a synthetic case with no account, edits and compares a draft, asks the literature, exports; a second visitor sees none of it; methods, limitations, privacy, deletion, formats and contact pages | browser test (24 checks), smoke check of the production container (29 steps), `test_02`, `test_03`, record scorecard | 1. Approval of a host, a domain and the cost. 2. A real contact address and operator name on the pages. 3. A first start behind real TLS, never yet done. (The quotation question was decided on 2026-12-19: the excerpts stay, see `RIGHTS-AUDIT.md`.) | Project owner (1–2), engineering (3) | **Hold until a host is approved.** The software is ready to deploy |
+| **Local application** | Private, offline desktop Studio: import, evidence, drafts, version comparison, literature, export. Needs Python 3.12 and NumPy only | package check (build, manifest, clean install, launch); desktop tests; local record scorecard 23,790 checks, 0 defects; three-system CI below | Nothing is code-signed, so Windows or macOS may warn on first start. A public download needs somewhere to be published | Project owner | **Release to named collaborators. Publish the download** together with the public site |
 | **Hosted real-data workspace** | Private labs with roles, import with row and field errors, drafts, freeze, outcomes with versioned corrections, export, deletion, encrypted backup and restore; tenant separation | `test_hosted` (17), `test_backup` (2), hosted record scorecard 27,183 checks, 0 defects, across two labs and a restart | No institutional, privacy, security or rights review exists. No real identity provider has been connected. Privacy and security contacts are not named. No independent security test. It has never held real data | Operating institution; project owner | **Hold.** The gate is off and the service refuses to start with it on unless four review references are set |
 | **Research contribution programme** | Optional "Contribute reviewed results", authorisation on file, second-person review, allowlisted fields, quarantine, operator decision, withdrawal | `test_pipeline` (13), `test_14`; rehearsed with three synthetic labs | Depends on real data being open. Needs a programme review, real authorisations from labs, and a separately held linkage key | Operating institution; project owner | **Hold.** Gate off |
 | **New learned model** | Offline fitting from a frozen snapshot, shadow evaluation, a promotion bar, one-command rollback. Shown only on a synthetic rehearsal channel | `test_06` to `test_11` (pipeline). Real status: "insufficient data" | There is no eligible contributed data. The only learned ranker ever evaluated missed its registered bar (22 of 80 against 20 of 80, +2.5 points, interval −2.5 to +7.5). A new model needs new eligible outcomes and a pre-registered evaluation that clears +5 points with the whole paired 95% interval above zero | Project owner | **Hold.** Binding only stays the order |
@@ -21,9 +21,10 @@ In the order they block.
 
 1. **Decide where it runs and approve the cost.** One small virtual machine and a domain. Nothing was
    provisioned.
-2. **Decide the quotation question.** The evidence library shows 1,582 short verbatim excerpts from
-   abstracts, many from subscription journals, each with its citation. Someone with authority either
-   accepts that as fair quotation or asks for the excerpts to be replaced by paraphrase.
+2. ~~Decide the quotation question.~~ **Decided 2026-12-19 by the project owner: the public
+   demonstration keeps the 1,582 short excerpts from abstracts, each shown with its citation.** This is
+   the owner's decision to proceed. It is not a legal review, and no publisher's terms were checked
+   (`RIGHTS-AUDIT.md`). No code changed.
 3. **Put real names on the pages**: operator name, contact address, and the privacy and security contacts
    in the incident runbook.
 4. **First deployment behind TLS**, then the smoke check and the monitor against the real address. The
@@ -91,6 +92,6 @@ restore are in `hosted/deploy/README.md`.
 
 ## The single most important remaining action
 
-**Decide whether the public demonstration may show the quoted abstract excerpts, and approve a host for
-it.** Everything else on the synthetic beta is built and tested; those two decisions are not software's
-to make.
+**Approve a host, a domain and the cost for the public synthetic demonstration.** The quotation question
+was decided on 2026-12-19 (the excerpts stay). Everything else on the synthetic beta is built and tested;
+where it runs and what it costs is not software's decision to make.

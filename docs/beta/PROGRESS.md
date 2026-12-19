@@ -63,7 +63,7 @@ Branch `claude/helios-research-beta`, started from `3495dbb`. Updated 2026-12-18
 | Retention, deletion, backup expiry, deletion replay on restore | Done | `test_backup`; worker pass |
 | Data-flow diagram, incident runbook, privacy notice matching the implementation | Partly | written; the runbook's privacy and security contacts are not yet named |
 | No blanket compliance claim | Done | pages and guide state what was and was not reviewed |
-| Distribution rights audited | Partly | `RIGHTS-AUDIT.md`; three open items, the main one being quotation rights |
+| Distribution rights audited | Partly | `RIGHTS-AUDIT.md`; the quotations were kept by the project owner's decision on 2026-12-19, without a rights review; the third-party notices file and the psycopg licence reading are still open |
 | No test answers, licensed weights or unrelated datasets in public assets | Done | build allowlist; package manifest check |
 
 ## 4. Contributions
