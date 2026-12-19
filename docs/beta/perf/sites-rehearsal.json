@@ -1,0 +1,252 @@
+{
+ "what": "Local rehearsal of the four-name layout under stand-in names. Not a public deployment: private certificates, loopback only, no DNS.",
+ "commit": "e947668081f4",
+ "command": "sh hosted/deploy/rehearse-sites.sh",
+ "date": "2026-12-19",
+ "ok": true,
+ "site": "helioslab.localhost",
+ "mode": "sites",
+ "instance": {
+  "sign_in": false,
+  "gates": {
+   "public_demo": "on",
+   "real_data": "off",
+   "contributions": "off",
+   "model_promotion": "off"
+  },
+  "ranking": {
+   "label": "Binding only. No learned model takes part in the order.",
+   "status": "binding_only",
+   "model_version": null,
+   "learned_model_contributed": false
+  },
+  "names": {
+   "website": "https://helioslab.localhost",
+   "studio": "https://app.helioslab.localhost",
+   "status": "https://api.helioslab.localhost",
+   "documentation": "https://docs.helioslab.localhost"
+  }
+ },
+ "steps": [
+  {
+   "step": "website: the home page answers over HTTPS with the headline",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "website: Launch Studio leads to the Studio's own name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "website: HSTS, a content policy that loads nothing from elsewhere, no sniffing, no framing",
+   "ok": true,
+   "detail": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  {
+   "step": "website: sets no cookie",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "website: every section answers",
+   "ok": true,
+   "detail": "{\"/\": 200, \"/platform/\": 200, \"/research/\": 200, \"/validation/\": 200, \"/about/\": 200, \"/contact/\": 200}"
+  },
+  {
+   "step": "website: stylesheet, script, typeface and icon are served as what they are",
+   "ok": true,
+   "detail": "{\"site.css\": \"text/css; charset=utf-8\", \"site.js\": \"text/javascript; charset=utf-8\", \"dm-sans.woff2\": \"font/woff2\", \"favicon.svg\": \"image/svg+xml\"}"
+  },
+  {
+   "step": "website: a missing page answers 404 with the site's own page",
+   "ok": true,
+   "detail": "404"
+  },
+  {
+   "step": "website: the build settings file is not served",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "website: plain HTTP is redirected to HTTPS",
+   "ok": true,
+   "detail": "308"
+  },
+  {
+   "step": "website: the www name redirects to the bare name",
+   "ok": true,
+   "detail": "308 https://helioslab.localhost/platform/"
+  },
+  {
+   "step": "website: /docs/ redirects to the documentation's own name",
+   "ok": true,
+   "detail": "308 https://docs.helioslab.localhost/formats/"
+  },
+  {
+   "step": "documentation: its name opens Getting started",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "documentation: every page answers",
+   "ok": true,
+   "detail": "{\"/\": 200, \"/formats/\": 200, \"/local/\": 200, \"/hosting/\": 200, \"/api/\": 200}"
+  },
+  {
+   "step": "documentation: links stay on its own name and the stylesheet loads there",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "documentation: the same security headers as the website",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "documentation: a missing page answers 404",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "status address: /healthz, /readyz and /api/public/status answer",
+   "ok": true,
+   "detail": "{\"/healthz\": 200, \"/readyz\": 200, \"/api/public/status\": 200}"
+  },
+  {
+   "step": "status address: the public status names the method and the gates",
+   "ok": true,
+   "detail": "{\"public_demo\": \"on\", \"real_data\": \"off\", \"contributions\": \"off\", \"model_promotion\": \"off\"}"
+  },
+  {
+   "step": "status address: everything else is 404, so no case can be reached through it",
+   "ok": true,
+   "detail": "{\"/\": 404, \"/app\": 404, \"/demo\": 404, \"/auth/login\": 404, \"/api/me\": 404, \"/api/demo/vaccine-cases\": 404, \"/about/privacy\": 404, \"POST /api/demo/vaccine-cases/open-demo\": 404, \"POST /api/public/status\": 404}"
+  },
+  {
+   "step": "status address: sets no cookie",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "address is HTTPS",
+   "ok": true,
+   "detail": "https://app.helioslab.localhost"
+  },
+  {
+   "step": "health",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "ready, with the evidence library loaded",
+   "ok": true,
+   "detail": "{\"ok\": true, \"schema\": 3, \"engine\": \"9533f842015563f538cf\", \"library\": true}"
+  },
+  {
+   "step": "home page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "every link on the page answers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "public status reports the ranking in use",
+   "ok": true,
+   "detail": "{\"ranking\": {\"label\": \"Binding only. No learned model takes part in the order.\", \"status\": \"binding_only\", \"model_version\": null, \"learned_model_contributed\": f"
+  },
+  {
+   "step": "demo: sample case opens with no account",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "demo: rows and synthetic label",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: no learned model is claimed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: a draft saves",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "demo: a literature question answers",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "demo: a second visitor sees none of it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: a visitor cannot reach lab routes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: reset empties the sandbox",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "reports itself as production",
+   "ok": true,
+   "detail": "production"
+  },
+  {
+   "step": "public demonstration gate is on",
+   "ok": true,
+   "detail": "{\"public_demo\": \"on\", \"real_data\": \"off\", \"contributions\": \"off\", \"model_promotion\": \"off\"}"
+  },
+  {
+   "step": "HSTS and the page's own security headers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demonstration cookie is Secure, HttpOnly, SameSite",
+   "ok": true,
+   "detail": "1 cookie(s)"
+  },
+  {
+   "step": "plain HTTP is redirected to HTTPS",
+   "ok": true,
+   "detail": "308"
+  },
+  {
+   "step": "no development sign-in fixture",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demonstration only: no sign-in, and real data and contributions are closed",
+   "ok": true,
+   "detail": "404 {\"public_demo\": \"on\", \"real_data\": \"off\", \"contributions\": \"off\", \"model_promotion\": \"off\"}"
+  },
+  {
+   "step": "demonstration only: the workspace address leads back to the demonstration",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demonstration only: the pages say lab workspaces are not open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "contact page names an operator and an address",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

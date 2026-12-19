@@ -36,10 +36,12 @@ needed, it is listed as open, not answered.
 
 Open items:
 
-1. **Third-party notices.** The image does not yet carry a `THIRD-PARTY-NOTICES` file. The licence
-   texts are present inside each installed package's metadata directory, which satisfies most of the
-   licences above when the image is distributed, but a single notices file is the usual practice and is
-   not written yet.
+1. ~~Third-party notices.~~ **Done 2026-12-19.** The image carries `/app/THIRD-PARTY-NOTICES.txt`,
+   written while the image is built by `hosted/notices.py` from the packages actually installed: name,
+   version, declared licence and the licence files each package ships (18 packages in the image built
+   from `e947668`). A test checks every requirement is listed with its own licence text, and CI checks
+   the file is in the built image. The website ships no third-party code; its typeface carries its
+   licence at `assets/OFL.txt`.
 2. **psycopg (LGPL-3.0).** It is installed from PyPI unmodified and imported as a library. The hosted
    service is offered over a network, not distributed, so the LGPL's distribution terms are engaged only
    if the image itself is given to others. If it is, recipients must be able to replace the library,

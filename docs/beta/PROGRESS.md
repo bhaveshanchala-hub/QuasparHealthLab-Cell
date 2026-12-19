@@ -4,7 +4,7 @@ Against the seven sections of the implementation brief. **Done** means built and
 measurement that was run. **Partly** and **Not done** say exactly what is missing. Nothing is marked done
 on the strength of a plan.
 
-Branch `claude/helios-research-beta`, started from `3495dbb`. Updated 2026-12-18.
+Branch `claude/helios-research-beta`, started from `3495dbb`. Updated 2026-12-19 (section 8 added).
 
 ## 1. Ground rules
 
@@ -132,3 +132,24 @@ Branch `claude/helios-research-beta`, started from `3495dbb`. Updated 2026-12-18
 | Production start with no identity provider (demonstration only) | Done | `test_01a`, `test_01aa`; `hosted/deploy/new_env.py` |
 | Check for a public address; rehearsal of the first public start | Done | `smoke --public`; `rehearse-public.sh`, 24 of 24 steps locally with a private certificate (`perf/public-rehearsal.json`) |
 | A live address | **None** | nothing was deployed |
+
+## 8. Helios Lab as an independent company (direction of 2026-12-19)
+
+| | Status | Evidence or gap |
+|---|---|---|
+| Audit of every reference to the former names | Done | `docs/independence/BRAND.md`; no `quaspar.com` address existed anywhere |
+| What a person reads says Helios Lab and Helios Studio | Done | `tests/test_brand.py` (8 tests): application surfaces, website, launchers, CI text and current guides contain no prose use of the former name |
+| Identifiers, fingerprints, licence, frozen records and dated write-ups preserved | Done | nothing under `experiments/` differs from `3495dbb`; 92 files whose SHA-256 a record stores are byte-identical before and after (`docs/independence/check_provenance.py`, baseline built from the pre-rename commit) |
+| Backward compatibility | Done | old setting names and an existing `~/qhl-pilot` folder still work, tested |
+| Tests after the rename | Done, with two stated exceptions | 82 of 82 Python test files in `tests/` and `tests/check_pilot.py`; desktop browser tests; package build, clean install and launch; hosted tests (21) and hosted browser test. In the last full run the brand guard itself failed once, on a sentence in `RELEASE.md` that named the former company; the sentence was reworded and the guard re-run. Of the four older research-workspace walkthroughs, run on the commit before the rename and on this one with the same settings: `workspace_walkthrough.mjs` and `published_walkthrough.mjs` pass on both; `gene_response.mjs` and `research_beta.mjs` stop at a five-minute wait on both (the comparison panel and the cell-cycling view never finish drawing on this machine). The rename did not change any of the four results; the two that stop are not fixed and are in no CI workflow |
+| Public website: Home, Platform, Research, Scientific validation, Documentation, About, Contact, Launch Studio | Done | `website/`; 16 file-level tests; browser test at desktop and phone widths |
+| The sphere on the website is the Studio's own | Done | drawing code taken from `src/studio/studio.js` at build time |
+| No testimonials, partners, publications, results or efficacy statements | Done | site test fails on such wording; every figure is from `ACCURACY.md` and `PERFORMANCE.md` |
+| Four addresses on one machine (website, `app.`, `api.`, `docs.`) | Done locally | `rehearse-sites.sh`: 44 of 44 steps under stand-in names with private certificates (`perf/sites-rehearsal.json`); pages opened in Chromium through the proxy with no console error |
+| A programmatic API | **Not built** | `api.` answers status only; the documentation says so |
+| Infrastructure independence | Audited for the repository | `docs/independence/INFRASTRUCTURE.md`; accounts outside the repository are for the owner to confirm |
+| Repository migration plan | Written, **not carried out** | `docs/independence/REPOSITORY-MIGRATION.md`; nothing transferred, renamed or deleted |
+| Domain steps for `helioslab.bio` | Written, **not carried out** | `docs/independence/DOMAIN-SETUP.md`; the name is not registered and its availability was not checked |
+| Operating cost estimates | Done, as estimates | `docs/independence/COSTS.md`; only GitHub's prices were read at the source, the rest are secondary list prices to confirm at checkout |
+| Third-party notices | Done | generated into the image at build time; `RIGHTS-AUDIT.md` |
+| A live address | **None** | nothing was purchased, provisioned or deployed |

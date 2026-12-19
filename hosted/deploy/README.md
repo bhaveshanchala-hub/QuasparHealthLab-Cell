@@ -332,6 +332,21 @@ docker compose --env-file production.env run --rm ops python -m hosted.cli end-s
 Changing `HELIOS_SECRET_KEY` does not end researcher sessions: they are stored as hashes in the database
 and are not derived from that key. Use `end-sessions`.
 
+## The standalone package
+
+For a machine that will not have this repository:
+
+```bash
+python3 hosted/deploy/make_package.py --out Helios-Hosted-Deploy.zip
+```
+
+It is built from committed files only and holds the compose files and proxy configurations, the image's
+build context, the website already built for the names given (`--site-domain`, `--contact`) with its
+sources and builder, the public check, this guide as `OPERATIONS.md`, the release and independence
+documents, and a manifest with the source commit and a SHA-256 for every file. It was verified by
+unpacking it alone, building the image from its context, starting the four-name layout from its files
+and passing its own check (44 of 44 steps) under stand-in names.
+
 ## What this package does not do
 
 It does not provision a machine, register a domain, configure your identity provider, send email, or

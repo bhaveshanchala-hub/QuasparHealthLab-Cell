@@ -95,6 +95,8 @@ jobs:
       - name: The image carries the notices for every installed package
         run: |
           docker run --rm --entrypoint sh helios-hosted:local -c 'test -s /app/THIRD-PARTY-NOTICES.txt && test -s /app/LICENSE && grep -q "GNU LESSER GENERAL PUBLIC LICENSE" /app/THIRD-PARTY-NOTICES.txt && grep -c "^Licence: " /app/THIRD-PARTY-NOTICES.txt'
+      - name: The standalone deployment package builds from the committed files and checks itself
+        run: python hosted/deploy/make_package.py --out "$RUNNER_TEMP/Helios-Hosted-Deploy.zip"
       - name: End-to-end check over HTTP
         run: python -m hosted.deploy.smoke http://127.0.0.1:8080
       - name: Operator commands, monitor, backup and migration status inside the stack

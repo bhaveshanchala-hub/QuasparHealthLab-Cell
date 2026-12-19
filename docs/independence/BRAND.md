@@ -77,9 +77,11 @@ python website/tests/test_site.py
 - The recorded SHA-256 of every renamed file was searched for in the repository before committing. One
   record depended on a renamed file (`src/published_example.py`); that file was restored unchanged.
 - Counts of files still mentioning the former name, after the rename: `experiments` 216, `src` 83,
-  `docs` 51, `tests` 46, `hosted` 11, `pilot` 4, `examples` 5, `.github` 3, `catalog` 1, `website` 0, plus
-  `LICENSE` and `README.md`. In `hosted`, `pilot` and `.github` every one is an identifier from the
-  table above or the repository's present address.
+  `docs` 57, `tests` 47, `hosted` 11, `pilot` 4, `examples` 5, `.github` 3, `catalog` 1, `website` 1, plus
+  `LICENSE` and `README.md` (text files matching `qhl` or `quaspar` in any letter case, counted with
+  `git grep -lIiE`). In `hosted`, `pilot` and `.github` every one is an identifier from the table above or
+  the repository's present address. The one in `website` is the site's own test, which names the former
+  names in order to forbid them. The `docs` count includes this folder, which has to name what it kept.
 
 ## Decisions for the owner
 

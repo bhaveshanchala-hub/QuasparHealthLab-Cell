@@ -3,7 +3,8 @@
 Five things that could be released, decided separately. Nothing in this repository is deployed. There is
 no public address, and "running" below means a container on the development machine.
 
-Branch `claude/helios-research-beta`. Written 2026-12-18; quotation decision and host approval recorded 2026-12-19.
+Branch `claude/helios-research-beta`. Written 2026-12-18; quotation decision and host approval recorded 2026-12-19;
+Helios Lab's independence, website and four-address layout added 2026-12-19.
 
 ## Decision table
 
@@ -15,9 +16,30 @@ Branch `claude/helios-research-beta`. Written 2026-12-18; quotation decision and
 | **Research contribution programme** | Optional "Contribute reviewed results", authorisation on file, second-person review, allowlisted fields, quarantine, operator decision, withdrawal | `test_pipeline` (13), `test_14`; rehearsed with three synthetic labs | Depends on real data being open. Needs a programme review, real authorisations from labs, and a separately held linkage key | Operating institution; project owner | **Hold.** Gate off |
 | **New learned model** | Offline fitting from a frozen snapshot, shadow evaluation, a promotion bar, one-command rollback. Shown only on a synthetic rehearsal channel | `test_06` to `test_11` (pipeline). Real status: "insufficient data" | There is no eligible contributed data. The only learned ranker ever evaluated missed its registered bar (22 of 80 against 20 of 80, +2.5 points, interval −2.5 to +7.5). A new model needs new eligible outcomes and a pre-registered evaluation that clears +5 points with the whole paired 95% interval above zero | Project owner | **Hold.** Binding only stays the order |
 
+## Helios Lab as an independent company
+
+Since 2026-12-19 Helios Lab is an independent company, separate from the organisation the repository is
+still named after, with Helios Studio as its product and `helioslab.bio` as the proposed name. What exists for that, all in this repository and none of it live:
+
+| | State | Where |
+|---|---|---|
+| Names people read | Helios Lab and Helios Studio throughout; recorded identifiers, the licence and frozen records untouched | `docs/independence/BRAND.md` |
+| Public website | Built and tested: eight sections, the Studio's own sphere, “Launch Studio” as the primary action | `website/` |
+| Four addresses on one machine | Website, `app.` (Studio), `api.` (status only), `docs.`: rehearsed locally, 44 of 44 steps | `hosted/deploy/`, `perf/sites-rehearsal.json` |
+| Own infrastructure | The repository depends on no outside production resource; what to open in the company's name is listed | `docs/independence/INFRASTRUCTURE.md` |
+| Repository move | Planned, with a check that every recorded commit and file hash survives; not carried out | `docs/independence/REPOSITORY-MIGRATION.md` |
+| Domain | Exact DNS records and server commands; nothing registered | `docs/independence/DOMAIN-SETUP.md` |
+| Running cost | About $200 to $1,100 in the first year depending on the provider; estimates to confirm at checkout | `docs/independence/COSTS.md` |
+
 ## What remains before a public launch
 
 In the order they block.
+
+0. **Company matters that no code can settle** (new with the change of direction): register
+   `helioslab.bio` (availability not checked); create the GitHub organisation and move the repository;
+   decide the wording of the licence's copyright line and confirm who owns the code and the name;
+   confirm that no account, agreement or licensed file Helios relies on is held in another
+   organisation's name.
 
 1. ~~Decide where it runs and approve the cost.~~ **Approved 2026-12-19 by the project owner: one small
    virtual machine and a domain, for the public synthetic demonstration only.** The approval does not
@@ -35,8 +57,8 @@ In the order they block.
    production settings, no sign-in, generated secrets and the proxy's private certificate for
    `localhost`: 24 of 24 steps (`perf/public-rehearsal.json`). That rehearsal does not exercise DNS, a
    public certificate, a firewall or the real machine.
-5. **Write the third-party notices file** and confirm the reading of the psycopg licence
-   (`RIGHTS-AUDIT.md`).
+5. ~~Write the third-party notices file.~~ **Done 2026-12-19**: generated into the image at build time
+   (`RIGHTS-AUDIT.md`). Still open: someone with authority confirms the reading of the psycopg licence.
 6. **Have someone independent test the security** before any real data. The tests here were written by
    the same hands as the code.
 7. **For real data only**: the four reviews, a real identity provider, off-site backup storage and a
@@ -71,7 +93,23 @@ Not blocking the synthetic beta, but owed:
 | Rehearsal of the first public start (`hosted/deploy/rehearse-public.sh`) | pass, 24 of 24 steps, locally: production settings from `new_env.py`, no sign-in, behind the TLS proxy with a private certificate; TLS verified against that certificate, plain HTTP redirected, cookie flags, no development fixture, gates, demonstration as a visitor. Not a public deployment |
 | Published development secrets in production | the example file claimed production refuses its secrets; only one built-in default was refused. Fixed with a test: the configuration check and the one-time database set-up now refuse each example secret by name. Confirmed in the container: `check-config` exits with the refusals |
 
+Added on 2026-12-19, at `e947668`:
+
+| Check | Result |
+|---|---|
+| Brand and provenance guard (`tests/test_brand.py`, `docs/independence/check_provenance.py`) | pass: 8 tests; 12 commits named in records all present; 92 hash-bound files unchanged, compared against a baseline built from the commit before the rename |
+| All Python test files in `tests/` after the rename | 82 of 82 pass, and `tests/check_pilot.py`, locally. In the last full run the brand guard failed once on a sentence in this document, which was reworded; the guard then passed |
+| Desktop browser tests and the package check (build, manifest, clean install, launch) | pass, locally |
+| Hosted tests (workspace 21, pipeline, backup, launcher, record scorecard) and hosted browser test | pass, locally |
+| Website: file-level tests (16) and browser test at desktop and phone widths | pass, locally |
+| Four-name rehearsal (`hosted/deploy/rehearse-sites.sh`) | pass, 44 of 44 steps, locally, with the proxy's private certificates. Pages then opened in Chromium through the proxy: no console error, the policy blocks nothing the pages need, “Launch Studio” lands on the Studio |
+| Older research-workspace browser walkthroughs (`tests/*.mjs`), on the commit before the rename and after it | two of four pass on both (`workspace_walkthrough`, `published_walkthrough`); **two of four fail on both** (`gene_response`, `research_beta`: a five-minute wait runs out). Same result before and after, so the rename is not the cause; the cause was not investigated further and they are not fixed |
+
 Not run, and not reported as passed:
+
+- Anything on `helioslab.bio`: the name is not registered. No DNS record, public certificate, mail
+  record or firewall was exercised.
+- The repository move.
 
 - Any deployment, any real TLS certificate, any real identity provider.
 - Any test with real data.
@@ -101,8 +139,9 @@ restore are in `hosted/deploy/README.md`.
 
 ## The single most important remaining action
 
-**Create the approved machine and domain in your own provider account, and say what name and contact
-address the public pages should carry.** The host was approved on 2026-12-19, but the development
+**Register `helioslab.bio` and create the approved machine in the company's own accounts, and say what
+contact address the public pages should carry.** Then `docs/independence/DOMAIN-SETUP.md` is the whole
+procedure. The host was approved on 2026-12-19, but the development
 environment has no provider credentials, so it cannot create a machine or register a domain, and it did
 not price one. Needed: one Linux machine (4 vCPU, 8 GB of memory, 80 GB of disk, Docker with the compose
 plugin, ports 80 and 443 open), a domain name with a DNS record pointing at it, an operator name and a
