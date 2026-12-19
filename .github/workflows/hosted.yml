@@ -107,3 +107,5 @@ jobs:
       - name: Stop
         if: always()
         run: sh hosted/deploy/start-dev.sh down
+      - name: Rehearse the first public start (production settings, no sign-in, behind the TLS proxy)
+        run: PYTHON=python sh hosted/deploy/rehearse-public.sh

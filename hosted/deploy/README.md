@@ -126,6 +126,13 @@ price of that one machine plus backup storage, and it cannot grow with traffic.
    refuses to run if anything is unsafe: a development secret, the sign-in fixture, a plain-HTTP base
    address, a gate that is on without its review reference.
 
+   For a demonstration-only instance the file can be generated, with fresh secrets and a backup key
+   (it refuses to overwrite an existing file):
+
+   ```bash
+   python3 new_env.py --domain your.domain.example --operator "Your lab" --contact you@your.domain.example --image helios-hosted:TAG --out production.env
+   ```
+
    Sign-in has two accepted shapes. Leave the three `HELIOS_OIDC_*` settings empty for a
    **demonstration-only** instance: the public synthetic demonstration with no accounts and no lab
    workspaces; real data and contributions must then be off, and the pages say that lab workspaces are

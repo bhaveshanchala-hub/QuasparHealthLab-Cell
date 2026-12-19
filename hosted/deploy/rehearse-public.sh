@@ -25,26 +25,9 @@ if ! docker image inspect "helios-hosted:$commit" >/dev/null 2>&1; then
   rm -rf "$context"
 fi
 mkdir -p "$work" && chmod 700 "$work"
-secret() { "$py" -c "import secrets; print(secrets.token_urlsafe(48))"; }
-umask 077
-cat > "$work/production.env" <<ENV
-HELIOS_ENV=production
-HELIOS_DOMAIN=localhost
-HELIOS_BASE_URL=https://localhost
-HELIOS_IMAGE=helios-hosted:$commit
-HELIOS_SECRET_KEY=$(secret)
-POSTGRES_PASSWORD=$(secret)
-HELIOS_OWNER_PASSWORD=$(secret)
-HELIOS_APP_PASSWORD=$(secret)
-HELIOS_WORKER_PASSWORD=$(secret)
-HELIOS_OPERATOR_PASSWORD=$(secret)
-HELIOS_CONTACT_EMAIL=rehearsal@example.org
-HELIOS_OPERATOR_NAME=Local rehearsal, not a public deployment
-HELIOS_GATE_PUBLIC_DEMO=on
-HELIOS_GATE_REAL_DATA=off
-HELIOS_GATE_CONTRIBUTIONS=off
-HELIOS_GATE_MODEL_PROMOTION=off
-ENV
+rm -f "$work/production.env"
+"$py" "$here/new_env.py" --domain localhost --operator "Local rehearsal, not a public deployment" \
+  --contact rehearsal@example.org --image "helios-hosted:$commit" --out "$work/production.env"
 status=0
 compose run --rm ops python -m hosted.cli check-config
 compose up -d --wait db app worker edge

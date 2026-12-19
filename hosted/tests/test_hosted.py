@@ -174,6 +174,48 @@ class Hosted(unittest.TestCase):
             other.close()
             support.logsafe.set_sink(self.stack.lines.append)
 
+    def test_01aa_the_generated_production_settings_start_a_demonstration_only_instance(self):
+        import tempfile
+        from hosted.deploy import new_env
+        text = new_env.render("helios.example.org", "Example Lab", "helios@example.org", "helios-hosted:abc123")
+        made = dict(line.split("=", 1) for line in text.splitlines() if "=" in line and not line.startswith("#"))
+        made = {k: v.strip('"') for k, v in made.items()}
+        secret_values = [made[name] for name in new_env.SECRETS] + [made["HELIOS_BACKUP_KEY"]]
+        self.assertEqual(len(set(secret_values)), len(secret_values))
+        self.assertTrue(all(len(v) >= 40 for v in secret_values))
+        self.assertNotEqual(text, new_env.render("helios.example.org", "Example Lab", "helios@example.org", "helios-hosted:abc123"))
+        # What the compose file hands the application from these settings.
+        env = dict(made, HELIOS_DB_TLS="internal",
+                   HELIOS_DATABASE_URL=f"postgresql://helios_app:{made['HELIOS_APP_PASSWORD']}@db:5432/helios")
+        settings = config.load(env)
+        self.assertTrue(settings.production)
+        self.assertEqual(settings.public()["gates"], {"public_demo": "on", "real_data": "off", "contributions": "off",
+                                                      "model_promotion": "off"})
+        self.assertFalse(settings.public()["sign_in"])
+        self.assertEqual((settings.operator_name, settings.contact_email, settings.base_url),
+                         ("Example Lab", "helios@example.org", "https://helios.example.org"))
+        from hosted import migrate
+        self.assertEqual(migrate.published_examples(made), [])
+        for bad in (("https://helios.example.org", "Lab", "a@b.org", "i:1"), ("helios.example.org/x", "Lab", "a@b.org", "i:1"),
+                    ("helios.example.org", "", "a@b.org", "i:1"), ("helios.example.org", "Lab", "not an address", "i:1"),
+                    ("helios.example.org", "Lab", "a@b.org", "i:1 --privileged")):
+            with self.assertRaises(ValueError, msg=bad):
+                new_env.render(*bad)
+        with tempfile.TemporaryDirectory() as d:
+            out = str(Path(d) / "production.env")
+            args = ["--domain", "helios.example.org", "--operator", "Example Lab", "--contact", "helios@example.org",
+                    "--image", "helios-hosted:abc123", "--out", out]
+            run = lambda: subprocess.run([sys.executable, "-I", str(Path(new_env.__file__)), *args], capture_output=True, text=True)
+            first = run()
+            self.assertEqual(first.returncode, 0, first.stderr)
+            self.assertEqual(os.stat(out).st_mode & 0o777, 0o600)
+            kept = Path(out).read_text()
+            self.assertNotIn(dict(l.split("=", 1) for l in kept.splitlines() if "=" in l)["HELIOS_SECRET_KEY"], first.stdout)
+            second = run()
+            self.assertEqual(second.returncode, 2)
+            self.assertIn("not overwritten", second.stderr)
+            self.assertEqual(Path(out).read_text(), kept)
+
     def test_01b_the_local_download_link_exists_only_when_the_operator_published_one(self):
         base = dict(HELIOS_DATABASE_URL="postgresql://x/y", HELIOS_SECRET_KEY="k" * 40)
         self.assertEqual(config.problems(config.load(base)), [])
