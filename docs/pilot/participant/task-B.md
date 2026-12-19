@@ -1,7 +1,7 @@
-# QHL pilot — Task B (patient PILOTB)
+# Helios pilot — Task B (patient PILOTB)
 
 You will do **one short task on synthetic (invented) data**. Your coordinator tells you
-**which tool to use** — **QHL** or **your usual workflow** — and starts the timer as you open
+**which tool to use** — **Helios** or **your usual workflow** — and starts the timer as you open
 this sheet. Work on your own. Please do not ask whether an answer is "right": this exercise
 tests the **tool and these instructions**, not you.
 
@@ -18,9 +18,9 @@ by sorting the candidate file's numeric column — keep the assigned order.
 
 ---
 
-## If your coordinator assigned **QHL**
+## If your coordinator assigned **Helios**
 
-1. **Create the case.** In the open QHL window (**Helios Lab · Tumour-vaccine cases**), click **Create a case**.
+1. **Create the case.** In the open Helios window (**Helios Lab · Tumour-vaccine cases**), click **Create a case**.
    - Patient / case code: **PILOTB**
    - Specimen code: **S1**
    - Study mode: choose **Blinded evaluation** (outcomes stay hidden until you freeze).
@@ -48,7 +48,7 @@ notes — your choice):
 2. Using the observations file, match each response to its candidate **by ID**, keeping every
    candidate in its assigned position. A blank response means **unknown**.
 3. Save your final result in your usual tool. Show the coordinator this record,
-   just as you would show the downloaded record in QHL.
+   just as you would show the downloaded record in Helios.
 
 ---
 

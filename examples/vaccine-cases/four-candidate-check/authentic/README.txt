@@ -1,4 +1,4 @@
-QHL | Four-candidate browser regression
+Helios | Four-candidate browser regression
 All identifiers, numbers and responses are invented for software testing.
 Source reviewed: QuasparHealthLab-Cell PR 30, commit bfc4d8b32c99758c8adb3baa9ad652cb71a7301a.
 

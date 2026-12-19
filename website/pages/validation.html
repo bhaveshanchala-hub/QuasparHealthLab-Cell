@@ -1,0 +1,94 @@
+<!--{"path": "/validation/", "nav": "validation", "title": "Scientific validation — Helios Lab", "description": "What has been measured about Helios Studio, what has not, and the results that did not go our way."}-->
+<article class="page">
+<header>
+  <p class="eyebrow">Scientific validation</p>
+  <h1>What has been measured, and what has not.</h1>
+  <p class="lede">Three scorecards, kept apart. They answer different questions, so they are never combined into one percentage.</p>
+</header>
+<div class="wideprose">
+<div class="scroll"><table>
+<tr><th>Scorecard</th><th>Question</th><th>Status</th></tr>
+<tr><td><strong>1. Record correctness</strong></td><td>Does the application show, save, export and keep exactly what it was given?</td><td><strong>Measured.</strong> 0 defects in 50,973 checks, after one defect was found and fixed.</td></tr>
+<tr><td><strong>2. Literature search</strong></td><td>Does a search return the passages a researcher would judge relevant, and decline when the library is inadequate?</td><td><strong>Not measured.</strong> No researcher-reviewed answer key exists.</td></tr>
+<tr><td><strong>3. Target order</strong></td><td>Does the order of targets predict which targets produce a response?</td><td><strong>Binding only.</strong> The one learned model evaluated missed its registered bar.</td></tr>
+</table></div>
+<div class="in">
+
+<h2>1. Record correctness</h2>
+<p>A scorecard writes candidate tables from a seeded generator and, by rules written independently of the application, writes down what must be shown for each. It then drives the application and compares every answer: cases of 1 to 1,000 targets, both binding scales, ties, values exactly at the threshold, missing values, refused tables, saved drafts, exports and a restart.</p>
+</div>
+<div class="scroll"><table>
+<tr><th>Where</th><th class="n">Checks</th><th class="n">Defects</th></tr>
+<tr><td>Application on your own computer</td><td class="n">23,790</td><td class="n">0</td></tr>
+<tr><td>Hosted workspace, through its real interface, two labs holding identical codes</td><td class="n">27,183</td><td class="n">0</td></tr>
+<tr><td><strong>Total</strong></td><td class="n"><strong>50,973</strong></td><td class="n"><strong>0</strong></td></tr>
+</table></div>
+<div class="in">
+<h3>The defect it found</h3>
+<p>On its first run the scorecard reported 74 defects in 19,264 checks, all with one cause. Of two equally strong binders, the later row of a file could be placed first when only some rows carried assay results, and at the edge of the starting set that decided which target started a draft. It was a real error in what researchers were shown. It is fixed, with regression tests that fail before the fix and pass after it. Orders that were already frozen are kept as frozen.</p>
+<h3>What this does not cover</h3>
+<p>Every table is synthetic. A real export from a laboratory system may contain shapes these tables do not. The scorecard can fail: a test plants four faults and requires each to be counted.</p>
+
+<h2>2. Literature search</h2>
+<p>Not measured, and not estimated: recall, rank of the first relevant passage, whether the cited paper supports the stated claim, false answers, and whether the search declines when it should. Each needs judgements by people. Questions with a researcher-reviewed key: 0. Keys written by a model: 0.</p>
+<p>The statements in the library were drafted and checked by two automated readers when it was built. That is not expert review.</p>
+<p>What software alone can check is consistency, not accuracy:</p>
+</div>
+<div class="scroll"><table>
+<tr><th>Consistency check, on questions written by the developers</th><th class="n">Result</th></tr>
+<tr><td>Returned passages that carry a DOI, PMID or database identifier</td><td class="n">51 of 51</td></tr>
+<tr><td>On-topic questions answered / off-topic questions declined</td><td class="n">10 of 10 / 10 of 10</td></tr>
+<tr><td>Repeated searches that gave an identical answer</td><td class="n">96 of 96</td></tr>
+<tr><td>Weight of retrieved text in the order of targets</td><td class="n">0</td></tr>
+</table></div>
+<div class="in">
+<p>One display behaviour was found and corrected. Asked “which studies report the opposite?”, the search used to list negative findings whose own match to the question was below the library's floor: 227 of 264 passages shown across 48 probe questions. Each passage must now clear the floor itself, and that count is 0 of 37. This removes a behaviour that contradicted the library's own rule. It is not a measured gain in accuracy.</p>
+
+<h2>3. Target order</h2>
+<p>The default is the binding value the researcher supplies. On a clean install no learned model is present, and in 12 of 12 test cases the order was unchanged after every column except binding was redrawn.</p>
+<p>One learned ranking model has been evaluated, once, on held-out patients from an independent published cohort:</p>
+</div>
+<div class="scroll"><table>
+<tr><th></th><th class="n">Patients with a responding target in the top three, of 80</th></tr>
+<tr><td>Learned ranking model</td><td class="n">22</td></tr>
+<tr><td>Binding only</td><td class="n">20</td></tr>
+<tr><td>Difference</td><td class="n">+2.5 percentage points</td></tr>
+<tr><td>Paired 95% interval</td><td class="n">−2.5 to +7.5</td></tr>
+<tr><td>Registered bar</td><td class="n"><strong>not met</strong></td></tr>
+</table></div>
+<div class="in">
+<p>Binding stays the default. For any new model the status is insufficient data: eligible contributed outcomes received, 0.</p>
+
+<h2>Speed</h2>
+<p>Measured on one shared four-processor machine that also ran the load generator, with synthetic cases, once before optimisation and three times after. Milliseconds at the 95th percentile, ten simultaneous users, a 20-target case.</p>
+</div>
+<div class="scroll"><table>
+<tr><th>Goal</th><th class="n">Limit</th><th class="n">Before</th><th class="n">After, three runs</th><th></th></tr>
+<tr><td>Open a case</td><td class="n">300</td><td class="n">98</td><td class="n">65 · 91 · 69</td><td>met</td></tr>
+<tr><td>Literature search</td><td class="n">300</td><td class="n">100</td><td class="n">69 · 101 · 48</td><td>met</td></tr>
+<tr><td>Save a draft</td><td class="n">500</td><td class="n">256</td><td class="n">94 · 202 · 72</td><td>met</td></tr>
+<tr><td>Draft edit to visible evidence, in the browser</td><td class="n">100</td><td class="n">not measured</td><td class="n">32 · 39 · 30</td><td>met</td></tr>
+<tr><td>Import to a usable table, in the browser</td><td class="n">2,000</td><td class="n">not measured</td><td class="n">208 · 348 · 229</td><td>met</td></tr>
+<tr><td>Incorrect, stale or cross-lab answers</td><td class="n">0</td><td class="n">0</td><td class="n">0 · 0 · 0</td><td>met</td></tr>
+</table></div>
+<div class="in">
+<ul>
+<li><strong>With one user the gains repeat.</strong> Saving a 20-target draft went from 74 to 16–19 ms at the median, and the first open of a 1,000-target case from 1.0 s to about 0.12 s.</li>
+<li><strong>With ten users no improvement is claimed.</strong> Runs of the same code differed by three to six times at the median. The cause was found; two attempted fixes did not help and were not kept.</li>
+<li><strong>Import got slower</strong>, by 17% to 44% for a 1,000-target case, because work moved from first open to import. Import plus first open together is faster in every run.</li>
+<li><strong>Two goals are missed at 1,000 targets:</strong> a draft edit takes 0.16–0.28 s to show, and import takes 2.3–3.4 s when ten others are working.</li>
+</ul>
+<p>These figures come from a test machine. No public deployment has been measured.</p>
+
+<h2>Not measured at all</h2>
+<p>No researcher has used this version in a study. Time to review a case, the accuracy a researcher achieves with it, and any improvement over a manual workflow are unmeasured. The eight-person study protocol is written, unregistered and not run.</p>
+<p>Not claimed anywhere: a probability of response, a treatment recommendation, tumor simulation or vaccine efficacy.</p>
+
+<h2>Check it yourself</h2>
+<p>Each figure on this page comes from a result file produced by a command in the source, and each command refuses to write over an existing result.</p>
+<pre><code>python src/studio_scorecard.py records --out NEW_DIR
+python src/studio_scorecard.py retrieval --out NEW_DIR
+python src/studio_scorecard.py ranking --out NEW_DIR
+python -m hosted.bench.records --out NEW_DIR</code></pre>
+</div></div>
+</article>

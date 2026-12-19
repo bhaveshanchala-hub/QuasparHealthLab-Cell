@@ -1,4 +1,4 @@
-"""Run from the QHL repository root with Python 3.12 and NumPy.
+"""Run from the Helios repository root with Python 3.12 and NumPy.
     python -I /path/to/check_pilot.py
 Only synthetic cases in fresh temporary directories are read or written.
 """
@@ -11,7 +11,7 @@ import unittest
 ROOT = Path.cwd()
 FX = ROOT / 'examples/vaccine-cases/four-candidate-check/authentic'
 if not (FX / 'candidates.csv').exists():
-    raise SystemExit('Run from the QuasparHealthLab-Cell checkout with the authentic synthetic fixtures.')
+    raise SystemExit('Run from the repository checkout with the authentic synthetic fixtures.')
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / 'src'))
 import vaccine_case as vc

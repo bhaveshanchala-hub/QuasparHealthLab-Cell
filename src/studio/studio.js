@@ -339,7 +339,7 @@ function clean(){
 function home(){
  data=null;rows=[];dirty=false;clean();
  $('case').hidden=true;$('case').innerHTML=$('actions').innerHTML=$('crumb').innerHTML='';$('home').hidden=false;
- document.title='Helios · Vaccine Studio';setLocation();drawList($('cases'));host.onHome?.();
+ document.title='Helios Studio';setLocation();drawList($('cases'));host.onHome?.();
 }
 function activate(payload){
  data=payload;filter='all';query='';dirty=false;
@@ -353,7 +353,7 @@ function activate(payload){
  $('home').hidden=true;$('case').hidden=false;
  $('crumb').innerHTML=`${icon('right',14)}<span class="cut">${esc(m.patient)}</span>`;
  $('actions').innerHTML=ib('versions','Saved versions','history')+btn('export','Export','download','outline');
- document.title=pretty(m)+' · Helios';clean();setLocation();
+ document.title=pretty(m)+' · Helios Studio';clean();setLocation();
  const meta=[m.origin==='synthetic_demo'?'CASE01':m.tumour_type,m.specimen&&m.origin!=='synthetic_demo'?m.specimen:'',rows.length+' candidate'+(rows.length===1?'':'s')].filter(Boolean);
  $('case').innerHTML=`<div class="caseHeading">
  <div class="hrow"><h1>${esc(pretty(m))}</h1>${m.synthetic?'<span class="badge">Synthetic</span>':''}</div>

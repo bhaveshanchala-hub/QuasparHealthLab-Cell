@@ -1,10 +1,10 @@
-# QHL pilot — answer key (COORDINATOR ONLY)
+# Helios pilot — answer key (COORDINATOR ONLY)
 
 > **Never show this page to a participant.** It reveals the expected results. The participant
 > task cards ([task-A](../participant/task-A.md), [task-B](../participant/task-B.md)) and the
 > candidate files contain **no answers** by design.
 
-Score each participant's **own recorded order** in QHL. Other displayed methods can give
+Score each participant's **own recorded order** in Helios. Other displayed methods can give
 different answers; use the recorded-order row. Both tasks deliberately shuffle the CSV rows and
 use an assigned order that is **not** a sort by the invented `predicted_binding_nm` column, so a
 participant who silently re-sorts will not match. The first three positions stay fixed even when

@@ -177,7 +177,7 @@ class SyntheticExample(unittest.TestCase):
             self.assertIsNotNone(side["measured"]["value"])
             for p in side["predictions"]:
                 self.assertEqual(p["status"], "withheld")
-                self.assertIn("no qhl model for this structure", p["reason"].casefold())
+                self.assertIn("no helios model for this structure", p["reason"].casefold())
         self.assertIsNotNone(v["difference"]["measured"])
         self.assertTrue(all(d is None for d in v["difference"]["predictions"].values()))
 
@@ -247,7 +247,7 @@ class ResearchWeightsWithoutStructures(unittest.TestCase):
             for p in side["predictions"]:
                 self.assertEqual(p["status"], "withheld")
                 self.assertIn("python src/prism_loader.py load", p["reason"])
-                self.assertNotIn("No QHL model for this structure", p["reason"])
+                self.assertNotIn("No Helios model for this structure", p["reason"])
 
 
 class Routes(unittest.TestCase):

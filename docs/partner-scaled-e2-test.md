@@ -30,9 +30,9 @@ beside the seven-drug partner study; that study's frozen bundle is unchanged.
 
 ## Order of exchange
 
-1. **Inputs.** The partner sends the three input files. QHL reports which rows
+1. **Inputs.** The partner sends the three input files. Helios reports which rows
    are supported and why any are not.
-2. **Predictions and receipt.** QHL sends predictions of scaled E2, E2, E1 and
+2. **Predictions and receipt.** Helios sends predictions of scaled E2, E2, E1 and
    E0 with their SHA-256. The partner acknowledges the digest somewhere with an
    independent timestamp before releasing any outcome.
 3. **Outcomes and score.** The partner sends `outcomes.csv`, or scores locally.

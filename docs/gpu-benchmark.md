@@ -1,7 +1,7 @@
 # One-hour GPU benchmark of the profile-level trainer
 
 The profile-level stage of `cycle-response-1` (`src/cycle_pretrain.py`) is the
-unit QHL scales: a denoising autoencoder trained on single-cell RNA profiles
+unit Helios scales: a denoising autoencoder trained on single-cell RNA profiles
 streamed from the public release in bounded chunks. It has run on CPU only
 (numbers below). This page is the setup for one GPU measurement. **Nothing here
 has been run on a GPU; every GPU time and cost on this page is a projection

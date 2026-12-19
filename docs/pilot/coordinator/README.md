@@ -1,4 +1,4 @@
-# QHL four-person usability pilot — coordinator master
+# Helios four-person usability pilot — coordinator master
 
 **Coordinator only. Never put any file in this folder on a participant's screen** — the
 [answer key](answer-key.md) and [scoring guide](scoring-guide.md) reveal the expected results.
@@ -6,12 +6,12 @@
 ## What this pilot can and cannot show
 
 It asks whether a researcher can **preserve an assigned candidate order** and **correctly
-interpret incomplete synthetic observations** without coaching, with **QHL** compared against
+interpret incomplete synthetic observations** without coaching, with **Helios** compared against
 **each person's usual workflow**. It measures documentation and interpretation usability on a
 small sample. It **cannot** establish predictive accuracy, clinical benefit, efficiency at
 scale, or the quality of literature retrieval.
 
-> **Research use only; not a treatment recommendation.** QHL claims no clinical effectiveness,
+> **Research use only; not a treatment recommendation.** Helios claims no clinical effectiveness,
 > personalized-vaccine efficacy, or predictive superiority. Its one head-to-head predictive
 > test (Zhao et al. 2026, held-out) was a **negative result** — the learned ranking did not
 > beat binding-affinity ranking, so binding-affinity ranking remains the default.
@@ -20,14 +20,14 @@ scale, or the quality of literature retrieval.
 
 Two synthetic tasks of comparable shape (four candidates, one unmeasured response each):
 **Task A (PILOTA)** and **Task B (PILOTB)**. Each participant does **both** tasks — one with
-QHL, one with their usual workflow — with task and tool order counterbalanced:
+Helios, one with their usual workflow — with task and tool order counterbalanced:
 
 | Participant | Period 1 | Period 2 |
 |---|---|---|
-| P1 | Task A · usual workflow | Task B · QHL |
-| P2 | Task B · QHL | Task A · usual workflow |
-| P3 | Task B · usual workflow | Task A · QHL |
-| P4 | Task A · QHL | Task B · usual workflow |
+| P1 | Task A · usual workflow | Task B · Helios |
+| P2 | Task B · Helios | Task A · usual workflow |
+| P3 | Task B · usual workflow | Task A · Helios |
+| P4 | Task A · Helios | Task B · usual workflow |
 
 Assign participants in enrollment order. This balances task and tool across periods so a
 simple A-vs-B or QHL-vs-usual difference is not confounded by order.
@@ -54,7 +54,7 @@ Give **one task card at a time** — never the next card, and never anything in 
 - Task B → [`participant/task-B.md`](../participant/task-B.md) + `examples/vaccine-cases/pilot-tasks/task-B/candidates.csv`
 
 **Release the observations only after the order is saved.** Start the timer as the participant
-opens the card. When they show you the saved/frozen order (and, for QHL, its SHA-256), **pause
+opens the card. When they show you the saved/frozen order (and, for Helios, its SHA-256), **pause
 timing, keep a fixed copy of that order**, and only then hand over the matching observations
 file:
 

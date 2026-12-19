@@ -1,0 +1,44 @@
+<!--{"path": "/docs/", "nav": "docs", "title": "Documentation — Helios Studio", "description": "How to start with Helios Studio: the three ways to work, your first case, and where to read more."}-->
+<article class="page">
+<header>
+  <p class="eyebrow">Documentation</p>
+  <h1>Getting started</h1>
+  <p class="lede">Helios Studio reviews the candidate vaccine targets of one tumor. This page takes you from nothing to a first case.</p>
+</header>
+<div class="docnav" aria-label="Documentation"><a href="{{docs}}/" aria-current="page">Getting started</a><a href="{{docs}}/formats/">File formats</a><a href="{{docs}}/local/">On your computer</a><a href="{{docs}}/hosting/">Hosting</a><a href="{{docs}}/api/">Status and API</a></div>
+<div class="prose">
+
+<h2>1. Choose where to work</h2>
+<ul>
+<li><strong>Public demonstration.</strong> No account. Synthetic cases only, held in a temporary area tied to your browser and cleared after an hour without use. <!--if has_app--><a href="{{app}}">Open the Studio</a>.<!--else-->It opens with the public beta.<!--end--></li>
+<li><strong><a href="{{docs}}/local/">On your own computer.</a></strong> The same Studio as a private application. Files never leave the machine.</li>
+<li><strong>Hosted lab workspace.</strong> One lab's private workspace behind its institution's sign-in. Not open yet.</li>
+</ul>
+<p>The sidebar always states where you are working: “Public demonstration”, “Local workspace · On this computer”, or “Hosted workspace” with your lab's name.</p>
+
+<h2>2. Open a first case</h2>
+<ol>
+<li>On the Studio's first screen choose <strong>Try a sample case</strong>. It opens a synthetic melanoma case with 20 candidate targets.</li>
+<li>Read the evidence table. Each row is a target, and each evidence column is yes, no or unknown.</li>
+<li>Three confident binders start the draft. Add or remove targets and watch what the change gains and loses.</li>
+<li>Choose <strong>Ask the literature</strong> and type a question. Passages come back with their citations, or the Studio says it found nothing adequate.</li>
+<li>Save the draft and export the record.</li>
+</ol>
+
+<h2>3. Bring your own table</h2>
+<p>Download the <a href="{{assets}}/template.csv">candidate template</a> or the <a href="{{assets}}/sample-candidates.csv">synthetic sample file</a>, and read <a href="{{docs}}/formats/">File formats</a>. One case is one coded patient and one coded specimen, with at most 1,000 targets and 5 MB per upload.</p>
+<div class="callout"><strong>Use codes, not identities.</strong> The Studio refuses tables containing obvious identifiers such as a name, an email address, a calendar date or a raw sequence. Those are pattern checks. They cannot establish that a file is de-identified. That remains your responsibility, under your institution's rules.</div>
+
+<h2>How to read the order</h2>
+<p>The starting order is the binding value you supplied, strongest first, on one scale per case. A target counts as a confident binder at or below 500 nM, or at or below a percentile rank of 2. Ties keep the order of your file. A target with no binding value goes last. If nothing qualifies, the starting set is empty and the Studio says so.</p>
+<p>No learned model takes part. <a href="{{site}}/validation/">Scientific validation</a> explains why.</p>
+
+<h2>Limits to keep in mind</h2>
+<ul>
+<li>For research use only. It is not a medical device.</li>
+<li>It gives no probability of response and no treatment recommendation.</li>
+<li>A passage that matches your question is not proof that a finding applies to your case.</li>
+<li>A T-cell response in an assay is not evidence of clinical benefit.</li>
+</ul>
+</div>
+</article>

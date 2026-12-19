@@ -2,7 +2,7 @@
 
 A page that runs on your own machine. You give it a drug, your samples and a
 plate map; it shows what you uploaded, what was measured, and what the saved
-QHL models predict where they have evidence. It is a research prototype. It
+Helios models predict where they have evidence. It is a research prototype. It
 describes assay response in laboratory samples and gives no treatment
 recommendation for any patient.
 
@@ -61,7 +61,7 @@ of your own.
 
 1. **Drug.** The list holds this session's drugs (viability) and the Tahoe-100M
    drugs on this machine (RNA-defined cycling fraction). The drug's structure,
-   its match to a QHL model, the local ChEMBL 37 evidence (if that index is
+   its match to a Helios model, the local ChEMBL 37 evidence (if that index is
    built) and any literature records are shown.
 2. **Two cell models at one dose.** Choose the endpoint (if the drug has
    both), the dose, and cell models A and B. A requested cell model that is

@@ -13,7 +13,7 @@ prerequisite. The first launch creates `.venv` and installs `numpy==1.26.4`;
 after that the application runs with no network connection.
 
 The browser opens `http://127.0.0.1:8787/vaccine-cases`. Cases are kept in
-`qhl-pilot/Studio` under your home folder.
+`Helios/Studio` under your home folder. (A `qhl-pilot/Studio` folder made by an earlier version keeps being used where it is.)
 
 ## What it does
 

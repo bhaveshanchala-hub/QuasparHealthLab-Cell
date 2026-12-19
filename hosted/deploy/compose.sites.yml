@@ -1,0 +1,16 @@
+# The four-name layout: website, Studio, status address and documentation behind one proxy.
+#
+#   docker compose --env-file production.env -f compose.yml -f compose.sites.yml --profile edge up -d --wait
+#
+# Needs HELIOS_SITE_DOMAIN, HELIOS_API_DOMAIN and HELIOS_DOCS_DOMAIN in the settings file (new_env.py
+# --site-domain writes them) and the built website in ./site (or the directory HELIOS_SITE_DIR names).
+services:
+  edge:
+    environment:
+      HELIOS_DOMAIN: "${HELIOS_DOMAIN:?set HELIOS_DOMAIN to the Studio's name}"
+      HELIOS_SITE_DOMAIN: "${HELIOS_SITE_DOMAIN:?set HELIOS_SITE_DOMAIN to the website's name}"
+      HELIOS_API_DOMAIN: "${HELIOS_API_DOMAIN:?set HELIOS_API_DOMAIN to the status address}"
+      HELIOS_DOCS_DOMAIN: "${HELIOS_DOCS_DOMAIN:?set HELIOS_DOCS_DOMAIN to the documentation's name}"
+    volumes:
+      - "./Caddyfile.sites:/etc/caddy/Caddyfile:ro"
+      - "${HELIOS_SITE_DIR:-./site}:/srv/site:ro"

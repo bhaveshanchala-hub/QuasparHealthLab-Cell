@@ -469,8 +469,9 @@ def model_digest(ctx, model):
 # ---------------------------------------------------------------------------------------------------- run
 
 def human_keys_required():
-    """Environment switch: QHL_REQUIRE_HUMAN_KEYS=1 (it can only strengthen the recorded policy)."""
-    return os.environ.get("QHL_REQUIRE_HUMAN_KEYS", "") == "1"
+    """Environment switch: QHL_REQUIRE_HUMAN_KEYS=1 (it can only strengthen the recorded policy).
+    HELIOS_REQUIRE_HUMAN_KEYS=1 is the same switch under the current name; either one turns it on."""
+    return "1" in (os.environ.get("QHL_REQUIRE_HUMAN_KEYS", ""), os.environ.get("HELIOS_REQUIRE_HUMAN_KEYS", ""))
 
 
 def manifest_path(ctx):

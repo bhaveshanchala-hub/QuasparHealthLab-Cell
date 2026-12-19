@@ -11,8 +11,8 @@ For a chosen compound, dose and cell line it shows:
   missing;
 - the benchmark verdict, so the evidence stays readable whether or not the model improved.
 
-A published measurement that QHL retrieved is labelled "Previously published measurement": it is not a Tahoe
-measurement and not a QHL prediction.
+A published measurement that Helios retrieved is labelled "Previously published measurement": it is not a Tahoe
+measurement and not a Helios prediction.
 
 Data come from this machine only: after ``python src/literature_benchmark.py run`` the view reads
 ``.data-cache/literature-evidence-1``; in a fresh clone it shows the committed worked example

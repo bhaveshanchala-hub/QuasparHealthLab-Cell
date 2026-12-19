@@ -34,7 +34,8 @@ Use one coded patient, one specimen and one row per candidate. The file guide
 explains each field. Do not include personal identifiers in files or notes.
 No raw sequence files or patient reports. This local service has no login.
 Use a trusted computer. Coded cases are kept in your home folder under
-qhl-pilot/Studio. Older participant folders are left alone.
+Helios/Studio. A folder from an earlier version (qhl-pilot/Studio) keeps
+being used where it is.
 
 The starting set uses up to three supplied binding estimates, lowest nM
 first. With no estimates the draft starts empty. The measurements on screen

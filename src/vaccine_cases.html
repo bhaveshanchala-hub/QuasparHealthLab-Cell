@@ -70,7 +70,7 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
 <main id="main">
   <section id="welcome" hidden>
     <h1>Which three vaccine candidates are best supported for this tumour?</h1>
-    <p>For one patient's tumour, QHL lays out each candidate against four questions — is it expressed, is it displayed on the cell surface, was it recognized by T cells <b>before</b> vaccination, and was a response newly detected or increased <b>after</b> vaccination — and shows the patient, specimen, time point, assay and source behind every answer. Where per-candidate pretreatment inputs exist, it also compares a QHL recognition shortlist with the standard binding-only shortlist at a budget of three.</p>
+    <p>For one patient's tumour, Helios lays out each candidate against four questions — is it expressed, is it displayed on the cell surface, was it recognized by T cells <b>before</b> vaccination, and was a response newly detected or increased <b>after</b> vaccination — and shows the patient, specimen, time point, assay and source behind every answer. Where per-candidate pretreatment inputs exist, it also compares a Helios recognition shortlist with the standard binding-only shortlist at a budget of three.</p>
     <div class="welcome">
       <div class="panel"><h2>Open a real published example</h2><p>A coded tumour-vaccine case reconstructed from a published study: full source-linked evidence for the first three questions. The after-vaccination question stays <b>unknown</b> for these, because they carry no paired pre/post assay.</p><p class="fine">Pick one from the list on the left.</p></div>
       <div class="panel"><h2>Try the synthetic demo</h2><p>One clearly-<b>synthetic</b> case (invented data) that exercises the whole path, including the numerical shortlist comparison, with no licensed data. Every screen and export says SYNTHETIC.</p><button class="primary big" id="go-demo" type="button">Open the synthetic demo</button></div>
@@ -242,7 +242,7 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
 
     <div class="panel" id="p-import">
       <h2>Import evidence (coded)</h2>
-      <p class="fine">Each file is one coded input for this patient. QHL accepts both <b>CSV</b> and <b>JSON</b> — download a documented template, fill it with coded ids (no patient-identifying text) and upload it. A successful upload does <b>not</b> mean analysis succeeded — open the evidence matrix below to see what was actually interpretable, and which rows were refused and why.</p>
+      <p class="fine">Each file is one coded input for this patient. Helios accepts both <b>CSV</b> and <b>JSON</b> — download a documented template, fill it with coded ids (no patient-identifying text) and upload it. A successful upload does <b>not</b> mean analysis succeeded — open the evidence matrix below to see what was actually interpretable, and which rows were refused and why.</p>
       <div class="tiles" id="import-tiles"></div>
       <div class="bar" style="margin-top:8px">
         <label class="plain">Tumour RNA (rna)<input type="file" id="u-rna" accept=".json,.csv,application/json,text/csv" hidden></label>
@@ -271,7 +271,7 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
     </div>
 
     <div class="panel" id="p-shortlist">
-      <h2>Shortlist: QHL recognition ranking vs binding only</h2>
+      <h2>Shortlist: Helios recognition ranking vs binding only</h2>
       <div id="coverage-body" class="fine" style="margin-bottom:8px"></div>
       <div id="shortlist-body"></div>
     </div>
@@ -421,7 +421,7 @@ function renderOverview(v){
   const steps=[
     ["Candidates imported",imported],
     ["Evidence read",imported],
-    ["Shortlist (QHL vs binding)",hasShortlist],
+    ["Shortlist (Helios vs binding)",hasShortlist],
     ["Your ranking recorded",recorded],
     ["Ranking frozen",frozen],
     ["Outcomes imported",outcomes],
@@ -701,17 +701,17 @@ function renderShortlist(v){
     `<p class="fine"><b>Model:</b> <span class="mono">${esc(s.model_version)}</span>${s.model_is_synthetic?' <span class="tag syn">synthetic</span>':' <span class="tag ok">real</span>'}${s.training_cohort?` · trained on ${esc(s.training_cohort)}`:(s.model_source?` · trained on ${esc(s.model_source)}`:"")} · inputs: ${(s.input_measurements_used||[]).map(esc).join(", ")} · budget ${s.budget}</p>`+
     rejHtml+
     `<div class="tiles"><div class="tile"><div class="v mono">${(s.binding_baseline_top3||[]).map(esc).join(", ")||"–"}</div><div class="k">Binding-only top 3</div></div>`+
-    `<div class="tile"><div class="v mono">${(s.qhl_top3||[]).map(esc).join(", ")||"–"}</div><div class="k">QHL recognition top 3</div></div></div>`;
+    `<div class="tile"><div class="v mono">${(s.qhl_top3||[]).map(esc).join(", ")||"–"}</div><div class="k">Helios recognition top 3</div></div></div>`;
   const movedIn=s.moved_into_top3_under_qhl||[],movedOut=s.moved_out_of_top3_under_qhl||[];
   if(movedIn.length||movedOut.length){
-    h+=`<div class="moverow">`+movedIn.map(c=>`<span class="chip in">↑ ${esc(c)} into top 3 under QHL</span>`).join("")+
-      movedOut.map(c=>`<span class="chip out">↓ ${esc(c)} out of top 3 under QHL</span>`).join("")+`</div>`;
+    h+=`<div class="moverow">`+movedIn.map(c=>`<span class="chip in">↑ ${esc(c)} into top 3 under Helios</span>`).join("")+
+      movedOut.map(c=>`<span class="chip out">↓ ${esc(c)} out of top 3 under Helios</span>`).join("")+`</div>`;
   }else h+=`<p class="fine">The two shortlists are identical here.</p>`;
   const f=s.factors_that_changed_the_order||[];
-  if(f.length)h+=`<h3>Factors behind the QHL order (averaged over the picks)</h3><div class="scroll"><table><thead><tr><th>Input</th><th>Weight</th><th>Avg standardized contribution</th></tr></thead><tbody>`+
+  if(f.length)h+=`<h3>Factors behind the Helios order (averaged over the picks)</h3><div class="scroll"><table><thead><tr><th>Input</th><th>Weight</th><th>Avg standardized contribution</th></tr></thead><tbody>`+
     f.map(x=>`<tr><td class="mono">${esc(x.feature)}</td><td class="mono">${esc(x.weight)}</td><td class="mono">${esc(x.avg_standardized_contribution)}</td></tr>`).join("")+`</tbody></table></div>`;
   const pc=s.per_candidate||[];
-  if(pc.length)h+=`<details><summary>Per-candidate ranking scores (${pc.length})</summary><div class="scroll"><table><thead><tr><th>Candidate</th><th>Confident binder?</th><th>Binding score</th><th>QHL recognition score</th><th>Binding top 3</th><th>QHL top 3</th></tr></thead><tbody>`+
+  if(pc.length)h+=`<details><summary>Per-candidate ranking scores (${pc.length})</summary><div class="scroll"><table><thead><tr><th>Candidate</th><th>Confident binder?</th><th>Binding score</th><th>Helios recognition score</th><th>Binding top 3</th><th>Helios top 3</th></tr></thead><tbody>`+
     pc.map(r=>`<tr><td class="mono">${esc(r.candidate_id)}</td><td>${r.is_confident_binder?"yes":"no"}</td><td class="mono">${esc(r.binding_score)}</td><td class="mono">${esc(r.qhl_recognition_rank_score)}</td><td>${r.in_binding_top3?"✓":""}</td><td>${r.in_qhl_top3?"✓":""}</td></tr>`).join("")+`</tbody></table></div></details>`;
   const cards=s.retrieval_cards||{};const keys=Object.keys(cards);
   if(keys.length)h+=`<details><summary>Retrieved prior-recognition evidence (${keys.length})</summary>`+
@@ -730,7 +730,7 @@ function renderLock(v){
     const k=v.lock;
     b.innerHTML=`<div class="okbox"><b>Locked.</b> Picks frozen by content hash.</div>`+
       `<div class="tiles"><div class="tile"><div class="v mono">${(k.picks.binding_baseline_top3||[]).map(esc).join(", ")}</div><div class="k">binding-only top 3</div></div>`+
-      `<div class="tile"><div class="v mono">${(k.picks.qhl_top3||[]).map(esc).join(", ")}</div><div class="k">QHL top 3</div></div></div>`+
+      `<div class="tile"><div class="v mono">${(k.picks.qhl_top3||[]).map(esc).join(", ")}</div><div class="k">Helios top 3</div></div></div>`+
       `<p class="fine">Picks SHA-256: <span class="mono">${esc(k.picks_sha256)}</span> · model <span class="mono">${esc(k.picks.model_version)}</span>${k.synthetic?' · <span class="tag syn">synthetic</span>':""}</p>`+
       `<p class="fine">${esc(k.note)}</p>`;
     return;

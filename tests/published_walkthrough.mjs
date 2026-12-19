@@ -79,7 +79,7 @@ let failed = false;
 let stage = "before import";
 try {
   const started = Date.now();
-  while (!serverLog.includes("QHL experiment workspace")) {
+  while (!serverLog.includes("Helios experiment workspace")) {
     if (server.exitCode !== null) throw new Error("the server stopped: " + serverLog);
     if (Date.now() - started > WAIT) throw new Error("the server did not start: " + serverLog);
     await new Promise(resolve => setTimeout(resolve, 200));
@@ -193,7 +193,7 @@ try {
     check("2: controls, replicates and the absence of a collapsed source value are explained",
       q2.includes("DMSO wells (tag NC-1)") && q2.includes("blank wells") && q2.includes("median across plates") && q2.includes("nothing here is a collapsed value"));
 
-    // 3. What did QHL predict?
+    // 3. What did Helios predict?
     const statuses = await page.$$eval("#q3-table tr[data-q3-model]", rows => rows.map(r => r.dataset.status || "measured"));
     if (weights) {
       let same = true;

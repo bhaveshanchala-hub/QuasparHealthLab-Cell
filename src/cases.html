@@ -49,15 +49,15 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
 </aside>
 <main id="main">
   <section id="welcome" hidden>
-    <h1>Can QHL evaluate your planned screen?</h1>
-    <p>Describe a planned tumour-model screen of 10 compounds. QHL checks whether it can be used to compare two ways of picking 3 of the 10: one from compound and dose alone, one that also uses each model's untreated tumour RNA. If it qualifies, QHL locks its picks before you run anything, you keep a receipt, and the comparison is scored once against the registered plan.</p>
+    <h1>Can Helios evaluate your planned screen?</h1>
+    <p>Describe a planned tumour-model screen of 10 compounds. Helios checks whether it can be used to compare two ways of picking 3 of the 10: one from compound and dose alone, one that also uses each model's untreated tumour RNA. If it qualifies, Helios locks its picks before you run anything, you keep a receipt, and the comparison is scored once against the registered plan.</p>
     <div class="welcome">
       <div class="panel"><h2>Try an example</h2><p>Walk through one complete <b>synthetic</b> case: check, picks, receipt, release, result. Nothing in it is real, and every screen and export says so.</p><button class="primary big" id="go-example" type="button">Try an example</button></div>
       <div class="panel" id="w-create"><h2>Create a case</h2><p>Enter your own screen. You need three coded metadata files: models, the planned compound panel, and the header line of the planned RNA profile. No names, no outcomes.</p><button class="primary big" id="go-create" type="button">Create a case</button></div>
       <div class="panel" id="w-import" hidden><h2 id="w-import-h">Import a file</h2><p id="w-import-p"></p><label class="primary big" style="display:inline-block">Import a file<input type="file" id="u-import-welcome" accept=".zip,application/zip" hidden></label></div>
     </div>
     <div class="panel" id="w-site"><h2>Two installs: a laboratory and the Helios coordinator</h2>
-      <p>For a study, the laboratory and the coordinator each run their own copy of this app on their own computer. They share no folder: each install tells its operator which file to send next and which file to import. The laboratory's install never receives QHL's picks before the result exists.</p>
+      <p>For a study, the laboratory and the coordinator each run their own copy of this app on their own computer. They share no folder: each install tells its operator which file to send next and which file to import. The laboratory's install never receives Helios's picks before the result exists.</p>
       <div class="bar"><button class="plain" id="site-lab" type="button">This is the laboratory's install</button><button class="plain" id="site-coordinator" type="button">This is the Helios coordinator's install</button></div>
       <p class="fine" id="w-site-now"></p></div>
     <p class="fine" id="hyp"></p>
@@ -112,7 +112,7 @@ details summary{cursor:pointer;font-weight:600;font-size:.9rem}.fine{font-size:.
     </div>
 
     <div class="panel" id="p-check" hidden>
-      <h2>2 · Can QHL evaluate it?</h2>
+      <h2>2 · Can Helios evaluate it?</h2>
       <div id="check-head"></div>
       <div class="tiles" id="check-tiles"></div>
       <ul class="issues" id="issues"></ul>
@@ -202,7 +202,7 @@ function renderSite() {
   $("w-site-now").textContent = site ? `This install is set up as the ${site === "lab" ? "laboratory's" : "Helios coordinator's"}.` : "Not set: this install runs every role on one machine, which is enough to try the workflow.";
 }
 async function setSite(s) {
-  const what = s === "lab" ? "the laboratory's install. It will never hold QHL's picks before the result exists, and the coordinator's steps happen on another computer" : "the Helios coordinator's install. Cases arrive here only as a laboratory's handoff, and the laboratory's steps happen on its own computer";
+  const what = s === "lab" ? "the laboratory's install. It will never hold Helios's picks before the result exists, and the coordinator's steps happen on another computer" : "the Helios coordinator's install. Cases arrive here only as a laboratory's handoff, and the laboratory's steps happen on its own computer";
   if (!confirm(`Set this up as ${what}?`)) return;
   try { await api("/api/cases/site", {method: "POST", body: JSON.stringify({site: s})}); await loadList(); toast("Install set up."); } catch (e) { toast(e.message); }
 }
@@ -257,7 +257,7 @@ function render(v) {
   $("role").value = v.role;
   $("export").href = `/api/cases/${c.id}/export?role=${v.role}`;
   $("case-import").hidden = !c.site;
-  $("role-note").textContent = {lab: "Laboratory lead: you see the panel to run and the lock's fingerprint, but not QHL's picks until the result exists.",
+  $("role-note").textContent = {lab: "Laboratory lead: you see the panel to run and the lock's fingerprint, but not Helios's picks until the result exists.",
     reader: "Plate reader: you see only the plate map (10 compounds per model). The picks stay hidden so they cannot influence how plates are run or read.",
     coordinator: "Helios coordinator: makes and locks the picks and sees which method made each. Never receives an outcome before the laboratory acknowledges the lock."}[v.role] +
     (c.site === "lab" ? " This is the laboratory's install: the picks are not on this computer until the result arrives, in any role." : c.site === "coordinator" ? " This is the coordinator's install: the laboratory's steps happen on its own install." : "");
@@ -461,7 +461,7 @@ async function saveDraft(quiet) {
 }
 function markDirty() { dirty = true; $("saved").textContent = "Unsaved changes"; clearTimeout(saveTimer); saveTimer = setTimeout(() => saveDraft(true), 1500); }
 async function setRole(r) {
-  if (r === "coordinator" && role !== "coordinator" && !confirm("Switch to the Helios coordinator view? The coordinator sees QHL's picks. A member of the laboratory who runs or reads plates should not open this view before the result exists.")) { $("role").value = role; return; }
+  if (r === "coordinator" && role !== "coordinator" && !confirm("Switch to the Helios coordinator view? The coordinator sees Helios's picks. A member of the laboratory who runs or reads plates should not open this view before the result exists.")) { $("role").value = role; return; }
   role = r; try { localStorage.setItem("qhl-case-role", r); } catch (e) {}
   if (current) { try { render(await api("/api/cases/" + current)); } catch (e) { showError(e.message); } }
 }

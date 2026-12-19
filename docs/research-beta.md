@@ -1,4 +1,4 @@
-# QHL research beta: compare two cell models at one dose
+# Helios research beta: compare two cell models at one dose
 
 > **Planning a tumour-model screen?** Start at <http://127.0.0.1:8765/cases> (same `serve` command): see
 > [researcher-cases.md](researcher-cases.md).
@@ -96,7 +96,7 @@ opened on those two platforms.
 | --- | --- |
 | **As cloned** (no weights, no private cache) | **Cycling:** the committed Tahoe-100M pair (Topotecan, BT-474 vs SW480; see `examples/compare/`), with its held-out predictions, per-well rows, source and literature records. **Viability:** the published pair is shown with its study, links, attribution, exposure note and import step, but no reading. Its predictions read *unavailable*. **Synthetic example:** works, on the SYNTHETIC demonstration checkpoint. |
 | **After importing the GDSC2 archive** | The published pair's measurements, per-plate rows and the literature comparison. Download `GDSC2_public_raw_data_27Oct23.csv.zip` (122,676,850 bytes) from [Sanger](https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_public_raw_data_27Oct23.csv.zip) and choose it on the Compare tab. It is checked by size and SHA-256
-(`7bc484eb0e859d58bfca30f72121cd353b26d35b28d18549464d496f3fc1bfc6`) and read on this machine only. QHL stores no reading. Credit: Genome Research Limited, under [Sanger's data usage policy](https://depmap.sanger.ac.uk/documentation/data-usage-policy/). |
+(`7bc484eb0e859d58bfca30f72121cd353b26d35b28d18549464d496f3fc1bfc6`) and read on this machine only. Helios stores no reading. Credit: Genome Research Limited, under [Sanger's data usage policy](https://depmap.sanger.ac.uk/documentation/data-usage-policy/). |
 | **With research weights** | The four frozen viability predictions for the published pair and the synthetic example, next to the measurements. |
 
 ### Research weights
@@ -199,13 +199,13 @@ NCI-H1105 to be the more sensitive line. The source's own values for this pair
 agree with that (IC50 6.54 nM against 12.07 nM; Murai et al. 2016). In this
 GDSC2 measurement, NCI-H146 gave the lower signal.
 
-**3:45 · When QHL withholds a prediction.** Press **Load synthetic
+**3:45 · When Helios withholds a prediction.** Press **Load synthetic
 example**. Striped SYNTHETIC banners, a dashed outline and a SYNTHETIC tag on
 every measured cell mark that nothing here comes from an experiment.
 
 - **An unfamiliar structure.** Choose CMPD-X. Its structure and both
   measurements are shown. Every prediction reads *withheld*: there is no
-  QHL model for this structure, because each drug has its own coefficients.
+  Helios model for this structure, because each drug has its own coefficients.
 - **A tumor-derived sample.** Choose CMPD-A, then PT-01 as cell model A. Its
   measurement is shown. Its predictions are withheld because the models were
   fitted on cancer cell lines only. The cell line beside it keeps its
@@ -217,7 +217,7 @@ Each view prints its commands, for example
 It prints the same JSON the page shows.
 
 **4:45 · One question.** Which comparison would you want to run on your own
-data that QHL still makes difficult?
+data that Helios still makes difficult?
 
 ## How the beta was tested
 

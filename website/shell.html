@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#6845e8">
+<meta property="og:site_name" content="Helios Lab">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">{{canonical}}
+<link rel="icon" href="{{assets}}/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{assets}}/site.css">
+</head>
+<body data-page="{{nav}}">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="{{site}}/" aria-label="Helios Lab home">
+      <svg width="28" height="28" viewBox="-16 -16 32 32" fill="none" stroke="currentColor" stroke-width="2.05" aria-hidden="true"><ellipse rx="6" ry="14"/><ellipse rx="6" ry="14" transform="rotate(45)"/><ellipse rx="6" ry="14" transform="rotate(90)"/><ellipse rx="6" ry="14" transform="rotate(135)"/></svg>Helios Lab</a>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span></button>
+    <nav id="nav" aria-label="Main">
+      <a data-nav="platform" href="{{site}}/platform/">Platform</a>
+      <a data-nav="research" href="{{site}}/research/">Research</a>
+      <a data-nav="validation" href="{{site}}/validation/">Scientific validation</a>
+      <a data-nav="docs" href="{{docs}}/">Documentation</a>
+      <a data-nav="about" href="{{site}}/about/">About</a>
+      <a data-nav="contact" href="{{site}}/contact/">Contact</a>
+      <a class="cta" href="{{app}}">Launch Studio</a>
+    </nav>
+  </div>
+</header>
+<main id="content">
+{{body}}
+</main>
+<footer class="foot">
+  <div class="cols">
+    <div class="who">
+      <a class="brand" href="{{site}}/"><svg width="24" height="24" viewBox="-16 -16 32 32" fill="none" stroke="currentColor" stroke-width="2.05" aria-hidden="true"><ellipse rx="6" ry="14"/><ellipse rx="6" ry="14" transform="rotate(45)"/><ellipse rx="6" ry="14" transform="rotate(90)"/><ellipse rx="6" ry="14" transform="rotate(135)"/></svg>Helios Lab</a>
+      <p>Research software for personalized cancer vaccine discovery.</p>
+    </div>
+    <div><h2>Product</h2><a href="{{site}}/platform/">Platform</a><a href="{{app}}">Launch Studio</a><a href="{{docs}}/local/">Run it on your computer</a></div>
+    <div><h2>Science</h2><a href="{{site}}/research/">Research</a><a href="{{site}}/validation/">Scientific validation</a><a href="{{docs}}/">Documentation</a></div>
+    <div><h2>Company</h2><a href="{{site}}/about/">About</a><a href="{{site}}/contact/">Contact</a></div>
+  </div>
+  <p class="fine">Helios Studio is for research use only. It is not a medical device and must not be used to make decisions about the care of a patient. It gives no probability of response, no treatment recommendation and no statement of vaccine efficacy.</p>
+  <p class="fine">© {{year}} {{operator}}</p>
+</footer>
+<script src="{{assets}}/site.js"></script>
+</body></html>

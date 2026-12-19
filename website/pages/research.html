@@ -1,0 +1,40 @@
+<!--{"path": "/research/", "nav": "research", "title": "Research — Helios Lab", "description": "The questions Helios Lab is working on, what has been answered so far, and how a model would have to earn its place."}-->
+<article class="page">
+<header>
+  <p class="eyebrow">Research</p>
+  <h1>Questions we are working on.</h1>
+  <p class="lede">Choosing targets for a personalized vaccine means deciding with incomplete evidence. Our research asks which computational help actually improves that decision, and tests each answer before relying on it.</p>
+</header>
+<div class="prose">
+
+<h2>Can a learned model order targets better than predicted binding?</h2>
+<p><strong>So far, no.</strong> We fitted a simple ranking model and evaluated it once, on an independent published cohort, against a post-vaccination ELISPOT endpoint. Among 80 held-out patients it placed at least one responding target in its top three for 22 patients, against 20 for binding alone. The difference of 2.5 percentage points has a paired 95% interval from −2.5 to +7.5, which includes zero and misses the bar registered before the test.</p>
+<p>Binding therefore stays the default in the Studio. The result, its eligibility rules and its thresholds are kept unchanged, and the held-out data are not reused for tuning.</p>
+
+<h2>What would it take to change that?</h2>
+<p>A new ranking model is promoted only after an evaluation registered in advance, on data it never trained on, from an independent site or a later cohort, with the endpoint, exclusions and threshold fixed before any test outcome is read. The proposed bar is a paired patient-level gain in top-three coverage of at least 5 percentage points with the whole 95% interval above zero, approved by a person.</p>
+<p>The pipeline that would fit, evaluate and gate such a model exists and is tested on synthetic data. With no eligible contributed outcomes, its honest status is <em>insufficient data</em>.</p>
+
+<h2>Does literature search return what a researcher would judge relevant?</h2>
+<p><strong>Not yet measured.</strong> Answering it needs relevance judgements by people, on a fixed question set separated by study family. None exist for the library in use. We did not have a model write the answer key, because that would measure agreement with the model and not relevance.</p>
+<p>Until then the Studio shows passages with their citations and gives no accuracy figure for the search.</p>
+
+<h2>Does the Studio help researchers decide?</h2>
+<p><strong>Not yet measured.</strong> No researcher has used this version in a study. Time to review a case, the accuracy a researcher achieves with it, and any gain over a manual workflow are all unknown. An eight-person study protocol has been written. It has not been registered or run.</p>
+
+<h2>Authorized, continuous model improvement</h2>
+<p>A model can only improve on measured outcomes that laboratories choose to share. The design keeps that choice explicit at every step:</p>
+<ul>
+<li>Nothing is contributed by using the Studio. A contribution is a separate, reviewed act, approved by a second person in the same lab.</li>
+<li>Each reuse purpose is permitted separately, against an authorization the lab has on file.</li>
+<li>Fitting happens offline, from a fixed snapshot. It never happens inside a request and never on upload.</li>
+<li>A model reaches researchers only by passing the registered bar above.</li>
+</ul>
+<p>Contributions are switched off. Eligible contributed outcomes received: none.</p>
+
+<h2>Publications</h2>
+<p>Helios Lab has no peer-reviewed publications. <!--if has_repo-->The evaluation plans, records, negative results and code are in the <a href="{{repo}}">source repository</a>.<!--else-->The evaluation plans, records, negative results and code ship with the source of the software.<!--end--></p>
+
+<div class="callout">Nothing on this page is a claim about clinical benefit. The endpoints discussed are laboratory readouts of T-cell response.</div>
+</div>
+</article>

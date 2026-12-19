@@ -1,4 +1,4 @@
-"""Build the versioned QHL researcher-pilot package.
+"""Build the versioned Helios researcher-pilot package.
 
     python -I pilot/make_pilot_package.py --out <dir>
 
@@ -142,7 +142,7 @@ def build(root, out_dir):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Build the versioned QHL researcher-pilot package.")
+    ap = argparse.ArgumentParser(description="Build the versioned Helios researcher-pilot package.")
     ap.add_argument("--out", required=True, help="output directory (must not already contain the package)")
     ns = ap.parse_args(argv)
     info = build(Path.cwd(), ns.out)

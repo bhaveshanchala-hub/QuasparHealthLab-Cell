@@ -37,7 +37,7 @@ response, and is never placed next to a prediction error in this document.
 | 2. Biological interpretation | display-recognition-1: 12T 94/94 comparisons; independent reader first pass 50/55 | Not a comparison against a baseline. It is faithful reproduction with known errors (5 Helios errors on Mel15 found by a second reader). | Partly: second reader was automated, not an expert |
 | 3. Retrospective reconstruction | within-tissue-rna-1: E2 orders same-tissue pairs 53.2% vs E1 50.0% (+3.2 points, 2.4–4.0) | **Yes, but weakly, on development data.** Covers ~15% of the distance to the replicate ceiling (80.3%). | No: GDSC2 already read |
 | 4. Candidate prioritisation | cell-pick-1 at ~0.625 µM: RNA-guided pick −0.0070 log2FC vs drug-and-dose [−0.0126, −0.0012] | **Not at the registered primary dose** (−0.0027 [−0.0107, +0.0057]). The 0.625 µM result is a registered sensitivity analysis, i.e. an untested lead. | No: development donor groups |
-| 5. Independent predictive validation | external-test-1 (GDSC2): E2 − E1 +0.00336 [−0.00185, +0.01066]; blind-reveal-1 (MIX-Seq): QHL − zero-change +0.11 pp [−0.22, +0.29] | **No.** Neither of the two scored independent tests beat its baseline. reporter-check-1 failed on specificity (16.9%). | Yes |
+| 5. Independent predictive validation | external-test-1 (GDSC2): E2 − E1 +0.00336 [−0.00185, +0.01066]; blind-reveal-1 (MIX-Seq): Helios − zero-change +0.11 pp [−0.22, +0.29] | **No.** Neither of the two scored independent tests beat its baseline. reporter-check-1 failed on specificity (16.9%). | Yes |
 
 **Bottom line.** Helios can find and cite published evidence about as well as
 keyword search, and it can reconstruct published measurements faithfully when a

@@ -2,7 +2,7 @@
 
 Every function here reads one uploaded file and reports what it holds. Nothing
 is fitted, nothing is transformed silently and nothing leaves the machine.
-The readers reuse the existing QHL parsers: ``cell_contrast.read_smiles``,
+The readers reuse the existing Helios parsers: ``cell_contrast.read_smiles``,
 ``external_test.parent_structure`` (RDKit parent InChIKey),
 ``known_drug_bundle.read_csv`` (only the specified columns are accepted, so
 outcomes cannot travel inside a plate map and names cannot travel inside coded

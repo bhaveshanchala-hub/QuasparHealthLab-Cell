@@ -1,0 +1,742 @@
+{
+ "files": [
+  {
+   "file": "catalog/QHL_Cell_Model_Coverage.csv",
+   "records": [
+    "experiments/gdsc2-external-test-1/prediction-receipt.json"
+   ],
+   "sha256": "eb56c06e4f11bafbdafe2203b0a4e1b3ca89cd8e973b937a62132a6e8b69b46c"
+  },
+  {
+   "file": "examples/published/gdsc2-talazoparib-sclc-1/plate-map.csv",
+   "records": [
+    "examples/published/gdsc2-talazoparib-sclc-1/experiment.json"
+   ],
+   "sha256": "61129b486c58a0ada7b46836e0ca25a6b31b27d8aeb9a291f821cd15696f1215"
+  },
+  {
+   "file": "examples/published/gdsc2-talazoparib-sclc-1/samples.csv",
+   "records": [
+    "examples/published/gdsc2-talazoparib-sclc-1/experiment.json"
+   ],
+   "sha256": "195f0e42e9abaa3580692696f72bef3b3f3f4702da04ed784165bfc8998637d2"
+  },
+  {
+   "file": "examples/published/gdsc2-talazoparib-sclc-1/talazoparib.smi",
+   "records": [
+    "examples/published/gdsc2-talazoparib-sclc-1/experiment.json"
+   ],
+   "sha256": "2af50dbb1293b3046c2a8d8936ae3ad9e74c3c183329804e4a5b2c2aa3834092"
+  },
+  {
+   "file": "experiments/blind-comparison-1/conversion-check-2/conversion.json",
+   "records": [
+    "experiments/blind-comparison-1/conversion-check-2/result.json"
+   ],
+   "sha256": "23b5b138bc7a2842c8c808c0f575ce15023b3367dc9a0e2fbe4474ab933f3e37"
+  },
+  {
+   "file": "experiments/blind-comparison-1/conversion-check-2/plan.json",
+   "records": [
+    "experiments/blind-comparison-1/conversion-check-2/conversion.json",
+    "experiments/blind-comparison-1/conversion-check-2/result.json"
+   ],
+   "sha256": "d7dc3e57581e025984e8eebbaadc84e64577687ac0e65e303261f3f5a0c24757"
+  },
+  {
+   "file": "experiments/blind-comparison-1/conversion-check-2/result.json",
+   "records": [
+    "experiments/blind-comparison-1/conversion-final.json"
+   ],
+   "sha256": "b07628c3ead5fddab7c68065b8beba41a709bb61788f180e82332ea94a7749e8"
+  },
+  {
+   "file": "experiments/blind-comparison-1/conversion-check-2/wells.json",
+   "records": [
+    "experiments/blind-comparison-1/conversion-check-2/plan.json"
+   ],
+   "sha256": "54416cdd87f437421b0e2b738e5be57e383918e0d4cc10049ae2213d11932d93"
+  },
+  {
+   "file": "experiments/blind-comparison-1/conversion-diagnostics.json",
+   "records": [
+    "experiments/blind-comparison-1/conversion-check-2/plan.json"
+   ],
+   "sha256": "39cecdb7cd0dbb7533b654d1f65d9c9f9ac32aae1c1859d5c425cee4054f12b0"
+  },
+  {
+   "file": "experiments/blind-comparison-1/conversion-final.json",
+   "records": [
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "63f1f4bef2ba38f39c231cb19c642029a2ece989c8dd72991f2825561c7cd9b2"
+  },
+  {
+   "file": "experiments/blind-comparison-1/conversion.json",
+   "records": [
+    "experiments/blind-comparison-1/conversion-check-2/plan.json",
+    "experiments/blind-comparison-1/conversion-diagnostics.json",
+    "experiments/blind-comparison-1/conversion-final.json",
+    "experiments/blind-comparison-1/lock.json"
+   ],
+   "sha256": "d53a64e94f87782bb900309aa70ce08ac1522d990c4ef13bca0ebf75e49aea0f"
+  },
+  {
+   "file": "experiments/blind-comparison-1/lock.json",
+   "records": [
+    "experiments/blind-comparison-1/conversion-check-2/plan.json",
+    "experiments/blind-comparison-1/conversion-final.json",
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "d31fb91368a6932ea5e04e4910323ad39daeceee0bb242f34d6adc59c681a878"
+  },
+  {
+   "file": "experiments/blind-comparison-1/panel.json",
+   "records": [
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "91648f97df3d85a4b3dd859aa7087292f30c99380b91b71d3731efc4a15a78d5"
+  },
+  {
+   "file": "experiments/blind-comparison-1/plan.json",
+   "records": [
+    "experiments/blind-comparison-1/conversion.json",
+    "experiments/blind-comparison-1/lock.json"
+   ],
+   "sha256": "cb1600d2da9173cd0a72feb97b2ee13933f794beffd626e2d848f0775cd0c123"
+  },
+  {
+   "file": "experiments/blind-comparison-1/predictions-qhl.json",
+   "records": [
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "0cd22a48b827e447008654ed1a7c841431f96bf13048857d1af4ba9209ee29af"
+  },
+  {
+   "file": "experiments/blind-comparison-1/predictions-zero-change.json",
+   "records": [
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "58fcd5a89535d4404f959e427f618396890f197dd63658796a05cd0918b37cfd"
+  },
+  {
+   "file": "experiments/blind-reveal-1/addendum-1.json",
+   "records": [
+    "experiments/blind-reveal-1/lock.json"
+   ],
+   "sha256": "c854e50f9c80168cabeef1ecf8c18ce739cc5bae7519a8b1b5f6fdae03c67c0d"
+  },
+  {
+   "file": "experiments/blind-reveal-1/cycling/predictions-qhl.json",
+   "records": [
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "0cd22a48b827e447008654ed1a7c841431f96bf13048857d1af4ba9209ee29af"
+  },
+  {
+   "file": "experiments/blind-reveal-1/cycling/predictions-zero-change.json",
+   "records": [
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "58fcd5a89535d4404f959e427f618396890f197dd63658796a05cd0918b37cfd"
+  },
+  {
+   "file": "experiments/blind-reveal-1/gene-score.json",
+   "records": [
+    "experiments/blind-reveal-1/gene-score/development.json",
+    "experiments/blind-reveal-1/gene-score/feasibility.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "e170459e1a5f4781f542d32cb5c5bc78857ad81a829b26a1453906a583e5ce3a"
+  },
+  {
+   "file": "experiments/blind-reveal-1/gene-score/development.json",
+   "records": [
+    "experiments/blind-reveal-1/lock.json"
+   ],
+   "sha256": "7f05d582e9e8ddebdbc35148cdfbfa3a0ac54e822b3a6658d9835f887d88adc8"
+  },
+  {
+   "file": "experiments/blind-reveal-1/gene-score/feasibility.json",
+   "records": [
+    "experiments/blind-reveal-1/lock.json"
+   ],
+   "sha256": "91e5888eaf939e40d5a6b41da3867ce5f2dcf14f0769685b835f79a11f20fc49"
+  },
+  {
+   "file": "experiments/blind-reveal-1/lock.json",
+   "records": [
+    "experiments/blind-reveal-1/opening.json",
+    "experiments/blind-reveal-1/posthoc-1.json",
+    "experiments/blind-reveal-1/result-cycling.json"
+   ],
+   "sha256": "4f98e810179cf9841af6014fe83a3e7b21fefc4b9bbd13c8a383a603e21d0152"
+  },
+  {
+   "file": "experiments/blind-reveal-1/opening.json",
+   "records": [
+    "experiments/blind-reveal-1/result-cycling.json"
+   ],
+   "sha256": "6b85c368932517a586dc9e4e0108d7b434d7c84b081f0a6d845bd107692a09b8"
+  },
+  {
+   "file": "experiments/blind-reveal-1/plan.json",
+   "records": [
+    "experiments/blind-reveal-1/gene-score/development.json",
+    "experiments/blind-reveal-1/gene-score/feasibility.json",
+    "experiments/blind-reveal-1/lock.json"
+   ],
+   "sha256": "63f158dd3af051a3bb2f0adcf7b8b17a8cc389779e9bbe85252f769c2577f21a"
+  },
+  {
+   "file": "experiments/blind-reveal-1/result-cycling.json",
+   "records": [
+    "experiments/blind-reveal-1/posthoc-1.json"
+   ],
+   "sha256": "e032a7c2cc6f91ffd17eb52f30f9e71d995c69134f682b7668406fe127ff68f4"
+  },
+  {
+   "file": "experiments/cycle-response-1/splits.json",
+   "records": [
+    "experiments/helios-shortlist-1/model.json",
+    "experiments/helios-shortlist-1/panels.json"
+   ],
+   "sha256": "e4d5085b16bf124db1bc6789186203d3fe0dd4bef48bbcbd838de25d2170ed04"
+  },
+  {
+   "file": "experiments/equation-benchmark-0.3.0.json",
+   "records": [
+    "experiments/equation-benchmark-0.3.0-amendment-1.json",
+    "experiments/gdsc2-external-test-1/prediction-receipt.json",
+    "experiments/results/equation-benchmark-0.3.0-results.json"
+   ],
+   "sha256": "c05ac44e949e2bc50a1c3f4747b7bd7c0f121e0733c73ee0a19c2fd8dc9a5290"
+  },
+  {
+   "file": "experiments/equation-search-1/biomarker-panel.json",
+   "records": [
+    "experiments/equation-search-1/biomarker-check.json",
+    "experiments/equation-search-1/plan.json",
+    "experiments/published-example-1/selection.json"
+   ],
+   "sha256": "a48c26fba352919c853fb9f6628f74ee66e882cf60594e087552956a190327d5"
+  },
+  {
+   "file": "experiments/equation-search-1/plan.json",
+   "records": [
+    "experiments/equation-search-1/result.json"
+   ],
+   "sha256": "a39031e7aa20cf1996b3f9e7fbcd688057d514e9af508cd9bafc61b500d598ab"
+  },
+  {
+   "file": "experiments/equation-search-1/result.json",
+   "records": [
+    "experiments/equation-search-1/posthoc-leak-check.json",
+    "experiments/equation-search-1/posthoc-lineage-split.json"
+   ],
+   "sha256": "3ea645c8a4e2a7e4e4502f2ac683264800d4ddf51c3dc8242038c24c709d9802"
+  },
+  {
+   "file": "experiments/evidence-library-2/library.json",
+   "records": [
+    "docs/beta/perf/search-local-http.json",
+    "docs/beta/perf/search-local.json"
+   ],
+   "sha256": "21f3187e1792e50fd34e6c02c982e99c5d8d25c3cf83874c98777f93062e5ee8"
+  },
+  {
+   "file": "experiments/gdsc2-e2-scale-dev-1/folds.csv",
+   "records": [
+    "experiments/equation-search-1/plan.json",
+    "experiments/gdsc2-e2-scale-dev-1/candidate.json",
+    "experiments/gdsc2-e2-scale-dev-1/plan.json",
+    "experiments/gdsc2-e2-scale-dev-1/result.json"
+   ],
+   "sha256": "dbe0477d79784c06b540d5589ee6d37920e7b3169415e02cde742e372a6f8b79"
+  },
+  {
+   "file": "experiments/gdsc2-e2-scale-dev-1/plan.json",
+   "records": [
+    "experiments/gdsc2-e2-scale-dev-1/candidate.json",
+    "experiments/gdsc2-e2-scale-dev-1/result.json"
+   ],
+   "sha256": "3208d349ca2fe30fed93591db2738bc1ed335d7f559d9677e823988d983d0dc3"
+  },
+  {
+   "file": "experiments/gdsc2-e2-scale-dev-1/result.json",
+   "records": [
+    "experiments/equation-search-1/plan.json"
+   ],
+   "sha256": "4bf390ffd1143f18810c083aec587c1e1947c0df60e843ee005830e4b646e297"
+  },
+  {
+   "file": "experiments/gdsc2-external-test-1/analysis-plan.json",
+   "records": [
+    "experiments/gdsc2-e2-scale-dev-1/candidate.json",
+    "experiments/gdsc2-e2-scale-dev-1/plan.json",
+    "experiments/gdsc2-e2-scale-dev-1/result.json",
+    "experiments/gdsc2-external-test-1/prediction-receipt.json",
+    "experiments/gdsc2-external-test-1/result.json"
+   ],
+   "sha256": "4fbc3ddea05e14e771c7d52fb603619473246cee8dda94286c5e0fdb2e73bcad"
+  },
+  {
+   "file": "experiments/gdsc2-external-test-1/cell-model-identity.csv",
+   "records": [
+    "experiments/gdsc2-external-test-1/cohort-counts.json",
+    "experiments/gdsc2-external-test-1/prediction-receipt.json"
+   ],
+   "sha256": "66e3defcf729dc5bce710b938622a4342b6c5cfe8fda222a38f6c21eec51d415"
+  },
+  {
+   "file": "experiments/gdsc2-external-test-1/cohort-counts.json",
+   "records": [
+    "experiments/gdsc2-external-test-1/prediction-receipt.json"
+   ],
+   "sha256": "90c02011806487514dced6fcf23cd57ffd6730cded33bf63d06aeb21a849eb96"
+  },
+  {
+   "file": "experiments/gdsc2-external-test-1/cohort-donors-per-drug-and-dose.csv",
+   "records": [
+    "experiments/gdsc2-external-test-1/cohort-counts.json",
+    "experiments/gdsc2-external-test-1/prediction-receipt.json"
+   ],
+   "sha256": "347ce2e22557f81acfcc0bf29de4be0b282e3f468ae74dde422616c8edb811af"
+  },
+  {
+   "file": "experiments/gdsc2-external-test-1/cohort.csv.gz",
+   "records": [
+    "experiments/equation-search-1/plan.json",
+    "experiments/gdsc2-e2-scale-dev-1/candidate.json",
+    "experiments/gdsc2-e2-scale-dev-1/plan.json",
+    "experiments/gdsc2-e2-scale-dev-1/result.json",
+    "experiments/gdsc2-external-test-1/cohort-counts.json",
+    "experiments/gdsc2-external-test-1/prediction-receipt.json",
+    "experiments/published-example-1/selection.json",
+    "experiments/within-tissue-rna-1/plan.json",
+    "experiments/within-tissue-rna-1/result.json"
+   ],
+   "sha256": "a336a3ca305418ae26a18e1a23260f65140ef62b8f747f6717a30787897b6aaa"
+  },
+  {
+   "file": "experiments/gdsc2-external-test-1/compound-identity-sources.json",
+   "records": [
+    "experiments/gdsc2-external-test-1/prediction-receipt.json"
+   ],
+   "sha256": "9648395f6e22bf073866048aefa4c9bd88fedcc510157ffaae5069b548029d4e"
+  },
+  {
+   "file": "experiments/gdsc2-external-test-1/compound-identity.csv",
+   "records": [
+    "experiments/gdsc2-external-test-1/cohort-counts.json",
+    "experiments/gdsc2-external-test-1/prediction-receipt.json"
+   ],
+   "sha256": "f48459f79727b86e095ba0d52b069c4a7ee4680a177ae250d4bcb42fc9956ee3"
+  },
+  {
+   "file": "experiments/gdsc2-external-test-1/predictions.csv.gz",
+   "records": [
+    "experiments/equation-search-1/plan.json",
+    "experiments/gdsc2-e2-scale-dev-1/candidate.json",
+    "experiments/gdsc2-e2-scale-dev-1/plan.json",
+    "experiments/gdsc2-e2-scale-dev-1/result.json",
+    "experiments/gdsc2-external-test-1/prediction-receipt.json",
+    "experiments/within-tissue-rna-1/plan.json",
+    "experiments/within-tissue-rna-1/result.json"
+   ],
+   "sha256": "4bcb039bbb52adf9fc9bb2763d78f9351d8d8ba7d33cdae6c521b5519136039c"
+  },
+  {
+   "file": "experiments/gdsc2-external-test-1/result.json",
+   "records": [
+    "experiments/gdsc2-e2-scale-dev-1/candidate.json",
+    "experiments/gdsc2-e2-scale-dev-1/plan.json",
+    "experiments/gdsc2-e2-scale-dev-1/result.json"
+   ],
+   "sha256": "3f8de47bcb457704d00e987d3dee560a78726685954abf91dd976e56709f47e5"
+  },
+  {
+   "file": "experiments/helios-response-1/freeze.json",
+   "records": [
+    "experiments/helios-response-1/prediction-result.json",
+    "experiments/helios-response-1/reproduction-igf1.json"
+   ],
+   "sha256": "ba5054e4a61a16dfd30130a3d34ac74d45f6d84f0db7889534b114c9b2e25cf8"
+  },
+  {
+   "file": "experiments/helios-response-1/labels.json",
+   "records": [
+    "experiments/helios-response-1/freeze.json"
+   ],
+   "sha256": "b354b1f77b5d365c4849265de525d44d49d457d3d6e13ecd6a581b399eceafa1"
+  },
+  {
+   "file": "experiments/helios-response-1/plan.json",
+   "records": [
+    "experiments/helios-response-1/freeze.json"
+   ],
+   "sha256": "b38a251c87c821947989ff985f0efade5058f6dfc50b4940cb8c604449b0876c"
+  },
+  {
+   "file": "experiments/helios-response-1/rehearsal.json",
+   "records": [
+    "experiments/helios-response-1/freeze.json"
+   ],
+   "sha256": "87eb08bd57bea9ad1af9b155358b5feddafa2c1e4d2a6f73161e814e1de294eb"
+  },
+  {
+   "file": "experiments/helios-shortlist-1/genes.json",
+   "records": [
+    "experiments/helios-shortlist-1/lock.json",
+    "experiments/helios-shortlist-1/model.json",
+    "experiments/helios-shortlist-2/model.json"
+   ],
+   "sha256": "8de3ba13a0f1b0aac2f668a690349e49a648830b916cc6bdca03b7a0ad9f7b68"
+  },
+  {
+   "file": "experiments/helios-shortlist-1/lock.json",
+   "records": [
+    "experiments/helios-shortlist-1/result.json",
+    "experiments/helios-shortlist-2/lock.json"
+   ],
+   "sha256": "ee6e207735ce884fd272a06a53b3623c1590dd648dbd2b385f273a57a1acc785"
+  },
+  {
+   "file": "experiments/helios-shortlist-1/model.json",
+   "records": [
+    "experiments/helios-shortlist-1/lock.json",
+    "experiments/helios-shortlist-2/model.json"
+   ],
+   "sha256": "4948613e9c0008b8c974f1d11dc7b1ade6b196618142befa1d9c612b87119e0a"
+  },
+  {
+   "file": "experiments/helios-shortlist-1/panels.json",
+   "records": [
+    "experiments/helios-shortlist-1/lock.json",
+    "experiments/helios-shortlist-1/model.json",
+    "experiments/helios-shortlist-2/model.json"
+   ],
+   "sha256": "1721077f9cdcab2f7ce8abb83908b574fba566f6875b0c8f60dc8490f9290b2e"
+  },
+  {
+   "file": "experiments/helios-shortlist-1/plan.json",
+   "records": [
+    "experiments/helios-shortlist-1/lock.json"
+   ],
+   "sha256": "6b0076a92630ce3256279b22654ef40f72fa279d9b17b1be3b33d13eb278e36f"
+  },
+  {
+   "file": "experiments/helios-shortlist-1/predict-audit.json",
+   "records": [
+    "experiments/helios-shortlist-1/lock.json"
+   ],
+   "sha256": "69f774628843068d1bc895e7ea3126684108456aa70eb7bfeb930ab9c7530576"
+  },
+  {
+   "file": "experiments/helios-shortlist-2/contexts.json",
+   "records": [
+    "experiments/helios-shortlist-2/lock.json"
+   ],
+   "sha256": "094a2a38d67dc5ea0d9385175e62e438f65be5f615a49394f6bff3899c50f7f5"
+  },
+  {
+   "file": "experiments/helios-shortlist-2/lock.json",
+   "records": [
+    "experiments/helios-shortlist-2/result.json"
+   ],
+   "sha256": "84513ab217dc048509af8962cbd1b8c78c17996545403edc3150d4f9f866f955"
+  },
+  {
+   "file": "experiments/helios-shortlist-2/model.json",
+   "records": [
+    "experiments/helios-shortlist-2/lock.json"
+   ],
+   "sha256": "f951aad8337fc40489afbfb66cf5260a834e3b042fe1f01adeefed11399f2fa5"
+  },
+  {
+   "file": "experiments/helios-shortlist-2/plan.json",
+   "records": [
+    "experiments/helios-shortlist-2/lock.json",
+    "experiments/helios-shortlist-2/model.json"
+   ],
+   "sha256": "c688413bf71b470f144cfe91617b991b56e7509549b2ec7a02979b2b7c9d613a"
+  },
+  {
+   "file": "experiments/helios-shortlist-2/predict-audit.json",
+   "records": [
+    "experiments/helios-shortlist-2/lock.json"
+   ],
+   "sha256": "b44d87b8a9653f7c5cf45fa0a63f0237e81917a3142605690705580fe9d5bacc"
+  },
+  {
+   "file": "experiments/literature-evidence-1/identifiers.json",
+   "records": [
+    "experiments/literature-evidence-1/corpus.json"
+   ],
+   "sha256": "044dec62e49aa8acccd91283d19fbb4d3805e2ff21bebbe111ce682a3f0c7e6c"
+  },
+  {
+   "file": "experiments/literature-evidence-1/plan.json",
+   "records": [
+    "experiments/literature-evidence-1/corpus.json",
+    "experiments/literature-evidence-1/result.json"
+   ],
+   "sha256": "2c4099870bb0a72350ce2792e08fc83985060075c5b14a2577a4a5dea3023af0"
+  },
+  {
+   "file": "experiments/mechanism-check-1/amendment-1.json",
+   "records": [
+    "experiments/mechanism-check-1/result.json"
+   ],
+   "sha256": "d52c5bcdf6c53b8fd8354ed92d1ed7b59f921840b4485cf01c1ed4cf0951537c"
+  },
+  {
+   "file": "experiments/mechanism-check-1/mechanism_verification.json",
+   "records": [
+    "experiments/mechanism-check-1/result.json"
+   ],
+   "sha256": "00a1f260ddd7e7c4542273ecb26ffabc324f8815334126613ef69fe50cf22bac"
+  },
+  {
+   "file": "experiments/mechanism-check-1/plan.json",
+   "records": [
+    "experiments/mechanism-check-1/mechanism_verification.json",
+    "experiments/mechanism-check-1/result.json"
+   ],
+   "sha256": "897fe486e352daa27a68d4c9e4cd1072dac31268d15743b1abe307a41a95389c"
+  },
+  {
+   "file": "experiments/mechanism-check-1/potency_verification.json",
+   "records": [
+    "experiments/mechanism-check-1/result.json"
+   ],
+   "sha256": "e64ab13c5bbea15ca76507f0d66ecbb5349a59375c5eff97e6b6de1243359dde"
+  },
+  {
+   "file": "experiments/mechanism-check-1/result.json",
+   "records": [
+    "experiments/mechanism-check-1/posthoc-held-out-split.json"
+   ],
+   "sha256": "cbac81d624537db5f63580a391139ba924244a14cae8b2e978c7517d89c11449"
+  },
+  {
+   "file": "experiments/published-example-1/selection.json",
+   "records": [
+    "examples/published/gdsc2-talazoparib-sclc-1/experiment.json"
+   ],
+   "sha256": "3be5ee268ca998cbb75ebc1769403415333aa752badefcc64d57e05d7336c142"
+  },
+  {
+   "file": "experiments/reporter-check-1/freeze.json",
+   "records": [
+    "experiments/reporter-check-1/result.json"
+   ],
+   "sha256": "281fe880817d20805086ff97e034989dedef2ef185e7289d7909f1a00528ff7b"
+  },
+  {
+   "file": "experiments/reporter-check-1/plan.json",
+   "records": [
+    "experiments/reporter-check-1/exploratory-shared-lines.json",
+    "experiments/reporter-check-1/freeze.json"
+   ],
+   "sha256": "a11a084d70b9d7fbaad725061989a05747fc0a46a1b3b53a7ac53e69ae8acf95"
+  },
+  {
+   "file": "experiments/reporter-check-1/rule-genes.json",
+   "records": [
+    "experiments/reporter-check-1/freeze.json",
+    "experiments/reporter-check-1/plan.json"
+   ],
+   "sha256": "7ab37c6c488830f1e07b49265ffcd53e8b7ee183a8ebe6e2556ea54c7fc84816"
+  },
+  {
+   "file": "experiments/tahoe-cell-state-1/addendum-1.json",
+   "records": [
+    "experiments/tahoe-cell-state-1/result.json"
+   ],
+   "sha256": "ba5c5aba26b2b2382ef29f382fe6572f68964d5441790d8959ff9dc2b73caa34"
+  },
+  {
+   "file": "experiments/tahoe-cell-state-1/control-genes.json",
+   "records": [
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json",
+    "experiments/reporter-check-1/freeze.json",
+    "experiments/tahoe-cell-state-1/result.json"
+   ],
+   "sha256": "ead10c6c60e390371e6272299e89bf46f5d02e04c4579c0394753cbff01bd0dc"
+  },
+  {
+   "file": "experiments/tahoe-cell-state-1/frozen-checkpoint.json",
+   "records": [
+    "experiments/tahoe-cell-state-1/result.json"
+   ],
+   "sha256": "44bc25433e6e321e28be61d61121fd614f0c154f4c40d4a3a18ab49384f6d353"
+  },
+  {
+   "file": "experiments/tahoe-cell-state-1/plan.json",
+   "records": [
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json",
+    "experiments/reporter-check-1/freeze.json",
+    "experiments/tahoe-cell-state-1/result.json"
+   ],
+   "sha256": "64385c79752c1306bb19080e2ba7921de41e1f894af2ae358d2a81f1bb603204"
+  },
+  {
+   "file": "experiments/within-tissue-rna-1/plan.json",
+   "records": [
+    "experiments/within-tissue-rna-1/result.json"
+   ],
+   "sha256": "1a40c75923a9892f67d0ce7ae3dddd6e57818b7121df2ef219625edd50b1674f"
+  },
+  {
+   "file": "src/blind_compare.py",
+   "records": [
+    "experiments/blind-comparison-1/conversion-check-2/plan.json",
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json",
+    "experiments/reporter-check-1/freeze.json"
+   ],
+   "sha256": "3f1b25528f02d5ee4aa53c037b6b091e7e0134ecbb8087a0d3e4acaa96d813c5"
+  },
+  {
+   "file": "src/blind_conversion_check2.py",
+   "records": [
+    "experiments/blind-comparison-1/conversion-check-2/plan.json"
+   ],
+   "sha256": "b6f869ebccacd7161c0acfbf55dceb579483bae72dfdeb6d263bdc9beaec61bb"
+  },
+  {
+   "file": "src/blind_mixseq.py",
+   "records": [
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "10f6c8dbe74c20a03bb0742da255a0ad4718a4a90c752ae55a01a8fce354f069"
+  },
+  {
+   "file": "src/blind_reveal.py",
+   "records": [
+    "experiments/blind-reveal-1/lock.json"
+   ],
+   "sha256": "b831cc4cfbf7073dc15e2e5817706e2a26bef3daa50ebca7dd9983a4578ea461"
+  },
+  {
+   "file": "src/cell_state.py",
+   "records": [
+    "experiments/blind-comparison-1/conversion-check-2/plan.json",
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json",
+    "experiments/tahoe-cell-state-1/result.json"
+   ],
+   "sha256": "9f981d1aef30970a845c6ea5c90431bc3bfd1d3727978589a8e32d3a7c6b27f4"
+  },
+  {
+   "file": "src/cycle_models.py",
+   "records": [
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "5d4617d22449e24a5b90d6e6c840c97622adc24d4bc87d3cc5f2fc681cd25d71"
+  },
+  {
+   "file": "src/cycle_response.py",
+   "records": [
+    "experiments/blind-comparison-1/lock.json",
+    "experiments/blind-reveal-1/lock.json",
+    "experiments/blind-reveal-1/plan.json"
+   ],
+   "sha256": "707d16d5051dd150d41daa98cdaa51f9951a91bfe7f9582cfe865d0d8aee2ba9"
+  },
+  {
+   "file": "src/e2_scale_experiment.py",
+   "records": [
+    "experiments/gdsc2-e2-scale-dev-1/result.json"
+   ],
+   "sha256": "91871c1a5f5f9657e2b1af0913f75c00f1745064941b243a3b01e9509213f25e"
+  },
+  {
+   "file": "src/equation_benchmark.py",
+   "records": [
+    "experiments/gdsc2-external-test-1/prediction-receipt.json"
+   ],
+   "sha256": "31c54cc1e1a0475118ca08e34c45e7b5f719df8bb020c1d7d2d160bce177de42"
+  },
+  {
+   "file": "src/equation_search.py",
+   "records": [
+    "experiments/equation-search-1/posthoc-leak-check.json",
+    "experiments/equation-search-1/posthoc-lineage-split.json",
+    "experiments/equation-search-1/result.json"
+   ],
+   "sha256": "ee63b190b33946c4027c3f026f290fdba7522418095e8a605c136f6378a40c8b"
+  },
+  {
+   "file": "src/external_test.py",
+   "records": [
+    "experiments/gdsc2-external-test-1/prediction-receipt.json"
+   ],
+   "sha256": "acc1b450de54e95f695ba5c7dd38455ea3a370cb23cff05b7acf1b51b13e8a49"
+  },
+  {
+   "file": "src/helios_study.py",
+   "records": [
+    "experiments/helios-response-1/freeze.json"
+   ],
+   "sha256": "dcfe7f9e547918bb6c37531c1d1e56c0802db86af419d870c965ed652c9ac66f"
+  },
+  {
+   "file": "src/published_example.py",
+   "records": [
+    "examples/published/gdsc2-talazoparib-sclc-1/experiment.json"
+   ],
+   "sha256": "694cfa23ae786bfb71a6bbbf0ce06b9b870ee5d6cb7d700624c11fb22b5ea4ed"
+  },
+  {
+   "file": "src/reporter_check.py",
+   "records": [
+    "experiments/reporter-check-1/freeze.json"
+   ],
+   "sha256": "ffa926ed69841df9131e6de7d0b3cf397de353542d9199e3d4004421f0d12525"
+  },
+  {
+   "file": "src/study_import.py",
+   "records": [
+    "experiments/gdsc2-external-test-1/prediction-receipt.json"
+   ],
+   "sha256": "d579eaf59139c727160509ccf733e4f8a1d6e24f9e242491c11bdc16b75f29f6"
+  },
+  {
+   "file": "src/tahoe_release.py",
+   "records": [
+    "experiments/blind-comparison-1/conversion-check-2/plan.json",
+    "experiments/tahoe-cell-state-1/result.json"
+   ],
+   "sha256": "2d03df813533be54232c49233ca07fa5bb07f9c5348c58cb149b09f28a2dffda"
+  },
+  {
+   "file": "src/within_tissue_rna.py",
+   "records": [
+    "experiments/within-tissue-rna-1/result.json"
+   ],
+   "sha256": "f1b6f027e9ab6c1efbb1fbb8f50d4d3a118cb97685eaf6508b1991675888ea50"
+  }
+ ]
+}

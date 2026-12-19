@@ -102,5 +102,20 @@ def main():
     unittest.main(verbosity=2)
 
 
+    def test_cases_folder_is_helios_and_an_earlier_folder_is_kept_in_use(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            self.assertEqual(launch_studio.work_folder(home, "Studio"), home / "Helios" / "Studio")
+            (home / "qhl-pilot" / "Studio").mkdir(parents=True)
+            (home / "qhl-pilot" / "Studio" / "case.json").write_text("{}")
+            self.assertEqual(launch_studio.work_folder(home, "Studio"), home / "qhl-pilot" / "Studio",
+                             "cases made by an earlier version stay where they are and stay in use")
+            self.assertEqual(launch_studio.work_folder(home, "P2"), home / "Helios" / "P2",
+                             "another workspace code is not affected by it")
+            (home / "Helios" / "Studio").mkdir(parents=True)
+            self.assertEqual(launch_studio.work_folder(home, "Studio"), home / "Helios" / "Studio",
+                             "once a Helios folder exists it is the one in use")
+            self.assertTrue((home / "qhl-pilot" / "Studio" / "case.json").is_file(), "nothing was moved or deleted")
+
 if __name__ == "__main__":
     main()

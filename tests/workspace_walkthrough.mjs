@@ -89,7 +89,7 @@ let browser;
 let failed = false;
 try {
   const started = Date.now();
-  while (!serverLog.includes("QHL experiment workspace")) {
+  while (!serverLog.includes("Helios experiment workspace")) {
     if (server.exitCode !== null) throw new Error("the server stopped: " + serverLog);
     if (Date.now() - started > WAIT) throw new Error("the server did not start: " + serverLog);
     await new Promise(resolve => setTimeout(resolve, 200));
@@ -248,7 +248,7 @@ try {
   await tab("drug");
   const cardX = page.locator('#drug-cards .card:has([data-drug="CMPD-X"])'), cardA = page.locator('#drug-cards .card:has([data-drug="CMPD-A"])');
   check("unfamiliar compound opens with a 2D structure and no identity match",
-    (await cardX.locator("svg").count()) === 1 && (await cardX.textContent()).includes("no QHL model") && /Identity match\s*none/.test(await cardX.textContent()));
+    (await cardX.locator("svg").count()) === 1 && (await cardX.textContent()).includes("no Helios model") && /Identity match\s*none/.test(await cardX.textContent()));
   const cardText = await cardA.textContent();
   check("supported compound shows its exact identity match, models and doses",
     (await cardA.locator("svg").count()) === 1 && cardText.includes("model available") && cardText.includes("exact structure (parent InChIKey equality)") &&

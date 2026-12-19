@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QHL · Liver cell response</title>
+<title>Helios · Liver cell response</title>
 <style>
 :root{color-scheme:light;--ink:#202032;--muted:#565668;--line:#e3e1ec;--purple:#6341c8;--blue:#176778}
 *{box-sizing:border-box}body{margin:0;background:#faf9fc;color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif}main,header,footer{max-width:1110px;margin:auto;padding:0 24px}
@@ -13,7 +13,7 @@ h1{font-size:clamp(2.3rem,5vw,3.7rem);margin:18px 0 3px;font-weight:620;letter-s
 @media(max-width:740px){.layout{grid-template-columns:1fr}main,header,footer{padding-left:14px;padding-right:14px}.visual,.readout{padding:16px}.controls{gap:10px}.caption{min-height:0}.visual canvas{max-height:245px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
-<header><span class="mark" aria-hidden="true">Q</span><span class="brand">Quaspar Health Lab</span><span> / Virtual Cell</span></header>
+<header><span class="mark" aria-hidden="true">H</span><span class="brand">Helios Lab</span><span> / Virtual Cell</span></header>
 <main>
 <h1>Liver cell response</h1>
 <p class="summary">Explore cholesterol-related RNA in primary human hepatocytes after 24 hours of exposure to activated simvastatin.</p>
@@ -29,7 +29,7 @@ h1{font-size:clamp(2.3rem,5vw,3.7rem);margin:18px 0 3px;font-weight:620;letter-s
 <details class="sources panel"><summary>Study, sample records and interpretation</summary>
 <p>The investigators measured bulk RNA in cultured primary liver cells. The illustration locates each gene’s usual protein product. Protein activity, drug movement and cell shape were outside this assay. The higher concentration has three matched donors.</p>
 <p><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE191092">Medina lab · GEO GSE191092</a> · <a href="https://www.ncbi.nlm.nih.gov/gene/3156">HMGCR</a> · <a href="https://www.ncbi.nlm.nih.gov/gene/3949">LDLR</a></p><ul id="links"></ul></details>
-</main><footer>Open-source research prototype · QuasparHealthLab</footer>
+</main><footer>Open-source research prototype · Helios Lab</footer>
 <script id="study" type="application/json">{"accession":"GSE191092","assay":"bulk RNA-seq","cell":"Primary human hepatocyte","compound":"Activated simvastatin","conditions_nM":{"2000":{"HMGCR":{"median":1.4742,"pairs":[{"control":"GSM5738966","delta":0.6242,"donor":"1","treated":"GSM5738968"},{"control":"GSM5738969","delta":1.5432,"donor":"2","treated":"GSM5738971"},{"control":"GSM5738972","delta":1.4742,"donor":"3","treated":"GSM5738974"}]},"LDLR":{"median":0.7522,"pairs":[{"control":"GSM5738966","delta":0.0749,"donor":"1","treated":"GSM5738968"},{"control":"GSM5738969","delta":1.4361,"donor":"2","treated":"GSM5738971"},{"control":"GSM5738972","delta":0.7522,"donor":"3","treated":"GSM5738974"}]}},"500":{"HMGCR":{"median":1.0227,"pairs":[{"control":"GSM5738966","delta":0.2308,"donor":"1","treated":"GSM5738967"},{"control":"GSM5738969","delta":1.0969,"donor":"2","treated":"GSM5738970"},{"control":"GSM5738972","delta":0.9485,"donor":"3","treated":"GSM5738973"},{"control":"GSM5738975","delta":1.2259,"donor":"4","treated":"GSM5738976"}]},"LDLR":{"median":0.7022,"pairs":[{"control":"GSM5738966","delta":0.0507,"donor":"1","treated":"GSM5738967"},{"control":"GSM5738969","delta":0.8573,"donor":"2","treated":"GSM5738970"},{"control":"GSM5738972","delta":0.7814,"donor":"3","treated":"GSM5738973"},{"control":"GSM5738975","delta":0.6229,"donor":"4","treated":"GSM5738976"}]}}},"hours":24,"unit":"difference in published variance-stabilized expression"}</script>
 <script>
 "use strict";

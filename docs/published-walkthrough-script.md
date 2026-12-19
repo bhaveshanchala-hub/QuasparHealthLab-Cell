@@ -4,7 +4,7 @@ A spoken script for showing [the published experiment](published-walkthrough.md)
 to a scientist. About 500 spoken words, roughly three minutes. Actions are in
 brackets.
 
-**Before you start.** QHL does not ship the measurements. Download
+**Before you start.** Helios does not ship the measurements. Download
 [`GDSC2_public_raw_data_27Oct23.csv.zip`](https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_public_raw_data_27Oct23.csv.zip)
 from Sanger, run `python src/workspace.py serve`, open
 `http://127.0.0.1:8765/`, press **Load published experiment** and choose the
@@ -14,7 +14,7 @@ the research weights are not installed, read the alternative line in part 3.
 
 ---
 
-**0:00 — Opening.** This is QHL's local workspace. Nothing here leaves the
+**0:00 — Opening.** This is Helios's local workspace. Nothing here leaves the
 machine. New uploads start blinded, so you can record predictions before
 anyone sees outcomes. To show how the comparison reads, I'll open one public
 experiment instead. *[Press **Load published experiment**.]*
@@ -26,8 +26,8 @@ release 8.5. On exposure: these plates record four days from treatment to
 readout. Sanger’s general GDSC2 protocol specifies 72 hours after dosing. The
 exact exposure for these plates is unresolved. *[Point at the two links: the
 data dictionary and Sanger's protocol.]* The data are credited to Genome
-Research Limited under Sanger's data policy, linked here. QHL doesn't store
-the readings: each machine imports Sanger's own file, and QHL checks its
+Research Limited under Sanger's data policy, linked here. Helios doesn't store
+the readings: each machine imports Sanger's own file, and Helios checks its
 checksum before it uses it. We chose this pair by a written rule, committed
 before we looked at any outcome or prediction for it.
 
@@ -40,7 +40,7 @@ percent and 28 blanks for zero. One drug well per plate: three plates for
 H1105, two for H146. *[Point at the plate rows.]* The plates overlap, from 76
 to 98 percent against 69 to 80, so this is a small difference.
 
-**1:35 — What QHL predicted.** *[Question 3.]* Beside the measurements are the
+**1:35 — What Helios predicted.** *[Question 3.]* Beside the measurements are the
 frozen checkpoints. E2, which reads RNA expression, predicted the opposite
 order: a lower value for H1105 than for H146. The measured signal was lower
 for H146, so E2's ordering of this pair is wrong, and the page marks it wrong.

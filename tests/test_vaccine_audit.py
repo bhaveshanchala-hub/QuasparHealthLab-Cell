@@ -195,7 +195,7 @@ def test_comparators_scored_from_frozen_selection_not_recomputed():
     cmp = demo.compare_recorded_vs_measured()
     _assert(cmp["comparators_scored_from_frozen_selection"] is True,
             "comparators must be scored from the frozen selection, not recomputed")
-    qhl = next(m for m in cmp["methods"] if m["method"].startswith("QHL"))
+    qhl = next(m for m in cmp["methods"] if m["method"].startswith("Helios"))
     _assert(qhl["ranking"] == frozen_qhl, "the scored QHL top-k must equal the frozen selection")
     _assert(qhl["selection"] == "frozen at freeze time", "the QHL comparator must be marked frozen")
 

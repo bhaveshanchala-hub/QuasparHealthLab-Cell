@@ -1,11 +1,11 @@
-# QHL researcher pilot — package index
+# Helios researcher pilot — package index
 
-This folder is the **four-person usability pilot** for Quaspar Health Lab (QHL) tumour-vaccine
+This folder is the **four-person usability pilot** for Helios Lab (Helios) tumour-vaccine
 cases. It is a **usability and feasibility** pilot, **not** a study of scientific accuracy,
 predictive performance, or patient benefit.
 
-> **Research use only; not a treatment recommendation.** QHL claims no clinical effectiveness,
-> personalized-vaccine efficacy, or predictive superiority over existing methods. QHL's one
+> **Research use only; not a treatment recommendation.** Helios claims no clinical effectiveness,
+> personalized-vaccine efficacy, or predictive superiority over existing methods. Helios's one
 > head-to-head predictive test (Zhao et al. 2026, held-out) was a **negative result** — the
 > learned ranking did not beat binding-affinity ranking, so binding-affinity ranking remains
 > the default. This pilot measures whether the tool is **usable and feasible**, nothing more.
@@ -21,7 +21,7 @@ predictive performance, or patient benefit.
 ```
 docs/pilot/
 ├── participant/     ← share individual files as directed below
-│   ├── researcher-intro-onepager.md   what QHL is and what the session asks
+│   ├── researcher-intro-onepager.md   what Helios is and what the session asks
 │   ├── installation-guide.md          NumPy-only install for Windows / macOS / Linux
 │   ├── task-A.md                      Task A card — assigned order, NO answers
 │   ├── task-B.md                      Task B card — assigned order, NO answers
@@ -45,7 +45,7 @@ Provide the questionnaire after both tasks.
 
 The two task cards and the candidate files contain **no answers** — the expected results live
 only in the coordinator's [answer key](coordinator/answer-key.md). The participant chooses
-**Blinded evaluation** when creating the QHL case, and the coordinator releases the measured
+**Blinded evaluation** when creating the Helios case, and the coordinator releases the measured
 observations **only after** the ranking order is saved and frozen.
 
 ## The practice data is synthetic

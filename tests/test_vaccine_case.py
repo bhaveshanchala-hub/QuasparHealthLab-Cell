@@ -630,7 +630,7 @@ def test_compare_recorded_vs_measured_scores_lab_model_and_baseline():
     _assert(cmp["n_responders"] == 4, "four responders were measured")
     methods = {m["method"]: m for m in cmp["methods"]}
     _assert("your recorded ranking" in methods, "the lab's own ranking must be scored")
-    _assert(any("QHL" in k for k in methods) and any("binding" in k for k in methods),
+    _assert(any("Helios" in k for k in methods) and any("binding" in k for k in methods),
             "the model and the binding baseline must be scored alongside for context")
     lab = methods["your recorded ranking"]
     _assert(lab["responders_in_top"] == 3 and lab["covered"] is True,

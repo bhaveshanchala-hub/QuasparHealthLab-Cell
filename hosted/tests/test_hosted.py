@@ -9,6 +9,7 @@ database roles can reach, and what reaches the logs.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -173,6 +174,35 @@ class Hosted(unittest.TestCase):
         finally:
             other.close()
             support.logsafe.set_sink(self.stack.lines.append)
+
+    def test_01ab_the_four_name_settings_put_the_studio_under_app(self):
+        from hosted.deploy import new_env
+        text = new_env.render("", "Helios Lab", "hello@helioslab.example", "helios-hosted:abc123",
+                              site_domain="helioslab.example")
+        made = {k: v.strip('"') for k, v in (line.split("=", 1) for line in text.splitlines()
+                                              if "=" in line and not line.startswith("#"))}
+        self.assertEqual((made["HELIOS_DOMAIN"], made["HELIOS_BASE_URL"], made["HELIOS_SITE_DOMAIN"],
+                          made["HELIOS_API_DOMAIN"], made["HELIOS_DOCS_DOMAIN"]),
+                         ("app.helioslab.example", "https://app.helioslab.example", "helioslab.example",
+                          "api.helioslab.example", "docs.helioslab.example"))
+        env = dict(made, HELIOS_DB_TLS="internal",
+                   HELIOS_DATABASE_URL=f"postgresql://helios_app:{made['HELIOS_APP_PASSWORD']}@db:5432/helios")
+        settings = config.load(env)
+        self.assertTrue(settings.production)
+        self.assertEqual(settings.base_url, "https://app.helioslab.example")
+        self.assertFalse(settings.public()["sign_in"])
+        for domain, site in (("app.helioslab.example", "helioslab.example"), ("", "https://helioslab.example"),
+                             ("", "helioslab.example/x"), ("", "localhost"), ("", "Helioslab.example")):
+            with self.assertRaises(ValueError, msg=(domain, site)):
+                new_env.render(domain, "Helios Lab", "hello@helioslab.example", "i:1", site_domain=site)
+        # Every name the four-name proxy and compose overlay read is one the generator writes.
+        deploy = Path(new_env.__file__).parent
+        wanted = set(re.findall(r"\{\$(HELIOS_[A-Z_]+)\}", (deploy / "Caddyfile.sites").read_text()))
+        self.assertEqual(wanted, {"HELIOS_SITE_DOMAIN", "HELIOS_DOCS_DOMAIN", "HELIOS_DOMAIN", "HELIOS_API_DOMAIN"})
+        self.assertTrue(wanted <= set(made))
+        overlay = (deploy / "compose.sites.yml").read_text()
+        for name in wanted:
+            self.assertIn(name, overlay)
 
     def test_01aa_the_generated_production_settings_start_a_demonstration_only_instance(self):
         import tempfile

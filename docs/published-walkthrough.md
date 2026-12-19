@@ -1,17 +1,17 @@
 # Published experiment: talazoparib in two small cell lung cancer lines
 
 The workspace's **Load published experiment** button opens a development study
-QHL has already used (GDSC2 release 8.5) and walks a scientist through four
+Helios has already used (GDSC2 release 8.5) and walks a scientist through four
 questions on the Results tab, with the two-cell comparison:
 
 1. What was tested?
 2. What happened?
-3. What did QHL predict?
+3. What did Helios predict?
 4. What might explain the difference?
 
-QHL does not store or redistribute the measurements. A fresh clone shows the
+Helios does not store or redistribute the measurements. A fresh clone shows the
 study, its sources and an import button. Each user downloads Sanger's official
-raw-data archive and selects it on the page. QHL checks the file's size and
+raw-data archive and selects it on the page. Helios checks the file's size and
 SHA-256, extracts the 775 wells this experiment uses, and keeps them only in
 that machine's workspace folder. Questions 2 to 4 appear after the import.
 
@@ -77,7 +77,7 @@ before any outcome, prediction or model error of the chosen pair was read. The
 one thing already known was the aggregate biomarker check of equation search 1
 (all lineages, all doses), which is listed in the file.
 
-1. **Association.** From QHL's biomarker panel, keep associations with a
+1. **Association.** From Helios's biomarker panel, keep associations with a
    numerical correlation between baseline mRNA and viability across a cell-line
    panel in the checked text, not flagged, with a compound active as supplied.
    Two pass: camptothecin–SLFN11 (B02) and talazoparib–SLFN11 (B05).
@@ -86,7 +86,7 @@ one thing already known was the aggregate biomarker check of equation search 1
    more plates). Talazoparib, lung, 10 nM: 85 lines, 12 usable (camptothecin:
    4).
 3. **Dose.** The model-supported GDSC2 dose inside the range the source
-   tested: 10 nM (QHL dose code 5).
+   tested: 10 nM (Helios dose code 5).
 4. **Cells.** Small cell lung cancer lines named in the source's cell-line
    table, outside PRISM, two or more plates at that dose, every gene of the E2
    model present: 7 lines.
@@ -129,7 +129,7 @@ CellTiter-Glo measures ATP by luminescence. A signal below that of the DMSO
 wells is read as fewer metabolically active cells; it does not distinguish
 slower growth from cell death.
 
-The registered results (unchanged; equal to QHL's saved external-test labels):
+The registered results (unchanged; equal to Helios's saved external-test labels):
 
 | | % of DMSO signal | log2(signal / DMSO) |
 |---|---:|---:|
@@ -139,7 +139,7 @@ The registered results (unchanged; equal to QHL's saved external-test labels):
 
 - **Controls.** Each plate holds one line. Its 126 DMSO wells (`NC-1`) set
   100% and its 28 media-only blanks (`B`) set 0%. Untreated wells (`NC-0`) are
-  not used. This is QHL's registered GDSC2 rule from external test 1.
+  not used. This is Helios's registered GDSC2 rule from external test 1.
 - **Replicates.** One talazoparib well per plate at this dose: three
   same-day plates for NCI-H1105, two plates from separate runs for NCI-H146.
   Median within a plate, then across plates.
@@ -151,7 +151,7 @@ The registered results (unchanged; equal to QHL's saved external-test labels):
   plate pairs put NCI-H146 lower. After the import, the page lists each
   plate's reading, its DMSO and blank means and its normalized value.
 
-### 3. What did QHL predict?
+### 3. What did Helios predict?
 
 With the frozen research checkpoints (log2 fold change against vehicle, on
 the scale of the PRISM five-day pooled assay they were fitted on):
@@ -186,7 +186,7 @@ the scale of the PRISM five-day pooled assay they were fitted on):
 
 ### 4. What might explain the difference?
 
-The page reuses QHL's biomarker evidence panel (entry B05).
+The page reuses Helios's biomarker evidence panel (entry B05).
 
 - **Published association:** higher SLFN11 mRNA, more sensitive to
   talazoparib. NCI-60: r = 0.62; 36 small cell lung cancer lines: r = 0.438
@@ -221,7 +221,7 @@ python src/published_example.py check
 |---|---|---|
 | 1 | The repository holds no reading (no extract, no reading column, no reading in the record); a fresh session shows the study, its links, the credit and the import step, and no outcome | repository only |
 | 2 | Imports the archive (size and SHA-256), then reads it again independently (a full `csv.DictReader` pass) and compares all 775 wells: source = local extract = page. Recomputes both lines and the signed difference A − B from the source values and compares them with the page and the registered values | the archive in `.data-cache/studies/gdsc/downloads/GDSC_release8.5/` (or `--archive FILE`) |
-| 3 | The registered per-cell values against QHL's saved external-test labels | `.data-cache/external-test-1` |
+| 3 | The registered per-cell values against Helios's saved external-test labels | `.data-cache/external-test-1` |
 | 4 | Page predictions = `python src/workspace.py published` = committed external-test predictions; gene terms add to the E2 difference | frozen checkpoints and step 2 |
 
 On a fresh clone steps 2–4 report *not run*; step 1 still passes.
@@ -261,7 +261,7 @@ current tree does not.
 ## Limits
 
 - One pair, one dose, one exposure. It shows how to read a comparison; it
-  says nothing about how often QHL orders pairs correctly.
+  says nothing about how often Helios orders pairs correctly.
 - The measured difference is small next to plate-to-plate spread.
 - Predictions are on the PRISM five-day scale; the measurements are GDSC2
   CellTiter-Glo with the exposure stated above. Compare orderings, not

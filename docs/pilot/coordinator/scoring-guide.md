@@ -1,4 +1,4 @@
-# QHL pilot — scoring guide (COORDINATOR ONLY)
+# Helios pilot — scoring guide (COORDINATOR ONLY)
 
 Keep this guide, the [answer key](answer-key.md) and the results file off the participant
 screen. Do not enter patient information. Record into a working copy of
@@ -9,7 +9,7 @@ entries blank until observed.
 
 - **setup_s** — time to prepare the assigned tool. **Excluded** from task time.
 - **record_s** — from opening the task card to showing a fixed copy of the saved order (for
-  QHL, the freeze and its SHA-256). Pause during the coordinator handoff.
+  Helios, the freeze and its SHA-256). Pause during the coordinator handoff.
 - **interpret_s** — from the moment the observations file becomes available until the answers
   and final record are saved. Include time spent correcting errors. **Exclude** the later
   restart check.
@@ -29,7 +29,7 @@ and leave unobserved values blank. **Do not impute timings.**
 - **verdict_ok** — correct hit / miss / indeterminate verdict.
 - **early_exposure** — observations were available to the participant **before** they saved the
   order. If yes, flag the run and record the reason.
-- **restart_ok** — after the QHL task, restart the server on the **same** work directory, reopen
+- **restart_ok** — after the Helios task, restart the server on the **same** work directory, reopen
   the case, and check the order, full SHA-256 and verdict against the saved record. Leave blank
   for the usual workflow.
 - **first_problem** — short description of the first difficulty. **No names.**
@@ -42,11 +42,11 @@ and leave unobserved values blank. **Do not impute timings.**
   may still contain an error — report independent completions, successes, known failures and
   unresolved rows **by method**.
 - Review **restart failures** and **early exposure** separately. **Pause further sessions** if
-  QHL changes a saved order, reveals observations early, or fails to reproduce its record.
+  Helios changes a saved order, reveals observations early, or fails to reproduce its record.
 - For a secondary timing comparison, include only participants who **succeeded with both
   methods** and have both task intervals for each method. Compute each person's
-  `record_s + interpret_s` for QHL minus the same for the usual workflow (negative = faster in
-  QHL). Show all included differences, their median, and the excluded count. This subset may
+  `record_s + interpret_s` for Helios minus the same for the usual workflow (negative = faster in
+  Helios). Show all included differences, their median, and the excluded count. This subset may
   favour easy tasks; **do not generalize** to other researchers.
 
 ## Local summary

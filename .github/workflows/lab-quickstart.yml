@@ -59,14 +59,14 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           cd $HOME
           $C = "${{ env.PIN_C }}"
-          curl.exe -L --fail -o qhl-rehearsal.zip "https://github.com/${{ github.repository }}/archive/$C.zip"
-          tar -xf qhl-rehearsal.zip
-          cd "QuasparHealthLab-Cell-$C"
+          curl.exe -L --fail -o helios-rehearsal.zip "https://github.com/${{ github.repository }}/archive/$C.zip"
+          tar -xf helios-rehearsal.zip
+          cd "${{ github.event.repository.name }}-$C"
           py -3.12 -m venv .venv
           $t = Measure-Command { .\.venv\Scripts\python.exe -m pip install -r requirements-workspace.txt | Out-Host }
           "install took {0:N0} s" -f $t.TotalSeconds
-          "LAB_DIR=$HOME\QuasparHealthLab-Cell-$C" | Out-File -FilePath $env:GITHUB_ENV -Append
-          "LAB_PY=$HOME\QuasparHealthLab-Cell-$C\.venv\Scripts\python.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "LAB_DIR=$HOME\${{ github.event.repository.name }}-$C" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "LAB_PY=$HOME\${{ github.event.repository.name }}-$C\.venv\Scripts\python.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Laboratory install (macOS Terminal commands from the quickstart)
         if: runner.os != 'Windows'
         shell: bash
@@ -74,16 +74,16 @@ jobs:
           set -euo pipefail
           cd ~
           C=${{ env.PIN_C }}
-          curl -L --fail -o qhl-rehearsal.zip "https://github.com/${{ github.repository }}/archive/$C.zip"
+          curl -L --fail -o helios-rehearsal.zip "https://github.com/${{ github.repository }}/archive/$C.zip"
           # macOS tar reads zip files, as the quickstart uses; GNU tar on Linux does not
-          if [ "$RUNNER_OS" = "Linux" ]; then unzip -q qhl-rehearsal.zip; else tar -xf qhl-rehearsal.zip; fi
-          cd "QuasparHealthLab-Cell-$C"
+          if [ "$RUNNER_OS" = "Linux" ]; then unzip -q helios-rehearsal.zip; else tar -xf helios-rehearsal.zip; fi
+          cd "${{ github.event.repository.name }}-$C"
           python3.12 -m venv .venv
           start=$(date +%s)
           .venv/bin/python -m pip install -r requirements-workspace.txt
           echo "install took $(( $(date +%s) - start )) s"
-          echo "LAB_DIR=$HOME/QuasparHealthLab-Cell-$C" >> "$GITHUB_ENV"
-          echo "LAB_PY=$HOME/QuasparHealthLab-Cell-$C/.venv/bin/python" >> "$GITHUB_ENV"
+          echo "LAB_DIR=$HOME/${{ github.event.repository.name }}-$C" >> "$GITHUB_ENV"
+          echo "LAB_PY=$HOME/${{ github.event.repository.name }}-$C/.venv/bin/python" >> "$GITHUB_ENV"
       - name: Laboratory side in a browser (start, practice files, handoff, lock, acknowledge, release, result, reopen)
         shell: bash
         env:

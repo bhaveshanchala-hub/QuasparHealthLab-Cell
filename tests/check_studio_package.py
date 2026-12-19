@@ -90,7 +90,7 @@ def main():
         check(not re.search(r"""(?:src|href)=["']https?:|url\(\s*["']?https?:|fetch\(\s*["']https?:""", preview),
               "the standalone preview loads nothing from the network")
 
-        env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), QHL_NO_BROWSER="1")
+        env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), HELIOS_NO_BROWSER="1")
         if os.name == "nt":
             command, extra = ["cmd", "/c", "Start Helios.bat"], {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
         else:
@@ -111,7 +111,7 @@ def main():
             if page is None:
                 log.seek(0)
                 raise AssertionError("The packaged application did not start:\n" + log.read())
-            check("<title>Helios · Vaccine Studio</title>" in page, "the application opens on the Studio")
+            check("<title>Helios Studio</title>" in page, "the application opens on the Studio")
             check('id="orb"' in page and 'id="drop"' in page and 'id="cases"' in page, "sphere, upload composer and case history are on the page")
             check("__STUDIO_JS__" not in page and "__STUDIO_CSS__" not in page and "__NONCE__" not in page, "script and styles are inlined")
             policy = headers.get("Content-Security-Policy", "")
@@ -123,7 +123,8 @@ def main():
             check(status == 200 and json.loads(body) == {"cases": []}, "the case history starts empty")
             status, body, _ = get("/vaccine-cases?advanced=1")
             check(status == 200 and b"Tumour-vaccine cases" in body and b"back-studio" in body, "Advanced tools serves the formal workflow")
-            check((home / "qhl-pilot" / "Studio").is_dir(), "cases are kept in qhl-pilot/Studio under the home folder")
+            check((home / "Helios" / "Studio").is_dir() and not (home / "qhl-pilot").exists(),
+                  "cases are kept in Helios/Studio under the home folder")
             check((app / "application" / ".venv").is_dir(), "the package created its own environment")
         finally:
             stop(process)

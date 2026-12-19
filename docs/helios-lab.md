@@ -1,6 +1,6 @@
 # Helios Lab
 
-_Open-source oncology research workspace in Quaspar Health Lab (QHL). Research use only; nothing here is a
+_Open-source oncology research workspace in Helios Lab (Helios). Research use only; nothing here is a
 treatment recommendation. Original branding; no accelerator or institutional affiliation._
 
 Helios Lab ranks a small panel of candidates for a coded tumor population, turns that ranking into a
@@ -13,10 +13,10 @@ Launch it with the existing workspace server:
 python src/workspace.py --models synthetic-demo serve
 ```
 
-The header reads **Helios Lab / Quaspar Health Lab · research workspace**. The primary view is **My case** —
+The header reads **Helios Lab / research workspace**. The primary view is **My case** —
 a researcher's own coded case carried end to end (upload → rank → plan → lock → export → score); see
 [docs/helios-mycase.md](helios-mycase.md). The synthetic HX-014 walkthrough described below now sits behind
-**Demo candidates** / **Demo study plan**, and the earlier QHL screens are grouped under **Research tools**
+**Demo candidates** / **Demo study plan**, and the earlier Helios screens are grouped under **Research tools**
 (Compare, Drug, Samples, Plate, Results · GDSC2, Cell state, Gene response), which are unchanged.
 
 For a real case the model must be built (see *Weight reproduction* in

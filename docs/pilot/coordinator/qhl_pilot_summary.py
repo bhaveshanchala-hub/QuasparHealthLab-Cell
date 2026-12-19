@@ -1,4 +1,4 @@
-"""Summarize a four-person QHL usability pilot locally. Requires only Python 3."""
+"""Summarize a four-person Helios usability pilot locally. Requires only Python 3."""
 
 import argparse
 import csv
@@ -14,10 +14,10 @@ HEADER = (
 
 # Each pair lists the assigned method and task in periods 1 and 2.
 DESIGN = {
-    "P1": (("usual", "A"), ("QHL", "B")),
-    "P2": (("QHL", "B"), ("usual", "A")),
-    "P3": (("usual", "B"), ("QHL", "A")),
-    "P4": (("QHL", "A"), ("usual", "B")),
+    "P1": (("usual", "A"), ("Helios", "B")),
+    "P2": (("Helios", "B"), ("usual", "A")),
+    "P3": (("usual", "B"), ("Helios", "A")),
+    "P4": (("Helios", "A"), ("usual", "B")),
 }
 INDEPENDENT = {"finished": "yes", "helped": "no"}
 SUCCESS = dict(INDEPENDENT, early_exposure="no")
@@ -87,8 +87,8 @@ def elapsed(row):
 
 
 def summarize(rows):
-    print("QHL usability pilot | 4 planned participants")
-    for method in ("QHL", "usual"):
+    print("Helios usability pilot | 4 planned participants")
+    for method in ("Helios", "usual"):
         assigned = [rows.get((person, method), {}) for person in DESIGN]
         results = [status(row, SUCCESS) for row in assigned]
         independent = sum(status(row, INDEPENDENT) == "successful" for row in assigned)
@@ -97,10 +97,10 @@ def summarize(rows):
                   method, results.count("successful"), results.count("pending"),
                   results.count("failed"), independent))
 
-    print("Paired time in seconds | QHL minus usual | recording plus interpretation")
+    print("Paired time in seconds | Helios minus usual | recording plus interpretation")
     differences = []
     for person in DESIGN:
-        qhl = elapsed(rows.get((person, "QHL"), {}))
+        qhl = elapsed(rows.get((person, "Helios"), {}))
         usual = elapsed(rows.get((person, "usual"), {}))
         if qhl is not None and usual is not None:
             difference = qhl - usual

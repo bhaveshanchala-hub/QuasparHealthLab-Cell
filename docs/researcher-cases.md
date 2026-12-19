@@ -1,6 +1,6 @@
-# Researcher cases: can QHL evaluate your planned screen?
+# Researcher cases: can Helios evaluate your planned screen?
 
-A case is one planned tumour-model screen. You describe it, QHL checks whether it can be used for partner
+A case is one planned tumour-model screen. You describe it, Helios checks whether it can be used for partner
 validation 1, and, if it qualifies, a blinded comparison runs. The comparison is between two ways of picking 3 of
 each model's 10 planned compounds at about 0.625 µM:
 

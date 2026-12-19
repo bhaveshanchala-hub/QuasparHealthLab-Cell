@@ -82,7 +82,7 @@ process.on("exit", () => { if (server.exitCode === null) server.kill("SIGKILL");
 let browser, failed = false, stage = "start";
 try {
   const started = Date.now();
-  while (!serverLog.includes("QHL experiment workspace")) {
+  while (!serverLog.includes("Helios experiment workspace")) {
     if (server.exitCode !== null) throw new Error("the server stopped: " + serverLog);
     if (Date.now() - started > WAIT) throw new Error("the server did not start: " + serverLog);
     await new Promise(r => setTimeout(r, 200));
@@ -311,7 +311,7 @@ try {
     close(await value('#cmp-table td[data-kind="measured"][data-role="B"]'), uxCli.cells[1].measured.value));
   check("unfamiliar structure: every prediction is withheld and the page says why",
     (await page.locator("#cmp-table td.withheld[data-model]").count()) === 8 && (await page.locator("#cmp-withheld").isVisible()) &&
-    (await text("#cmp-withheld")).toLowerCase().includes("no qhl model for this structure"));
+    (await text("#cmp-withheld")).toLowerCase().includes("no helios model for this structure"));
   check("unfamiliar structure: the drug step shows the structure and what is known about it",
     (await page.locator("#cmp-drug-body svg").count()) >= 1 && (await text("#cmp-drug-body")).length > 40);
   await shot("5-unfamiliar-structure");

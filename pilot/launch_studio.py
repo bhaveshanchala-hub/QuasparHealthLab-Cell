@@ -1,4 +1,4 @@
-"""Start the local QHL case workspace from an extracted package."""
+"""Start the local Helios case workspace from an extracted package."""
 import argparse
 import errno
 import importlib.metadata
@@ -28,10 +28,17 @@ def options(argv):
     return args
 
 
+def work_folder(home, code):
+    """Cases live under ~/Helios. A folder made by an earlier version (~/qhl-pilot) keeps being used where
+    it is, so nobody's cases move or disappear when they update."""
+    work, earlier = home / "Helios" / code, home / "qhl-pilot" / code
+    return earlier if earlier.is_dir() and not work.exists() else work
+
+
 def bootstrap():
     python = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not python.is_file() or not (VENV / "pyvenv.cfg").is_file():
-        print("Preparing QHL for the first time...", flush=True)
+        print("Preparing Helios for the first time...", flush=True)
         subprocess.run([sys.executable, "-I", "-m", "venv", VENV], check=True)
     command = [str(python), "-I", str(Path(__file__).resolve()), *sys.argv[1:]]
     if os.name == "nt":
@@ -43,7 +50,7 @@ def bootstrap():
 def main():
     args = options(sys.argv[1:])
     if sys.version_info[:2] != (3, 12):
-        raise SystemExit("QHL needs Python 3.12. Check your installation and the package's .venv folder.")
+        raise SystemExit("Helios needs Python 3.12. Check your installation and the package's .venv folder.")
     if Path(sys.prefix).resolve() != VENV.resolve():
         return bootstrap()
     try:
@@ -55,7 +62,7 @@ def main():
         subprocess.run([sys.executable, "-I", "-m", "pip", "install", "--disable-pip-version-check",
                         "--only-binary=:all:", NUMPY], check=True)
 
-    work = Path.home() / "qhl-pilot" / args.code
+    work = work_folder(Path.home(), args.code)
     if work.is_symlink() or work.is_junction():
         raise SystemExit("Choose a workspace folder that is not a link.")
     work.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -71,8 +78,8 @@ def main():
         url = f"http://127.0.0.1:{args.port}/vaccine-cases"
         if args.code.lower() != "studio":
             url += "?advanced=1"
-        print(f"Open {url}\nWorkspace folder: {work}\nPress Ctrl+C to stop QHL.", flush=True)
-        if os.environ.get("QHL_NO_BROWSER") != "1":
+        print(f"Open {url}\nWorkspace folder: {work}\nPress Ctrl+C to stop Helios.", flush=True)
+        if "1" not in (os.environ.get("HELIOS_NO_BROWSER"), os.environ.get("QHL_NO_BROWSER")):
             threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
         server.serve_forever()
 
@@ -85,4 +92,4 @@ if __name__ == "__main__":
     except (OSError, subprocess.CalledProcessError, ImportError) as exc:
         if getattr(exc, "errno", None) == errno.EADDRINUSE:
             sys.exit("This port is already in use. Close the other server or choose a different port.")
-        sys.exit(f"QHL could not start. {exc}")
+        sys.exit(f"Helios could not start. {exc}")

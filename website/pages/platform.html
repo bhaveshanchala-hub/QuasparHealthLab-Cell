@@ -1,0 +1,55 @@
+<!--{"path": "/platform/", "nav": "platform", "title": "Platform — Helios Studio", "description": "What Helios Studio does: an evidence table for every candidate target, a transparent order, a literature library with citations, drafts, and a frozen record of the selection."}-->
+<article class="page">
+<header>
+  <p class="eyebrow">Platform</p>
+  <h1>Helios Studio</h1>
+  <p class="lede">A workspace for reviewing the candidate vaccine targets of one tumor and recording which were chosen, on what evidence, and when.</p>
+</header>
+<div class="wideprose"><div class="in">
+
+<h2>Every candidate, with what is known about it</h2>
+<p>You supply a table of coded candidate targets for one patient and one tumor specimen. For each target the Studio shows the evidence you reported: gene expression, peptide display on HLA, T-cell recognition before vaccination, and tumor recognition where a documented assay measured it.</p>
+<p>Unknown stays unknown. A target with no measurement is not treated as a negative, and untested, withheld, pooled, conflicting and failed-quality results are kept as separate states.</p>
+
+<h2>An order you can explain</h2>
+<p>The starting order uses the binding values you supplied and nothing else, on one scale per case (nanomolar affinity or percentile rank, never mixed). Up to three confident binders start the draft, and ties keep the order of your file. If no target qualifies, the Studio abstains and says why.</p>
+<p>No learned model takes part in the order. The one we evaluated did not earn it. <a href="{{site}}/validation/">Scientific validation</a> has the numbers.</p>
+
+<h2>Literature, shown with its citations</h2>
+<p>“Ask the literature” searches a fixed library of 1,582 statements from 1,548 publications with a keyword-relevance method, and shows the passages it found with their citations. It does not generate text. When nothing adequate is found it says so instead of answering. Retrieved text has no weight in the order of targets.</p>
+
+<h2>Drafts, and a selection frozen before outcomes</h2>
+<p>Edit the draft freely. The Studio reports which targets you added or removed and how the evidence counts changed. In a lab workspace, one saved draft can be frozen as the order to compare with outcomes measured later. The freeze records the eligible set, the inputs as they stood, the method and its version, the tie rule, abstentions and the time, and it cannot be changed afterwards.</p>
+<p>Outcome tables are attached after the freeze, one per endpoint. Recognition before vaccination, readout after vaccination and paired newly detected response are never merged.</p>
+
+<h2>Three ways to work</h2>
+</div>
+<div class="scroll"><table>
+<tr><th></th><th>Public demonstration</th><th>On your own computer</th><th>Hosted lab workspace</th></tr>
+<tr><td><strong>Data</strong></td><td>Synthetic cases only</td><td>Your coded files</td><td>Synthetic first; real coded data only after the lab's reviews are on record</td></tr>
+<tr><td><strong>Where it lives</strong></td><td>A temporary area tied to your browser, cleared after an hour without use</td><td>A folder on your computer</td><td>Your lab's private workspace</td></tr>
+<tr><td><strong>Sign-in</strong></td><td>None</td><td>None</td><td>Your institution's identity provider</td></tr>
+<tr><td><strong>Network</strong></td><td>Required</td><td>Not needed</td><td>Required</td></tr>
+<tr><td><strong>Research contributions</strong></td><td>Never</td><td>Never</td><td>Only by explicit choice, where open</td></tr>
+<tr><td><strong>Availability</strong></td><td>With the public beta</td><td>With the public beta, as a download</td><td>Not open yet</td></tr>
+</table></div>
+<div class="in">
+
+<h2>Your uploads are not training data</h2>
+<p>Using the Studio contributes nothing. Clicks, ordering, edits and searches are never used as biological labels and never used to train a model.</p>
+<p>A research contribution happens only when a researcher chooses it on a frozen case with measured outcomes, reviews a field-by-field preview, permits each reuse purpose separately, and a second reviewer in the same lab approves it. It is a minimal coded record with no file, free text, allele or sequence. Contributions are switched off, and none has been received.</p>
+
+<h2>Built to stay out of the way</h2>
+<p>On the hosted service's own test hardware, with one user, saving a draft of 20 targets takes about 16 to 19 milliseconds and opening a 1,000-target case for the first time about 0.12 seconds. With ten people working at once, every response-time goal we set was met, though runs varied too much to claim an improvement there. Two goals are missed at 1,000 targets. The <a href="{{site}}/validation/">measurements, misses included</a>, are published.</p>
+
+<h2>What it does not do</h2>
+<ul>
+<li>It does not predict a patient's response, and gives no probability of response.</li>
+<li>It does not recommend treatment and is not a medical device.</li>
+<li>It does not compute binding. Binding values are predictions you supply.</li>
+<li>It does not simulate a tumor and makes no statement of vaccine efficacy.</li>
+</ul>
+<div class="callout"><strong>Research use only.</strong> A T-cell response in an assay is a laboratory readout. It is not evidence of clinical benefit.</div>
+<p><a class="go" href="{{app}}">Launch Studio</a></p>
+</div></div>
+</article>

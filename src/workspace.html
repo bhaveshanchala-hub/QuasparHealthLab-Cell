@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QHL · Experiment workspace</title>
+<title>Helios · Experiment workspace</title>
 <style>
 :root{color-scheme:light;--ink:#202032;--muted:#565668;--line:#e3e1ec;--purple:#6341c8;--blue:#176778;--warn:#8a5a00;--warnbg:#fff6df;--meas:#176778;--pred:#6341c8}
 *{box-sizing:border-box}body{margin:0;background:#faf9fc;color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif}main,header,footer{max-width:1180px;margin:auto;padding:0 24px}
@@ -92,7 +92,7 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
   .dr-by-source { margin: 4px 0; padding: 4px 6px; border-left: 2px solid var(--line, #d0d7de); }
   .dr-source-line { margin: 2px 0; }
 </style>
-<header><span class="mark" aria-hidden="true">H</span><span class="brand">Helios Lab</span><span> / Quaspar Health Lab · research workspace</span></header>
+<header><span class="mark" aria-hidden="true">H</span><span class="brand">Helios Lab</span><span> / research workspace</span></header>
 <main>
 <h1>Helios Lab</h1>
 <p class="summary">An open-source oncology research workspace. Helios ranks a small panel of candidates for a coded tumor population, turns that ranking into a shortlist that fits the bench, and shows the evidence behind every claim. Research prototype: files stay on this machine; nothing here is a treatment recommendation.</p>
@@ -106,7 +106,7 @@ tr.cand{cursor:pointer}tr.cand:hover{background:#f6fafb}tr.cand:focus-visible{ou
 <span id="model-line" class="fine"></span>
 </section>
 <details class="panel pad" style="margin-bottom:12px"><summary>Example files: a published experiment (real GDSC2 data) and a synthetic one</summary>
-<p class="fine"><b>Published experiment.</b> A public GDSC2 release 8.5 experiment: one drug, two cell lines of one tissue, one dose, every DMSO and blank well of their plates. QHL stores its layout but no reading: "Load published experiment" asks for the official archive from Sanger, checks it by SHA-256 and extracts the wells on this machine. It is not blinded (the outcomes were public before any prediction). These files hold no reading:</p>
+<p class="fine"><b>Published experiment.</b> A public GDSC2 release 8.5 experiment: one drug, two cell lines of one tissue, one dose, every DMSO and blank well of their plates. Helios stores its layout but no reading: "Load published experiment" asks for the official archive from Sanger, checks it by SHA-256 and extracts the wells on this machine. It is not blinded (the outcomes were public before any prediction). These files hold no reading:</p>
 <ul id="published-list" class="tight"></ul>
 <p class="fine"><b>Synthetic example.</b> Synthetic values and coded identifiers, to see the expected formats. "Load synthetic example" loads the first six in the order a blinded experiment runs: inputs, seal, outcomes.</p>
 <ul id="example-list" class="tight"></ul>
@@ -387,7 +387,7 @@ C05,Abemaciclib,2,120</textarea></label>
 <details class="panel pad" style="margin:12px 0"><summary>Session log, checkpoint and what stays local</summary>
 <div id="about"></div><ul id="log" class="tight fine"></ul></details>
 </main>
-<footer>Open-source research prototype · QuasparHealthLab. It describes assay response in laboratory samples and gives no treatment recommendation for any patient. Uploads are stored only in this machine's session folder; the page makes no outside request.</footer>
+<footer>Open-source research prototype · Helios Lab. It describes assay response in laboratory samples and gives no treatment recommendation for any patient. Uploads are stored only in this machine's session folder; the page makes no outside request.</footer>
 <script nonce="__NONCE__">
 "use strict";
 let state = null, tab = "mycase", selected = null, plateIndex = 0, groupId = null, pair = [null, null], colour = "layout";
@@ -482,7 +482,7 @@ function renderDrugs() {
     const svg = s && s.svg ? svgNode(s.svg) : null;
     picture.append(svg || el("p", {class: "fine", text: s && s.readable === false ? "No 2D structure: the file could not be read as a molecule." : "No structure to draw."}));
     const info = el("div", {"data-drug": drug.label});
-    info.append(el("h3", {style: "margin-top:0"}, drug.label + " ", drug.status === "matched" ? tag("ok", "model available") : tag("held", drug.status === "ambiguous" ? "several catalog entries" : drug.status === "weights_unavailable" ? "prediction unavailable" : "no QHL model")));
+    info.append(el("h3", {style: "margin-top:0"}, drug.label + " ", drug.status === "matched" ? tag("ok", "model available") : tag("held", drug.status === "ambiguous" ? "several catalog entries" : drug.status === "weights_unavailable" ? "prediction unavailable" : "no Helios model")));
     info.append(el("dl", {}, el("dt", {text: "Uploaded as"}), el("dd", {text: `${drug.format} · ${drug.source}`}),
       el("dt", {text: "Parent InChIKey"}), el("dd", {class: "hash", text: s && s.parent_inchikey ? s.parent_inchikey : "not available"}),
       el("dt", {text: "Formula · weight"}), el("dd", {text: s && s.formula ? `${s.formula} · ${s.molecular_weight}` : "—"}),
@@ -494,7 +494,7 @@ function renderDrugs() {
     else if (drug.status === "not_in_catalog") info.append(el("div", {class: "note", text: "This identifier is not in the loaded checkpoint's catalog. No model is available for it."}));
     else if (drug.status === "structures_unavailable") info.append(el("div", {class: "caution", text: "Research weights are installed, but the public PRISM 19Q4 treatment table that matches their compounds to structures is not on this machine. Run python src/prism_loader.py load, then restart the workspace. The structure and the measurements are shown."}));
     else if (drug.status === "weights_unavailable") info.append(el("div", {class: "note", text: "Research weights are not installed on this machine, so no structure is matched to a model and nothing is predicted. The structure and the measurements are real and shown."}));
-    else info.append(el("div", {class: "note", text: "No QHL model for this structure: each drug has its own coefficients, so nothing here predicts an unseen molecule. The structure and anything measured for it are still shown."}));
+    else info.append(el("div", {class: "note", text: "No Helios model for this structure: each drug has its own coefficients, so nothing here predicts an unseen molecule. The structure and anything measured for it are still shown."}));
     if (drug.kind === "file") info.append(el("details", {}, el("summary", {class: "fine", text: "What was uploaded"}), el("pre", {text: drug.text + (drug.truncated ? "\n…" : "")})));
     box.append(el("div", {class: "card"}, picture, info));
   }
@@ -617,7 +617,7 @@ function importBox(w) {
   const info = w.import, input = el("input", {id: "published-archive", type: "file", accept: ".zip,application/zip"});
   input.addEventListener("change", () => importArchive(input));
   return el("div", {class: "q", id: "published-import"}, el("h3", {}, el("span", {class: "num-badge", text: "↓"}), "Import the official archive"),
-    el("p", {}, "QHL does not store these readings. To see what happened, download ", link(info.url, info.file), ` (${info.bytes.toLocaleString("en")} bytes) from Sanger and choose it below.`),
+    el("p", {}, "Helios does not store these readings. To see what happened, download ", link(info.url, info.file), ` (${info.bytes.toLocaleString("en")} bytes) from Sanger and choose it below.`),
     el("ol", {class: "tight fine"}, info.steps.map(s => el("li", {text: s}))),
     el("div", {class: "upload"}, el("label", {}, "GDSC2 8.5 raw-data archive (.zip)", input)),
     el("p", {class: "hash", id: "published-sha", text: `Expected SHA-256: ${info.sha256}`}),
@@ -675,13 +675,13 @@ function renderPublished(w) {
     el("ul", {class: "tight fine"}, el("li", {}, el("b", {text: "Controls. "}), q2.controls), el("li", {}, el("b", {text: "Replicates. "}), q2.replicates + ` ${q2.cross_plate} plate pairs put ${B.name} lower.`), el("li", {}, el("b", {text: "Units. "}), q2.seeding_note), el("li", {}, el("b", {text: "Collapsed values. "}), q2.collapsed)));
   out.append(s2);
 
-  // 3. What did QHL predict?
+  // 3. What did Helios predict?
   const order = (o, p) => !o ? el("span", {class: "fine", text: "—"}) : o === "wrong" ? el("span", {class: "wrong", text: `wrong order: predicted ${p.predicted_lower} lower`}) : o === "right" ? el("span", {class: "right", text: `right order: predicted ${p.predicted_lower} lower`}) : el("span", {class: "fine", text: o});
   const predRows = q3.predictions.map(p => el("tr", {"data-q3-model": p.model, "data-status": p.status}, el("td", {}, p.label + " ", tag(p.status === "predicted" ? "pred" : "held", p.status === "predicted" ? "predicted" : p.status)),
     el("td", {class: "num", "data-cell": "A", "data-value": p.status === "predicted" ? String(p.a) : null, text: p.status === "predicted" ? fmt(p.a) : p.status}), el("td", {class: "num", "data-cell": "B", "data-value": p.status === "predicted" ? String(p.b) : null, text: p.status === "predicted" ? fmt(p.b) : p.status}),
     el("td", {class: "num diff", "data-value": p.difference === undefined ? null : String(p.difference), text: p.difference === undefined ? "—" : fmt(p.difference)}), el("td", {}, p.status === "predicted" ? order(p.ordering, p) : el("span", {class: "fine", text: p.status === "unavailable" ? "no prediction (see above)" : p.reason || ""}))));
   const ref = q3.reference;
-  const s3 = el("div", {class: "q", id: "q3"}, el("h3", {}, el("span", {class: "num-badge", text: "3"}), "What did QHL predict? ", tag("pred", "predicted")),
+  const s3 = el("div", {class: "q", id: "q3"}, el("h3", {}, el("span", {class: "num-badge", text: "3"}), "What did Helios predict? ", tag("pred", "predicted")),
     q3.available ? null : el("div", {class: "caution", id: "q3-unavailable", text: q3.unavailable_note}),
     el("p", {class: "lead", id: "q3-sentence", text: q3.statements[1] || q3.statements[0]}),
     el("ul", {class: "tight", id: "q3-statements"}, q3.statements.map(s => el("li", {text: s}))),
@@ -700,7 +700,7 @@ function renderPublished(w) {
   const agg = q4.aggregate_check, mu = q4.model_use;
   const s4 = el("div", {class: "q", id: "q4"}, el("h3", {}, el("span", {class: "num-badge", text: "4"}), "What might explain the difference?"),
     el("p", {class: "lead", id: "q4-verdict", text: q4.explanation[0]}),
-    el("h3", {}, "Published association ", tag("pub", "literature"), el("span", {class: "fine", text: ` · QHL biomarker panel ${assoc.id}`})),
+    el("h3", {}, "Published association ", tag("pub", "literature"), el("span", {class: "fine", text: ` · Helios biomarker panel ${assoc.id}`})),
     el("dl", {}, el("dt", {text: "Association"}), el("dd", {text: `${assoc.compound} and ${assoc.gene} ${assoc.biomarker_measured_as}: ${assoc.expected_direction}`}),
       el("dt", {text: "Cell context"}), el("dd", {text: assoc.cell_context}),
       el("dt", {text: "What the study measured"}), el("dd", {text: assoc.evidence}),
@@ -825,8 +825,8 @@ function renderCompareDrug(v) {
   const facts = el("dl", {id: "cmp-drug-facts"}, el("dt", {text: "Names"}), el("dd", {text: v.drug.names.join(" · ")}),
     de.inchikey ? [el("dt", {text: "Parent InChIKey"}), el("dd", {class: "hash", text: de.inchikey})] : null,
     de.formula ? [el("dt", {text: "Formula · weight"}), el("dd", {text: `${de.formula} · ${de.molecular_weight}`})] : null,
-    de.status_text ? [el("dt", {text: "QHL viability model"}), el("dd", {id: "cmp-model-status", text: de.status_text})] : null,
-    v.selection.endpoint === "cycling" ? [el("dt", {text: "QHL cell-state model"}), el("dd", {text: "Held-out cell-state predictions exist for a condition only when at least five training conditions remain after its plate and its line are left out."})] : null);
+    de.status_text ? [el("dt", {text: "Helios viability model"}), el("dd", {id: "cmp-model-status", text: de.status_text})] : null,
+    v.selection.endpoint === "cycling" ? [el("dt", {text: "Helios cell-state model"}), el("dd", {text: "Held-out cell-state predictions exist for a condition only when at least five training conditions remain after its plate and its line are left out."})] : null);
   const ch = de.chembl, lr = de.literature_records;
   const chembl = !ch ? null : ch.available ? el("div", {class: "note", id: "cmp-chembl"}, el("b", {text: `Published evidence about the compound (${ch.release}, local index). `}),
       ch.match_count ? `${ch.matches.join(", ")}: ${num(ch.documents)} documents, ${num(ch.target_potency)} published target potencies${ch.mechanisms.length ? `, mechanism: ${ch.mechanisms.join("; ")}` : ""}; ${num(ch.human_cell_line_activities)} activities in ${num(ch.human_cell_lines)} human cell lines. ` : "No ChEMBL compound has this structure: no published target, mechanism or human-cell measurement is indexed for it. ",
@@ -859,7 +859,7 @@ function renderCompareResult(v) {
   const mText = [A, B].filter(s => s.measured.text).map(s => `${s.id}: ${s.measured.text}`).join(" ");
   const rows = [el("tr", {"data-row": "measured"}, el("td", {}, `Measured ${e === "cycling" ? "change in cycling fraction" : "viability"} `, tag("meas", "measured"), syn ? [" ", tag("syn", "synthetic")] : null), mcell(A, "A"), mcell(B, "B"),
     el("td", {class: "num diff", "data-kind": "measured-difference", "data-value": v.difference.measured === null ? null : String(v.difference.measured), text: v.difference.measured === null ? "—" : cmpNum(e, v.difference.measured)}),
-    el("td", {class: "reason fine", text: mText || (e === "cycling" ? "Mean over the eligible treated wells, one per plate; per-plate rows below." : [A.measured.summary ? A.measured.summary.replace(/\.?$/, ".") : "", syn ? "Generated by QHL; no assay was run." : ""].filter(Boolean).join(" "))}))];
+    el("td", {class: "reason fine", text: mText || (e === "cycling" ? "Mean over the eligible treated wells, one per plate; per-plate rows below." : [A.measured.summary ? A.measured.summary.replace(/\.?$/, ".") : "", syn ? "Generated by Helios; no assay was run." : ""].filter(Boolean).join(" "))}))];
   if (e === "viability" && A.measured.percent_of_vehicle !== undefined && A.measured.percent_of_vehicle !== null && B.measured.percent_of_vehicle !== null && B.measured.percent_of_vehicle !== undefined)
     rows.push(el("tr", {"data-row": "measured-percent"}, el("td", {}, "Measured, % of same-plate DMSO ", tag("meas", "measured")), el("td", {class: "num", "data-value": String(A.measured.percent_of_vehicle), text: pct(A.measured.percent_of_vehicle)}), el("td", {class: "num", "data-value": String(B.measured.percent_of_vehicle), text: pct(B.measured.percent_of_vehicle)}),
       el("td", {class: "num diff", "data-kind": "percent-difference", "data-value": String(v.difference.percent_points), text: pp(v.difference.percent_points)}), el("td", {class: "reason fine", text: "The same measurement in the assay's own scale: 100% is the plate's DMSO wells, 0% its blank wells."})));

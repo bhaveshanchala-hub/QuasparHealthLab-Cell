@@ -1,0 +1,112 @@
+# Four names on one machine: the public website, the Studio, a status-only address and the documentation.
+#
+#   {$HELIOS_SITE_DOMAIN}        the website (static files built by website/build.py)
+#   www.{$HELIOS_SITE_DOMAIN}    redirects to the website
+#   {$HELIOS_DOMAIN}             Helios Studio (the application; pages and its own /api on one origin)
+#   {$HELIOS_API_DOMAIN}         /healthz, /readyz and /api/public/status only; everything else is 404
+#   {$HELIOS_DOCS_DOMAIN}        the documentation section of the website
+#
+# Used through compose.sites.yml. The single-name Caddyfile beside this one is unchanged.
+{
+	admin off
+}
+
+(transport) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri query delete
+				request>headers delete
+				resp_headers delete
+			}
+		}
+	}
+}
+
+# Static pages: nothing from another origin, no inline script or style, no framing, no forms.
+(static) {
+	root * /srv/site
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+		Cross-Origin-Opener-Policy "same-origin"
+	}
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=3600"
+	@hidden path /build.json
+	respond @hidden 404
+	handle_errors {
+		@missing expression {err.status_code} == 404
+		rewrite @missing /404.html
+		file_server
+	}
+}
+
+{$HELIOS_SITE_DOMAIN} {
+	import transport
+	import static
+	# The documentation has its own address; the same pages under /docs here lead to it.
+	@docs path_regexp docs ^/docs(/.*)?$
+	redir @docs https://{$HELIOS_DOCS_DOMAIN}{re.docs.1} 308
+	file_server
+}
+
+www.{$HELIOS_SITE_DOMAIN} {
+	import transport
+	redir https://{$HELIOS_SITE_DOMAIN}{uri} 308
+}
+
+{$HELIOS_DOCS_DOMAIN} {
+	import transport
+	import static
+	# Pages come from the site's docs folder; styles, script and font from the shared assets folder.
+	@pages not path /assets/*
+	rewrite @pages /docs{uri}
+	file_server
+}
+
+{$HELIOS_DOMAIN} {
+	import transport
+	request_body {
+		max_size 6MB
+	}
+	reverse_proxy app:8080 {
+		header_up X-Forwarded-For {remote_host}
+		transport http {
+			response_header_timeout 30s
+		}
+	}
+}
+
+{$HELIOS_API_DOMAIN} {
+	import transport
+	header {
+		X-Content-Type-Options "nosniff"
+		Cache-Control "no-store"
+	}
+	@status {
+		method GET HEAD
+		path /healthz /readyz /api/public/status
+	}
+	handle @status {
+		reverse_proxy app:8080 {
+			header_up X-Forwarded-For {remote_host}
+			transport http {
+				response_header_timeout 10s
+			}
+		}
+	}
+	handle {
+		respond "Not found. This address answers /healthz, /readyz and /api/public/status only." 404
+	}
+}

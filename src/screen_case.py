@@ -339,7 +339,7 @@ def explain_check(report, bundle):
         for key, where, what, why, action in (
                 ("overlap_unknown", "models.csv → overlaps_training_donors", "donor group(s) marked 'unknown'",
                  FIELD_WHY["overlaps_training_donors"],
-                 "Ask QHL for the private list of training donors, then set yes or no."),
+                 "Ask Helios for the private list of training donors, then set yes or no."),
                 ("overlap_yes", "models.csv → overlaps_training_donors", "donor group(s) are in the training data",
                  FIELD_WHY["overlaps_training_donors"], "These cannot be in the blinded analysis; no action needed."),
                 ("contradictory_overlap_statements", "models.csv → overlaps_training_donors",
@@ -376,7 +376,7 @@ def explain_check(report, bundle):
                              f"{reason} Without it, nobody can confirm that the panel's compounds and the profile's "
                              "genes are ones the frozen model can use.",
                              "Run the check on a machine that holds the frozen bundle (the Helios coordinator's), "
-                             "or ask QHL to run it on these three files."))
+                             "or ask Helios to run it on these three files."))
     n = s.get("eligible_with_10_compounds_at_primary_dose", 0) if s else 0
     if report.get("problems") or not s:
         status, headline = "ineligible", "Not eligible as entered: fix the blocking issues below, then check again."
@@ -694,7 +694,7 @@ class Case:
         if role not in self.allowed_roles:
             if self.site == "lab":
                 raise NotAllowed("This is the laboratory's install. The Helios coordinator's steps run on the "
-                                 "coordinator's own install; QHL's picks never come to this computer before the result "
+                                 "coordinator's own install; Helios's picks never come to this computer before the result "
                                  "exists, whichever role is chosen.")
             raise NotAllowed("This is the Helios coordinator's install. The laboratory acknowledges the lock and "
                              "releases outcomes on its own install, and sends the files here.")

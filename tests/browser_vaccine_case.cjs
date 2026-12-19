@@ -53,10 +53,10 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
       await page.click("#side-demo");
       await waitText(page, "#syn", "SYNTHETIC");
       fs.writeFileSync(`${OUT}/demo-id.txt`, (await page.evaluate(() => location.hash)).slice(1));
-      await waitText(page, "#shortlist-body", "QHL recognition top 3");
+      await waitText(page, "#shortlist-body", "Helios recognition top 3");
       const sl = await text(page, "#shortlist-body");
       ok("shortlist shows binding-only top 3", sl.includes("Binding-only top 3"));
-      ok("shortlist reports a moved candidate", sl.includes("into top 3 under QHL") || sl.includes("out of top 3 under QHL"));
+      ok("shortlist reports a moved candidate", sl.includes("into top 3 under Helios") || sl.includes("out of top 3 under Helios"));
       ok("shortlist carries the calibration note", sl.toLowerCase().includes("ranking") && sl.toLowerCase().includes("not"));
       await shot(page, "03-demo-shortlist");
 

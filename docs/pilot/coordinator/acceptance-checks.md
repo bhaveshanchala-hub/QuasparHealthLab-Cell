@@ -1,4 +1,4 @@
-# QHL pilot — acceptance checks (COORDINATOR ONLY)
+# Helios pilot — acceptance checks (COORDINATOR ONLY)
 
 Run these against the **exact build** you will use for sessions, in a directory separate from
 any participant work directory. Two data-integrity defects were found on commit `f8a1950` and

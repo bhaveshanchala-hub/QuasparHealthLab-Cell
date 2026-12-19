@@ -1,4 +1,4 @@
-# QHL pilot — feedback questionnaire
+# Helios pilot — feedback questionnaire
 
 Participant code: ________   Date: ____________
 
@@ -33,7 +33,7 @@ ________________________________________________________________________________
 | B1 | I could see the source (assay, specimen, citation/DOI) behind each answer. | ☐ | ☐ | ☐ | ☐ | ☐ |
 | B2 | The tool was honest about what it does **not** know. | ☐ | ☐ | ☐ | ☐ | ☐ |
 | B3 | I understood that the ranking is not a probability of patient benefit. | ☐ | ☐ | ☐ | ☐ | ☐ |
-| B4 | I understood that QHL's one head-to-head predictive test was a **negative** result and binding-affinity ranking stays the default. | ☐ | ☐ | ☐ | ☐ | ☐ |
+| B4 | I understood that Helios's one head-to-head predictive test was a **negative** result and binding-affinity ranking stays the default. | ☐ | ☐ | ☐ | ☐ | ☐ |
 | B5 | I would trust this tool to **lay out evidence** for my own candidates (not to make the decision). | ☐ | ☐ | ☐ | ☐ | ☐ |
 
 Comments on trust: _________________________________________________________________
@@ -79,7 +79,7 @@ ________________________________________________________________________________
 
 ## F. Missing features
 
-What did you expect to be able to do but could not? What would you need before using QHL
+What did you expect to be able to do but could not? What would you need before using Helios
 on your own (synthetic or coded) candidates?
 
 ___________________________________________________________________________________
@@ -88,7 +88,7 @@ ________________________________________________________________________________
 
 ## G. Overall (free text)
 
-- The most useful thing about QHL: ________________________________________________
+- The most useful thing about Helios: ________________________________________________
 - The most frustrating thing: _____________________________________________________
 - One change that would most improve it: __________________________________________
 - Any other comments: _____________________________________________________________

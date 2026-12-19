@@ -14,7 +14,7 @@ experimental shortlist. One case history per patient. The case:
        4. newly detected OR increased AFTER vaccination?           (paired pre/post)  -- VACCINE-INDUCED
      The two immune questions (3) and (4) are kept distinct; (4) is refused without a paired pre-vax baseline.
   * retrieves published prior-recognition evidence for each candidate (display-only; with its PMID);
-  * compares a QHL shortlist with the standard binding shortlist at a budget of three -- but ONLY where the
+  * compares a Helios shortlist with the standard binding shortlist at a budget of three -- but ONLY where the
     per-candidate pretreatment inputs are present, and never as a calibrated probability of patient benefit.
 
 It REUSES, and adds no new scientific claim beyond:
@@ -527,7 +527,7 @@ def build_evidence_matrix(meta, dr_matrix, prepost=None, registry_ids=None):
 
 
 # =========================================================================================
-#  Numerical shortlist comparison (QHL recognition ranker vs the binding baseline)
+#  Numerical shortlist comparison (Helios recognition ranker vs the binding baseline)
 # =========================================================================================
 def _vb():
     """Import vaccine_benchmark lazily (needs numpy); callers degrade gracefully if it is unavailable."""
@@ -614,8 +614,10 @@ def load_demo_model():
 
 def real_model_path():
     """The on-disk path of the real model/2 artifact. An optional QHL_REAL_MODEL_PATH env override lets a
-    verification harness point every path (in-process AND a CLI subprocess) at the SAME artifact file."""
-    override = os.environ.get("QHL_REAL_MODEL_PATH")
+    verification harness point every path (in-process AND a CLI subprocess) at the SAME artifact file.
+    HELIOS_REAL_MODEL_PATH is the same switch under the current name; the older name wins when both are
+    set, so existing harnesses and the records that name it behave exactly as before."""
+    override = os.environ.get("QHL_REAL_MODEL_PATH") or os.environ.get("HELIOS_REAL_MODEL_PATH")
     return Path(override) if override else REAL_MODEL_PATH
 
 
@@ -722,7 +724,7 @@ def _retro_data_request():
 
 
 def shortlist_comparison(meta, candidates, model=None, index_rows=None):
-    """Compare a QHL shortlist with the standard binding shortlist at budget 3, on identical patient / pool /
+    """Compare a Helios shortlist with the standard binding shortlist at budget 3, on identical patient / pool /
     budget. Shown only where every candidate carries the binding input AND a ranking model is available for
     the case's provenance: a SYNTHETIC case uses the synthetic demo model and synthetic evidence index; a
     CODED or published case uses a versioned model trained on documented real data (never the synthetic one)
@@ -783,7 +785,7 @@ def shortlist_comparison(meta, candidates, model=None, index_rows=None):
                      "ranking is withheld until a real, versioned model is present. A placeholder or fixture "
                      "artifact at the canonical path is rejected, never loaded as real."),
         ])
-    # Binding baseline and the QHL model, both restricted to confident binders, same budget.
+    # Binding baseline and the Helios model, both restricted to confident binders, same budget.
     binding = vb.binding_scores(rows)
     bscore = {c["candidate"]: binding[(c["patient"], c["candidate"])] for c in rows}
     binding_picks, binding_abstain = vb.ranked_pick(rows, bscore, budget=BUDGET)
@@ -794,7 +796,7 @@ def shortlist_comparison(meta, candidates, model=None, index_rows=None):
     qhl_ids = [c["candidate"] for c in qhl_picks]
     moved_in = [c for c in qhl_ids if c not in binding_ids]
     moved_out = [c for c in binding_ids if c not in qhl_ids]
-    # Factors: standardized per-feature contribution to the QHL score, averaged over picked candidates.
+    # Factors: standardized per-feature contribution to the Helios score, averaged over picked candidates.
     factors = _qhl_factors(vb, model, rows, qhl_ids)
     # Evidence index: synthetic cards only for a synthetic case; a real case shows none unless a real index
     # is explicitly supplied. Retrieval is an EVIDENCE DISPLAY only — it carries zero weight in the ranking.
@@ -849,13 +851,13 @@ def shortlist_comparison(meta, candidates, model=None, index_rows=None):
         ])),
         ("calibration_note", "These are RANKINGS of existing recognition, shown as an order, not as a "
          "calibrated probability. A percentage would require calibration on the same endpoint and a stated "
-         "evaluation population, which QHL does not have for a patient's vaccine outcome."),
+         "evaluation population, which Helios does not have for a patient's vaccine outcome."),
         ("synthetic", synthetic),
     ])
 
 
 def _qhl_factors(vb, model, rows, picked_ids):
-    """Per-feature standardized contribution (weight x standardized value) to the QHL score, averaged over the
+    """Per-feature standardized contribution (weight x standardized value) to the Helios score, averaged over the
     picked candidates, so a researcher can see which inputs pushed them into the top three."""
     import numpy as np
     picked = [c for c in rows if c["candidate"] in picked_ids]
@@ -939,7 +941,7 @@ def _demo_candidate(rng, pid, j):
     agret = round(math.exp(rng.uniform(math.log(0.05), math.log(5))), 3)
     foreign = round(rng.uniform(0, 1), 3)
     # Recognition depends on binding, expression AND foreignness in comparable measure, plus noise, so a model
-    # using all inputs (QHL) can reorder picks vs a binding-only ranking. A software fixture, not evidence.
+    # using all inputs (Helios) can reorder picks vs a binding-only ranking. A software fixture, not evidence.
     s_bind = (math.log10(5000) - math.log10(binding_nm)) / (math.log10(5000) - math.log10(5))  # 0..1
     expr_norm = min(expr / 60.0, 1.2)
     logit = 1.5 * s_bind + 1.7 * expr_norm + 1.5 * foreign - 3.4 + rng.gauss(0, 0.8)
@@ -1056,7 +1058,7 @@ def _coverage_at_3(eval_blocks, score_fn, endpoint="recognized"):
 
 def synthetic_benchmark(cohort=None, model=None, endpoint="recognized"):
     """The decision the lab cares about, on the clearly-synthetic held-out evaluation patients: for how many
-    patients do the 3 picks include >=1 individually confirmed hit? Compares method A (binding), B (QHL
+    patients do the 3 picks include >=1 individually confirmed hit? Compares method A (binding), B (Helios
     pretreatment model) and C (B + retrieval), on identical patients / pool / budget. Reports gained/lost
     patients vs the binding comparator. A software fixture that exercises the metric; NOT evidence of benefit.
     The real measured result is the TESLA recognition benchmark (`vaccine_benchmark.py rag`)."""
@@ -2085,7 +2087,7 @@ class VaccineCase:
             raise CaseError(
                 "outcomes upload refused (previous accepted record, version, result, lock and history left "
                 "unchanged): {} of {} row(s) failed validation — {}. Fix every flagged row and re-upload the "
-                "complete corrected file; QHL never accepts only part of an outcomes file.".format(
+                "complete corrected file; Helios never accepts only part of an outcomes file.".format(
                     len(rejected), len(records), lines))
         # Contradictory rows (same candidate called both yes and no, unresolved) make the whole upload
         # INVALID. We never silently pick a winner — not last-wins and not first-wins — and we never let a
@@ -2251,7 +2253,7 @@ class VaccineCase:
         model_note = None
         if comparators_frozen:
             for label, key, src in (
-                    ("QHL recognition ranking", "qhl_recognition_top_k", plan.get("model_version")),
+                    ("Helios recognition ranking", "qhl_recognition_top_k", plan.get("model_version")),
                     ("binding-only baseline", "binding_baseline_top_k", "binding affinity")):
                 order = frozen_sel.get(key)
                 if order is None:
@@ -2262,7 +2264,7 @@ class VaccineCase:
         else:
             sc = self.shortlist()
             if sc.get("supported"):
-                for label, key, src in (("QHL recognition ranking", "qhl_top3", sc.get("model_version")),
+                for label, key, src in (("Helios recognition ranking", "qhl_top3", sc.get("model_version")),
                                         ("binding-only baseline", "binding_baseline_top3", "binding affinity")):
                     order = sc.get(key) or []
                     methods.append(OrderedDict([("method", label), ("source", src), ("ranking", order),
@@ -2321,7 +2323,7 @@ class VaccineCase:
                                       "assembled. This is clearly labelled retrospective and makes no "
                                       "blinding claim.")
         elif mode == STUDY_MODE_BLINDED:
-            out["study_mode_note"] = ("QHL withheld outcome values in this case until freeze. "
+            out["study_mode_note"] = ("Helios withheld outcome values in this case until freeze. "
                                       "It cannot verify access outside the application.")
         else:
             out["study_mode_note"] = ("Study mode was NOT declared for this case, so the original blinding "

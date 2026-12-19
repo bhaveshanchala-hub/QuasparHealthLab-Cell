@@ -1,0 +1,49 @@
+<!--{"path": "/docs/formats/", "nav": "docs", "title": "File formats — Helios Studio", "description": "The coded CSV and JSON tables Helios Studio accepts, column by column, and what it refuses."}-->
+<article class="page">
+<header>
+  <p class="eyebrow">Documentation</p>
+  <h1>File formats</h1>
+  <p class="lede">Coded CSV or JSON tables for one patient and one tumor specimen. At most 1,000 targets and 5 MB per case on the hosted service.</p>
+</header>
+<div class="docnav" aria-label="Documentation"><a href="{{docs}}/">Getting started</a><a href="{{docs}}/formats/" aria-current="page">File formats</a><a href="{{docs}}/local/">On your computer</a><a href="{{docs}}/hosting/">Hosting</a><a href="{{docs}}/api/">Status and API</a></div>
+<div class="wideprose"><div class="in">
+<p><a href="{{assets}}/template.csv">Download the candidate template</a> · <a href="{{assets}}/sample-candidates.csv">Download a synthetic sample file</a></p>
+<h2>Candidate table (required)</h2>
+</div>
+<div class="scroll"><table>
+<tr><th>Column</th><th>Meaning</th></tr>
+<tr><td><code>candidate_id</code></td><td>Required. One unique coded id per row: letters, digits, dots, dashes, underscores.</td></tr>
+<tr><td><code>patient</code>, <code>specimen</code></td><td>One coded patient and one coded specimen for the whole case, in the file or under Case details.</td></tr>
+<tr><td><code>gene_expressed</code>, <code>displayed</code>, <code>peptide_ifn_gamma</code></td><td><code>yes</code>, <code>no</code> or blank. Blank means not measured.</td></tr>
+<tr><td><code>predicted_binding_nm</code> or <code>predicted_binding_rank</code></td><td>Your predicted binding, in nanomolar or as a percentile rank. Use one scale per case.</td></tr>
+<tr><td><code>tumor_expression</code>, <code>tumor_expression_units</code></td><td>A non-negative number and its unit (tpm, fpkm, counts and similar).</td></tr>
+<tr><td><code>mhc_allele</code></td><td>The presenting HLA allele.</td></tr>
+<tr><td><code>measured_affinity</code>, <code>binding_stability</code>, <code>frac_hydrophobic</code>, <code>agretopicity</code>, <code>foreignness</code>, <code>number_predicting</code></td><td>Optional numeric inputs.</td></tr>
+<tr><td><code>tumor_recognition</code>, <code>tumor_recognition_source</code></td><td>Only when a documented assay measured recognition of this patient's tumor before vaccination.</td></tr>
+</table></div>
+<div class="in">
+<h2>Supporting tables (optional)</h2>
+<p>Name them <code>features</code>, <code>rna</code>, <code>display</code> or <code>tcell</code>, with matching <code>candidate_id</code> values. Put each measurement in one file only.</p>
+
+<h2>What is refused</h2>
+<p>The whole upload is refused, with the file, row and field of every problem, and nothing is saved, when it contains: an unknown column; a duplicated column or id; a malformed value or unit; rows naming a different patient or specimen; a raw peptide or nucleotide sequence; a direct identifier such as a name, email address or calendar date; a report or free-text notes column; or an outcome column.</p>
+<p>These are pattern checks. They cannot establish that a file is de-identified.</p>
+
+<h2>Synthetic data</h2>
+<p>Ids beginning with <code>SYNTHETIC-</code> mark a case as synthetic. The public demonstration and every new lab workspace accept synthetic cases only.</p>
+
+<h2>Measured-outcome table</h2>
+<p>One table per endpoint, attached to a frozen case in a lab workspace. Every target appears exactly once.</p>
+</div>
+<div class="scroll"><table>
+<tr><th>Column</th><th>Meaning</th></tr>
+<tr><td><code>candidate_id</code>, <code>patient</code>, <code>specimen</code></td><td>Must match the case.</td></tr>
+<tr><td><code>result_state</code></td><td>One of <code>tested_positive</code>, <code>tested_negative</code>, <code>unknown</code>, <code>withheld</code>, <code>pooled</code>, <code>conflicting</code>, <code>failed_qc</code>, <code>untested</code>.</td></tr>
+<tr><td><code>value</code>, <code>qc_status</code></td><td>The measured number, and <code>pass</code>, <code>fail</code> or <code>not_reported</code>.</td></tr>
+<tr><td><code>endpoint_dataset</code></td><td><code>baseline_recognition</code>, <code>post_vaccination_readout</code> or <code>paired_newly_detected</code>. The same on every row.</td></tr>
+<tr><td><code>assay</code>, <code>time_point</code>, <code>threshold</code>, <code>units</code>, <code>selection_method</code>, <code>source</code></td><td>How the readout was made and how tested targets were chosen. The same on every row.</td></tr>
+</table></div>
+<div class="in">
+<p>All rows are accepted or none are. Replacing an attached table is a correction: it needs a reason, and the earlier version is kept.</p>
+</div></div>
+</article>

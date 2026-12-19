@@ -8,5 +8,5 @@ for py in python3.12 python3 python; do
     exec "$py" -I pilot/launch_studio.py "$@"
   fi
 done
-echo "QHL needs Python 3.12. Install it from https://www.python.org/downloads/ and try again." >&2
+echo "Helios needs Python 3.12. Install it from https://www.python.org/downloads/ and try again." >&2
 exit 1

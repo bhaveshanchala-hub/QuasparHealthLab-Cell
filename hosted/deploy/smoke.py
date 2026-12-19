@@ -2,6 +2,7 @@
 
     python -m hosted.deploy.smoke http://127.0.0.1:8080
     python -m hosted.deploy.smoke --public https://helios.example.org
+    python -m hosted.deploy.smoke --sites helioslab.bio
 
 The first form walks the three paths a researcher can take on the hosted service: the public demo with no
 account, and two private labs that use the same local identifiers. It needs the development sign-in
@@ -12,6 +13,12 @@ transport (HTTPS, the redirect from plain HTTP, the security headers, cookie fla
 reports itself as production with no development fixture, what the four gates say, and then walks the
 public demonstration as a visitor and clears it. `--ca FILE` trusts a private certificate authority, for
 a rehearsal that is not on the public internet.
+
+The third form is for the four-name layout. Given the website's name it checks the website, the
+documentation name, the status-only name and the redirects between them, then runs the second form
+against the Studio at app.<name>. `--resolve-to ADDRESS` makes this process look those names up as
+ADDRESS, for a rehearsal on one machine before any DNS record exists; it changes nothing outside this
+process.
 
 Exit code 0 means every step held.
 """
@@ -182,20 +189,129 @@ def run(base):
     return all(s["ok"] for s in STEPS)
 
 
+HEADLINE = "Accelerating personalized cancer vaccine discovery."
+SITE_PAGES = ("/", "/platform/", "/research/", "/validation/", "/about/", "/contact/")
+DOCS_PAGES = ("/", "/formats/", "/local/", "/hosting/", "/api/")
+
+
+def sites(domain, verify=True):
+    """The website, the documentation name and the status-only name, then the Studio as `production`."""
+    import httpx
+    site, app, api, docs = (f"https://{domain}", f"https://app.{domain}", f"https://api.{domain}",
+                            f"https://docs.{domain}")
+    web = httpx.Client(follow_redirects=False, timeout=20, trust_env=False, verify=verify)
+
+    def get(url, **kw):
+        try:
+            return web.get(url, **kw)
+        except httpx.HTTPError as e:
+            return httpx.Response(599, text=type(e).__name__)
+
+    home = get(site + "/")
+    step("website: the home page answers over HTTPS with the headline", home.status_code == 200
+         and HEADLINE in home.text, str(home.status_code))
+    step("website: Launch Studio leads to the Studio's own name",
+         f'<a class="go" href="{app}/">' in home.text and f'<a class="cta" href="{app}/">Launch Studio</a>' in home.text)
+    policy = home.headers.get("content-security-policy", "")
+    step("website: HSTS, a content policy that loads nothing from elsewhere, no sniffing, no framing",
+         "max-age=" in home.headers.get("strict-transport-security", "") and "default-src 'none'" in policy
+         and "script-src 'self'" in policy and "unsafe-inline" not in policy
+         and home.headers.get("x-content-type-options") == "nosniff"
+         and home.headers.get("x-frame-options") == "DENY", policy)
+    step("website: sets no cookie", "set-cookie" not in home.headers)
+    pages = {path: get(site + path).status_code for path in SITE_PAGES}
+    step("website: every section answers", all(code == 200 for code in pages.values()), json.dumps(pages))
+    kinds = {name: get(site + "/assets/" + name).headers.get("content-type", "") for name in
+             ("site.css", "site.js", "dm-sans.woff2", "favicon.svg")}
+    step("website: stylesheet, script, typeface and icon are served as what they are",
+         "css" in kinds["site.css"] and "javascript" in kinds["site.js"] and "woff2" in kinds["dm-sans.woff2"]
+         and "svg" in kinds["favicon.svg"], json.dumps(kinds))
+    missing = get(site + "/no-such-page/")
+    step("website: a missing page answers 404 with the site's own page", missing.status_code == 404
+         and "This page does not exist." in missing.text, str(missing.status_code))
+    step("website: the build settings file is not served", get(site + "/build.json").status_code == 404)
+    plain = get(f"http://{domain}/")
+    step("website: plain HTTP is redirected to HTTPS", plain.status_code in (301, 308)
+         and plain.headers.get("location", "").startswith(site), str(plain.status_code))
+    www = get(f"https://www.{domain}/platform/")
+    step("website: the www name redirects to the bare name", www.status_code in (301, 308)
+         and www.headers.get("location") == site + "/platform/", f"{www.status_code} {www.headers.get('location')}")
+    moved = get(site + "/docs/formats/")
+    step("website: /docs/ redirects to the documentation's own name", moved.status_code in (301, 308)
+         and moved.headers.get("location") == docs + "/formats/", f"{moved.status_code} {moved.headers.get('location')}")
+
+    front = get(docs + "/")
+    step("documentation: its name opens Getting started", front.status_code == 200
+         and "<h1>Getting started</h1>" in front.text, str(front.status_code))
+    pages = {path: get(docs + path).status_code for path in DOCS_PAGES}
+    step("documentation: every page answers", all(code == 200 for code in pages.values()), json.dumps(pages))
+    step("documentation: links stay on its own name and the stylesheet loads there",
+         f'href="{docs}/formats/"' in front.text and get(docs + "/assets/site.css").status_code == 200)
+    step("documentation: the same security headers as the website",
+         "default-src 'none'" in front.headers.get("content-security-policy", "")
+         and "max-age=" in front.headers.get("strict-transport-security", ""))
+    step("documentation: a missing page answers 404", get(docs + "/no-such-page/").status_code == 404)
+
+    answers = {path: get(api + path) for path in ("/healthz", "/readyz", "/api/public/status")}
+    step("status address: /healthz, /readyz and /api/public/status answer",
+         all(r.status_code == 200 for r in answers.values()), json.dumps({k: r.status_code for k, r in answers.items()}))
+    try:
+        told = answers["/api/public/status"].json()
+    except ValueError:
+        told = {}
+    step("status address: the public status names the method and the gates",
+         "ranking" in told and "gates" in told.get("deployment", {}), json.dumps(told.get("deployment", {}).get("gates")))
+    closed = {path: get(api + path).status_code for path in
+              ("/", "/app", "/demo", "/auth/login", "/api/me", "/api/demo/vaccine-cases", "/about/privacy")}
+    try:
+        closed["POST /api/demo/vaccine-cases/open-demo"] = web.post(api + "/api/demo/vaccine-cases/open-demo").status_code
+        closed["POST /api/public/status"] = web.post(api + "/api/public/status").status_code
+    except httpx.HTTPError as e:
+        closed["POST"] = type(e).__name__
+    step("status address: everything else is 404, so no case can be reached through it",
+         all(code == 404 for code in closed.values()), json.dumps(closed))
+    step("status address: sets no cookie", all("set-cookie" not in r.headers for r in answers.values()))
+    web.close()
+    ok, facts = production(app, verify)
+    return ok, dict(facts, names={"website": site, "studio": app, "status": api, "documentation": docs})
+
+
+def resolve_to(address):
+    """Look every name up as `address`, in this process only. For a one-machine rehearsal before DNS exists:
+    the name still goes into the TLS handshake and the Host header, so the proxy's routing is what is tested."""
+    import socket
+    real = socket.getaddrinfo
+
+    def lookup(host, *args, **kwargs):
+        return real(address, *args, **kwargs)
+    socket.getaddrinfo = lookup
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     public = "--public" in argv
+    layout = "--sites" in argv
     verify = True
+    if "--resolve-to" in argv:
+        at = argv.index("--resolve-to")
+        resolve_to(argv[at + 1])
+        del argv[at:at + 2]
     if "--ca" in argv:
         import ssl
         at = argv.index("--ca")
         verify = ssl.create_default_context(cafile=argv[at + 1])
         del argv[at:at + 2]
-    argv = [a for a in argv if a != "--public"]
-    if len(argv) != 1 or argv[0].startswith("-"):
+    argv = [a for a in argv if a not in ("--public", "--sites")]
+    if len(argv) != 1 or argv[0].startswith("-") or (public and layout):
         print(__doc__)
         return 2
-    if public:
+    if layout:
+        if "/" in argv[0] or ":" in argv[0]:
+            print("--sites takes the website's name alone, for example helioslab.bio")
+            return 2
+        ok, facts = sites(argv[0], verify)
+        print(json.dumps({"ok": ok, "site": argv[0], "mode": "sites", "instance": facts, "steps": STEPS}, indent=1))
+    elif public:
         ok, facts = production(argv[0].rstrip("/"), verify)
         print(json.dumps({"ok": ok, "base": argv[0], "mode": "public", "instance": facts, "steps": STEPS}, indent=1))
     else:

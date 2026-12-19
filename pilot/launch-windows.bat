@@ -15,8 +15,9 @@ py -3.12 -I pilot\launch_studio.py %*
 if errorlevel 1 goto failed
 exit /b 0
 :missing
-echo QHL needs Python 3.12. Install it from https://www.python.org/downloads/ and try again.
+echo Helios needs Python 3.12. Install it from https://www.python.org/downloads/ and try again.
 :failed
-echo QHL could not start. See the message above for details.
+echo Helios could not start. See the message above for details.
+if "%HELIOS_NO_BROWSER%"=="1" exit /b 1
 if not "%QHL_NO_BROWSER%"=="1" pause
 exit /b 1

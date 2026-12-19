@@ -1,12 +1,12 @@
 # Tumour-vaccine cases (vaccine-case-1)
 
-**Research use only. Not a treatment recommendation.** QHL does not design a vaccine, choose a therapy, or
+**Research use only. Not a treatment recommendation.** Helios does not design a vaccine, choose a therapy, or
 estimate patient benefit. It lays out the evidence for a candidate list and ranks *existing recognition*.
 
-For one patient's tumour, QHL answers: **which of the candidates are best supported, why did they rise to the
+For one patient's tumour, Helios answers: **which of the candidates are best supported, why did they rise to the
 top, what is still unknown, and how often did this approach help on other patients?** It shows each candidate
 against four immune questions with the patient, specimen, time point, assay and source behind every answer,
-and — where per-candidate pretreatment inputs exist — compares a QHL recognition shortlist with the standard
+and — where per-candidate pretreatment inputs exist — compares a Helios recognition shortlist with the standard
 binding-only shortlist at a budget of three.
 
 ## Launch
@@ -43,7 +43,7 @@ python src/vaccine_case.py write-examples     # (re)write the coded SYNTHETIC ex
    the exact missing-data request one click away. On a clean install without the workbook, the same click
    shows the documented **pending** steps instead of inventing anything.
 4. Click **Synthetic demo** in the sidebar. This clearly-synthetic case has pretreatment inputs, so the
-   **shortlist comparison** renders: the binding-only top 3, the QHL recognition top 3, and which candidate
+   **shortlist comparison** renders: the binding-only top 3, the Helios recognition top 3, and which candidate
    **moved into / out of** the top three, with the factors behind the order and a calibration note (it is a
    ranking, not a probability of benefit).
 5. Click **Freeze the shortlist picks** to lock the picks by content hash (write-once).
@@ -64,7 +64,7 @@ python src/vaccine_case.py write-examples     # (re)write the coded SYNTHETIC ex
 
 - **Existing recognition** (questions 1–3) — what the fitted ranker predicts.
 - **Vaccine-induced response** (question 4) — newly detected or increased *after* vaccination vs a paired
-  baseline. QHL does **not** predict this endpoint; see the gap below.
+  baseline. Helios does **not** predict this endpoint; see the gap below.
 
 ## Measured result and reproducibility
 
@@ -78,8 +78,8 @@ See `experiments/vaccine-case-1/decision-metric.md` for the full numbers.
   (`reveal-rag.json`); adding retrieved evidence changed **none** of the shortlists. The registered
   result is the one that counts. Either way this is a development result on 6 patients where roughly 391
   are needed for power, and it establishes neither vaccine-induced response nor patient benefit.
-- **Software demonstration (synthetic, clean-install reproducible):** coverage@3 — binding 11/16, QHL 13/16,
-  QHL+retrieval 13/16 (retrieval changed no shortlist). Every value is invented.
+- **Software demonstration (synthetic, clean-install reproducible):** coverage@3 — binding 11/16, Helios 13/16,
+  Helios+retrieval 13/16 (retrieval changed no shortlist). Every value is invented.
 
 ## Weights earn their place (invariants, tested)
 
@@ -90,25 +90,25 @@ See `experiments/vaccine-case-1/decision-metric.md` for the full numbers.
 
 ## The vaccine-induced gap — what a partner lab must provide
 
-QHL cannot answer the vaccine-induced question from the public record: the pre-registered feasibility gate
+Helios cannot answer the vaccine-induced question from the public record: the pre-registered feasibility gate
 **fails** (`experiments/vaccine-induced-1/feasibility.md`). The exact, minimal missing-data request — one row
 per individually tested candidate per patient, including tested-negative candidates, with pretreatment inputs
 and the paired pre/post outcome — is in **`experiments/vaccine-induced-1/partner-request.md`**.
 
-## One page: what a lab needs to try QHL
+## One page: what a lab needs to try Helios
 
 - **Data it can use today (coded, local):** per patient — tumour RNA (expression per candidate transcript),
   immunopeptidomics (surface display), a pre-vaccination T-cell assay, and, for the numerical shortlist, a
   per-candidate pretreatment table (predicted MHC binding at least, plus tumour expression / mutation class /
   stability / hydrophobicity / agretopicity / foreignness where available). Formats: coded JSON as in
   `experiments/vaccine-case-1/examples/`. No names, no outcomes needed for the ranking.
-- **What QHL returns:** the four-question evidence matrix with provenance, and a frozen three-candidate
-  shortlist (QHL recognition ranking vs binding-only) where pretreatment inputs exist — a ranking of *existing
+- **What Helios returns:** the four-question evidence matrix with provenance, and a frozen three-candidate
+  shortlist (Helios recognition ranking vs binding-only) where pretreatment inputs exist — a ranking of *existing
   recognition*, not a calibrated probability.
 - **Collaborators needed:** an immunology/immunopeptidomics lab to supply the assays; a data steward to keep
   private files local (they never enter Git).
 - **Independent validation still needed:** a prospective, paired pre/post vaccine-induced cohort on the order
-  of 80–120 patients (see the partner request) to test whether QHL improves candidate selection for the
+  of 80–120 patients (see the partner request) to test whether Helios improves candidate selection for the
   endpoint a vaccine lab ultimately cares about. The measured recognition result (5/6 vs 4/6, n=6) is a
   development signal, not validation.
 
@@ -188,7 +188,7 @@ smallest missing-data request (the exact join fields) one click away.
 ## One honest retrospective test of the vaccine question
 
 `src/sahin2026_retro.py` asks: using only **pretreatment** inputs (what a lab could know before
-vaccination), would QHL's recognition ranker put a responding target in a patient's top three more often than
+vaccination), would Helios's recognition ranker put a responding target in a patient's top three more often than
 the standard binding-only ranker, scored against the study's **held** post-vaccination outcomes?
 
 It is pre-registered **before any outcome is joined** (`experiments/vaccine-case-1/sahin2026-retro-plan.json`):

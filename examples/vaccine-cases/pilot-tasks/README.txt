@@ -1,4 +1,4 @@
-QHL four-person usability pilot — synthetic task fixtures
+Helios four-person usability pilot — synthetic task fixtures
 =========================================================
 
 Every file here is INVENTED (synthetic). Nothing is a real patient result and

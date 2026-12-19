@@ -1,0 +1,28 @@
+<!--{"path": "/docs/api/", "nav": "docs", "title": "Status and API — Helios Studio", "description": "The public status endpoints of a Helios Studio service, and a plain statement of what programmatic access exists."}-->
+<article class="page">
+<header>
+  <p class="eyebrow">Documentation</p>
+  <h1>Status and API</h1>
+  <p class="lede">A Helios Studio service answers three public questions without sign-in. There is no public programmatic interface to case data.</p>
+</header>
+<div class="docnav" aria-label="Documentation"><a href="{{docs}}/">Getting started</a><a href="{{docs}}/formats/">File formats</a><a href="{{docs}}/local/">On your computer</a><a href="{{docs}}/hosting/">Hosting</a><a href="{{docs}}/api/" aria-current="page">Status and API</a></div>
+<div class="wideprose"><div class="in">
+<h2>Public endpoints</h2>
+</div>
+<div class="scroll"><table>
+<tr><th>Request</th><th>Answer</th></tr>
+<tr><td><code>GET /healthz</code></td><td>The web process is running.</td></tr>
+<tr><td><code>GET /readyz</code></td><td>The service can reach its database and is ready for requests.</td></tr>
+<tr><td><code>GET /api/public/status</code></td><td>JSON: the method that orders targets and whether a learned model takes part, the status of contributed data, which of the four gates are on, whether sign-in is configured, the operator's name and contact address, and the size limits.</td></tr>
+</table></div>
+<div class="in">
+<p>The address <code>api</code> of a deployment answers these three requests and nothing else. Everything a researcher does goes through the Studio at the <code>app</code> address.</p>
+
+<h2>What is not offered</h2>
+<p>There are no API keys or tokens, and no documented interface for reading or writing cases from another program. The Studio's own requests are bound to a browser session at the same address and are protected against cross-site use. They may change between versions without notice.</p>
+<p>To take data out, use the Studio's export. It writes the case record as files you keep.</p>
+
+<h2>What the status answer is for</h2>
+<p>It lets anyone confirm, without an account, what an instance is doing: whether real data is accepted, whether contributions are open, and which method orders targets. A deployment that states “binding only” and “no learned model” on its pages reports the same through this endpoint.</p>
+</div></div>
+</article>

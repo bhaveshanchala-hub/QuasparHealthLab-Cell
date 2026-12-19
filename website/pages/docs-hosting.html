@@ -1,0 +1,43 @@
+<!--{"path": "/docs/hosting/", "nav": "docs", "title": "Hosting Helios Studio", "description": "For operators: what the hosted Helios Studio service consists of, the four gates that keep real data off until reviews are recorded, and what a deployment needs."}-->
+<article class="page">
+<header>
+  <p class="eyebrow">Documentation</p>
+  <h1>Hosting</h1>
+  <p class="lede">For the person who operates a Helios Studio service. Researchers do not need this page.</p>
+</header>
+<div class="docnav" aria-label="Documentation"><a href="{{docs}}/">Getting started</a><a href="{{docs}}/formats/">File formats</a><a href="{{docs}}/local/">On your computer</a><a href="{{docs}}/hosting/" aria-current="page">Hosting</a><a href="{{docs}}/api/">Status and API</a></div>
+<div class="wideprose"><div class="in">
+
+<h2>What runs</h2>
+<p>One machine with Docker runs four containers: the web application, a background worker, PostgreSQL 16, and a proxy that obtains and renews the TLS certificates. The deployment package holds the container build files, the settings generator, a check that exercises a running instance from outside, and an operations guide covering backup, restore, monitoring, updates and removal requests.</p>
+<p>A machine with 4 processors, 8 GB of memory and 80 GB of disk, with ports 80 and 443 open, is the tested size.</p>
+
+<h2>Four gates</h2>
+<p>Four switches are independent, and all but the first start off.</p>
+</div>
+<div class="scroll"><table>
+<tr><th>Gate</th><th>Default</th><th>What turning it on requires</th></tr>
+<tr><td><strong>Public demonstration</strong></td><td>on</td><td>Nothing. Synthetic cases only, never written to the database.</td></tr>
+<tr><td><strong>Real hosted data</strong></td><td>off</td><td>Sign-in through an identity provider, and a recorded reference for each of four reviews: institutional, privacy, security and data rights.</td></tr>
+<tr><td><strong>Research contributions</strong></td><td>off</td><td>Real data on, a recorded contribution-program review, and a separate linkage key.</td></tr>
+<tr><td><strong>Model promotion</strong></td><td>off</td><td>Its own recorded review. A model also has to pass the registered evaluation bar.</td></tr>
+</table></div>
+<div class="in">
+<p>The service refuses to start with a half-configured gate, with the published development secrets, or with the development sign-in fixture in production.</p>
+
+<h2>Two shapes of deployment</h2>
+<ul>
+<li><strong>Demonstration only.</strong> No sign-in is configured. The instance offers the public synthetic demonstration and nothing else: no accounts, no lab workspaces.</li>
+<li><strong>Lab workspaces.</strong> An OpenID Connect provider the institution controls. Each lab's rows are separated in the database by row-level security, checked on every read and write.</li>
+</ul>
+
+<h2>What the software does for security, and what it leaves to you</h2>
+<p>In the software: server-verified sign-in, lab separation in the database, protection against cross-site request forgery, a restrictive content security policy, upload and rate limits, encrypted backups, and logs that hold route, status and timing but no case data, search text, file names or codes.</p>
+<p>Left to the deployment: storage encryption, network rules, patching the host, where backups are kept, and every institutional and regulatory question. This documentation describes what the software does. It is not a statement of compliance with any regulation.</p>
+
+<h2>Before opening to the public</h2>
+<p>Run the outside check against the real address. It confirms HTTPS with a valid certificate, the redirect from plain HTTP, security headers, cookie flags, that the development sign-in is absent, and that the demonstration works for a visitor.</p>
+<pre><code>python -m hosted.deploy.smoke --public https://app.example.org</code></pre>
+<p>The full procedure is the operations guide in the deployment package.</p>
+</div></div>
+</article>

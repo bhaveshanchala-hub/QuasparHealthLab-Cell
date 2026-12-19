@@ -4,7 +4,7 @@ You need this only for the Helios task. For the other task you use your own tool
 
 Python 3.12 is the only prerequisite. Helios installs into a folder of its own, downloads one
 package the first time it starts, and then runs with no network connection. It makes no changes
-outside its own folder and the `qhl-pilot` folder in your home directory.
+outside its own folder and the `Helios` folder in your home directory.
 
 ## 1. Unpack
 
@@ -34,7 +34,7 @@ cases, so this will not spoil anything.
 ## 4. Stopping
 
 Close the browser tab and the terminal window the launcher opened. To remove Helios afterwards,
-delete the extracted folder and the `qhl-pilot` folder in your home directory.
+delete the extracted folder and the `Helios` folder in your home directory.
 
 ## If it does not start
 

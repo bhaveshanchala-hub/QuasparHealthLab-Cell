@@ -1,10 +1,10 @@
-# QHL researcher pilot — quickstart
+# Helios researcher pilot — quickstart
 
-This is the versioned package for the four-person QHL usability pilot. It runs
+This is the versioned package for the four-person Helios usability pilot. It runs
 entirely on one local machine (loopback `127.0.0.1`); nothing is sent anywhere.
 The exact commit this package was built from is recorded in `MANIFEST.json`.
 
-**Research use only.** QHL records and freezes a candidate ranking, then compares
+**Research use only.** Helios records and freezes a candidate ranking, then compares
 it to measured immune outcomes and surfaces sourced literature. It makes **no**
 probability of patient benefit and **no** efficacy claim.
 
@@ -35,10 +35,10 @@ the id for a pilot session: it opens the formal pilot workflow the task cards us
 The arguments are the participant id (`P1`…`P4`) and the port (default `8787`).
 On first run the launcher creates the environment, installs NumPy, then opens
 `http://127.0.0.1:8787/vaccine-cases?advanced=1`. Stop the server with **Ctrl-C**. To reset a
-participant, delete their work folder under `~/qhl-pilot/<id>` (`%USERPROFILE%\qhl-pilot\<id>` on Windows).
+participant, delete their work folder under `~/Helios/<id>` (`%USERPROFILE%\Helios\<id>` on Windows).
 
 Double-clicking a launcher, or running it with no id, opens **Helios Studio**
-instead (`/vaccine-cases`, work folder `qhl-pilot/Studio`). Studio is the everyday
+instead (`/vaccine-cases`, work folder `Helios/Studio`). Studio is the everyday
 interface for exploring one case; it is not the pilot task workflow. The formal
 workflow stays one click away under **Advanced tools**. See `docs/helios-studio.md`.
 
@@ -46,7 +46,7 @@ workflow stays one click away under **Advanced tools**. See `docs/helios-studio.
 
 Hand the participant **only** these, from `docs/pilot/participant/`:
 
-- `researcher-intro-onepager.md` — what QHL is and what the session asks.
+- `researcher-intro-onepager.md` — what Helios is and what the session asks.
 - **one** task card — `task-A.md` **or** `task-B.md` (assigned order; **no answers**).
 - the matching candidate file — `examples/vaccine-cases/pilot-tasks/task-A/candidates.csv`
   or `task-B/candidates.csv`.
@@ -70,7 +70,7 @@ The comparison panel is explicit about what is and is not known:
   shows verifiable blinding when it was created with exposure tracking and no
   outcome was visible before the freeze; otherwise it is labelled "treat as
   retrospective." Software cannot prove what a person read outside the app.
-- QHL does not output a probability of benefit.
+- Helios does not output a probability of benefit.
 
 ## 5. The downloadable research record
 

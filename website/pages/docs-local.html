@@ -1,0 +1,46 @@
+<!--{"path": "/docs/local/", "nav": "docs", "title": "Run Helios Studio on your own computer", "description": "Install and start Helios Studio as a private application on Windows or macOS. Files never leave the machine."}-->
+<article class="page">
+<header>
+  <p class="eyebrow">Documentation</p>
+  <h1>On your own computer</h1>
+  <p class="lede">The same Studio as a private application. Your files never leave your computer, it works offline, and it never sends a contribution.</p>
+</header>
+<div class="docnav" aria-label="Documentation"><a href="{{docs}}/">Getting started</a><a href="{{docs}}/formats/">File formats</a><a href="{{docs}}/local/" aria-current="page">On your computer</a><a href="{{docs}}/hosting/">Hosting</a><a href="{{docs}}/api/">Status and API</a></div>
+<div class="wideprose"><div class="in">
+
+<h2>Get the application</h2>
+<p><!--if has_app-->The download, <code>Helios-Studio.zip</code>, and its SHA-256 checksum are offered on the Studio's own page, <a href="{{app}}about/local">Run Helios on your own computer</a>, once a release is published there. Until then that page says no download is published.<!--else-->The download, <code>Helios-Studio.zip</code>, will be offered with its SHA-256 checksum when the public beta opens. No download is published yet.<!--end--></p>
+
+<h2>Windows</h2>
+<ol>
+<li>Unzip <code>Helios-Studio.zip</code> (right-click, Extract All).</li>
+<li>Open the folder and double-click <code>Start Helios.bat</code>.</li>
+<li>The Studio opens in your browser. Keep the small black window open while you work, and close it to stop.</li>
+</ol>
+
+<h2>macOS</h2>
+<ol>
+<li>Double-click <code>Helios-Studio.zip</code> to unzip it.</li>
+<li>Open the folder, right-click <code>Start Helios.command</code> and choose Open. After the first time a double-click is enough.</li>
+<li>The Studio opens in your browser. Keep the Terminal window open while you work, and close it to stop.</li>
+</ol>
+
+<h2>If it does not start</h2>
+<p>Helios needs Python 3.12, which is free from python.org. On Windows, tick “Add python.exe to PATH” in the installer. The first start downloads one package, NumPy 1.26.4, if it is not already installed. After that the application works without a network connection.</p>
+<p>The address in your browser always starts with <code>http://127.0.0.1</code>, which means this computer only.</p>
+
+<h2>Where your cases are kept</h2>
+<p>In a folder named <code>Helios</code> in your home folder. Copy that folder to back up your cases. Delete it to remove them.</p>
+
+<h2>How it differs from a hosted workspace</h2>
+</div>
+<div class="scroll"><table>
+<tr><th></th><th>On your computer</th><th>Hosted lab workspace</th></tr>
+<tr><td><strong>Where files live</strong></td><td>A folder on your computer</td><td>Your lab's private workspace on the server</td></tr>
+<tr><td><strong>Sign-in</strong></td><td>None</td><td>Your institution's identity provider</td></tr>
+<tr><td><strong>Sharing with colleagues</strong></td><td>No</td><td>Members you invite</td></tr>
+<tr><td><strong>Network</strong></td><td>None needed</td><td>Required</td></tr>
+<tr><td><strong>Contributions</strong></td><td>Never</td><td>Only by explicit choice, where open</td></tr>
+</table></div>
+</div>
+</article>

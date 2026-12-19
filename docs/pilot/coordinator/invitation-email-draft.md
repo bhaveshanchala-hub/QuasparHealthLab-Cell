@@ -1,4 +1,4 @@
-# QHL pilot — invitation email draft
+# Helios pilot — invitation email draft
 
 A short, honest draft. Replace every `<placeholder>` before sending. Make no promise of
 benefit, time saved, or scientific advantage — none has been measured.
@@ -10,7 +10,7 @@ benefit, time saved, or scientific advantage — none has been measured.
 Dear `<name>`,
 
 I'm `<coordinator name>` at `<group / institution>`. We're running a short **usability and
-feasibility pilot** of **Quaspar Health Lab (QHL)**, a research tool for personalized
+feasibility pilot** of **Helios Lab (Helios)**, a research tool for personalized
 cancer-vaccine researchers. It lays out the evidence for candidate neoantigens against four
 immune questions (expressed, displayed, recognized before vaccination, induced after), lets
 you record and freeze your own candidate ranking, and then compares that frozen ranking
@@ -28,7 +28,7 @@ use any real patient data, and you don't need to prepare anything.
 - a brief feedback questionnaire.
 
 **Please note, in fairness:** this pilot tests only whether the tool is **usable and
-feasible**. QHL makes **no claim** of clinical effectiveness, vaccine efficacy, or that its
+feasible**. Helios makes **no claim** of clinical effectiveness, vaccine efficacy, or that its
 ranking beats standard methods — in fact its one head-to-head predictive test to date was a
 **negative result**, so binding-affinity ranking remains its default. It is a **research
 tool**, not a treatment-recommendation system.

@@ -112,7 +112,7 @@ process.on("exit", () => { if (server.exitCode === null) server.kill("SIGKILL");
 let browser, failed = false, stage = "start";
 try {
   const started = Date.now();
-  while (!serverLog.includes("QHL experiment workspace")) {
+  while (!serverLog.includes("Helios experiment workspace")) {
     if (server.exitCode !== null) throw new Error("the server stopped: " + serverLog);
     if (Date.now() - started > WAIT) throw new Error("the server did not start: " + serverLog);
     await new Promise(r => setTimeout(r, 200));

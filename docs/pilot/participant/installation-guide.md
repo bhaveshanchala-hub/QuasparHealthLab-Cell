@@ -1,4 +1,4 @@
-# QHL pilot — setup for the coordinator
+# Helios pilot — setup for the coordinator
 
 Prepare the application on a separate coordinator-managed account before timing.
 Keep the checkout, scoring guide and observations out of participant access.
@@ -14,7 +14,7 @@ runs entirely on your own machine; nothing is sent anywhere.
 
 - Install **Python 3.12** if you do not have it (<https://www.python.org/downloads/>).
   Check with `python --version` (Windows) or `python3.12 --version` (macOS/Linux).
-- Use one tested checkout of the [QHL repository](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell)
+- Use one tested checkout of the [Helios repository](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell)
   for all sessions. Record the full commit before starting.
 - The examples below use P1. Choose a fresh directory outside the repository
   for each participant. Use a separate directory for the coordinator rehearsal.
@@ -23,7 +23,7 @@ runs entirely on your own machine; nothing is sent anywhere.
 
 The `pilot/` folder ships a launcher that does every step below for you: it finds
 Python 3.12, creates the virtual environment, installs NumPy once, and starts the
-server. Run it from **inside the QHL project folder** (the one that contains the
+server. Run it from **inside the Helios project folder** (the one that contains the
 `src` directory).
 
 - **macOS / Linux:** in Terminal run `./pilot/launch.sh P1`.
@@ -36,7 +36,7 @@ which the task cards do not use.
 
 The launcher prints the address and tries to open the browser for you. To stop it,
 press **Ctrl + C** in its window. Each participant id gets its own work directory
-under `qhl-pilot/` in your home folder, so cases stay separate.
+under `Helios/` in your home folder, so cases stay separate.
 
 If you prefer to run the steps yourself, or the launcher cannot find Python 3.12,
 use the manual blocks below.
@@ -44,7 +44,7 @@ use the manual blocks below.
 ## Manual setup
 
 Each block below creates a virtual environment, installs NumPy, and launches the server.
-Run the commands from **inside the QHL project folder** (the one that contains the `src`
+Run the commands from **inside the Helios project folder** (the one that contains the `src`
 directory).
 
 ### Windows (PowerShell)
@@ -55,7 +55,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install numpy==1.26.4
-python src\workspace.py --work-dir "$HOME/qhl-pilot/P1" serve --port 8787
+python src\workspace.py --work-dir "$HOME/Helios/P1" serve --port 8787
 ```
 
 ### macOS (Terminal)
@@ -66,7 +66,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install numpy==1.26.4
-python src/workspace.py --work-dir "$HOME/qhl-pilot/P1" serve --port 8787
+python src/workspace.py --work-dir "$HOME/Helios/P1" serve --port 8787
 ```
 
 ### Linux (bash)
@@ -77,7 +77,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install numpy==1.26.4
-python src/workspace.py --work-dir "$HOME/qhl-pilot/P1" serve --port 8787
+python src/workspace.py --work-dir "$HOME/Helios/P1" serve --port 8787
 ```
 
 ## Open the page

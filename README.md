@@ -1,4 +1,30 @@
-# QuasparHealthLab Virtual Cell
+# Helios Lab
+
+Helios Lab builds research software for personalized cancer vaccine discovery: computational modeling,
+machine learning and evidence-backed comparison of tumor-specific targets. Its product is **Helios Studio**.
+
+| | |
+|---|---|
+| Helios Studio, on your own computer | [docs/helios-studio.md](docs/helios-studio.md) |
+| Helios Studio, hosted lab workspace | [hosted/](hosted/) · [hosted/deploy/README.md](hosted/deploy/README.md) |
+| Public website (helioslab.bio) | [website/](website/) |
+| What is measured and what is not | [docs/beta/ACCURACY.md](docs/beta/ACCURACY.md) · [docs/beta/PERFORMANCE.md](docs/beta/PERFORMANCE.md) |
+| Release state and launch blockers | [docs/beta/RELEASE.md](docs/beta/RELEASE.md) |
+| Independence from Quaspar: names, infrastructure, repository move | [docs/independence/](docs/independence/) |
+
+Helios Studio is research software. It does not give a probability of response, a treatment
+recommendation, a tumor simulation or a statement of vaccine efficacy.
+
+This repository began as QuasparHealthLab-Cell. Helios Lab is now independent of Quaspar. Identifiers
+that scientific records depend on keep their recorded form (`qhl-…` model and format names, record
+fingerprints, the licence's copyright line, everything under `experiments/`); the reasons and the full list
+are in [docs/independence/BRAND.md](docs/independence/BRAND.md). The repository keeps its present name and
+address until its owner authorizes the move described in
+[docs/independence/REPOSITORY-MIGRATION.md](docs/independence/REPOSITORY-MIGRATION.md).
+
+The sections below document the earlier research work in this repository, in the order it was done.
+
+## Virtual cell viewer
 
 Explore how two cholesterol-related genes responded when researchers exposed primary human liver cells to activated simvastatin. Open **[index.html](index.html)** in a browser after downloading the repository. The interactive viewer runs offline. It needs no account, model API or GPU.
 
@@ -55,7 +81,7 @@ python src/cell_contrast.py evaluate
 
 ## Drug–cell–dose interaction network
 
-`src/interaction_network.py` trains a neural predictor of HTS002 log2 fold change relative to DMSO. The inputs are a Morgan fingerprint, DepMap 24Q4 pretreatment expression, and log10 concentration in micromolar. Drug, cell, and dose embeddings are concatenated with drug×cell, drug×dose, and cell×dose features. This is a conventional interaction network being evaluated for QHL. The output is not a clinical effect, and the screen does not document exposure duration. The model card and the artifact layout are in [docs/interaction-network.md](docs/interaction-network.md).
+`src/interaction_network.py` trains a neural predictor of HTS002 log2 fold change relative to DMSO. The inputs are a Morgan fingerprint, DepMap 24Q4 pretreatment expression, and log10 concentration in micromolar. Drug, cell, and dose embeddings are concatenated with drug×cell, drug×dose, and cell×dose features. This is a conventional interaction network being evaluated for Helios. The output is not a clinical effect, and the screen does not document exposure duration. The model card and the artifact layout are in [docs/interaction-network.md](docs/interaction-network.md).
 
 Run `python src/prism_loader.py load` and `python src/response_model.py` first when the caches are absent. Checkpoints stay in `.data-cache/interaction/` and are not committed.
 
@@ -131,7 +157,7 @@ python tests/test_external_test.py
 
 `src/e2_scale_experiment.py` tests one hypothesis formed after external test 1: E2 predicts useful variation between cells but exaggerates its size. One global multiplier λ between 0 and 1 scales E2's predicted deviation from the mean of its drug-dose group (λ = 0 predicts no cell difference, λ = 1 is E2). It is fitted on GDSC2 8.5 with five donor-grouped folds, on training donors only, and scored on held-out donors with the registered cell-effect MAE. The plan and the folds were committed before any fit. The labels are the ones external test 1 saved; the outcomes were not opened again.
 
-Development result, on a study QHL has already inspected: λ is 0.37 to 0.49 across the folds. On held-out donors the scaled E2 has cell-effect MAE 0.39589, against 0.40462 for E0 (no cell difference), 0.40506 for E2 and 0.40566 for E1. Scaled E2 − E0 is −0.00873 (95% interval −0.01024 to −0.00672), below zero in all five folds: 2.2% of the error. Scaling leaves E2's within-group ranks unchanged. The candidate (λ = 0.434) is frozen in `experiments/gdsc2-e2-scale-dev-1/candidate.json` and is not confirmed; it needs an untouched study or a blinded experiment. Details and the confirmation test: [docs/e2-scale-experiment.md](docs/e2-scale-experiment.md).
+Development result, on a study Helios has already inspected: λ is 0.37 to 0.49 across the folds. On held-out donors the scaled E2 has cell-effect MAE 0.39589, against 0.40462 for E0 (no cell difference), 0.40506 for E2 and 0.40566 for E1. Scaled E2 − E0 is −0.00873 (95% interval −0.01024 to −0.00672), below zero in all five folds: 2.2% of the error. Scaling leaves E2's within-group ranks unchanged. The candidate (λ = 0.434) is frozen in `experiments/gdsc2-e2-scale-dev-1/candidate.json` and is not confirmed; it needs an untouched study or a blinded experiment. Details and the confirmation test: [docs/e2-scale-experiment.md](docs/e2-scale-experiment.md).
 
 ```bash
 python src/e2_scale_experiment.py check
@@ -204,7 +230,7 @@ python tests/test_workspace.py
 
 ### Published experiment: talazoparib in two small cell lung cancer lines
 
-**Load published experiment** opens a public GDSC2 release 8.5 study and answers four questions on the Results tab: what was tested, what happened, what QHL predicted, and what might explain the difference. QHL stores no reading: a fresh clone shows the study, its sources and an import button, and each user imports Sanger's official raw-data archive, which is checked by size and SHA-256 before the 775 wells are extracted on that machine. Credit: Genome Research Limited, under [Sanger's data usage policy](https://depmap.sanger.ac.uk/documentation/data-usage-policy/). At 10 nM talazoparib, NCI-H146 wells gave 74.1% of the CellTiter-Glo signal of their own plates' DMSO wells and NCI-H1105 wells gave 92.8%: the signal was 18.8 percentage points lower for NCI-H146 (+0.326 log2, NCI-H1105 minus NCI-H146). These plates record four days from treatment to readout. Sanger’s general GDSC2 protocol specifies 72 hours after dosing. The exact exposure for these plates is unresolved ([data dictionary](https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC_Raw_Data_Description.pdf), [Sanger protocol](https://depmap.sanger.ac.uk/documentation/datasets/drug-sensitivity/#GDSC2)). E2 predicted the opposite order (a lower value for NCI-H1105), so its ordering of this pair is wrong; E1 gives both lines the same value because they share the same tissue. The published SLFN11 association also expects the opposite order, so it does not explain this pair, and SLFN11 is not among E2's genes. The plates overlap, so the measured difference is small next to plate-to-plate spread. The example was chosen by a committed rule before any of its outcomes or predictions were read. Without the research weights the predictions read *unavailable* and the measurements stay. Every imported well and the signed difference are checked against the archive, QHL's saved labels and the command line. Details and a three-minute script: [docs/published-walkthrough.md](docs/published-walkthrough.md).
+**Load published experiment** opens a public GDSC2 release 8.5 study and answers four questions on the Results tab: what was tested, what happened, what Helios predicted, and what might explain the difference. Helios stores no reading: a fresh clone shows the study, its sources and an import button, and each user imports Sanger's official raw-data archive, which is checked by size and SHA-256 before the 775 wells are extracted on that machine. Credit: Genome Research Limited, under [Sanger's data usage policy](https://depmap.sanger.ac.uk/documentation/data-usage-policy/). At 10 nM talazoparib, NCI-H146 wells gave 74.1% of the CellTiter-Glo signal of their own plates' DMSO wells and NCI-H1105 wells gave 92.8%: the signal was 18.8 percentage points lower for NCI-H146 (+0.326 log2, NCI-H1105 minus NCI-H146). These plates record four days from treatment to readout. Sanger’s general GDSC2 protocol specifies 72 hours after dosing. The exact exposure for these plates is unresolved ([data dictionary](https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC_Raw_Data_Description.pdf), [Sanger protocol](https://depmap.sanger.ac.uk/documentation/datasets/drug-sensitivity/#GDSC2)). E2 predicted the opposite order (a lower value for NCI-H1105), so its ordering of this pair is wrong; E1 gives both lines the same value because they share the same tissue. The published SLFN11 association also expects the opposite order, so it does not explain this pair, and SLFN11 is not among E2's genes. The plates overlap, so the measured difference is small next to plate-to-plate spread. The example was chosen by a committed rule before any of its outcomes or predictions were read. Without the research weights the predictions read *unavailable* and the measurements stay. Every imported well and the signed difference are checked against the archive, Helios's saved labels and the command line. Details and a three-minute script: [docs/published-walkthrough.md](docs/published-walkthrough.md).
 
 ```bash
 python src/published_example.py check
@@ -261,9 +287,9 @@ python src/cycle_response.py freeze --check
 python tests/test_cycle_response.py
 ```
 
-## Blind comparison 1: frozen QHL against CellGemma on MIX-Seq (not scored: no conversion passed)
+## Blind comparison 1: frozen Helios against CellGemma on MIX-Seq (not scored: no conversion passed)
 
-For the same drug, dose and 24-hour exposure, how close is each model to the measured change in cycling fraction, and can it order two cell lines that respond differently? A panel of 318 cases (11 drugs, 99 cell lines, 98 donors) was chosen from MIX-Seq metadata by a written rule before any response was read, with a prior-exposure audit for both models. The frozen QHL checkpoint (digest verified) answered 246 cases and abstained on 72; those predictions are hashed in `lock.json`. **The pre-registered conversion from CellGemma's predicted expression to a cycling-fraction change failed its development check** (out-of-fold error 2.18 pp against an allowed 1.86 pp; correlation 0.80), A separately versioned three-number conversion, fitted on the same inspected rows and frozen before fresh wells were read, then missed the same bar on 2,320 fresh Tahoe rows (82 new drugs): correlation 0.870 passes, error 2.09 pp against an allowed 2.02 pp does not. So CellGemma has not been run, no GPU has been rented and nothing has been scored. No MIX-Seq expression matrix has been fetched; sci-Plex 3 and CTRPv2 stay sealed. Method and reproduction: [docs/blind-comparison.md](docs/blind-comparison.md); status, digests and what is missing: [experiments/blind-comparison-1/summary.md](experiments/blind-comparison-1/summary.md).
+For the same drug, dose and 24-hour exposure, how close is each model to the measured change in cycling fraction, and can it order two cell lines that respond differently? A panel of 318 cases (11 drugs, 99 cell lines, 98 donors) was chosen from MIX-Seq metadata by a written rule before any response was read, with a prior-exposure audit for both models. The frozen Helios checkpoint (digest verified) answered 246 cases and abstained on 72; those predictions are hashed in `lock.json`. **The pre-registered conversion from CellGemma's predicted expression to a cycling-fraction change failed its development check** (out-of-fold error 2.18 pp against an allowed 1.86 pp; correlation 0.80), A separately versioned three-number conversion, fitted on the same inspected rows and frozen before fresh wells were read, then missed the same bar on 2,320 fresh Tahoe rows (82 new drugs): correlation 0.870 passes, error 2.09 pp against an allowed 2.02 pp does not. So CellGemma has not been run, no GPU has been rented and nothing has been scored. No MIX-Seq expression matrix has been fetched; sci-Plex 3 and CTRPv2 stay sealed. Method and reproduction: [docs/blind-comparison.md](docs/blind-comparison.md); status, digests and what is missing: [experiments/blind-comparison-1/summary.md](experiments/blind-comparison-1/summary.md).
 
 ## Gene response (Helios Lab, exploratory): which genes changed in which tumor cells after an intervention?
 
@@ -328,15 +354,15 @@ python src/mechanism_check.py run --workers 4
 python tests/test_mechanism_check.py
 ```
 
-## ChEMBL compound index: published evidence, human-cell measurements and QHL support, kept apart
+## ChEMBL compound index: published evidence, human-cell measurements and Helios support, kept apart
 
 `src/chembl_index.py` builds a local, searchable index of ChEMBL 37 (CC BY-SA 3.0). It holds 2,921,148 molecules and 2,642,607 distinct parent structures. A lookup reports three kinds of evidence separately:
 
 - published target or assay evidence;
-- human-cell measurements, in ChEMBL and in QHL's own releases;
-- QHL prediction support.
+- human-cell measurements, in ChEMBL and in Helios's own releases;
+- Helios prediction support.
 
-Of the 1,719 structures QHL's releases measured, 784 have prediction support. A catalog entry alone never earns a prediction. The coverage intersection lists every combination of the five properties. Details: [docs/chembl-index.md](docs/chembl-index.md).
+Of the 1,719 structures Helios's releases measured, 784 have prediction support. A catalog entry alone never earns a prediction. The coverage intersection lists every combination of the five properties. Details: [docs/chembl-index.md](docs/chembl-index.md).
 
 ```bash
 python src/chembl_index.py lookup abemaciclib
