@@ -1,0 +1,158 @@
+{
+ "what": "Sample Map response times on one computer. Import and draft editing are measured separately. Not a production latency figure and not a measure of research value.",
+ "measured": "2026-12-19T17:23:26.902Z",
+ "commit": "e85c71302fc6f1ef06afb13a16460b9af7bac3e7",
+ "uncommitted_changes": true,
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "logical_cpus": 4,
+  "memory_gb": 16,
+  "platform": "linux 6.18.44-fc-v3140"
+ },
+ "software": {
+  "node": "v22.23.5",
+  "browser": "Chromium 158.0.8127.36 (headless)",
+  "python": "Python 3.12.3",
+  "viewport": "1366 x 768"
+ },
+ "method": {
+  "percentiles": "nearest rank over all samples; none discarded",
+  "frame": "painted = two animation frames after the action, so it includes up to one display interval of waiting",
+  "samples_per_size": {
+   "import_server_round_trip": 20,
+   "import_in_page_click_to_painted": 10,
+   "draft_edit": 200,
+   "measurement_switch": 30,
+   "save_server_round_trip": 30
+  }
+ },
+ "skipped": [],
+ "results": [
+  {
+   "targets": 20,
+   "specimens": 4,
+   "rows": 78,
+   "file_bytes": 3888,
+   "import_server_round_trip": {
+    "n": 20,
+    "p50_ms": 52.25,
+    "p95_ms": 127.19,
+    "max_ms": 139.82
+   },
+   "import_in_page_click_to_painted": {
+    "n": 10,
+    "p50_ms": 44.9,
+    "p95_ms": 46.6,
+    "max_ms": 46.6
+   },
+   "draft_edit_handler_and_layout": {
+    "n": 200,
+    "p50_ms": 2.6,
+    "p95_ms": 3.6,
+    "max_ms": 5.4
+   },
+   "draft_edit_to_painted": {
+    "n": 200,
+    "p50_ms": 33.3,
+    "p95_ms": 33.6,
+    "max_ms": 57.8
+   },
+   "measurement_switch_to_painted": {
+    "n": 30,
+    "p50_ms": 33.3,
+    "p95_ms": 33.6,
+    "max_ms": 35
+   },
+   "save_server_round_trip": {
+    "n": 30,
+    "p50_ms": 5.83,
+    "p95_ms": 47.52,
+    "max_ms": 48.27
+   }
+  },
+  {
+   "targets": 100,
+   "specimens": 4,
+   "rows": 394,
+   "file_bytes": 18992,
+   "import_server_round_trip": {
+    "n": 20,
+    "p50_ms": 13.74,
+    "p95_ms": 57.05,
+    "max_ms": 58.38
+   },
+   "import_in_page_click_to_painted": {
+    "n": 10,
+    "p50_ms": 71.8,
+    "p95_ms": 80.5,
+    "max_ms": 80.5
+   },
+   "draft_edit_handler_and_layout": {
+    "n": 200,
+    "p50_ms": 3.1,
+    "p95_ms": 6,
+    "max_ms": 8.1
+   },
+   "draft_edit_to_painted": {
+    "n": 200,
+    "p50_ms": 33.3,
+    "p95_ms": 33.7,
+    "max_ms": 37
+   },
+   "measurement_switch_to_painted": {
+    "n": 30,
+    "p50_ms": 46,
+    "p95_ms": 53.2,
+    "max_ms": 61.7
+   },
+   "save_server_round_trip": {
+    "n": 30,
+    "p50_ms": 6.64,
+    "p95_ms": 49.35,
+    "max_ms": 135.2
+   }
+  },
+  {
+   "targets": 1000,
+   "specimens": 4,
+   "rows": 3917,
+   "file_bytes": 187859,
+   "import_server_round_trip": {
+    "n": 20,
+    "p50_ms": 84.61,
+    "p95_ms": 221.44,
+    "max_ms": 252.21
+   },
+   "import_in_page_click_to_painted": {
+    "n": 10,
+    "p50_ms": 322.8,
+    "p95_ms": 486.4,
+    "max_ms": 486.4
+   },
+   "draft_edit_handler_and_layout": {
+    "n": 200,
+    "p50_ms": 7.7,
+    "p95_ms": 9.9,
+    "max_ms": 18.5
+   },
+   "draft_edit_to_painted": {
+    "n": 200,
+    "p50_ms": 33.4,
+    "p95_ms": 47,
+    "max_ms": 50.8
+   },
+   "measurement_switch_to_painted": {
+    "n": 30,
+    "p50_ms": 231.1,
+    "p95_ms": 281,
+    "max_ms": 313.2
+   },
+   "save_server_round_trip": {
+    "n": 30,
+    "p50_ms": 26.01,
+    "p95_ms": 63.98,
+    "max_ms": 65.97
+   }
+  }
+ ]
+}
