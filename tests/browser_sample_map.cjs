@@ -61,7 +61,7 @@ const post = async (route, body) => {
     // The browser logs every refusal the server sends on purpose. Those are counted, not ignored.
     p.on('console', m => {if(m.type() === 'error') (/status of 409/.test(m.text()) ? refused : errors).push(m.text())});
     p.on('request', r => {if(!r.url().startsWith(origin) && !r.url().startsWith('blob:') && !r.url().startsWith('data:')) outside.push(r.url())});
-    const shot = async (name, target = p) => {if(shots){fs.mkdirSync(shots, {recursive: true}); await target.screenshot({path: path.join(shots, name + '.png'), fullPage: true})}};
+    const shot = async (name, target = p, fullPage = true) => {if(shots){fs.mkdirSync(shots, {recursive: true}); await target.screenshot({path: path.join(shots, name + '.png'), fullPage})}};
     const ready = () => p.waitForFunction(() => typeof doc !== 'undefined' && doc && document.querySelector('#matrix tr'));
     const src = await (await fetch(origin + '/api/sample-map/template.csv')).text();
     const lines = src.trim().split('\r\n');
@@ -101,7 +101,7 @@ const post = async (route, body) => {
     let text = await dialogText();
     assert.ok(text.includes('Unreported') && text.includes('row 19'), text);
     assert.ok(text.includes('Record') && text.includes('revision'), text);
-    await shot('03-source-detail');
+    await shot('03-source-detail', p, false);     // a dialog covers the window, not the whole page
     await p.keyboard.press('Escape');
     await p.click('[data-id=SYNTHETIC-C05][data-site=SYNTH-Liver]');
     assert.ok((await dialogText()).includes('No matching row'));
