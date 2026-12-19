@@ -120,6 +120,60 @@ class Hosted(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             devidp.DevIdP(settings, "https://idp.example", Path("/nonexistent"))
 
+    def test_01a_production_may_run_the_public_demonstration_without_sign_in(self):
+        generated = {name: f"postgresql://role:{'g' * 40}@db:5432/helios" for name in self.stack.env
+                     if name.endswith("DATABASE_URL")}
+        demo = dict(self.stack.env, HELIOS_ENV="production", HELIOS_OIDC_DEV_FIXTURE="off",
+                    HELIOS_BASE_URL="https://helios.example", HELIOS_OIDC_ISSUER="", HELIOS_OIDC_CLIENT_ID="",
+                    HELIOS_OIDC_CLIENT_SECRET="", HELIOS_CONTACT_EMAIL="ops@example.org",
+                    HELIOS_OPERATOR_NAME="Example operator", HELIOS_DB_TLS="internal",
+                    HELIOS_GATE_CONTRIBUTIONS="off", **generated)
+        settings = config.load(demo)
+        self.assertTrue(settings.production)
+        self.assertFalse(settings.public()["sign_in"])
+        # Half a sign-in configuration is a mistake, not a demonstration.
+        for partial, expected in ((dict(HELIOS_OIDC_ISSUER="https://idp.example"), "HELIOS_OIDC_CLIENT_ID"),
+                                  (dict(HELIOS_OIDC_CLIENT_ID="helios"), "https:// issuer"),
+                                  (dict(HELIOS_OIDC_CLIENT_SECRET="s" * 40), "https:// issuer"),
+                                  (dict(HELIOS_OIDC_ISSUER="http://idp.example", HELIOS_OIDC_CLIENT_ID="helios",
+                                        HELIOS_OIDC_CLIENT_SECRET="s" * 40), "https:// issuer")):
+            with self.assertRaises(config.ConfigError, msg=partial) as caught:
+                config.load(dict(demo, **partial))
+            self.assertIn(expected, str(caught.exception))
+        # Without sign-in there are no lab workspaces, so nothing that needs one may be switched on, and an
+        # instance with neither sign-in nor the demonstration would offer nothing at all.
+        reviews = {"HELIOS_REVIEW_" + k.upper(): "REF-1" for k in config.REVIEW_KEYS}
+        for change, expected in ((dict(reviews, HELIOS_GATE_REAL_DATA="on"), "HELIOS_GATE_REAL_DATA=on needs sign-in"),
+                                 (dict(HELIOS_GATE_CONTRIBUTIONS="synthetic"), "HELIOS_GATE_CONTRIBUTIONS=synthetic needs sign-in"),
+                                 (dict(HELIOS_GATE_PUBLIC_DEMO="off"), "neither sign-in nor the public demonstration")):
+            with self.assertRaises(config.ConfigError, msg=change) as caught:
+                config.load(dict(demo, **change))
+            self.assertIn(expected, str(caught.exception))
+        # The running instance: the demonstration works, and every door to a lab workspace is closed and says so.
+        other = Stack(HELIOS_OIDC_DEV_FIXTURE="off", HELIOS_OIDC_ISSUER="", HELIOS_OIDC_CLIENT_ID="",
+                      HELIOS_OIDC_CLIENT_SECRET="", HELIOS_GATE_CONTRIBUTIONS="off")
+        try:
+            self.assertIsNone(other.app.state.helios.provider)
+            anon = other.browser()
+            home = anon.get("/")
+            self.assertEqual(home.status_code, 200)
+            self.assertIn('"sign_in": false', home.text.replace('"sign_in":false', '"sign_in": false'))
+            self.assertEqual(anon.get("/auth/login").status_code, 404)
+            self.assertEqual(anon.get("/auth/callback?state=x&code=y").status_code, 400)
+            self.assertEqual(anon.get("/dev-idp/authorize").status_code, 404)
+            app_page = anon.get("/app")
+            self.assertEqual((app_page.status_code, app_page.headers.get("location")), (303, "/"))
+            self.assertEqual(anon.get("/api/me").status_code, 401)
+            self.assertIn(anon.post("/api/labs", {"name": "x"}).status_code, (401, 403))
+            opened = anon.post("/api/demo/vaccine-cases/open-demo")
+            self.assertEqual(opened.status_code, 200)
+            for page in ("privacy", "limitations"):
+                self.assertIn("not open on this instance", anon.get("/about/" + page).text, page)
+            self.assertNotIn("not open on this instance", self.stack.browser().get("/about/privacy").text)
+        finally:
+            other.close()
+            support.logsafe.set_sink(self.stack.lines.append)
+
     def test_01b_the_local_download_link_exists_only_when_the_operator_published_one(self):
         base = dict(HELIOS_DATABASE_URL="postgresql://x/y", HELIOS_SECRET_KEY="k" * 40)
         self.assertEqual(config.problems(config.load(base)), [])

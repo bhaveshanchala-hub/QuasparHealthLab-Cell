@@ -278,6 +278,10 @@ class Helios:
                 "{{backup_days}}": str(s.backup_days), "{{session_grace_days}}": str(s.session_grace_days),
                 "{{rate}}": str(s.rate_per_minute),
                 "{{real_data}}": "open to authorised labs" if s.gate_real_data == "on" else "closed",
+                "{{workspaces}}": "" if s.oidc_issuer else (
+                    " Lab workspaces are <strong>not open on this instance</strong>: it has no sign-in and runs "
+                    "the public demonstration only, so the parts of this page about signed-in workspaces "
+                    "describe the software, not something this instance offers."),
                 "{{contributions}}": {"off": "closed", "synthetic": "open for synthetic rehearsal only",
                                       "on": "open to authorised labs"}[s.gate_contributions]}
         for key, value in fill.items():
@@ -532,7 +536,7 @@ def _labs(conn, user_id):
 def workspace(ctx):
     """The signed-in Studio page for one lab."""
     if ctx.user is None:
-        return RedirectResponse("/auth/login", 303)
+        return RedirectResponse("/auth/login" if ctx.app.provider else "/", 303)
     app, s = ctx.app, ctx.settings
     with ctx.db.tenant(ctx.user["user_id"]) as conn:
         labs = _labs(conn, ctx.user["user_id"])

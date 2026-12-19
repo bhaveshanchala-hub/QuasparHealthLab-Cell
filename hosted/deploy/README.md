@@ -126,6 +126,12 @@ price of that one machine plus backup storage, and it cannot grow with traffic.
    refuses to run if anything is unsafe: a development secret, the sign-in fixture, a plain-HTTP base
    address, a gate that is on without its review reference.
 
+   Sign-in has two accepted shapes. Leave the three `HELIOS_OIDC_*` settings empty for a
+   **demonstration-only** instance: the public synthetic demonstration with no accounts and no lab
+   workspaces; real data and contributions must then be off, and the pages say that lab workspaces are
+   not open. Or fill in all three for an OpenID Connect provider your institution controls. Half a
+   sign-in configuration is refused.
+
    ```bash
    docker compose --env-file production.env run --rm ops python -m hosted.cli check-config
    ```
@@ -135,6 +141,26 @@ price of that one machine plus backup storage, and it cannot grow with traffic.
    ```bash
    docker compose --env-file production.env --profile edge up -d
    ```
+
+4. Check the public address from another machine (Python 3.12 with httpx, in a checkout of this
+   repository). It signs nobody in and creates no account: it checks HTTPS, the redirect from plain
+   HTTP, the security headers and cookie flags, that the instance is production with no development
+   fixture, what the gates say, and walks the demonstration as a visitor. Do not announce the address
+   until every step holds.
+
+   ```bash
+   python -m hosted.deploy.smoke --public https://your.domain.example
+   ```
+
+To rehearse steps 2 to 4 on one machine before a real one exists, with generated secrets and the proxy's
+private certificate for `localhost`:
+
+```bash
+sh hosted/deploy/rehearse-public.sh
+```
+
+That rehearsal is not on the public internet. It does not exercise a public certificate, DNS, the
+machine's firewall or a real identity provider.
 
 The web process is `python -m hosted.serve`: uvicorn with `HELIOS_WEB_WORKERS` processes (2 by default),
 listening on `HELIOS_WEB_HOST`:`HELIOS_WEB_PORT` inside the container network. Use this launcher rather

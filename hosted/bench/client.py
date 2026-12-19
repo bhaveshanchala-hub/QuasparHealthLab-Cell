@@ -9,9 +9,10 @@ import httpx
 
 
 class Live:
-    def __init__(self, base, timeout=60.0):
+    def __init__(self, base, timeout=60.0, verify=True):
         self.base = base.rstrip("/")
-        self.http = httpx.Client(base_url=self.base, follow_redirects=False, timeout=timeout, trust_env=False)
+        self.http = httpx.Client(base_url=self.base, follow_redirects=False, timeout=timeout, trust_env=False,
+                                 verify=verify)
         self.csrf = None
         self.lab = None
         self.host = None

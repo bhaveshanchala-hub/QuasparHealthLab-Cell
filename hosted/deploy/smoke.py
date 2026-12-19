@@ -1,10 +1,19 @@
-"""End-to-end check of a running development instance, over HTTP, with synthetic data only.
+"""End-to-end check of a running instance, over HTTP, with synthetic data only.
 
     python -m hosted.deploy.smoke http://127.0.0.1:8080
+    python -m hosted.deploy.smoke --public https://helios.example.org
 
-It walks the three paths a researcher can take on the hosted service: the public demo with no account, and
-two private labs that use the same local identifiers. It needs the development sign-in fixture, so it
-cannot run against production. Every case it creates is deleted again. Exit code 0 means every step held.
+The first form walks the three paths a researcher can take on the hosted service: the public demo with no
+account, and two private labs that use the same local identifiers. It needs the development sign-in
+fixture, so it cannot run against production. Every case it creates is deleted again.
+
+The second form is for a production address. It signs nobody in and creates no account: it checks the
+transport (HTTPS, the redirect from plain HTTP, the security headers, cookie flags), that the instance
+reports itself as production with no development fixture, what the four gates say, and then walks the
+public demonstration as a visitor and clears it. `--ca FILE` trusts a private certificate authority, for
+a rehearsal that is not on the public internet.
+
+Exit code 0 means every step held.
 """
 import json
 import sys
@@ -20,8 +29,9 @@ def step(name, ok, detail=""):
     return ok
 
 
-def run(base):
-    visitor, other = Live(base), Live(base)
+def demo(base, verify=True):
+    """The public paths: pages, status, and the demonstration as one visitor, with a second looking on."""
+    visitor, other = Live(base, verify=verify), Live(base, verify=verify)
     step("health", visitor.get("/healthz").status_code == 200)
     ready = visitor.get("/readyz")
     step("ready, with the evidence library loaded", ready.status_code == 200 and ready.json().get("library") is True,
@@ -53,6 +63,59 @@ def run(base):
          visitor.get("/api/me").status_code == 401 and visitor.post("/api/labs", {"name": "x"}).status_code in (401, 403))
     visitor.post("/api/demo/reset")
     step("demo: reset empties the sandbox", visitor.get("/api/demo/vaccine-cases").json()["cases"] == [])
+    return status, opened
+
+
+def production(base, verify=True):
+    """What must be true of a production address before anyone is told about it."""
+    import httpx
+    step("address is HTTPS", base.startswith("https://"), base)
+    status, opened = demo(base, verify)
+    facts = status["deployment"]
+    step("reports itself as production", facts["env"] == "production", facts["env"])
+    gates = facts["gates"]
+    step("public demonstration gate is on", gates["public_demo"] == "on", json.dumps(gates))
+    visitor = Live(base, verify=verify)
+    home = visitor.get("/")
+    step("HSTS and the page's own security headers", "max-age=" in home.headers.get("strict-transport-security", "")
+         and "default-src 'none'" in home.headers.get("content-security-policy", "")
+         and home.headers.get("x-content-type-options") == "nosniff")
+    cookies = opened.headers.get_list("set-cookie")
+    step("demonstration cookie is Secure, HttpOnly, SameSite",
+         bool(cookies) and all("secure" in c.lower() and "httponly" in c.lower() and "samesite" in c.lower()
+                               for c in cookies), f"{len(cookies)} cookie(s)")
+    try:
+        plain = httpx.get("http://" + base.split("://", 1)[1].rstrip("/") + "/", follow_redirects=False,
+                          timeout=20, trust_env=False)
+        step("plain HTTP is redirected to HTTPS",
+             plain.status_code in (301, 308) and plain.headers.get("location", "").startswith("https://"),
+             str(plain.status_code))
+    except httpx.HTTPError as e:
+        step("plain HTTP is redirected to HTTPS", False, type(e).__name__)
+    step("no development sign-in fixture", visitor.get("/dev-idp/authorize").status_code == 404
+         and visitor.get("/dev-idp/.well-known/openid-configuration").status_code == 404)
+    login = visitor.get("/auth/login")
+    if facts["sign_in"]:
+        where = login.headers.get("location", "")
+        step("sign-in goes to an HTTPS identity provider outside this site",
+             login.status_code == 303 and where.startswith("https://") and not where.startswith(base), str(login.status_code))
+    else:
+        step("demonstration only: no sign-in, and real data and contributions are closed",
+             login.status_code == 404 and gates["real_data"] == "off" and gates["contributions"] == "off",
+             f"{login.status_code} {json.dumps(gates)}")
+        step("demonstration only: the workspace address leads back to the demonstration",
+             visitor.get("/app").headers.get("location") == "/" and visitor.get("/api/me").status_code == 401)
+        step("demonstration only: the pages say lab workspaces are not open",
+             "not open on this instance" in visitor.get("/about/privacy").text)
+    contact = visitor.get("/about/contact").text
+    step("contact page names an operator and an address", "the operator of this instance" not in contact
+         and "@" in contact)
+    return all(s["ok"] for s in STEPS), {"sign_in": facts["sign_in"], "gates": gates,
+                                         "ranking": status.get("ranking")}
+
+
+def run(base):
+    demo(base)
 
     # 2. Two private labs with the same local identifiers.
     ada, chen = Live(base).sign_in("ada"), Live(base).sign_in("chen")
@@ -120,12 +183,24 @@ def run(base):
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    if len(argv) != 1:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    public = "--public" in argv
+    verify = True
+    if "--ca" in argv:
+        import ssl
+        at = argv.index("--ca")
+        verify = ssl.create_default_context(cafile=argv[at + 1])
+        del argv[at:at + 2]
+    argv = [a for a in argv if a != "--public"]
+    if len(argv) != 1 or argv[0].startswith("-"):
         print(__doc__)
         return 2
-    ok = run(argv[0])
-    print(json.dumps({"ok": ok, "base": argv[0], "steps": STEPS}, indent=1))
+    if public:
+        ok, facts = production(argv[0].rstrip("/"), verify)
+        print(json.dumps({"ok": ok, "base": argv[0], "mode": "public", "instance": facts, "steps": STEPS}, indent=1))
+    else:
+        ok = run(argv[0])
+        print(json.dumps({"ok": ok, "base": argv[0], "steps": STEPS}, indent=1))
     return 0 if ok else 1
 
 

@@ -150,10 +150,21 @@ def problems(s):
         for name, attribute in SECRET_SETTINGS:
             if any(mark in getattr(s, attribute) for mark in PUBLISHED_EXAMPLE_MARKS):
                 out.append(f"{name} is a published development example; generate a new value for production")
-        if not s.oidc_issuer.startswith("https://"):
-            out.append("HELIOS_OIDC_ISSUER must be an https:// issuer in production")
-        if not (s.oidc_client_id and s.oidc_client_secret):
-            out.append("HELIOS_OIDC_CLIENT_ID and HELIOS_OIDC_CLIENT_SECRET are required in production")
+        if s.oidc_issuer or s.oidc_client_id or s.oidc_client_secret:
+            if not s.oidc_issuer.startswith("https://"):
+                out.append("HELIOS_OIDC_ISSUER must be an https:// issuer in production")
+            if not (s.oidc_client_id and s.oidc_client_secret):
+                out.append("HELIOS_OIDC_CLIENT_ID and HELIOS_OIDC_CLIENT_SECRET are required with HELIOS_OIDC_ISSUER")
+        else:
+            # No sign-in at all: a demonstration-only instance. It has no lab workspaces, so nothing that
+            # needs one may be on, and it must at least offer the demonstration.
+            if s.gate_real_data == "on":
+                out.append("HELIOS_GATE_REAL_DATA=on needs sign-in (HELIOS_OIDC_ISSUER, client id and secret)")
+            if s.gate_contributions != "off":
+                out.append(f"HELIOS_GATE_CONTRIBUTIONS={s.gate_contributions} needs sign-in "
+                           "(HELIOS_OIDC_ISSUER, client id and secret)")
+            if s.gate_public_demo != "on":
+                out.append("this instance has neither sign-in nor the public demonstration, so it would offer nothing")
         if not s.contact_email or not s.operator_name:
             out.append("HELIOS_CONTACT_EMAIL and HELIOS_OPERATOR_NAME are required in production")
         if s.db_tls != "internal" and "sslmode=" not in s.database_url:
