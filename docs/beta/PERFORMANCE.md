@@ -53,6 +53,7 @@ What was measured, on what, before and after, with the misses. Every number here
 | `worker-balance-after.json` | how connections were shared | image from `087ac70` |
 | `worker-balance-tried-own-sockets.json` | the same check with a change that was not kept | see below |
 | `search-local.json`, `search-local-http.json` | desktop application search, before and after the kit's search patch | `a8aa906` and `67f79f0` |
+| `public-rehearsal.json` | check of a production, no-sign-in instance behind the TLS proxy on one machine, 24 steps; not a public deployment | image from `f0aad25` |
 | `smoke.json`, `smoke-final-image.json`, `smoke-release-image.json` | end-to-end check of the container, 29 steps | image from `087ac70`; final image; release image (below) |
 
 The `-raw` files hold every individual duration. There is no browser measurement from before the

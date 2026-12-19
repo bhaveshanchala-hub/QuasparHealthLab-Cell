@@ -128,4 +128,7 @@ Branch `claude/helios-research-beta`, started from `3495dbb`. Updated 2026-12-18
 | Package manifest; no pilot keys or research records in downloads | Done | package check |
 | Image contents | Done | built from an allowlist that refuses private names; scanned: no secrets, no finding with a published fix (`audit/image-scan.json`); 58 medium and low findings in Ubuntu packages have no fix yet |
 | Decision table, release checklist, model and data-use record | Done | `RELEASE.md`, `MODEL-AND-DATA-USE.md` |
+| Host for the public synthetic demonstration | **Approved, not provisioned** | approved by the owner 2026-12-19 (one small machine and a domain); no provider credentials exist here, no price obtained |
+| Production start with no identity provider (demonstration only) | Done | `test_01a`, `test_01aa`; `hosted/deploy/new_env.py` |
+| Check for a public address; rehearsal of the first public start | Done | `smoke --public`; `rehearse-public.sh`, 24 of 24 steps locally with a private certificate (`perf/public-rehearsal.json`) |
 | A live address | **None** | nothing was deployed |

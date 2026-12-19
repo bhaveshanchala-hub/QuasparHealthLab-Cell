@@ -1,0 +1,144 @@
+{
+ "ok": true,
+ "base": "https://localhost",
+ "mode": "public",
+ "instance": {
+  "sign_in": false,
+  "gates": {
+   "public_demo": "on",
+   "real_data": "off",
+   "contributions": "off",
+   "model_promotion": "off"
+  },
+  "ranking": {
+   "label": "Binding only. No learned model takes part in the order.",
+   "status": "binding_only",
+   "model_version": null,
+   "learned_model_contributed": false
+  }
+ },
+ "steps": [
+  {
+   "step": "address is HTTPS",
+   "ok": true,
+   "detail": "https://localhost"
+  },
+  {
+   "step": "health",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "ready, with the evidence library loaded",
+   "ok": true,
+   "detail": "{\"ok\": true, \"schema\": 3, \"engine\": \"df89c7549f6605661948\", \"library\": true}"
+  },
+  {
+   "step": "home page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "every link on the page answers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "public status reports the ranking in use",
+   "ok": true,
+   "detail": "{\"ranking\": {\"label\": \"Binding only. No learned model takes part in the order.\", \"status\": \"binding_only\", \"model_version\": null, \"learned_model_contributed\": f"
+  },
+  {
+   "step": "demo: sample case opens with no account",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "demo: rows and synthetic label",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: no learned model is claimed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: a draft saves",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "demo: a literature question answers",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "demo: a second visitor sees none of it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: a visitor cannot reach lab routes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demo: reset empties the sandbox",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "reports itself as production",
+   "ok": true,
+   "detail": "production"
+  },
+  {
+   "step": "public demonstration gate is on",
+   "ok": true,
+   "detail": "{\"public_demo\": \"on\", \"real_data\": \"off\", \"contributions\": \"off\", \"model_promotion\": \"off\"}"
+  },
+  {
+   "step": "HSTS and the page's own security headers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demonstration cookie is Secure, HttpOnly, SameSite",
+   "ok": true,
+   "detail": "1 cookie(s)"
+  },
+  {
+   "step": "plain HTTP is redirected to HTTPS",
+   "ok": true,
+   "detail": "308"
+  },
+  {
+   "step": "no development sign-in fixture",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demonstration only: no sign-in, and real data and contributions are closed",
+   "ok": true,
+   "detail": "404 {\"public_demo\": \"on\", \"real_data\": \"off\", \"contributions\": \"off\", \"model_promotion\": \"off\"}"
+  },
+  {
+   "step": "demonstration only: the workspace address leads back to the demonstration",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "demonstration only: the pages say lab workspaces are not open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "contact page names an operator and an address",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "note": "Local rehearsal on one machine: production settings written by new_env.py, no sign-in, generated secrets, behind the TLS proxy with its private certificate for localhost. Not a public deployment; a public certificate, DNS, a firewall and a real machine were not exercised.",
+ "image_commit": "f0aad25"
+}
