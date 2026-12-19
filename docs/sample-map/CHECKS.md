@@ -39,10 +39,18 @@ Eleven of the 84 Python files had finished shortly before the commit was made, w
 the width of the exported figure's footnotes was still uncommitted. Those eleven were run again on the
 commit and pass.
 
+## Linux, macOS and Windows
+
+After the branch was pushed, the Studio install workflow was started by hand on commit `1f66b33`
+(run 50526082516). It installs from a clean checkout and runs the engine tests and both browser tests,
+including the two new ones, without the pilot folder. All three jobs passed: `ubuntu-latest`,
+`macos-latest` and `windows-latest`.
+
+The workflow starts by itself only for pull requests and for the beta branch, so later commits on this
+branch are not checked automatically.
+
 ## What did not run
 
-- **Windows and macOS.** The new tests were added to the Studio install workflow for Linux, macOS and
-  Windows. That workflow has not run, because nothing was pushed.
 - **The four older walkthrough scripts** (`tests/*.mjs`). They are not part of any workflow. Two of them
   already failed before this work, on the commit this branch starts from, and were left as they are.
 - **Any study with people.** The kit's pilot plan has not been carried out, and no result was simulated.

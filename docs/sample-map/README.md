@@ -269,8 +269,9 @@ are not a production latency figure.
    protocols or thresholds would be linked.
 5. **A local file can be replaced wholesale.** The checksum catches an edited map. Someone with access to
    the folder can still delete a map or write a new, self-consistent one.
-6. **Windows and macOS were not run here.** The new tests are in the Studio workflow for all three
-   systems, but that workflow has not run, because nothing was pushed.
+6. **Windows and macOS were checked once, by hand.** The Studio workflow passed on Linux, macOS and
+   Windows for commit `1f66b33`. It does not start by itself on this branch, only for pull requests and
+   the beta branch.
 7. **No researcher has used the view.** Whether it helps anyone is unknown. The kit's pilot plan is the
    way to find out, and it has not been carried out.
 8. **Withheld cells in a linked case are untested end to end.** The translation is tested directly, but
