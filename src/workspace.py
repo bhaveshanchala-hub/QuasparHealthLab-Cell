@@ -93,6 +93,7 @@ import helios_evidence as hev  # noqa: E402
 import helios_review as hrev  # noqa: E402
 import screen_case as sc  # noqa: E402
 import vaccine_case as vcase  # noqa: E402
+import sample_map as smap  # noqa: E402  (standard library only)
 
 
 def _load_evidence2():
@@ -1781,6 +1782,8 @@ class Handler(BaseHTTPRequestHandler):
                 source = assets / "index.html"
             page = source.read_text(encoding="utf-8").replace("__NONCE__", nonce)
             if studio:
+                page = page.replace("<!--local-views-->", '<a class="nav" id="sampleMap" href="/sample-map" '
+                                    'data-icon="grid">Sample map</a>')
                 page = page.replace("__STUDIO_CSS__", (assets / "style.css").read_text(encoding="utf-8"))
                 page = page.replace("__STUDIO_JS__", (assets / "studio.js").read_text(encoding="utf-8"))
             policy = ("default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'unsafe-inline'; "
@@ -1791,6 +1794,19 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", [("Content-Security-Policy", policy)])
         elif url.path == "/studio/dm-sans.woff2":
             self._send(200, (VACCINE_CASES_PAGE.parent / "studio" / "dm-sans.woff2").read_bytes(), "font/woff2")
+        elif url.path == "/sample-map":
+            # The optional Sample Map view. Its own page, style and script; nothing is shared with a case.
+            nonce = secrets.token_urlsafe(16)
+            assets = VACCINE_CASES_PAGE.parent / "studio"
+            page = (assets / "sample-map.html").read_text(encoding="utf-8").replace("__NONCE__", nonce)
+            page = page.replace("__SAMPLE_MAP_CSS__", (assets / "sample-map.css").read_text(encoding="utf-8"))
+            page = page.replace("__SAMPLE_MAP_JS__", (assets / "sample-map.js").read_text(encoding="utf-8"))
+            policy = ("default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'unsafe-inline'; "
+                      "img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; "
+                      "form-action 'none'; frame-ancestors 'none'")
+            self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", [("Content-Security-Policy", policy)])
+        elif url.path == "/api/sample-map" or url.path.startswith("/api/sample-map/"):
+            self._sample_map("GET", url)
         elif url.path.startswith("/api/review/"):
             self._review(url, None)
         elif url.path == "/api/cases" or url.path.startswith("/api/cases/"):
@@ -2490,6 +2506,47 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:  # pragma: no cover - guardrails return structured payloads
             self._json(200, {"available": False, "reason": f"model diagnostics unavailable: {exc}"})
 
+    # -- sample map (src/sample_map.py) -----------------------------------------------------------------------
+    def _sample_map(self, method, url):
+        """Compare two drafts across the specimens that were sampled. Synthetic records only. A comparison is
+        its own object under the work folder; cases are read through their own view and never written."""
+        maps, cases = self.server.sample_maps, self.server.vaccine_cases
+        parts = [p for p in url.path[len("/api/sample-map"):].split("/") if p]
+        try:
+            if method == "GET":
+                if not parts:
+                    self._json(200, {"maps": maps.list(), "linkable_cases": smap.eligible_cases(cases)})
+                elif parts == ["template.csv"]:
+                    self._send(200, smap.example_csv().encode("utf-8"), "text/csv; charset=utf-8",
+                               [("Content-Disposition", 'attachment; filename="Helios-Synthetic.csv"')])
+                elif parts == ["crosswalk-template"]:
+                    self._json(200, smap.crosswalk_template(cases))
+                elif len(parts) == 1:
+                    self._json(200, maps.view(parts[0], cases))
+                else:
+                    self._json(404, {"error": "Not found"})
+                return
+            payload = json.loads(self._body().decode("utf-8") or "{}")
+            if parts == ["example"]:
+                self._json(200, maps.view(maps.open_example()["map_id"], cases))
+            elif parts == ["import"]:
+                self._json(200, maps.view(maps.import_csv(payload)["map_id"], cases))
+            elif parts == ["link"]:
+                self._json(200, maps.view(maps.link(cases, payload)["map_id"], cases))
+            elif len(parts) == 2 and parts[1] == "drafts":
+                self._json(200, maps.save_draft(parts[0], payload))
+            elif len(parts) == 2 and parts[1] == "export":
+                self._json(200, maps.export(parts[0], payload))
+            else:
+                self._json(404, {"error": "Not found"})
+        except smap.MapError as error:
+            self._json(409, {"error": str(error)})
+        except WorkspaceRefused as error:
+            self._json(409, {"error": str(error)})
+        except (ValueError, UnicodeDecodeError):
+            # No detail: a parser message could repeat part of an upload.
+            self._json(400, {"error": "Could not read the request."})
+
     # -- vaccine cases (src/vaccine_case.py) ------------------------------------------------------------------
     def _vaccine_cases(self, method, url):
         """Tumour-vaccine cases: open a real published example or a synthetic demo, create a coded case, import
@@ -2735,6 +2792,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/vaccine-cases" or url.path.startswith("/api/vaccine-cases/"):
             self._vaccine_cases("POST", url)
             return
+        if url.path == "/api/sample-map" or url.path.startswith("/api/sample-map/"):
+            self._sample_map("POST", url)
+            return
         if url.path.startswith("/api/review/"):
             try:
                 payload = json.loads(self._body().decode("utf-8") or "{}")
@@ -2830,6 +2890,8 @@ def make_server(models, host="127.0.0.1", port=8765, work_dir=WORK_DIR, blinded=
     if site:
         server.cases.set_site(site)
     server.vaccine_cases = vcase.VaccineCaseStore(Path(work_dir) / "vaccine-cases")
+    # Comparisons across specimens live in their own folder and never write to a case.
+    server.sample_maps = smap.SampleMapStore(Path(work_dir) / "sample-maps")
     return server
 
 

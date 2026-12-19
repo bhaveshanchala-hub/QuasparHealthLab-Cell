@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample map · Helios Studio</title>
+<style>__SAMPLE_MAP_CSS__</style>
+</head>
+<body>
+<header class="nav"><div class="shell">
+<a href="/vaccine-cases" aria-label="Back to Helios Studio" id="brand"><svg width="28" height="28" viewBox="-16 -16 32 32" fill="none" stroke="currentColor" stroke-width="2.05" aria-hidden="true"><ellipse rx="6" ry="14"/><ellipse rx="6" ry="14" transform="rotate(45)"/><ellipse rx="6" ry="14" transform="rotate(90)"/><ellipse rx="6" ry="14" transform="rotate(135)"/></svg>Helios</a>
+<span class="trail"><a href="/vaccine-cases">Studio</a> <span>/</span> Sample map</span>
+<div class="spacer"></div>
+<button id="help" class="bare ico"><i data-icon="help"></i> <span>Guide</span></button>
+<button id="maps" class="bare" aria-label="Saved maps"><i data-icon="list"></i><span>Saved maps</span></button>
+<button id="open" class="border"><i data-icon="upload"></i>Import<span class="ext"> CSV</span></button>
+<button id="export" class="violet"><i data-icon="down"></i>Export<span class="ext"> review</span></button>
+</div></header>
+<main class="shell">
+<div class="mast">
+<div><div class="tagrow"><span class="synth">Synthetic</span><span id="case-label"></span><button id="jump" class="bare"></button></div>
+<h1 id="title">Evidence across samples</h1>
+<p class="lead" id="lead">See which specimens have a positive result for at least one target in your draft.</p></div>
+<div class="mode" id="modes" role="group" aria-label="Select a measurement"></div>
+</div>
+<div id="notice" class="notice" role="status" hidden></div>
+<div class="columns">
+<section class="matrix" aria-labelledby="matrix-title">
+<div class="heading">
+<h2 id="matrix-title">Candidate targets</h2><span class="number" id="amount"></span>
+<div class="spacer"></div>
+<label class="find"><i data-icon="search"></i><input type="search" id="search" placeholder="Find target" aria-label="Find a target"></label>
+<button id="filter" class="border" aria-pressed="false">Draft only</button>
+</div>
+<div class="scroll" id="scroller"><table aria-label="Select a target on the left. Open a cell for source details."><thead id="columns"></thead><tbody id="matrix"></tbody></table></div>
+<div class="key" id="key"></div>
+<p class="hint" id="hint"></p>
+</section>
+<section class="panel" aria-label="Draft comparison">
+<div class="heading"><h2 id="panel-title">Compare drafts</h2><div class="spacer"></div><button class="bare" id="reset"><i data-icon="reset"></i>Reset</button></div>
+<div id="picks"></div>
+<div id="comparison" aria-live="polite"></div>
+<div class="panel-end"><button class="violet" id="swap"></button><button class="bare" id="reference">Use current draft as baseline</button><button class="bare" id="save"></button></div>
+</section>
+</div>
+<div class="end"><span><i data-icon="local"></i> Local workspace · Synthetic data only · Saved only when you choose Save</span><button class="bare" id="methods">How counts work <i data-icon="arrow"></i></button></div>
+</main>
+<dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button aria-label="Close" class="bare" id="close"><i data-icon="close"></i></button></div><div id="dialog-body"></div></dialog>
+<noscript>JavaScript is required for this local research view.</noscript>
+<script nonce="__NONCE__">__SAMPLE_MAP_JS__</script>
+</body>
+</html>
