@@ -37,6 +37,8 @@ RUN useradd --system --uid 10001 --user-group --no-create-home --shell /usr/sbin
 
 COPY --chown=root:root app /app
 WORKDIR /app
+# The notices for every package installed above, written from the packages themselves.
+RUN python -m hosted.notices /app/THIRD-PARTY-NOTICES.txt
 USER helios
 
 ENV HELIOS_SCRATCH_DIR=/run/helios/scratch HELIOS_DEMO_DIR=/run/helios/demo \

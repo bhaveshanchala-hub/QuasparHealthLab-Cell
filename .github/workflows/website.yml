@@ -1,0 +1,48 @@
+name: website
+
+# The Helios Lab website and the brand separation. Builds the static site, reads every page, opens it in a
+# browser, and checks that the names people read are Helios while every recorded commit and file hash
+# still resolves. Nothing here deploys anything.
+on:
+  pull_request:
+  push:
+    branches: [claude/helios-research-beta]
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Names, kept identifiers, and the commits and file hashes that records point to
+        run: |
+          python docs/independence/check_provenance.py
+          python tests/test_brand.py
+      - name: Build the site and read every page
+        run: python website/tests/test_site.py
+      - name: The single-file preview builds
+        run: python website/build.py --single-file "$RUNNER_TEMP/Helios-Lab-Website.html"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm install --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Browser test at desktop and phone widths
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: python website/tests/run_browser.py

@@ -4,10 +4,10 @@ name: hosted
 # started with one command and checked end to end. Synthetic data only. Nothing here deploys anything.
 on:
   pull_request:
-    paths: ["hosted/**", "src/**", ".github/workflows/hosted.yml"]
+    paths: ["hosted/**", "src/**", "website/**", ".github/workflows/hosted.yml"]
   push:
     branches: [claude/helios-research-beta]
-    paths: ["hosted/**", "src/**", ".github/workflows/hosted.yml"]
+    paths: ["hosted/**", "src/**", "website/**", ".github/workflows/hosted.yml"]
 
 concurrency:
   group: hosted-${{ github.ref }}
@@ -77,7 +77,7 @@ jobs:
 
   container:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -92,6 +92,9 @@ jobs:
           found=$(docker run --rm --entrypoint sh helios-hosted:local -c 'find /app \( -name "*pilot*" -o -name "test_*" -o -name "*.xlsx" -o -name "model.json" -o -name "workspace.py" -o -name "*.env" -o -name ".git" \) | head')
           test -z "$found" || { echo "$found"; exit 1; }
           test "$(docker run --rm --entrypoint id helios-hosted:local -u)" = "10001"
+      - name: The image carries the notices for every installed package
+        run: |
+          docker run --rm --entrypoint sh helios-hosted:local -c 'test -s /app/THIRD-PARTY-NOTICES.txt && test -s /app/LICENSE && grep -q "GNU LESSER GENERAL PUBLIC LICENSE" /app/THIRD-PARTY-NOTICES.txt && grep -c "^Licence: " /app/THIRD-PARTY-NOTICES.txt'
       - name: End-to-end check over HTTP
         run: python -m hosted.deploy.smoke http://127.0.0.1:8080
       - name: Operator commands, monitor, backup and migration status inside the stack
@@ -109,3 +112,5 @@ jobs:
         run: sh hosted/deploy/start-dev.sh down
       - name: Rehearse the first public start (production settings, no sign-in, behind the TLS proxy)
         run: PYTHON=python sh hosted/deploy/rehearse-public.sh
+      - name: Rehearse the four-name layout (website, Studio, status address, documentation behind one proxy)
+        run: PYTHON=python sh hosted/deploy/rehearse-sites.sh

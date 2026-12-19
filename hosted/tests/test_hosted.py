@@ -204,6 +204,22 @@ class Hosted(unittest.TestCase):
         for name in wanted:
             self.assertIn(name, overlay)
 
+    def test_01ac_the_notices_name_every_requirement_with_its_own_licence_text(self):
+        from hosted import notices
+        text = notices.render()
+        wanted = [re.split(r"[\[=<>]", line.strip())[0] for line in
+                  (Path(notices.__file__).parent / "requirements.txt").read_text().splitlines()
+                  if line.strip() and not line.startswith("#")]
+        self.assertGreaterEqual(len(wanted), 7)
+        listed = {e["name"].lower().replace("_", "-"): e for e in notices.entries()}
+        for name in wanted:
+            entry = listed.get(name.lower().replace("_", "-"))
+            self.assertIsNotNone(entry, name)
+            self.assertTrue(entry["texts"], f"{name} ships no licence text")
+            self.assertNotIn("not declared", entry["licence"])
+        self.assertIn("GNU LESSER GENERAL PUBLIC LICENSE", text)       # psycopg's own text, not a summary
+        self.assertIn("Helios itself is released under the MIT licence", text)
+
     def test_01aa_the_generated_production_settings_start_a_demonstration_only_instance(self):
         import tempfile
         from hosted.deploy import new_env

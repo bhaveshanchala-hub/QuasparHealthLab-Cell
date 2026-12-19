@@ -169,6 +169,43 @@ sh hosted/deploy/rehearse-public.sh
 That rehearsal is not on the public internet. It does not exercise a public certificate, DNS, the
 machine's firewall or a real identity provider.
 
+### Four names: website, Studio, status address and documentation
+
+The same machine can serve the public website and the Studio under separate names:
+
+| Name | Serves |
+|---|---|
+| `example.org` | the static website built by `website/build.py`; `www.` redirects to it |
+| `app.example.org` | the Studio (this service) |
+| `api.example.org` | `/healthz`, `/readyz` and `/api/public/status` only; everything else is 404 |
+| `docs.example.org` | the website's documentation section |
+
+`compose.sites.yml` swaps the proxy's configuration for `Caddyfile.sites` and mounts the built website
+from `./site`. `new_env.py --site-domain example.org` writes the three extra settings and puts the Studio
+at `app.`. The application is unchanged: it still sees one origin, its own.
+
+```bash
+python3 new_env.py --site-domain example.org --operator "Your lab" --contact you@example.org --image helios-hosted:TAG --out production.env
+```
+
+```bash
+docker compose --env-file production.env -f compose.yml -f compose.sites.yml --profile edge up -d --wait
+```
+
+```bash
+python -m hosted.deploy.smoke --sites example.org
+```
+
+The check covers the website (headline, primary action, every section, headers, 404 page, redirects),
+the documentation address, the status address (three paths answer, everything else refused) and then the
+whole demonstration on the Studio. To rehearse it on one machine under `helioslab.localhost`:
+
+```bash
+sh hosted/deploy/rehearse-sites.sh
+```
+
+The exact steps for a real domain, including DNS records, are in `docs/independence/DOMAIN-SETUP.md`.
+
 The web process is `python -m hosted.serve`: uvicorn with `HELIOS_WEB_WORKERS` processes (2 by default),
 listening on `HELIOS_WEB_HOST`:`HELIOS_WEB_PORT` inside the container network. Use this launcher rather
 than `uvicorn --workers`: the latter left a 40 ms wait on every small response (measured; the reason is in
