@@ -70,6 +70,19 @@ def _wheels(folder):
                     break
 
 
+def _licences(folder):
+    """The licence each part is distributed under: the upstream file at the pinned tag, or the copy inside
+    the wheel. They travel with the runtime so every copy of the workspace carries them."""
+    import zipfile
+    for name, pin in PINS["files"].items():
+        if pin["from"] == "url":
+            with urllib.request.urlopen(pin["url"], timeout=120) as response:
+                (folder / name).write_bytes(response.read())
+        elif pin["from"] == "wheel" and (folder / pin["wheel"]).is_file():
+            with zipfile.ZipFile(folder / pin["wheel"]) as wheel:
+                (folder / name).write_bytes(wheel.read(pin["member"]))
+
+
 def fetch(folder):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
@@ -78,6 +91,8 @@ def fetch(folder):
     _core(folder)
     if check(folder):
         _wheels(folder)
+    if check(folder):
+        _licences(folder)
     return check(folder)
 
 

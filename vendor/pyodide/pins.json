@@ -40,6 +40,30 @@
    "sha256": "ebb61241d962b98b21597d7ce43b67668a6d5bab3acec4fbe958657320d7cd08",
    "bytes": 3061133,
    "from": "release"
+  },
+  "LICENSE-pyodide.txt": {
+   "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+   "bytes": 16725,
+   "from": "url",
+   "url": "https://raw.githubusercontent.com/pyodide/pyodide/0.27.7/LICENSE"
+  },
+  "LICENSE-cpython.txt": {
+   "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+   "bytes": 13936,
+   "from": "url",
+   "url": "https://raw.githubusercontent.com/python/cpython/v3.12.7/LICENSE"
+  },
+  "LICENSE-numpy.txt": {
+   "sha256": "01fb016849aa427edb1bbbbd55f91c26ca6cadb32a5b20e7f000655dd05b0760",
+   "bytes": 1543,
+   "from": "wheel",
+   "wheel": "numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl",
+   "member": "numpy-2.0.2.dist-info/LICENSE.txt"
   }
+ },
+ "sources": {
+  "pyodide": "https://github.com/pyodide/pyodide/tree/0.27.7",
+  "cpython": "https://github.com/python/cpython/tree/v3.12.7",
+  "numpy": "https://github.com/numpy/numpy/tree/v2.0.2"
  }
 }

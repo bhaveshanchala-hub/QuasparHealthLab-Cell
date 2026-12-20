@@ -303,6 +303,7 @@ H.help=()=>modal('Using Helios',`<h3>1. Open your data</h3><p>Choose a coded tar
  <h3>3. Build and compare drafts</h3><p>Add or remove targets, compare with your last save, and open the Evidence map or the Sample Map. When your records are corrected, add them as a new revision and use What changed?.</p>
  <h3>4. Keep your work</h3><p>${safe(H.text.kept)}</p>
  <p>For research only. Helios cannot simulate a vaccine, estimate clinical benefit or recommend treatment.</p>
+ <p class="small">Build ${safe(document.querySelector('meta[name=helios-build]')?.content||'')} · <a href="/workspace/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Open-source notices</a></p>
  <div class="footerrow">${btn('guide','What is supported','book')}${btn('close','Got it','','btn')}</div>`);
 H.demo=()=>{
  // The sample is a separate tour with fictional data. It never mixes with a researcher's case.

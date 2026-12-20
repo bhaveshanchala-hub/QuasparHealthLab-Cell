@@ -23,6 +23,9 @@ ENGINE = ("helios_biology helios_context helios_display_recognition helios_evide
 ENGINE_DATA = ("experiments/evidence-library-2/library.json",)
 RUNTIME = ("pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json",
            "numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl")
+# The licence of each part of that runtime, fetched and checked with it (vendor/pyodide/pins.json).
+LICENCES = (("Pyodide", "pyodide", "LICENSE-pyodide.txt"), ("CPython", "cpython", "LICENSE-cpython.txt"),
+            ("NumPy", "numpy", "LICENSE-numpy.txt"))
 FORMAT = "helios-workspace-bundle/1"
 
 # The page may load its own files and nothing else. After the engine has loaded, the page adds
@@ -99,17 +102,39 @@ def files(root=ROOT, runtime=None, version="development"):
                 raise SystemExit(f"The Python runtime file {name} is missing from {runtime}. "
                                  f"Run: python vendor/pyodide/fetch.py")
             out[name] = path.read_bytes()
+        out["THIRD-PARTY-NOTICES.txt"] = notices(root, runtime).encode()
     manifest = OrderedDict([
         ("format", FORMAT), ("version", version),
         ("engine", OrderedDict([("modules", sorted(ENGINE)), ("data", list(ENGINE_DATA))])),
         ("worker", ["pyodide.js", "pyodide.asm.js", "kernel.worker.js"]),
-        ("memory", ["pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json", RUNTIME[-1], "engine.zip"]),
+        ("memory", ["pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json", RUNTIME[5], "engine.zip"]),
         ("files", OrderedDict((name, OrderedDict([("bytes", len(body)),
                                                     ("sha256", hashlib.sha256(body).hexdigest())]))
                               for name, body in out.items())),
     ])
     out["manifest.json"] = json.dumps(manifest, indent=1).encode()
     return out
+
+
+def notices(root, runtime):
+    """What the workspace is built on, and the licence text of each part, in one file served with it."""
+    pins = json.loads((Path(root) / "vendor" / "pyodide" / "pins.json").read_text(encoding="utf-8"))
+    version = {"pyodide": pins["pyodide"], "cpython": pins["python"], "numpy": pins["numpy"]}
+    lines = ["THIRD-PARTY NOTICES: HELIOS STUDIO BROWSER WORKSPACE", "",
+             "The workspace runs the Helios engine in your browser on the software below. Each part is",
+             "distributed unmodified, as its project published it, under its own licence.", ""]
+    for title, key, _ in LICENCES:
+        lines.append(f"  {title} {version[key]}  ({pins['licenses'][key]})  source: {pins['sources'][key]}")
+    lines += ["  DM Sans, the interface font  (SIL Open Font License 1.1)", "",
+              "Helios itself is distributed under the licence in the LICENSE file of its source.", ""]
+    for title, key, name in LICENCES:
+        path = Path(runtime) / name
+        if not path.is_file():
+            raise SystemExit(f"The licence file {name} is missing from {runtime}. Run: python vendor/pyodide/fetch.py")
+        lines += ["=" * 78, f"{title} {version[key]}", "=" * 78, "", path.read_text(encoding="utf-8").rstrip(), ""]
+    font = (Path(root) / "src" / "studio" / "OFL.txt").read_text(encoding="utf-8").rstrip()
+    lines += ["=" * 78, "DM Sans", "=" * 78, "", font, ""]
+    return "\n".join(lines) + "\n"
 
 
 def build(out, runtime, root=ROOT, version="development"):
@@ -122,7 +147,8 @@ def build(out, runtime, root=ROOT, version="development"):
 
 
 TYPES = {"html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8", "css": "text/css; charset=utf-8",
-         "json": "application/json", "wasm": "application/wasm", "zip": "application/zip", "whl": "application/zip", "woff2": "font/woff2"}
+         "json": "application/json", "wasm": "application/wasm", "zip": "application/zip", "whl": "application/zip", "woff2": "font/woff2",
+         "txt": "text/plain; charset=utf-8"}
 
 
 def response(built, path):
