@@ -36,13 +36,13 @@
         <canvas id="orb" width="630" height="444" aria-hidden="true"></canvas>
       </button>
       <h1>Start with a tumor profile</h1>
-      <p>Review candidate targets and build a vaccine draft for one case.</p>
+      <p id="lede">Open coded target tables for one case. Review the evidence and build a draft.</p>
       <div class="composer" id="drop">
         <input id="upload" type="file" multiple accept=".csv,.json" hidden>
         <div id="attached"></div>
         <button id="choose" data-act="pick">Drop coded CSV or JSON files here</button>
         <div class="toolbar">
-          <button class="attach" data-act="pick" data-icon="upload">Upload files</button>
+          <button class="attach primary" id="openData" data-act="pick" data-icon="upload">Open my data</button>
           <button class="ghost small" id="options" data-act="options" hidden>Case details</button>
           <div class="spacer"></div>
           <button id="run" class="go" data-act="run" aria-label="Choose tumor files" title="Choose tumor files" data-icon="plus"></button>
@@ -56,10 +56,11 @@
       </div>
       <div class="error" role="alert" id="error" hidden></div>
       <div class="starters" id="starters">
-        <button class="chip" data-act="demo" data-icon="flask">Try a sample case</button>
-        <button class="chip" data-act="template" data-icon="download">Download CSV template</button>
+        <button class="chip" data-act="template" data-icon="download">Download template</button>
+        <button class="chip" id="trySample" data-act="demo" data-icon="flask">Try a sample</button>
       </div>
       <p id="intakeHint" class="small" hidden>Use coded data only. Leave out names, raw sequences and outcomes.</p>
+      <p id="dataNotice" class="small notice-line">Open only coded research records you are authorized to use here. No names, record numbers, raw sequences, scans or clinical notes. A code does not by itself make a record anonymous. <button class="link" data-act="guide">What is supported</button></p>
     </section>
     <footer><span data-icon="lock"></span> Files stay on this device <span>·</span> Research use only</footer>
   </div>

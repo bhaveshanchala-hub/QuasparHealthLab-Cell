@@ -7,3 +7,6 @@ unpublished/
 hosted/deploy/dev.env
 hosted/deploy/production.env
 *.backup
+
+vendor/pyodide/runtime/
+build/

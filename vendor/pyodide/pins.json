@@ -1,0 +1,45 @@
+{
+ "pyodide": "0.27.7",
+ "python": "3.12.7",
+ "numpy": "2.0.2",
+ "licenses": {
+  "pyodide": "MPL-2.0",
+  "cpython": "PSF-2.0",
+  "numpy": "BSD-3-Clause"
+ },
+ "npm_tarball": "https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz",
+ "cdn": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/",
+ "release_tarball": "https://github.com/pyodide/pyodide/releases/download/0.27.7/pyodide-0.27.7.tar.bz2",
+ "files": {
+  "pyodide.js": {
+   "sha256": "b4cb23a53aba19c221659b9fb40a2f18281d685691dc06647fb0afd0681baf98",
+   "bytes": 14913,
+   "from": "npm"
+  },
+  "pyodide.asm.js": {
+   "sha256": "6b4c90de5b7172873f04f21884d0e9d2274e305fe32116558fe3e4fbe3618d51",
+   "bytes": 1255688,
+   "from": "npm"
+  },
+  "pyodide.asm.wasm": {
+   "sha256": "a50dd1843f805a0b7c45b61037ee0d7b26dfe85efe0e18ef95a34ad24e401f5f",
+   "bytes": 10105545,
+   "from": "npm"
+  },
+  "python_stdlib.zip": {
+   "sha256": "16611534726e5d8ac2bd8f926410b2dcb8d6f49aa24913463533b457a2115c16",
+   "bytes": 2360737,
+   "from": "npm"
+  },
+  "pyodide-lock.json": {
+   "sha256": "9c45b916001a750f4102fc287494f3eab215909c7535c626a20db80fd6333e2c",
+   "bytes": 112205,
+   "from": "npm"
+  },
+  "numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+   "sha256": "ebb61241d962b98b21597d7ce43b67668a6d5bab3acec4fbe958657320d7cd08",
+   "bytes": 3061133,
+   "from": "release"
+  }
+ }
+}

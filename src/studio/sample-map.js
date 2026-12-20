@@ -37,13 +37,19 @@ const symbol={yes:'',no:'',conflict:'!',pooled:'',unsourced:'~',withheld:'',not_
 const glyph={yes:'check',no:'dash',pooled:'pooled',withheld:'withheld',failed_qc:'failed'};
 const markup=(v,n=17)=>glyph[v]?icon(glyph[v],n):symbol[v];
 let doc=null,base=[],draft=[],mode=1,filter=false,busy=false;
+// Set only where the map runs somewhere other than the local application: the hosted sample tour, or the
+// browser workspace, where calls are answered by the engine in the page and never leave it.
+const host=window.HELIOS_HOST||{};
+const apiRoot=host.mapApi||'/api/sample-map',research=host.data==='research';
+let view='drafts',against=null,changeKey='',changeResult=null;
 
 async function api(path,body){
- const options={headers:{'X-QHL-Workspace':'1'}};
+ if(host.call){try{return await host.call(apiRoot+path,body)}catch(err){throw Error(err.message||'Helios could not complete that.')}}
+ const options={headers:{'X-QHL-Workspace':'1',...(host.headers||{})}};
  if(body!==undefined){options.method='POST';options.headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
  let res;
- try{res=await fetch('/api/sample-map'+path,options)}
- catch{throw Error('Could not reach Helios. Check that its local window is still open.')}
+ try{res=await fetch(apiRoot+path,options)}
+ catch{throw Error(host.unreachable||'Could not reach Helios. Check that its local window is still open.')}
  const data=await res.json().catch(()=>({}));
  if(!res.ok)throw Error(data.error||'Helios could not complete that.');
  return data;
@@ -67,13 +73,16 @@ const single=()=>doc.samples.length===1;
 const lastSaved=()=>doc.drafts.at(-1);
 const dirty=()=>{const s=lastSaved();return !s||s.modality!==mode||s.baseline.join()!==base.join()||s.draft.join()!==draft.join()};
 function install(view){
- doc=view;filter=false;$('search').value='';
+ doc=view;filter=false;$('search').value='';against=null;changeResult=null;changeKey='';
+ $('empty').hidden=true;$('columns-wrap').hidden=false;$('modes').hidden=false;$('export').disabled=false;
+ $('data-tag').textContent=doc.data==='research'?'Research records':'Synthetic';
+ $('data-tag').classList.toggle('research',doc.data==='research');
  const saved=lastSaved();
  if(saved){base=saved.baseline.slice();draft=saved.draft.slice();mode=saved.modality}
  else{mode=1;base=isExample()?doc.example.baseline.slice():[];draft=base.slice()}
- history.replaceState(null,'',location.pathname+'#'+doc.map_id);
+ if(!host.frame)history.replaceState(null,'',location.pathname+'#'+doc.map_id);
  const n=doc.samples.length;
- $('case-label').textContent=doc.case.label+'  ·  '+n+' sample'+(n===1?'':'s')+'  ·  '+doc.targets.length+' targets';
+ $('case-label').textContent=doc.case.label+'  ·  '+n+' sample'+(n===1?'':'s')+'  ·  '+doc.targets.length+' targets'+(doc.revisions.length>1?'  ·  evidence revision '+doc.revision+' of '+doc.revisions.length:'');
  $('title').textContent=single()?'Evidence in one specimen':'Evidence across samples';
  $('lead').textContent=single()?'One specimen was sampled. See what is reported for the targets in your draft, and what is missing.':'See which specimens have a positive result for at least one target in your draft.';
  $('panel-title').textContent=single()?'This specimen':'Compare drafts';
@@ -146,6 +155,11 @@ function where(id,i){
  return (isExample()?'Example CSV':src?.label||'Source')+(e.r?' · row '+e.r:'')+(e.m?' · '+e.m:'');
 }
 function panel(){
+ $('views').innerHTML=[['drafts','Compare drafts','swap'],['changes','What changed?','reset']].map(([k,t,g])=>'<button data-view="'+k+'" aria-pressed="'+(view===k)+'">'+icon(g,15)+t+'</button>').join('');
+ const changing=view==='changes';
+ $('comparison').hidden=$('panel-end').hidden=changing;$('changes').hidden=!changing;
+ $('panel-title').textContent=changing?'What changed?':single()?'This specimen':'Compare drafts';
+ if(changing)changes();
  $('picks').innerHTML=draft.map(x=>'<button data-drop="'+esc(x)+'" aria-label="Remove '+esc(short(x))+'">'+esc(short(x))+icon('close',13)+'</button>').join('')+Array.from({length:doc.limits.draft-draft.length},()=>'<span>Open</span>').join('');
  const rows=review(base,draft,mode);
  const insight='<div class="insight">'+icon('info')+'<div>'+summarize(rows).map(line=>'<p>'+esc(line)+'</p>').join('')+'</div></div>';
@@ -168,6 +182,85 @@ function panel(){
  const changed=dirty();
  $('save').innerHTML=icon('save',15)+(changed?'Save this comparison':'Saved · revision '+lastSaved().revision);
  $('save').disabled=!changed||busy||(!base.length&&!draft.length);
+}
+// ---- What changed? The selection and the measurement stay fixed; two evidence revisions are compared.
+// The server matches records by target ID and specimen code, never by row position, and writes the result.
+const callChip=v=>'<span class="chip '+v+'">'+({yes:'Positive',no:'Negative',open:'Unresolved',empty:'—'})[v]+'</span>';
+const origin=s=>s?esc((s.name||s.label||'Source')+(s.row?' · row '+s.row:'')+(s.member?' · '+s.member:'')):'No row';
+const others=()=>doc.revisions.filter(r=>r.map_id!==doc.map_id);
+function changes(){
+ const el=$('changes'),rest=others(),newest=doc.revisions.at(-1).map_id===doc.map_id;
+ const add='<button class="border" id="add-revision">'+icon('upload',15)+'Add revised records</button>';
+ if(!rest.length){
+   el.innerHTML='<div class="insight">'+icon('info')+'<div><p>This map has one evidence revision. When records are corrected or added, bring them in as a revision: the earlier one is kept, and this view shows exactly which records and which specimen calls changed.</p></div></div><div class="panel-end">'+(isExample()?'<button class="violet" id="example-revision">'+icon('swap')+'Load the example revision</button>':'')+add+'</div>';
+   wireChanges();return;
+ }
+ if(!rest.some(r=>r.map_id===against))against=(rest.filter(r=>r.revision<doc.revision).at(-1)||rest[0]).map_id;
+ const picker='<label class="against">Compare this revision ('+doc.revision+') with <select id="against">'+rest.map(r=>'<option value="'+esc(r.map_id)+'"'+(r.map_id===against?' selected':'')+'>Revision '+r.revision+' · '+esc((r.sources||[]).join(', '))+'</option>').join('')+'</select></label>';
+ const key=[doc.map_id,against,mode,draft.join()].join('|');
+ if(key!==changeKey){
+   changeKey=key;changeResult=null;
+   el.innerHTML=picker+'<p class="quiet">Comparing…</p>';
+   api('/'+doc.map_id+'/changes',{against,ids:draft,modality:mode}).then(out=>{if(changeKey===key){changeResult=out;changes()}}).catch(err=>{if(changeKey===key)el.innerHTML=picker+'<p role="alert">'+esc(err.message)+'</p>'});
+   return;
+ }
+ if(!changeResult)return;
+ const out=changeResult,kinds=doc.change_kinds;
+ const record=r=>'<li><b>'+esc(short(r.target))+'</b>'+(r.specimen?' in '+esc(short(r.specimen)):'')+' · '+esc(doc.states[r.before])+' → '+esc(doc.states[r.after])+' <em>'+esc(kinds[r.kind]||r.kind)+'</em><small>Earlier: '+origin(r.before_source)+' · Later: '+origin(r.after_source)+'</small></li>';
+ const calls=out.calls.map(c=>'<div class="change '+(c.changed?'moved':'')+'"><span class="sp">'+esc(short(c.specimen))+'</span>'+callChip(c.before)+'<span class="line">'+icon('arrow',15)+'</span>'+callChip(c.after)+'<p>'+esc(c.why)+'</p>'+(c.responsible.length?'<ul>'+c.responsible.map(record).join('')+'</ul>':'')+'</div>').join('');
+ const here=out.records.filter(r=>r.this_measurement),inDraft=here.filter(r=>r.in_selection),outside=here.filter(r=>!r.in_selection),elsewhere=out.records.filter(r=>!r.this_measurement);
+ const group=(title,list,open)=>list.length?'<details'+(open?' open':'')+'><summary>'+title+' ('+list.length+')</summary><ul>'+list.map(r=>record(r).replace('</b>','</b> · '+esc(r.measurement))).join('')+'</ul></details>':'';
+ const needs=out.saved.filter(s=>s.needs_review);
+ el.innerHTML=picker+
+  (!out.comparable?'<div class="insight warn">'+icon('failed')+'<div>'+out.reasons.map(r=>'<p>'+esc(r)+'</p>').join('')+'</div></div>':
+   out.identical?'<div class="insight same">'+icon('check')+'<div><p><strong>Nothing changed.</strong> Every record is the same in both revisions'+(out.moved?', although '+out.moved+' rows are in a different place in the file':'')+'.</p></div></div>':
+   '<div class="insight">'+icon('info')+'<div><p>'+esc(out.summary)+'</p></div></div>')+
+  (draft.length?'':'<p class="quiet">No targets are selected, so there are no calls to compare. The changed records are listed below.</p>')+
+  (out.comparable&&draft.length?'<div class="score"><h3>Specimens with positive '+esc(out.measurement.toLowerCase())+'</h3><div class="big"><span>'+out.totals.before.positive+'<small> / '+out.totals.before.of+'</small></span>'+icon('arrow',26)+'<span class="new">'+out.totals.after.positive+'<small> / '+out.totals.after.of+'</small></span></div><p class="quiet">Revision '+out.before.revision+' → revision '+out.after.revision+', same selection</p></div><div class="changes-list">'+calls+'</div>':'')+
+  group('Changed records in your selection',inDraft.filter(r=>!r.affects_call||!draft.length),false)+
+  group('Changed records outside your selection',outside,false)+
+  group('Changes in the other measurements',elsewhere,false)+
+  (out.targets_removed.length||out.targets_added.length||out.specimens_removed.length||out.specimens_added.length?'<p class="quiet">'+[out.targets_added.length?'Targets added: '+list(out.targets_added):'',out.targets_removed.length?'Targets no longer present: '+list(out.targets_removed):'',out.specimens_added.length?'Specimens added: '+list(out.specimens_added):'',out.specimens_removed.length?'Specimens no longer present: '+list(out.specimens_removed):''].filter(Boolean).map(esc).join(' · ')+'</p>':'')+
+  (out.saved.length?'<h3 class="sub">Saved comparisons</h3>'+(needs.length?needs.map(s=>'<p class="review">'+icon('failed',15)+'<span><b>'+esc(s.name||'Saved comparison '+s.revision)+'</b> (revision '+s.revision+' on '+esc(s.map_id)+') needs another review. '+esc(s.reason)+'</span></p>').join(''):'')+out.saved.filter(s=>!s.needs_review).map(s=>'<p class="review ok">'+icon('check',15)+'<span><b>'+esc(s.name||'Saved comparison '+s.revision)+'</b>. '+esc(s.reason)+'</span></p>').join(''):'')+
+  '<div class="panel-end"><button class="violet" id="change-report">'+icon('down',15)+'Change report (CSV)</button><button class="bare" id="other-revision">Open revision '+doc.revisions.find(r=>r.map_id===against).revision+'</button>'+(newest?add:'')+'</div>';
+ wireChanges();
+}
+function wireChanges(){
+ const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn};
+ if($('against'))$('against').onchange=e=>{against=e.target.value;changes()};
+ on('example-revision',()=>act(async()=>{const made=await api('/example-revision',{});const keep=draft.slice(),m=mode;install(made);draft=keep.filter(id=>doc.cells[id]);base=draft.slice();mode=m;view='changes';renderAll()}));
+ on('change-report',()=>act(async()=>{const out=await api('/'+doc.map_id+'/export',{format:'changes',against,ids:draft,modality:mode});download(out.filename,out.text,out.mime)}));
+ on('other-revision',()=>act(async()=>{const keep=draft.slice(),m=mode,back=doc.map_id;install(await api('/'+against));draft=keep.filter(id=>doc.cells[id]);base=draft.slice();mode=m;view='changes';against=back;renderAll()}));
+ on('add-revision',revise);
+}
+function revise(){
+ const cases=doc.origin==='studio_cases';
+ dialog('Add revised records',cases?
+  '<p>This map links reviewed cases. Download a new crosswalk template, have it reviewed against the current case revisions, then attach it. The map you have open is kept as revision '+doc.revision+'.</p><button class="border" id="get-crosswalk">'+icon('down')+' Download crosswalk template</button><label>Reviewed crosswalk (JSON)<input id="crosswalk" type="file" accept=".json,application/json"></label><p id="rev-err" role="alert"></p><button class="violet" id="rev-btn">Add as revision '+(doc.revision+1)+'</button>':
+  '<p>Choose the corrected CSV for the same fictional case. It is added as revision '+(doc.revision+1)+'; the map you have open is never rewritten. Rows may be in any order.</p><label>Revised CSV files<input id="rev-files" type="file" accept=".csv" multiple></label><label><input type="checkbox" id="rev-agree"> These are synthetic records for the same specimens, measured the same way.</label><p id="rev-err" role="alert"></p><button class="violet" id="rev-btn">Add as revision '+(doc.revision+1)+'</button>');
+ if($('get-crosswalk'))$('get-crosswalk').onclick=()=>act(async()=>download('Helios-crosswalk.json',JSON.stringify(await api('/crosswalk-template'),null,1),'application/json'));
+ const btn=$('rev-btn');
+ btn.onclick=async()=>{
+   try{
+     let payload;
+     if(cases){
+       const file=$('crosswalk').files[0];
+       if(!file)throw Error('Choose a completed crosswalk file.');
+       try{payload={crosswalk:JSON.parse(await file.text())}}catch{throw Error('The crosswalk is not valid JSON.')}
+     }else{
+       const files=[...$('rev-files').files];
+       if(!files.length)throw Error('Select one or more CSV files.');
+       if(files.length>8||files.reduce((sum,f)=>sum+f.size,0)>5000000)throw Error('Use up to eight CSVs totaling at most 5 MB.');
+       if(!$('rev-agree').checked)throw Error('Please check the confirmation before importing.');
+       payload={files:await Promise.all(files.map(async f=>({name:f.name,text:await f.text()}))),confirmed:true};
+     }
+     btn.disabled=true;
+     const made=await api('/'+doc.map_id+'/revise',payload);
+     if(btn!==$('rev-btn'))return;
+     const keep=draft.slice(),m=mode;install(made);draft=keep.filter(id=>doc.cells[id]);base=draft.slice();mode=m;view='changes';renderAll();$('dialog').close();
+   }catch(err){if(btn===$('rev-btn'))$('rev-err').textContent=err.message+' Your map is unchanged.'}
+   finally{btn.disabled=false}
+ };
 }
 function redraw(id){
  const el=document.activeElement;
@@ -203,7 +296,7 @@ function details(id,s){
   ['Source',entry?where(id,i)+(src&&!isExample()?' · '+src.name:''):'No matching row'],['Time point',record.time_point],
   ['Selected field',doc.fields[mode]],['Reported',entry?doc.states[state]:'Unavailable'],
   ...doc.titles.map((t,m)=>[t,doc.states[cell(id,i,m)]])];
- dialog(short(id)+' · '+short(s),'<p>Synthetic case · '+esc(doc.case.label)+'</p><dl>'+rows.map(([a,b])=>'<dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd>').join('')+'</dl><p>'+esc(doc.why[state])+'</p>');
+ dialog(short(id)+' · '+short(s),'<p>'+esc(doc.data==='research'?'Research records':'Synthetic case')+' · '+esc(doc.case.label)+' · evidence revision '+doc.revision+'</p><dl>'+rows.map(([a,b])=>'<dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd>').join('')+'</dl><p>'+esc(doc.why[state])+'</p>');
 }
 function download(file,body,type){
  const url=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));
@@ -217,6 +310,7 @@ async function act(run){
 // ---- controls ------------------------------------------------------------------------------------
 $('matrix').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.target)toggle(b.dataset.target);else details(b.dataset.id,b.dataset.site)};
 $('picks').onclick=e=>{const b=e.target.closest('button');if(b)toggle(b.dataset.drop)};
+$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.view;panel();$('views').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
 $('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=Number(b.dataset.mode);renderAll();$('modes').children[mode].focus({preventScroll:true})};
 $('filter').onclick=()=>{filter=!filter;matrix()};
 $('search').oninput=matrix;
@@ -241,9 +335,31 @@ $('maps').onclick=()=>act(async()=>{
  const found=await api('');
  dialog('Saved maps','<p>Each map is its own comparison. Opening one never changes it, and importing never replaces one.</p><div class="maplist">'+(found.maps.map(m=>'<button data-map="'+esc(m.map_id)+'" aria-current="'+(m.map_id===doc.map_id)+'"><span>'+esc(m.case)+' · '+m.samples+' sample'+(m.samples===1?'':'s')+' · '+m.targets+' targets</span><small>'+esc(m.map_id)+' · '+esc({example:'built-in example',synthetic_csv:'synthetic CSV',studio_cases:'linked Studio cases'}[m.origin]||m.origin)+'</small></button>').join('')||'<p>No maps yet.</p>')+'</div>');
 });
+// Researcher records are never accepted as one table of several specimens: a reviewer states, case by case,
+// which targets are the same and that the measurements are comparable. The dialog below offers only that.
+function linkResearch(){
+ dialog('Link reviewed cases','<p>The Sample Map compares specimens only when a reviewer has stated that they belong together. Each specimen is a case you opened in Studio. Matching labels alone are never treated as the same target.</p><ol><li>Open each specimen as its own case in Studio.</li><li>Download the crosswalk template. It lists the open cases and their current evidence revisions.</li><li>A reviewer completes it: same patient, same targets, HLA label, time point, assay and units.</li><li>Attach the reviewed crosswalk here.</li></ol><button class="border" id="get-crosswalk">'+icon('down')+' Download crosswalk template</button><label>Reviewed crosswalk (JSON)<input id="crosswalk" type="file" accept=".json,application/json"></label><p role="alert" id="link-err"></p><button class="violet" id="link-btn">Link reviewed cases</button><p>One specimen needs no crosswalk: a crosswalk naming a single case opens it as a one-specimen map.</p>');
+ $('get-crosswalk').onclick=()=>act(async()=>download('Helios-crosswalk.json',JSON.stringify(await api('/crosswalk-template'),null,1),'application/json'));
+ const link=$('link-btn');
+ link.onclick=async()=>{
+   try{
+     const file=$('crosswalk').files[0];
+     if(!file)throw Error('Choose a completed crosswalk file.');
+     if(file.size>2000000)throw Error('The crosswalk is larger than 2 MB.');
+     let crosswalk;
+     try{crosswalk=JSON.parse(await file.text())}catch{throw Error('The crosswalk is not valid JSON.')}
+     link.disabled=true;
+     const made=await api('/link',{crosswalk});
+     if(link!==$('link-btn'))return;
+     install(made);$('dialog').close();
+   }catch(err){if(link===$('link-btn'))$('link-err').textContent=err.message+' Nothing was changed.'}
+   finally{link.disabled=false}
+ };
+}
 $('open').onclick=()=>{
+ if(research){linkResearch();return}
  dialog('Import synthetic examples','<p>Choose one combined CSV or several files for the same fictional case. No real patient records or sequences. Each import makes a new map; a map or a Studio case is never replaced, and nothing changes if validation fails.</p><button class="border" id="get-template">'+icon('down')+' Download example CSV</button><p>Use all six headers in the example. Enter <code>yes</code>, <code>no</code>, <code>conflict</code>, <code>pooled</code>, <code>withheld</code>, <code>not_tested</code>, <code>failed_qc</code> or leave a result blank. IDs must start with SYNTHETIC- for targets and SYNTH- for case and specimen codes.</p><p>The map ignores numeric inputs and checks HLA consistency if present. Use only specimen-specific pre-vaccine T-cell results. Mark a blood or pooled result <code>pooled</code>; do not copy it across samples.</p><label>CSV files · up to 5 MB total<input type="file" id="files" accept=".csv" multiple></label><label><input type="checkbox" id="agree"> I confirm this is synthetic data, shared IDs refer to the same target, and samples use comparable measurements from the same time point.</label><p role="alert" id="err"></p><button class="violet" id="load-btn">Open files</button><h3>Link existing synthetic Studio cases</h3><p>Studio keeps one specimen per case. To compare several, attach a crosswalk in which a reviewer states which cases are the same patient, which candidates are the same target, and the shared time point. The cases are read, never changed.</p><button class="border" id="get-crosswalk">'+icon('down')+' Download a crosswalk to complete</button><label>Reviewed crosswalk · JSON<input type="file" id="crosswalk" accept=".json"></label><p role="alert" id="link-err"></p><button class="border" id="link-btn">'+icon('link')+' Link cases</button>');
- $('get-template').onclick=()=>act(async()=>{const r=await fetch('/api/sample-map/template.csv');download('Helios-Synthetic.csv',await r.text(),'text/csv')});
+ $('get-template').onclick=()=>act(async()=>{const r=await fetch(apiRoot+'/template.csv',{headers:host.headers||{}});download('Helios-Synthetic.csv',await r.text(),'text/csv')});
  $('get-crosswalk').onclick=()=>act(async()=>download('Helios-crosswalk.json',JSON.stringify(await api('/crosswalk-template'),null,1),'application/json'));
  const btn=$('load-btn');
  btn.onclick=async()=>{
@@ -283,11 +399,28 @@ $('export').onclick=()=>{
  $('svg').onclick=()=>send('svg');
  $('csv').onclick=()=>send('csv');
 };
-(async()=>{
- try{
-   const wanted=decodeURIComponent(location.hash.slice(1));
-   let view=null;
-   if(/^SM-[A-Z0-9]{6,12}$/.test(wanted))view=await api('/'+wanted).catch(()=>null);
-   install(view||await api('/example',{}));
- }catch(err){document.querySelector('main').innerHTML='<p role="alert" style="padding:40px 0">'+esc(err.message)+'</p>'}
-})();
+function empty(){
+ doc=null;view='drafts';
+ $('columns-wrap').hidden=true;$('modes').hidden=true;$('notice').hidden=true;$('export').disabled=true;
+ $('case-label').textContent='';$('title').textContent='Evidence across specimens';
+ $('lead').textContent='Compare what was reported for the same targets in several specimens of one case.';
+ $('empty').hidden=false;
+ $('empty').innerHTML='<h2>No sample map yet</h2><p>A sample map needs specimens that a reviewer has confirmed belong together. Open each specimen as a case in Studio, then link them with a reviewed crosswalk. Nothing is compared on matching labels alone.</p><p>To compare two versions of one case, use <strong>What changed?</strong> inside the case.</p><div class="panel-end"><button class="violet" id="start-link">'+icon('link',15)+'Link reviewed cases</button>'+(host.sample?'<a class="border" href="'+host.sample+'" target="_blank" rel="noopener">See the fictional example</a>':'')+'</div>';
+ $('start-link').onclick=linkResearch;
+}
+async function begin(){
+ const wanted=host.frame?'':decodeURIComponent(location.hash.slice(1));
+ let made=null;
+ if(/^SM-[A-Z0-9]{6,12}$/.test(wanted))made=await api('/'+wanted).catch(()=>null);
+ if(!made&&research){
+   const found=await api('');
+   const keep=doc&&found.maps.find(m=>m.map_id===doc.map_id),pick=keep||found.maps.at(-1);
+   if(!pick){empty();return}
+   made=await api('/'+pick.map_id);
+ }
+ install(made||await api('/example',{}));
+}
+if(host.setup)host.setup({$,icon});
+// The page that frames this view asks it to look again after cases change, or to forget what it shows.
+window.HELIOS_MAP={refresh:()=>begin().catch(fail),reset:()=>{if($('dialog').open)$('dialog').close();empty()}};
+begin().catch(err=>{document.querySelector('main').innerHTML='<p role="alert" style="padding:40px 0">'+esc(err.message)+'</p>'});

@@ -185,7 +185,7 @@ const place={saved:'saved on this computer',unreachable:'Could not reach Helios.
  kept:'Files and drafts stay in the local workspace on this computer.',searched:'No patient data leaves this machine.',...(host.text||{})};
 const apiRoot=host.apiRoot||'/api/vaccine-cases';
 const isSmall=()=>matchMedia('(max-width: 800px)').matches;
-const current=()=>data?.view.meta.case_id;
+const current=()=>data?.local?.key||data?.view.meta.case_id;
 const pretty=m=>m.origin==='synthetic_demo'?'Melanoma sample':m.title||m.patient;
 const short=id=>data?.view.meta.origin==='synthetic_demo'?id.replace(/^SYNTHETIC-CASE01-/,''):id;
 const label=id=>esc(short(id));
@@ -194,6 +194,8 @@ const byId=id=>rows.find(r=>r.id===id);
 const btn=(act,text,glyph='',cls='outline',attrs='')=>`<button class="${cls}" data-act="${act}" ${attrs}>${glyph?icon(glyph,16):''}${text}</button>`;
 const ib=(act,title,glyph,attrs='')=>btn(act,'',glyph,'icon',`aria-label="${esc(title)}" title="${esc(title)}" ${attrs}`);
 async function api(path,body){
+ // A host that keeps the work inside the page answers here; no request leaves the browser.
+ if(host.call)return host.call(apiRoot+path,body);
  const options={headers:{'X-QHL-Workspace':'1',...(host.headers||{})}};
  if(body!==undefined) Object.assign(options,{method:'POST',body:JSON.stringify(body),headers:{...options.headers,'Content-Type':'application/json'}});
  const r=await fetch(apiRoot+path,options);
@@ -226,6 +228,7 @@ function download(name,body,mime='application/json'){
  a.href=blob;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(blob),5000);
 }
 function template(){
+ if(host.template)return host.template();
  download('Helios-template.csv',[
  'candidate_id,patient,specimen,gene_expressed,displayed,peptide_ifn_gamma,predicted_binding_nm,tumor_expression,mhc_allele,tumor_recognition,tumor_recognition_source',
  'SYNTHETIC-T01,DEMO07,S1,yes,yes,no,190,12,HLA-A*02:01,no,Synthetic report A',
@@ -234,6 +237,7 @@ function template(){
  'SYNTHETIC-T04,DEMO07,S1,yes,yes,yes,410,8,HLA-A*02:01,,',''].join('\r\n'),'text/csv;charset=utf-8');
 }
 function guide(){
+ if(host.guide)return host.guide();
  modal('Upload a tumor profile',`<p>Start with a table of coded targets for one patient and one tumor specimen. Use CSV or a JSON array of records. Keep names and other identifying information out of the files and filenames.</p>
  <h3>Required</h3><p>One unique <code>candidate_id</code> per row. Include <code>patient</code> and <code>specimen</code> in your file or enter the codes in Case details.</p>
  <h3>Optional evidence</h3><p>Use yes, no or a blank for <code>gene_expressed</code>, <code>displayed</code> and <code>peptide_ifn_gamma</code> (before vaccination). Leave missing measurements blank. Include <code>predicted_binding_nm</code> for binding order.</p>
@@ -243,6 +247,7 @@ function guide(){
  <div class="footerrow">${btn('template','Download CSV template','download','btn')}</div>`);
 }
 function help(){
+ if(host.help)return host.help();
  modal('Using Helios',`<h3>1. Open one case</h3><p>Choose a coded candidate file or try the synthetic sample. ${esc(place.kept)}</p>
  <h3>2. Review the evidence</h3><p>Select a target to see the recorded assays and sources. Binding is a supplied prediction. Missing data stay unknown.</p>
  <h3>3. Edit the target set</h3><p>Select a bookmark to add or remove a target. Reorder targets with the arrows, then compare the reported evidence. Saving a draft keeps a version you can reopen. Advanced tools has the separate formal ranking and freeze workflow.</p>
@@ -262,21 +267,22 @@ function attachments(){
 }
 function attach(list){
  const incoming=Array.from(list);
- if(incoming.some(f=>!/\.(csv|json)$/i.test(f.name)))throw new Error('Choose a coded CSV or JSON candidate table. Raw sequencing files and scans are unsupported.');
+ if(!host.submit&&incoming.some(f=>!/\.(csv|json)$/i.test(f.name)))throw new Error('Choose a coded CSV or JSON candidate table. Raw sequencing files and scans are unsupported.');
  if(files.length+incoming.length>5)throw new Error('Use one candidate list and up to four evidence files.');
  if([...files,...incoming].reduce((a,b)=>a+b.size,0)>20*1024*1024)throw new Error('Select files totaling 20 MB or less.');
  files.push(...incoming);attachments();
+ if(host.submit)return host.submit(files);
 }
-$('upload').onchange=e=>{try{attach(e.target.files)}catch(err){fail(err)}e.target.value=''};
+$('upload').onchange=e=>{const chosen=Array.from(e.target.files);e.target.value='';Promise.resolve().then(()=>attach(chosen)).catch(fail)};
 for(const name of ['dragover','dragleave','drop'])window.addEventListener(name,e=>{
  if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();
  if(data||busy||$('modal').open)return;
  $('drop').classList.toggle('over',name==='dragover');
- if(name==='drop')try{attach(e.dataTransfer.files)}catch(err){fail(err)}
+ if(name==='drop'){const dropped=Array.from(e.dataTransfer.files);Promise.resolve().then(()=>attach(dropped)).catch(fail)}
 });
 function drawList(el,term=''){
  const match=catalog.filter(m=>[pretty(m),m.patient,m.tumour_type].join(' ').toLowerCase().includes(term.toLowerCase()));
- el.innerHTML=match.map(m=>`<button class="historyItem ${m.case_id===current()?'active':''}" data-act="load" data-id="${esc(m.case_id)}">${m.synthetic?icon('flask',15):''}<span>${esc(pretty(m))}</span></button>`).join('')+(!match.length?`<div class="empty">${term?'No matching cases':'No saved cases yet'}</div>`:'');
+ el.innerHTML=match.map(m=>`<button class="historyItem ${m.case_id===current()?'active':''}" data-act="load" data-id="${esc(m.case_id)}">${m.synthetic?icon('flask',15):''}<span>${esc(pretty(m))}</span></button>`).join('')+(!match.length?`<div class="empty">${term?'No matching cases':place.none||'No saved cases yet'}</div>`:'');
 }
 async function refresh(){
  catalog=(await api('?studio=1')).cases.sort((a,b)=>String(b.created).localeCompare(String(a.created)));
@@ -288,6 +294,7 @@ function search(){
 }
 async function submit(){
  if(!files.length){$('upload').click();return}
+ if(host.submit)return host.submit(files);
  const payload={files:await Promise.all(files.map(async f=>({name:f.name,text:await f.text()}))),
  patient:$('patient').value,specimen:$('specimen').value,tumour_type:$('tumor').value,synthetic:$('synthetic').checked,study_mode:'blinded'};
  clearError();activate(await api('/studio-import',payload));
@@ -353,12 +360,13 @@ function activate(payload){
  versionName=compatible?latest.name:'Vaccine draft';note=compatible?latest.note:'';
  $('home').hidden=true;$('case').hidden=false;
  $('crumb').innerHTML=`${icon('right',14)}<span class="cut">${esc(m.patient)}</span>`;
- $('actions').innerHTML=ib('versions','Saved versions','history')+btn('export','Export','download','outline');
+ $('actions').innerHTML=(host.caseActions?.(data)||'')+ib('evidenceMap','Evidence map','grid')+ib('versions','History','history')+btn('export','Export','download','outline');
  document.title=pretty(m)+' · Helios Studio';clean();setLocation();
  const meta=[m.origin==='synthetic_demo'?'CASE01':m.tumour_type,m.specimen&&m.origin!=='synthetic_demo'?m.specimen:'',rows.length+' candidate'+(rows.length===1?'':'s')].filter(Boolean);
  $('case').innerHTML=`<div class="caseHeading">
- <div class="hrow"><h1>${esc(pretty(m))}</h1>${m.synthetic?'<span class="badge">Synthetic</span>':''}</div>
+ <div class="hrow"><h1>${esc(pretty(m))}</h1>${m.synthetic?'<span class="badge">Synthetic</span>':''}${host.caseBadge?.(data)||''}</div>
  <div class="small meta">${meta.map(esc).join(' &nbsp;·&nbsp; ')} &nbsp;·&nbsp; ${btn('source','View inputs','','link')}</div></div>
+ ${host.caseNotice?.(data)||''}
  ${latest&&!compatible?'<div class="notice">The evidence changed since the last save. A new draft has been started. Earlier versions remain in history.</div>':''}
  ${data.view.ranking_frozen||data.view.locked?'<div class="notice">This case has a frozen record. Your exploratory draft is separate and cannot change that record.</div>':''}
  <div class="bench">
@@ -372,7 +380,8 @@ function activate(payload){
   <section id="draft" aria-label="Vaccine draft"></section>
  </div><div class="casefoot">Research use only · Drafts summarize reported evidence and cannot predict a patient’s response.</div>`;
  $('query').oninput=e=>{query=e.target.value;table()};
- catalog=[m,...catalog.filter(other=>other.case_id!==m.case_id)];
+ const entry=host.entry?.(data)||m;
+ catalog=[entry,...catalog.filter(other=>other.case_id!==entry.case_id)];
  drawList($('cases'));render();host.onCase?.(data);
 }
 function table(){
@@ -493,6 +502,81 @@ function evidenceSummary(r){
  ${clash.length?`<p class="small"><b>Conflicting:</b> ${clash.map(esc).join(' · ')}</p>`:''}
  <p class="small">${miss.length?'A measurement that is absent was not performed. It is not a negative result. ':''}No learned model contributed to this target's place in the list.</p>`;
 }
+// ---- Evidence map: every target against every measurement, drawn only from the records of this case.
+// A cell is a reported call, a supplied prediction, a conflict, a withheld result or nothing at all, and
+// each keeps its own glyph and colour. Nothing is inferred and no two measurements are combined.
+const mapCols=evidence.slice(0,4);
+let mapSort='file',mapFilter='all',mapAll=false;
+const stateOf=(r,key)=>state(r.cells[key])[1];
+const measuredCount=r=>mapCols.filter(([k])=>['Positive','Negative','Measured'].includes(stateOf(r,k))).length;
+const dataLabel=()=>host.dataLabel?.(data)||(data.view.meta.synthetic?'Synthetic':'Local case records');
+function mapRows(){
+ let list=rows.map((r,i)=>[r,i]);
+ if(mapFilter==='draft')list=list.filter(([r])=>selected.includes(r.id));
+ if(mapFilter==='conflict')list=list.filter(([r])=>mapCols.some(([k])=>stateOf(r,k)==='Conflict'));
+ if(mapFilter==='missing')list=list.filter(([r])=>mapCols.some(([k])=>stateOf(r,k)==='Unknown'));
+ const bind=r=>(ord.scale==='%Rank'?r.binding_rank:r.binding_nm)??Infinity;
+ if(mapSort==='binding')list.sort((a,b)=>bind(a[0])-bind(b[0]));
+ if(mapSort==='measured')list.sort((a,b)=>measuredCount(b[0])-measuredCount(a[0]));
+ if(mapSort==='draft')list.sort((a,b)=>selected.includes(b[0].id)-selected.includes(a[0].id));
+ return list;
+}
+function completeness(){
+ const order=['Positive','Negative','Measured','Conflict','Pooled','Predicted','Withheld','Unknown'];
+ const cls={Positive:'yes',Negative:'no',Measured:'other',Conflict:'warn',Pooled:'other',Predicted:'predict',Withheld:'held',Unknown:'unk'};
+ return mapCols.map(([key,title])=>{
+  const n={};for(const r of rows){const t=stateOf(r,key);n[t]=(n[t]||0)+1}
+  const done=(n.Positive||0)+(n.Negative||0)+(n.Measured||0);
+  const parts=order.filter(t=>n[t]);
+  return `<div class="completeRow"><span>${title}</span><div class="stack" role="img" aria-label="${esc(title+': '+parts.map(t=>n[t]+' '+t.toLowerCase()).join(', '))}">${parts.map(t=>`<i class="seg ${cls[t]}" style="flex:${n[t]}" title="${n[t]} ${t.toLowerCase()}"></i>`).join('')}</div><small>${done} of ${rows.length} with a definite call${n.Conflict?' · '+n.Conflict+' conflicting':''}</small></div>`;
+ }).join('');
+}
+function evidenceMap(){
+ const list=mapRows(),cap=mapAll?list.length:Math.min(list.length,200);
+ const opt=(v,t,cur)=>`<option value="${v}" ${v===cur?'selected':''}>${t}</option>`;
+ const bind=r=>{const v=ord.scale==='%Rank'?r.binding_rank:r.binding_nm;return v==null?'<span class="muted">—</span>':esc(v)};
+ modal('Evidence map',`<p class="small">${esc(dataLabel())} · ${rows.length} target${rows.length===1?'':'s'}. Each cell is what the opened files report for one target and one measurement. A blank was not measured; it is not a negative result. Binding is a supplied prediction.</p>
+ <h3>Completeness</h3><div class="complete">${completeness()}</div>
+ <div class="legend mapLegend">${Object.keys(resultIcons).filter(t=>rows.some(r=>mapCols.some(([k])=>stateOf(r,k)===t))).map(t=>`<span class="legendItem">${mark(({Positive:'yes',Negative:'no',Unknown:'unk',Predicted:'predict',Conflict:'warn',Pooled:'other',Measured:'other',Withheld:'held'})[t],t)}${t}</span>`).join('')}</div>
+ <div class="mapTools"><label>Sort<select id="mapSort">${opt('file','File order',mapSort)}${opt('binding','Binding, strongest first',mapSort)}${opt('measured','Most measured first',mapSort)}${opt('draft','Draft first',mapSort)}</select></label>
+ <label>Show<select id="mapFilter">${opt('all','All targets',mapFilter)}${opt('draft','In the draft',mapFilter)}${opt('conflict','With a conflict',mapFilter)}${opt('missing','With something not measured',mapFilter)}</select></label></div>
+ <div class="heat" role="table" aria-label="Evidence by target and measurement"><div class="heatRow heatHead" role="row"><span role="columnheader">Target</span><span role="columnheader">Binding${ord.scale?' ('+esc(ord.scale)+')':''}</span>${mapCols.map(([,t,g])=>`<span role="columnheader" title="${t}">${icon(g,15)}<em>${t.replace('recognition','rec.')}</em></span>`).join('')}</div>
+ ${list.slice(0,cap).map(([r,i])=>`<div class="heatRow" role="row"><button class="link cut" role="cell" data-act="detail" data-i="${i}" title="Open ${label(r.id)}">${selected.includes(r.id)?icon('bookmark',13):''}${label(r.id)}</button><span role="cell" class="num">${bind(r)}</span>${mapCols.map(([k,t])=>{const [c,x]=state(r.cells[k]);return `<span role="cell" class="heatCell ${c}">${mark(c,x,t)}</span>`}).join('')}</div>`).join('')||'<p class="small">No target matches this filter.</p>'}</div>
+ ${cap<list.length?`<div class="footerrow start">${btn('mapAll','Show all '+list.length+' targets','','link')}</div>`:''}
+ <div class="footerrow">${btn('mapCsv','Table (CSV)','download')}${btn('mapSvg','Figure (SVG)','download','btn')}</div>`);
+ $('mapSort').onchange=e=>{mapSort=e.target.value;evidenceMap()};
+ $('mapFilter').onchange=e=>{mapFilter=e.target.value;evidenceMap()};
+}
+const mapStamp=()=>new Date().toISOString().slice(0,10);
+const csvCell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return /[",\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+function mapCsv(){
+ const head=['data','case','specimen','candidate_id','in_draft','mhc_allele','predicted_binding_nm','predicted_binding_rank','tumor_expression','tumor_expression_units',...mapCols.map(([,t])=>t)];
+ const m=data.view.meta;
+ const body=mapRows().map(([r])=>[dataLabel(),m.patient,m.specimen,r.id,selected.includes(r.id),r.allele,r.binding_nm,r.binding_rank,r.expression,r.expression_units,...mapCols.map(([k])=>stateOf(r,k))]);
+ download('Helios-evidence-map-'+current()+'.csv',[head,...body].map(l=>l.map(csvCell).join(',')).join('\r\n')+'\r\n','text/csv;charset=utf-8');
+}
+function mapSvg(){
+ const list=mapRows(),m=data.view.meta,w=760,rh=20,top=118,left=230,cw=118;
+ const fill={Positive:'#0b795e',Negative:'#8a8795',Measured:'#4a6fa5',Conflict:'#b7791f',Pooled:'#4a6fa5',Predicted:'#6845e8',Withheld:'#7e5924',Unknown:'#ffffff'};
+ const sign={Positive:'+',Negative:'−',Measured:'m',Conflict:'!',Pooled:'p',Predicted:'◇',Withheld:'w',Unknown:'?'};
+ const x=v=>esc(v);
+ const cellsFor=(r,y)=>mapCols.map(([k],c)=>{const t=stateOf(r,k),cx=left+c*cw;
+  return `<rect x="${cx}" y="${y}" width="${cw-6}" height="${rh-4}" rx="4" fill="${fill[t]}" ${t==='Unknown'?'stroke="#a8a5b4" stroke-dasharray="3 2"':''}/><text x="${cx+(cw-6)/2}" y="${y+12}" text-anchor="middle" font-size="11" font-weight="700" fill="${t==='Unknown'?'#6d6c79':'#fff'}">${sign[t]}</text>`}).join('');
+ const used=[...new Set(list.flatMap(([r])=>mapCols.map(([k])=>stateOf(r,k))))];
+ const h=top+list.length*rh+64;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Evidence map">
+<rect width="${w}" height="${h}" fill="#ffffff"/>
+<text x="24" y="34" font-size="11" letter-spacing="1.2" fill="#6845e8">HELIOS / EVIDENCE MAP / ${x(dataLabel().toUpperCase())}</text>
+<text x="24" y="60" font-size="19" font-weight="600" fill="#24232b">${x(m.patient)} · ${x(m.specimen||'')} · ${list.length} of ${rows.length} targets</text>
+<text x="24" y="80" font-size="11" fill="#6d6c79">Reported calls as supplied. A blank was not measured. Binding is a supplied prediction. Not a prediction of vaccine response.</text>
+${mapCols.map(([,t],c)=>`<text x="${left+c*cw+(cw-6)/2}" y="${top-10}" text-anchor="middle" font-size="11" font-weight="600" fill="#24232b">${t}</text>`).join('')}
+<text x="24" y="${top-10}" font-size="11" font-weight="600" fill="#24232b">Target</text><text x="${left-14}" y="${top-10}" text-anchor="end" font-size="11" font-weight="600" fill="#24232b">Binding${ord.scale?' '+x(ord.scale):''}</text>
+${list.map(([r],i)=>{const y=top+i*rh,b=ord.scale==='%Rank'?r.binding_rank:r.binding_nm;return `<text x="24" y="${y+12}" font-size="11" fill="#24232b">${selected.includes(r.id)?'● ':''}${x(short(r.id).slice(0,26))}</text><text x="${left-14}" y="${y+12}" text-anchor="end" font-size="11" fill="#6d6c79">${b==null?'':x(b)}</text>${cellsFor(r,y)}`}).join('\n')}
+${used.map((t,i)=>`<rect x="${24+i*92}" y="${h-44}" width="14" height="14" rx="3" fill="${fill[t]}" ${t==='Unknown'?'stroke="#a8a5b4" stroke-dasharray="3 2"':''}/><text x="${44+i*92}" y="${h-33}" font-size="10.5" fill="#24232b">${sign[t]} ${t}</text>`).join('')}
+<text x="24" y="${h-12}" font-size="10" fill="#898996">● in the current draft · exported ${mapStamp()} · Helios Studio · research use only</text>
+</svg>`;
+ download('Helios-evidence-map-'+current()+'.svg',svg,'image/svg+xml;charset=utf-8');
+}
 function citation(m){
  const src=m.source||{},ctx=m.assay_context||{};
  const idpart=[src.doi?'DOI '+src.doi:'',src.pmid?'PMID '+src.pmid:'',src.pmcid||'',src.database?src.database+' release':''].filter(Boolean).join(' · ');
@@ -591,6 +675,7 @@ function comparison(baseline=saved,heading='Starting set'){
  <div class="footerrow">${JSON.stringify(start)!==JSON.stringify(saved)&&baseline!==start?btn('initial','Compare to starting set','','link'):''}${btn('close','Done','','btn')}</div>`);
 }
 function source(){
+ if(host.source)return host.source(data);
  const m=data.view.meta;
  modal('Case inputs',`<h3>${esc(pretty(m))}${m.synthetic?' · Synthetic':''}</h3><p>${[m.patient,m.specimen,m.tumour_type].filter(Boolean).map(esc).join(' · ')}</p>
  <p>${data.files.map(esc).join('<br>')||'See each target for its source.'}</p>
@@ -602,7 +687,7 @@ function nameDraft(){
  <div class="footerrow">${btn('applyName','Apply','','btn')}</div>`);
 }
 function versions(){
- modal('Saved versions',`<p>Opening an earlier version changes your working selection. Save it as a new version to keep it.</p>
+ modal('History',`${host.history?.(data)||''}<h3>Saved drafts</h3><p>Opening an earlier version changes your working selection. Save it as a new version to keep it.</p>
  ${data.drafts.slice().reverse().map(v=>`<section class="revision"><div class="hrow"><strong>v${v.revision} · ${esc(v.name)}</strong><span class="spacer"></span>
  ${v.basis===data.basis?btn('restore','Open','','outline',`data-i="${v.revision-1}"`):'<small>Evidence changed</small>'}</div><small>${esc(new Date(v.saved).toLocaleString())}</small>
  <p>${v.ids.map(label).join(', ')||'Empty selection'}</p>${esc(v.note)}</section>`).join('')||'No versions saved yet.'}`);
@@ -613,7 +698,7 @@ async function save(){
 }
 function exportDraft(){
  const m=data.view.meta;
- const obj={format:'helios-target-draft/1',purpose:'Exploratory research target selection only. No prediction of clinical response.',synthetic:m.synthetic,case_id:current(),patient:m.patient,specimen:m.specimen,
+ const obj={format:'helios-target-draft/1',...(host.exportExtra?.(data)||{}),purpose:'Exploratory research target selection only. No prediction of clinical response.',synthetic:m.synthetic,case_id:current(),patient:m.patient,specimen:m.specimen,
   basis:data.basis,study_mode:data.view.study_mode,post_vaccination_withheld:data.view.matrix.post_vaccination_withheld_blinded,
   name:versionName,note,starting_set:start,
   order:{method:ord.method,method_label:ord.method_label,binding_scale:ord.scale,binder_threshold:ord.binder_threshold,
@@ -634,7 +719,8 @@ const actions={
  pick:()=>$('upload').click(),options:()=>{$('extra').hidden=!$('extra').hidden},
  removeFile:({i})=>{files.splice(+i,1);attachments()},
  run:submit,home,search,guide,help,template,save,versions,source,
- demo:async()=>load((await api('/open-demo',{})).meta.case_id),
+ evidenceMap:()=>{mapAll=false;evidenceMap()},mapAll:()=>{mapAll=true;evidenceMap()},mapCsv,mapSvg,
+ demo:async()=>host.demo?host.demo():load((await api('/open-demo',{})).meta.case_id),
  load:({id})=>load(id),close:()=>$('modal').close(),
  findTarget:()=>{const el=$('query');el.hidden=!el.hidden;el.value='';query='';table();if(!el.hidden)el.focus()},
  filter:({f})=>{filter=f;table()},detail:({i})=>inspect(+i),
@@ -671,4 +757,5 @@ document.addEventListener('keydown',e=>{
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')){
  const r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close();
 }});
-refresh().then(async()=>{if(location.hash.length>1)await load(decodeURIComponent(location.hash.slice(1)))}).catch(fail);
+if(host.start)host.start();
+else refresh().then(async()=>{if(location.hash.length>1)await load(decodeURIComponent(location.hash.slice(1)))}).catch(fail);

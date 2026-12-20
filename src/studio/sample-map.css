@@ -164,3 +164,29 @@ td{height:43px}.tile,.target{min-height:36px}.key{margin:9px 0}
 #dialog-body textarea{width:100%;min-height:110px;font:12px/1.45 ui-monospace,Menlo,monospace;border:1px solid #d9d7e6;border-radius:8px;padding:9px;margin-top:6px}
 #dialog-body dd small{display:block;font-weight:450;color:var(--sub)}
 @media(max-width:620px){#maps span{display:none}.compare{grid-template-columns:1fr 27% 5% 27%}}
+/* Comparison type, What changed? and the empty state */
+.views{display:flex;gap:4px;background:#f3f2f7;border-radius:11px;padding:3px;margin:0 0 14px}
+.views button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;border-radius:9px;padding:8px 10px;font-size:13px;color:#5b5968;cursor:pointer}
+.views button[aria-pressed=true]{background:white;color:#24232b;font-weight:600;box-shadow:0 1px 3px #1b113018}
+#changes .against{display:block;font-size:12.5px;color:#6d6c79;margin-bottom:12px}
+#changes select{display:block;width:100%;margin-top:5px;padding:8px 10px;border:1px solid #dedde6;border-radius:10px;background:white;font:inherit;color:#24232b}
+#changes .quiet{font-size:12.5px;color:#6d6c79;margin:8px 0}
+.changes-list{margin-top:6px}
+.change{display:grid;grid-template-columns:minmax(0,1fr) auto 20px auto;gap:6px 10px;align-items:center;padding:11px 0;border-top:1px solid #ecebf1;font-size:13.5px}
+.change.moved .sp{font-weight:650}.change .line{color:#a3a1ae;display:grid;place-items:center}.change.moved .line{color:#6845e8}
+.change p{grid-column:1/-1;margin:0;font-size:12.5px;color:#55535f}
+.change ul,#changes details ul{grid-column:1/-1;margin:2px 0 0;padding:0;list-style:none;font-size:12.5px}
+.change li,#changes details li{padding:6px 0 6px 10px;border-left:2px solid #e2dcfb;margin-top:4px}
+#changes li em{font-style:normal;background:#f0ebff;color:#5932cb;border-radius:20px;padding:1px 7px;font-size:11px;margin-left:4px;white-space:nowrap}
+#changes li small{display:block;color:#6d6c79;margin-top:2px;overflow-wrap:anywhere}
+#changes details{border-top:1px solid #ecebf1;padding:9px 0;font-size:13px}#changes summary{cursor:pointer;color:#55535f}
+#changes .sub{font-size:13px;margin:14px 0 4px}
+#changes .review{display:flex;gap:7px;font-size:12.5px;color:#8a5a00;margin:6px 0;align-items:flex-start}#changes .review.ok{color:#0b795e}
+#changes .review svg{flex:none;margin-top:1px}#changes .review span{color:#3d3b47}
+.insight.same{background:#e2f7ed}.insight.same svg{color:#0b795e}.insight.warn{background:#fff0d6}
+.synth.research{background:#e8f2fb;color:#1f5d92}
+.emptyState{max-width:620px;padding:34px 0 60px}.emptyState h2{font-size:20px;margin:0 0 10px}.emptyState p{color:#55535f;line-height:1.6}
+.emptyState .panel-end{justify-content:flex-start;margin-top:18px}.emptyState a.border{text-decoration:none;display:inline-flex;align-items:center;padding:9px 14px;border-radius:10px}
+#dialog-body ol{padding-left:20px;line-height:1.6;font-size:14px}
+.change .chip{border-radius:7px;text-align:center;font-weight:580;padding:5px 8px;line-height:1.2;font-size:12px;min-width:78px}
+.change .chip.open{color:#695299;border-color:#b3a9d7}

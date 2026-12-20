@@ -351,6 +351,7 @@ class Kernel:
         ids = payload.get("ids", [])
         out = OrderedDict([("key", key), ("from", first), ("to", second), ("selection", ids)])
         out["measurements"] = [smap.changes(before, after, ids, m) for m in range(len(smap.FIELDS))]
+        out["states"], out["change_kinds"] = smap.STATES, smap.CHANGE_KINDS
         # Values that are not yes/no calls: binding, expression, units and HLA labels.
         rows = [{r["id"]: r for r in studio_drafts.load(self.shelf.case(key, n)[0])["rows"]} for n in (first, second)]
         where = [self.shelf.payload(key, n)["where"] for n in (first, second)]
@@ -369,6 +370,7 @@ class Kernel:
                     ("after_source", where[1].get(cid, {}).get(field))]))
         out["values"] = values
         saved = []
+        changed_records = out["measurements"][0]["records"] if out["measurements"] else []
         for n in (first, second):
             for draft in self._drafts(key, n):
                 moved = [smap.TITLES[m] for m in range(len(smap.FIELDS))
@@ -376,13 +378,16 @@ class Kernel:
                          != smap.evaluate(after, [i for i in draft["ids"] if i in after["cells"]], 0, m)["status"]]
                 gone = [i for i in draft["ids"] if i not in after["cells"]]
                 touched = [v["target"] for v in values if v["target"] in draft["ids"]]
-                needs = bool(moved or gone or touched)
+                under = sorted({r["target"] for r in changed_records if r["target"] in draft["ids"]})
+                needs = bool(moved or gone or touched or under)
                 saved.append(OrderedDict([
                     ("revision", n), ("draft", draft["revision"]), ("name", draft["name"]),
                     ("needs_review", needs), ("measurements", moved), ("missing_targets", gone),
                     ("reason", "; ".join(filter(None, [
                         "Calls changed for " + ", ".join(moved) if moved else "",
                         "No longer in the records: " + ", ".join(gone) if gone else "",
+                        "Records changed for " + ", ".join(under) + (" (its calls are the same)" if not moved else "")
+                        if under else "",
                         "Values changed for " + ", ".join(sorted(set(touched))) if touched else ""])) + "."
                      if needs else "Its evidence is the same in both revisions.")]))
         out["saved"] = saved
@@ -551,3 +556,28 @@ class Kernel:
             raise Refused("This project file could not be reopened. Nothing was opened.") from None
         return {"opened": True, "cases": self.shelf.list(), "maps": self.maps.list(),
                 "saved": body.get("saved")}
+
+
+def warm_literature():
+    """Prepare the literature search inside the worker.
+
+    Studio's search is word match only: it reads the lexical side of the library index. The index class
+    also builds an entity graph that Studio never consults and that is slow to build without native
+    code, so the worker builds the same index without that one unused part. The library module itself is
+    untouched, and ``tests/test_studio_local.py`` checks that every answer equals the desktop product's.
+    """
+    import studio_research as research
+    try:
+        with research._INDEX_LOCK:
+            if "pair" not in research._CACHE:
+                ev = research._lib()
+
+                class LexicalIndex(ev.Index):
+                    def _graph(self):
+                        return None
+
+                lib = ev.load_library()
+                research._CACHE["pair"] = (LexicalIndex(lib, None), lib)
+        return True
+    except Exception:
+        return False

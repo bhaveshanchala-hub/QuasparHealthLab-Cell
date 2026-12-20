@@ -1,0 +1,370 @@
+'use strict';
+// The browser workspace over the Studio page. A researcher's files are read in this tab by the same engine
+// the desktop product runs, inside a worker that is built from memory after the page has told the browser
+// to refuse every connection. This script holds no scoring, ordering or evidence logic: it fetches the
+// engine, starts it, and shows what it answers. It never sends a file name, a value, an identifier, a
+// selection or a result anywhere, and it keeps nothing in browser storage.
+(()=>{
+const H=window.HELIOS_HOST={mode:'workspace',apiRoot:'/api/vaccine-cases',advanced:'#',
+ text:{saved:'saved in this tab. Save a project file to keep it',
+  unreachable:'The research engine in this tab stopped. Reload the page to start it again.',
+  kept:'Your files are read in this browser tab and are not uploaded. Save a project file to keep your work.',
+  searched:'The search runs in this tab against the built-in library. Nothing about your case is sent.',none:'No open cases'}};
+const base='/workspace/';
+const q=id=>document.getElementById(id);
+const safe=v=>String(v??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+const when=v=>v?new Date(v).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'';
+const plural=(n,word)=>n+' '+word+(n===1?'':'s');
+
+// ---------------------------------------------------------------- static page changes, before Studio starts
+const local=document.querySelector('.local');
+local.innerHTML='<span class="localIcon" data-icon="device"></span><div>Browser workspace<small>This tab only · not uploaded</small></div>';
+local.setAttribute('role','status');
+q('advanced').outerHTML=`<button class="nav" data-act="sampleMap" data-icon="grid">Sample Map</button>
+<button class="nav" data-act="saveProject" data-icon="download">Save project file</button>
+<button class="nav" data-act="openProject" data-icon="upload">Open project file</button>
+<button class="nav" data-act="clearWorkspace" data-icon="undo">Clear workspace</button>
+<a class="nav" id="advanced" href="#" hidden></a>`;
+q('upload').removeAttribute('accept');
+q('upload').insertAdjacentHTML('afterend','<input id="projectFile" type="file" accept=".json,application/json" hidden>');
+q('choose').textContent='Drop coded CSV or JSON tables here';
+q('starters').insertAdjacentHTML('afterend','<div id="engine" role="status" aria-live="polite">Preparing the research engine…<div class="bar"><i></i></div></div>');
+q('intakeHint').className='gone';
+document.querySelector('.recent .caption').textContent='Open cases';
+document.querySelector('#home footer').innerHTML='<span data-icon="lock"></span> Files are read in this tab and are not uploaded <span>·</span> Research use only';
+document.body.insertAdjacentHTML('beforeend','<div id="mapLayer" hidden><iframe id="mapFrame" title="Sample Map"></iframe></div>');
+for(const id of ['openData','choose','run'])q(id).disabled=true;
+
+// ---------------------------------------------------------------- the engine: fetched once, then offline
+let bundle=null,worker=null,engine=null,blobURL=null,seq=0,unsaved=false,literature='preparing';
+const waiting=new Map();
+const hex=buf=>[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+function progress(text,fraction){
+ const el=q('engine');el.firstChild.textContent=text;
+ if(fraction!==undefined)el.querySelector('i').style.width=Math.round(fraction*100)+'%';
+}
+async function fetchBundle(){
+ const manifest=await (await fetch(base+'manifest.json',{cache:'no-cache'})).json();
+ const names=[...manifest.worker,...manifest.memory],total=names.reduce((n,f)=>n+manifest.files[f].bytes,0);
+ let got=0;const files={};
+ await Promise.all(names.map(async name=>{
+  const r=await fetch(base+name);
+  if(!r.ok)throw new Error('A part of the research engine could not be loaded ('+name+').');
+  const reader=r.body.getReader(),parts=[];
+  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;progress('Loading the research engine…',got/total)}
+  const body=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){body.set(p,at);at+=p.length}
+  if(hex(await crypto.subtle.digest('SHA-256',body))!==manifest.files[name].sha256)throw new Error('A part of the research engine did not match its checksum ('+name+'). Reload the page.');
+  files[name]=body;
+ }));
+ return {manifest,files};
+}
+// From here on the browser itself refuses every connection from this page; the worker is created
+// afterwards and inherits that rule. Navigation (for example to the sample tour) is not a connection.
+function lock(){
+ if(H.locked)return;
+ const meta=document.createElement('meta');meta.httpEquiv='Content-Security-Policy';meta.content="connect-src 'none'";
+ document.head.append(meta);H.locked=true;
+}
+function spawn(){
+ const {manifest,files}=bundle;
+ if(!blobURL)blobURL=URL.createObjectURL(new Blob(manifest.worker.flatMap(n=>[files[n],'\n;\n']),{type:'text/javascript'}));
+ worker=new Worker(blobURL);
+ literature='preparing';
+ return new Promise((resolve,reject)=>{
+  worker.onerror=e=>{H.engineError=e.message;reject(new Error('The research engine could not start in this browser.'));e.preventDefault?.()};
+  worker.onmessage=e=>{
+   const m=e.data;
+   if(m.event==='ready'){H.engineMs=m.ms;H.workerLocked=m.locked;resolve()}
+   else if(m.event==='failed'){H.engineError=m.message;reject(new Error('The research engine could not start in this browser.'))}
+   else if(m.event==='literature')literature=m.ok?'ready':'unavailable';
+   else if(m.id){const done=waiting.get(m.id);waiting.delete(m.id);done?.(m.text)}
+  };
+  const memory={};for(const n of manifest.memory)memory[n]=files[n].buffer.slice(0);
+  worker.postMessage({start:memory});
+ });
+}
+async function boot(){
+ try{
+  bundle=await fetchBundle();
+  // The Sample Map page is loaded now, while loading is still allowed; it then talks only to this page.
+  await new Promise(done=>{const f=q('mapFrame');f.onload=done;f.onerror=done;f.src=base+'sample-map.html'});
+  lock();
+  progress('Starting the research engine…',1);
+  await spawn();
+  q('engine').classList.add('ready');progress('Ready to open files.');
+  for(const id of ['openData','choose','run'])q(id).disabled=false;
+  H.engineReady=true;
+ }catch(err){
+  q('engine').classList.add('failed');progress(err.message||'The research engine could not start in this browser.');
+  throw err;
+ }
+}
+H.call=async(path,body)=>{
+ await engine;
+ const text=await new Promise(done=>{const id=++seq;waiting.set(id,done);
+  worker.postMessage({id,text:JSON.stringify({method:body===undefined?'GET':'POST',path,body})})});
+ const {status,body:out}=JSON.parse(text);
+ if(status!==200){const {error,...rest}=out||{};throw Object.assign(new Error(error||'The request was refused.'),{status},rest)}
+ if(body!==undefined&&/studio-import|studio-drafts|\/drafts|\/link|\/revise|\/remove|project\/open/.test(path))unsaved=true;
+ return out;
+};
+window.HELIOS_BRIDGE={call:(path,body)=>H.call(path,body),close:()=>{q('mapLayer').hidden=true;q('mapFrame').blur()},
+ studioCase:id=>{q('mapLayer').hidden=true;load(id).catch(fail)}};
+H.start=()=>{engine=boot();engine.then(refresh).catch(()=>{})};
+H.dataLabel=d=>d.local?.data_label;
+H.exportExtra=d=>({data:d.local?.data_label,evidence_revision:d.local?.revision});
+H.entry=d=>catalog.find(m=>m.case_id===d.local.key)||{case_id:d.local.key,patient:d.view.meta.patient,specimen:d.view.meta.specimen,title:d.view.meta.title,tumour_type:d.view.meta.tumour_type,synthetic:d.view.meta.synthetic,created:new Date().toISOString()};
+
+// ---------------------------------------------------------------- open my data: read, review, confirm
+let intake=null;       // {files, mapping, kinds, patient, specimen, title, tumour, preview, agreed, revise}
+async function read(list){
+ const out=[];
+ for(const f of list){
+  if(f.size>20*1024*1024)throw new Error(f.name+' is larger than 20 MB.');
+  // Only tables are read. Anything else is named to the engine, which explains why it is not opened.
+  out.push({name:f.name,text:/\.(csv|json)$/i.test(f.name)?await f.text():''});
+ }
+ return out;
+}
+H.submit=async list=>{
+ const chosen=Array.from(list);
+ files=[];attachments();
+ if(!chosen.length)return;
+ intake={files:await read(chosen),mapping:{},kinds:{},patient:'',specimen:'',title:'',tumour:'',agreed:false,revise:H.reviseKey||null};
+ H.reviseKey=null;
+ await inspectNow();
+};
+const declared=()=>({files:intake.files,mapping:intake.mapping,kinds:intake.kinds,patient:intake.patient,specimen:intake.specimen});
+async function inspectNow(){
+ intake.preview=await H.call('/api/vaccine-cases/inspect',declared());
+ review();
+}
+const statusText={exact:'Recognized',confirmed:'Confirmed',suggested:'Suggested',unknown:'Not recognized','left out':'Left out'};
+function review(){
+ const p=intake.preview,errors=p.issues.filter(i=>i.level==='error'),warnings=p.issues.filter(i=>i.level!=='error');
+ const codes=p.case||{},one=v=>(v||[]).length===1;
+ const fact=(title,value)=>`<div>${title}<b>${value}</b></div>`;
+ const code=(kind,label)=>one(codes[kind])?fact(label,safe(codes[kind][0])):
+  `<div>${label}<input id="pv-${kind}" value="${safe(intake[kind])}" maxlength="64" placeholder="${(codes[kind]||[]).length?'Several in the files':'Not in the files'}" aria-label="${label}"></div>`;
+ const existing=p.existing,revising=existing&&(intake.revise===existing.key||true);
+ const suggested=p.files.flatMap(f=>f.columns.filter(c=>c.status==='suggested'));
+ const fileCard=f=>`<section class="fileCard"><div class="hrow"><strong class="cut">${safe(f.name)}</strong><span class="spacer"></span>
+  <label class="small">Table <select data-kind="${safe(f.name)}" aria-label="Kind of table in ${safe(f.name)}">${[['candidates','Candidate registry'],['features','Calculated features'],['rna','Tumor RNA calls'],['display','Surface-display calls'],['tcell','T-cell assay records']].map(([k,t])=>`<option value="${k}" ${k===f.kind?'selected':''}>${t}</option>`).join('')}</select></label>
+  <span class="small">${plural(f.rows,'row')}</span></div>
+  <div class="cols" role="table" aria-label="Columns of ${safe(f.name)}"><div role="row"><span>Your column</span><span>Read as</span><span>Status</span></div>
+  ${f.columns.map(c=>`<div role="row"><code>${safe(c.header)}</code>
+   <select data-file="${safe(f.name)}" data-header="${safe(c.header)}" aria-label="Read column ${safe(c.header)} as">${c.status==='unknown'?'<option value="?" selected>Choose…</option>':''}<option value="" ${c.status==='left out'?'selected':''}>Leave this column out</option>${c.choices.map(x=>`<option value="${x}" ${c.field===x&&c.status!=='left out'&&c.status!=='unknown'?'selected':''}>${x}</option>`).join('')}</select>
+   <span class="tag ${c.status==='left out'?'out':c.status}">${statusText[c.status]||safe(c.status)}</span></div>`).join('')}</div></section>`;
+ const issueRows=list=>list.map(i=>`<div role="row" class="${i.level}"><span>${safe(i.file||'')}</span><span>${safe(i.row??'—')}</span><span>${safe(i.field||'—')}</span><span class="${i.level}">${safe(i.message)}</span></div>`).join('');
+ const ready=p.ok&&!p.needs_confirmation;
+ q('modal').classList.add('wide');
+ modal(existing?'Add revised data':'Check your files before opening',`
+ <p class="small">Nothing has been opened yet. Helios read ${plural(p.files.length,'table')} in this tab and shows below how it would read ${p.files.length===1?'it':'them'}. Values are never altered and nothing is filled in for you.</p>
+ <div class="facts">${code('patient','Case code')}${code('specimen','Specimen code')}${fact('Targets',p.targets??'—')}${Object.entries(p.counts||{}).map(([t,n])=>fact(t,n+' reported')).join('')}</div>
+ ${existing?`<div class="notice">A case with these codes is already open (${safe(existing.title||existing.key)}, ${plural(existing.revisions,'evidence revision')}). These files will be added as revision ${existing.revisions+1}. The earlier revision stays exactly as it is, so you can see what changed.</div>`:''}
+ ${p.files.map(fileCard).join('')}
+ ${suggested.length?`<div class="footerrow start">${btn('confirmColumns','Confirm '+plural(suggested.length,'suggested column'),'check','outline')}</div>`:''}
+ ${errors.length?`<h3>${plural(p.errors??errors.length,'problem')} to fix</h3><div class="issues" role="table" aria-label="Problems found"><div role="row"><span>File</span><span>Row</span><span>Field</span><span>Problem</span></div>${issueRows(errors)}</div>${p.more_issues?'<p class="small">More problems were found than are listed. Fix these and choose the files again.</p>':''}`:''}
+ ${warnings.length?`<h3>${plural(warnings.length,'note')}</h3><div class="issues" role="table" aria-label="Notes"><div role="row"><span>File</span><span>Row</span><span>Field</span><span>Note</span></div>${issueRows(warnings)}</div>`:''}
+ ${!errors.length&&p.needs_confirmation?'<p class="small">Confirm or change the suggested and unrecognized columns above to continue.</p>':''}
+ ${ready?`<div class="okline">${icon('check',16)} Every row was read. ${plural(p.targets,'target')} in one case and one specimen.</div>`:''}
+ ${(p.gaps||[]).length?`<h3>Not in these files</h3><ul class="gaps">${p.gaps.map(g=>`<li>${safe(g)}</li>`).join('')}</ul><p class="small">Missing measurements stay missing. Views that need them say so.</p>`:''}
+ ${existing?'':`<div class="grid"><label>Case title <span class="small">(optional)</span><input id="pv-title" maxlength="80" value="${safe(intake.title)}"></label><label>Tumor type <span class="small">(optional)</span><input id="pv-tumour" maxlength="100" value="${safe(intake.tumour)}"></label></div>`}
+ <label class="checkline"><input type="checkbox" id="pv-agree" ${intake.agreed?'checked':''}> I am authorized to work with these coded research records here. They hold no names, record numbers or other direct identifiers.</label>
+ <div class="footerrow">${btn('close','Cancel','','outline')}${btn('openCase',existing?'Add as revision '+(existing.revisions+1):'Open case','forward','btn',ready?'':'disabled')}</div>`);
+ const content=q('content');
+ content.querySelectorAll('select[data-header]').forEach(el=>el.onchange=()=>{
+  if(el.value==='?')return;
+  (intake.mapping[el.dataset.file]??={})[el.dataset.header]=el.value;keep();inspectNow().catch(fail)});
+ content.querySelectorAll('select[data-kind]').forEach(el=>el.onchange=()=>{intake.kinds[el.dataset.kind]=el.value;delete intake.mapping[el.dataset.kind];keep();inspectNow().catch(fail)});
+ for(const kind of ['patient','specimen']){const el=q('pv-'+kind);if(el)el.onchange=()=>{intake[kind]=el.value.trim();keep();inspectNow().catch(fail)}}
+}
+function keep(){
+ intake.agreed=!!q('pv-agree')?.checked;
+ if(q('pv-title'))intake.title=q('pv-title').value;if(q('pv-tumour'))intake.tumour=q('pv-tumour').value;
+}
+async function confirmColumns(){
+ keep();
+ for(const f of intake.preview.files)for(const c of f.columns)if(c.status==='suggested')(intake.mapping[f.name]??={})[c.header]=c.field;
+ await inspectNow();
+}
+async function openCase(){
+ keep();
+ if(!intake.agreed)throw new Error('Confirm that you are authorized to work with these records here.');
+ const existing=intake.preview.existing;
+ let opened;
+ try{
+  opened=await H.call('/api/vaccine-cases/studio-import',{...declared(),title:intake.title,tumour_type:intake.tumour,revise:existing?.key});
+ }catch(err){
+  if(err.preview){intake.preview=err.preview;review()}
+  throw err;
+ }
+ const revision=opened.local.revision;
+ intake=null;closeWide();await refresh();activate(opened);
+ notify(revision>1?'Evidence revision '+revision+' added. Revision '+(revision-1)+' is unchanged.':'Case opened in this tab. Nothing was uploaded.');
+ if(revision>1)await whatChanged();
+}
+function closeWide(){q('modal').close();q('modal').classList.remove('wide')}
+q('modal').addEventListener('close',()=>q('modal').classList.remove('wide'));
+
+// ---------------------------------------------------------------- the open case: revisions and inputs
+const revs=d=>d.local.revisions;
+H.caseBadge=d=>`<span class="badge ${d.local.data==='research'?'research':''}">${d.local.data==='research'?'Research records':'Synthetic IDs'}</span><button class="badge rev" data-act="versions" title="Evidence revisions and saved drafts">Evidence r${d.local.revision} of ${revs(d).length}</button>`;
+H.caseActions=d=>btn('addRevision','<span class="wideOnly">Add revised data</span>','upload','outline','aria-label="Add revised data" title="Add corrected or newer files for this case"')
+ +(revs(d).length>1?btn('whatChanged','<span class="wideOnly">What changed?</span>','compare','outline','aria-label="What changed?" title="Compare two evidence revisions"'):'');
+H.caseNotice=d=>d.local.latest?'':`<div class="notice">You are viewing evidence revision ${d.local.revision}. Revision ${revs(d).length} is the latest. ${btn('openRevision','Open the latest','','link',`data-n="${revs(d).length}"`)}</div>`;
+H.history=d=>`<h3>Evidence revisions</h3><div class="timeline">${revs(d).slice().reverse().map(r=>`<div class="${r.n===d.local.revision?'now':''}"><div class="hrow"><strong>Revision ${r.n}</strong><span class="spacer"></span>${r.n===d.local.revision?'<small>Open now</small>':btn('openRevision','Open','','outline',`data-n="${r.n}"`)}</div>
+ <small>${safe(when(r.imported))} · ${plural(r.targets,'target')} · ${r.files.map(f=>safe(f.name)).join(', ')} · ${plural(d.local.drafts_by_revision[r.n-1],'saved draft')}</small></div>`).join('')}</div>
+ ${revs(d).length>1?`<div class="footerrow start">${btn('whatChanged','What changed between revisions?','compare','outline')}</div>`:'<p class="small">Add revised data to keep both versions and see exactly what changed.</p>'}`;
+H.source=d=>{
+ const m=d.view.meta,r=revs(d)[d.local.revision-1];
+ modal('Case inputs',`<h3>${safe(m.title||m.patient)} · ${safe(d.local.data_label)}</h3><p>${[m.patient,m.specimen,m.tumour_type].filter(Boolean).map(safe).join(' · ')}</p>
+ <p class="small">Evidence revision ${r.n} of ${revs(d).length}, opened ${safe(when(r.imported))}. Read in this tab from:</p>
+ ${r.files.map(f=>`<section class="fileCard"><div class="hrow"><strong class="cut">${safe(f.name)}</strong><span class="spacer"></span><span class="small">${safe(f.kind)} · ${plural(f.rows,'row')}</span></div>
+  <p class="small">${f.columns.map(c=>c.field&&c.field!==c.header?`${safe(c.header)} → ${safe(c.field)}`:safe(c.header)+(c.field?'':' (left out)')).join(' · ')}</p><p class="small mono cut" title="SHA-256 of the file as opened">${safe(f.sha256)}</p></section>`).join('')}
+ <p class="small">${safe(d.view.matrix.post_vaccination_note||'')} ${safe(d.view.matrix.blinding_note||'')}</p>
+ <div class="footerrow">${btn('removeCase','Remove this case','close','outline')}${btn('close','Done','','btn')}</div>`);
+};
+async function openRevision({n}){closeWide();activate(await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/studio?rev='+n))}
+function addRevision(){H.reviseKey=current();q('upload').click()}
+async function removeCase(){
+ if(!confirm('Remove this case, its revisions and its drafts from this tab? Files you exported are not affected.'))return;
+ await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/remove',{});
+ q('modal').close();dirty=false;await refresh();home();notify('Case removed from this tab.');
+}
+
+// ---------------------------------------------------------------- What changed? between two revisions
+let pair=null;
+const callName={yes:'Positive',no:'Negative',open:'Unresolved',empty:'No selection'},callClass={yes:'yes',no:'no',open:'warn',empty:'unk'};
+const spot=s=>s?`${safe(s.file||'')}${s.row?' · row '+s.row:''}${s.column?' · '+safe(s.column):''}`:'no row';
+async function whatChanged(){
+ const d=data,last=revs(d).length;
+ if(last<2){modal('What changed?',`<p>This case has one evidence revision. Add corrected or newer files for the same case and specimen; Helios keeps both and shows exactly what differs.</p><div class="footerrow">${btn('addRevision','Add revised data','upload','btn')}</div>`);return}
+ pair??={from:last-1,to:last};
+ if(pair.to>last||pair.key!==d.local.key)pair={from:last-1,to:last};
+ pair.key=d.local.key;
+ const out=await H.call('/api/vaccine-cases/'+encodeURIComponent(d.local.key)+'/changes',{from:pair.from,to:pair.to,ids:selected});
+ const pick=(name,cur)=>`<label>${name}<select id="chg-${name==='Before'?'from':'to'}">${revs(d).map(r=>`<option value="${r.n}" ${r.n===cur?'selected':''}>Revision ${r.n} · ${safe(when(r.imported))}</option>`).join('')}</select></label>`;
+ const calls=out.measurements.map(m=>{const c=m.calls[0]||{};return `<div class="callRow ${c.changed?'moved':''}"><span>${safe(m.measurement)}</span><span class="call ${callClass[c.before]||'unk'}">${callName[c.before]||'—'}</span>${icon('forward',15)}<span class="call ${callClass[c.after]||'unk'}">${callName[c.after]||'—'}</span><small>${safe(c.why||'')}</small></div>`}).join('');
+ // Records are reported once, by the first measurement's comparison, which lists every measurement.
+ const records=out.measurements[0].records,mine=records.filter(r=>r.in_selection),others=records.filter(r=>!r.in_selection);
+ const row=r=>`<div role="row"><span class="${r.in_selection?'sel':''}">${label(r.target)}${r.in_selection?'<small>in your draft</small>':''}</span><span>${safe(r.measurement)}<small>${safe(out.change_kinds[r.kind]||r.kind)}</small></span><span>${safe(out.states[r.before]||r.before)} → ${safe(out.states[r.after]||r.after)}</span><span><small>Before</small>${spot(r.before_source)}</span><span><small>After</small>${spot(r.after_source)}</span></div>`;
+ const head='<div role="row"><span>Target</span><span>Measurement</span><span>Reported</span><span>Earlier source</span><span>Later source</span></div>';
+ const vrow=v=>`<div role="row"><span class="${v.in_selection?'sel':''}">${label(v.target)}${v.in_selection?'<small>in your draft</small>':''}</span><span>${safe(v.title)}<small>${safe(out.change_kinds[v.kind]||v.kind)}</small></span><span>${safe(v.before??'blank')} → ${safe(v.after??'blank')}</span><span><small>Before</small>${spot(v.before_source)}</span><span><small>After</small>${spot(v.after_source)}</span></div>`;
+ const review=out.saved.filter(s=>s.needs_review),fine=out.saved.filter(s=>!s.needs_review);
+ q('modal').classList.add('wide');
+ modal('What changed?',`<p class="small">Your draft is held fixed (${selected.length?selected.map(label).join(', '):'no targets selected'}). The two evidence revisions of this case are compared record by record, matched by target code and specimen, never by row position.</p>
+ <div class="pair">${pick('Before',out.from)}${pick('After',out.to)}</div>
+ ${out.identical?'<div class="same" role="status">Nothing changed. Every record and value is the same in both revisions, even if the rows are in a different order.</div>':`
+ <h3>Calls for your draft</h3><div>${calls}</div>
+ <p class="small">A call is positive when at least one selected target has a reported positive result, negative only when every selected target was tested negative, and otherwise unresolved. Measurements are never combined.</p>
+ <h3>${plural(records.length,'record')} changed</h3>
+ ${mine.length?`<div class="chg" role="table" aria-label="Changed records in your draft">${head}${mine.map(row).join('')}</div>`:records.length?'<p class="small">None of the changed records belongs to a target in your draft.</p>':'<p class="small">No yes/no call changed.</p>'}
+ ${others.length?`<details ${mine.length?'':'open'}><summary>${plural(others.length,'changed record')} outside your draft</summary><div class="chg" role="table" aria-label="Changed records outside your draft">${head}${others.map(row).join('')}</div></details>`:''}
+ ${out.values.length?`<h3>${plural(out.values.length,'value')} changed</h3><div class="chg" role="table" aria-label="Changed values">${head.replace('Reported','Value')}${out.values.map(vrow).join('')}</div>`:''}`}
+ ${out.saved.length?`<h3>Saved drafts</h3>${review.map(s=>`<p class="small reviewLine warn">${icon('conflict',15)}<span><b>${safe(s.name)}</b> (revision ${s.revision}, v${s.draft}) needs another look. ${safe(s.reason)}</span></p>`).join('')}${fine.map(s=>`<p class="small reviewLine">${icon('check',15)}<span><b>${safe(s.name)}</b> (revision ${s.revision}, v${s.draft}). ${safe(s.reason)}</span></p>`).join('')}`:''}
+ <p class="small">Both revisions stay in this workspace. Nothing was overwritten.</p>
+ <div class="footerrow">${btn('changeReport','Change report (CSV)','download','outline')}${btn('close','Done','','btn')}</div>`);
+ q('chg-from').onchange=q('chg-to').onchange=()=>{
+  const a=+q('chg-from').value,b=+q('chg-to').value;
+  if(a===b){notify('Choose two different revisions.');return}
+  pair={key:d.local.key,from:Math.min(a,b),to:Math.max(a,b)};whatChanged().catch(fail)};
+}
+async function changeReport(){
+ const out=await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/export',{format:'changes',from:pair.from,to:pair.to,ids:selected});
+ download(out.filename,out.text,out.mime+';charset=utf-8');
+}
+
+// ---------------------------------------------------------------- template, guide and help
+let kit=null;
+async function templates(){return kit??=await H.call('/api/vaccine-cases/templates')}
+H.template=async()=>{
+ const t=await templates();
+ q('modal').classList.add('wide');
+ modal('Download template',`<p>One row per target, for one coded case and one specimen. Use your own codes. Leave a cell blank when something was not measured; a blank is never read as a negative result.</p>
+ <div class="footerrow start">${btn('blankTemplate','Blank CSV','download','btn')}${btn('exampleTemplate','Annotated example','download','outline')}</div>
+ <h3>Fields</h3><div class="fields" role="table" aria-label="Field definitions"><div role="row"><span>Field</span><span>Meaning</span><span>Required</span></div>
+ ${t.fields.map(f=>`<div role="row"><code>${safe(f.field)}</code><span>${safe(f.meaning)}</span><span>${f.required?'Yes':''}</span></div>`).join('')}</div>
+ <h3>Annotated example</h3><pre class="sample" tabindex="0">${safe(t.example.text)}</pre><ul class="gaps">${t.example.notes.map(n=>`<li>${safe(n)}</li>`).join('')}</ul>
+ <p class="small">The example rows are fictional. They are never added to a case you open.</p>`);
+};
+H.guide=async()=>{
+ const t=await templates();
+ modal('What is supported',`<h3>Opened here</h3><p>${safe(t.supported)}</p>
+ <div class="flow">${t.tables.map(x=>`<details class="assay"><summary><span>${safe(x.title)}</span><span class="spacer"></span><code>${safe(x.file)}</code>${icon('right',15)}</summary><div class="readout"><small>${x.columns.map(safe).join(' · ')}</small></div></details>`).join('')}</div>
+ <p class="small">Name each file after its table (for example <code>rna.csv</code>) or choose the table when you review the files. Columns with other names can be matched before anything is opened.</p>
+ <h3>Not opened here</h3><p>${safe(t.not_supported)}</p>
+ <h3>Before you open a file</h3><p>Open only coded research records you are authorized to work with here. A code does not by itself make a record anonymous. Helios reviews the evidence you supply. It does not establish vaccine response or clinical benefit.</p>
+ <h3>Where your data goes</h3><p>Files are read by an engine running in this browser tab. They are not uploaded, and nothing is kept after you close or clear the tab unless you save a project file.</p>
+ <div class="footerrow">${btn('template','Download template','download','outline')}${btn('close','Done','','btn')}</div>`);
+};
+H.help=()=>modal('Using Helios',`<h3>1. Open your data</h3><p>Choose a coded target table for one case and one specimen, or start from the template. You review how every column is read before anything opens.</p>
+ <h3>2. Review the evidence</h3><p>Select a target to see what was reported and the file and row it came from. Binding is a supplied prediction. Missing data stay missing.</p>
+ <h3>3. Build and compare drafts</h3><p>Add or remove targets, compare with your last save, and open the Evidence map or the Sample Map. When your records are corrected, add them as a new revision and use What changed?.</p>
+ <h3>4. Keep your work</h3><p>${safe(H.text.kept)}</p>
+ <p>For research only. Helios cannot simulate a vaccine, estimate clinical benefit or recommend treatment.</p>
+ <div class="footerrow">${btn('guide','What is supported','book')}${btn('close','Got it','','btn')}</div>`);
+H.demo=()=>{
+ // The sample is a separate tour with fictional data. It never mixes with a researcher's case.
+ if(catalog.length)window.open('/demo','_blank','noopener');else location.href='/demo';
+};
+
+// ---------------------------------------------------------------- project file, clearing, Sample Map
+async function saveProject(){
+ if(!catalog.length)throw new Error('Open a case first. There is nothing to save yet.');
+ if(dirty&&!confirm('Your current draft has unsaved changes that will not be in the project file. Save the project anyway?'))return;
+ const out=await H.call('/api/project/save',{});
+ download(out.filename,out.text,out.mime);unsaved=false;
+ notify('Project file saved to your downloads. It holds your files and drafts; keep it where your records may be kept.');
+}
+function openProject(){
+ if(catalog.length){modal('Open project file',`<p>A project file opens into an empty workspace. Save the current work if you need it, then clear the workspace and open the project.</p><div class="footerrow">${btn('saveProject','Save project file','download','outline')}${btn('clearWorkspace','Clear workspace','undo','btn')}</div>`);return}
+ q('projectFile').click();
+}
+q('projectFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(!file)return;
+ try{
+  if(file.size>120*1024*1024)throw new Error('That project file is larger than Helios writes.');
+  const done=await H.call('/api/project/open',{text:await file.text()});
+  unsaved=false;await refresh();mapReset();
+  notify('Project opened: '+plural(done.cases,'case')+(done.maps?', '+plural(done.maps,'sample map'):'')+'.');
+  if(catalog.length===1)await load(catalog[0].case_id);
+ }catch(err){fail(err)}
+};
+async function clearWorkspace(){
+ if(!catalog.length&&!data){notify('The workspace is already empty.');return}
+ if(!confirm('Clear every case, revision, draft and sample map from this tab?'+(unsaved?' You have work that is not in a saved project file.':'')+' Files you already exported or saved stay where you put them.'))return;
+ // End the engine and start a new one from the copy held in memory; no request is made.
+ worker.terminate();waiting.clear();worker=null;
+ dirty=false;unsaved=false;intake=null;pair=null;kit=null;catalog=[];
+ q('modal').close();home();mapReset();
+ engine=spawn();await engine;await refresh();
+ notify('Workspace cleared. Nothing from it remains in this tab.');
+}
+const mapWindow=()=>q('mapFrame').contentWindow;
+function mapReset(){try{mapWindow().HELIOS_MAP?.reset()}catch(e){}}
+async function sampleMap(){
+ q('modal').close();document.body.classList.remove('navOpen');
+ q('mapLayer').hidden=false;
+ try{await mapWindow().HELIOS_MAP?.refresh()}catch(e){}
+ q('mapFrame').focus();
+}
+window.addEventListener('beforeunload',e=>{if(unsaved&&catalog.length){e.preventDefault();e.returnValue=true}});
+// A page restored from the browser's history shows what the engine holds now, never an earlier screen.
+window.addEventListener('pageshow',e=>{if(e.persisted&&H.engineReady){dirty=false;home();refresh().catch(()=>{})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('mapLayer').hidden&&!mapWindow().document.querySelector('dialog[open]'))q('mapLayer').hidden=true});
+
+H.onFail=err=>{
+ if(err.issues?.length&&!q('modal').open){
+  q('error').innerHTML=safe(err.message)+'<br>'+err.issues.slice(0,8).map(i=>safe([i.file,i.row?'row '+i.row:'',i.field,i.message].filter(Boolean).join(' · '))).join('<br>');
+  q('error').hidden=false;return true;
+ }
+ return false;
+};
+H.literature=()=>literature;
+const extra={confirmColumns,openCase,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,
+ blankTemplate:async()=>{const t=await templates();download(t.blank.filename,t.blank.text,'text/csv;charset=utf-8')},
+ exampleTemplate:async()=>{const t=await templates();download('Helios-example-'+t.example.filename,t.example.text,'text/csv;charset=utf-8')}};
+H.ready=()=>Object.assign(actions,extra);
+})();
