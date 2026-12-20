@@ -4,6 +4,27 @@ Nothing in this directory is deployed anywhere. It is the package an operator us
 machine they control. Starting a public instance, or anything that costs money, is a decision for the
 owner of the project and is not made by any script here.
 
+## What the application serves
+
+| Address | What it is | Where a researcher's records go |
+|---|---|---|
+| `/` | the research workspace: Open my data, Download template, Try a sample | nowhere. The page loads the engine into the browser, then locks its own network; files are read in the tab |
+| `/workspace/...` | the workspace's static files: the engine modules, the pinned Python runtime, the Sample Map frame, the open-source notices | served as files; the server never receives a record |
+| `/demo` | the sample tour: the built-in fictional example only | into a temporary per-visitor sandbox that expires and can be reset |
+| `/demo/sample-map` | the tour's Sample Map, on the same fictional example | the same sandbox; import, link and revise are refused |
+| `/app`, `/labs/...` | the signed-in lab workspace, when a lab is configured | the database, and only for the synthetic sample while the real-data gate is off |
+
+The workspace at `/` needs the pinned browser runtime in the image. `build_context.py --runtime DIR`
+copies it; without it the image still starts, `/readyz` reports `"workspace": false`, and `/` redirects
+to `/demo`. Fetch the runtime once, into a checkout, before building:
+
+```bash
+python3 vendor/pyodide/fetch.py
+```
+
+It downloads the files pinned in `vendor/pyodide/pins.json`, verifies every SHA-256, and refuses
+anything that does not match. The runtime is not committed.
+
 ## What runs
 
 One machine, one `docker compose` project, isolated from every other project:
@@ -64,6 +85,13 @@ a freeze, outcomes, a correction and a restart, with every answer compared again
 out from the uploaded table alone. `test_serve.py` starts the production launcher and checks that small
 responses are not delayed.
 
+`run_browser.py` also drives the workspace at `/`: it loads the page, imports a file with its own coded
+identifiers, and records every request the tab makes. The check is that nothing but the page and its
+`/workspace/...` files is ever fetched, and that no request at all leaves the tab while a case is open.
+The public check (`python -m hosted.deploy.smoke`) repeats the file-level part of this against a running
+service: every file in the manifest must match its recorded SHA-256, the frame's policy must forbid
+connections, and no address may accept a record.
+
 ## Measuring it
 
 Each command writes machine-readable results to a directory you name (the timing commands replace a
@@ -114,7 +142,11 @@ price of that one machine plus backup storage, and it cannot grow with traffic.
 1. Build and tag the image from a reviewed commit, on a build machine or the server:
 
    ```bash
-   python3 hosted/deploy/build_context.py /tmp/helios-ctx
+   python3 vendor/pyodide/fetch.py
+   ```
+
+   ```bash
+   python3 hosted/deploy/build_context.py /tmp/helios-ctx --runtime vendor/pyodide/runtime
    ```
 
    ```bash
@@ -229,10 +261,12 @@ on a separate channel that never reaches the public ranking.
 
 ## Health, readiness and monitoring
 
-- `/healthz`: the process is up. `/readyz`: the database answers, the schema matches the code and the
-  claim library is loaded. After a restart the process answers `/healthz` in about one second and
-  `/readyz` in about four on the measured machine; the first literature searches wait for the library to
-  load (about 2.4 s when ten arrive at once). Route traffic on `/readyz`, as the compose file does.
+- `/healthz`: the process is up. `/readyz`: the database answers, the schema matches the code, the
+  claim library is loaded and `"workspace"` says whether the browser runtime is in the image (`false`
+  means `/` redirects to `/demo` until the image is rebuilt with `--runtime`). After a restart the
+  process answers `/healthz` in about one second and `/readyz` in about four on the measured machine;
+  the first literature searches wait for the library to load (about 2.4 s when ten arrive at once).
+  Route traffic on `/readyz`, as the compose file does.
 - The worker container reports healthy only while its last pass is recent (`python -m hosted.worker
   alive`), so a stalled worker shows in `docker compose ps` as well as in the monitor.
 - Run the monitor from cron every five minutes. It exits non-zero and names each problem: service not
@@ -332,9 +366,39 @@ docker compose --env-file production.env run --rm ops python -m hosted.cli end-s
 Changing `HELIOS_SECRET_KEY` does not end researcher sessions: they are stored as hashes in the database
 and are not derived from that key. Use `end-sessions`.
 
-## The standalone package
+## The standalone packages
 
-For a machine that will not have this repository:
+For a machine that will not have this repository. There are two modes, and for the application alone
+the first is the one to use.
+
+### Application only (the research application, no website)
+
+```bash
+python3 hosted/deploy/make_package.py --app-only --out Helios-Studio-App-Deploy.zip
+```
+
+It unpacks to one directory and holds only what one application host needs: the image build context
+including the pinned browser runtime, `compose.yml`, `Caddyfile`, `new_env.py`,
+`production.env.example`, the public check, this guide as `OPERATIONS.md`, a `README.md` with the exact
+deploy and rollback commands, `THIRD-PARTY-NOTICES.txt`, a `VERSION` naming the source commit, a
+`MANIFEST.json` and a `SHA256SUMS` for every file. It carries no website, no four-name layout, no
+Lovable asset, no credential, no QA answer, no pilot file, no evaluation record and no model bundle.
+The marketing site is managed separately and nothing here touches it.
+
+Rehearse the unpacked directory before trusting it. From inside the extraction:
+
+```bash
+sh rehearse.sh
+```
+
+That checks every file against `SHA256SUMS`, builds the image from the context, proves the service
+refuses to start with no settings and with the real-data gate on without a review reference, generates
+settings for `localhost`, starts `db`, `app`, `worker` and `edge`, waits for health, runs the public
+check over HTTPS against the Caddy certificate, restarts the application, rolls back to the previously
+tagged image and then removes every container, volume and generated file. It reports
+`REHEARSAL: PASSED on this machine only`; it is not a public verification.
+
+### Full package (website and four names)
 
 ```bash
 python3 hosted/deploy/make_package.py --out Helios-Hosted-Deploy.zip

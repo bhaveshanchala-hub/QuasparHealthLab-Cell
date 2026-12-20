@@ -45,6 +45,8 @@ jobs:
           python -m pip install -r hosted/requirements.txt
           pg_dump --version | grep -q " 16\." || (sudo apt-get update && sudo apt-get install -y postgresql-client-16)
           echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - name: Fetch the pinned browser runtime the workspace at / is served from
+        run: python vendor/pyodide/fetch.py
       - name: Hosted workspace, tenancy and security tests
         run: python hosted/tests/test_hosted.py
       - name: Contribution, offline evaluation and promotion tests
@@ -83,6 +85,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Fetch the pinned browser runtime the image serves the workspace from
+        run: python vendor/pyodide/fetch.py
       - name: Build the image from the committed files and start the stack with one command
         run: |
           python -m pip install numpy==1.26.4 httpx==0.28.1
@@ -97,6 +101,15 @@ jobs:
           docker run --rm --entrypoint sh helios-hosted:local -c 'test -s /app/THIRD-PARTY-NOTICES.txt && test -s /app/LICENSE && grep -q "GNU LESSER GENERAL PUBLIC LICENSE" /app/THIRD-PARTY-NOTICES.txt && grep -c "^Licence: " /app/THIRD-PARTY-NOTICES.txt'
       - name: The standalone deployment package builds from the committed files and checks itself
         run: python hosted/deploy/make_package.py --out "$RUNNER_TEMP/Helios-Hosted-Deploy.zip"
+      - name: The application-only package unpacks on its own, with no website and no mismatched file
+        run: |
+          python hosted/deploy/make_package.py --app-only --out "$RUNNER_TEMP/Helios-Studio-App-Deploy.zip"
+          mkdir -p "$RUNNER_TEMP/app-only" && cd "$RUNNER_TEMP/app-only"
+          unzip -q "$RUNNER_TEMP/Helios-Studio-App-Deploy.zip"
+          cd Helios-Studio-App-Deploy
+          sha256sum -c SHA256SUMS > /dev/null
+          test ! -e website && test ! -e compose.sites.yml && test ! -e Caddyfile.sites
+          grep -q "Open my data" image-context/app/src/studio/index.html
       - name: End-to-end check over HTTP
         run: python -m hosted.deploy.smoke http://127.0.0.1:8080
       - name: Operator commands, monitor, backup and migration status inside the stack

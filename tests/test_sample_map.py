@@ -296,6 +296,8 @@ class ImportTests(StoreCase):
                          [f"{doc['map_id']}/drafts.json", f"{doc['map_id']}/map.json"])
 
 
+# Addresses named in a hosted file only to assert the server refuses them. The assertion is read as well.
+CLOSED = {("smoke.py", "/api/sample-map/import")}
 BASE = ("candidate_id,patient,specimen,gene_expressed,displayed,peptide_ifn_gamma,mhc_allele,"
         "tumor_expression,tumor_expression_units")
 CORE = (("SYNTHETIC-C01", "yes", "yes", "positive", "HLA-A01"), ("SYNTHETIC-C02", "no", "no", "negative", "HLA-A02"),
@@ -788,12 +790,20 @@ class PageTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8", errors="ignore")
                 for found in re.findall(r"""["'`]((?:/[\w{}.$-]+)*/sample-map[^"'`\s]*)""", text):
                     mentions.add(found)
+                    if (path.name, found) in CLOSED:
+                        # Named only to prove the server refuses it; the check itself is verified below.
+                        continue
                     # The tour's page and API; the frame file of the browser workspace, which is a static
                     # file with no API behind it; and the test that a lab address for it does not exist.
                     self.assertRegex(found, r"^(/api)?/demo/sample-map|^(/workspace)?/sample-map\.html$|"
                                             r"^/api/labs/\{?[^/]+\}?/sample-map$", f"{path.name}: {found}")
         self.assertIn("/demo/sample-map", mentions)
         self.assertIn("/api/demo/sample-map", mentions)
+        # The one address named outside the tour is named to show it is closed, so read that check.
+        smoke = (ROOT / "hosted" / "deploy" / "smoke.py").read_text(encoding="utf-8")
+        closed = smoke.split('"/api/sample-map/import")')[1].split("\n\n")[0]
+        self.assertIn("there is no address that accepts a record", closed)
+        self.assertIn("code in (404, 405)", closed)
         app = (ROOT / "hosted" / "app.py").read_text(encoding="utf-8")
         routes = re.findall(r"""r\("([^"]*sample-map[^"]*)",\s*(\w+)""", app)
         self.assertEqual({handler for _, handler in routes}, {"demo_map", "demo_map_page"})

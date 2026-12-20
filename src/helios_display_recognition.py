@@ -690,6 +690,11 @@ def _peptide_cell(pairs):
     value = rec.get("peptide_ifn_gamma")
     tet = rec.get("tetramer_pct")
     meas = OrderedDict([("peptide_ifn_gamma", value), ("tetramer_pct", tet)])
+    # Where the T cells came from is part of the measurement: a result from this specimen's own
+    # lymphocytes says something different from one from blood. It is carried only when every record
+    # behind this cell states the same source; records that disagree leave it unstated.
+    stated = {r.get("t_cell_source") for r, _ in pairs if r.get("t_cell_source")}
+    meas["t_cell_source"] = stated.pop() if len(stated) == 1 else None
     what = rec.get("peptide_assay") or prov0.get("peptide_assay") or f"peptide T-cell assay ({NOT_DECLARED})"
     obs = _peptide_observations(pairs)
     states = {o["state"] for o in obs}
