@@ -400,6 +400,9 @@ function activate(payload){
  catalog=[entry,...catalog.filter(other=>other.case_id!==entry.case_id)];
  drawList($('cases'));render();host.onCase?.(data);
 }
+// The bookmark in a row, in one place: the table draws a thousand of them and a click rewrites one.
+const rowMark=i=>btn('toggle',icon(shown(i)?'bookmark':'addBookmark',19),'','selectTarget',
+ `aria-label="${shown(i)?'Remove':'Add'} ${label(rows[i].id)}" title="${shown(i)?'Remove from':'Add to'} draft · ${label(rows[i].id)}" aria-pressed="${shown(i)}" data-i="${i}"`);
 function table(){
  const list=rows.map((r,i)=>[r,i]).filter(([r,i])=>{
   const missing=evidence.slice(0,3).some(([k])=>state(r.cells[k])[0]==='unk');
@@ -413,7 +416,7 @@ function table(){
  <button class="target" aria-label="View ${label(r.id)} evidence"><span class="cut">${label(r.id)}</span><small class="cut">${esc(r.allele||'')}</small></button>
  <span class="num${r.eligible?'':' weak'}"${!r.eligible&&value(r)!=null?` title="Above the ${ord.binder_threshold} ${esc(ord.scale)} confident-binder threshold"`:''}>${esc(value(r)??'—')}</span>
  ${evidence.slice(0,3).map(([k,t])=>mark(...state(r.cells[k]),t)).join('')}
- ${btn('toggle',icon(shown(i)?'bookmark':'addBookmark',19),'','selectTarget',`aria-label="${shown(i)?'Remove':'Add'} ${label(r.id)}" title="${shown(i)?'Remove from':'Add to'} draft · ${label(r.id)}" aria-pressed="${shown(i)}" data-i="${i}"`)}
+ ${rowMark(i)}
  </div>`).join('')}
  <div class="legend">${legend(list)} ${btn('basis','Details','','link')}</div>`;
 }
@@ -481,7 +484,12 @@ function render(){table();draft()}
 function toggle(i){
  const id=rows[i].id;
  if(selected.includes(id))selected=selected.filter(v=>v!==id);else selected.push(id);
- render();
+ // Rewriting every row to change one bookmark is the slowest thing a click can ask for, and at a
+ // thousand targets it is felt. Only the row that changed is rewritten. The views that select by
+ // draft membership do change which rows belong, so those are drawn again in full.
+ const one=filter==='all'&&$('table').querySelector(`.trow[data-i="${i}"] [data-act=toggle]`);
+ if(one)one.outerHTML=rowMark(i);else table();
+ draft();
 }
 function inspect(i){
  const r=rows[i];
