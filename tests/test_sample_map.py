@@ -453,6 +453,62 @@ class LinkTests(StoreCase):
         cw["extra"] = True
         self.refused(cw, "unsupported field")
 
+    def test_two_absent_hla_labels_do_not_establish_a_match(self):
+        for name, call in (("East", "yes"), ("West", "no")):
+            make_case(self.cases, "SYNTH-101-" + name, "SYNTH-" + name,
+                      (("SYNTHETIC-C77", "yes", call, "positive", ""),))
+        cw = signed(self.cases)
+        target = next(t for t in cw["targets"] if t["target"] == "SYNTHETIC-C77")
+        self.assertEqual(target["presentation"], "")
+        self.assertEqual(len(target["members"]), 2)
+        self.refused(cw, "HLA")
+        target["presentation"] = "HLA-A01"
+        self.refused(cw, "presentation context")
+
+    def test_template_must_be_reviewed_again_after_a_visible_correction(self):
+        cw = signed(self.cases)
+        original = self.link(cw)
+        chosen = ["SYNTHETIC-C01"]
+        self.assertEqual(statuses(original, chosen, 1), ["yes", "no"])
+        case = self.cases.open(self.core)
+        current = case._load_input("display.json")
+        changed = {k: current[k] for k in ("patient", "specimen", "source", "records")}
+        changed["records"][0]["displayed"] = False
+        case.import_json("display", changed, reason="Correct the fictional call")
+        old = self.maps.view(original["map_id"], self.cases)
+        self.assertEqual([row["stale"] for row in old["records"]], [True, False])
+        self.assertEqual(statuses(old, chosen, 1), ["yes", "no"])
+        self.refused(cw, "revision")
+        updated = self.link(signed(self.cases))
+        self.assertNotEqual(updated["crosswalk"]["sha256"], original["crosswalk"]["sha256"])
+        self.assertEqual(statuses(updated, chosen, 1), ["no", "no"])
+        self.assertEqual(self.maps.load(original["map_id"]), original)
+
+    def test_legacy_and_missing_revisions_cannot_create_new_maps(self):
+        cw = signed(self.cases)
+        cw["format"] = "helios-sample-map-crosswalk/1"
+        for row in cw["records"]:
+            row.pop("revision", None)
+        self.refused(cw, "template")
+        blank = signed(self.cases)
+        blank["records"][0].pop("revision", None)
+        self.refused(blank, "revision")
+        invalid = signed(self.cases)
+        invalid["records"][0]["revision"] = "0" * 64
+        self.refused(invalid, "revision")
+
+    def test_distinct_target_ids_stay_distinct_in_a_figure(self):
+        cw = signed(self.cases)
+        cw["targets"][1]["target"] = "C01"
+        doc = self.link(cw)
+        payload = {"baseline": ["SYNTHETIC-C01"], "draft": ["C01"], "modality": 1, "format": "svg"}
+        svg = self.maps.export(doc["map_id"], payload)["text"]
+        labels = [" ".join(x.text.split()) for x in ET.fromstring(svg).iter() if x.text]
+        self.assertIn("Baseline SYNTHETIC-C01", labels)
+        self.assertIn("Draft C01", labels)
+        self.assertIn("SYNTHETIC-C01", labels)
+        self.assertIn("C01", labels)
+
     def test_incompatible_records_are_refused(self):
         cw = signed(self.cases)
         cw["records"][1]["time_point"] = "after treatment"

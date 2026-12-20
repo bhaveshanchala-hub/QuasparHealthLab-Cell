@@ -269,6 +269,8 @@ const post = async (route, body) => {
     const before = JSON.stringify(await (await fetch(origin + '/api/vaccine-cases')).json());
     const template = await (await fetch(origin + '/api/sample-map/crosswalk-template')).json();
     assert.deepEqual(template.records.map(r => r.case_id).sort(), cases.slice().sort());
+    assert.equal(template.format, 'helios-sample-map-crosswalk/2');
+    template.records.forEach(r => assert.match(r.revision, /^[a-f0-9]{64}$/));
     const upload = obj => ({name: 'crosswalk.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj))});
     await p.click('#open');
     await p.setInputFiles('#crosswalk', upload(template));      // unsigned: ID text alone links nothing
@@ -285,6 +287,16 @@ const post = async (route, body) => {
     await p.setInputFiles('#crosswalk', upload(mixed));
     await p.click('#link-btn');
     await p.waitForFunction(() => document.querySelector('#link-err').textContent.includes('different time points'));
+    const outdated = JSON.parse(JSON.stringify(reviewed));
+    outdated.records[0].revision = '0'.repeat(64);
+    await p.setInputFiles('#crosswalk', upload(outdated));
+    await p.click('#link-btn');
+    await p.waitForFunction(() => document.querySelector('#link-err').textContent.includes('current case revision'));
+    const absent = JSON.parse(JSON.stringify(reviewed));
+    absent.targets[0].presentation = '';
+    await p.setInputFiles('#crosswalk', upload(absent));
+    await p.click('#link-btn');
+    await p.waitForFunction(() => document.querySelector('#link-err').textContent.includes('HLA label'));
     await p.setInputFiles('#crosswalk', upload(reviewed));
     await p.click('#link-btn');
     await p.waitForSelector('#dialog', {state: 'hidden'});
@@ -304,6 +316,19 @@ const post = async (route, body) => {
     await shot('05-linked-cases-t-cell-source-not-stated');
     assert.equal(JSON.stringify(await (await fetch(origin + '/api/vaccine-cases')).json()), before, 'Linking changed the case list');
     console.log('PASS unsigned and mixed-time crosswalks refused, reviewed crosswalk links two Studio cases read-only, unsourced T-cell results count for no specimen');
+
+    const similar = JSON.parse(JSON.stringify(reviewed));
+    similar.targets[1].target = 'C01';
+    await p.click('#open');
+    await p.setInputFiles('#crosswalk', upload(similar));
+    await p.click('#link-btn');
+    await p.waitForSelector('#dialog', {state: 'hidden'});
+    const labels = await p.locator('#matrix [data-target]').allTextContents();
+    assert.deepEqual(labels.map(t => t.trim()).slice(0,2), ['SYNTHETIC-C01','C01']);
+    await p.click('[data-target=SYNTHETIC-C01]');
+    await p.click('[data-target=C01]');
+    assert.deepEqual(await p.locator('#picks button').allTextContents(), ['SYNTHETIC-C01','C01']);
+    console.log('PASS stale and incomplete reviews refused, similar target labels stay distinct');
 
     // ---- one specimen: no statement about other sites --------------------------------------------------
     const one = JSON.parse(JSON.stringify(reviewed));
@@ -378,7 +403,7 @@ const post = async (route, body) => {
     await ready();
     assert.deepEqual(await p.evaluate(() => [doc.map_id, localStorage.length, sessionStorage.length]), ['SM-EXAMPLE', 0, 0]);
     assert.deepEqual(errors, []);
-    assert.equal(refused.length, 11, 'Nine invalid files and two crosswalks were refused, nothing else');
+    assert.equal(refused.length, 13, 'Nine invalid files and four crosswalks were refused, nothing else');
     assert.deepEqual(outside, []);
     console.log('PASS 1,000 targets x 4 specimens, no page errors, no request left this computer');
   }finally{

@@ -22,7 +22,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 FORMAT = "helios-sample-map/1"
-CROSSWALK_FORMAT = "helios-sample-map-crosswalk/1"
+CROSSWALK_FORMAT = "helios-sample-map-crosswalk/2"
 RULE_ID = "helios-sample-map-rule/1"
 RULE_TEXT = ("A specimen is Positive when at least one selected target has an admissible positive record "
              "for the chosen measurement, Negative only when every selected target has an explicit negative "
@@ -336,7 +336,8 @@ def crosswalk_template(case_store, case_ids=None):
             continue
         info = read_case(case_store.open(meta["case_id"]))
         records.append(OrderedDict([("case_id", info["case_id"]), ("patient", info["patient"]),
-                                    ("specimen", info["specimen"]), ("time_point", info["time_point"])]))
+                                    ("specimen", info["specimen"]), ("time_point", info["time_point"]),
+                                    ("revision", info["revision"])]))
         for cid, cand in info["candidates"].items():
             entry = by_target.setdefault(cid, OrderedDict([("target", cid), ("identity", ""),
                                                            ("presentation", cand["allele"]),
@@ -351,7 +352,8 @@ def crosswalk_template(case_store, case_ids=None):
         ("how_to_complete", "Give the case a label. For every target, write its molecular identity and the "
                             "HLA it is presented on, and keep only the members that are that same target. "
                             "Give every record the same time point. Then a second person signs the review. "
-                            "Rows were pre-grouped by ID text only, which is not evidence of identity."),
+                            "Keep each revision unchanged. If a case changes, download and review a fresh "
+                            "template. Rows were pre-grouped by ID text only, which is not evidence of identity."),
     ])
 
 
@@ -360,7 +362,8 @@ def link_cases(case_store, crosswalk):
     cw = _only(crosswalk, ("format", "synthetic", "case", "records", "targets", "review", "how_to_complete"),
                "the crosswalk")
     if cw.get("format") != CROSSWALK_FORMAT:
-        raise MapError(f"The crosswalk format must be {CROSSWALK_FORMAT}.")
+        raise MapError(f"The crosswalk format must be {CROSSWALK_FORMAT}. Download a new template "
+                       "and review the current cases before linking.")
     if cw.get("synthetic") is not True:
         raise MapError("This view accepts synthetic records only. The crosswalk must say synthetic: true.")
     review = _only(cw.get("review"), ("reviewer", "reviewed_on", "confirms_identity_time_point_and_assays"),
@@ -385,7 +388,7 @@ def link_cases(case_store, crosswalk):
         raise MapError("This view accepts up to 1,000 unique targets and 8 specimens.")
     infos = OrderedDict()
     for place, entry in enumerate(listed, 1):
-        _only(entry, ("case_id", "patient", "specimen", "time_point"), f"record {place}")
+        _only(entry, ("case_id", "patient", "specimen", "time_point", "revision"), f"record {place}")
         case_id = _coded(entry.get("case_id"), f"record {place} case_id")
         if case_id in infos:
             raise MapError(f"Record {place} lists a case twice. One specimen is one record.")
@@ -400,6 +403,11 @@ def link_cases(case_store, crosswalk):
         if entry.get("patient") != info["patient"] or entry.get("specimen") != info["specimen"]:
             raise MapError(f"Record {place} does not match its case: the patient and specimen codes in the "
                            "crosswalk have to be the ones stored in the case.")
+        # Use the very same visible snapshot for review and for the resulting cells. Never
+        # fingerprint raw files here, since that could reveal a change to a withheld outcome.
+        if entry.get("revision") != info["revision"]:
+            raise MapError(f"Record {place} ({case_id}) needs the current case revision. Download a "
+                           "new template and review the current cases before linking.")
         declared = entry.get("time_point") or ""
         if declared and (not isinstance(declared, str) or not OK_TEXT.fullmatch(declared)):
             raise MapError(f"Record {place} needs a short time point.")
@@ -435,9 +443,9 @@ def link_cases(case_store, crosswalk):
         if not isinstance(identity, str) or not OK_TEXT.fullmatch(identity):
             raise MapError(f"The crosswalk needs the molecular identity of {where}. A matching ID is not "
                            "evidence that two records describe the same target.")
-        presentation = entry.get("presentation") or ""
-        if presentation and (not isinstance(presentation, str) or not OK_TEXT.fullmatch(presentation)):
-            raise MapError(f"The crosswalk needs a short HLA label for {where}.")
+        presentation = entry.get("presentation")
+        if not isinstance(presentation, str) or not OK_TEXT.fullmatch(presentation):
+            raise MapError(f"The crosswalk needs an HLA label for the presentation context of {where}.")
         if (identity.lower(), presentation.lower()) in identities:
             raise MapError(f"The crosswalk is ambiguous: {where} repeats the identity and presentation of "
                            "another target.")
@@ -455,7 +463,7 @@ def link_cases(case_store, crosswalk):
                 raise MapError(f"The crosswalk is ambiguous: {where} reuses a candidate already linked to "
                                "another target.")
             used.add((case_id, cid))
-            if cand["allele"] != presentation:
+            if not cand["allele"] or cand["allele"] != presentation:
                 raise MapError(f"The presentation context of {where} differs between the crosswalk and a "
                                "linked record, or is missing in one of them.")
             info = infos[case_id]
@@ -490,7 +498,7 @@ def link_cases(case_store, crosswalk):
         "case": OrderedDict([("label", label), ("patients", sorted({i["patient"] for i in ordered}))]),
         "samples": [i["specimen"] for i in ordered], "targets": targets, "cells": cells,
         "sources": sources, "records": records,
-        "crosswalk": OrderedDict([("kind", "reviewed"), ("reviewer", reviewer),
+        "crosswalk": OrderedDict([("kind", "reviewed"), ("format", CROSSWALK_FORMAT), ("reviewer", reviewer),
                                   ("reviewed_on", reviewed_on.isoformat()),
                                   ("sha256", hashlib.sha256(json.dumps(crosswalk, sort_keys=True)
                                                             .encode("utf-8")).hexdigest())]),
@@ -661,6 +669,7 @@ class SampleMapStore:
         doc["why"] = WHY
         doc["fields"] = list(FIELDS)
         doc["titles"] = list(TITLES)
+        doc["full_labels"] = needs_full_labels(doc)
         doc["limits"] = {"draft": MAX_DRAFT, "specimens": MAX_SPECIMENS, "targets": MAX_TARGETS}
         if doc["origin"] == "example":
             doc["example"] = {"baseline": list(EXAMPLE_BASELINE), "swap": list(EXAMPLE_SWAP)}
@@ -729,6 +738,15 @@ def short(label):
     return re.sub(r"^SYNTHETIC-|^SYNTH-", "", label)
 
 
+def needs_full_labels(doc):
+    """Keep labels unique across the whole map, even when filtering or exporting a subset."""
+    for ids in (doc["samples"], doc["cells"]):
+        labels = {short(value) for value in ids}
+        if "" in labels or len(labels) != len(ids):
+            return True
+    return False
+
+
 def audit_csv(doc, baseline, draft, modality):
     """Every target in every specimen for one measurement: draft membership, the call, where it came
     from, and the rule that was applied. Search filters never change it."""
@@ -761,7 +779,8 @@ def figure_svg(doc, baseline, draft, modality):
     """A meeting figure. Every piece of text is escaped; nothing from a file reaches the markup raw."""
     rows = review(doc, baseline, draft, modality)
     selected = list(OrderedDict.fromkeys(list(baseline) + list(draft)))
-    names = lambda ids: ", ".join(short(i) for i in ids) if ids else "None"
+    display_id = str if needs_full_labels(doc) else short
+    names = lambda ids: ", ".join(display_id(i) for i in ids) if ids else "None"
     single = len(rows) == 1
     width, height = 1140, 496 + 48 * len(rows) + 51 * len(selected)
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
@@ -799,7 +818,7 @@ def figure_svg(doc, baseline, draft, modality):
     y += 38
     for row in rows:
         rect(38, y, 1064, 46, "#fafafc", 5)
-        label(50, y + 29, short(row["specimen"]), 16, 550, "#262532", "start", 190)
+        label(50, y + 29, display_id(row["specimen"]), 16, 550, "#262532", "start", 190)
         for x, side in ((250, "baseline"), (400, "draft")):
             status = row[side]["status"]
             label(x, y + 29, STATUS[status], 16, 550, "#087566" if status == "yes" else "#5e5c6b")
@@ -812,13 +831,13 @@ def figure_svg(doc, baseline, draft, modality):
     y += 28
     step = 801 / len(rows)
     for i, row in enumerate(rows):
-        label(302 + step * (i + .5), y, short(row["specimen"]), 15, 550, "#4a4857", "middle", step - 8)
+        label(302 + step * (i + .5), y, display_id(row["specimen"]), 15, 550, "#4a4857", "middle", step - 8)
     y += 10
     colours = {"yes": "#d7f3ea", "no": "#edeef3", "conflict": "#feefcf", "pooled": "#eef3fb",
                "unsourced": "#eef3fb", "withheld": "#ecebf0", "failed_qc": "#fbeaea"}
     sources = {s["index"]: s for s in doc["sources"]}
     for tid in selected:
-        label(38, y + 28, short(tid), 16, 550, "#3b3649", "start", 255)
+        label(38, y + 28, display_id(tid), 16, 550, "#3b3649", "start", 255)
         for i in range(len(rows)):
             state = cell_state(doc, tid, i, modality)
             entry = doc["cells"][tid][i]

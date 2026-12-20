@@ -119,14 +119,14 @@ listed and every target identity left empty:
 
 ```json
 {
- "format": "helios-sample-map-crosswalk/1",
+ "format": "helios-sample-map-crosswalk/2",
  "synthetic": true,
  "case": {"label": "SYNTH-101", "same_case_reviewed": true},
  "records": [
   {"case_id": "SYNTHETIC-SYNTH-101-Core", "patient": "SYNTH-101-Core", "specimen": "SYNTH-Core",
-   "time_point": "pre-treatment biopsy"},
+   "time_point": "pre-treatment biopsy", "revision": "<Core revision from the downloaded template>"},
   {"case_id": "SYNTHETIC-SYNTH-101-Node", "patient": "SYNTH-101-Node", "specimen": "SYNTH-Node",
-   "time_point": "pre-treatment biopsy"}
+   "time_point": "pre-treatment biopsy", "revision": "<Node revision from the downloaded template>"}
  ],
  "targets": [
   {"target": "SYNTHETIC-C01", "identity": "fictional target one", "presentation": "HLA-A01",
@@ -140,6 +140,16 @@ listed and every target identity left empty:
 The template groups candidates by label text only, and says so. Matching labels are not evidence that two
 records describe the same target, so the template is refused until a reviewer has written each identity
 and signed. A reviewer may equally link two candidates whose labels differ.
+
+Each downloaded record includes its visible Studio revision. The example above uses placeholders.
+Keep the downloaded revisions intact. When a case changes, download a new template and repeat the
+review. Earlier templates (version 1) cannot create new maps. Existing maps remain readable, and
+Studio flags reviews made before the template recorded revisions. This check helps catch an outdated
+file. A person can edit the file, and Helios cannot authenticate the reviewer or verify the review.
+
+Linked targets require a nonempty HLA label on every member and in the crosswalk. The separate
+synthetic CSV example still accepts a missing HLA column. When two targets or two specimens would
+share a display label, the page and SVG show full IDs throughout the map, including filtered views.
 
 Linking is refused, with nothing stored, when:
 
@@ -199,7 +209,13 @@ identifier and the start of each source's checksum. It contains only rectangles 
 
 Both are written by the server from the stored map, not from what is on screen.
 
-## Checks that were run
+## Checking reviewed links
+
+The current Sample Map tests also check absent HLA labels, visible corrections, obsolete templates
+and ambiguous display labels. The commands below still apply. A run with the pilot folder now
+includes 43 Python tests and 10 browser groups. The pilot folder contains fictional cases.
+
+## Original checks before the crosswalk update
 
 On 2026-12-19, on one 4-CPU Linux machine, from the commit that added the view. These are correctness
 checks on fictional records. **They do not measure research accuracy, predictive performance, demand,

@@ -29,7 +29,7 @@ const paths={
 function icon(name,n=17){return '<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><path d="'+paths[name]+'"/></svg>'}
 for(const i of document.querySelectorAll('[data-icon]'))i.innerHTML=icon(i.dataset.icon);
 
-const short=s=>s.replace(/^SYNTHETIC-|^SYNTH-/,'');
+const short=s=>doc?.full_labels?s:s.replace(/^SYNTHETIC-|^SYNTH-/,'');
 const list=ids=>ids.length?ids.map(short).join(', '):'None';
 const eq=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 const names={yes:'Positive',no:'Negative',open:'Unresolved',empty:'Empty'};
@@ -78,8 +78,12 @@ function install(view){
  $('lead').textContent=single()?'One specimen was sampled. See what is reported for the targets in your draft, and what is missing.':'See which specimens have a positive result for at least one target in your draft.';
  $('panel-title').textContent=single()?'This specimen':'Compare drafts';
  const stale=doc.records.filter(r=>r.stale);
- $('notice').hidden=!stale.length;
- $('notice').textContent=stale.length?'A linked case changed after this comparison was made ('+stale.map(r=>r.record_id).join(', ')+'). The map still shows the revision it was made from. Link the cases again to compare the newer records.':'';
+ const notices=[];
+ if(stale.length)notices.push('A linked case changed or is unavailable ('+stale.map(r=>r.record_id).join(', ')+'). The map still shows the revision it was made from.');
+ if(doc.origin==='studio_cases'&&!doc.crosswalk?.format)notices.push('This older review did not record which case revisions the reviewer saw.');
+ if(notices.length)notices.push('Download a new crosswalk template and review it before linking the current cases.');
+ $('notice').hidden=!notices.length;
+ $('notice').textContent=notices.join(' ');
  renderAll();
 }
 function renderAll(){
