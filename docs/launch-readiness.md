@@ -1,7 +1,9 @@
 # Helios Studio: release readiness
 
-The build this describes is commit `9f9ea91df8f289202682e2624611472a83a0f3c9` on branch
-`claude/helios-studio-release`, version `0.2.0-beta`. **Nothing has been deployed.** No provider has been
+The build this describes is branch `claude/helios-studio-release`, version `0.2.0-beta`. Every check
+below was run at commit `6843a3e0092ddf287b74930384b396ed197ac5c4`, which is also the commit the
+delivered packages were built from; the only commits after it are this document and its companions.
+**Nothing has been deployed.** No provider has been
 chosen or paid, no domain has been bought, no DNS record has been changed, and no public address exists.
 
 Read this with its two companions, which hold the numbers it summarises:
