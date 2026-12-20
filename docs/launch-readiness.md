@@ -88,13 +88,14 @@ where a line is weaker than that, it says so.
    eligible patients for the learned model against 20 of 80 for the binding baseline, +2.5 percentage
    points, a confidence interval that includes zero, the registered improvement threshold not met, and
    the binding rule kept as the default. Nothing in this release changes that, and no weights were fitted.
-6. **Eleven checks are skipped without their data.** They are named in `docs/launch-scientific-accuracy.md`.
-   They pass when the kit's pilot and revision folders are passed in, which is how they were run here;
-   on a machine without those folders they report as skipped, never as passed.
-7. **Desktop parity is partial and partly unverified.** The browser workspace and the Sample Map both have
-   What changed?; the desktop Studio's own case view does not, and the desktop `/sample-map`
-   What changed? interface was not exercised in a browser in this session. The engine beneath both is the
-   same code and is covered by `tests/test_sample_map.py`.
+6. **Six checks are skipped for want of data that is not in the repository** (eleven on a machine without
+   the kit's pilot and revision folders). They are named in `docs/launch-scientific-accuracy.md`. They
+   report as skipped, never as passed. The final full run was 84 test files, 0 failures.
+7. **Desktop parity is partial.** The desktop Sample Map's What changed? view is now driven in a browser
+   and agrees with the engine's own answer for the same revision pair
+   (`tests/browser_sample_map_changes.cjs`, 8 checks). What the desktop product still lacks is a
+   case-level What changed? in the Studio's own case view; in the browser workspace that exists. The
+   engine beneath both is the same code.
 8. **One hosted browser test cannot run against the package.** `hosted/tests/browser_hosted.cjs` needs the
    development sign-in fixture, which production settings refuse, so the lab-workspace paths are covered
    by the Python tests and not by a browser check against the packaged build.

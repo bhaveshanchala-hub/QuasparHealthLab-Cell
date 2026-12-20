@@ -8,7 +8,7 @@ amounts of evidence. A passing software test says nothing about predictive accur
 
 | Check | Result |
 |---|---|
-| Python test files in `tests/` | **84 files, every one passed**, 0 failures (11 individual tests skipped; see below) |
+| Python test files in `tests/` | **84 files, every one passed**, 0 failures (6 individual tests skipped when the kit's folders are supplied, 11 without them; see below) |
 | `tests/browser_workspace.cjs` (the real page in a browser) | **16 checks passed** |
 | `tests/browser_sample_map.cjs --pilot …` | **5 groups passed**, including both pilot cases against the coordinator's answer key |
 | `tests/browser_studio.cjs` (desktop Studio) | passed |
@@ -16,10 +16,18 @@ amounts of evidence. A passing software test says nothing about predictive accur
 | `hosted/tests/run_browser.py` | passed |
 | `tests/test_sample_map.py --revisions …` (the launch kit's own scenarios) | **both scenarios reproduce exactly**, including every row citation |
 
-**Skipped tests, named rather than counted as passes:** 5 in `test_sample_map.py`, 4 in
-`test_workspace.py`, 1 in `test_external_test.py`, 1 in `test_zhao_eval.py`. The Sample Map skips are
-the kit-gated scenarios, which need `--pilot` and `--revisions` folders; they were run separately and
-passed. The others need data or model files that are not part of the repository.
+**Skipped tests, named rather than counted as passes.** In the final run, with the kit's `--pilot` and
+`--revisions` folders supplied, 6 tests were skipped: 4 in `test_workspace.py`, 1 in
+`test_external_test.py`, 1 in `test_zhao_eval.py`. They need data or model files that are not part of
+the repository. Without those folders, 5 more are skipped in `test_sample_map.py` — the kit-gated
+scenarios — which is why the suite is run with them: all 48 of its tests then run and pass.
+
+Three browser checks were added for this release and are included above:
+`tests/browser_formats.cjs` (the same case as one CSV, as split assay tables and as JSON, plus the
+desktop engine on the same bytes — 6 checks), `hosted/tests/browser_visitors.cjs` (two visitors at once
+and clearing one — 13 checks, run against the packaged application) and
+`tests/browser_sample_map_changes.cjs` (the desktop Sample Map's What changed? view against the
+engine's own answer for the same pair — 8 checks).
 
 What this establishes: the application reads a researcher's file, shows the rows that are in it,
 names the file and row behind each value, refuses files it cannot read with an exact reason, and
