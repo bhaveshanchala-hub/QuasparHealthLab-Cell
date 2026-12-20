@@ -1,4 +1,4 @@
-// node tests/browser_workspace.cjs PYTHON [PORT] [--revisions FOLDER] [--shots FOLDER] [--video FOLDER]
+// node tests/browser_workspace.cjs PYTHON [PORT] [--base URL] [--revisions FOLDER] [--shots FOLDER] [--video FOLDER]
 //
 // The researcher's own path through the browser workspace, in a real browser, end to end: arrive,
 // take the template, open an independently generated file, read the validation summary, check the
@@ -20,9 +20,14 @@ const {chromium} = require('playwright');
 const argv = process.argv.slice(2);
 const option = name => {const i = argv.indexOf(name); return i < 0 ? null : argv.splice(i, 2)[1]};
 const revisions = option('--revisions'), shots = option('--shots'), video = option('--video');
+// --base runs the same walkthrough against an address that is already serving the build — the packaged
+// application behind its own proxy, for instance — instead of starting a preview server here. The
+// server-log check needs the preview server's own output, so against --base it is reported as not run
+// rather than quietly passed, and that address's log is to be read where it is kept.
+const base = option('--base');
 const [python = 'python', port = '8943'] = argv;
 const root = path.resolve(__dirname, '..');
-const origin = 'http://127.0.0.1:' + port;
+const origin = base ? base.replace(/\/$/, '') : 'http://127.0.0.1:' + port;
 const checks = [];
 const ok = (name, detail) => {checks.push(name); console.log('ok  ' + name + (detail ? '  — ' + detail : ''))};
 let server, browser, log = '';
@@ -69,6 +74,13 @@ const call = (rows, ids, field) => {
 };
 
 async function start() {
+  if (base) {                                       // already served: only wait for it to answer
+    for (let i = 0; i < 100; i++) {
+      try {if ((await fetch(origin + '/')).ok) return;} catch {}
+      await new Promise(r => setTimeout(r, 200));
+    }
+    throw new Error('nothing answered at ' + origin);
+  }
   server = spawn(python, ['-I', 'src/studio_bundle.py', '--serve', port], {cwd: root, stdio: ['ignore', 'pipe', 'pipe']});
   const sink = fs.createWriteStream(logFile);
   server.stdout.on('data', d => {log += d; sink.write(d)});
@@ -90,6 +102,7 @@ const stop = async () => {
     browser = await chromium.launch({headless: true});
     const context = await browser.newContext(Object.assign(
       {viewport: {width: 1440, height: 900}, acceptDownloads: true},
+      base ? {ignoreHTTPSErrors: true} : {},      // a rehearsal serves itself a private certificate
       video ? {recordVideo: {dir: video, size: {width: 1280, height: 800}}} : {}));
     const p = await context.newPage();
     p.setDefaultTimeout(30000);
@@ -395,13 +408,16 @@ const stop = async () => {
     }
 
     // ---- what the server saw -------------------------------------------------------------------------------------
-    assert.ok(!log.includes(TAG), 'an identifier from a researcher file reached the server log');
-    assert.ok(!log.includes('PT-'), 'a case code reached the server log');
+    if (!base) {
+      assert.ok(!log.includes(TAG), 'an identifier from a researcher file reached the server log');
+      assert.ok(!log.includes('PT-'), 'a case code reached the server log');
+    }
     const paths = [...new Set(sent.map(r => r.split(' ')[1]))];
     const unexpected = paths.filter(x => !(x === '/' || x.startsWith('/workspace/') || x === '/favicon.ico'));
     assert.deepEqual(unexpected, [], 'the tab asked for something besides the page and its files');
     assert.deepEqual(problems, []);
-    ok('the server log holds no identifier from any file, and the tab asked only for the page files',
+    ok(base ? 'the tab asked only for the page files (the served log is kept elsewhere and is not read here)'
+            : 'the server log holds no identifier from any file, and the tab asked only for the page files',
        paths.length + ' addresses');
 
     console.log('\nPASS ' + checks.length + ' checks on this computer. Fictional records only; nothing here ' +
