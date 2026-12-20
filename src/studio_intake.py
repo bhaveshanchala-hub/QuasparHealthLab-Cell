@@ -326,7 +326,9 @@ def inspect(files, mapping=None, declared=None):
             listed = "; ".join(f"{code} ({src}{', ' + unit if unit else ''})" for code, (src, unit) in case[key].items())
             _issue(issues, f"The files name more than one {label} code: {listed}. One import is one {label}.",
                    field=key)
-        elif not case[key] and "candidates" in tables:
+        elif not case[key] and "candidates" in tables and not any(i["field"] == key for i in issues):
+            # Quiet when the registry already said something about this field: a file covering several
+            # specimens has been explained once, and "no specimen code was found" would contradict it.
             _issue(issues, f"No {label} code was found. Add a {key} column or enter the code before opening.",
                    field=key)
     pending = [c for t in tables.values() for c in t["entry"]["columns"] if c["status"] in ("suggested", "unknown")]
@@ -360,6 +362,24 @@ def _check(table, tables, registry, case, where, counts, supplied, issues):
         value = table["head"].get(key)
         if value not in (None, ""):
             case[key].setdefault(str(value).strip(), (name, "file header"))
+    # A case is one specimen. A registry covering several of them is a different shape of table, not a file
+    # full of duplicate targets, and saying so once is the only useful answer: the same target legitimately
+    # appears under each specimen, so the duplicate messages below would name every row and explain nothing.
+    if kind == "candidates" and "specimen" in header_of:
+        apart = list(dict.fromkeys(
+            str(row.get(header_of["specimen"]) or "").strip() for _, row in table["rows"]))
+        apart = [s for s in apart if s]
+        if len(apart) > 1:
+            shown_codes = ", ".join(apart[:4]) + (", …" if len(apart) > 4 else "")
+            _issue(issues, f"This file reports {len(apart)} specimens ({shown_codes}). A case holds one "
+                           "specimen, so open one specimen at a time; to compare specimens with each other, "
+                           "use the Sample Map.", name, 1, "specimen")
+            if "patient" in header_of:       # the case code is still read, so it is not asked for again
+                for _, row in table["rows"]:
+                    code = str(row.get(header_of["patient"]) or "").strip()
+                    if code and studio.CODE.fullmatch(code):
+                        case["patient"].setdefault(code, (name, None))
+            return
     seen, units, scales = {}, OrderedDict(), set()
     reported = 0
     for number, row in table["rows"]:

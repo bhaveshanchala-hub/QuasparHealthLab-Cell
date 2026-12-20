@@ -156,6 +156,22 @@ class IntakeTests(KernelCase):
         self.assertFalse(preview["ok"])
         self.assertIn("LB-2291-T2", json.dumps(preview["issues"]))
 
+    def test_a_registry_covering_several_specimens_is_explained_once_not_row_by_row(self):
+        """The same target under four specimens is a different shape of table, not four duplicate rows."""
+        head, body = rows_of(registry())
+        many = [line.replace("LB-2291-T1", f"LB-2291-T{1 + i // len(body)}") for i in range(len(body) * 4)
+                for line in [body[i % len(body)]]]
+        preview = self.ok("POST", "/api/vaccine-cases/inspect", {"files": [file(head + "\n" + "\n".join(many))]})
+        self.assertFalse(preview["ok"])
+        errors = [i for i in preview["issues"] if i["level"] == "error"]
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("4 specimens", errors[0]["message"])
+        self.assertIn("Sample Map", errors[0]["message"])
+        for code in ("LB-2291-T1", "LB-2291-T4"):
+            self.assertIn(code, errors[0]["message"])
+        self.assertNotIn("appears twice", json.dumps(preview["issues"]))
+        self.assertEqual(preview["case"]["patient"], ["LB-2291"], "the case code was still read")
+
     def test_an_unsupported_file_is_explained_rather_than_half_read(self):
         for name, text in (("reads.fastq", "@SEQ1\nACGT\n+\n!!!!\n"),
                            ("results.xlsx", "PK\x03\x04 binary"),

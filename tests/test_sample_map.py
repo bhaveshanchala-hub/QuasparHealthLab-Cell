@@ -1,11 +1,13 @@
 """Sample Map: counting rule, synthetic imports, reviewed crosswalks, hidden data, exports and restart.
 
-    python tests/test_sample_map.py [--pilot FOLDER]
+    python tests/test_sample_map.py [--pilot FOLDER] [--revisions FOLDER]
 
 Everything here is a correctness check on fictional records. None of it measures research accuracy,
 predictive performance, demand or time saved. With --pilot, the two participant cases of the Sample Map
 kit are checked against the coordinator's answer key in that folder; the key is never stored in this
-repository, so without the option that one check is reported as skipped.
+repository, so without the option that one check is reported as skipped. With --revisions, the kit's two
+revision CSVs in that folder are compared against the outcomes its acceptance notes state, including the
+row each changed record sits on; those files are external fixtures and are never stored here either.
 """
 import csv
 import hashlib
@@ -33,6 +35,12 @@ PILOT = None
 if "--pilot" in sys.argv:
     at = sys.argv.index("--pilot")
     PILOT = Path(sys.argv[at + 1])
+    del sys.argv[at:at + 2]
+
+REVISIONS = None
+if "--revisions" in sys.argv:
+    at = sys.argv.index("--revisions")
+    REVISIONS = Path(sys.argv[at + 1])
     del sys.argv[at:at + 2]
 
 EXAMPLE = sm.example_csv()
@@ -988,6 +996,124 @@ class PilotTests(StoreCase):
                                                     ("Positive", "Positive"), ("Positive", "Positive")]))
             self.assertEqual(sum(a == "Positive" for a, _ in pairs), 3)
             self.assertEqual(sum(b == "Positive" for _, b in pairs), 3)
+
+
+@unittest.skipUnless(REVISIONS, "pass --revisions FOLDER to check the kit's two revision CSVs")
+class KitRevisionTests(StoreCase):
+    """The kit's own acceptance scenarios, read from its files rather than from anything stored here.
+
+    Scenario A holds the evidence still and changes the draft. Scenario B holds the draft still and
+    changes the evidence. Both are written to look alike: three of four specimens stay positive in each,
+    while two specimens move in opposite directions underneath that total."""
+
+    def setUp(self):
+        super().setUp()
+        self.one = (REVISIONS / "fictional-review-1.csv").read_text(encoding="utf-8")
+        self.two = (REVISIONS / "fictional-review-2.csv").read_text(encoding="utf-8")
+        self.doc = self.load(file(self.one, "fictional-review-1.csv"))
+        self.sites = {s.split("-")[-1]: i for i, s in enumerate(self.doc["samples"])}
+
+    def ids(self, *codes):
+        return [f"SYNTHETIC-{c}" for c in codes]
+
+    def rows_of(self, map_id, baseline, draft, modality):
+        return list(csv.DictReader(io.StringIO(self.maps.export(
+            map_id, {"baseline": baseline, "draft": draft, "modality": modality, "format": "csv"})["text"])))
+
+    def test_scenario_a_swapping_one_target_moves_two_specimens_and_keeps_the_total(self):
+        display = sm.FIELDS.index("displayed")
+        baseline, draft = self.ids("C06", "C02", "C19"), self.ids("C06", "C02", "C08")
+        calls = {}
+        for name, index in self.sites.items():
+            calls[name] = (sm.evaluate(self.doc, baseline, index, display)["status"],
+                           sm.evaluate(self.doc, draft, index, display)["status"])
+        self.assertEqual(calls["Core"], ("yes", "yes"))
+        self.assertEqual(calls["Margin"], ("yes", "yes"))
+        self.assertEqual(calls["Node"], ("yes", "open"))
+        self.assertEqual(calls["Liver"], ("no", "yes"))
+        self.assertEqual(sum(a == "yes" for a, _ in calls.values()), 3)
+        self.assertEqual(sum(b == "yes" for _, b in calls.values()), 3)
+        self.assertEqual(len(calls), 4)
+        # The records behind the two moves, cited by the row they sit on, header included.
+        table = self.rows_of(self.doc["map_id"], baseline, draft, display)
+        where = {(r["specimen"].split("-")[-1], r["candidate_id"]): r for r in table}
+        self.assertEqual(where[("Node", "SYNTHETIC-C19")]["source_row"], "20")
+        self.assertEqual(where[("Liver", "SYNTHETIC-C08")]["source_row"], "29")
+
+    def test_scenario_b_a_corrected_revision_moves_two_specimens_under_an_unchanged_total(self):
+        display = sm.FIELDS.index("displayed")
+        later = self.maps.revise(self.doc["map_id"],
+                                 {"files": [file(self.two, "fictional-review-2.csv")], "confirmed": True})
+        held = self.ids("C06", "C02", "C19")
+        result = self.maps.changes(later["map_id"], {"against": self.doc["map_id"], "ids": held,
+                                                     "modality": display})
+        self.assertTrue(result["comparable"], result["reasons"])
+        self.assertFalse(result["identical"])
+        moves = {c["specimen"].split("-")[-1]: (c["before"], c["after"]) for c in result["calls"]}
+        self.assertEqual(moves, {"Core": ("yes", "yes"), "Margin": ("yes", "yes"),
+                                 "Node": ("yes", "open"), "Liver": ("no", "yes")})
+        self.assertEqual(result["totals"]["before"], {"positive": 3, "of": 4})
+        self.assertEqual(result["totals"]["after"], {"positive": 3, "of": 4})
+        self.assertEqual(sorted(c["specimen"].split("-")[-1] for c in result["calls"] if c["changed"]),
+                         ["Liver", "Node"])
+        # Each changed cell is traceable to the row it moved from and the row it moved to.
+        seen = {}
+        for r in result["records"]:
+            seen[(r["specimen"].split("-")[-1], r["target"], r["measurement"])] = (
+                (r["before_source"] or {}).get("row"), (r["after_source"] or {}).get("row"))
+        self.assertEqual(seen[("Node", "SYNTHETIC-C19", "Surface display")], (20, 14))
+        self.assertEqual(seen[("Liver", "SYNTHETIC-C06", "Surface display")], (26, 8))
+        self.assertEqual(seen[("Core", "SYNTHETIC-C08", "Surface display")], (5, 29))
+        self.assertEqual(seen[("Margin", "SYNTHETIC-C02", "Tumor RNA")], (11, 23))
+        # The two records outside the held selection are reported, and marked as outside it.
+        outside = {(r["target"], r["measurement"]) for r in result["records"] if not r["in_selection"]
+                   or not r["this_measurement"]}
+        self.assertIn(("SYNTHETIC-C08", "Surface display"), outside)
+        self.assertIn(("SYNTHETIC-C02", "Tumor RNA"), outside)
+        # Nothing was overwritten: the first revision still answers exactly as it did.
+        again = sm.evaluate(self.maps.load(self.doc["map_id"]), held, self.sites["Liver"], display)
+        self.assertEqual(again["status"], "no")
+
+    def test_the_controls_a_narrower_selection_a_different_measurement_and_no_change_at_all(self):
+        display, rna = sm.FIELDS.index("displayed"), sm.FIELDS.index("gene_expressed")
+        later = self.maps.revise(self.doc["map_id"],
+                                 {"files": [file(self.two, "fictional-review-2.csv")], "confirmed": True})
+        pair = {"against": self.doc["map_id"]}
+        only_c02 = self.maps.changes(later["map_id"], dict(pair, ids=self.ids("C02"), modality=display))
+        self.assertEqual([c["specimen"] for c in only_c02["calls"] if c["changed"]], [])
+        other = self.maps.changes(later["map_id"], dict(pair, ids=self.ids("C02"), modality=rna))
+        moved = {c["specimen"].split("-")[-1]: (c["before"], c["after"]) for c in other["calls"] if c["changed"]}
+        self.assertEqual(moved, {"Margin": ("yes", "open")})
+        # A revision against itself, and a permutation of the same values, are not a scientific change.
+        itself = self.maps.changes(self.doc["map_id"], {"against": self.doc["map_id"],
+                                                         "ids": self.ids("C06", "C02", "C19"), "modality": display})
+        self.assertTrue(itself["identical"])
+        lines = self.one.strip().splitlines()
+        shuffled = "\n".join([lines[0]] + list(reversed(lines[1:]))) + "\n"
+        fresh = self.load(file(self.one, "fictional-review-1.csv"))
+        same = self.maps.revise(fresh["map_id"], {"files": [file(shuffled, "fictional-review-1-reordered.csv")],
+                                                  "confirmed": True})
+        permuted = self.maps.changes(same["map_id"], {"against": fresh["map_id"],
+                                                      "ids": self.ids("C06", "C02", "C19"), "modality": display})
+        self.assertEqual([r for r in permuted["records"]], [])
+        self.assertTrue(permuted["identical"])
+        self.assertEqual([c["changed"] for c in permuted["calls"]], [False] * 4)
+
+    def test_two_saved_comparisons_are_flagged_by_whether_the_correction_reaches_them(self):
+        display = sm.FIELDS.index("displayed")
+        self.maps.save_draft(self.doc["map_id"], {"baseline": self.ids("C06", "C02", "C19"),
+                                                  "draft": self.ids("C06", "C02", "C08"),
+                                                  "modality": display, "revision": 0, "name": "Held selection"})
+        self.maps.save_draft(self.doc["map_id"], {"baseline": self.ids("C13"), "draft": self.ids("C21"),
+                                                  "modality": display, "revision": 1, "name": "Untouched"})
+        later = self.maps.revise(self.doc["map_id"],
+                                 {"files": [file(self.two, "fictional-review-2.csv")], "confirmed": True})
+        result = self.maps.changes(later["map_id"], {"against": self.doc["map_id"],
+                                                     "ids": self.ids("C06", "C02", "C19"), "modality": display})
+        flagged = {entry["name"]: entry for entry in result["saved"]}
+        self.assertEqual(sorted(flagged), ["Held selection", "Untouched"])
+        self.assertTrue(flagged["Held selection"]["needs_review"], flagged["Held selection"])
+        self.assertFalse(flagged["Untouched"]["needs_review"], flagged["Untouched"])
 
 
 if __name__ == "__main__":

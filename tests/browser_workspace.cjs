@@ -368,32 +368,30 @@ const stop = async () => {
     await p.setViewportSize({width: 1440, height: 900});
     ok('the home screen fits a phone and every control has an accessible name');
 
-    // ---- the kit's independent revision pair, when it is given ---------------------------------------------------
+    // ---- the kit's own multi-specimen fixtures, when they are given ---------------------------------------------
+    // These two CSVs report four specimens of one fictional case: that is a Sample Map comparison, not a
+    // Studio case, and the workspace has to say so rather than read part of the file. The scientific
+    // outcomes of the pair are checked against the kit's stated results in tests/test_sample_map.py
+    // --revisions, which compares them through the same engine this tab runs.
     if (revisions) {
       const one = fs.readFileSync(path.join(revisions, 'fictional-review-1.csv'), 'utf8');
-      const two = fs.readFileSync(path.join(revisions, 'fictional-review-2.csv'), 'utf8');
+      const specimens = [...new Set(one.trim().split('\n').slice(1).map(l => l.split(',')[2]))];
+      assert.ok(specimens.length > 1, 'the kit fixture is the multi-specimen one');
       await p.goto(origin + '/', {waitUntil: 'load'});
       await p.waitForFunction(() => window.HELIOS_HOST && window.HELIOS_HOST.engineReady, null, {timeout: 180000});
       await p.setInputFiles('#upload', give(one, 'fictional-review-1.csv'));
       await dialog().waitFor();
-      await p.check('#pv-agree');
-      await act('openCase');
-      await p.locator('#case:not([hidden]) .trow').first().waitFor();
-      await act('home');
-      await p.locator('#starters').waitFor();
-      await p.setInputFiles('#upload', give(two, 'fictional-review-2.csv'));
-      await dialog().waitFor();
-      await p.check('#pv-agree').catch(() => {});
-      await act('openCase');
-      await p.locator('#case:not([hidden]) .trow').first().waitFor();
-      await act('whatChanged');
-      await dialog().waitFor();
-      const said = await dialog().innerText();
-      assert.match(said, /fictional-review-1\.csv/);
-      assert.match(said, /fictional-review-2\.csv/);
+      const said = await p.innerText('#content');
+      assert.match(said, new RegExp(specimens.length + ' specimens'));
+      assert.match(said, /Sample Map/);
+      for (const code of [specimens[0], specimens[specimens.length - 1]]) assert.ok(said.includes(code), code);
+      assert.doesNotMatch(said, /appears twice/, 'it is one explanation, not a duplicate for every row');
+      assert.ok(await p.locator('[data-act=openCase]:visible').first().isDisabled(),
+               'the file cannot be opened as a case');
       await shot('15-kit-pair');
       await act('close');
-      ok('the independently supplied revision pair compares in the browser with both files cited');
+      ok('a file covering four specimens is explained once and points at the Sample Map',
+         specimens.join(', '));
     }
 
     // ---- what the server saw -------------------------------------------------------------------------------------
