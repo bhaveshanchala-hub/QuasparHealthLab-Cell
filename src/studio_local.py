@@ -1,0 +1,553 @@
+"""The local research workspace: the desktop engine behind one entry point.
+
+This is what a browser worker runs. Files a researcher opens are read by ``studio_intake`` and built into a
+case by ``qhl_studio.ingest``, the same importer the desktop product uses, against a folder that exists only
+in the worker's memory. Nothing here opens a network connection, and nothing is written anywhere the
+researcher did not ask for: a project leaves the worker only as the text of a file they chose to save.
+
+One case is one coded case and one specimen. Opening corrected files for the same codes adds an evidence
+revision next to the earlier one; an earlier revision is never rewritten, so two revisions can be compared.
+"""
+import hashlib
+import json
+import re
+import shutil
+from collections import OrderedDict
+from datetime import datetime, timezone
+from pathlib import Path
+
+import qhl_studio as studio
+import sample_map as smap
+import studio_drafts
+import studio_intake as intake
+import vaccine_case as vc
+
+PROJECT_FORMAT = "helios-studio-project/1"
+MAX_PROJECT_BYTES = 120_000_000
+MAX_CASES = 24
+MAX_REVISIONS = 12
+VALUE_FIELDS = OrderedDict([("binding_nm", ("Predicted binding (nM)", "predicted_binding_nm")),
+                            ("binding_rank", ("Predicted binding (%Rank)", "predicted_binding_rank")),
+                            ("expression", ("Tumor expression", "tumor_expression")),
+                            ("expression_units", ("Expression units", "tumor_expression_units")),
+                            ("allele", ("HLA label", "mhc_allele"))])
+
+
+class Refused(ValueError):
+    """A refusal the researcher can act on. May carry the row-level findings of the preview."""
+
+    def __init__(self, message, **extra):
+        super().__init__(message)
+        self.extra = extra
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _write(path, obj):
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj), encoding="utf-8")
+    tmp.replace(path)
+
+
+class Shelf:
+    """The cases of one workspace, by key. One folder per evidence revision."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.path = self.root / "index.json"
+
+    def index(self):
+        if not self.path.exists():
+            return OrderedDict()
+        return json.loads(self.path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
+
+    def entry(self, key):
+        entry = self.index().get(key) if isinstance(key, str) else None
+        if entry is None:
+            raise Refused("That case is not in this workspace.")
+        return entry
+
+    def store(self, key, n):
+        return vc.VaccineCaseStore(self.root / key / f"r{n}")
+
+    def case(self, key, n=None):
+        entry = self.entry(key)
+        n = len(entry["revisions"]) if n is None else n
+        if type(n) is not int or not 1 <= n <= len(entry["revisions"]):
+            raise Refused("That evidence revision is not in this workspace.")
+        store = self.store(key, n)
+        return store.open(store.list()[0]["case_id"]), entry, n
+
+    def payload(self, key, n):
+        return json.loads((self.root / key / f"r{n}.json").read_text(encoding="utf-8"))
+
+    # What the Sample Map needs from a case store: the latest revision of each case, under its key.
+    def list(self):
+        out = []
+        for key, entry in self.index().items():
+            last = entry["revisions"][-1]
+            out.append(OrderedDict([
+                ("case_id", key), ("patient", entry["patient"]), ("specimen", entry["specimen"]),
+                ("title", entry["title"]), ("tumour_type", entry.get("tumour_type", "")),
+                ("origin", "coded"), ("synthetic", entry["synthetic"]), ("created", entry["created"]),
+                ("revisions", len(entry["revisions"])), ("targets", last["targets"]),
+                ("updated", last["imported"])]))
+        return out
+
+    def open(self, key):
+        return self.case(key)[0]
+
+
+class Kernel:
+    def __init__(self, root):
+        self.root = Path(root)
+        self.reset()
+
+    def reset(self):
+        """Forget everything. The folder lives in memory; removing it leaves nothing behind."""
+        if self.root.exists():
+            shutil.rmtree(self.root)
+        self.root.mkdir(parents=True)
+        self.shelf = Shelf(self.root / "cases")
+        self.maps = smap.SampleMapStore(self.root / "sample-maps", data=smap.RESEARCH)
+        return {"cleared": True}
+
+    # ------------------------------------------------------------------------------------- one door
+    def handle(self, method, path, payload=None):
+        """(status, body) for one request, in the shape the local desktop server answers with."""
+        try:
+            return 200, self._route(method, path.split("?")[0], path.partition("?")[2], payload)
+        except Refused as error:
+            return 409, dict({"error": str(error)}, **error.extra)
+        except (vc.CaseError, smap.MapError) as error:
+            return 409, {"error": str(error)}
+        except Exception:
+            # No detail: a parser message could repeat part of a file.
+            return 400, {"error": "Could not read the request."}
+
+    def call(self, text):
+        request = json.loads(text)
+        status, body = self.handle(request.get("method", "GET"), request["path"], request.get("body"))
+        return json.dumps({"status": status, "body": body}, default=str)
+
+    def _route(self, method, path, query, payload):
+        parts = [p for p in path.split("/") if p]
+        if parts[:2] == ["api", "vaccine-cases"]:
+            return self._cases(method, parts[2:], query, payload)
+        if parts[:2] == ["api", "sample-map"]:
+            return self._sample_map(method, parts[2:], payload)
+        if parts[:2] == ["api", "project"] and method == "POST":
+            if parts[2:] == ["save"]:
+                return self.save_project()
+            if parts[2:] == ["open"]:
+                return self.open_project(payload)
+            if parts[2:] == ["clear"]:
+                return self.reset()
+        raise Refused("Not found")
+
+    # ------------------------------------------------------------------------------------- cases
+    def _cases(self, method, parts, query, payload):
+        if method == "GET":
+            if not parts:
+                return {"cases": self.shelf.list()}
+            if parts == ["templates"]:
+                return intake.templates()
+            if len(parts) == 2 and parts[1] == "studio":
+                found = re.fullmatch(r"rev=(\d+)", query or "")
+                return self.load(parts[0], int(found.group(1)) if found else None)
+            raise Refused("Not found")
+        if not isinstance(payload, dict):
+            raise Refused("Expected a request object.")
+        if parts == ["inspect"]:
+            return self.inspect(payload)
+        if parts == ["studio-import"]:
+            return self.import_case(payload)
+        if parts == ["open-demo"]:
+            raise Refused("The fictional sample opens in its own tour, apart from your records.")
+        if len(parts) == 2:
+            key, action = parts
+            if action == "studio-drafts":
+                case, entry, n = self.shelf.case(key)
+                return studio_drafts.save(case, payload)
+            if action == "studio-ask":
+                return self.ask(key, payload)
+            if action == "changes":
+                return self.case_changes(key, payload)
+            if action == "export":
+                return self.case_export(key, payload)
+            if action == "remove":
+                return self.remove_case(key)
+        raise Refused("Not found")
+
+    def inspect(self, payload):
+        preview = intake.inspect(payload.get("files"), payload.get("mapping"), self._declared(payload))
+        preview.pop("where", None)
+        codes = preview.get("case") or {}
+        if len(codes.get("patient", [])) == 1 and len(codes.get("specimen", [])) == 1:
+            key = self._key_of(codes["patient"][0], codes["specimen"][0])
+            if key:
+                entry = self.shelf.entry(key)
+                preview["existing"] = OrderedDict([("key", key), ("title", entry["title"]),
+                                                   ("revisions", len(entry["revisions"]))])
+        return preview
+
+    @staticmethod
+    def _declared(payload):
+        return {k: payload.get(k) for k in ("patient", "specimen", "kinds") if payload.get(k)}
+
+    def _key_of(self, patient, specimen):
+        for key, entry in self.shelf.index().items():
+            if (entry["patient"], entry["specimen"]) == (patient, specimen):
+                return key
+        return None
+
+    def import_case(self, payload, fixed=None):
+        """Open checked files as a new case, or as a later evidence revision of one that is open. Either the
+        whole import succeeds or the workspace is exactly as it was."""
+        files, mapping, declared = payload.get("files"), payload.get("mapping"), self._declared(payload)
+        preview = intake.inspect(files, mapping, declared)
+        if not preview["ok"]:
+            first = next((i["message"] for i in preview["issues"] if i["level"] == "error"),
+                         "Confirm what each column is before opening the files.")
+            preview.pop("where", None)
+            raise Refused(first, preview=preview)
+        prepared = intake.mapped(files, mapping, declared)
+        patient, specimen = preview["case"]["patient"][0], preview["case"]["specimen"][0]
+        index = self.shelf.index()
+        key = self._key_of(patient, specimen)
+        revise = payload.get("revise")
+        if revise and revise != key:
+            entry = self.shelf.entry(revise)
+            raise Refused(f"These files name case {patient} and specimen {specimen}. The open case is "
+                          f"{entry['patient']} and {entry['specimen']}. A revision has to carry the same codes.")
+        if key and not revise:
+            raise Refused(f"A case with case code {patient} and specimen code {specimen} is already open. "
+                          "To compare corrected records with it, use Add revised data on that case.",
+                          existing=key)
+        fingerprint = hashlib.sha256(json.dumps(
+            [[f["name"], f["kind"], f["sha256"], f["columns"]] for f in prepared["record"]],
+            sort_keys=True).encode("utf-8")).hexdigest()
+        if key is None:
+            if len(index) >= MAX_CASES:
+                raise Refused(f"This workspace holds up to {MAX_CASES} cases. Save the project and clear the "
+                              "workspace, or remove a case, before opening another.")
+            key = fixed or f"{patient}.{specimen}"
+            if key in index or not smap.OK_CODE.fullmatch(key):
+                key = "K" + str(1 + max([int(k[1:]) for k in index if re.fullmatch(r"K\d+", k)] or [0]))
+            entry = OrderedDict([("patient", patient), ("specimen", specimen), ("title", patient),
+                                 ("tumour_type", ""), ("synthetic", False), ("created", _now()),
+                                 ("revisions", [])])
+        else:
+            entry = index[key]
+            if len(entry["revisions"]) >= MAX_REVISIONS:
+                raise Refused(f"A case keeps up to {MAX_REVISIONS} evidence revisions.")
+            if entry["revisions"][-1]["fingerprint"] == fingerprint:
+                raise Refused("These files are identical to the current evidence revision. Nothing was added.")
+        n = len(entry["revisions"]) + 1
+        folder = self.shelf.root / key
+        staged = folder / f"r{n}.staged"
+        if staged.exists():
+            shutil.rmtree(staged)
+        staged.mkdir(parents=True)
+        try:
+            result = studio.ingest(vc.VaccineCaseStore(staged), {
+                "files": prepared["files"], "patient": patient, "specimen": specimen,
+                "tumour_type": payload.get("tumour_type"), "title": payload.get("title"),
+                "study_mode": "blinded", "synthetic": False})
+            data = studio_drafts.present(result)
+            meta = data["view"]["meta"]
+            revision = OrderedDict([
+                ("n", n), ("imported", payload.get("_imported") or _now()), ("basis", data["basis"]),
+                ("fingerprint", fingerprint), ("targets", len(data["rows"])), ("files", prepared["record"])])
+            (folder / f"r{n}.json").write_text(json.dumps({
+                "files": [{"name": f["name"], "text": f["text"], "kind": p["kind"]}
+                          for f, p in zip(files, prepared["record"])],
+                "mapping": mapping or {}, "declared": declared, "title": payload.get("title"),
+                "tumour_type": payload.get("tumour_type"),
+                "where": preview["where"]}), encoding="utf-8")
+            staged.rename(folder / f"r{n}")
+        except Exception:
+            shutil.rmtree(staged, ignore_errors=True)
+            (folder / f"r{n}.json").unlink(missing_ok=True)
+            if not entry["revisions"] and folder.exists():
+                shutil.rmtree(folder, ignore_errors=True)
+            raise
+        entry["revisions"].append(revision)
+        entry.update(title=meta.get("title") or patient, tumour_type=meta.get("tumour_type") or "",
+                     synthetic=bool(meta.get("synthetic")))
+        index[key] = entry
+        _write(self.shelf.path, index)
+        return self.load(key)
+
+    def load(self, key, n=None):
+        case, entry, n = self.shelf.case(key, n)
+        data = studio_drafts.load(case)
+        stored = self.shelf.payload(key, n)
+        data["local"] = OrderedDict([
+            ("key", key), ("revision", n), ("latest", n == len(entry["revisions"])),
+            ("revisions", [OrderedDict((k, r[k]) for k in ("n", "imported", "basis", "targets", "files"))
+                           for r in entry["revisions"]]),
+            ("where", stored["where"]),
+            ("data", smap.SYNTHETIC if entry["synthetic"] else smap.RESEARCH),
+            ("data_label", "Synthetic IDs" if entry["synthetic"] else smap.DATA_LABELS[smap.RESEARCH]),
+            ("drafts_by_revision", [len(self._drafts(key, r["n"])) for r in entry["revisions"]]),
+        ])
+        return data
+
+    def _drafts(self, key, n):
+        path = self.shelf.case(key, n)[0].dir / "studio-drafts.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+
+    def ask(self, key, payload):
+        """Literature and case-record questions. The library is part of the page; nothing is looked up
+        anywhere else, and a question never carries case contents out of the worker."""
+        import studio_research
+        case = self.shelf.open(key)
+        view, ids = {}, None
+        if payload.get("kind") == "gaps":
+            view = case.view()
+            ids = payload.get("ids", [])
+            known = {row["candidate_id"] for row in view["matrix"]["candidates"]}
+            if (not isinstance(ids, list) or len(ids) > len(known) or len(set(ids)) != len(ids)
+                    or any(not isinstance(i, str) or i not in known for i in ids)):
+                raise Refused("Choose each target at most once from this case.")
+        return studio_research.ask(view, payload.get("kind"), question=payload.get("question"), ids=ids)
+
+    def remove_case(self, key):
+        index = self.shelf.index()
+        self.shelf.entry(key)
+        for meta in self.maps.list():
+            if any(r["record_id"] == key for r in self.maps.load(meta["map_id"])["records"]):
+                raise Refused("A Sample Map links this case. Clear the workspace to remove everything.")
+        shutil.rmtree(self.shelf.root / key)
+        del index[key]
+        _write(self.shelf.path, index)
+        return {"removed": key, "cases": self.shelf.list()}
+
+    # ------------------------------------------------------------------------------------- what changed?
+    def _locate(self, key, n):
+        where = self.shelf.payload(key, n)["where"]
+        return lambda cid: [where.get(cid, {}).get(field) for field in smap.FIELDS]
+
+    def _document(self, key, n):
+        """One evidence revision of a case as a one-specimen map, so the same rule compares revisions."""
+        case, entry, n = self.shelf.case(key, n)
+        info = smap.read_case(case, key)
+        return smap.case_document(info, n, entry["revisions"][n - 1]["imported"], self._locate(key, n))
+
+    def case_changes(self, key, payload):
+        entry = self.shelf.entry(key)
+        last = len(entry["revisions"])
+        if last < 2:
+            raise Refused("This case has one evidence revision. Add revised data to see what changed.")
+        first, second = payload.get("from", last - 1), payload.get("to", last)
+        if type(first) is not int or type(second) is not int:
+            raise Refused("Choose two evidence revisions.")
+        first, second = sorted((first, second))
+        before, after = self._document(key, first), self._document(key, second)
+        ids = payload.get("ids", [])
+        out = OrderedDict([("key", key), ("from", first), ("to", second), ("selection", ids)])
+        out["measurements"] = [smap.changes(before, after, ids, m) for m in range(len(smap.FIELDS))]
+        # Values that are not yes/no calls: binding, expression, units and HLA labels.
+        rows = [{r["id"]: r for r in studio_drafts.load(self.shelf.case(key, n)[0])["rows"]} for n in (first, second)]
+        where = [self.shelf.payload(key, n)["where"] for n in (first, second)]
+        values = []
+        for cid in list(rows[1]) + [c for c in rows[0] if c not in rows[1]]:
+            for name, (title, field) in VALUE_FIELDS.items():
+                a, b = (rows[0].get(cid) or {}).get(name), (rows[1].get(cid) or {}).get(name)
+                if a in ("", None) and b in ("", None) or a == b:
+                    continue
+                kind = ("removed" if cid not in rows[1] else "added" if cid not in rows[0] else
+                        "supplied" if a in ("", None) else "withdrawn" if b in ("", None) else "corrected")
+                values.append(OrderedDict([
+                    ("target", cid), ("field", field), ("title", title), ("before", a), ("after", b),
+                    ("kind", kind), ("in_selection", cid in ids),
+                    ("before_source", where[0].get(cid, {}).get(field)),
+                    ("after_source", where[1].get(cid, {}).get(field))]))
+        out["values"] = values
+        saved = []
+        for n in (first, second):
+            for draft in self._drafts(key, n):
+                moved = [smap.TITLES[m] for m in range(len(smap.FIELDS))
+                         if smap.evaluate(before, [i for i in draft["ids"] if i in before["cells"]], 0, m)["status"]
+                         != smap.evaluate(after, [i for i in draft["ids"] if i in after["cells"]], 0, m)["status"]]
+                gone = [i for i in draft["ids"] if i not in after["cells"]]
+                touched = [v["target"] for v in values if v["target"] in draft["ids"]]
+                needs = bool(moved or gone or touched)
+                saved.append(OrderedDict([
+                    ("revision", n), ("draft", draft["revision"]), ("name", draft["name"]),
+                    ("needs_review", needs), ("measurements", moved), ("missing_targets", gone),
+                    ("reason", "; ".join(filter(None, [
+                        "Calls changed for " + ", ".join(moved) if moved else "",
+                        "No longer in the records: " + ", ".join(gone) if gone else "",
+                        "Values changed for " + ", ".join(sorted(set(touched))) if touched else ""])) + "."
+                     if needs else "Its evidence is the same in both revisions.")]))
+        out["saved"] = saved
+        calls = sum(len(m["records"]) for m in out["measurements"][:1]) if out["measurements"] else 0
+        out["identical"] = bool(out["measurements"]) and out["measurements"][0]["identical"] and not values
+        out["records_changed"], out["values_changed"] = calls, len(values)
+        return out
+
+    def case_export(self, key, payload):
+        kind = payload.get("format")
+        case, entry, n = self.shelf.case(key, payload.get("revision"))
+        label = "synthetic" if entry["synthetic"] else "research"
+        if kind == "changes":
+            result = self.case_changes(key, payload)
+            before, after = self._document(key, result["from"]), self._document(key, result["to"])
+            modality = smap._modality(payload.get("modality", 1))
+            text = smap.changes_csv(before, after, result["measurements"][modality])
+            if result["values"]:
+                import csv
+                import io
+                out = io.StringIO()
+                writer = csv.writer(out, lineterminator="\r\n")
+                writer.writerow(["comparison", "data", "patient", "row_type", "candidate_id", "in_selection",
+                                 "field", "value_before", "value_after", "change", "before_file", "before_row",
+                                 "after_file", "after_row", "before_revision", "after_revision"])
+                for v in result["values"]:
+                    a, b = v["before_source"] or {}, v["after_source"] or {}
+                    writer.writerow([smap._safe(x) for x in (
+                        "What changed?", smap.DATA_LABELS[smap.data_of(after)], entry["patient"], "value",
+                        v["target"], "true" if v["in_selection"] else "false", v["field"],
+                        "" if v["before"] is None else v["before"], "" if v["after"] is None else v["after"],
+                        smap.CHANGE_KINDS[v["kind"]], a.get("file", ""), a.get("row", ""), b.get("file", ""),
+                        b.get("row", ""), result["from"], result["to"])])
+                text += "\r\n" + out.getvalue()
+            return {"filename": f"Helios-{label}-what-changed-{key}-r{result['from']}-r{result['to']}.csv",
+                    "mime": "text/csv", "text": text}
+        raise Refused("Choose what to export.")
+
+    # ------------------------------------------------------------------------------------- sample map
+    def _sample_map(self, method, parts, payload):
+        maps, cases = self.maps, self.shelf
+        locate = lambda key, cid: self._locate(key, len(cases.entry(key)["revisions"]))(cid)
+        if method == "GET":
+            if not parts:
+                return {"maps": maps.list(), "linkable_cases": smap.eligible_cases(cases, smap.RESEARCH),
+                        "data": smap.RESEARCH}
+            if parts == ["crosswalk-template"]:
+                return smap.crosswalk_template(cases, data=smap.RESEARCH)
+            if len(parts) == 1:
+                return maps.view(parts[0], cases)
+            raise Refused("Not found")
+        if parts == ["link"]:
+            return maps.view(maps.link(cases, payload, locate)["map_id"], cases)
+        if parts in (["example"], ["import"], ["example-revision"]):
+            raise smap.MapError(smap.REVIEWED_RESEARCH)
+        if len(parts) == 2:
+            map_id, action = parts
+            if action == "drafts":
+                return maps.save_draft(map_id, payload)
+            if action == "export":
+                return maps.export(map_id, payload)
+            if action == "changes":
+                return maps.changes(map_id, payload)
+            if action == "revise":
+                return maps.view(maps.revise(map_id, payload, cases, locate)["map_id"], cases)
+        raise Refused("Not found")
+
+    # ------------------------------------------------------------------------------------- project file
+    def save_project(self):
+        """Everything in the workspace as one file the researcher keeps. It holds the records they opened."""
+        cases = []
+        for key, entry in self.shelf.index().items():
+            revisions = []
+            for r in entry["revisions"]:
+                stored = self.shelf.payload(key, r["n"])
+                revisions.append(OrderedDict([
+                    ("n", r["n"]), ("imported", r["imported"]), ("basis", r["basis"]),
+                    ("files", stored["files"]), ("mapping", stored["mapping"]),
+                    ("declared", stored["declared"]), ("title", stored.get("title")),
+                    ("tumour_type", stored.get("tumour_type")), ("drafts", self._drafts(key, r["n"]))]))
+            cases.append(OrderedDict([("key", key), ("created", entry["created"]), ("revisions", revisions)]))
+        maps = [OrderedDict([("map", self.maps.load(m["map_id"])), ("drafts", self.maps.drafts(m["map_id"]))])
+                for m in sorted(self.maps.list(), key=lambda m: m["created"])]
+        if not cases:
+            raise Refused("There is nothing to save yet. Open your data first.")
+        body = OrderedDict([
+            ("format", PROJECT_FORMAT), ("saved", _now()), ("application", "Helios Studio"),
+            ("notice", "This file contains the research records you opened in Helios Studio and the drafts "
+                       "you saved. Helios did not send it anywhere. Store it as you would store the records."),
+            ("cases", cases), ("maps", maps)])
+        text = json.dumps(body, indent=1)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
+        return {"filename": f"Helios-project-{stamp}.helios.json", "mime": "application/json", "text": text,
+                "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                "cases": len(cases), "maps": len(maps)}
+
+    def open_project(self, payload):
+        """Rebuild a saved workspace by running every stored file through the importer again. A project
+        that no longer reproduces its own evidence is refused and the workspace is left empty."""
+        text = payload.get("text") if isinstance(payload, dict) else None
+        if not isinstance(text, str) or len(text) > MAX_PROJECT_BYTES:
+            raise Refused("Choose a Helios project file.")
+        if self.shelf.index():
+            raise Refused("Save or clear the open workspace before reopening a project.")
+        try:
+            body = json.loads(text)
+        except ValueError:
+            raise Refused("This is not a Helios project file.") from None
+        if not isinstance(body, dict) or body.get("format") != PROJECT_FORMAT:
+            raise Refused("This is not a Helios project file, or it was made by a version this one cannot read.")
+        try:
+            for item in body.get("cases") or []:
+                key = item["key"]
+                if not isinstance(key, str) or not smap.OK_CODE.fullmatch(key):
+                    raise Refused("The project names a case in a way this version does not accept.")
+                for r in item["revisions"]:
+                    data = self.import_case({
+                        "files": r["files"], "mapping": r.get("mapping"), "title": r.get("title"),
+                        "tumour_type": r.get("tumour_type"), "revise": key if r["n"] > 1 else None,
+                        "kinds": {f["name"]: f.get("kind") for f in r["files"]},
+                        "_imported": r.get("imported"), **(r.get("declared") or {})}, fixed=key)
+                    if data["local"]["key"] != key or data["basis"] != r.get("basis"):
+                        raise Refused("A case in this project no longer matches the evidence it was saved "
+                                      "with. The file was changed outside Helios or made by another version.")
+                    drafts = r.get("drafts") or []
+                    known = {row["id"] for row in data["rows"]}
+                    for place, draft in enumerate(drafts, 1):
+                        if (not isinstance(draft, dict) or draft.get("basis") != data["basis"]
+                                or draft.get("revision") != place or not isinstance(draft.get("ids"), list)
+                                or any(i not in known for i in draft["ids"])
+                                or not isinstance(draft.get("name"), str) or len(draft["name"]) > 80
+                                or not isinstance(draft.get("note", ""), str) or len(draft.get("note", "")) > 1500):
+                            raise Refused("A saved draft in this project does not match its case.")
+                    if drafts:
+                        case = self.shelf.case(key, r["n"])[0]
+                        _write(case.dir / "studio-drafts.json", [
+                            {k: d.get(k, "") for k in ("ids", "name", "note", "basis", "revision", "saved")}
+                            for d in drafts])
+            bases = {r["basis"] for e in self.shelf.index().values() for r in e["revisions"]}
+            for item in body.get("maps") or []:
+                doc, drafts = item["map"], item.get("drafts") or []
+                map_id = doc.get("map_id")
+                folder = self.maps._dir(map_id)
+                if folder.exists() or smap.data_of(doc) != smap.RESEARCH or doc.get("origin") != "studio_cases":
+                    raise Refused("A Sample Map in this project is not one this workspace can hold.")
+                folder.mkdir(parents=True)
+                smap._write(folder / "map.json", doc)
+                loaded = self.maps.load(map_id)  # refuses a map whose contents do not match its digest
+                if any(r["revision"] not in bases for r in loaded["records"]):
+                    raise Refused("A Sample Map in this project links a case revision the project does not hold.")
+                for place, draft in enumerate(drafts, 1):
+                    smap._selection(loaded, draft.get("baseline"), "baseline")
+                    smap._selection(loaded, draft.get("draft"), "draft")
+                    smap._modality(draft.get("modality"))
+                    if draft.get("revision") != place or draft.get("map_digest") != loaded["digest"]:
+                        raise Refused("A saved comparison in this project does not match its map.")
+                smap._write(folder / "drafts.json", drafts)
+        except Refused:
+            self.reset()
+            raise
+        except smap.MapError as error:
+            self.reset()
+            raise Refused(str(error)) from None
+        except Exception:
+            self.reset()
+            raise Refused("This project file could not be reopened. Nothing was opened.") from None
+        return {"opened": True, "cases": self.shelf.list(), "maps": self.maps.list(),
+                "saved": body.get("saved")}

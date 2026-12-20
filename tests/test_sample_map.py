@@ -538,8 +538,8 @@ class LinkTests(StoreCase):
         self.refused(signed(self.cases), "different units")
         real = sm.read_case
 
-        def other_assay(case):
-            info = real(case)
+        def other_assay(case, *names):
+            info = real(case, *names)
             if info["specimen"] == "SYNTH-Node":
                 for cand in info["candidates"].values():
                     cand["assays"][1] = "another display assay"
@@ -576,8 +576,12 @@ class LinkTests(StoreCase):
         plain, hidden = build(False), build(True)
         for a, b in zip(plain, hidden):
             if isinstance(a, dict):
-                keep = lambda d: {k: v for k, v in d.items() if k not in ("map_id", "created", "digest", "drafts")}
+                # The list of revisions repeats the map's own ID, date and digest; compare its shape.
+                keep = lambda d: {k: v for k, v in d.items()
+                                  if k not in ("map_id", "created", "digest", "drafts", "revisions")}
                 self.assertEqual(json.dumps(keep(a)), json.dumps(keep(b)))
+                self.assertEqual([r["revision"] for r in a.get("revisions", [])],
+                                 [r["revision"] for r in b.get("revisions", [])])
         self.assertEqual(plain[4], hidden[4])
         strip = lambda text: re.sub(r"[0-9a-f]{64}", "DIGEST", text)
         self.assertEqual([r for r in csv.reader(io.StringIO(strip(plain[3])))],

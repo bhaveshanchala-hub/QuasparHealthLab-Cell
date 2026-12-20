@@ -73,12 +73,16 @@ MAX_FILES = 8
 MAX_BYTES = 5_000_000
 MAX_DRAFT = 3
 EXAMPLE_ID = "SM-EXAMPLE"
+EXAMPLE_REVISED_ID = "SM-EXAMPLE2"
 
 OK_TARGET = re.compile(r"SYNTHETIC-[A-Za-z0-9][A-Za-z0-9._-]{0,23}")
 OK_LABEL = re.compile(r"SYNTH-[A-Za-z0-9][A-Za-z0-9._-]{0,19}")
 OK_CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 OK_MAP_ID = re.compile(r"SM-[A-Z0-9]{6,12}")
 OK_TEXT = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._,:;()*/+#-]{0,119}")
+# Where the records of a map come from. The two are never mixed in one map and never relabelled.
+SYNTHETIC, RESEARCH = "synthetic", "research"
+DATA_LABELS = {SYNTHETIC: "Synthetic", RESEARCH: "Research records supplied by the user"}
 # A T-cell result belongs to a specimen only when the T cells were taken from that specimen. Blood,
 # lymph-node, engineered or donor T cells describe the patient or something else, never one tumor specimen.
 SPECIMEN_T_CELL_SOURCES = ("tumor_infiltrating",)
@@ -113,6 +117,28 @@ def example_csv():
             lines.append(",".join(["SYNTHETIC-" + target, "SYNTH-101", "SYNTH-" + name]
                                   + [word[line[place]] for line in calls]))
     return "\r\n".join(lines) + "\r\n"
+
+
+# The example's second evidence revision: the same fictional case after five invented corrections, with
+# the rows in a different order. (target, specimen, field) -> the new value; None removes the row.
+_EXAMPLE_REVISION = (
+    ("C19", "Liver", "displayed", ""), ("C02", "Node", "displayed", "no"),
+    ("C06", "Margin", "displayed", "conflict"), ("C13", "Node", "peptide_ifn_gamma", "yes"),
+    ("C21", "Liver", None, None),
+)
+
+
+def example_revised_csv():
+    rows = [line.split(",") for line in example_csv().split("\r\n")[1:] if line]
+    for target, specimen, field, value in _EXAMPLE_REVISION:
+        for row in list(rows):
+            if row[0] == "SYNTHETIC-" + target and row[2] == "SYNTH-" + specimen:
+                if field is None:
+                    rows.remove(row)
+                else:
+                    row[HEADER.index(field)] = value
+    rows.sort(key=lambda r: (r[0], r[2]))
+    return "\r\n".join([",".join(HEADER)] + [",".join(r) for r in rows]) + "\r\n"
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -294,9 +320,10 @@ def _case_state(cell, specimen, modality):
     return {"positive": "yes", "negative": "no"}.get(cell.get("call"), "blank")
 
 
-def read_case(case):
+def read_case(case, case_id=None):
     """The read-only projection of one Studio case that a map may use. Goes through the case's own view,
-    which already withholds what a blinded case must not show."""
+    which already withholds what a blinded case must not show. ``case_id`` is the name the store knows the
+    case by, when that differs from the code inside the case."""
     import studio_drafts  # local import: Studio's own description of a case and its revision
     data = studio_drafts.load(case)
     meta, matrix = data["view"]["meta"], data["view"]["matrix"]
@@ -312,29 +339,30 @@ def read_case(case):
             "allele": row.get("allele") or "",
             "units": row.get("expression_units") or "",
         }
-    return {"case_id": meta["case_id"], "patient": meta.get("patient") or "", "specimen": specimen,
+    return {"case_id": case_id or meta["case_id"], "patient": meta.get("patient") or "", "specimen": specimen,
             "synthetic": bool(meta.get("synthetic")), "time_point": meta.get("collection_time") or "",
             "revision": data["basis"], "candidates": candidates}
 
 
-def eligible_cases(case_store):
-    """Synthetic Studio cases that could be linked. Identity only; no results."""
+def eligible_cases(case_store, data=SYNTHETIC):
+    """Studio cases that could be linked: synthetic ones, or a researcher's own in a research workspace.
+    Identity only; no results."""
     out = []
     for meta in case_store.list():
-        if meta.get("synthetic"):
+        if bool(meta.get("synthetic")) == (data == SYNTHETIC):
             out.append(OrderedDict([("case_id", meta["case_id"]), ("patient", meta.get("patient")),
                                     ("title", meta.get("title"))]))
     return out
 
 
-def crosswalk_template(case_store, case_ids=None):
+def crosswalk_template(case_store, case_ids=None, data=SYNTHETIC):
     """A crosswalk to be completed and signed by a reviewer. Unusable as it is: the identity of every
     target and the review are left empty on purpose, because matching ID strings prove nothing."""
     records, by_target = [], OrderedDict()
-    for meta in eligible_cases(case_store):
+    for meta in eligible_cases(case_store, data):
         if case_ids and meta["case_id"] not in case_ids:
             continue
-        info = read_case(case_store.open(meta["case_id"]))
+        info = read_case(case_store.open(meta["case_id"]), meta["case_id"])
         records.append(OrderedDict([("case_id", info["case_id"]), ("patient", info["patient"]),
                                     ("specimen", info["specimen"]), ("time_point", info["time_point"]),
                                     ("revision", info["revision"])]))
@@ -344,7 +372,7 @@ def crosswalk_template(case_store, case_ids=None):
                                                            ("members", OrderedDict())]))
             entry["members"][info["case_id"]] = cid
     return OrderedDict([
-        ("format", CROSSWALK_FORMAT), ("synthetic", True),
+        ("format", CROSSWALK_FORMAT), ("synthetic", data == SYNTHETIC),
         ("case", OrderedDict([("label", ""), ("same_case_reviewed", False)])),
         ("records", records), ("targets", list(by_target.values())),
         ("review", OrderedDict([("reviewer", ""), ("reviewed_on", ""),
@@ -357,15 +385,19 @@ def crosswalk_template(case_store, case_ids=None):
     ])
 
 
-def link_cases(case_store, crosswalk):
-    """Build the pieces of a map from existing synthetic Studio cases. Refuses anything ambiguous."""
+def link_cases(case_store, crosswalk, data=SYNTHETIC, locate=None):
+    """Build the pieces of a map from existing Studio cases. Refuses anything ambiguous. ``data`` says
+    which kind of record this workspace links; a crosswalk for the other kind is refused."""
     cw = _only(crosswalk, ("format", "synthetic", "case", "records", "targets", "review", "how_to_complete"),
                "the crosswalk")
     if cw.get("format") != CROSSWALK_FORMAT:
         raise MapError(f"The crosswalk format must be {CROSSWALK_FORMAT}. Download a new template "
                        "and review the current cases before linking.")
-    if cw.get("synthetic") is not True:
+    if data == SYNTHETIC and cw.get("synthetic") is not True:
         raise MapError("This view accepts synthetic records only. The crosswalk must say synthetic: true.")
+    if data == RESEARCH and cw.get("synthetic") is not False:
+        raise MapError("This workspace links your own records. The crosswalk must say synthetic: false; "
+                       "synthetic examples are not mixed with them.")
     review = _only(cw.get("review"), ("reviewer", "reviewed_on", "confirms_identity_time_point_and_assays"),
                    "review")
     if review.get("confirms_identity_time_point_and_assays") is not True:
@@ -393,13 +425,16 @@ def link_cases(case_store, crosswalk):
         if case_id in infos:
             raise MapError(f"Record {place} lists a case twice. One specimen is one record.")
         try:
-            info = read_case(case_store.open(case_id))
+            info = read_case(case_store.open(case_id), case_id)
         except MapError:
             raise
         except Exception:
             raise MapError(f"Record {place} does not name a case in this workspace.") from None
-        if not info["synthetic"]:
+        if data == SYNTHETIC and not info["synthetic"]:
             raise MapError(f"Record {place} is not a synthetic case. This view accepts synthetic records only.")
+        if data == RESEARCH and info["synthetic"]:
+            raise MapError(f"Record {place} is a synthetic case. Synthetic examples are not mixed with your "
+                           "own records.")
         if entry.get("patient") != info["patient"] or entry.get("specimen") != info["specimen"]:
             raise MapError(f"Record {place} does not match its case: the patient and specimen codes in the "
                            "crosswalk have to be the ones stored in the case.")
@@ -469,6 +504,9 @@ def link_cases(case_store, crosswalk):
             info = infos[case_id]
             cells[(target, info["specimen"])] = {"c": cand["states"], "f": list(infos).index(case_id) + 1,
                                                  "r": None, "m": cid}
+            if locate is not None:
+                # Where each measurement was read from inside the case: the file and its row.
+                cells[(target, info["specimen"])]["s"] = locate(case_id, cid)
         targets.append(OrderedDict([("id", target), ("identity", identity), ("presentation", presentation)]))
 
     # Assay definitions and units have to agree wherever more than one record reports the measurement.
@@ -530,6 +568,215 @@ def review(doc, baseline, draft, modality):
              "draft": evaluate(doc, draft, i, modality)} for i, s in enumerate(doc["samples"])]
 
 
+# ---------------------------------------------------------------------------------------------------
+# What changed? Two evidence revisions of one case, with the selection and the measurement held fixed.
+# ---------------------------------------------------------------------------------------------------
+CHANGE_KINDS = OrderedDict([
+    ("supplied", "Newly supplied"), ("corrected", "Corrected"), ("withdrawn", "No longer reported"),
+    ("removed", "Record removed"), ("conflict", "Newly conflicting"), ("added", "Record added"),
+    ("status", "Status changed"),
+])
+CHANGE_WHY = {
+    "supplied": "A result that was unresolved in the earlier revision is now reported as yes or no.",
+    "corrected": "The reported result was reversed.",
+    "withdrawn": "A yes or no in the earlier revision is no longer reported as one.",
+    "removed": "The record is not in the later revision. Nothing is inferred for it.",
+    "conflict": "The later revision reports a disagreement. It counts as neither positive nor negative.",
+    "added": "The record is new in the later revision and does not report yes or no.",
+    "status": "The reason the result is unresolved changed.",
+}
+
+
+def _change_kind(before, after):
+    if before == after:
+        return None
+    if after == "conflict":
+        return "conflict"
+    if after == "absent":
+        return "removed"
+    if before in ("yes", "no"):
+        return "corrected" if after in ("yes", "no") else "withdrawn"
+    if after in ("yes", "no"):
+        return "supplied"
+    return "added" if before == "absent" else "status"
+
+
+def _incomparable(earlier, later):
+    """Why two sets of records are not two revisions of one case. Labels are compared in full; nothing is
+    matched on a shortened label, an order or a row number."""
+    reasons = []
+    if (earlier["case"]["label"] != later["case"]["label"]
+            or sorted(earlier["case"]["patients"]) != sorted(later["case"]["patients"])):
+        reasons.append("They name different cases.")
+    targets = lambda part: {t["id"] for t in part["targets"]}
+    if not set(earlier["samples"]) & set(later["samples"]):
+        reasons.append("They share no specimen code.")
+    if not targets(earlier) & targets(later):
+        reasons.append("They share no target ID.")
+    return reasons
+
+
+def _origin(doc, target, index, modality):
+    """Where one result was read from: the source, its file and its row."""
+    row = doc["cells"].get(target) if index is not None else None
+    entry = row[index] if row else None
+    if not entry:
+        return None
+    source = next(s for s in doc["sources"] if s["index"] == entry["f"])
+    spot = (entry.get("s") or [None] * len(FIELDS))[modality] or {}
+    return OrderedDict([("label", source["label"]), ("name", source["name"]), ("file", spot.get("file")),
+                        ("row", entry.get("r") or spot.get("row")), ("member", entry.get("m"))])
+
+
+def _revision_card(doc):
+    return OrderedDict([("map_id", doc["map_id"]), ("revision", revision_of(doc)), ("created", doc["created"]),
+                        ("digest", doc["digest"]), ("samples", len(doc["samples"])),
+                        ("targets", len(doc["targets"])), ("sources", [s["name"] for s in doc["sources"]])])
+
+
+def changes(before, after, ids, modality):
+    """Compare two evidence revisions for one fixed selection and one measurement.
+
+    Records are matched on their full target ID and specimen code and on nothing else. A specimen's call
+    is worked out separately in each revision with the same rule, so a total that stays the same cannot
+    hide two calls that moved in opposite directions."""
+    known = set(before["cells"]) | set(after["cells"])
+    if (not isinstance(ids, list) or len(ids) > MAX_DRAFT or len(set(ids)) != len(ids)
+            or any(not isinstance(i, str) or i not in known for i in ids)):
+        raise MapError("Choose up to three targets from these revisions to hold fixed, each at most once.")
+    reasons = [] if before["map_id"] == after["map_id"] else _incomparable(before, after)
+    out = OrderedDict([
+        ("comparison", "What changed?"), ("data", data_of(after)), ("data_label", DATA_LABELS[data_of(after)]),
+        ("case", after["case"]["label"]), ("modality", modality), ("measurement", TITLES[modality]),
+        ("selection", list(ids)), ("before", _revision_card(before)), ("after", _revision_card(after)),
+        ("comparable", not reasons), ("reasons", reasons),
+        ("rule", OrderedDict([("id", RULE_ID), ("text", RULE_TEXT)])),
+        ("calls", []), ("records", []), ("identical", False), ("moved", 0),
+        ("targets_added", []), ("targets_removed", []), ("specimens_added", []), ("specimens_removed", []),
+    ])
+    if data_of(before) != data_of(after):
+        out["comparable"], out["reasons"] = False, ["One revision is synthetic and the other is not."]
+    if not out["comparable"]:
+        out["summary"] = "These revisions cannot be compared. " + " ".join(out["reasons"])
+        return out
+    specimens = list(after["samples"]) + [s for s in before["samples"] if s not in after["samples"]]
+    targets = [t["id"] for t in after["targets"]] + [t["id"] for t in before["targets"]
+                                                      if t["id"] not in after["cells"]]
+    place = lambda doc, specimen: doc["samples"].index(specimen) if specimen in doc["samples"] else None
+    state = lambda doc, target, index, m: "absent" if index is None else cell_state(doc, target, index, m)
+    out["targets_added"] = [t for t in targets if t not in before["cells"]]
+    out["targets_removed"] = [t for t in targets if t not in after["cells"]]
+    out["specimens_added"] = [s for s in specimens if s not in before["samples"]]
+    out["specimens_removed"] = [s for s in specimens if s not in after["samples"]]
+    chosen = set(ids)
+    by_specimen = {}
+    for specimen in specimens:
+        i, j = place(before, specimen), place(after, specimen)
+        for target in targets:
+            for m in range(len(FIELDS)):
+                a, b = state(before, target, i, m), state(after, target, j, m)
+                first, second = _origin(before, target, i, m), _origin(after, target, j, m)
+                if a == b:
+                    if first and second and (first["row"], first["file"] or first["name"]) != (
+                            second["row"], second["file"] or second["name"]) and m == 0:
+                        out["moved"] += 1
+                    continue
+                record = OrderedDict([
+                    ("target", target), ("specimen", specimen), ("modality", m), ("measurement", TITLES[m]),
+                    ("before", a), ("after", b), ("kind", _change_kind(a, b)),
+                    ("in_selection", target in chosen), ("this_measurement", m == modality),
+                    ("affects_call", False), ("before_source", first), ("after_source", second)])
+                out["records"].append(record)
+                if target in chosen and m == modality:
+                    by_specimen.setdefault(specimen, []).append(record)
+    for specimen in specimens:
+        i, j = place(before, specimen), place(after, specimen)
+        first = evaluate(before, ids, i, modality)["status"] if i is not None else None
+        second = evaluate(after, ids, j, modality)["status"] if j is not None else None
+        moved = by_specimen.get(specimen, [])
+        changed = first != second
+        for record in moved:
+            record["affects_call"] = changed
+        if not ids:
+            why = "No target is selected."
+        elif first is None or second is None:
+            why = "This specimen is in only one of the two revisions."
+        elif changed:
+            why = "; ".join(f"{r['target']}: {STATES[r['before']]} to {STATES[r['after']]}" for r in moved)
+        elif moved:
+            why = (f"The call is the same. {len(moved)} selected record{'s' if len(moved) != 1 else ''} "
+                   "changed underneath it.")
+        else:
+            why = "No selected record changed."
+        out["calls"].append(OrderedDict([("specimen", specimen), ("before", first), ("after", second),
+                                         ("changed", changed), ("why", why),
+                                         ("responsible", [OrderedDict((k, r[k]) for k in (
+                                             "target", "before", "after", "kind", "before_source",
+                                             "after_source")) for r in moved])]))
+    count = lambda side: sum(c[side] == "yes" for c in out["calls"])
+    of = lambda side: sum(c[side] is not None for c in out["calls"])
+    out["totals"] = OrderedDict([("before", OrderedDict([("positive", count("before")), ("of", of("before"))])),
+                                 ("after", OrderedDict([("positive", count("after")), ("of", of("after"))]))])
+    moved_calls = sum(c["changed"] for c in out["calls"])
+    selected = sum(r["in_selection"] and r["this_measurement"] for r in out["records"])
+    plural = lambda n, word: f"{n} {word}{'' if n == 1 else 's'}"
+    same_sets = not (out["targets_added"] or out["targets_removed"] or out["specimens_added"]
+                     or out["specimens_removed"])
+    out["identical"] = not out["records"] and same_sets
+    totals = out["totals"]
+    if out["identical"]:
+        out["summary"] = ("Nothing changed. Both revisions report the same result for every target, specimen "
+                          "and measurement." + (f" {plural(out['moved'], 'record')} sit in a different file or "
+                                                "row; their values are the same." if out["moved"] else ""))
+    elif not ids:
+        out["summary"] = (f"{plural(len(out['records']), 'record')} changed between the revisions. Select "
+                          "targets to see which specimen calls they move.")
+    elif not moved_calls:
+        out["summary"] = ("No call changed for this selection and measurement. "
+                          + (f"{plural(selected, 'selected record')} changed without moving a call. "
+                             if selected else "")
+                          + f"{plural(len(out['records']) - selected, 'other record')} changed elsewhere.")
+    else:
+        same = (totals["before"]["positive"], totals["before"]["of"]) == (totals["after"]["positive"],
+                                                                         totals["after"]["of"])
+        out["summary"] = (f"{plural(moved_calls, 'specimen call')} changed. "
+                          + (f"The positive count is unchanged at {totals['after']['positive']} of "
+                             f"{totals['after']['of']}, so the total alone would hide this."
+                             if same else
+                             f"Positive specimens went from {totals['before']['positive']} of "
+                             f"{totals['before']['of']} to {totals['after']['positive']} of "
+                             f"{totals['after']['of']}."))
+    return out
+
+
+def saved_review(before, after, saved):
+    """Which saved comparisons were made on evidence that has since moved, and where."""
+    out = []
+    specimens = list(after["samples"]) + [s for s in before["samples"] if s not in after["samples"]]
+    place = lambda doc, specimen: doc["samples"].index(specimen) if specimen in doc["samples"] else None
+
+    def calls(doc, ids, modality):
+        return [evaluate(doc, ids, place(doc, s), modality)["status"] if place(doc, s) is not None else None
+                for s in specimens]
+    for entry in saved:
+        moved, gone = [], []
+        for side in ("baseline", "draft"):
+            ids = list(entry.get(side) or [])
+            gone += [i for i in ids if i not in after["cells"] and i not in gone]
+            first, second = calls(before, ids, entry["modality"]), calls(after, ids, entry["modality"])
+            moved += [s for s, a, b in zip(specimens, first, second) if a != b and s not in moved]
+        needs = bool(moved or gone)
+        reason = ("; ".join(filter(None, [
+            "Calls changed in " + ", ".join(moved) if moved else "",
+            "No longer in the records: " + ", ".join(gone) if gone else ""])) + "."
+                  if needs else "Its calls are the same in both revisions.")
+        out.append(OrderedDict([("map_id", entry.get("map_id")), ("revision", entry.get("revision")),
+                                ("name", entry.get("name")), ("modality", entry["modality"]),
+                                ("measurement", TITLES[entry["modality"]]), ("needs_review", needs),
+                                ("specimens", moved), ("missing_targets", gone), ("reason", reason)]))
+    return out
+
+
 def _selection(doc, ids, what):
     known = {t["id"] for t in doc["targets"]}
     if (not isinstance(ids, list) or len(ids) > MAX_DRAFT or len(set(ids)) != len(ids)
@@ -562,21 +809,72 @@ def _write(path, obj):
     tmp.replace(path)
 
 
-def _document(map_id, origin, parts, crosswalk=None):
+def _document(map_id, origin, parts, crosswalk=None, data=SYNTHETIC, revises=None):
     samples = parts["samples"]
     cells = OrderedDict()
     for target in parts["targets"]:
         cells[target["id"]] = [parts["cells"].get((target["id"], s)) for s in samples]
     doc = OrderedDict([
-        ("format", FORMAT), ("map_id", map_id), ("created", _now()), ("origin", origin), ("synthetic", True),
+        ("format", FORMAT), ("map_id", map_id), ("created", _now()), ("origin", origin),
+        ("synthetic", data == SYNTHETIC),
         ("case", parts["case"]), ("crosswalk", crosswalk or parts.get("crosswalk")),
         ("sources", parts["sources"]), ("records", parts["records"]), ("samples", samples),
         ("targets", parts["targets"]), ("cells", cells),
         ("rule", OrderedDict([("id", RULE_ID), ("text", RULE_TEXT)])),
     ])
+    if revises is not None:
+        # A later evidence revision of the same case. The earlier map is cited, never rewritten.
+        doc["lineage"] = lineage_of(revises)
+        doc["revision"] = revision_of(revises) + 1
+        doc["revises"] = OrderedDict([("map_id", revises["map_id"]), ("digest", revises["digest"])])
     doc["digest"] = _digest(doc)
     return doc
 
+
+def case_document(info, revision, created, locate=None):
+    """One evidence revision of one Studio case as a single-specimen map. Used to compare two revisions
+    of a case with the same rule; it is never stored."""
+    cells = OrderedDict()
+    for cid, cand in info["candidates"].items():
+        entry = {"c": cand["states"], "f": 1, "r": None, "m": cid}
+        if locate is not None:
+            entry["s"] = locate(cid)
+        cells[cid] = [entry]
+    return OrderedDict([
+        ("format", FORMAT), ("map_id", f"{info['case_id']} r{revision}"), ("created", created),
+        ("origin", "studio_case"), ("synthetic", bool(info["synthetic"])),
+        ("case", OrderedDict([("label", info["patient"]), ("patients", [info["patient"]])])),
+        ("crosswalk", None),
+        ("sources", [OrderedDict([("index", 1), ("label", f"Revision {revision}"), ("kind", "studio_case"),
+                                  ("name", info["case_id"]), ("sha256", info["revision"]),
+                                  ("rows", len(cells))])]),
+        ("records", [OrderedDict([("record_id", info["case_id"]), ("kind", "studio_case"),
+                                  ("specimen", info["specimen"]), ("patient", info["patient"]),
+                                  ("revision", info["revision"]), ("time_point", info["time_point"]),
+                                  ("stale", False)])]),
+        ("samples", [info["specimen"]]),
+        ("targets", [OrderedDict([("id", cid), ("identity", ""), ("presentation", cand["allele"])])
+                     for cid, cand in info["candidates"].items()]),
+        ("cells", cells), ("rule", OrderedDict([("id", RULE_ID), ("text", RULE_TEXT)])),
+        ("revision", revision), ("digest", info["revision"]),
+    ])
+
+
+def lineage_of(doc):
+    return doc.get("lineage") or doc["map_id"]
+
+
+def revision_of(doc):
+    return doc.get("revision") or 1
+
+
+def data_of(doc):
+    return SYNTHETIC if doc.get("synthetic", True) else RESEARCH
+
+
+REVIEWED_RESEARCH = ("Researcher records are linked through a reviewed crosswalk: a reviewer states the "
+                     "identity of every target, its HLA label, the time point and the case revisions. A "
+                     "table of several specimens is not accepted on matching labels alone.")
 
 DECLARED = OrderedDict([
     ("kind", "declared"),
@@ -589,45 +887,101 @@ DECLARED = OrderedDict([
 class SampleMapStore:
     """One folder per comparison: map.json is written once, drafts.json only ever grows."""
 
-    def __init__(self, root):
+    def __init__(self, root, data=SYNTHETIC):
         self.root = Path(root)
+        self.data = data  # which kind of record this store accepts; a research store has no built-in example
 
     def _dir(self, map_id):
         if not isinstance(map_id, str) or not OK_MAP_ID.fullmatch(map_id):
             raise MapError("No such sample map.")
         return self.root / map_id
 
-    def _create(self, origin, parts, map_id=None, crosswalk=None):
+    def _create(self, origin, parts, map_id=None, crosswalk=None, revises=None):
         with _lock:
             self.root.mkdir(parents=True, exist_ok=True)
             while map_id is None or (self.root / map_id).exists():
-                if map_id == EXAMPLE_ID:
+                if map_id in (EXAMPLE_ID, EXAMPLE_REVISED_ID):
                     return self.load(map_id)
                 map_id = "SM-" + secrets.token_hex(4).upper()
-            doc = _document(map_id, origin, parts, crosswalk)
+            doc = _document(map_id, origin, parts, crosswalk, self.data, revises)
             folder = self.root / map_id
             folder.mkdir()  # fails rather than overwrite
             _write(folder / "map.json", doc)
             _write(folder / "drafts.json", [])
             return doc
 
+    def _synthetic_only(self):
+        if self.data != SYNTHETIC:
+            raise MapError(REVIEWED_RESEARCH)
+
     def open_example(self):
+        self._synthetic_only()
         if (self.root / EXAMPLE_ID / "map.json").is_file():
             return self.load(EXAMPLE_ID)
         parts = parse_files([{"name": "Helios-Synthetic.csv", "text": example_csv()}])
         return self._create("example", parts, EXAMPLE_ID, DECLARED)
 
+    def open_example_revision(self):
+        """The built-in second evidence revision of the example, so that What changed? can be tried."""
+        first = self.open_example()
+        if (self.root / EXAMPLE_REVISED_ID / "map.json").is_file():
+            return self.load(EXAMPLE_REVISED_ID)
+        parts = parse_files([{"name": "Helios-Synthetic-revised.csv", "text": example_revised_csv()}])
+        return self._create("example", parts, EXAMPLE_REVISED_ID, DECLARED, first)
+
     def import_csv(self, payload):
+        self._synthetic_only()
         if not isinstance(payload, dict):
             raise MapError("Choose at least one CSV.")
         if payload.get("confirmed") is not True:
             raise MapError("Please check the confirmation before importing.")
         return self._create("synthetic_csv", parse_files(payload.get("files")), None, DECLARED)
 
-    def link(self, case_store, payload):
+    def link(self, case_store, payload, locate=None):
         if not isinstance(payload, dict) or not isinstance(payload.get("crosswalk"), dict):
             raise MapError("Attach a reviewed crosswalk.")
-        return self._create("studio_cases", link_cases(case_store, payload["crosswalk"]))
+        return self._create("studio_cases", link_cases(case_store, payload["crosswalk"], self.data, locate))
+
+    def revise(self, map_id, payload, case_store=None, locate=None):
+        """Add a later evidence revision of one map's case. The earlier map stays exactly as it was."""
+        if not isinstance(payload, dict):
+            raise MapError("Choose the revised records.")
+        earlier = self.load(map_id)
+        newest = self.lineage(map_id)[-1]
+        if newest["map_id"] != earlier["map_id"]:
+            raise MapError("A later revision of this map already exists. Open the latest revision and add "
+                           "the new records there.")
+        if isinstance(payload.get("crosswalk"), dict):
+            if earlier["origin"] != "studio_cases":
+                raise MapError("This map was imported from files. Add the revised CSV to compare with it.")
+            parts = link_cases(case_store, payload["crosswalk"], self.data, locate)
+            origin, declared = "studio_cases", None
+        else:
+            self._synthetic_only()
+            if earlier["origin"] == "studio_cases":
+                raise MapError("This map links Studio cases. Attach a crosswalk reviewed against their "
+                               "current revisions.")
+            if payload.get("confirmed") is not True:
+                raise MapError("Please check the confirmation before importing.")
+            parts = parse_files(payload.get("files"))
+            origin, declared = ("example" if earlier["origin"] == "example" else "synthetic_csv"), DECLARED
+        reasons = _incomparable(earlier, parts)
+        if reasons:
+            raise MapError("These records cannot be a revision of this map: " + " ".join(reasons))
+        return self._create(origin, parts, None, declared, earlier)
+
+    def lineage(self, map_id):
+        """Every evidence revision that belongs with one map, oldest first."""
+        root = lineage_of(self.load(map_id))
+        found = []
+        for folder in sorted(self.root.iterdir()):
+            try:
+                doc = self.load(folder.name)
+            except (MapError, ValueError, OSError):
+                continue
+            if lineage_of(doc) == root:
+                found.append(doc)
+        return sorted(found, key=lambda d: (revision_of(d), d["created"]))
 
     def load(self, map_id):
         path = self._dir(map_id) / "map.json"
@@ -652,7 +1006,8 @@ class SampleMapStore:
                     continue
                 out.append(OrderedDict([("map_id", doc["map_id"]), ("origin", doc["origin"]),
                                         ("case", doc["case"]["label"]), ("samples", len(doc["samples"])),
-                                        ("targets", len(doc["targets"])), ("created", doc["created"])]))
+                                        ("targets", len(doc["targets"])), ("created", doc["created"]),
+                                        ("revision", revision_of(doc)), ("lineage", lineage_of(doc))]))
         return sorted(out, key=lambda m: m["created"], reverse=True)
 
     def view(self, map_id, case_store=None):
@@ -661,7 +1016,8 @@ class SampleMapStore:
         for record in doc["records"]:
             if record["kind"] == "studio_case" and case_store is not None:
                 try:
-                    record["stale"] = read_case(case_store.open(record["record_id"]))["revision"] != record["revision"]
+                    record["stale"] = (read_case(case_store.open(record["record_id"]), record["record_id"])
+                                       ["revision"] != record["revision"])
                 except Exception:
                     record["stale"] = True
         doc["drafts"] = self.drafts(map_id)
@@ -670,10 +1026,47 @@ class SampleMapStore:
         doc["fields"] = list(FIELDS)
         doc["titles"] = list(TITLES)
         doc["full_labels"] = needs_full_labels(doc)
+        doc["data"] = data_of(doc)
+        doc["data_label"] = DATA_LABELS[data_of(doc)]
+        doc["revision"] = revision_of(doc)
+        doc["revisions"] = [OrderedDict([("map_id", d["map_id"]), ("revision", revision_of(d)),
+                                         ("created", d["created"]), ("digest", d["digest"]),
+                                         ("sources", [s["name"] for s in d["sources"]])])
+                            for d in self.lineage(map_id)]
+        doc["change_kinds"] = CHANGE_KINDS
         doc["limits"] = {"draft": MAX_DRAFT, "specimens": MAX_SPECIMENS, "targets": MAX_TARGETS}
         if doc["origin"] == "example":
             doc["example"] = {"baseline": list(EXAMPLE_BASELINE), "swap": list(EXAMPLE_SWAP)}
         return doc
+
+    def _pair(self, map_id, against):
+        """Two revisions of one case, the earlier first."""
+        doc = self.load(map_id)
+        if against is None:
+            line = self.lineage(map_id)
+            place = [d["map_id"] for d in line].index(doc["map_id"])
+            if len(line) < 2:
+                raise MapError("This map has one evidence revision. Add a revised record to see what changed.")
+            other = line[place - 1] if place else line[1]
+        else:
+            other = self.load(against)
+        if other["map_id"] == doc["map_id"]:
+            return doc, doc
+        if lineage_of(other) != lineage_of(doc):
+            raise MapError("These two maps are not revisions of the same case.")
+        return tuple(sorted((doc, other), key=lambda d: (revision_of(d), d["created"])))
+
+    def changes(self, map_id, payload):
+        """What changed? Hold the selection and the measurement; compare two evidence revisions."""
+        if not isinstance(payload, dict):
+            raise MapError("Choose a selection to hold fixed.")
+        before, after = self._pair(map_id, payload.get("against"))
+        out = changes(before, after, payload.get("ids"), _modality(payload.get("modality")))
+        saved = []
+        for doc in (before, after):
+            saved += [dict(entry, map_id=doc["map_id"]) for entry in self.drafts(doc["map_id"])]
+        out["saved"] = saved_review(before, after, saved)
+        return out
 
     def save_draft(self, map_id, payload):
         """Append one revision of the baseline and the draft. The map itself is never rewritten."""
@@ -706,7 +1099,13 @@ class SampleMapStore:
         draft = _selection(doc, payload.get("draft"), "draft")
         modality = _modality(payload.get("modality"))
         kind = payload.get("format")
-        stem = f"Helios-synthetic-{doc['map_id']}-{FIELDS[modality]}"
+        stem = f"Helios-{data_of(doc)}-{doc['map_id']}-{FIELDS[modality]}"
+        if kind == "changes":
+            before, after = self._pair(map_id, payload.get("against"))
+            ids = payload.get("ids")
+            return {"filename": f"Helios-{data_of(doc)}-what-changed-{before['map_id']}-{after['map_id']}-"
+                                f"{FIELDS[modality]}.csv", "mime": "text/csv",
+                    "text": changes_csv(before, after, changes(before, after, ids, modality))}
         if kind == "csv":
             return {"filename": stem + ".csv", "mime": "text/csv",
                     "text": audit_csv(doc, baseline, draft, modality)}
@@ -721,7 +1120,13 @@ class SampleMapStore:
 # ---------------------------------------------------------------------------------------------------
 # Exports
 # ---------------------------------------------------------------------------------------------------
-AUDIT_COLUMNS = ("data", "patient", "candidate_id", "specimen", "measurement", "baseline", "draft", "call",
+CHANGE_COLUMNS = ("comparison", "data", "patient", "measurement", "selection", "row_type", "specimen",
+                  "call_before", "call_after", "call_changed", "candidate_id", "in_selection",
+                  "record_measurement", "record_before", "record_after", "change", "affects_call",
+                  "before_source", "before_file", "before_row", "after_source", "after_file", "after_row",
+                  "before_map_id", "before_revision", "before_map_digest", "after_map_id", "after_revision",
+                  "after_map_digest", "note", "rule_id", "rule")
+AUDIT_COLUMNS = ("comparison", "data", "patient", "candidate_id", "specimen", "measurement", "baseline", "draft", "call",
                  "baseline_sample_status", "draft_sample_status", "source", "source_row", "source_field",
                  "admissible", "baseline_unresolved", "draft_unresolved", "map_id", "map_revision",
                  "record_id", "record_revision", "source_name", "source_sha256", "source_candidate_id",
@@ -764,7 +1169,7 @@ def audit_csv(doc, baseline, draft, modality):
             state = entry["c"][modality] if entry else "absent"
             source = sources.get(entry["f"]) if entry else None
             writer.writerow([_safe(v) for v in (
-                "Synthetic", doc["case"]["label"], tid, row["specimen"], TITLES[modality],
+                "Compare drafts", DATA_LABELS[data_of(doc)], doc["case"]["label"], tid, row["specimen"], TITLES[modality],
                 "true" if tid in baseline else "false", "true" if tid in draft else "false",
                 STATES[state], STATUS[row["baseline"]["status"]], STATUS[row["draft"]["status"]],
                 source["label"] if source else "No row", (entry or {}).get("r") or "", FIELDS[modality],
@@ -775,17 +1180,55 @@ def audit_csv(doc, baseline, draft, modality):
     return out.getvalue()
 
 
+def changes_csv(before, after, result):
+    """The change report: one row per specimen call and one per changed record, each with both sources."""
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\r\n")
+    writer.writerow(CHANGE_COLUMNS)
+    status = lambda value: "Not in this revision" if value is None else STATUS[value]
+    head = ["What changed?", result["data_label"], result["case"], result["measurement"],
+            "; ".join(result["selection"]) or "None"]
+    tail = [before["map_id"], revision_of(before), before["digest"], after["map_id"], revision_of(after),
+            after["digest"]]
+
+    def line(kind, cells, note=""):
+        writer.writerow([_safe(v) for v in head + [kind] + cells + tail + [note, RULE_ID, RULE_TEXT]])
+    blank = [""] * 17
+    if not result["comparable"]:
+        line("not comparable", blank, " ".join(result["reasons"]))
+        return out.getvalue()
+    line("summary", blank, result["summary"])
+    where = lambda src: ["", "", ""] if not src else [src["label"], src["file"] or src["name"], src["row"] or ""]
+    for call in result["calls"]:
+        line("call", [call["specimen"], status(call["before"]), status(call["after"]),
+                      "true" if call["changed"] else "false"] + [""] * 13, call["why"])
+    for r in result["records"]:
+        line("record", [r["specimen"], "", "", "", r["target"], "true" if r["in_selection"] else "false",
+                        r["measurement"], STATES[r["before"]], STATES[r["after"]], CHANGE_KINDS[r["kind"]],
+                        "true" if r["affects_call"] else "false"] + where(r["before_source"])
+             + where(r["after_source"]), CHANGE_WHY[r["kind"]])
+    for name, ids in (("target added", result["targets_added"]), ("target removed", result["targets_removed"]),
+                      ("specimen added", result["specimens_added"]),
+                      ("specimen removed", result["specimens_removed"])):
+        for value in ids:
+            cells = list(blank)
+            cells[0 if name.startswith("specimen") else 4] = value
+            line(name, cells)
+    return out.getvalue()
+
+
 def figure_svg(doc, baseline, draft, modality):
     """A meeting figure. Every piece of text is escaped; nothing from a file reaches the markup raw."""
     rows = review(doc, baseline, draft, modality)
     selected = list(OrderedDict.fromkeys(list(baseline) + list(draft)))
     display_id = str if needs_full_labels(doc) else short
     names = lambda ids: ", ".join(display_id(i) for i in ids) if ids else "None"
+    synthetic = data_of(doc) == SYNTHETIC
     single = len(rows) == 1
     width, height = 1140, 496 + 48 * len(rows) + 51 * len(selected)
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
              f'viewBox="0 0 {width} {height}" font-family="Arial,sans-serif">'
-             "<title>Helios synthetic sample comparison</title>"]
+             f"<title>Helios {'synthetic ' if synthetic else ''}sample comparison: compare drafts</title>"]
 
     def rect(x, y, w, h, colour, radius=0):
         parts.append(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{colour}" rx="{radius}"/>')
@@ -798,7 +1241,8 @@ def figure_svg(doc, baseline, draft, modality):
                      f'text-anchor="{anchor}"{squeeze}>{html.escape(text)}</text>')
 
     rect(0, 0, width, height, "white")
-    label(38, 44, f"HELIOS    /    SYNTHETIC CASE    /    {doc['case']['label']}", 15, 700, "#6744e8")
+    label(38, 44, f"HELIOS    /    COMPARE DRAFTS    /    {'SYNTHETIC CASE' if synthetic else 'RESEARCH RECORDS'}"
+                  f"    /    {doc['case']['label']}", 15, 700, "#6744e8")
     label(38, 91, TITLES[modality] + (" in one specimen" if single else " across samples"), 34, 650)
     label(38, 126, "Baseline    " + names(baseline), 16)
     label(38, 152, "Draft         " + names(draft), 16)
@@ -851,7 +1295,8 @@ def figure_svg(doc, baseline, draft, modality):
     label(38, y + 34, "Positive = at least one yes reported for that specimen. Negative = every selected "
                       "result is an explicit no. Unresolved = anything else.", 15)
     label(38, y + 60, "Only sampled specimens are counted. No inference about tumor-wide coverage or vaccine "
-                      "response. Synthetic example for research review.", 15)
+                      "response. " + ("Synthetic example for research review." if synthetic else
+                                      "Records supplied by the user. Research use only."), 15)
     label(38, y + 86, f"Map {doc['map_id']}  ·  revision {doc['digest'][:12]}  ·  rule {RULE_ID}", 13, 400,
           "#77738a")
     # Source identifiers: the label used above and the start of each source's checksum. File names stay
