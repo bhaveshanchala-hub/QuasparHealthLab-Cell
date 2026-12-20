@@ -61,6 +61,7 @@ class Settings:
     max_body_bytes: int = 6 * 1024 * 1024
     session_hours: int = 12
     demo_dir: str = ""
+    workspace_runtime: str = ""
     demo_ttl_minutes: int = 60
     demo_max_sandboxes: int = 400
     scratch_dir: str = ""
@@ -204,6 +205,7 @@ def load(env=None):
             max_body_bytes=_number(env, "HELIOS_MAX_BODY_BYTES", 6 * 1024 * 1024, 1024, 24 * 1024 * 1024),
             session_hours=_number(env, "HELIOS_SESSION_HOURS", 12, 1, 24 * 14),
             demo_dir=env.get("HELIOS_DEMO_DIR", ""),
+            workspace_runtime=env.get("HELIOS_WORKSPACE_RUNTIME", ""),
             demo_ttl_minutes=_number(env, "HELIOS_DEMO_TTL_MINUTES", 60, 1, 24 * 60),
             demo_max_sandboxes=_number(env, "HELIOS_DEMO_MAX_SANDBOXES", 400, 1, 20000),
             scratch_dir=env.get("HELIOS_SCRATCH_DIR", ""),

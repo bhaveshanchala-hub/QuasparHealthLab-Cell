@@ -192,7 +192,7 @@ function changes(){
  const el=$('changes'),rest=others(),newest=doc.revisions.at(-1).map_id===doc.map_id;
  const add='<button class="border" id="add-revision">'+icon('upload',15)+'Add revised records</button>';
  if(!rest.length){
-   el.innerHTML='<div class="insight">'+icon('info')+'<div><p>This map has one evidence revision. When records are corrected or added, bring them in as a revision: the earlier one is kept, and this view shows exactly which records and which specimen calls changed.</p></div></div><div class="panel-end">'+(isExample()?'<button class="violet" id="example-revision">'+icon('swap')+'Load the example revision</button>':'')+add+'</div>';
+   el.innerHTML='<div class="insight">'+icon('info')+'<div><p>This map has one evidence revision. When records are corrected or added, bring them in as a revision: the earlier one is kept, and this view shows exactly which records and which specimen calls changed.</p></div></div><div class="panel-end">'+(isExample()?'<button class="violet" id="example-revision">'+icon('swap')+'Load the example revision</button>':'')+(host.tour?'':add)+'</div>';
    wireChanges();return;
  }
  if(!rest.some(r=>r.map_id===against))against=(rest.filter(r=>r.revision<doc.revision).at(-1)||rest[0]).map_id;
@@ -222,7 +222,7 @@ function changes(){
   group('Changes in the other measurements',elsewhere,false)+
   (out.targets_removed.length||out.targets_added.length||out.specimens_removed.length||out.specimens_added.length?'<p class="quiet">'+[out.targets_added.length?'Targets added: '+list(out.targets_added):'',out.targets_removed.length?'Targets no longer present: '+list(out.targets_removed):'',out.specimens_added.length?'Specimens added: '+list(out.specimens_added):'',out.specimens_removed.length?'Specimens no longer present: '+list(out.specimens_removed):''].filter(Boolean).map(esc).join(' · ')+'</p>':'')+
   (out.saved.length?'<h3 class="sub">Saved comparisons</h3>'+(needs.length?needs.map(s=>'<p class="review">'+icon('failed',15)+'<span><b>'+esc(s.name||'Saved comparison '+s.revision)+'</b> (revision '+s.revision+' on '+esc(s.map_id)+') needs another review. '+esc(s.reason)+'</span></p>').join(''):'')+out.saved.filter(s=>!s.needs_review).map(s=>'<p class="review ok">'+icon('check',15)+'<span><b>'+esc(s.name||'Saved comparison '+s.revision)+'</b>. '+esc(s.reason)+'</span></p>').join(''):'')+
-  '<div class="panel-end"><button class="violet" id="change-report">'+icon('down',15)+'Change report (CSV)</button><button class="bare" id="other-revision">Open revision '+doc.revisions.find(r=>r.map_id===against).revision+'</button>'+(newest?add:'')+'</div>';
+  '<div class="panel-end"><button class="violet" id="change-report">'+icon('down',15)+'Change report (CSV)</button><button class="bare" id="other-revision">Open revision '+doc.revisions.find(r=>r.map_id===against).revision+'</button>'+(newest&&!host.tour?add:'')+'</div>';
  wireChanges();
 }
 function wireChanges(){
@@ -420,6 +420,9 @@ async function begin(){
  }
  install(made||await api('/example',{}));
 }
+if(host.studio)for(const a of document.querySelectorAll('a[href="/vaccine-cases"]'))a.href=host.studio;
+if(host.footer)$('where-line').textContent=host.footer;
+if(host.tour)$('open').remove();
 if(host.setup)host.setup({$,icon});
 // The page that frames this view asks it to look again after cases change, or to forget what it shows.
 window.HELIOS_MAP={refresh:()=>begin().catch(fail),reset:()=>{if($('dialog').open)$('dialog').close();empty()}};

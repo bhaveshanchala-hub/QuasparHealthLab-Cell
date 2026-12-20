@@ -9,6 +9,8 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 import qhl_studio  # noqa: E402
+import sample_map  # noqa: E402
+import studio_bundle  # noqa: E402
 import studio_drafts  # noqa: E402
 import studio_research  # noqa: E402
 import vaccine_case as vc  # noqa: E402

@@ -7,6 +7,8 @@ expired access, stale invitations, forged requests, intake refusals, drafts acro
 saves, the write-once freeze, atomic outcome tables with reasoned corrections, export, deletion, what the
 database roles can reach, and what reaches the logs.
 """
+import hashlib
+import io
 import json
 import os
 import re
@@ -14,6 +16,7 @@ import subprocess
 import sys
 import threading
 import unittest
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -156,9 +159,10 @@ class Hosted(unittest.TestCase):
         try:
             self.assertIsNone(other.app.state.helios.provider)
             anon = other.browser()
-            home = anon.get("/")
+            home = anon.get("/demo")
             self.assertEqual(home.status_code, 200)
             self.assertIn('"sign_in": false', home.text.replace('"sign_in":false', '"sign_in": false'))
+            self.assertEqual(anon.get("/").status_code, 200)       # the browser workspace needs no account either
             self.assertEqual(anon.get("/auth/login").status_code, 404)
             self.assertEqual(anon.get("/auth/callback?state=x&code=y").status_code, 400)
             self.assertEqual(anon.get("/dev-idp/authorize").status_code, 404)
@@ -299,14 +303,126 @@ class Hosted(unittest.TestCase):
             self.assertEqual(anon.get(path).status_code, 404, path)
         for path in ("/healthz", "/readyz", "/", "/about/privacy", "/sample/candidates.csv", "/api/public/status"):
             self.assertEqual(anon.get(path).status_code, 200, path)
+        for path in ("/demo", "/demo/sample-map"):
+            page = anon.get(path)
+            self.assertEqual(page.status_code, 200, path)
+            csp = page.headers["content-security-policy"]
+            self.assertIn("default-src 'none'", csp)
+            self.assertIn("frame-ancestors 'none'", csp)
+            self.assertNotIn("unsafe-eval", csp)
+            self.assertNotIn("script-src 'unsafe-inline'", csp)
+            self.assertEqual(page.headers["x-content-type-options"], "nosniff")
+            self.assertNotIn("http://", page.text.replace("http://www.w3.org", ""))  # nothing loaded from elsewhere
+
+    def test_02a_the_root_is_the_browser_workspace_and_receives_nothing(self):
+        """The page at the root is a set of plain files. The engine runs in the visitor's browser, so the only
+        thing this server can do for it is hand those files over: it has no route a record could arrive on."""
+        anon = self.stack.browser()
+        self.assertTrue(anon.get("/readyz").json()["workspace"],
+                        "Fetch the browser runtime first: python vendor/pyodide/fetch.py")
         page = anon.get("/")
-        csp = page.headers["content-security-policy"]
-        self.assertIn("default-src 'none'", csp)
-        self.assertIn("frame-ancestors 'none'", csp)
-        self.assertNotIn("unsafe-eval", csp)
-        self.assertNotIn("script-src 'unsafe-inline'", csp)
-        self.assertEqual(page.headers["x-content-type-options"], "nosniff")
-        self.assertNotIn("http://", page.text.replace("http://www.w3.org", ""))     # nothing loaded from elsewhere
+        self.assertEqual(page.status_code, 200)
+        for needed in ("Open my data", "Download template", "Try a sample", "/workspace/workspace.js"):
+            self.assertIn(needed, page.text)
+        self.assertLess(page.text.index("Open my data"), page.text.index("Download template"))
+        self.assertLess(page.text.index("Download template"), page.text.index("Try a sample"))
+        self.assertNotIn("HELIOS_HOST=", page.text)                       # no inline script, no visitor state
+        self.assertFalse(re.search(r"<script(?![^>]*\bsrc=)", page.text), "every script is a file")
+        self.assertNotRegex(page.text.replace("http://www.w3.org", ""), r"https?://")
+        self.assertNotIn("set-cookie", {k.lower() for k in page.headers})
+        policy = {part.split()[0]: part.split()[1:] for part in page.headers["content-security-policy"].split("; ")}
+        self.assertEqual(policy["default-src"], ["'none'"])
+        self.assertEqual(policy["script-src"], ["'self'", "'wasm-unsafe-eval'"])   # compiled engine, no eval()
+        self.assertEqual(policy["connect-src"], ["'self'"])
+        self.assertEqual(policy["frame-ancestors"], ["'none'"])
+        self.assertEqual(policy["form-action"], ["'none'"])
+        self.assertEqual(policy["worker-src"], ["blob:"])
+        for words in policy.values():
+            self.assertNotIn("'unsafe-eval'", words)
+            self.assertFalse([w for w in words if w.startswith("http") or w == "*"], words)
+        # Every file in the manifest is served exactly as listed, and none of them sets a cookie.
+        manifest = anon.get("/workspace/manifest.json").json()
+        self.assertEqual(manifest["format"], "helios-workspace-bundle/1")
+        self.assertGreater(len(manifest["files"]), 12)
+        for name, entry in manifest["files"].items():
+            got = anon.get("/" if name == "index.html" else "/workspace/" + name)
+            self.assertEqual(got.status_code, 200, name)
+            self.assertEqual(hashlib.sha256(got.content).hexdigest(), entry["sha256"], name)
+            self.assertEqual(len(got.content), entry["bytes"], name)
+            self.assertNotIn("set-cookie", {k.lower() for k in got.headers}, name)
+            self.assertEqual(got.headers["x-content-type-options"], "nosniff", name)
+        wasm = [n for n in manifest["files"] if n.endswith(".wasm")]
+        self.assertTrue(wasm)
+        self.assertEqual(anon.get("/workspace/" + wasm[0]).headers["content-type"], "application/wasm")
+        frame = anon.get("/workspace/sample-map.html")
+        self.assertIn("connect-src 'none'", frame.headers["content-security-policy"])
+        self.assertIn("frame-ancestors 'self'", frame.headers["content-security-policy"])
+        self.assertEqual(frame.headers["x-frame-options"], "SAMEORIGIN")
+        # The engine in the bundle is the desktop engine and nothing from the server side.
+        with zipfile.ZipFile(io.BytesIO(anon.get("/workspace/engine.zip").content)) as z:
+            names = set(z.namelist())
+        self.assertIn("src/studio_local.py", names)
+        self.assertIn("src/sample_map.py", names)
+        self.assertFalse([n for n in names if "hosted" in n or n.endswith((".env", ".pem", "model.json"))], names)
+        # Nothing can be sent to these paths, with or without the header a write to the tour needs.
+        marker = "QA-LEAK-7731"
+        for path in ("/", "/workspace/engine.zip", "/workspace/manifest.json", "/workspace/upload", "/workspace"):
+            for headers in (anon.headers(), {"Origin": support.BASE}):
+                sent = anon.post(path, {"files": [{"name": "candidates.csv", "text": marker}]}, headers=headers)
+                self.assertIn(sent.status_code, (404, 405), path)
+        self.assertEqual(anon.get("/workspace/../hosted/config.py").status_code, 404)
+        self.assertEqual(anon.get("/workspace/%2e%2e%2fhosted%2fconfig.py").status_code, 404)
+        self.assertNotIn(marker, "\n".join(map(str, self.stack.lines)))
+        # A signed-in member goes to the lab workspace as before.
+        self.assertEqual(self.ada.get("/").status_code, 303)
+
+    def test_02b_the_tour_has_a_sample_map_that_takes_no_file(self):
+        """The Sample Map under /demo is the built-in fictional example and its built-in revision, one
+        temporary copy per visitor. Nothing a visitor supplies but a selection of targets reaches it."""
+        a, b = self.stack.browser(), self.stack.browser()
+        self.assertEqual(a.get("/api/demo/sample-map").json(), {"maps": [], "linkable_cases": []})
+        made = a.post("/api/demo/sample-map/example")
+        self.assertEqual(made.status_code, 200, made.text)
+        first = made.json()
+        self.assertTrue(first["synthetic"])
+        revised = a.post("/api/demo/sample-map/example-revision")
+        self.assertEqual(revised.status_code, 200, revised.text)
+        second = revised.json()
+        self.assertNotEqual(second["map_id"], first["map_id"])
+        ids = [t["id"] for t in second["targets"][:3]]
+        changed = a.post(f"/api/demo/sample-map/{second['map_id']}/changes",
+                         {"against": first["map_id"], "ids": ids, "modality": 1})
+        self.assertEqual(changed.status_code, 200, changed.text)
+        report = a.post(f"/api/demo/sample-map/{second['map_id']}/export",
+                        {"format": "changes", "against": first["map_id"], "ids": ids, "modality": 1})
+        self.assertEqual(report.status_code, 200, report.text)
+        self.assertIn("What changed?", report.json()["text"])
+        self.assertIn("Synthetic", report.json()["text"])
+        self.assertEqual(a.get(f"/api/demo/sample-map/{first['map_id']}").json()["map_id"], first["map_id"],
+                         "the earlier revision is still there")
+        # Every way to bring records in is refused, whole, and says where a researcher's own records go.
+        own = "patient_id,specimen_id,candidate_id\nQA-9,BX-1,N-1\n"
+        for path, body in (("/api/demo/sample-map/import", {"name": "own.csv", "text": own}),
+                           ("/api/demo/sample-map/link", {"crosswalk": own, "cases": ["x"]}),
+                           (f"/api/demo/sample-map/{second['map_id']}/revise", {"name": "own.csv", "text": own})):
+            refused = a.post(path, body)
+            self.assertEqual(refused.status_code, 409, path)
+            self.assertIn("built-in fictional example", refused.json()["error"])
+        self.assertEqual(a.get("/api/demo/sample-map/crosswalk-template").status_code, 409)
+        self.assertEqual(len(a.get("/api/demo/sample-map").json()["maps"]), 2)
+        self.assertEqual(a.get("/api/demo/sample-map").json()["linkable_cases"], [])
+        # A write needs the header a page from another site cannot send.
+        self.assertEqual(a.post("/api/demo/sample-map/example", headers={"Origin": support.BASE}).status_code, 403)
+        self.assertEqual(a.post("/api/demo/sample-map/example",
+                                headers={"Origin": "https://elsewhere.example", "X-QHL-Workspace": "1"}).status_code, 403)
+        # Another visitor has nothing of this one's, even knowing the identifier; reset removes the maps.
+        self.assertEqual(b.get("/api/demo/sample-map").json()["maps"], [])
+        self.assertNotEqual(b.get(f"/api/demo/sample-map/{second['map_id']}").status_code, 200)
+        self.assertEqual(a.post("/api/demo/reset").status_code, 200)
+        self.assertEqual(a.get("/api/demo/sample-map").json()["maps"], [])
+        self.assertNotEqual(a.get(f"/api/demo/sample-map/{second['map_id']}").status_code, 200)
+        # Nothing reached the database, and the maps were never under a lab.
+        self.assertEqual(a.get(f"/api/labs/{self.lab_one}/sample-map").status_code, 404)
 
     # ------------------------------------------------------------------ public demonstration
     def test_03_public_demo_is_private_per_visitor_and_never_stored(self):

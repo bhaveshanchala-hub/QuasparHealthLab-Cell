@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 from . import intake, security
-from .engine import CaseError, qhl_studio, studio_drafts, studio_research, vc
+from .engine import CaseError, qhl_studio, sample_map, studio_drafts, studio_research, vc
 
 SANDBOX = re.compile(r"[A-Za-z0-9_-]{32,64}")
 MAX_CASES = 4
@@ -118,3 +118,28 @@ class Sandboxes:
                     or len(set(ids)) != len(ids)):
                 raise ValueError("Choose each target at most once from this case.")
         return studio_research.ask(view, payload.get("kind"), question=payload.get("question"), ids=ids)
+
+    # ---- the Sample Map of the tour: the built-in fictional example and its built-in revision, nothing else
+    TOUR_ONLY = ("The sample tour shows the built-in fictional example only. To compare your own records, open "
+                 "your data in the workspace; it is read in your browser and is not sent to this server.")
+
+    def sample_map(self, sid, method, parts, payload=None):
+        """One visitor's Sample Map. It accepts no file and links no case: the example and the revised example
+        are built in, so nothing a visitor types can reach the comparison except a selection of targets."""
+        if method != "GET" and (parts in (["import"], ["link"]) or parts[1:] == ["revise"]):
+            raise sample_map.MapError(self.TOUR_ONLY)
+        if method != "GET" and parts[1:] in (["drafts"], ["export"], ["changes"]) and not isinstance(payload, dict):
+            raise sample_map.MapError("Expected a comparison.")
+        root = self.root / sid
+        if not root.is_dir():
+            if method == "GET" and parts:
+                raise sample_map.MapError("This demonstration session has ended. Start again from the example.")
+            self.store(sid, create=True)
+        os.utime(root, None)
+        maps = sample_map.SampleMapStore(root / "sample-maps", data=sample_map.SYNTHETIC)
+        if method == "GET" and parts == ["crosswalk-template"]:
+            raise sample_map.MapError(self.TOUR_ONLY)
+        answer = sample_map.route(maps, None, method, parts, payload)
+        if method == "GET" and not parts:
+            answer["linkable_cases"] = []
+        return answer

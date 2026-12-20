@@ -1095,17 +1095,17 @@ class SampleMapStore:
         if not isinstance(payload, dict):
             raise MapError("Choose what to export.")
         doc = self.load(map_id)
-        baseline = _selection(doc, payload.get("baseline"), "baseline")
-        draft = _selection(doc, payload.get("draft"), "draft")
         modality = _modality(payload.get("modality"))
         kind = payload.get("format")
-        stem = f"Helios-{data_of(doc)}-{doc['map_id']}-{FIELDS[modality]}"
-        if kind == "changes":
+        if kind == "changes":                  # one selection held fixed across two revisions: no baseline and draft
             before, after = self._pair(map_id, payload.get("against"))
             ids = payload.get("ids")
             return {"filename": f"Helios-{data_of(doc)}-what-changed-{before['map_id']}-{after['map_id']}-"
                                 f"{FIELDS[modality]}.csv", "mime": "text/csv",
                     "text": changes_csv(before, after, changes(before, after, ids, modality))}
+        baseline = _selection(doc, payload.get("baseline"), "baseline")
+        draft = _selection(doc, payload.get("draft"), "draft")
+        stem = f"Helios-{data_of(doc)}-{doc['map_id']}-{FIELDS[modality]}"
         if kind == "csv":
             return {"filename": stem + ".csv", "mime": "text/csv",
                     "text": audit_csv(doc, baseline, draft, modality)}
@@ -1305,3 +1305,36 @@ def figure_svg(doc, baseline, draft, modality):
           13, 400, "#77738a")
     parts.append("</svg>")
     return "".join(parts)
+
+
+def route(maps, cases, method, parts, payload=None):
+    """The Sample Map calls every host answers the same way: the local application and the hosted
+    sample tour. Returns the answer, or None when there is no such call. Raises MapError."""
+    if method == "GET":
+        if not parts:
+            return {"maps": maps.list(), "linkable_cases": eligible_cases(cases, maps.data) if cases else []}
+        if parts == ["crosswalk-template"]:
+            return crosswalk_template(cases, data=maps.data)
+        if len(parts) == 1:
+            return maps.view(parts[0], cases)
+        return None
+    view = lambda doc: maps.view(doc["map_id"], cases)
+    if parts == ["example"]:
+        return view(maps.open_example())
+    if parts == ["example-revision"]:
+        return view(maps.open_example_revision())
+    if parts == ["import"]:
+        return view(maps.import_csv(payload))
+    if parts == ["link"]:
+        return view(maps.link(cases, payload))
+    if len(parts) == 2:
+        action = parts[1]
+        if action == "drafts":
+            return maps.save_draft(parts[0], payload)
+        if action == "export":
+            return maps.export(parts[0], payload)
+        if action == "changes":
+            return maps.changes(parts[0], payload)
+        if action == "revise":
+            return view(maps.revise(parts[0], payload, cases))
+    return None

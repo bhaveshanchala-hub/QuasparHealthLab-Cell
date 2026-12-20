@@ -40,6 +40,13 @@ q('intakeHint').textContent=demo?'Synthetic data only: every target id must begi
 if(demo||lab?.data_class!=='real_authorized'){const box=q('synthetic');box.checked=true;box.disabled=true;box.parentElement.title='This workspace accepts synthetic data only'}
 const side=document.querySelector('.sidefoot');
 if(demo){
+ // The tour is fictional by construction. A researcher's own records open in the workspace at the root,
+ // where they are read in the browser; the tour never offers to take them.
+ q('openData').lastChild.textContent='Open a synthetic file';
+ q('trySample').lastChild.textContent='Open the sample';
+ q('lede').textContent='A tour with fictional data. Open the sample, review the evidence and build a draft.';
+ q('dataNotice').innerHTML='This tour accepts fictional data only. To work with your own coded records, <a href="/">open the workspace</a>: they are read in your browser and are not sent to this server.';
+ side.insertAdjacentHTML('afterbegin','<a class="nav" href="/" data-icon="upload">Open my own data</a><a class="nav" href="/demo/sample-map" data-icon="grid">Sample Map</a>');
  side.insertAdjacentHTML('afterbegin',(H.deployment.sign_in?'<a class="nav" href="/auth/login" data-icon="lock">Sign in to a lab workspace</a>':'')+'<button class="nav" data-act="resetDemo" data-icon="undo">Clear this demonstration</button>');
 }else{
  side.insertAdjacentHTML('afterbegin',`<button class="nav" data-act="workspace" data-icon="lock">Workspace and members</button>`);
@@ -183,7 +190,7 @@ function noLab(){
 }
 const extra={
  record,freeze,attachOutcomes,downloadRecord,deleteCase,deleteNow,contribute,prepare,workspace,
- resetDemo:async()=>{if(!confirm('Clear every case in this demonstration?'))return;await call('/api/demo/reset',{});dirty=false;location.href='/'},
+ resetDemo:async()=>{if(!confirm('Clear every case in this demonstration?'))return;await call('/api/demo/reset',{});dirty=false;location.href='/demo'},
  signOut:async()=>{await call('/auth/logout',{});location.href='/'},
  createLab:async()=>{const made=await call('/api/labs',{name:q('labName').value});location.href='/app?lab='+made.id},
  join:async()=>{const joined=await call('/api/invites/accept',{invite:q('joinCode').value.trim()});location.href='/app?lab='+joined.lab},

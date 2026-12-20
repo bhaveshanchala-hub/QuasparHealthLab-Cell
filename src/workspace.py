@@ -2513,32 +2513,13 @@ class Handler(BaseHTTPRequestHandler):
         maps, cases = self.server.sample_maps, self.server.vaccine_cases
         parts = [p for p in url.path[len("/api/sample-map"):].split("/") if p]
         try:
-            if method == "GET":
-                if not parts:
-                    self._json(200, {"maps": maps.list(), "linkable_cases": smap.eligible_cases(cases)})
-                elif parts == ["template.csv"]:
-                    self._send(200, smap.example_csv().encode("utf-8"), "text/csv; charset=utf-8",
-                               [("Content-Disposition", 'attachment; filename="Helios-Synthetic.csv"')])
-                elif parts == ["crosswalk-template"]:
-                    self._json(200, smap.crosswalk_template(cases))
-                elif len(parts) == 1:
-                    self._json(200, maps.view(parts[0], cases))
-                else:
-                    self._json(404, {"error": "Not found"})
+            if method == "GET" and parts == ["template.csv"]:
+                self._send(200, smap.example_csv().encode("utf-8"), "text/csv; charset=utf-8",
+                           [("Content-Disposition", 'attachment; filename="Helios-Synthetic.csv"')])
                 return
-            payload = json.loads(self._body().decode("utf-8") or "{}")
-            if parts == ["example"]:
-                self._json(200, maps.view(maps.open_example()["map_id"], cases))
-            elif parts == ["import"]:
-                self._json(200, maps.view(maps.import_csv(payload)["map_id"], cases))
-            elif parts == ["link"]:
-                self._json(200, maps.view(maps.link(cases, payload)["map_id"], cases))
-            elif len(parts) == 2 and parts[1] == "drafts":
-                self._json(200, maps.save_draft(parts[0], payload))
-            elif len(parts) == 2 and parts[1] == "export":
-                self._json(200, maps.export(parts[0], payload))
-            else:
-                self._json(404, {"error": "Not found"})
+            payload = None if method == "GET" else json.loads(self._body().decode("utf-8") or "{}")
+            answer = smap.route(maps, cases, method, parts, payload)
+            self._json(*((200, answer) if answer is not None else (404, {"error": "Not found"})))
         except smap.MapError as error:
             self._json(409, {"error": str(error)})
         except WorkspaceRefused as error:

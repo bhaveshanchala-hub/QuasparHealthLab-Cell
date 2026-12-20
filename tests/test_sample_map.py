@@ -764,19 +764,76 @@ class RestartTests(StoreCase):
 class PageTests(unittest.TestCase):
     """The page's own files, read as text."""
 
-    def test_only_the_local_app_offers_the_view(self):
-        """The link is added by the local server. The hosted service and the static preview reuse the
-        Studio page as it is stored, so neither shows a link that would lead nowhere."""
+    def test_the_view_is_offered_only_where_its_boundary_holds(self):
+        """Three places show the Sample Map, each with its own boundary, and nowhere else does.
+
+        The local app adds its link when it serves the page. The browser workspace adds it from its own
+        overlay and answers from the engine in the page. The hosted service has it under /demo only, on the
+        built-in fictional example, in one temporary store per visitor. The public website and the static
+        pilot preview do not have it at all."""
         home = (ROOT / "src" / "studio" / "index.html").read_text(encoding="utf-8")
         self.assertEqual(home.count("<!--local-views-->"), 1)
         self.assertNotIn("sample-map", home)
-        for folder in ("hosted", "website"):
-            for path in (ROOT / folder).rglob("*"):
-                if path.is_file() and path.suffix in (".py", ".html", ".js", ".cjs", ".css", ".conf", ".yml"):
-                    self.assertNotIn("sample-map", path.read_text(encoding="utf-8", errors="ignore"), path)
         builder = (ROOT / "pilot" / "build_studio.py").read_text(encoding="utf-8")
         self.assertNotIn("sample-map", builder)
         self.assertNotIn("local-views", builder)
+        kinds = (".py", ".html", ".js", ".cjs", ".css", ".conf", ".yml")
+        for path in (ROOT / "website").rglob("*"):
+            if path.is_file() and path.suffix in kinds:
+                self.assertNotIn("sample-map", path.read_text(encoding="utf-8", errors="ignore"), path)
+        # Hosted: every address that names the view is under the tour, and nothing under a lab or the root is.
+        mentions = set()
+        for path in (ROOT / "hosted").rglob("*"):
+            if path.is_file() and path.suffix in kinds and "__pycache__" not in path.parts:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+                for found in re.findall(r"""["'`]((?:/[\w{}.$-]+)*/sample-map[^"'`\s]*)""", text):
+                    mentions.add(found)
+                    # The tour's page and API; the frame file of the browser workspace, which is a static
+                    # file with no API behind it; and the test that a lab address for it does not exist.
+                    self.assertRegex(found, r"^(/api)?/demo/sample-map|^(/workspace)?/sample-map\.html$|"
+                                            r"^/api/labs/\{?[^/]+\}?/sample-map$", f"{path.name}: {found}")
+        self.assertIn("/demo/sample-map", mentions)
+        self.assertIn("/api/demo/sample-map", mentions)
+        app = (ROOT / "hosted" / "app.py").read_text(encoding="utf-8")
+        routes = re.findall(r"""r\("([^"]*sample-map[^"]*)",\s*(\w+)""", app)
+        self.assertEqual({handler for _, handler in routes}, {"demo_map", "demo_map_page"})
+        for address, _ in routes:
+            self.assertTrue(address.startswith(("/demo/sample-map", "/api/demo/sample-map")), address)
+        self.assertNotRegex(app, r"""r\("/api/labs[^"]*sample-map""")       # a lab route would be server-side storage
+        tour = (ROOT / "hosted" / "demo.py").read_text(encoding="utf-8")
+        self.assertIn("SampleMapStore(root / \"sample-maps\", data=sample_map.SYNTHETIC)", tour)
+        self.assertIn("sample_map.route(maps, None, method, parts, payload)", tour)   # no cases to link, ever
+        # The workspace page never asks a server for the view: its calls go to the engine in the page.
+        frame = (ROOT / "src" / "studio" / "local" / "sample-map-host.js").read_text(encoding="utf-8")
+        self.assertIn("HELIOS_BRIDGE", frame)
+        self.assertNotIn("fetch(", frame)
+        self.assertIn("data:'research'", frame.replace(" ", ""))
+
+    def test_one_router_serves_every_host_and_refuses_what_it_does_not_know(self):
+        """The local app, the tour and the browser workspace reach the engine through the same router."""
+        with tempfile.TemporaryDirectory() as folder:
+            maps = sm.SampleMapStore(Path(folder) / "maps")
+            self.assertEqual(sm.route(maps, None, "GET", [])["maps"], [])
+            first = sm.route(maps, None, "POST", ["example"], {})
+            second = sm.route(maps, None, "POST", ["example-revision"], {})
+            self.assertNotEqual(first["map_id"], second["map_id"])
+            ids = [t["id"] for t in second["targets"][:3]]
+            changed = sm.route(maps, None, "POST", [second["map_id"], "changes"],
+                                 {"against": first["map_id"], "ids": ids, "modality": 1})
+            self.assertEqual(changed["comparison"], "What changed?")
+            self.assertEqual((changed["before"]["map_id"], changed["after"]["map_id"]),
+                             (first["map_id"], second["map_id"]))
+            self.assertEqual(sorted(changed["selection"]), sorted(ids))
+            report = sm.route(maps, None, "POST", [second["map_id"], "export"],
+                                {"format": "changes", "against": first["map_id"], "ids": ids, "modality": 1})
+            self.assertTrue(report["text"].startswith("comparison,data,"))
+            self.assertIn("What changed?", report["text"])
+            self.assertEqual(sm.route(maps, None, "GET", [first["map_id"]])["map_id"], first["map_id"])
+            for method, parts in (("POST", ["nothing"]), ("GET", ["a", "b"]), ("DELETE", []),
+                                  ("POST", [second["map_id"], "nothing"]), ("POST", ["a", "b", "c"])):
+                self.assertIsNone(sm.route(maps, None, method, parts, {}), (method, parts))
+            with self.assertRaises(sm.MapError):                       # no cases were offered, so none link
+                sm.route(maps, None, "POST", ["link"], {"crosswalk": "x", "cases": ["a", "b"]})
 
     def test_no_telemetry_storage_or_outside_address(self):
         folder = ROOT / "src" / "studio"
@@ -788,8 +845,11 @@ class PageTests(unittest.TestCase):
                          "XMLHttpRequest", "document.cookie", "navigator.", "eval("):
                 self.assertNotIn(word, text, name)
         script = (folder / "sample-map.js").read_text(encoding="utf-8")
-        self.assertEqual(set(re.findall(r"fetch\(([^,)]+)", script)),
-                         {"'/api/sample-map'+path", "'/api/sample-map/template.csv'"})
+        # The page talks to one place: the address its host names, the local app's own by default. Inside the
+        # browser workspace the host answers the calls itself and no request is made at all.
+        self.assertEqual(set(re.findall(r"fetch\(([^,)]+)", script)), {"apiRoot+path", "apiRoot+'/template.csv'"})
+        self.assertEqual(re.findall(r"apiRoot=([^,;]+)", script), ["host.mapApi||'/api/sample-map'"])
+        self.assertIn("if(host.call){try{return await host.call(apiRoot+path,body)}", script)
 
     def test_the_engine_uses_the_standard_library_and_no_model(self):
         text = (ROOT / "src" / "sample_map.py").read_text(encoding="utf-8")

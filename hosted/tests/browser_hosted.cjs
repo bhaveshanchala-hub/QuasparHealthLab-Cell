@@ -30,6 +30,79 @@ const ok = (name, detail) => { checks.push(name); if (process.env.VERBOSE) conso
     assert.deepEqual(bare, [], label + ': controls without an accessible name');
   };
   try {
+    // ------------------------------------------------------------------ 0. the research workspace at the root
+    // A researcher's own coded file is read by the engine in their browser. After the page has loaded its
+    // files the browser itself refuses any further connection, so the test counts requests, not promises.
+    {
+      const own = await browser.newContext({viewport: {width: 1440, height: 900}, acceptDownloads: true});
+      const w = await own.newPage();
+      w.setDefaultTimeout(15000);
+      const wProblems = watch(w), sent = [];
+      // A blob: address is the worker script the page built in memory; it never reaches the network.
+      w.on('request', r => { if (!r.url().startsWith('blob:')) sent.push(r.method() + ' ' + new URL(r.url()).pathname); });
+      w.on('dialog', d => d.accept());
+      const got = await w.goto(base + '/');
+      const policy = got.headers()['content-security-policy'];
+      assert.match(policy, /default-src 'none'/);
+      assert.match(policy, /script-src 'self' 'wasm-unsafe-eval';/);
+      assert.ok(!/'unsafe-eval'|script-src[^;]*'unsafe-inline'|https?:/.test(policy), 'no eval, inline script or outside address');
+      assert.equal(new URL(w.url()).pathname + new URL(w.url()).search, '/', 'no redirect, no query');
+      const starters = await w.locator('#openData, [data-act=template], #trySample').allInnerTexts();
+      assert.deepEqual(starters.map(t => t.trim()), ['Open my data', 'Download template', 'Try a sample']);
+      await w.waitForFunction(() => window.HELIOS_HOST && window.HELIOS_HOST.engineReady, null, {timeout: 120000});
+      const outside = sent.filter(r => !/^GET \/(workspace\/[\w.\-]+)?$/.test(r));
+      assert.ok(sent.length > 10 && !outside.length, 'only the page files were fetched: ' + outside.join(', '));
+      assert.equal((await own.cookies()).length, 0, 'the workspace sets no cookie');
+      ok('the root is the research workspace: three starters, restrictive policy, no cookie', sent.length + ' files');
+      const loaded = sent.length;
+      // The browser now refuses connections from this page, whatever the script asks for.
+      const refused = await w.evaluate(async () => {
+        const tries = {};
+        try { await fetch('/healthz'); tries.fetch = 'sent'; } catch (e) { tries.fetch = 'refused'; }
+        tries.beacon = navigator.sendBeacon('/healthz', 'x') ? 'queued' : 'refused';
+        return tries;
+      });
+      assert.equal(refused.fetch, 'refused');
+      const rows = ['candidate_id,patient,specimen,mhc_allele,predicted_binding_nm,tumor_expression,tumor_expression_units,gene_expressed,displayed,peptide_ifn_gamma,t_cell_source'];
+      const tag = 'HB' + Date.now().toString(36).toUpperCase();
+      for (let i = 1; i <= 7; i++) rows.push([`${tag}-${i}`, 'PT-' + tag, 'BX-' + tag, 'HLA-A*02:01', 40 * i, (3.5 * i).toFixed(1), 'TPM',
+        i % 2 ? 'yes' : 'no', i % 3 ? 'yes' : '', i === 2 ? 'yes' : '', i === 2 ? 'peripheral_blood' : ''].join(','));
+      await w.setInputFiles('#upload', {name: 'registry.csv', mimeType: 'text/csv', buffer: Buffer.from(rows.join('\n') + '\n')});
+      await w.locator('#modal[open] .okline').waitFor();
+      assert.match(await w.innerText('#content'), new RegExp('PT-' + tag));
+      assert.match(await w.innerText('#content'), /7 targets in one case and one specimen/);
+      await w.locator('[data-act=openCase]').click();
+      await w.getByText('Confirm that you are authorized to work with these records here.').first().waitFor();
+      assert.equal(await w.locator('#case:not([hidden]) .trow').count(), 0, 'the case opens only after the authorization line is ticked');
+      await w.check('#pv-agree');
+      await w.locator('[data-act=openCase]').click();
+      await w.locator('#case:not([hidden]) .trow').first().waitFor();
+      const shown = await w.locator('.trow').count();
+      assert.equal(shown, 7, 'every row of the file is listed');
+      const text = await w.innerText('#case');
+      assert.match(text, new RegExp(tag + '-1'));
+      assert.match(text, /Research records/);
+      assert.ok(!/SYNTH/.test(text), 'no sample content in a researcher case');
+      await w.locator('[data-act=evidenceMap]:visible').first().click();
+      await w.locator('.heat').waitFor();
+      await w.locator('[data-act=close]:visible').first().click();
+      assert.deepEqual(sent.slice(loaded).filter(r => !/healthz/.test(r)), [], 'opening and reviewing a case asked the server for nothing');
+      assert.equal(sent.slice(loaded).length, 0, 'even the refused attempts never left the browser');
+      assert.equal((await own.cookies()).length, 0);
+      ok('a researcher file with its own identifiers opens in the browser with no request to the server', tag);
+      // The sample is a separate place: the tour, never this workspace.
+      await w.locator('[data-act=home]:visible').first().click();
+      const [tour] = await Promise.all([own.waitForEvent('page'), w.locator('#trySample').click()]);
+      await tour.waitForLoadState();
+      assert.equal(new URL(tour.url()).pathname, '/demo');
+      assert.match(await tour.innerText('#where'), /Public demonstration/);
+      assert.deepEqual((await (await own.request.get(base + '/api/demo/vaccine-cases')).json()).cases, [], 'the tour starts empty: nothing came across');
+      await tour.close();
+      ok('Try a sample opens the tour in its own tab and carries nothing over');
+      assert.deepEqual(wProblems.filter(x => !/Content Security Policy|Refused to connect|sendBeacon/.test(x)), []);
+      await own.close();
+    }
+
     // ------------------------------------------------------------------ 1. public demonstration, no account
     const visit = await browser.newContext({viewport: {width: 1440, height: 900}, acceptDownloads: true});
     const p = await visit.newPage();
@@ -37,7 +110,7 @@ const ok = (name, detail) => { checks.push(name); if (process.env.VERBOSE) conso
     const problems = watch(p);
     const act = name => p.locator('[data-act=' + name + ']:visible').first().click();
     const names = () => p.locator('.choiceName').allTextContents();
-    const response = await p.goto(base + '/', {waitUntil: 'networkidle'});
+    const response = await p.goto(base + '/demo', {waitUntil: 'networkidle'});
     const headers = response.headers();
     assert.match(headers['content-security-policy'], /default-src 'none'|default-src 'self'/);
     assert.ok(!/unsafe-inline|unsafe-eval/.test(headers['content-security-policy'].split('style-src')[0]), 'scripts need a nonce');
@@ -121,7 +194,7 @@ const ok = (name, detail) => { checks.push(name); if (process.env.VERBOSE) conso
     const stranger = await browser.newContext({viewport: {width: 360, height: 780}});
     const s = await stranger.newPage();
     const strangerProblems = watch(s);
-    await s.goto(base + '/', {waitUntil: 'networkidle'});
+    await s.goto(base + '/demo', {waitUntil: 'networkidle'});
     await fits(s, 'home at 360');
     assert.deepEqual((await (await stranger.request.get(base + '/api/demo/vaccine-cases')).json()).cases, []);
     const caseId = await p.evaluate(() => location.hash.slice(1) || null);

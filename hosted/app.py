@@ -22,7 +22,7 @@ from starlette.responses import RedirectResponse, Response
 from starlette.routing import Route
 
 from . import VERSION, cases, config, contributions, db as dbm, demo, devidp, intake, oidc, outcomes, security
-from .engine import ENGINE_KEY, SRC, CaseError, studio_research
+from .engine import ENGINE_KEY, ROOT, SRC, CaseError, sample_map, studio_bundle, studio_research
 from .logsafe import log
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -110,6 +110,9 @@ class Helios:
                 channel = oidc.HttpChannel(s.production)
             self.provider = oidc.Provider(s.oidc_issuer, s.oidc_client_id, s.oidc_client_secret, redirect, channel)
         self._studio = None
+        self._map_page = None
+        self._workspace = None
+        self._workspace_lock = threading.Lock()
         threading.Thread(target=self._warm, daemon=True).start()
 
     def _warm(self):
@@ -248,6 +251,33 @@ class Helios:
         return Response(page, status, media_type="text/html; charset=utf-8",
                         headers=security.page_headers(nonce, self.settings.secure_cookies))
 
+    def workspace_files(self):
+        """The browser workspace as plain files, built once from this checkout. None when the Python runtime
+        it runs on is not present, in which case the workspace is not offered at all."""
+        with self._workspace_lock:
+            if self._workspace is None:
+                runtime = Path(self.settings.workspace_runtime or ROOT / "vendor" / "pyodide" / "runtime")
+                if all((runtime / name).is_file() for name in studio_bundle.RUNTIME):
+                    self._workspace = studio_bundle.files(ROOT, runtime, VERSION)
+                else:
+                    log("workspace.unavailable", reason="runtime files missing")
+                    self._workspace = {}
+            return self._workspace or None
+
+    def map_page(self, host):
+        """The Sample Map page of the tour: the stored page with its own script and style, nothing remote."""
+        if self._map_page is None or not self.settings.production:
+            self._map_page = tuple((STUDIO / name).read_text(encoding="utf-8")
+                                   for name in ("sample-map.html", "sample-map.css", "sample-map.js"))
+        page, css, script = self._map_page
+        nonce = secrets.token_urlsafe(16)
+        page = page.replace("<style>__SAMPLE_MAP_CSS__</style>", f'<style nonce="{nonce}">{css}</style>')
+        page = page.replace('<script nonce="__NONCE__">__SAMPLE_MAP_JS__</script>',
+                            f'<script nonce="{nonce}">window.HELIOS_HOST={_script_json(host)};</script>\n'
+                            f'<script nonce="{nonce}">{script}</script>')
+        return Response(page, media_type="text/html; charset=utf-8",
+                        headers=security.page_headers(nonce, self.settings.secure_cookies))
+
     def links(self):
         return {"methods": "/about/methods", "limitations": "/about/limitations", "privacy": "/about/privacy",
                 "deletion": "/about/deletion", "formats": "/about/formats", "contact": "/about/contact",
@@ -308,7 +338,8 @@ def readyz(ctx):
         raise Halt(503, "database unavailable") from None
     if version != dbm.LATEST:
         raise Halt(503, "schema is not at the expected version", schema=version, expected=dbm.LATEST)
-    return {"ok": True, "schema": version, "engine": ENGINE_KEY, "library": ctx.app.library_ready}
+    return {"ok": True, "schema": version, "engine": ENGINE_KEY, "library": ctx.app.library_ready,
+            "workspace": ctx.app.workspace_files() is not None}
 
 
 def font(ctx):
@@ -349,12 +380,62 @@ def _demo_host(app):
                                  "any other service."}}
 
 
+def _static(ctx, path):
+    status, headers, body = studio_bundle.response(ctx.app.workspace_files() or {}, path)
+    if status != 200:
+        raise Halt(404, "Not found")
+    if path.endswith("/sample-map.html"):
+        headers["X-Frame-Options"] = "SAMEORIGIN"      # framed by the workspace page, and by nothing else
+    return Response(body, headers=headers)
+
+
 def home(ctx):
+    """The research workspace. The page and its engine are plain files; a researcher's records are read in
+    their browser, so this handler has nothing to receive and there is no route for them to arrive on."""
     if ctx.user is not None:
         return RedirectResponse("/app", 303)
-    if ctx.settings.gate_public_demo != "on":
+    if ctx.app.workspace_files() is None:
+        if ctx.settings.gate_public_demo == "on":
+            return RedirectResponse("/demo", 303)
         return RedirectResponse("/auth/login" if ctx.app.provider else "/about/contact", 303)
+    return _static(ctx, "/")
+
+
+def workspace_asset(ctx):
+    return _static(ctx, "/workspace/" + ctx.params["name"])
+
+
+def demo_home(ctx):
+    """The sample tour: fictional data only, one temporary sandbox per visitor."""
+    if ctx.settings.gate_public_demo != "on":
+        return RedirectResponse("/", 303)
     return ctx.app.studio_page(_demo_host(ctx.app))
+
+
+def demo_map_page(ctx):
+    if ctx.settings.gate_public_demo != "on":
+        raise Halt(404, "Not found")
+    return ctx.app.map_page({"mapApi": "/api/demo/sample-map", "tour": True, "studio": "/demo", "headers": {},
+                             "unreachable": "Could not reach Helios. Check your connection and try again.",
+                             "footer": "Sample tour · Fictional data only · Kept for this visit only"})
+
+
+def demo_map(ctx):
+    """The tour's Sample Map: the built-in fictional example and its built-in revision, per visitor."""
+    write = ctx.request.method != "GET"
+    sid = _sandbox(ctx, create=write)
+    parts = [ctx.params[k] for k in ("a", "b") if k in ctx.params]
+    if sid is None:
+        if parts:
+            raise Halt(404, "Not found")
+        return {"maps": [], "linkable_cases": []}
+    try:
+        answer = ctx.app.sandboxes.sample_map(sid, ctx.request.method, parts, ctx.data() if write else None)
+    except sample_map.MapError as error:
+        raise Halt(409, str(error)) from None
+    if answer is None:
+        raise Halt(404, "Not found")
+    return _with_cookie(ctx, answer)
 
 
 def _sandbox(ctx, create=False):
@@ -782,7 +863,12 @@ def create_app(settings=None):
     lab, case = "/api/labs/{lab}", "/api/labs/{lab}/vaccine-cases/{case_id}"
     routes = [
         r("/healthz", healthz), r("/readyz", readyz),
-        r("/", home), r("/demo", home), r("/app", workspace),
+        r("/", home), r("/workspace/{name}", workspace_asset), r("/app", workspace),
+        r("/demo", demo_home), r("/demo/sample-map", demo_map_page),
+        r("/api/demo/sample-map", demo_map, auth="demo"),
+        r("/api/demo/sample-map/{a}", demo_map, auth="demo"),
+        r("/api/demo/sample-map/{a}", demo_map, ("POST",), "demo"),
+        r("/api/demo/sample-map/{a}/{b}", demo_map, ("POST",), "demo"),
         r("/studio/dm-sans.woff2", font), r("/about/{page}", about), r("/sample/{name}", sample),
         r("/api/public/status", public_status),
         r("/auth/login", login), r("/auth/callback", callback),
