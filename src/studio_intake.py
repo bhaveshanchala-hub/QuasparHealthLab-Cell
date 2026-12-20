@@ -451,8 +451,9 @@ def _check(table, tables, registry, case, where, counts, supplied, issues):
             elif len(text) > 120 or not text.isprintable():
                 _issue(issues, f"The {field} value has to be a short single-line text.", name, number, field)
                 continue
-            spot[field] = {"file": name, "row": number, "column": header}
-        spot.setdefault("candidate_id", {"file": name, "row": number, "column": header_of["candidate_id"]})
+            spot[field] = {"file": name, "row": number, "column": header, "unit": unit}
+        spot.setdefault("candidate_id", {"file": name, "row": number, "column": header_of["candidate_id"],
+                                        "unit": unit})
     if not table["rows"]:
         _issue(issues, "The file has a header and no records.", name)
     elif kind != "candidates" and not reported and not any(i["file"] == name for i in issues):

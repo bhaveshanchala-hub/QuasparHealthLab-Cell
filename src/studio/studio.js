@@ -306,6 +306,22 @@ const evidence=[
  ['recognized_before','T-cell recognition','tCell'],['autologous_recognition','Tumor recognition','tumor'],
  ['induced_after','After vaccination','vaccinated']
 ];
+// Which column of the researcher's own files stands behind each row of evidence. The engine records the
+// file and row for every value it read (data.local.where); the desktop server does not supply it, and then
+// no source line is drawn rather than a guessed one.
+const spotFields={expressed:['gene_expressed','tumor_expression'],displayed:['displayed'],
+ recognized_before:['peptide_ifn_gamma','t_cell_source'],autologous_recognition:['tumor_recognition'],
+ induced_after:[]};
+function spotOf(id){return (data.local?.where||{})[id]||{}}
+function spotLine(spot,fields){
+ const seen=new Set(),out=[];
+ for(const f of fields){
+  const s=spot[f];if(!s||seen.has(s.file+'#'+s.row))continue;
+  seen.add(s.file+'#'+s.row);
+  out.push(`${s.file} ${s.unit||'row'} ${s.row}`+(s.column&&s.column!==f?` · column ${s.column}`:''));
+ }
+ return out.length?`<small class="spot">${icon('file',13)} ${out.map(esc).join('<br>')}</small>`:'';
+}
 function state(c){
  if(c?.state==='withheld')return ['held','Withheld'];
  if(c?.state==='group')return ['other','Pooled'];
@@ -469,6 +485,7 @@ function toggle(i){
 }
 function inspect(i){
  const r=rows[i];
+ const spot=spotOf(r.id);
  const cells=evidence.map(([key,title,g])=>{
   const c=r.cells[key]||{};
   const [cl,txt]=state(c);
@@ -477,11 +494,12 @@ function inspect(i){
   const context=[c.assay,c.specimen,c.time_point,c.t_cell_source].filter(Boolean);
   return `<details class="assay"><summary><span class="assayicon">${icon(g)}</span><span>${title}</span><span class="spacer"></span><span class="call ${cl}">${txt}</span>${icon('right',15)}</summary>
    <div class="readout">${esc(c.result||'No evidence supplied.')} ${esc(c.note||'')}
-   ${context.length?`<small>${context.map(esc).join(' · ')}</small>`:''}${source.length?`<small>${[...new Set(source)].map(esc).join('<br>')}</small>`:''}</div></details>`;
+   ${context.length?`<small>${context.map(esc).join(' · ')}</small>`:''}${source.length?`<small>${[...new Set(source)].map(esc).join('<br>')}</small>`:''}${spotLine(spot,spotFields[key]||[])}</div></details>`;
  }).join('');
  const bind=ord.scale==='%Rank'?r.binding_rank:r.binding_nm;
  modal('Target '+short(r.id),`<p>${[data.view.meta.patient,r.allele,bind!=null?`Predicted binding ${bind} ${ord.scale}`+(r.eligible?'':' · above the confident-binder threshold'):'Binding unknown',data.view.meta.synthetic?'Synthetic':''].filter(Boolean).map(esc).join(' · ')}</p>
  ${r.expression!=null?'<p class="small">Reported expression &nbsp; <b>'+esc(r.expression)+' '+esc(r.expression_units||'(units unspecified)')+'</b></p>':''}
+ ${spotLine(spot,['candidate_id','predicted_binding_nm','predicted_binding_rank','tumor_expression','mhc_allele'])}
  <div class="flow">${cells}</div>
  <p class="small">Open any row to see the reported assay and source. A peptide response alone does not establish tumor recognition or killing.</p>
  ${evidenceSummary(r)}
