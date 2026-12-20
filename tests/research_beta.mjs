@@ -4,6 +4,10 @@
 //   node tests/research_beta.mjs --archive FILE.zip       also import the official GDSC2 8.5 archive on the page
 //   node tests/research_beta.mjs --shots DIR              also save screenshots
 //
+// The engine's Python is read from QHL_PYTHON (or --python). Run with the interpreter that has the
+// engine's dependencies, e.g. QHL_PYTHON=/path/to/venv/bin/python; with a bare `python` that lacks them
+// the server starts but reports no models, and the walkthrough then waits for a page it cannot draw.
+//
 // With the research weights installed (the frozen checkpoints and the public PRISM 19Q4 and DepMap 24Q4 inputs
 // they read; docs/research-beta.md, "Research weights") the same script checks the frozen viability predictions. It starts `python src/workspace.py serve` (models "auto", as the launch command does)
 // on a free loopback port with its own empty work directory, and walks the first five steps for three comparisons
@@ -99,10 +103,22 @@ try {
   const text = sel => page.locator(sel).first().textContent();
   const attr = (sel, name) => page.getAttribute(sel, name);
   const value = async sel => { const v = await attr(sel, "data-value"); return v === null ? null : Number(v); };
-  const rendered = want => page.waitForFunction(w => {
-    const d = (document.querySelector("#panel-compare") || { dataset: {} }).dataset;
-    return Object.entries(w).every(([k, v]) => d[k] === v);
-  }, want);
+  // A comparison can arrive in two passes: the drug and endpoint first, the chosen pair a moment later.
+  // Waiting only for the fields asked about would read the page mid-render, so the panel also has to stop
+  // changing before anything is checked.
+  const rendered = async want => {
+    await page.waitForFunction(w => {
+      const d = (document.querySelector("#panel-compare") || { dataset: {} }).dataset;
+      return Object.entries(w).every(([k, v]) => d[k] === v);
+    }, want);
+    await page.waitForFunction(() => {
+      const el = document.querySelector("#panel-compare");
+      const now = el ? JSON.stringify({ ...el.dataset }) : "";
+      const was = window.__panelWas;
+      window.__panelWas = now;
+      return was === now;                       // two reads in a row agree, so the render has finished
+    }, null, { polling: 400 });
+  };
   const shot = async name => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `research-beta-${name}.png`), fullPage: true }); };
   const cellText = (row, role) => text(`#cmp-table tr[data-row="${row}"] td[data-role="${role}"]`);
 
@@ -113,8 +129,13 @@ try {
 
   // --- 1. the committed Tahoe-100M pair: RNA-defined cycling fraction --------------------------------
   stage = "cycling";
+  // Since the Studio became the application's front door, the address opens on My case and Compare is a tab
+  // the researcher chooses. Choosing it is the first step of this walkthrough, not an assumption about the page.
+  check("the address opens on My case, not on a comparison",
+    (await page.getAttribute("#tab-mycase", "aria-pressed")) === "true" && (await page.isHidden("#panel-compare")));
+  await page.click("#tab-compare");
   await rendered({ drug: TOPOTECAN, endpoint: "cycling" });
-  check("the page opens on Compare with the committed two-line example",
+  check("the Compare tab opens with the committed two-line example",
     (await page.locator("#panel-compare").isVisible()) && (await attr("#panel-compare", "data-a")) === "CVCL_0179" &&
     (await attr("#panel-compare", "data-b")) === "CVCL_0546" && (await attr("#panel-compare", "data-dose")) === "0.5");
   check("cycling: the endpoint box names RNA-defined cycling fraction and percentage points",
@@ -166,11 +187,21 @@ try {
       if (m === "M1_drug_dose") recDetail.push(`${line.cell_name} M1 ${fmtPp(s)}`);
     }
   }
+  // Named parts, so a failure says which one: a bare && chain only ever reports "false".
+  const parts = {
+    "cell A": (await pickText("#cmp-a")).includes("BT-474"),
+    "cell B": (await pickText("#cmp-b")).includes("SW480"),
+    dose: (await pickText("#cmp-dose")).startsWith("0.5 µM"),
+    "units A": (await cellText("measured", "A")).includes("pp"),
+    "units B": (await cellText("measured", "B")).includes("pp"),
+    "recorded predictions": recOk,
+    "release link": await page.$$eval("#cmp-source a", (ns, rel) => ns.some(n => n.href === rel), example.release),
+  };
+  const missing = Object.entries(parts).filter(([, ok]) => !ok).map(([name]) => name);
   check("cycling: on screen, BT-474 and SW480 at 0.5 µM, in pp, with the predictions recorded in the committed example",
-    (await pickText("#cmp-a")).includes("BT-474") && (await pickText("#cmp-b")).includes("SW480") && (await pickText("#cmp-dose")).startsWith("0.5 µM") &&
-    (await cellText("measured", "A")).includes("pp") && (await cellText("measured", "B")).includes("pp") && recOk &&
-    (await page.$$eval("#cmp-source a", (ns, rel) => ns.some(n => n.href === rel), example.release)),
-    recDetail.join(", ") + `; source ${example.release.split("/tree/")[1].slice(0, 7)}`);
+    missing.length === 0,
+    recDetail.join(", ") + `; source ${example.release.split("/tree/")[1].slice(0, 7)}` +
+    (missing.length ? `; FAILED: ${missing.join(", ")}; on screen A="${await pickText("#cmp-a")}" B="${await pickText("#cmp-b")}" dose="${await pickText("#cmp-dose")}"` : ""));
   const litCards = await page.locator("#cmp-lit-records .lit-rec").count();
   check("cycling literature: the measured records for the compound are listed with their source",
     litCards > 0 && (await text("#cmp-lit-counts")).length > 0 && (await page.$$eval("#cmp-lit a", ns => ns.some(n => /pubmed|doi\.org|ebi\.ac\.uk/.test(n.href)))),
@@ -341,6 +372,16 @@ try {
 } catch (error) {
   failed = true;
   console.error(`Stopped (${stage}): ` + (error && error.stack ? error.stack : error));
+  // What the comparison panel actually held when the wait gave up, so the next run starts from a fact.
+  try {
+    const page = (await browser.contexts()[0].pages())[0];
+    console.error("panel at the time: " + JSON.stringify(await page.evaluate(() => {
+      const el = document.querySelector("#panel-compare");
+      return {dataset: el ? {...el.dataset} : null, hidden: el ? el.hidden : null,
+              flag: (document.querySelector("#cmp-flag") || {}).textContent || "",
+              banner: (document.querySelector("#error") || {}).textContent || ""};
+    })));
+  } catch (also) { console.error("could not read the panel: " + also.message); }
 } finally {
   if (browser) await browser.close();
   server.kill("SIGTERM");

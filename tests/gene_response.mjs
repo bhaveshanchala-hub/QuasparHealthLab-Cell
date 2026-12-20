@@ -15,6 +15,10 @@
 //      a documented combination shown as a regimen), a refused candidate file and a refused manifest;
 //   4. that the page asks nothing of any other host and raises no error apart from the two expected refusals.
 
+// The engine's Python is read from QHL_PYTHON (or --python). Run with the interpreter that has the
+// engine's dependencies, e.g. QHL_PYTHON=/path/to/venv/bin/python; with a bare `python` that lacks them
+// the server starts but reports no models, and the walkthrough then waits for a page it cannot draw.
+
 import { createRequire } from "node:module";
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -140,8 +144,13 @@ try {
   // ---- the page still opens on Compare; the new tab starts empty --------------------------------------------
   stage = "open";
   await page.goto(base + "/");
+  // The application opens on My case now that the Studio is its front door; Compare and the gene-response
+  // screen are tabs a researcher chooses. Both are opened here rather than assumed.
+  check("the page opens on My case", await page.getAttribute("#tab-mycase", "aria-pressed") === "true" &&
+    await page.isHidden("#panel-generesponse") && await page.isHidden("#panel-compare"));
+  await page.click("#tab-compare");
   await page.waitForSelector("#panel-compare[data-a]");
-  check("the page opens on Compare", await page.getAttribute("#tab-compare", "aria-pressed") === "true" && await page.isHidden("#panel-generesponse"));
+  check("Compare opens when it is chosen", await page.getAttribute("#tab-compare", "aria-pressed") === "true");
   await page.click("#tab-generesponse");
   await page.waitForSelector("#gr-howto");
   check("before any upload the tab explains the three files and shows no selector",
