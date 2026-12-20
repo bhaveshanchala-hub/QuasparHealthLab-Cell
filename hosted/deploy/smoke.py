@@ -10,8 +10,9 @@ fixture, so it cannot run against production. Every case it creates is deleted a
 
 The second form is for a production address. It signs nobody in and creates no account: it checks the
 transport (HTTPS, the redirect from plain HTTP, the security headers, cookie flags), that the instance
-reports itself as production with no development fixture, what the four gates say, and then walks the
-public demonstration as a visitor and clears it. `--ca FILE` trusts a private certificate authority, for
+reports itself as production with no development fixture, what the four gates say, the research
+workspace at the root (plain files that match their manifest, both new views in the build, and no way to
+send it anything), and then walks the sample tour under /demo as a visitor and clears it. `--ca FILE` trusts a private certificate authority, for
 a rehearsal that is not on the public internet.
 
 The third form is for the four-name layout. Given the website's name it checks the website, the
@@ -22,8 +23,11 @@ process.
 
 Exit code 0 means every step held.
 """
+import hashlib
+import io
 import json
 import sys
+import zipfile
 
 from hosted.bench.client import Live
 from hosted.synthetic import candidates_csv, outcomes_csv
@@ -36,15 +40,80 @@ def step(name, ok, detail=""):
     return ok
 
 
+def workspace(base, verify=True):
+    """The research workspace at the root. A researcher's records are read by the engine in their browser,
+    so what can be checked from outside is that the server hands over exactly the listed files, that the
+    build holds both new views, and that there is nowhere to send a record."""
+    visitor = Live(base, verify=verify)
+    home = visitor.get("/")
+    words = ("Open my data", "Download template", "Try a sample")
+    places = [home.text.find(w) for w in words]
+    step("workspace: the root is the research workspace, with its three starting actions in order",
+         home.status_code == 200 and -1 not in places and places == sorted(places)
+         and "/workspace/workspace.js" in home.text, str(home.status_code))
+    step("workspace: the page carries no inline script and no visitor state",
+         "HELIOS_HOST=" not in home.text and "<script>" not in home.text and "set-cookie" not in home.headers)
+    policy = {part.split()[0]: part.split()[1:] for part in
+              home.headers.get("content-security-policy", "").split("; ") if part.split()}
+    step("workspace: the content policy allows this site's own files and nothing else",
+         policy.get("default-src") == ["'none'"] and policy.get("script-src") == ["'self'", "'wasm-unsafe-eval'"]
+         and policy.get("connect-src") == ["'self'"] and policy.get("form-action") == ["'none'"]
+         and policy.get("frame-ancestors") == ["'none'"]
+         and not any(w.startswith("http") or w in ("*", "'unsafe-eval'") for ws in policy.values() for w in ws),
+         home.headers.get("content-security-policy", "")[:200])
+    listed = visitor.get("/workspace/manifest.json")
+    files = listed.json().get("files", {}) if listed.status_code == 200 else {}
+    bodies, wrong = {}, []
+    for name, entry in files.items():
+        got = visitor.get("/" if name == "index.html" else "/workspace/" + name)
+        bodies[name] = got.content
+        if (got.status_code != 200 or hashlib.sha256(got.content).hexdigest() != entry["sha256"]
+                or "set-cookie" in got.headers or got.headers.get("x-content-type-options") != "nosniff"):
+            wrong.append(name)
+    step("workspace: every file in the manifest is served exactly as listed, with no cookie",
+         len(files) > 12 and not wrong, f"{len(files)} files" + (", wrong: " + ", ".join(wrong) if wrong else ""))
+    wasm = [n for n in files if n.endswith(".wasm")]
+    step("workspace: the engine runtime is served as WebAssembly",
+         bool(wasm) and visitor.get("/workspace/" + wasm[0]).headers.get("content-type") == "application/wasm")
+    try:
+        with zipfile.ZipFile(io.BytesIO(bodies.get("engine.zip", b""))) as archive:
+            engine = {n: archive.read(n).decode("utf-8", "replace") for n in archive.namelist() if n.endswith(".py")}
+    except zipfile.BadZipFile:
+        engine = {}
+    maps, page = engine.get("src/sample_map.py", ""), bodies.get("sample-map.js", b"").decode("utf-8", "replace")
+    overlay = bodies.get("workspace.js", b"").decode("utf-8", "replace")
+    step("workspace: the build holds the Sample Map, evidence revisions and the What changed? view",
+         "src/studio_local.py" in engine and "src/studio_intake.py" in engine
+         and "def revise(" in maps and "def changes(" in maps and "example-revision" in page
+         and "What changed?" in page and "whatChanged" in overlay and "sampleMap" in overlay,
+         f"{len(engine)} engine modules")
+    step("workspace: the engine in the build has nothing of the server in it",
+         bool(engine) and not [n for n in engine if "hosted" in n])
+    frame = visitor.get("/workspace/sample-map.html").headers.get("content-security-policy", "")
+    step("workspace: its Sample Map frame may connect to nothing", "connect-src 'none'" in frame, frame[:120])
+    marker = {"files": [{"name": "candidates.csv", "text": "candidate_id,patient\nSMOKE-1,SMOKE-P\n"}]}
+    sent = {path: visitor.post(path, marker).status_code for path in
+            ("/", "/workspace/engine.zip", "/workspace/import", "/workspace", "/api/vaccine-cases/studio-import",
+             "/api/sample-map/import")}
+    step("workspace: there is no address that accepts a record", all(code in (404, 405) for code in sent.values()),
+         json.dumps(sent))
+    step("workspace: the notices for the browser runtime are served with it",
+         b"Pyodide" in bodies.get("THIRD-PARTY-NOTICES.txt", b"") and b"NumPy" in bodies.get("THIRD-PARTY-NOTICES.txt", b""))
+    visitor.close()
+
+
 def demo(base, verify=True):
-    """The public paths: pages, status, and the demonstration as one visitor, with a second looking on."""
+    """The public paths: pages, status, and the sample tour as one visitor, with a second looking on."""
     visitor, other = Live(base, verify=verify), Live(base, verify=verify)
     step("health", visitor.get("/healthz").status_code == 200)
     ready = visitor.get("/readyz")
-    step("ready, with the evidence library loaded", ready.status_code == 200 and ready.json().get("library") is True,
+    step("ready, with the evidence library loaded and the workspace built",
+         ready.status_code == 200 and ready.json().get("library") is True and ready.json().get("workspace") is True,
          json.dumps(ready.json()) if ready.status_code == 200 else str(ready.status_code))
-    home = visitor.get("/")
-    step("home page", home.status_code == 200 and "content-security-policy" in home.headers)
+    workspace(base, verify)
+    home = visitor.get("/demo")
+    step("tour page at /demo", home.status_code == 200 and "content-security-policy" in home.headers
+         and "'unsafe-eval'" not in home.headers["content-security-policy"], str(home.status_code))
     links = json.loads(home.text.split("window.HELIOS_HOST=", 1)[1].split(";</script>", 1)[0])["links"]
     broken = [k for k, v in links.items() if visitor.get(v).status_code != 200]
     step("every link on the page answers", not broken, ", ".join(broken))
@@ -64,12 +133,46 @@ def demo(base, verify=True):
     asked = visitor.post(visitor.case(case_id, "/studio-ask"), {
         "kind": "support", "question": "Does peptide display on HLA predict T cell recognition?"})
     step("demo: a literature question answers", asked.status_code == 200, str(asked.status_code))
+    # Intake: the tour takes files that are synthetic by construction and refuses everything else, whole.
+    own = visitor.post("/api/demo/vaccine-cases/studio-import",
+                       {"files": [{"name": "candidates.csv", "text": candidates_csv(6, patient="PT-0417", specimen="BX-2",
+                                                                                   prefix="N-")}]})
+    step("demo: a file with a researcher's own identifiers is refused", own.status_code == 422, str(own.status_code))
+    fictional = visitor.post("/api/demo/vaccine-cases/studio-import",
+                             {"files": [{"name": "candidates.csv", "text": candidates_csv(6, patient="SYNTH-SMOKE")}]})
+    step("demo: a synthetic file opens", fictional.status_code == 200, str(fictional.status_code))
+    step("demo: the refused file left nothing behind", len(visitor.get("/api/demo/vaccine-cases").json()["cases"]) == 2)
+    # The tour's Sample Map: the built-in example and its revision, and What changed? between them.
+    step("demo: the Sample Map page", visitor.get("/demo/sample-map").status_code == 200)
+    first, second = visitor.post("/api/demo/sample-map/example"), visitor.post("/api/demo/sample-map/example-revision")
+    both = first.status_code == 200 and second.status_code == 200
+    step("demo: the example map and its revision open", both, f"{first.status_code} {second.status_code}")
+    if both:
+        one, two = first.json(), second.json()
+        ids = [t["id"] for t in two["targets"][:3]]
+        asked = {"against": one["map_id"], "ids": ids, "modality": 1}
+        changed = visitor.post(f"/api/demo/sample-map/{two['map_id']}/changes", asked)
+        report = visitor.post(f"/api/demo/sample-map/{two['map_id']}/export", dict(asked, format="changes"))
+        step("demo: What changed? compares the two revisions and exports a report",
+             changed.status_code == 200 and changed.json().get("comparison") == "What changed?"
+             and report.status_code == 200 and "What changed?" in report.json().get("text", ""),
+             f"{changed.status_code} {report.status_code}")
+        step("demo: the earlier revision is kept", visitor.get(f"/api/demo/sample-map/{one['map_id']}").status_code == 200)
+        refused = [visitor.post("/api/demo/sample-map/import", {"name": "own.csv", "text": "candidate_id\nN-1\n"}),
+                   visitor.post("/api/demo/sample-map/link", {"crosswalk": "x", "cases": ["a", "b"]}),
+                   visitor.post(f"/api/demo/sample-map/{two['map_id']}/revise", {"name": "own.csv", "text": "x"})]
+        step("demo: the Sample Map takes no file and links no case",
+             all(r.status_code == 409 for r in refused), " ".join(str(r.status_code) for r in refused))
+        step("demo: a second visitor has no map, even knowing its name",
+             other.get("/api/demo/sample-map").json()["maps"] == []
+             and other.get(f"/api/demo/sample-map/{two['map_id']}").status_code != 200)
     step("demo: a second visitor sees none of it", other.get("/api/demo/vaccine-cases").json()["cases"] == []
          and other.get(f"/api/demo/vaccine-cases/{case_id}/studio").status_code != 200)
     step("demo: a visitor cannot reach lab routes",
          visitor.get("/api/me").status_code == 401 and visitor.post("/api/labs", {"name": "x"}).status_code in (401, 403))
     visitor.post("/api/demo/reset")
-    step("demo: reset empties the sandbox", visitor.get("/api/demo/vaccine-cases").json()["cases"] == [])
+    step("demo: reset empties the sandbox, cases and maps", visitor.get("/api/demo/vaccine-cases").json()["cases"] == []
+         and visitor.get("/api/demo/sample-map").json()["maps"] == [])
     return status, opened
 
 
@@ -82,6 +185,8 @@ def production(base, verify=True):
     step("reports itself as production", facts["env"] == "production", facts["env"])
     gates = facts["gates"]
     step("public demonstration gate is on", gates["public_demo"] == "on", json.dumps(gates))
+    step("the four gates are all reported", set(gates) >= {"public_demo", "real_data", "contributions", "model_promotion"},
+         json.dumps(gates))
     visitor = Live(base, verify=verify)
     home = visitor.get("/")
     step("HSTS and the page's own security headers", "max-age=" in home.headers.get("strict-transport-security", "")
@@ -107,10 +212,10 @@ def production(base, verify=True):
         step("sign-in goes to an HTTPS identity provider outside this site",
              login.status_code == 303 and where.startswith("https://") and not where.startswith(base), str(login.status_code))
     else:
-        step("demonstration only: no sign-in, and real data and contributions are closed",
-             login.status_code == 404 and gates["real_data"] == "off" and gates["contributions"] == "off",
-             f"{login.status_code} {json.dumps(gates)}")
-        step("demonstration only: the workspace address leads back to the demonstration",
+        step("no sign-in, and server-side real data, contributions and model promotion are closed",
+             login.status_code == 404 and gates["real_data"] == "off" and gates["contributions"] == "off"
+             and gates.get("model_promotion") == "off", f"{login.status_code} {json.dumps(gates)}")
+        step("no sign-in: the lab address leads back to the root",
              visitor.get("/app").headers.get("location") == "/" and visitor.get("/api/me").status_code == 401)
         step("demonstration only: the pages say lab workspaces are not open",
              "not open on this instance" in visitor.get("/about/privacy").text)
@@ -262,7 +367,8 @@ def sites(domain, verify=True):
     step("status address: the public status names the method and the gates",
          "ranking" in told and "gates" in told.get("deployment", {}), json.dumps(told.get("deployment", {}).get("gates")))
     closed = {path: get(api + path).status_code for path in
-              ("/", "/app", "/demo", "/auth/login", "/api/me", "/api/demo/vaccine-cases", "/about/privacy")}
+              ("/", "/app", "/demo", "/demo/sample-map", "/workspace/manifest.json", "/workspace/engine.zip",
+               "/auth/login", "/api/me", "/api/demo/vaccine-cases", "/api/demo/sample-map", "/about/privacy")}
     try:
         closed["POST /api/demo/vaccine-cases/open-demo"] = web.post(api + "/api/demo/vaccine-cases/open-demo").status_code
         closed["POST /api/public/status"] = web.post(api + "/api/public/status").status_code

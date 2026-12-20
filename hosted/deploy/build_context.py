@@ -162,7 +162,9 @@ def main(argv=None):
              "assert 'src/studio_local.py' in names and 'src/sample_map.py' in names, 'the workspace engine is incomplete'; "
              "maps = sample_map.SampleMapStore(tempfile.mkdtemp()); "
              "one = maps.open_example(); two = maps.open_example_revision(); "
-             "assert maps.changes(two['map_id'], {'against': one['map_id'], 'modality': 1}), 'What changed? did not run'")
+             "ids = [t['id'] for t in two['targets'][:3]]; "
+             "assert maps.changes(two['map_id'], {'against': one['map_id'], 'ids': ids, 'modality': 1}), "
+             "'What changed? did not run'")
     done = subprocess.run([sys.executable, "-I", "-B", "-c", "import sys; sys.path.insert(0, ''); " + probe],
                           cwd=out / "app", capture_output=True, text=True)
     if done.returncode:
