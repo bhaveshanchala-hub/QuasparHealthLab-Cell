@@ -126,7 +126,7 @@ const stop = async () => {
       // What the researcher sees in the table: the identifier, the binding value and the three
       // measurement marks, each of which carries its measurement and its state in its own label.
       const rows = await p.locator('.trow').evaluateAll(list => list.map(row => ({
-        id: (row.querySelector('.target .cut') || {}).textContent.trim(),
+        id: (row.querySelector('.target .idcell') || {}).textContent.trim(),
         binding: (row.querySelector('.num') || {}).textContent.trim(),
         marks: Array.from(row.querySelectorAll('.status')).map(s => (s.getAttribute('title') || '').trim()),
       })));

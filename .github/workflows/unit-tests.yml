@@ -7,6 +7,7 @@ on:
       - main
       - cursor/expression-contribution-9f3f
       - claude/helios-research-beta
+      - claude/helios-studio-release
 
 jobs:
   synthetic-unit-tests:

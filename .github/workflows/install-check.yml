@@ -26,6 +26,9 @@ on:
       - "tests/test_two_site.py"
       - "docs/research-beta.md"
       - ".github/workflows/install-check.yml"
+  # These branches carry no pull request of their own, so the documented install is checked on push.
+  push:
+    branches: [claude/helios-research-beta, claude/helios-studio-release]
   workflow_dispatch:
 
 jobs:

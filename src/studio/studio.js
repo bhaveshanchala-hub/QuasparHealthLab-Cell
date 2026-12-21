@@ -189,15 +189,41 @@ const current=()=>data?.local?.key||data?.view.meta.case_id;
 const pretty=m=>m.origin==='synthetic_demo'?'Melanoma sample':m.title||m.patient;
 const short=id=>data?.view.meta.origin==='synthetic_demo'?id.replace(/^SYNTHETIC-CASE01-/,''):id;
 const label=id=>esc(short(id));
+// A researcher's own target codes usually share a long case prefix, and a column wide enough only
+// for that prefix tells them nothing: every row reads the same. The whole identifier is still
+// written out, but the shared part is the part allowed to shrink, so the characters that tell two
+// targets apart are always on screen.
+let stem='';
+function stemOf(list){
+ if(list.length<2)return '';
+ const first=short(list[0].id);
+ let n=first.length;
+ for(const r of list){const other=short(r.id);let i=0;while(i<n&&i<other.length&&first[i]===other[i])i++;n=i}
+ const cut=Math.max(first.lastIndexOf('-',n-1),first.lastIndexOf('_',n-1),first.lastIndexOf('.',n-1))+1;
+ return cut>=4&&list.every(r=>short(r.id).length-cut>=2)?first.slice(0,cut):'';
+}
+function idCell(id){
+ const text=short(id);
+ if(!(stem&&text.startsWith(stem)))return `<span class="idcell">${esc(text)}</span>`;
+ // The shared part is an inline-block that may be shortened; the characters that tell two targets
+ // apart follow it as ordinary text, so the identifier stays one run of text to read, select or copy.
+ const tail=text.slice(stem.length);
+ return `<span class="idcell"><span class="stem" style="max-width:calc(100% - ${tail.length}ch)">${esc(stem)}</span>${esc(tail)}</span>`;
+}
 // No case identifier is ever put in a link, an address or a window title: a researcher's own codes
 // belong inside the application, not in the address bar, the browser's history or a restored session.
 const adv=()=>host.advanced||'/vaccine-cases?advanced=1';
+// The advanced pages are part of the installed application and are not served to the browser workspace.
+// Where they cannot be reached, neither the link nor the sentences that send a researcher to them appear:
+// a control that does nothing and a route that does not exist are worse than their absence.
+const hasAdv=()=>adv()!=='#';
 // Where each target sits in the table, and the call each measurement reported for it, worked out once
 // when a case opens. At a thousand targets a draft edit used to search the whole table again for every
 // identifier in the draft and for every measurement counted, several hundred scans for one click.
 let rowAt=new Map(),callAt=new Map();
 function index(list){
  rowAt=new Map(list.map((r,i)=>[r.id,i]));
+ stem=stemOf(list);
  callAt=new Map(evidence.map(([key])=>[key,list.map(r=>state(r.cells[key])[0])]));
 }
 const byId=id=>rows[rowAt.get(id)];
@@ -253,14 +279,14 @@ function guide(){
  <h3>Optional evidence</h3><p>Use yes, no or a blank for <code>gene_expressed</code>, <code>displayed</code> and <code>peptide_ifn_gamma</code> (before vaccination). Leave missing measurements blank. Include <code>predicted_binding_nm</code> for binding order.</p>
  <details><summary>Direct evidence of tumor recognition</summary><p>Include <code>tumor_recognition</code> and its documented <code>tumor_recognition_source</code> only if the assay measured recognition of this patient’s tumor. Report the pre-vaccination call as yes or no. Leave both blank when unavailable.</p></details>
  <details><summary>Using multiple files</summary><p>Use candidates.csv with matching candidate IDs in features.csv, rna.csv, display.csv or tcell.csv. JSON equivalents work too. Put each measurement in one file only.</p></details>
- <p>Replace all sample rows in the template. IDs beginning with SYNTHETIC- mark the entire case as synthetic. Raw sequences, pathology images and clinical reports are unsupported. Use Advanced tools for post-vaccination outcomes.</p>
+ <p>Replace all sample rows in the template. IDs beginning with SYNTHETIC- mark the entire case as synthetic. Raw sequences, pathology images and clinical reports are unsupported. ${hasAdv()?'Use Advanced tools for post-vaccination outcomes.':'Measurements taken after vaccination are not read here; the installed application has a separate workflow for them.'}</p>
  <div class="footerrow">${btn('template','Download CSV template','download','btn')}</div>`);
 }
 function help(){
  if(host.help)return host.help();
  modal('Using Helios',`<h3>1. Open one case</h3><p>Choose a coded candidate file or try the synthetic sample. ${esc(place.kept)}</p>
  <h3>2. Review the evidence</h3><p>Select a target to see the recorded assays and sources. Binding is a supplied prediction. Missing data stay unknown.</p>
- <h3>3. Edit the target set</h3><p>Select a bookmark to add or remove a target. Reorder targets with the arrows, then compare the reported evidence. Saving a draft keeps a version you can reopen. Advanced tools has the separate formal ranking and freeze workflow.</p>
+ <h3>3. Edit the target set</h3><p>Select a bookmark to add or remove a target. Reorder targets with the arrows, then compare the reported evidence. Saving a draft keeps a version you can reopen.${hasAdv()?' Advanced tools has the separate formal ranking and freeze workflow.':''}</p>
  <p>For research only. Helios cannot simulate a vaccine, estimate clinical benefit or recommend treatment.</p>
  <div class="footerrow">${btn('guide','File guide','book')}${btn('close','Got it','','btn')}</div>`);
 }
@@ -433,11 +459,11 @@ function table(){
   return (filter==='all'||(filter==='picked'?shown(i):missing))&&[r.id,r.allele].join(' ').toLowerCase().includes(query.toLowerCase());
  });
  $('filters').innerHTML=[['all','All targets'],['picked','In draft'],['unknown','Missing data']].map(([k,name])=>btn('filter',name,'','tab',`data-f="${k}" aria-pressed="${filter===k}"`)).join('');
- if(!list.length){$('table').innerHTML=`<div class="none">${rows.length?'No targets match this view.':'No candidate targets found. Add a candidate table in Advanced tools.'}</div>`;return}
+ if(!list.length){$('table').innerHTML=`<div class="none">${rows.length?'No targets match this view.':(hasAdv()?'No candidate targets found. Add a candidate table in Advanced tools.':'No candidate targets found. Open a table with one <code>candidate_id</code> per row.')}</div>`;return}
  const value=r=>ord.scale==='%Rank'?r.binding_rank:r.binding_nm;
  $('table').innerHTML=`<div class="tgrid thead"><span>Target</span><span>Binding${ord.scale?`<span class="unit"> ${esc(ord.scale)}</span>`:''}</span><span>RNA</span><span>Display</span><span>T cells</span><span title="Select a bookmark to add or remove a target">Draft</span></div>
  ${list.map(([r,i])=>`<div class="tgrid trow" data-act="detail" data-i="${i}">
- <button class="target" aria-label="View ${label(r.id)} evidence"><span class="cut">${label(r.id)}</span><small class="cut">${esc(r.allele||'')}</small></button>
+ <button class="target" aria-label="View ${label(r.id)} evidence" title="${label(r.id)}">${idCell(r.id)}<small class="cut">${esc(r.allele||'')}</small></button>
  <span class="num${r.eligible?'':' weak'}"${!r.eligible&&value(r)!=null?` title="Above the ${ord.binder_threshold} ${esc(ord.scale)} confident-binder threshold"`:''}>${esc(value(r)??'—')}</span>
  ${evidence.slice(0,3).map(([k,t])=>mark(...state(r.cells[k]),t)).join('')}
  ${rowMark(i)}
@@ -458,7 +484,7 @@ function draft(){
  $('draft').innerHTML=`<div class="draftHead"><h2>${esc(versionName)}</h2><div class="spacer"></div>${ib('name','Edit name and notes','edit')}</div>
  <p class="small draftStatus">${dirty?'Unsaved changes':currentSave?'Saved · Version '+latest.revision:start.length?'Starting set by binding':'Select targets from this case'}${dirty?btn('reset','Reset','undo','link'):''}</p>
  <div class="choices">${selected.map((id,j)=>`<div class="choice"><span class="ordinal">${j+1}</span>
- <button class="choiceName cut" data-act="detail" data-i="${rowAt.get(id)}">${label(id)}</button>
+ <button class="choiceName" data-act="detail" data-i="${rowAt.get(id)}" title="${label(id)}">${idCell(id)}</button>
  <div class="spacer"></div>${ib('move','Move '+short(id)+' up','up',`data-j="${j}" ${j===0?'disabled':''}`)}
  ${ib('moveDown','Move '+short(id)+' down','down',`data-j="${j}" ${j===selected.length-1?'disabled':''}`)}
  ${ib('toggle','Remove '+short(id)+' from draft','close',`data-i="${rowAt.get(id)}"`)}</div>`).join('')||'<div class="emptyDraft">Select a bookmark in the Draft column to add a target.</div>'}</div>
@@ -731,7 +757,7 @@ function source(){
  modal('Case inputs',`<h3>${esc(pretty(m))}${m.synthetic?' · Synthetic':''}</h3><p>${[m.patient,m.specimen,m.tumour_type].filter(Boolean).map(esc).join(' · ')}</p>
  <p>${data.files.map(esc).join('<br>')||'See each target for its source.'}</p>
  <p>${esc(data.view.matrix.post_vaccination_note||'Retrospective evidence may include observed outcomes.')} ${esc(data.view.matrix.blinding_note||'')}</p>
- <div class="footerrow"><a class="outline" href="${adv()}">Advanced tools</a></div>`);
+ ${hasAdv()?`<div class="footerrow"><a class="outline" href="${adv()}">Advanced tools</a></div>`:''}`);
 }
 function nameDraft(){
  modal('Edit draft',`<label>Draft name<input id="versionName" value="${esc(versionName)}" maxlength="80"></label><label>Research notes<textarea id="note" rows="4" maxlength="1500" placeholder="Why did you choose these targets?">${esc(note)}</textarea></label>

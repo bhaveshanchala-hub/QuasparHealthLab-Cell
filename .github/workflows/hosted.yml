@@ -6,7 +6,7 @@ on:
   pull_request:
     paths: ["hosted/**", "src/**", "website/**", ".github/workflows/hosted.yml"]
   push:
-    branches: [claude/helios-research-beta]
+    branches: [claude/helios-research-beta, claude/helios-studio-release]
     paths: ["hosted/**", "src/**", "website/**", ".github/workflows/hosted.yml"]
 
 concurrency:

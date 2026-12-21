@@ -200,6 +200,15 @@ code{background:#f6f5f9;font-size:12px;padding:2px 4px;border-radius:3px}
  .intro{width:min(640px,calc(100% - 38px))}.intro>p{font-size:15px}
  #case{margin-top:20px;width:calc(100% - 36px)}
  #crumb{display:none}
+ /* On a narrow screen the header holds the case actions and nothing else: the product name is already
+    in the sidebar, and the actions scroll within the strip rather than pushing the page sideways, so
+    every one of them stays reachable instead of some being dropped. */
+ header .crumb{display:none}
+ /* The two long action labels fall away first; each button keeps the same name for a screen reader
+    and the same wording on hover, so nothing is lost but the width. */
+ .wideOnly{display:none}
+ #actions{min-width:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+ #actions::-webkit-scrollbar{display:none}
 }
 @media(max-width:580px){
  .brandline{height:60px}#orb{width:160px;height:auto}.intro h1{font-size:clamp(26px,7.7vw,34px)}.intro>p{margin:10px auto 24px;width:94%}
@@ -277,3 +286,9 @@ code{background:#f6f5f9;font-size:12px;padding:2px 4px;border-radius:3px}
 .heat .num{color:var(--muted);font-size:12.5px}.heat .muted{color:var(--faint)}
 .heat>p{padding:14px}
 @media(max-width:580px){.heatRow{grid-template-columns:minmax(80px,1.3fr) 52px repeat(4,minmax(30px,1fr));padding:5px 7px}.heatHead em{display:none}.completeRow{grid-template-columns:96px minmax(0,1fr)}}
+
+/* A target identifier in a narrow column. The shared case prefix is the part that shrinks, so the
+   characters that tell two targets apart stay on screen however narrow the column is. */
+.idcell{display:block;min-width:0;overflow:hidden;white-space:nowrap}
+.idcell .stem{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.choiceName{display:block;min-width:0;overflow:hidden;text-align:left}

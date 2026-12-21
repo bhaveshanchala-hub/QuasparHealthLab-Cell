@@ -28,7 +28,10 @@ q('advanced').outerHTML=`<button class="nav" data-act="sampleMap" data-icon="gri
 q('upload').removeAttribute('accept');
 q('upload').insertAdjacentHTML('afterend','<input id="projectFile" type="file" accept=".json,application/json" hidden>');
 q('choose').textContent='Drop coded CSV or JSON tables here';
-q('starters').insertAdjacentHTML('afterend','<div id="engine" role="status" aria-live="polite">Preparing the research engine…<div class="bar"><i></i></div></div>');
+q('starters').insertAdjacentHTML('afterend','<div id="engine" role="status" aria-live="polite">Preparing the research engine…<div class="bar"><i></i></div>'
+ +'<small class="once">Helios runs its engine inside this tab, so the engine is downloaded once and then '
+ +'kept by your browser. The wait is for the engine, not for your files: no file is opened until it is ready, '
+ +'and none of them is uploaded.</small></div>');
 q('intakeHint').className='gone';
 document.querySelector('.recent .caption').textContent='Open cases';
 document.querySelector('#home footer').innerHTML='<span data-icon="lock"></span> Files are read in this tab and are not uploaded <span>·</span> Research use only';
@@ -38,6 +41,7 @@ for(const id of ['openData','choose','run'])q(id).disabled=true;
 // ---------------------------------------------------------------- the engine: fetched once, then offline
 let bundle=null,worker=null,engine=null,blobURL=null,seq=0,unsaved=false,literature='preparing';
 const waiting=new Map();
+const mb=n=>(n/1e6).toFixed(1);
 const hex=buf=>[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
 function progress(text,fraction){
  const el=q('engine');el.firstChild.textContent=text;
@@ -53,7 +57,11 @@ async function fetchBundle(){
   const r=await fetch(base+name+'?v='+manifest.files[name].sha256.slice(0,32));
   if(!r.ok)throw new Error('A part of the research engine could not be loaded ('+name+').');
   const reader=r.body.getReader(),parts=[];
-  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;progress('Loading the research engine…',got/total)}
+  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;
+   // Say how much, because on a slow connection a bare line gives a researcher nothing to judge by.
+   // The bar is kept short of its end here on purpose: the download is about two thirds of the wait,
+   // and a bar that fills and then stops for two seconds reads as a page that has stopped working.
+   progress('Loading the research engine… '+mb(got)+' of '+mb(total)+' MB',0.6*got/total)}
   const body=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){body.set(p,at);at+=p.length}
   if(hex(await crypto.subtle.digest('SHA-256',body))!==manifest.files[name].sha256)throw new Error('A part of the research engine did not match its checksum ('+name+'). Reload the page.');
   files[name]=body;
@@ -91,7 +99,8 @@ function spawn(){
    else if(m.event==='failed'){H.engineError=m.message;reject(new Error('The research engine could not start in this browser.'))}
    else if(m.event==='literature')literature=m.ok?'ready':'unavailable';
    // What each part of the start took, for the latency harness. No research value of any kind.
-   else if(m.event==='stage'||m.event==='arrays')H.stages=Object.assign(H.stages||{},{[m.stage||m.event]:m.ms});
+   else if(m.event==='stage'||m.event==='arrays'){H.stages=Object.assign(H.stages||{},{[m.stage||m.event]:m.ms});
+    if(m.stage==='runtime')progress('Preparing the research tools…',0.9)}
    else if(m.id){const done=waiting.get(m.id);waiting.delete(m.id);done?.(m.text)}
   };
   const memory={};for(const n of manifest.memory)memory[n]=files[n].buffer.slice(0);
@@ -106,7 +115,7 @@ async function boot(){
   lock();
   H.lockProof=await proveLock();
   if(!H.lockProof){H.engineError=NO_RULE;throw new Error(NO_RULE)}
-  progress('Starting the research engine…',1);
+  progress('Starting the research engine…',0.65);
   await spawn();
   q('engine').classList.add('ready');progress('Ready to open files.');
   for(const id of ['openData','choose','run'])q(id).disabled=false;

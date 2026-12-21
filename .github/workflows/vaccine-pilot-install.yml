@@ -45,7 +45,7 @@ on:
       - ".github/workflows/vaccine-pilot-install.yml"
   # The research-beta branch has no pull request of its own, so its desktop package is checked on push.
   push:
-    branches: [claude/helios-research-beta]
+    branches: [claude/helios-research-beta, claude/helios-studio-release]
   workflow_dispatch:
 
 jobs:
