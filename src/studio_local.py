@@ -308,6 +308,17 @@ class Kernel:
         if not isinstance(roles, dict):
             raise Refused("Confirm which file is which before opening them.")
         dropped = dict(self._dropped(payload))
+        # The review step showed a digest for every file. If the bytes behind one of those names have
+        # changed since, the researcher confirmed roles and answers against a file that is no longer
+        # the file being read, so nothing is opened: the import is refused and names what moved.
+        seen = payload.get("seen")
+        if isinstance(seen, dict):
+            moved = sorted(name for name, held in seen.items()
+                           if isinstance(held, str) and name in dropped
+                           and processed.digest(dropped[name]) != held)
+            if moved:
+                raise Refused(f"{', '.join(moved[:3])} changed after you reviewed it. Nothing was "
+                              "opened. Drop the files again so the review matches what is read.")
         unknown = [name for name in roles.values() if name not in dropped]
         if unknown:
             raise Refused(f"These files were not among the ones chosen: {', '.join(sorted(unknown)[:4])}.")
@@ -471,6 +482,13 @@ class Kernel:
         staged = folder / f"r{n}.staged"
         if staged.exists():
             shutil.rmtree(staged)
+        # Revisions 1..len are the ones this workspace records. Anything already on disk at `n` was
+        # left by a process that died between writing the files and recording the revision: it belongs
+        # to no revision, nothing can read it, and leaving it would block every later import of this
+        # case. It is cleared, not read.
+        shutil.rmtree(folder / f"r{n}", ignore_errors=True)
+        (folder / f"r{n}.json").unlink(missing_ok=True)
+        (folder / f"r{n}.ledger.json").unlink(missing_ok=True)
         staged.mkdir(parents=True)
         try:
             result = studio.ingest(vc.VaccineCaseStore(staged), {

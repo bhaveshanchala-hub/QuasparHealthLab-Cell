@@ -363,8 +363,11 @@ async function openProcessed(){
  // Unknown travels as unknown. A blank answer to one of these is not a value Helios invents.
  for(const key of ['primary_site','biopsy_site','time_point','diagnosis','context_source'])
   manifest[key]=blank(a[key])?'unknown':String(a[key]).trim();
+ // The digests from the review step travel with the import, so the case can only be built from the
+ // bytes the roles and answers were confirmed against.
+ const seen={};for(const f of processed.review.files)if(f.sha256)seen[f.name]=f.sha256;
  const opened=await H.call('/api/vaccine-cases/processed-import',{
-  files:processed.files,roles:processed.roles,manifest,title:processed.title,
+  files:processed.files,roles:processed.roles,manifest,title:processed.title,seen,
   revise:processed.revise||processed.review.existing?.key||null});
  const revision=opened.local.revision;
  processed=null;closeWide();await refresh();activate(opened);
