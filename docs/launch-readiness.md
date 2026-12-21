@@ -3,7 +3,7 @@
 The build this describes is branch `claude/helios-studio-release`, version `0.2.0-beta`. Every check
 below was run at commit `8516238fa45bce6dbbdac3961a8fa2f1ec2b6914`, which is also the commit the
 delivered packages were built from; §7 names the GitHub Actions run behind each check and the commit
-it ran at.
+it ran at. Any commit after it changes only this document, never the application.
 **Nothing has been deployed.** No provider has been
 chosen or paid, no domain has been bought, no DNS record has been changed, and no public address exists.
 
