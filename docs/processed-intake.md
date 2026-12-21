@@ -15,7 +15,11 @@ This page describes **profile 1**, the first bounded input profile. It is implem
 | Case manifest | the roles, codes, build, allele list and units the researcher confirmed | yes |
 | Paired somatic VCF | tumor and matched-normal DNA in one file, with per-sample `AD` | yes |
 | Tumor RNA expression | gene-level expression with the unit written in the file | yes |
-| Candidate predictions | a pVACseq class I `all_epitopes.tsv` the researcher already ran | yes |
+| Candidate predictions | a pVACseq class I `all_epitopes.tsv` the researcher already ran | for a case |
+
+The predictor report is the one input a researcher may legitimately not have yet. Without it there
+are no candidates, so no case is opened and none are invented — see "Variants and RNA, without a
+predictor report" below.
 
 The manifest is built in the workspace from the questions Studio asks. Nobody types JSON, and nobody
 types a hash: Studio computes the SHA-256 of each file itself and records it with the case.
@@ -76,6 +80,28 @@ What was tested, what it costs in milliseconds and what is still missing are in
 | Anything else | — | FASTQ, BAM, CRAM, FASTA, archives, spreadsheets, PDFs, a VCF body with no `##fileformat` | explains what the file is and which processed export is needed instead |
 
 **Raw sequencing is not supported in Studio.** See "What comes next" below.
+
+## Variants and RNA, without a predictor report
+
+A drop of the somatic VCF and the tumor RNA table alone is read. The review step says the candidate
+predictions report is missing, names the export that would supply it, and offers *Review variants and
+RNA* in place of *Open case*. Confirm the roles and the case details as usual — with no report to read
+them from, the class I alleles are one of the answers the researcher supplies — and Helios shows:
+
+* each variant it read, with the tumor and matched-normal read counts quoted from the VCF's `AD`
+  field for the samples confirmed as the tumor and the normal. No variant allele fraction is computed
+  and no threshold calls a variant real;
+* each gene-level RNA row, with its value, its unit as written and its expressed call, or "no call in
+  the file" where the table does not carry one;
+* what was not read in each file, under the reason it was refused;
+* the exact export needed to review candidates.
+
+**No case is opened and nothing is stored in the tab.** A case in Helios is a reviewed candidate
+shortlist, and there is nothing here to shortlist; inventing an empty one would make a record of a
+review that did not happen. The same is true of a report whose rows cannot be read into a single
+candidate: the review appears, the earlier revisions of that case stay exactly as they were, and no
+revision is added. The *Evidence record* button writes the same coded record the review shows, marked
+`"stored": false`, so the reconciliation can still be filed.
 
 ## The rules this profile will not bend
 

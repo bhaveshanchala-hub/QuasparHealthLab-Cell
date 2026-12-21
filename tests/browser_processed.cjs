@@ -121,14 +121,19 @@ const stop = async () => {
     await act('close');
     ok('the workspace names the processed exports in the drop zone and the file guide');
 
-    // ---- 2. a drop with the report missing is refused with the role it needs ------------------------
+    // ---- 2. a drop without the predictor report names it and offers the review it can open ---------
     await p.setInputFiles('#upload', [DROP[0], DROP[1]]);
     await dialog().waitFor();
-    assert.match(await p.innerText('#content'), /Candidate predictions/,
+    const partial = await p.innerText('#content');
+    assert.match(partial, /Candidate predictions/,
                  'the missing role is named, not a generic failure');
-    assert.ok(await p.locator('[data-act=openProcessed]').isDisabled(), 'nothing can be opened yet');
+    assert.match(partial, /all_epitopes\.tsv/, 'the exact export that is missing is named');
+    assert.match(partial, /will not invent candidates/,
+                 'the page says what it will and will not do without that report');
+    assert.equal(await p.locator('[data-act=openProcessed]').innerText(), 'Review variants and RNA',
+                 'the only thing on offer is the review, not a case');
     await act('close');
-    ok('a drop with a role missing says which processed export is needed');
+    ok('a drop without the predictor report names it and offers the variants and RNA review');
 
     // ---- 3. the whole drop: roles proposed from contents, digests computed by Helios ----------------
     await p.setInputFiles('#upload', DROP);
@@ -293,7 +298,45 @@ const stop = async () => {
     assert.match(await p.innerText('#case'), /Research records/, 'and is still recorded as research');
     ok('a normal CSV candidate import is unaffected by the processed path');
 
-    // ---- 8. nothing left the tab -------------------------------------------------------------------
+    // ---- 8. the review a drop without a predictor report can still be read as ----------------------
+    await act('clearWorkspace');
+    await p.locator('#starters').waitFor();
+    await p.setInputFiles('#upload', [DROP[0], DROP[1]]);
+    await dialog().waitFor();
+    for (const [field, value] of [['tumor_dna', 'T17'], ['normal_dna', 'N17'], ['tumor_rna', 'R17'],
+                                  ['normal_source', 'blood_cell_dna'], ['primary_site', 'Skin'],
+                                  ['biopsy_site', 'Liver'], ['context_source', 'SYNTHETIC-PATH-01'],
+                                  ['predictor', 'pVACseq'], ['predictor_version', 'example-7.1.7'],
+                                  ['binding_units', 'nM'], ['data_origin', 'synthetic'],
+                                  // With no report to read them from, the researcher supplies the alleles.
+                                  ['hla', 'HLA-A*02:01, HLA-B*07:02']])
+      await answer(field, value);
+    await p.check('#pr-agree');
+    await act('openProcessed');
+    await Promise.race([p.locator('[data-act=reviewRecord]').waitFor(),
+                        p.locator('#content .error').waitFor().then(async () =>
+                          {throw new Error('refused: ' + await p.innerText('#content .error'))})]);
+    const only = await p.innerText('#content');
+    assert.match(only, /no case was opened and no candidate was\s+invented/,
+                 'the review says plainly that nothing was opened: ' + only.slice(0, 120));
+    assert.equal(await p.locator('[aria-label="Variants read"] [role=row]').count(), vcfPositions.size + 1,
+                 'every PASS variant is in the review, with a header row');
+    assert.equal(await p.locator('[aria-label="Tumor RNA read"] [role=row]').count(), GENES + 1,
+                 'every gene row the table carries is in the review');
+    assert.match(only, /0 alt \/ 50 ref|alt \/ \d+ ref/, 'the read counts behind a variant are shown');
+    assert.match(only, /all_epitopes\.tsv/, 'the export that would add candidates is named');
+    assert.equal(await p.locator('#case:not([hidden]) .trow').count(), 0, 'no case row exists');
+    const reviewFile = await grab(act('reviewRecord'));
+    const asWritten = JSON.parse(reviewFile.text);
+    assert.equal(asWritten.stored, false);
+    assert.equal(asWritten.record.candidates.length, 0, 'the record holds no candidate');
+    assert.equal(asWritten.record.variants.length, vcfPositions.size);
+    assert.ok(!/SIINFEKL/.test(reviewFile.text), 'and no sequence text');
+    await shot('06-variants-only');
+    await act('close');
+    ok('a drop without the predictor report opens a readable variants and RNA review, and no case');
+
+    // ---- 9. nothing left the tab -------------------------------------------------------------------
     const away = sent.filter(r => r.origin !== origin);
     assert.deepEqual(away, [], 'requests to another origin: ' + JSON.stringify(away).slice(0, 300));
     const carried = sent.filter(r => /SYNTHETIC-017|BX-02|710001|GENE-01|EG-01/.test(r.body + r.line));

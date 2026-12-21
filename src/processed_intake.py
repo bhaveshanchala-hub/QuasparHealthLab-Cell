@@ -810,6 +810,7 @@ def read_epitopes(text, manifest, variants, genes, issues):
         raise ProfileError("The candidate report uses both chr-prefixed and plain chromosome names. "
                            "Helios does not rewrite chromosome names.")
     summary = OrderedDict([
+        ("present", True),
         ("rows", counted), ("accepted", len(rows)),
         ("refused", OrderedDict((reason, len(r)) for reason, r in refused.items())),
         ("refused_rows", OrderedDict((reason, r[:50]) for reason, r in refused.items())),
@@ -821,6 +822,27 @@ def read_epitopes(text, manifest, variants, genes, issues):
         ("chromosome_naming", next(iter(naming), None)),
     ])
     return rows, summary, matched_variants, matched_genes
+
+
+def _no_epitope_report(manifest):
+    """The candidate-report summary when no such report was chosen.
+
+    It has the same shape as a report that was read, with zeroes where the counts would be, so a
+    reader of the ledger never has to guess whether a figure is missing or absent. `present` is the
+    field that says which it is.
+    """
+    return OrderedDict([
+        ("present", False),
+        ("rows", 0), ("accepted", 0),
+        ("refused", OrderedDict()), ("refused_rows", OrderedDict()),
+        ("unmapped_columns", []), ("columns_read", OrderedDict()),
+        ("alleles_in_report", []),
+        ("alleles_confirmed", list(manifest["hla"])),
+        ("alleles_unused", list(manifest["hla"])),
+        ("chromosome_naming", None),
+        ("needed_export", "a pVACseq all_epitopes.tsv for this specimen, run on these variants with "
+                          "the confirmed class I alleles"),
+    ])
 
 
 # ------------------------------------------------------------------------------------ recognition
@@ -987,6 +1009,9 @@ def suggest(files):
                                           "context_source")),
         ]))
     missing = [ROLE_TITLES[r] for r in ROLE_TITLES if r != MANIFEST and r not in roles]
+    # A candidate review needs the predictor report. A variants-and-RNA review does not, and is what
+    # a researcher who has not run a predictor yet can still open; it holds no candidates.
+    reviewable = VCF in roles and RNA in roles
     return OrderedDict([
         ("profile", PROFILE),
         ("files", proposed),
@@ -995,6 +1020,9 @@ def suggest(files):
         ("questions", questions),
         ("missing_roles", missing),
         ("ready", not missing),
+        ("variants_and_rna_ready", reviewable and EPITOPES not in roles),
+        ("review_kind", "candidates" if not missing else
+                        ("variants_and_rna" if reviewable else None)),
     ])
 
 
@@ -1021,12 +1049,16 @@ def reconcile(files, manifest=None):
     if manifest is not None:
         files = dict(files)
         files.pop(MANIFEST, None)
-    needed = {VCF, RNA, EPITOPES} | (set() if manifest is not None else {MANIFEST})
+    # The predictor report is the one input a researcher may legitimately not have yet. Without it
+    # there are no candidates, and none are invented: what can still be read — the variants, their
+    # read counts and the tumour RNA — is read and reviewed, and the review names the exact export
+    # that would turn it into a candidate review.
+    needed = {VCF, RNA} | (set() if manifest is not None else {MANIFEST})
     absent = sorted(needed - set(files))
     if absent:
         raise ProfileError("This profile needs " + ", ".join(ROLE_TITLES[r].lower() for r in absent)
                            + ". Nothing was read.")
-    extra = sorted(set(files) - needed)
+    extra = sorted(set(files) - needed - {EPITOPES})
     if extra:
         raise ProfileError(f"These files are not part of the profile: {', '.join(extra)}.")
 
@@ -1035,8 +1067,17 @@ def reconcile(files, manifest=None):
     fingerprints = OrderedDict((role, digest(bytes(files[role]))) for role in sorted(files))
     variants, vcf_summary = read_vcf(_text("the somatic VCF", files[VCF]), reviewed, issues)
     genes, rna_summary = read_expression(_text("the tumor RNA table", files[RNA]), reviewed, issues)
-    rows, epitope_summary, matched_variants, matched_genes = read_epitopes(
-        _text("the candidate report", files[EPITOPES]), reviewed, variants, genes, issues)
+    if EPITOPES in files:
+        rows, epitope_summary, matched_variants, matched_genes = read_epitopes(
+            _text("the candidate report", files[EPITOPES]), reviewed, variants, genes, issues)
+    else:
+        rows, matched_variants, matched_genes = [], set(), set()
+        epitope_summary = _no_epitope_report(reviewed)
+        _issue(issues, "No candidate predictions report was chosen, so this case has no candidates and "
+                       "none were invented. The variants and the tumour RNA below were read and can be "
+                       "reviewed. To review candidates, add the pVACseq all_epitopes.tsv that was run on "
+                       "this specimen's variants with the confirmed alleles.",
+               file="the candidate report", level="warning", reason="no candidate report")
 
     if (vcf_summary["chromosome_naming"] and epitope_summary["chromosome_naming"]
             and vcf_summary["chromosome_naming"] != epitope_summary["chromosome_naming"]):
@@ -1072,6 +1113,10 @@ def reconcile(files, manifest=None):
     ])
     return OrderedDict([
         ("profile", PROFILE),
+        # What this reconciliation can be reviewed as. A case of candidates, or — when no candidate
+        # predictions exist — the variants and the tumour RNA on their own. The caller reads this
+        # rather than inferring it from an empty candidate list.
+        ("review_kind", "candidates" if rows else "variants_and_rna"),
         ("manifest", reviewed),
         ("file_sha256", fingerprints),
         ("file_names", OrderedDict((r, names[r]) for r in sorted(names)) if names else OrderedDict()),

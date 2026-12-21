@@ -22,7 +22,7 @@ Counted from the runs recorded below, on this container, on 21 December 2026.
 
 | Outcome | Count | What it means |
 | --- | --- | --- |
-| Passed | 1,545 engine tests across 86 files, plus 10 browser suites | Ran to completion and asserted what it set out to assert |
+| Passed | 1,552 engine tests across 86 files, plus 10 browser suites | Ran to completion and asserted what it set out to assert |
 | Skipped | 10 engine tests | The test itself declared a precondition absent on this machine (see below) |
 | Unavailable here | the hosted PostgreSQL suites | No database on this container; they are exercised by `.github/workflows/hosted.yml`, not by me |
 | Regressions found | 1 | `tests/test_studio_scorecard.py`, found by the full sweep, fixed in commit `ff39fa4` |
@@ -45,7 +45,7 @@ own.
 
 ### Acceptance tests written for this path
 
-`tests/test_processed_acceptance.py` — 16 tests, all passing — holds the cases the kit does not:
+`tests/test_processed_acceptance.py` — 23 tests, all passing — holds the cases the kit does not:
 
 | Group | Cases |
 | --- | --- |
@@ -53,6 +53,7 @@ own.
 | An interrupted import | A failed first import leaves no half-written case and does not leak the failure text; a failed revision leaves the earlier case, ledger and rows byte-identical, and they survive save, clear and reopen; **a revision folder left behind by a killed process no longer blocks the next import** (this was a real defect, reproduced before it was fixed); a record left without its revision is refused |
 | The same case over revisions | Three revisions each keep their own verified record; the first record is unchanged after the third; all three survive save, clear and reopen; a deliberately mismatched genome build is refused and the three revisions stay; an identical re-drop is refused |
 | Against a public reference export | A vendored copy matches sha256 `10496ad9…`; the page reads the real pVACseq report and names the roles it still needs; nothing opens from a report alone |
+| Without any candidate predictions | The review step offers the variants-and-RNA review and names the missing export; the variants and the genes are read and no case is stored; the read counts behind each variant survive; every variant and gene counts as unmatched rather than as read into a candidate; a report that yields no candidate leaves an earlier case and its ledger untouched and adds no revision; a case still needs the report |
 
 Earlier files cover the rest of the required cases: header conventions, multiple transcripts,
 consecutive variants in one gene, specimen mismatch, reversed DNA sample order, a valid negative, and
@@ -83,7 +84,7 @@ All ten passed on this container.
 | `browser_quality.cjs` | 7 checks |
 | `browser_sample_map.cjs` | 1,000 targets × 4 specimens, no page errors, no request left this computer |
 | `browser_sample_map_changes.cjs` | 8 checks |
-| `browser_processed.cjs` | 12 checks |
+| `browser_processed.cjs` | 13 checks |
 | `browser_processed_offline.cjs` | 7 checks |
 
 `browser_processed_offline.cjs` is the one that matters most for this release: it builds the package,

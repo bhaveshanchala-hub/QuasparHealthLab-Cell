@@ -239,5 +239,87 @@ class AgainstAPublicReferenceExport(PathCase):
         self.assertEqual(self.ok("GET", "/api/vaccine-cases")["cases"], [])
 
 
+class WithoutAnyCandidatePredictions(PathCase):
+    """A researcher who has variants and RNA but has not run a predictor still gets a review.
+
+    Nothing is stored, no case is opened and no candidate is invented. What the files do say is read,
+    and the exact export that would turn it into a candidate review is named.
+    """
+
+    @staticmethod
+    def two_files():
+        return [f for f in shipped() if f["name"] != "results.all_epitopes.tsv"]
+
+    @staticmethod
+    def two_roles():
+        return {r: n for r, n in ROLES.items() if r != "epitope_predictions"}
+
+    def review(self):
+        return self.ok("POST", "/api/vaccine-cases/processed-import", {
+            "files": self.two_files(), "roles": self.two_roles(), "manifest": manifest()})["review"]
+
+    def test_the_review_step_offers_the_variants_and_rna_review(self):
+        review = self.inspect(files=self.two_files())
+        self.assertFalse(review["ready"], "a candidate review still needs the predictor report")
+        self.assertTrue(review["variants_and_rna_ready"])
+        self.assertEqual(review["review_kind"], "variants_and_rna")
+        self.assertEqual(review["missing_roles"],
+                         [processed.ROLE_TITLES["epitope_predictions"]])
+
+    def test_the_variants_and_the_rna_are_read_and_no_case_is_opened(self):
+        review = self.review()
+        self.assertEqual(review["review_kind"], "variants_and_rna")
+        self.assertFalse(review["stored"])
+        self.assertEqual(review["candidates"], [], "no candidate is invented without a predictor report")
+        self.assertEqual(len(review["variants"]), 7)
+        self.assertEqual(len(review["genes"]), 4)
+        self.assertEqual(self.ok("GET", "/api/vaccine-cases")["cases"], [],
+                         "a review is not a case: nothing was stored")
+
+    def test_the_read_counts_behind_each_variant_survive_into_the_review(self):
+        first = self.review()["variants"][0]
+        self.assertEqual((first["chromosome"], first["reference"], first["alternate"]), ("7", "C", "T"))
+        self.assertEqual(first["normal_dna_alt_reads"], 0)
+        self.assertTrue(first["tumor_dna_alt_reads"] > 0)
+
+    def test_the_review_names_the_export_that_is_missing(self):
+        review = self.review()
+        self.assertIn("all_epitopes.tsv", review["needed_export"])
+        report = review["inputs"]["epitope_predictions"]
+        self.assertFalse(report["present"])
+        self.assertEqual((report["rows"], report["accepted"]), (0, 0))
+        self.assertTrue(any("no candidate report" == i.get("reason") for i in review["issues"]),
+                        "the review must say why there are no candidates")
+
+    def test_every_variant_and_gene_counts_as_unmatched_rather_than_as_read_into_a_candidate(self):
+        counts = self.review()["counts"]
+        self.assertEqual(counts["candidate_rows_read"], 0)
+        self.assertEqual(counts["candidates_accepted"], 0)
+        self.assertEqual(counts["variants_with_no_candidate"], counts["variants_accepted"])
+        self.assertEqual(counts["genes_with_no_candidate"], counts["genes_accepted"])
+
+    def test_a_report_that_yields_no_candidate_leaves_an_earlier_case_untouched(self):
+        opened = self.open_case()
+        key = opened["local"]["key"]
+        before = json.dumps(self.ledger_of(key), sort_keys=True)
+        header = (FIXTURES / "results.all_epitopes.tsv").read_text(encoding="utf-8").splitlines()[0]
+        files = [f for f in shipped() if f["name"] != "results.all_epitopes.tsv"]
+        files.append({"name": "results.all_epitopes.tsv", "text": header + "\n"})
+        answer = self.ok("POST", "/api/vaccine-cases/processed-import", {
+            "files": files, "roles": dict(ROLES), "manifest": manifest(), "revise": key})
+        self.assertEqual(answer["review"]["candidates"], [])
+        self.assertEqual(answer["review"]["review_kind"], "variants_and_rna")
+        listed = self.ok("GET", "/api/vaccine-cases")["cases"]
+        self.assertEqual(len(listed), 1)
+        self.assertEqual(listed[0]["revisions"], 1,
+                         "a reconciliation with no candidates adds no revision")
+        self.assertEqual(json.dumps(self.ledger_of(key), sort_keys=True), before)
+
+    def test_the_candidate_review_still_needs_the_report_to_open_a_case(self):
+        opened = self.open_case()
+        self.assertEqual(len(opened["local"]["revisions"]), 1)
+        self.assertEqual(len(self.ledger_of(opened["local"]["key"])["ledger"]["candidates"]), 6)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1 if os.environ.get("QUIET") else 2)

@@ -185,11 +185,17 @@ class OneCaseOpens(PathCase):
         # Every candidate row moved to a position the VCF does not carry: the variants and the RNA
         # are still read, but nothing can be joined, so there is no candidate table to open.
         files[2]["text"] = "\n".join([head] + [row.replace("\t710", "\t999") for row in body]) + "\n"
-        refusal = self.refused("POST", "/api/vaccine-cases/processed-import", {
+        # Nothing opens, exactly as before. What the files do say now comes back as a review rather
+        # than as a refusal alone, so the same counts and the same refused rows are still reported.
+        answer = self.ok("POST", "/api/vaccine-cases/processed-import", {
             "files": files, "roles": dict(ROLES), "manifest": manifest()})
-        self.assertEqual(refusal["report"]["variants_accepted"], 7)
-        self.assertEqual(refusal["report"]["candidates_accepted"], 0)
-        self.assertTrue(refusal["issues"])
+        review = answer["review"]
+        self.assertEqual(review["counts"]["variants_accepted"], 7)
+        self.assertEqual(review["counts"]["candidates_accepted"], 0)
+        self.assertEqual(review["candidates"], [])
+        self.assertFalse(review["stored"])
+        self.assertTrue(review["issues"])
+        self.assertEqual(len(review["variants"]), 7)
         self.assertEqual(self.ok("GET", "/api/vaccine-cases")["cases"], [])
 
     def test_a_failed_second_drop_leaves_the_first_case_exactly_as_it_was(self):

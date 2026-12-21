@@ -330,11 +330,11 @@ class Kernel:
         except processed.ProfileError as problem:
             raise Refused(str(problem), profile=processed.PROFILE) from None
         if not result["candidates"]:
-            # The variants and the RNA were still read. A case with no candidate rows has nothing for
-            # the existing candidate table to hold, so nothing is opened and the report says why.
-            raise Refused("No candidate row in this report could be read into a case. Nothing was opened; "
-                          "the review below shows what was read and which inputs are missing.",
-                          report=result["counts"], issues=result["issues"])
+            # No candidates exist, so no case is opened and none are invented: a case is a reviewed
+            # candidate shortlist, and there is nothing here to shortlist. What was read is still
+            # worth reading, so the variants, the tumour RNA, the counts and the missing input come
+            # back as a review the page can show. Nothing is stored and no revision is created.
+            return OrderedDict([("review", self._variants_and_rna(result, roles))])
         reviewed = result["manifest"]
         return self.import_case({
             "files": [{"name": "candidates.csv", "text": table["text"]}],
@@ -351,6 +351,35 @@ class Kernel:
                                ("counts", result["counts"]), ("inputs", result["inputs"]),
                                ("issues", result["issues"]), ("more_issues", result["more_issues"]),
                                ("omitted_from_table", table["omitted"])]))
+
+    @staticmethod
+    def _variants_and_rna(result, roles):
+        """The review a reconciliation without candidates can still be read as.
+
+        It carries the same record a stored case's ledger carries, so the page renders it with the
+        same code, with two differences a reader must not miss: nothing was stored, and the export
+        that would turn it into a candidate review is named.
+        """
+        report = result["inputs"][processed.EPITOPES]
+        return OrderedDict([
+            ("profile", result["profile"]),
+            ("review_kind", result["review_kind"]),
+            ("stored", False),
+            ("manifest", result["manifest"]),
+            ("file_sha256", result["file_sha256"]),
+            ("file_names", OrderedDict((r, n) for r, n in sorted(roles.items()))),
+            ("candidates", []),
+            ("variants", result["variants"]),
+            ("genes", result["genes"]),
+            ("unlinked_variant_rows", result["unlinked_variant_rows"]),
+            ("unlinked_gene_rows", result["unlinked_gene_rows"]),
+            ("counts", result["counts"]),
+            ("inputs", result["inputs"]),
+            ("issues", result["issues"]),
+            ("more_issues", result["more_issues"]),
+            ("needed_export", report.get("needed_export") or
+             "a pVACseq all_epitopes.tsv whose rows this profile can read"),
+        ])
 
     def case_ledger(self, key, n=None):
         """The reconciliation record of one revision, verified against the digest stored with it.

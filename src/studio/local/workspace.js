@@ -327,7 +327,12 @@ function processedReview(){
  const roleRow=role=>`<div role="row"><span>${safe(ROLE_NAMES[role])}</span>
   <span><select data-role="${role}" aria-label="File read as ${safe(ROLE_NAMES[role])}"><option value="">Not chosen</option>${named.map(n=>`<option value="${safe(n)}" ${processed.roles[role]===n?'selected':''}>${safe(n)}</option>`).join('')}</select></span>
   <span class="small">${(f=>f?safe(f.because||'')+'<br>SHA-256 '+safe((f.sha256||'').slice(0,16))+'\u2026':'')(r.files.find(f=>f.name===processed.roles[role]))}</span></div>`;
- const ready=r.ready&&['somatic_vcf','rna_expression','epitope_predictions'].every(x=>processed.roles[x]);
+ // A candidate review needs all three files. Without the predictor report the researcher can still open
+ // the variants and RNA review, so the step is not blocked — the button says which one it will open.
+ const chosen=x=>!!processed.roles[x];
+ const full=r.ready&&['somatic_vcf','rna_expression','epitope_predictions'].every(chosen);
+ const partial=!full&&chosen('somatic_vcf')&&chosen('rna_expression')&&!chosen('epitope_predictions');
+ const ready=full||partial;
  q('modal').classList.add('wide');
  modal('Check these processed results before opening',`
  <p class="small">Nothing has been opened yet. Helios read ${plural(r.files.length,'file')} in this tab and proposes
@@ -336,7 +341,10 @@ function processedReview(){
  <h3>Which file is which</h3>
  <div class="issues cols3" role="table" aria-label="File roles"><div role="row"><span>Role</span><span>File</span><span>Why it was proposed</span></div>
  ${['somatic_vcf','rna_expression','epitope_predictions'].map(roleRow).join('')}</div>
- ${(r.missing_roles||[]).length?`<div class="notice">This profile needs ${r.missing_roles.map(safe).join(', ')}. Choose the missing ${r.missing_roles.length===1?'file':'files'} and try again.</div>`:''}
+ ${partial?`<div class="notice">No candidate predictions report was chosen. Helios can still read the variants and the
+ tumor RNA and show you that review, and it will not invent candidates: no case is opened and nothing is stored.
+ To review candidates, add the pVACseq all_epitopes.tsv for this specimen and drop the files again.</div>`
+  :(r.missing_roles||[]).length?`<div class="notice">This profile needs ${r.missing_roles.map(safe).join(', ')}. Choose the missing ${r.missing_roles.length===1?'file':'files'} and try again.</div>`:''}
  ${unread.length?`<h3>${plural(unread.length,'file')} not read</h3><ul class="gaps">${unread.map(f=>`<li><strong>${safe(f.name)}</strong> — ${safe(f.explanation||'')}</li>`).join('')}</ul>`:''}
  <h3>The case these files describe</h3>
  <p class="small">These answers become the case manifest. Helios computes each file's SHA-256 itself, so there
@@ -347,7 +355,7 @@ function processedReview(){
  ${r.existing?`<div class="notice">A case with these codes is already open (${safe(r.existing.title||r.existing.key)}, ${plural(r.existing.revisions,'evidence revision')}). These files would be added as revision ${r.existing.revisions+1}.</div>`:''}
  <div class="grid"><label>Case title <span class="small">(optional)</span><input id="pr-title" maxlength="80" value="${safe(processed.title)}"></label></div>
  <label class="checkline"><input type="checkbox" id="pr-agree" ${processed.agreed?'checked':''}> I am authorized to work with these coded research records here. They hold no names, record numbers or other direct identifiers.</label>
- <div class="footerrow">${btn('close','Cancel','','outline')}${btn('openProcessed',r.existing?'Add as revision '+(r.existing.revisions+1):'Open case','forward','btn',ready?'':'disabled')}</div>`);
+ <div class="footerrow">${btn('close','Cancel','','outline')}${btn('openProcessed',partial?'Review variants and RNA':r.existing?'Add as revision '+(r.existing.revisions+1):'Open case','forward','btn',ready?'':'disabled')}</div>`);
  const content=q('content');
  content.querySelectorAll('select[data-role]').forEach(el=>el.onchange=()=>{processedAnswers();processedReview()});
  content.querySelectorAll('[data-answer]').forEach(el=>el.onchange=()=>processedAnswers());
@@ -369,10 +377,70 @@ async function openProcessed(){
  const opened=await H.call('/api/vaccine-cases/processed-import',{
   files:processed.files,roles:processed.roles,manifest,title:processed.title,seen,
   revise:processed.revise||processed.review.existing?.key||null});
+ // No candidates exist in these files. Nothing was stored and no case was opened; what was read is
+ // shown as a variants and RNA review instead, so the work of confirming the files is not wasted.
+ if(opened.review){processed=null;closeWide();variantsAndRnaReview(opened.review);return}
  const revision=opened.local.revision;
  processed=null;closeWide();await refresh();activate(opened);
  notify(revision>1?'Evidence revision '+revision+' added. Revision '+(revision-1)+' is unchanged.':'Case opened in this tab. Nothing was uploaded.');
  if(revision>1)await whatChanged();
+}
+// A reconciliation with no candidates in it. The files were still read, so what they do say is shown:
+// which variants were called and how much tumour and matched-normal evidence stands behind each one,
+// what the tumour RNA measured for each gene, what was refused, and the exact export that is missing.
+// No case is stored and no candidate or score is invented here.
+let reviewOnly=null;
+function variantsAndRnaReview(rec){
+ reviewOnly=rec;
+ const m=rec.manifest,c=rec.counts,num=v=>blank(v)?'—':safe(v);
+ const vrow=v=>`<div role="row"><span>${safe(v.row)}</span><span class="mono">${safe(v.chromosome)}:${safe(v.position)}</span>
+  <span class="mono">${safe(v.reference)}\u2192${safe(v.alternate)}</span>
+  <span>${num(v.tumor_dna_alt_reads)} alt / ${num(v.tumor_dna_ref_reads)} ref</span>
+  <span>${num(v.normal_dna_alt_reads)} alt / ${num(v.normal_dna_ref_reads)} ref</span></div>`;
+ const grow=g=>`<div role="row"><span>${safe(g.row)}</span><span class="mono">${safe(g.gene_id)}</span>
+  <span>${num(g.expression)}</span><span>${safe(g.units||'not declared')}</span>
+  <span>${blank(g.call)?'no call in the file':safe(g.call)}</span></div>`;
+ q('modal').classList.add('wide');
+ modal('What these files support, without candidate predictions',`
+ <div class="notice">No candidate predictions exist in these files, so no case was opened and no candidate was
+ invented. Nothing was stored in this tab. To review candidates, add ${safe(rec.needed_export||'the predictor report')}
+ and open the files again.</div>
+ <p class="small">${safe(m.patient)} · ${safe(m.specimen)} · ${safe(blank(m.diagnosis)?'diagnosis unknown':m.diagnosis)} ·
+ genome build ${safe(m.build)} · ${m.data_origin==='synthetic'?'a Helios example':'research records'}.
+ Read from ${plural(Object.keys(rec.file_sha256||{}).length,'file')}:
+ ${plural(c.variant_rows_read,'variant row')} (${c.variants_accepted} read, ${c.variants_refused} refused) and
+ ${plural(c.expression_rows_read,'gene row')} (${c.genes_accepted} read, ${c.genes_refused} refused).</p>
+ <h3>Variants read (${rec.variants.length})</h3>
+ <div class="issues cols5 tall" role="table" aria-label="Variants read">
+ <div role="row"><span>Row</span><span>Position</span><span>Change</span><span>Tumor DNA reads</span><span>Matched-normal reads</span></div>
+ ${rec.variants.map(vrow).join('')}</div>
+ <p class="small">Read counts are quoted from the VCF's per-sample AD field for the samples confirmed as the tumour
+ and the matched normal. No variant allele fraction is computed for you and no threshold calls a variant real.</p>
+ <h3>Tumor RNA read (${rec.genes.length})</h3>
+ <div class="issues cols5 tall" role="table" aria-label="Tumor RNA read">
+ <div role="row"><span>Row</span><span>Gene</span><span>Value</span><span>Units</span><span>Expressed call</span></div>
+ ${rec.genes.map(grow).join('')}</div>
+ <p class="small">Values and units are as written in the table. Helios rescales nothing, applies no universal
+ expression threshold, and treats a missing call as missing rather than as "not expressed".</p>
+ <h3>What was not read</h3>
+ ${Object.keys(rec.inputs).map(role=>gapBlock(rec,role)).join('')}
+ <p class="small">Helios performed no sequencing, no alignment, no variant calling and no binding prediction. It
+ read the files named above and reconciled them.</p>
+ <div class="footerrow">${btn('close','Done','','outline')}${btn('reviewRecord','Evidence record','download','btn')}</div>`);
+}
+// The same coded record the review just showed, so this reconciliation can be filed even though no case
+// was stored. It carries no sequence text and no candidate.
+function reviewRecord(){
+ if(!reviewOnly)return;
+ const m=reviewOnly.manifest;
+ download('Helios-variants-and-rna-'+(m.patient||'case')+'-'+(m.specimen||'specimen')+'.json',
+  JSON.stringify({format:'helios-evidence-record/1',profile:reviewOnly.profile,
+   review:'variants and RNA only, no candidate predictions',stored:false,
+   exported:new Date().toISOString(),
+   note:'Coded research records. No case was opened and no candidate or score exists in this file. Values are '
+       +'quoted as written in the files named here; nothing was converted.',
+   needed_for_candidates:reviewOnly.needed_export,record:reviewOnly},null,1));
+ notify('Review record saved. No case was opened and nothing was stored in this tab.');
 }
 function closeWide(){q('modal').close();q('modal').classList.remove('wide')}
 q('modal').addEventListener('close',()=>q('modal').classList.remove('wide'));
@@ -524,18 +592,24 @@ function profileCard(rec){
 }
 // Why a row is not in this case. Counted by reason, with the physical rows named, so the share of each
 // file that Helios could not use is visible rather than implied.
+function gapBlock(rec,role){
+ const got=rec.inputs[role]||{},refused=got.refused||{},rows=got.refused_rows||{};
+ const reasons=Object.keys(refused);
+ if(got.present===false)
+  return `<section class="fileCard"><div class="hrow"><strong class="cut">${safe(ROLE_NAMES[role]||role)}</strong><div class="spacer"></div>
+   <span class="small">not chosen</span></div>
+   <p class="small">No such file was opened, so nothing was read from one and no candidate exists. Helios needs
+   ${safe(got.needed_export||'that export')}.</p></section>`;
+ return `<section class="fileCard"><div class="hrow"><strong class="cut">${safe(fileOf(rec,role))}</strong><div class="spacer"></div>
+  <span class="small">${got.accepted} of ${plural(got.rows,'row')} read</span></div>
+  ${reasons.length?`<ul class="gaps">${reasons.map(why=>`<li>${plural(refused[why],'row')} — ${safe(why)}${(rows[why]||[]).length?` <span class="mono">(row ${(rows[why]||[]).slice(0,8).join(', ')}${(rows[why]||[]).length>8?'…':''})</span>`:''}</li>`).join('')}</ul>`
+   :'<p class="small">Every row in this file was read.</p>'}
+  ${(got.unmapped_columns||[]).length?`<p class="small">${plural(got.unmapped_columns.length,'column')} this profile does not read: ${got.unmapped_columns.slice(0,10).map(safe).join(', ')}${got.unmapped_columns.length>10?'…':''}</p>`:''}
+  ${(got.alleles_unused||[]).length?`<p class="small">Alleles in the report that the manifest does not confirm: ${got.alleles_unused.map(safe).join(', ')}</p>`:''}</section>`;
+}
 function notRead(){
  const rec=recordNow(data);if(!rec)return;
- const block=role=>{
-  const got=rec.inputs[role]||{},refused=got.refused||{},rows=got.refused_rows||{};
-  const reasons=Object.keys(refused);
-  return `<section class="fileCard"><div class="hrow"><strong class="cut">${safe(fileOf(rec,role))}</strong><div class="spacer"></div>
-   <span class="small">${got.accepted} of ${plural(got.rows,'row')} read</span></div>
-   ${reasons.length?`<ul class="gaps">${reasons.map(why=>`<li>${plural(refused[why],'row')} — ${safe(why)}${(rows[why]||[]).length?` <span class="mono">(row ${(rows[why]||[]).slice(0,8).join(', ')}${(rows[why]||[]).length>8?'…':''})</span>`:''}</li>`).join('')}</ul>`
-    :'<p class="small">Every row in this file was read.</p>'}
-   ${(got.unmapped_columns||[]).length?`<p class="small">${plural(got.unmapped_columns.length,'column')} this profile does not read: ${got.unmapped_columns.slice(0,10).map(safe).join(', ')}${got.unmapped_columns.length>10?'…':''}</p>`:''}
-   ${(got.alleles_unused||[]).length?`<p class="small">Alleles in the report that the manifest does not confirm: ${got.alleles_unused.map(safe).join(', ')}</p>`:''}</section>`;
- };
+ const block=role=>gapBlock(rec,role);
  q('modal').classList.add('wide');
  modal('What was not read, and why',`
  <p class="small">Nothing was dropped silently. Each row Helios could not use is counted under the reason it was
@@ -753,7 +827,7 @@ H.onFail=err=>{
  return false;
 };
 H.literature=()=>literature;
-const extra={confirmColumns,openCase,openProcessed,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,notRead,recordFile,printSummary,
+const extra={confirmColumns,openCase,openProcessed,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,notRead,recordFile,printSummary,reviewRecord,
  blankTemplate:async()=>{const t=await templates();download(t.blank.filename,t.blank.text,'text/csv;charset=utf-8')},
  exampleTemplate:async()=>{const t=await templates();download('Helios-example-'+t.example.filename,t.example.text,'text/csv;charset=utf-8')}};
 H.ready=()=>Object.assign(actions,extra);

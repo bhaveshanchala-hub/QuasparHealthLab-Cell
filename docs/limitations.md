@@ -58,7 +58,9 @@ scientific-usefulness milestone.
     frameshifts, class II, transcript-level expression, a second genome build — is refused by the
     row with a reason, never converted. A laboratory whose exports fall outside that profile cannot
     use this path at all, and on the public pVACtools v7.1.7 export 154 of 842 rows are refused for
-    exactly these reasons. Widening the profile is the next piece of work, not a setting.
+    exactly these reasons. Widening the profile is the next piece of work, not a setting. A drop
+    without the predictor report is read as a variants-and-RNA review, which is useful but is not a
+    candidate review: a case still requires a report this profile can read.
 17. **The unit of the IC50 columns comes from the researcher, because the tool's documentation does
     not state it.** Helios carries the declared unit with every value and converts nothing; a
     percentile is never read as a concentration. If the declaration is wrong, the number is wrong,
