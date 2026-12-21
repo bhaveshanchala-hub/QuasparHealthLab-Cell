@@ -256,7 +256,10 @@ function fail(err){
  if($('modal').open){$('content').querySelector('.error')?.remove();$('content').insertAdjacentHTML('beforeend',`<div class="error" role="alert">${esc(msg)}</div>`);return}
  if(!data){
   $('error').textContent=msg;$('error').hidden=false;
-  if(/coded (patient|specimen)/i.test(msg))$('extra').hidden=false;
+  // Two refusals are answered in Case details and nowhere else: a missing code, and files that carry
+  // the example codes. Open that block so the answer is on screen, instead of naming a remedy the
+  // researcher then has to go looking for. Helios still never answers the origin question for them.
+  if(/coded (patient|specimen)|example codes/i.test(msg))$('extra').hidden=false;
   $('error').scrollIntoView({block:'nearest'});
  }else notify(msg);
 }

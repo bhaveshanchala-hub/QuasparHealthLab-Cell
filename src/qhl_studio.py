@@ -38,8 +38,9 @@ DECLARED_ORIGINS = (ORIGIN_RESEARCH, ORIGIN_SYNTHETIC)
 # accident as somebody's research. Origin itself comes from what the researcher declared.
 EXAMPLE_CODE = re.compile(r"(?i)synthetic(?:[-_].*)?")
 EXAMPLE_REFUSAL = ("These files carry example codes ({codes}), so they look like one of the invented "
-                   "examples rather than your own records. Open them with Try the example to keep them "
-                   "apart from your research, or correct the codes if these are your own records.")
+                   "examples rather than your own records. Say they are example data when you open "
+                   "them, to keep them apart from your research, or correct the codes if these are "
+                   "your own records.")
 ORIGIN_BASIS = {
     ORIGIN_RESEARCH: "You opened these files as your own research records, and no example codes were "
                      "found in them.",
