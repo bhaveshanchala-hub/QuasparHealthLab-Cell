@@ -27,7 +27,7 @@ q('advanced').outerHTML=`<button class="nav" data-act="sampleMap" data-icon="gri
 <a class="nav" id="advanced" href="#" hidden></a>`;
 q('upload').removeAttribute('accept');
 q('upload').insertAdjacentHTML('afterend','<input id="projectFile" type="file" accept=".json,application/json" hidden>');
-q('choose').textContent='Drop coded CSV or JSON tables here';
+q('choose').textContent='Drop coded tables, or processed results for one specimen';
 q('starters').insertAdjacentHTML('afterend','<div id="engine" role="status" aria-live="polite">Preparing the research engine…<div class="bar"><i></i></div>'
  +'<small class="once">Helios runs its engine inside this tab, so the engine is downloaded once and then '
  +'kept by your browser. The wait is for the engine, not for your files: no file is opened until it is ready, '
@@ -144,19 +144,33 @@ H.entry=d=>catalog.find(m=>m.case_id===d.local.key)||{case_id:d.local.key,patien
 
 // ---------------------------------------------------------------- open my data: read, review, confirm
 let intake=null;       // {files, mapping, kinds, patient, specimen, title, tumour, preview, agreed, revise}
-async function read(list){
+async function read(list,extra=''){
  const out=[];
  for(const f of list){
   if(f.size>20*1024*1024)throw new Error(f.name+' is larger than 20 MB.');
-  // Only tables are read. Anything else is named to the engine, which explains why it is not opened.
-  out.push({name:f.name,text:/\.(csv|json)$/i.test(f.name)?await f.text():''});
+  // Only text exports are read. Anything else is named to the engine, which explains why it is not
+  // opened. The extension only decides whether to read the bytes; what a file IS comes from its
+  // contents, read by the engine.
+  const readable=new RegExp('\\.('+(extra?'csv|json|'+extra:'csv|json')+')$','i');
+  out.push({name:f.name,text:readable.test(f.name)?await f.text():''});
  }
  return out;
 }
+// Processed pipeline exports are a different profile from a candidate table, and a VCF or a .tsv is
+// never a Studio candidate table. The extension routes the files to the reader that looks at them
+// first; neither reader decides what a file is from its name.
+const PROCESSED_LOOKING=/\.(vcf|tsv|tab|txt)$/i;
 H.submit=async list=>{
  const chosen=Array.from(list);
  files=[];attachments();
  if(!chosen.length)return;
+ if(chosen.some(f=>PROCESSED_LOOKING.test(f.name))){
+  processed={files:await read(chosen,'vcf|tsv|tab|txt'),roles:{},answers:{},title:'',agreed:false,
+   revise:H.reviseKey||null,reviseOrigin:H.reviseOrigin||null};
+  H.reviseKey=null;H.reviseOrigin=null;
+  await processedInspect();
+  return;
+ }
  intake={files:await read(chosen),mapping:{},kinds:{},patient:'',specimen:'',title:'',tumour:'',agreed:false,
   // Where these records come from. Your own records unless you say otherwise; the engine refuses an
   // undeclared import of files that carry the example codes rather than guessing.
@@ -252,6 +266,108 @@ async function openCase(){
  }
  const revision=opened.local.revision;
  intake=null;closeWide();await refresh();activate(opened);
+ notify(revision>1?'Evidence revision '+revision+' added. Revision '+(revision-1)+' is unchanged.':'Case opened in this tab. Nothing was uploaded.');
+ if(revision>1)await whatChanged();
+}
+// ------------------------------------------------- processed results: confirm the roles and the manifest
+// The manifest is built here, from questions, so nobody types JSON and nobody types a hash. Every answer
+// the files themselves declare is offered as a choice and still confirmed; Helios proposes and never
+// decides. The engine reads nothing until Open case.
+let processed=null;    // {files, review, roles, answers, title, agreed, revise, reviseOrigin}
+const ROLE_NAMES={manifest:'Case manifest',somatic_vcf:'Paired somatic VCF',
+ rna_expression:'Tumor RNA expression',epitope_predictions:'Candidate predictions (all_epitopes.tsv)'};
+const NORMAL_SOURCES=[['blood_cell_dna','Blood cell DNA'],['matched_normal_tissue_dna','Matched normal tissue DNA']];
+async function processedInspect(){
+ processed.review=await H.call('/api/vaccine-cases/processed-inspect',{files:processed.files});
+ for(const [role,name] of Object.entries(processed.review.roles))processed.roles[role]??=name;
+ for(const quest of processed.review.questions){
+  if(processed.answers[quest.field]!==undefined)continue;
+  // The alleles the report itself used are offered together, written out so they can be read and
+  // changed. The two DNA codes are never proposed: which sample is the tumour is the researcher's to say.
+  if(quest.field==='hla'&&quest.proposed.length)processed.answers.hla=quest.proposed.join(', ');
+  else if(quest.proposed.length===1&&quest.field!=='tumor_dna'&&quest.field!=='normal_dna')
+   processed.answers[quest.field]=quest.proposed[0];
+ }
+ if(processed.reviseOrigin)processed.answers.data_origin=processed.reviseOrigin;
+ processedReview();
+}
+function processedAnswers(){
+ const content=q('content');if(!content)return;
+ content.querySelectorAll('[data-answer]').forEach(el=>{
+  const value=el.tagName==='SELECT'?el.value:el.value.trim();
+  if(el.dataset.answer==='hla')processed.answers.hla=value;
+  else processed.answers[el.dataset.answer]=value;
+ });
+ content.querySelectorAll('select[data-role]').forEach(el=>{
+  if(el.value)processed.roles[el.dataset.role]=el.value;else delete processed.roles[el.dataset.role];
+ });
+ processed.title=q('pr-title')?.value||processed.title;
+ processed.agreed=!!q('pr-agree')?.checked;
+}
+function processedReview(){
+ const r=processed.review,named=processed.files.map(f=>f.name);
+ const unread=r.files.filter(f=>!f.role);
+ const answer=quest=>{
+  const value=processed.answers[quest.field]??'';
+  const opts=list=>list.map(([v,t])=>`<option value="${safe(v)}" ${String(value)===String(v)?'selected':''}>${safe(t)}</option>`).join('');
+  if(quest.field==='data_origin')
+   return `<select data-answer="data_origin" aria-label="${safe(quest.label)}"><option value="">Choose…</option>${opts([['research','My own research records'],['synthetic','A Helios example']])}</select>`;
+  if(quest.field==='normal_source')
+   return `<select data-answer="normal_source" aria-label="${safe(quest.label)}"><option value="">Choose…</option>${opts(NORMAL_SOURCES)}</select>`;
+  if(quest.field==='tumor_dna'||quest.field==='normal_dna')
+   return `<select data-answer="${quest.field}" aria-label="${safe(quest.label)}"><option value="">Choose…</option>${opts(quest.proposed.map(v=>[v,v]))}</select>`;
+  if(quest.field==='build'||(quest.proposed.length>1&&quest.field!=='hla'))
+   return `<select data-answer="${quest.field}" aria-label="${safe(quest.label)}"><option value="">Choose…</option>${opts((quest.proposed.length?quest.proposed:['GRCh37','GRCh38','hg19','hg38']).map(v=>[v,v]))}</select>`;
+  return `<input data-answer="${quest.field}" value="${safe(value||(quest.proposed.length===1?quest.proposed[0]:''))}" maxlength="200"
+   placeholder="${quest.unknown_allowed?'unknown':safe(quest.proposed[0]||'')}" aria-label="${safe(quest.label)}">`;
+ };
+ const questionRow=quest=>`<div role="row"><span>${safe(quest.label)}<small>${safe(quest.help)}</small></span>
+  <span>${answer(quest)}</span>
+  <span class="small">${quest.from_file?'Proposed from '+safe(quest.from_file):quest.unknown_allowed?'Unknown is valid':'You supply this'}</span></div>`;
+ const roleRow=role=>`<div role="row"><span>${safe(ROLE_NAMES[role])}</span>
+  <span><select data-role="${role}" aria-label="File read as ${safe(ROLE_NAMES[role])}"><option value="">Not chosen</option>${named.map(n=>`<option value="${safe(n)}" ${processed.roles[role]===n?'selected':''}>${safe(n)}</option>`).join('')}</select></span>
+  <span class="small">${(f=>f?safe(f.because||'')+'<br>SHA-256 '+safe((f.sha256||'').slice(0,16))+'\u2026':'')(r.files.find(f=>f.name===processed.roles[role]))}</span></div>`;
+ const ready=r.ready&&['somatic_vcf','rna_expression','epitope_predictions'].every(x=>processed.roles[x]);
+ q('modal').classList.add('wide');
+ modal('Check these processed results before opening',`
+ <p class="small">Nothing has been opened yet. Helios read ${plural(r.files.length,'file')} in this tab and proposes
+ what each one is, from its contents. You confirm every role and every detail below; Helios fills in nothing
+ and converts nothing.</p>
+ <h3>Which file is which</h3>
+ <div class="issues cols3" role="table" aria-label="File roles"><div role="row"><span>Role</span><span>File</span><span>Why it was proposed</span></div>
+ ${['somatic_vcf','rna_expression','epitope_predictions'].map(roleRow).join('')}</div>
+ ${(r.missing_roles||[]).length?`<div class="notice">This profile needs ${r.missing_roles.map(safe).join(', ')}. Choose the missing ${r.missing_roles.length===1?'file':'files'} and try again.</div>`:''}
+ ${unread.length?`<h3>${plural(unread.length,'file')} not read</h3><ul class="gaps">${unread.map(f=>`<li><strong>${safe(f.name)}</strong> — ${safe(f.explanation||'')}</li>`).join('')}</ul>`:''}
+ <h3>The case these files describe</h3>
+ <p class="small">These answers become the case manifest. Helios computes each file's SHA-256 itself, so there
+ is no JSON and no hash to type. Unknown is a valid answer wherever it says so, and no site, stage or
+ diagnosis is ever derived from a sequence.</p>
+ <div class="issues cols3 tall" role="table" aria-label="Case details to confirm"><div role="row"><span>Detail</span><span>Your answer</span><span>Where it came from</span></div>
+ ${r.questions.map(questionRow).join('')}</div>
+ ${r.existing?`<div class="notice">A case with these codes is already open (${safe(r.existing.title||r.existing.key)}, ${plural(r.existing.revisions,'evidence revision')}). These files would be added as revision ${r.existing.revisions+1}.</div>`:''}
+ <div class="grid"><label>Case title <span class="small">(optional)</span><input id="pr-title" maxlength="80" value="${safe(processed.title)}"></label></div>
+ <label class="checkline"><input type="checkbox" id="pr-agree" ${processed.agreed?'checked':''}> I am authorized to work with these coded research records here. They hold no names, record numbers or other direct identifiers.</label>
+ <div class="footerrow">${btn('close','Cancel','','outline')}${btn('openProcessed',r.existing?'Add as revision '+(r.existing.revisions+1):'Open case','forward','btn',ready?'':'disabled')}</div>`);
+ const content=q('content');
+ content.querySelectorAll('select[data-role]').forEach(el=>el.onchange=()=>{processedAnswers();processedReview()});
+ content.querySelectorAll('[data-answer]').forEach(el=>el.onchange=()=>processedAnswers());
+}
+async function openProcessed(){
+ processedAnswers();
+ if(!processed.agreed)throw new Error('Confirm that you are authorized to work with these records here.');
+ const a=processed.answers,blank=v=>v===''||v===undefined||v===null;
+ const manifest={normal_source:a.normal_source,build:a.build,data_origin:a.data_origin,confirmed:true,
+  hla:String(a.hla||'').split(/[,;\s]+/).filter(Boolean)};
+ for(const key of ['patient','specimen','tumor_dna','normal_dna','tumor_rna','predictor','predictor_version','binding_units'])
+  manifest[key]=String(a[key]??'').trim();
+ // Unknown travels as unknown. A blank answer to one of these is not a value Helios invents.
+ for(const key of ['primary_site','biopsy_site','time_point','diagnosis','context_source'])
+  manifest[key]=blank(a[key])?'unknown':String(a[key]).trim();
+ const opened=await H.call('/api/vaccine-cases/processed-import',{
+  files:processed.files,roles:processed.roles,manifest,title:processed.title,
+  revise:processed.revise||processed.review.existing?.key||null});
+ const revision=opened.local.revision;
+ processed=null;closeWide();await refresh();activate(opened);
  notify(revision>1?'Evidence revision '+revision+' added. Revision '+(revision-1)+' is unchanged.':'Case opened in this tab. Nothing was uploaded.');
  if(revision>1)await whatChanged();
 }
@@ -359,6 +475,14 @@ H.guide=async()=>{
  modal('What is supported',`<h3>Opened here</h3><p>${safe(t.supported)}</p>
  <div class="flow">${t.tables.map(x=>`<details class="assay"><summary><span>${safe(x.title)}</span><span class="spacer"></span><code>${safe(x.file)}</code>${icon('right',15)}</summary><div class="readout"><small>${x.columns.map(safe).join(' · ')}</small></div></details>`).join('')}</div>
  <p class="small">Name each file after its table (for example <code>rna.csv</code>) or choose the table when you review the files. Columns with other names can be matched before anything is opened.</p>
+ <h3>Processed results from your pipeline</h3>
+ <p>A paired somatic VCF, a gene-level tumor RNA table and a pVACseq <code>all_epitopes.tsv</code> for one
+ specimen open together as one case. Drop all three. Helios proposes what each file is from its contents,
+ asks the case details it cannot read, computes every file's SHA-256 itself, and shows what it refused and
+ why before anything opens. It reads single-base substitutions in confirmed class I alleles; other variant
+ classes and unconfirmed alleles are refused row by row and counted.</p>
+ <p class="small">Nothing is renamed, no coordinate is shifted, no unit is converted, and a predicted
+ percentile is never read as a concentration. Raw reads, alignments and sequence files are not read here.</p>
  <h3>Not opened here</h3><p>${safe(t.not_supported)}</p>
  <h3>Before you open a file</h3><p>Open only coded research records you are authorized to work with here. A code does not by itself make a record anonymous. Helios reviews the evidence you supply. It does not establish vaccine response or clinical benefit.</p>
  <h3>Where your data goes</h3><p>Files are read by an engine running in this browser tab. They are not uploaded, and nothing is kept after you close or clear the tab unless you save a project file.</p>
@@ -432,7 +556,7 @@ H.onFail=err=>{
  return false;
 };
 H.literature=()=>literature;
-const extra={confirmColumns,openCase,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,
+const extra={confirmColumns,openCase,openProcessed,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,
  blankTemplate:async()=>{const t=await templates();download(t.blank.filename,t.blank.text,'text/csv;charset=utf-8')},
  exampleTemplate:async()=>{const t=await templates();download('Helios-example-'+t.example.filename,t.example.text,'text/csv;charset=utf-8')}};
 H.ready=()=>Object.assign(actions,extra);

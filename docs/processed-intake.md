@@ -20,6 +20,20 @@ This page describes **profile 1**, the first bounded input profile. It is implem
 The manifest is built in the workspace from the questions Studio asks. Nobody types JSON, and nobody
 types a hash: Studio computes the SHA-256 of each file itself and records it with the case.
 
+## The path through the page
+
+Drop the three data files on **Open my data**. Studio proposes what each one is from its contents and
+says why, shows the digest it computed for each, and asks every case detail no file states. A value a
+file declares — the build in the VCF's `##reference`, the sample columns in its `#CHROM` line, the
+codes and units in the RNA table, the alleles the report used — is offered as a proposal and still
+confirmed. Which sample is the tumour is never proposed. Nothing opens until every role is chosen,
+every detail is answered and the authorization line is ticked; a detail left blank refuses the import
+and names itself rather than being filled in. What was refused, and why, is shown before the case
+opens, and the whole reconciliation record is stored with the revision.
+
+The browser walkthrough of exactly that path, including the refusals, is
+`tests/browser_processed.cjs`.
+
 ## Format support matrix
 
 | Input | Read | Not read | What Helios does with the rest |
@@ -108,4 +122,12 @@ review and realistic resource tests on a researcher's own workstation or institu
 
 ```bash
 python tests/test_processed_intake.py
+```
+
+```bash
+python tests/test_processed_path.py
+```
+
+```bash
+NODE_PATH=/path/to/playwright node tests/browser_processed.cjs python
 ```

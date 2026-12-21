@@ -27,10 +27,11 @@ The browser opens `http://127.0.0.1:8787/vaccine-cases`. Cases are kept in
 
 Processed sequencing exports — a paired somatic VCF, a tumor RNA table and a pVACseq
 `all_epitopes.tsv` — are read by a separate bounded input profile, documented in
-[Opening processed tumor sequencing results](processed-intake.md). The engine and its
-tests are in place (`src/processed_intake.py`, `tests/test_processed_intake.py`); the
-workspace step that builds the manifest and confirms file roles is not wired up yet, so
-today the profile is reached from Python rather than from the page.
+[Opening processed tumor sequencing results](processed-intake.md). Dropping those three
+files on "Open my data" starts that path: the page proposes what each file is, asks for
+the case details no file states, shows what was read and what was refused, and opens one
+case. Nobody types JSON or a digest — Helios computes every file's SHA-256 itself and
+stores the full reconciliation record with the revision.
 
 ## What it does not do
 

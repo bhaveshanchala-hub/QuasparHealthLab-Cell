@@ -29,6 +29,8 @@ on:
       - "tests/test_sample_map.py"
       - "tests/test_studio_origin.py"
       - "tests/test_processed_intake.py"
+      - "tests/test_processed_path.py"
+      - "tests/browser_processed.cjs"
       - "src/processed_intake.py"
       - "tests/fixtures/processed/**"
       - "tests/external/**"
@@ -86,6 +88,7 @@ jobs:
           .venv/bin/python -I tests/test_studio_local.py
           .venv/bin/python -I tests/test_studio_origin.py
           .venv/bin/python -I tests/test_processed_intake.py
+          .venv/bin/python -I tests/test_processed_path.py
           .venv/bin/python -I tests/test_sample_map.py
           .venv/bin/python -I tests/test_studio_drafts.py
           .venv/bin/python -I tests/test_brand.py
@@ -97,6 +100,13 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node tests/browser_workspace.cjs "$PWD/.venv/bin/python" 8931
+
+      # Processed exports dropped on Open my data: roles proposed from contents, the manifest built in
+      # the page, one case opened, the reconciliation record read back, and the CSV path unchanged.
+      - name: Processed results, confirmed and opened in a browser
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/browser_processed.cjs "$PWD/.venv/bin/python" 8938
 
       - name: Several specimens, the reviewed mapping, and a project reopened
         env:

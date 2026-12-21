@@ -832,7 +832,10 @@ def recognize(files):
     """
     out = []
     for name, data in files:
-        row = OrderedDict([("name", name), ("bytes", len(data or b"")), ("role", None),
+        # The digest is computed here, from the bytes, so the review step can show it before anything
+        # is opened and nobody has to type or paste one.
+        row = OrderedDict([("name", name), ("bytes", len(data or b"")),
+                           ("sha256", digest(data or b"")), ("role", None),
                            ("because", None), ("explanation", None)])
         try:
             text = _text(name, data)
@@ -868,6 +871,131 @@ def recognize(files):
             row["explanation"] = f"Read as the {ROLE_TITLES[row['role']].lower()}, because {row['because']}."
         out.append(row)
     return out
+
+
+# ------------------------------------------------------- what the files themselves already declare
+# Each question the workspace asks, so the manifest is answered in the page and never typed as JSON.
+# `from_files` names where a proposed answer came from; an empty proposal means the researcher
+# supplies it. Nothing here is an answer: every one of them is confirmed before a case is opened.
+QUESTIONS = OrderedDict([
+    ("patient", ("Case code", "Your own short code for this donor. No names and no record numbers.")),
+    ("specimen", ("Specimen code", "The biopsy these files were produced from.")),
+    ("tumor_dna", ("Tumor DNA sample", "The sample column in the VCF that holds the tumor.")),
+    ("normal_dna", ("Matched-normal DNA sample", "The other sample column in the VCF.")),
+    ("normal_source", ("Matched normal came from", "Blood cell DNA, or matched normal tissue DNA.")),
+    ("tumor_rna", ("Tumor RNA sample", "The sample code the RNA table was produced from.")),
+    ("primary_site", ("Primary cancer site", "As reported in your own records. Unknown is a valid answer.")),
+    ("biopsy_site", ("Biopsy site", "Where this specimen was taken. Unknown is a valid answer.")),
+    ("time_point", ("Time point", "As your records label it. Unknown is a valid answer.")),
+    ("diagnosis", ("Diagnosis", "As reported. Helios never derives one from a sequence.")),
+    ("context_source", ("Source record", "The record these labels were read from.")),
+    ("build", ("Reference build", "The build the coordinates in these files are on.")),
+    ("hla", ("Confirmed class I alleles", "The alleles your HLA typing confirmed, two fields each.")),
+    ("predictor", ("Predictor", "Which tool produced the candidate report.")),
+    ("predictor_version", ("Predictor version", "Its version, as your run record gives it.")),
+    ("binding_units", ("Unit of the predicted affinity",
+                       "The predictor's documentation does not state it, so Helios records the unit you "
+                       "confirm and never converts a value.")),
+    ("data_origin", ("Where these records come from",
+                     "Your own research records, or synthetic example data.")),
+])
+
+
+def _declares(role, data):
+    """What one file says about itself. Read-only, and never treated as an answer."""
+    found = OrderedDict()
+    try:
+        text = _text(ROLE_TITLES[role], data)
+    except ProfileError:
+        return found
+    lines = text.splitlines()
+    if role == VCF:
+        for line in lines:
+            if not line.startswith("#"):
+                break
+            if line.startswith("##reference="):
+                reference = line.split("=", 1)[1].strip()
+                named = next((b for b in BUILDS if b.lower() in reference.lower()), None)
+                if named:
+                    found["build"] = [named]
+            if line.startswith("#CHROM"):
+                columns = line.split("\t")
+                if len(columns) > 9 and columns[8] == "FORMAT":
+                    # Two sample columns, in the order the file writes them. Which is the tumor is
+                    # the researcher's answer, not the column order's.
+                    found["samples"] = columns[9:]
+    elif role == RNA and lines:
+        delimiter = "\t" if lines[0].count("\t") > lines[0].count(",") else ","
+        try:
+            chosen, _unmapped, _notes = _header(ROLE_TITLES[role], lines[0], RNA_COLUMNS, delimiter)
+        except ProfileError:
+            return found
+        for field in ("patient", "specimen"):
+            if field in chosen:
+                at = chosen[field][0]["at"]
+                seen = {row[at].strip() for _n, row, ok in _rows(ROLE_TITLES[role], text, chosen, delimiter)
+                        if ok and at < len(row) and row[at].strip()}
+                if len(seen) == 1:
+                    found[field] = sorted(seen)
+        if "units" in chosen:
+            at = chosen["units"][0]["at"]
+            found["expression_units"] = sorted({row[at].strip() for _n, row, ok
+                                                in _rows(ROLE_TITLES[role], text, chosen, delimiter)
+                                                if ok and at < len(row) and row[at].strip()})
+    elif role == EPITOPES and lines:
+        try:
+            chosen, unmapped, notes = _header(ROLE_TITLES[role], lines[0], COLUMNS)
+        except ProfileError:
+            return found
+        if "allele" in chosen:
+            at = chosen["allele"][0]["at"]
+            found["hla"] = sorted({row[at].strip() for _n, row, ok in _rows(ROLE_TITLES[role], text, chosen)
+                                   if ok and at < len(row) and HLA_CLASS_I.fullmatch(row[at].strip())})
+        found["columns_read"] = [c["column"] for columns in chosen.values() for c in columns]
+        found["columns_not_read"] = unmapped
+        found["notes"] = notes
+    return found
+
+
+def suggest(files):
+    """The whole review step's data: a proposed role per file, and what the files declare.
+
+    `files` is a list of (name, bytes). Every question is listed whether or not a file proposes an
+    answer, because the researcher confirms all of them. Helios proposes; it never decides.
+    """
+    proposed = recognize(files)
+    roles, declared = OrderedDict(), OrderedDict()
+    for guess, (_name, data) in zip(proposed, files):
+        if guess["role"] and guess["role"] not in roles:
+            roles[guess["role"]] = guess["name"]
+            declared[guess["role"]] = _declares(guess["role"], data)
+    questions = []
+    for field, (label, help_text) in QUESTIONS.items():
+        proposal, where = [], None
+        for role, found in declared.items():
+            if field == "tumor_dna" or field == "normal_dna":
+                values = found.get("samples") or []
+            else:
+                values = found.get(field) or []
+            if values:
+                proposal, where = list(values), ROLE_TITLES[role]
+                break
+        questions.append(OrderedDict([
+            ("field", field), ("label", label), ("help", help_text),
+            ("proposed", proposal), ("from_file", where),
+            ("unknown_allowed", field in ("primary_site", "biopsy_site", "time_point", "diagnosis",
+                                          "context_source")),
+        ]))
+    missing = [ROLE_TITLES[r] for r in ROLE_TITLES if r != MANIFEST and r not in roles]
+    return OrderedDict([
+        ("profile", PROFILE),
+        ("files", proposed),
+        ("roles", roles),
+        ("declares", declared),
+        ("questions", questions),
+        ("missing_roles", missing),
+        ("ready", not missing),
+    ])
 
 
 # ------------------------------------------------------------------------------------- reconciling

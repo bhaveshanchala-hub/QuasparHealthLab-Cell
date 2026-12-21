@@ -16,6 +16,7 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 
+import processed_intake as processed
 import qhl_studio as studio
 import sample_map as smap
 import studio_drafts
@@ -96,6 +97,13 @@ class Shelf:
 
     def payload(self, key, n):
         return json.loads((self.root / key / f"r{n}.json").read_text(encoding="utf-8"))
+
+    def ledger(self, key, n):
+        """The reconciliation record written with one revision, or None for an import without one."""
+        path = self.root / key / f"r{n}.ledger.json"
+        if not path.exists():
+            return None
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
 
     # What the Sample Map needs from a case store: the latest revision of each case, under its key.
     def list(self):
@@ -206,6 +214,9 @@ class Kernel:
             if len(parts) == 2 and parts[1] == "studio":
                 found = re.fullmatch(r"rev=(\d+)", query or "")
                 return self.load(parts[0], int(found.group(1)) if found else None)
+            if len(parts) == 2 and parts[1] == "ledger":
+                found = re.fullmatch(r"rev=(\d+)", query or "")
+                return self.case_ledger(parts[0], int(found.group(1)) if found else None)
             raise Refused("Not found")
         if not isinstance(payload, dict):
             raise Refused("Expected a request object.")
@@ -216,6 +227,10 @@ class Kernel:
             return self.inspect(payload)
         if parts == ["studio-import"]:
             return self.import_case(payload)
+        if parts == ["processed-inspect"]:
+            return self.processed_inspect(payload)
+        if parts == ["processed-import"]:
+            return self.processed_import(payload)
         if parts == ["open-demo"]:
             raise Refused("The fictional sample opens in its own tour, apart from your records.")
         if len(parts) == 2:
@@ -245,6 +260,113 @@ class Kernel:
                                                    ("revisions", len(entry["revisions"]))])
         return preview
 
+    # ------------------------------------------------------- processed results from a pipeline
+    @staticmethod
+    def _dropped(payload):
+        """The dropped files as (name, bytes). The page sends text, because these are text exports."""
+        files = payload.get("files")
+        if not isinstance(files, list) or not files:
+            raise Refused("Choose the processed files for one specimen.")
+        if len(files) > 8:
+            raise Refused("This profile reads four files for one specimen. Choose those four.")
+        out = []
+        for item in files:
+            if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+                raise Refused("Each file needs a name and its text.")
+            text = item.get("text")
+            if not isinstance(text, str):
+                raise Refused(f"{item['name']} was not read as text. This profile reads text exports.")
+            out.append((item["name"], text.encode("utf-8")))
+        return out
+
+    def processed_inspect(self, payload):
+        """What each dropped file looks like, and every question the manifest still needs answered.
+
+        Nothing is opened here and nothing is decided: a role is a proposal and a proposed value is
+        what a file declares about itself. The researcher confirms all of it before a case exists.
+        """
+        try:
+            review = processed.suggest(self._dropped(payload))
+        except processed.ProfileError as problem:
+            raise Refused(str(problem)) from None
+        codes = [q["proposed"][0] for q in review["questions"]
+                 if q["field"] in ("patient", "specimen") and len(q["proposed"]) == 1]
+        if len(codes) == 2:
+            key = self._key_of(*codes)
+            if key:
+                entry = self.shelf.entry(key)
+                review["existing"] = OrderedDict([("key", key), ("title", entry["title"]),
+                                                  ("revisions", len(entry["revisions"]))])
+        return review
+
+    def processed_import(self, payload):
+        """Reconcile the four confirmed files into one case, keeping the whole ledger with it."""
+        manifest = payload.get("manifest")
+        if not isinstance(manifest, dict):
+            raise Refused("Confirm the case details before opening these files.")
+        roles = payload.get("roles")
+        if not isinstance(roles, dict):
+            raise Refused("Confirm which file is which before opening them.")
+        dropped = dict(self._dropped(payload))
+        unknown = [name for name in roles.values() if name not in dropped]
+        if unknown:
+            raise Refused(f"These files were not among the ones chosen: {', '.join(sorted(unknown)[:4])}.")
+        by_role = {role: dropped[name] for role, name in roles.items() if role in processed.ROLE_TITLES}
+        by_role.pop(processed.MANIFEST, None)
+        try:
+            result = processed.reconcile(by_role, manifest=manifest)
+            table = processed.studio_table(result)
+        except processed.ProfileError as problem:
+            raise Refused(str(problem), profile=processed.PROFILE) from None
+        if not result["candidates"]:
+            # The variants and the RNA were still read. A case with no candidate rows has nothing for
+            # the existing candidate table to hold, so nothing is opened and the report says why.
+            raise Refused("No candidate row in this report could be read into a case. Nothing was opened; "
+                          "the review below shows what was read and which inputs are missing.",
+                          report=result["counts"], issues=result["issues"])
+        reviewed = result["manifest"]
+        return self.import_case({
+            "files": [{"name": "candidates.csv", "text": table["text"]}],
+            "patient": reviewed["patient"], "specimen": reviewed["specimen"],
+            "title": payload.get("title"), "tumour_type": reviewed["diagnosis"] or "",
+            "data_origin": reviewed["data_origin"], "revise": payload.get("revise"),
+        }, ledger=OrderedDict([("profile", result["profile"]), ("manifest", reviewed),
+                               ("file_sha256", result["file_sha256"]),
+                               ("file_names", OrderedDict((r, n) for r, n in sorted(roles.items()))),
+                               ("candidates", result["candidates"]), ("variants", result["variants"]),
+                               ("genes", result["genes"]),
+                               ("unlinked_variant_rows", result["unlinked_variant_rows"]),
+                               ("unlinked_gene_rows", result["unlinked_gene_rows"]),
+                               ("counts", result["counts"]), ("inputs", result["inputs"]),
+                               ("issues", result["issues"]), ("more_issues", result["more_issues"]),
+                               ("omitted_from_table", table["omitted"])]))
+
+    def case_ledger(self, key, n=None):
+        """The reconciliation record of one revision, verified against the digest stored with it.
+
+        The record is not rebuilt from the case: it is read back exactly as it was written when the
+        files were reconciled, and a record that no longer matches its digest is refused rather than
+        shown, because a ledger that has drifted is worse than none.
+        """
+        entry = self.shelf.entry(key)
+        n = len(entry["revisions"]) if n is None else n
+        if type(n) is not int or not 1 <= n <= len(entry["revisions"]):
+            raise Refused("That evidence revision is not in this workspace.")
+        revision = entry["revisions"][n - 1]
+        ledger = self.shelf.ledger(key, n)
+        if ledger is None:
+            return OrderedDict([("key", key), ("revision", n), ("profile", None), ("ledger", None),
+                               ("why", "This revision was opened as a candidate table, so there is no "
+                                       "reconciliation record behind it. The files it was built from are "
+                                       "listed with the revision.")])
+        held = revision.get("ledger_sha256")
+        found = processed.digest(json.dumps(ledger, sort_keys=True, default=str).encode("utf-8"))
+        if held and held != found:
+            raise Refused("The reconciliation record of this revision does not match the digest saved with "
+                          "it. It is not shown. Open the files again to rebuild the case.")
+        return OrderedDict([("key", key), ("revision", n), ("profile", revision.get("profile")),
+                            ("ledger_sha256", found), ("ledger", ledger)])
+
     @staticmethod
     def _origin(payload):
         """The origin one request declares. A request may say only research or synthetic; a case of
@@ -264,13 +386,18 @@ class Kernel:
                 return key
         return None
 
-    def import_case(self, payload, fixed=None, restored=None):
+    def import_case(self, payload, fixed=None, restored=None, ledger=None):
         """Open checked files as a new case, or as a later evidence revision of one that is open. Either the
         whole import succeeds or the workspace is exactly as it was.
 
         ``restored`` is the origin a project file recorded for records being reopened. It is set only by
         ``open_project``, never by a request, so nothing reachable from the page can claim that records of
         unknown provenance are a researcher's own.
+
+        ``ledger`` is the full reconciliation record of a processed-results import: every value with the
+        file, row, column, unit and method behind it, everything that was refused and why, and the
+        mappings and conflicts. It is written with the revision and never rewritten, so a saved case can
+        be reopened and the ledger verified against it.
         """
         files, mapping, declared = payload.get("files"), payload.get("mapping"), self._declared(payload)
         origin = restored if restored in (RESEARCH, SYNTHETIC, UNKNOWN) else self._origin(payload)
@@ -288,6 +415,16 @@ class Kernel:
             raise Refused(first, preview=preview)
         prepared = intake.mapped(files, mapping, declared)
         patient, specimen = preview["case"]["patient"][0], preview["case"]["specimen"][0]
+        if ledger is not None:
+            # A ledger can also arrive from a saved project, which is a file the workspace does not
+            # control. It is kept only if it still describes this case; it is never trusted to say what
+            # the case is.
+            reviewed = ledger.get("manifest") if isinstance(ledger, dict) else None
+            if (not isinstance(reviewed, dict) or ledger.get("profile") != processed.PROFILE
+                    or (reviewed.get("patient"), reviewed.get("specimen")) != (patient, specimen)
+                    or reviewed.get("data_origin") != origin):
+                raise Refused("The reconciliation record offered with these files describes a different "
+                              "case. Nothing was opened.")
         index = self.shelf.index()
         key = self._key_of(patient, specimen)
         revise = payload.get("revise")
@@ -344,7 +481,15 @@ class Kernel:
             meta = data["view"]["meta"]
             revision = OrderedDict([
                 ("n", n), ("imported", payload.get("_imported") or _now()), ("basis", data["basis"]),
-                ("fingerprint", fingerprint), ("targets", len(data["rows"])), ("files", prepared["record"])])
+                ("fingerprint", fingerprint), ("targets", len(data["rows"])), ("files", prepared["record"]),
+                ("profile", (ledger or {}).get("profile")),
+                ("ledger_sha256", None if ledger is None else processed.digest(
+                    json.dumps(ledger, sort_keys=True, default=str).encode("utf-8")))])
+            if ledger is not None:
+                # Written beside the revision, not inside the case, so an earlier ledger is never
+                # rewritten by a later revision and both can be read back and compared.
+                (folder / f"r{n}.ledger.json").write_text(
+                    json.dumps(ledger, default=str), encoding="utf-8")
             (folder / f"r{n}.json").write_text(json.dumps({
                 "files": [{"name": f["name"], "text": f["text"], "kind": p["kind"]}
                           for f, p in zip(files, prepared["record"])],
@@ -355,6 +500,7 @@ class Kernel:
         except Exception:
             shutil.rmtree(staged, ignore_errors=True)
             (folder / f"r{n}.json").unlink(missing_ok=True)
+            (folder / f"r{n}.ledger.json").unlink(missing_ok=True)
             if not entry["revisions"] and folder.exists():
                 shutil.rmtree(folder, ignore_errors=True)
             raise
@@ -566,7 +712,10 @@ class Kernel:
                     ("n", r["n"]), ("imported", r["imported"]), ("basis", r["basis"]),
                     ("files", stored["files"]), ("mapping", stored["mapping"]),
                     ("declared", stored["declared"]), ("title", stored.get("title")),
-                    ("tumour_type", stored.get("tumour_type")), ("drafts", self._drafts(key, r["n"]))]))
+                    ("tumour_type", stored.get("tumour_type")), ("drafts", self._drafts(key, r["n"])),
+                    # The reconciliation record travels with the revision it belongs to, so a reopened
+                    # project can still answer which file, row, column and unit every value came from.
+                    ("ledger", self.shelf.ledger(key, r["n"]))]))
             cases.append(OrderedDict([("key", key), ("created", entry["created"]),
                                       # Where these records came from travels in the project file itself,
                                       # so reopening it cannot turn an example into research.
@@ -621,7 +770,7 @@ class Kernel:
                         "tumour_type": r.get("tumour_type"), "revise": key if r["n"] > 1 else None,
                         "kinds": {f["name"]: f.get("kind") for f in r["files"]},
                         "_imported": r.get("imported"), **(r.get("declared") or {})},
-                        fixed=key, restored=origin)
+                        fixed=key, restored=origin, ledger=r.get("ledger"))
                     if data["local"]["key"] != key or data["basis"] != r.get("basis"):
                         raise Refused("A case in this project no longer matches the evidence it was saved "
                                       "with. The file was changed outside Helios or made by another version.")
