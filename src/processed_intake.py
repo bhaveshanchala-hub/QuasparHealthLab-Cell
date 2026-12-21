@@ -453,6 +453,15 @@ def read_vcf(text, manifest, issues):
             continue
         key = (chrom, int(pos_text), ref, alt)
         if key in variants:
+            prior = variants[key]
+            old_counts = [prior[f"{sample}_dna_{kind}_reads"]
+                          for sample in ("tumor", "normal") for kind in ("ref", "alt")]
+            new_counts = depths[manifest["tumor_dna"]] + depths[manifest["normal_dna"]]
+            if old_counts != new_counts:
+                raise ProfileError(
+                    f"Conflicting allele depths for one variant in VCF rows {prior['row']} and {n}. "
+                    f"Tumor and matched-normal counts (ref, alt) are {old_counts[:2]}, {old_counts[2:]} "
+                    f"and {new_counts[:2]}, {new_counts[2:]}. Resolve the source rows before importing.")
             refuse(n, "duplicate variant", f"{chrom}:{pos_text} {ref}>{alt} appears more than once. "
                                            f"Helios does not merge duplicate rows.")
             continue
@@ -529,10 +538,6 @@ def read_expression(text, manifest, issues):
                 raise ProfileError(
                     f"Row {n} of the tumor RNA table is labelled {key} {value!r}, but this case is "
                     f"{manifest[key]!r}. Records of two specimens are not read into one case.")
-        if gene_id in genes:
-            refuse(n, "duplicate gene", f"{gene_id} appears more than once. Helios does not combine "
-                                        f"two expression values for one gene.")
-            continue
         unit, unit_column = resolved["units"]
         if _missing(unit):
             refuse(n, "no unit", "This row gives no unit for its expression value. A number with no unit "
@@ -556,6 +561,17 @@ def read_expression(text, manifest, issues):
                 refuse(n, "unreadable gene call", f"{call_raw!r} is not a yes or no call. A value Helios "
                                                   f"cannot read is left unknown, never read as negative.")
                 continue
+        if gene_id in genes:
+            prior = genes[gene_id]
+            old_value = _decimal(prior["expression"]) if prior["expression"] is not None else None
+            if (old_value, prior["units"], prior["call"]) != (value, unit, call):
+                raise ProfileError(
+                    f"Conflicting gene expression in tumor RNA rows {prior['row']} and {n}. "
+                    f"Expression, units and call are {old_value}, {prior['units']}, {prior['call']} "
+                    f"and {value}, {unit}, {call}. Resolve the source rows before importing.")
+            refuse(n, "duplicate gene", f"{gene_id} appears more than once. Helios does not combine "
+                                        f"two expression values for one gene.")
+            continue
         genes[gene_id] = OrderedDict([
             ("row", n), ("gene_id", gene_id), ("gene_id_column", gene_column),
             ("expression", None if value is None else str(value)), ("expression_column", value_column),
@@ -601,7 +617,7 @@ def read_epitopes(text, manifest, variants, genes, issues):
             f"all_epitopes.tsv; a report from another tool, or a filtered or aggregated report, has "
             f"different columns and is not read here.")
     rows, refused, counted = [], OrderedDict(), 0
-    seen_ids, gene_names, transcript_gene, rna_by_variant = set(), {}, {}, {}
+    seen_ids, gene_names, transcript_gene, rna_by_variant = {}, {}, {}, {}
     alleles_used, matched_variants, matched_genes, naming = set(), set(), set(), set()
 
     def refuse(row, reason, detail):
@@ -705,13 +721,20 @@ def read_epitopes(text, manifest, variants, genes, issues):
             continue
         percentile_raw, percentile_col = get("binding_percentile")
         percentile = None if _missing(percentile_raw) else _decimal(percentile_raw)
-        if percentile is not None and not (0 <= percentile <= 100):
+        if not _missing(percentile_raw) and (percentile is None or not 0 <= percentile <= 100):
             refuse(n, "unreadable percentile", f"{percentile_raw!r} is not a percentile between 0 and 100.")
             continue
         depth_raw, depth_col = get("rna_depth")
         depth = None if _missing(depth_raw) else _decimal(depth_raw)
+        if not _missing(depth_raw) and (
+                depth is None or depth < 0 or depth != depth.to_integral_value()):
+            refuse(n, "unreadable variant RNA depth", f"{depth_col} must be a non-negative integer.")
+            continue
         vaf_raw, vaf_col = get("rna_vaf")
         vaf = None if _missing(vaf_raw) else _decimal(vaf_raw)
+        if not _missing(vaf_raw) and vaf is None:
+            refuse(n, "unreadable variant RNA fraction", f"{vaf_col} must be a finite fraction.")
+            continue
         if vaf is not None and not (0 <= vaf <= 1):
             refuse(n, "variant RNA fraction out of range",
                    f"{vaf_raw!r} is not a fraction between 0 and 1. If your pipeline writes a percentage, "
@@ -721,15 +744,19 @@ def read_epitopes(text, manifest, variants, genes, issues):
             refuse(n, "fraction without depth",
                    "A variant-specific RNA fraction was reported with no positive RNA depth behind it.")
             continue
-        held = rna_by_variant.setdefault(key, (depth, vaf))
-        if held != (depth, vaf):
-            raise ProfileError(
-                f"Row {n}: {chrom}:{start + 1} {ref}>{alt} is reported with RNA depth {depth_raw!r} and "
-                f"fraction {vaf_raw!r} here, and differently earlier in the same report. Helios stops on an "
-                f"ambiguous join rather than pick one.")
         expression = genes.get(gene_id)
         reported_raw, reported_col = get("reported_gene_expression")
         reported = None if _missing(reported_raw) else _decimal(reported_raw)
+        if not _missing(reported_raw) and (reported is None or reported < 0):
+            refuse(n, "unreadable reported gene expression",
+                   f"{reported_col} must be a non-negative finite number.")
+            continue
+        first_row, old_depth, old_vaf = rna_by_variant.setdefault(key, (n, depth, vaf))
+        if (old_depth, old_vaf) != (depth, vaf):
+            raise ProfileError(
+                f"Conflicting RNA depth and fraction in candidate report rows {first_row} and {n}. "
+                f"Values are {old_depth}, {old_vaf} and {depth}, {vaf}. "
+                f"Helios stops on an ambiguous join. Resolve the source rows before importing.")
         conflicts = []
         if reported is not None:
             if expression is None or expression["expression"] is None:
@@ -749,11 +776,21 @@ def read_epitopes(text, manifest, variants, genes, issues):
         prefix = "SYN-" if manifest["data_origin"] == "synthetic" else "H-"
         candidate_id = prefix + digest(json.dumps(identity, sort_keys=True,
                                                   separators=(",", ":")).encode())[:16].upper()
+        facts = (binding, percentile, reported, get("variant_type")[0], get("protein_change")[0])
         if candidate_id in seen_ids:
+            first_row, prior = seen_ids[candidate_id]
+            if prior != facts:
+                fields = ("predicted affinity", "percentile", "reported gene expression",
+                          "variant type", "protein change")
+                differences = ", ".join(f"{name} ({old} vs {new})"
+                                        for name, old, new in zip(fields, prior, facts) if old != new)
+                raise ProfileError(
+                    f"Conflicting duplicate candidate in report rows {first_row} and {n}. "
+                    f"Check {differences}. Resolve the source rows before importing.")
             refuse(n, "repeated candidate",
                    "This variant, transcript, allele and epitope have already been read from this report.")
             continue
-        seen_ids.add(candidate_id)
+        seen_ids[candidate_id] = (n, facts)
         matched_variants.add(key)
         if expression is not None:
             matched_genes.add(gene_id)
