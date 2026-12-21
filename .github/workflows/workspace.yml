@@ -28,6 +28,10 @@ on:
       - "tests/test_studio_local.py"
       - "tests/test_sample_map.py"
       - "tests/test_studio_origin.py"
+      - "tests/test_processed_intake.py"
+      - "src/processed_intake.py"
+      - "tests/fixtures/processed/**"
+      - "tests/external/**"
       - ".github/workflows/workspace.yml"
   push:
     branches: [claude/helios-research-beta, claude/helios-studio-release]
@@ -81,6 +85,7 @@ jobs:
           set -euo pipefail
           .venv/bin/python -I tests/test_studio_local.py
           .venv/bin/python -I tests/test_studio_origin.py
+          .venv/bin/python -I tests/test_processed_intake.py
           .venv/bin/python -I tests/test_sample_map.py
           .venv/bin/python -I tests/test_studio_drafts.py
           .venv/bin/python -I tests/test_brand.py

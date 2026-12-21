@@ -112,6 +112,7 @@ jobs:
           python tests/test_studio_pilot.py
           python tests/test_studio_drafts.py
           python tests/test_studio_origin.py
+          python tests/test_processed_intake.py
           python tests/test_studio_scorecard.py
           python tests/test_sahin2026.py
           python tests/test_sahin2026_retro.py

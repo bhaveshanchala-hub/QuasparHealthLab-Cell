@@ -25,6 +25,13 @@ The browser opens `http://127.0.0.1:8787/vaccine-cases`. Cases are kept in
 | Draft | Add, remove and reorder targets; compare against the last save; save numbered versions; export JSON |
 | Advanced tools | The formal workflow (`/vaccine-cases?advanced=1`): frozen rankings, outcomes, published examples, evaluation records |
 
+Processed sequencing exports — a paired somatic VCF, a tumor RNA table and a pVACseq
+`all_epitopes.tsv` — are read by a separate bounded input profile, documented in
+[Opening processed tumor sequencing results](processed-intake.md). The engine and its
+tests are in place (`src/processed_intake.py`, `tests/test_processed_intake.py`); the
+workspace step that builds the manifest and confirms file roles is not wired up yet, so
+today the profile is reached from Python rather than from the page.
+
 ## What it does not do
 
 Studio adds no model and no prediction. The starting draft is the three lowest

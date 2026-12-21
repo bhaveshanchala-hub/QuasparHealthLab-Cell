@@ -1,0 +1,5 @@
+patient,specimen,gene_id,tumor_expression,units,gene_expressed
+SYNTHETIC-017,BX-02,EG-01,42,TPM,yes
+SYNTHETIC-017,BX-02,EG-03,8.7,TPM,yes
+SYNTHETIC-017,BX-02,EG-05,3.5,TPM,
+SYNTHETIC-017,BX-02,EG-06,12,TPM,yes
