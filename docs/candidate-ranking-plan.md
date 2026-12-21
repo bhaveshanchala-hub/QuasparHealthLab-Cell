@@ -203,6 +203,16 @@ Excluded, each for a stated reason:
 Missing numeric values are not imputed to zero: zero TPM and unmeasured TPM are different states, as
 they are everywhere else in Helios. A missing required feature triggers the abstention rule above.
 
+*(Clarified before fitting, after measuring coverage and before reading any outcome. All eight
+features are present on all 17,520 rows of the feature table, so no target abstains on these
+records. But `rna_af` is only defined where `rna_total > 0`: 998 rows (5.7 %) have **zero read depth
+at the variant**, and all 998 carry `rna_af = 0`, while 6,940 rows carry a genuinely measured
+`rna_af = 0` at non-zero depth. Those are different states and must not collapse. They do not
+collapse here, because depth is itself a feature: the pair (fraction 0, depth 0) is distinguishable
+from (fraction 0, depth 500). Nothing is imputed and no row is dropped. Where the product reports
+this evidence to a researcher, "no coverage" and "covered, variant not seen" remain separately
+labelled, as they already are.)*
+
 **Required ablation:** the same model, same folds, same seeds, with `rna_af` and `rna_total`
 dropped. If removing the RNA evidence does not hurt, Helios does not get to claim that its RNA
 evidence helps the ordering.

@@ -119,6 +119,7 @@ jobs:
           python tests/test_candidate_review.py
           python tests/test_candidate_handoff.py
           python tests/test_improve_dataset.py
+          python tests/test_candidate_ranking.py
           python tests/test_studio_scorecard.py
           python tests/test_sahin2026.py
           python tests/test_sahin2026_retro.py
