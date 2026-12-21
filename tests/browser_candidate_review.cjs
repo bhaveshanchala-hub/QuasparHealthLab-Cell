@@ -360,6 +360,80 @@ const stop = async () => {
                  'the record keeps three distinct rows: ' + JSON.stringify(exported.record.starting_set));
     ok('the downloaded record reproduces the engine order, starting set and threshold');
 
+    // ---- 11c. the shortlist goes to a laboratory and the answers come back -------------------------
+    // The whole §6 round trip through the page: lock the three the engine proposed, download the coded
+    // manifest and the blinded template, fill the template in, read it back, and see what the result is
+    // allowed to claim. The template must carry no prediction - that is what keeps the readout blinded.
+    await act('labTesting');
+    await dialog().waitFor();
+    await p.locator('[data-act=lockShortlist]').waitFor();
+    await p.locator('#labEndpoint').fill('pre-existing T-cell recognition by IFN-g ELISPOT, any sample');
+    await shot('08-plan-laboratory-testing');
+    await act('lockShortlist');
+    await p.locator('[data-act=labOutcomes]').waitFor();
+    const lab = await p.evaluate(async () => {
+      const listed = await window.HELIOS_BRIDGE.call('/api/vaccine-cases');
+      const key = listed.cases[0].case_id;
+      const state = await window.HELIOS_BRIDGE.call(
+        '/api/vaccine-cases/' + key + '/validation');
+      const engine = await window.HELIOS_BRIDGE.call('/api/vaccine-cases/' + key + '/studio');
+      return {key, state, starting_set: engine.ordering.starting_set};
+    });
+    assert.ok(lab.state.frozen, 'locking the shortlist froze it through the case engine');
+    assert.deepEqual(lab.state.manifest.selections.locked_shortlist, lab.starting_set,
+                     'the manifest locks the shortlist the researcher saw');
+    assert.deepEqual(lab.state.manifest.selections.binding_order_shortlist, lab.starting_set,
+                     'and records what the binding order would have chosen, at the freeze');
+    assert.equal(lab.state.manifest.ranking_sha256, lab.state.recorded.ranking_sha256,
+                 'the manifest carries the digest of the freeze it came from');
+    const sheet = lab.state.template.text;
+    const header = sheet.split('\r\n')[0];
+    const body = sheet.trim().split('\r\n').slice(1);
+    assert.equal(body.length, lab.state.manifest.to_assay.length, 'a row per candidate to assay');
+    for (const word of ['rank', 'affinity', 'predict', 'score', 'nm']) {
+      assert.ok(!sheet.toLowerCase().includes(word),
+                'the blinded template must not carry "' + word + '": ' + sheet);
+    }
+    assert.deepEqual(body.map(line => line.split(',')[0]), body.map(line => line.split(',')[0]).sort(),
+                     'its rows are sorted by identifier, not by rank');
+    // Fill it in the way a laboratory would: one positive, the rest negative, every column answered.
+    const filled = [header].concat(body.map((line, i) => {
+      const cell = line.split(',');
+      return [cell[0], cell[1], cell[2], 'yes', i === 0 ? 'positive' : 'negative', 'baseline', 'blood',
+              'IFN-g ELISPOT', '>=50 SFC per 1e6 over background', 'ok', 'none',
+              'run 2026-12-21 plate 4', ''].join(',');
+    })).join('\r\n') + '\r\n';
+    const scored = await p.evaluate(async ([key, text]) => await window.HELIOS_BRIDGE.call(
+      '/api/vaccine-cases/' + key + '/validation-outcomes', {text}), [lab.key, filled]);
+    assert.equal(scored.outcomes.version, 1, 'the readout was accepted once');
+    assert.ok(scored.score.comparable,
+              'both orders chose the same three here, so the comparison is supported');
+    assert.equal(scored.score.methods.locked_shortlist.positives.length, 1);
+    assert.deepEqual(scored.score.missing_counterfactual, []);
+    const noReason = await p.evaluate(async ([key, text]) => {
+      try {
+        await window.HELIOS_BRIDGE.call('/api/vaccine-cases/' + key + '/validation-outcomes', {text});
+        return null;
+      } catch (err) { return err.message }
+    }, [lab.key, filled.replace('positive', 'negative')]);
+    assert.ok(/needs an explicit reason/.test(noReason || ''),
+              'a correction without a reason is refused: ' + noReason);
+    const after = await p.evaluate(async key => await window.HELIOS_BRIDGE.call(
+      '/api/vaccine-cases/' + key + '/validation'), lab.key);
+    assert.equal(after.versions.length, 1, 'the refused correction stored nothing');
+    assert.equal(after.contribution.enabled, false,
+                 'the contribution process stays disabled in the shipped build');
+    await act('close');
+    await act('labTesting');                  // reopened, so the panel shows the result it now holds
+    await p.locator('[data-act=labOutcomes]').waitFor();
+    const shown = await p.locator('#content').innerText();
+    assert.ok(/Every candidate both methods chose was assayed/.test(shown),
+              'the panel says what the assays support: ' + shown.slice(0, 400));
+    assert.ok(/1 of 3 positive/.test(shown), 'and what each order found: ' + shown.slice(0, 400));
+    await shot('09-laboratory-result');
+    await act('close');
+    ok('a locked shortlist exports a coded manifest and a blinded template, and the answers score once');
+
     // ---- 12. the same comparison on a phone --------------------------------------------------------
     await p.setViewportSize({width: 390, height: 844});
     await p.locator('#compareBar .compareBar').waitFor();

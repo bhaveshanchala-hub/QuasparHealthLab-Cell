@@ -509,7 +509,7 @@ function draft(){
  }).join('')}</div>
  <p class="key">Positive results / selected targets${evidence.slice(0,4).some(([k])=>count(selected,k).unknown)?'<br>Dashed segments indicate unresolved results.':''}</p>
  ${changeStrip()}
- <div class="draftLinks">${btn('compare','Compare changes','compare','link')}${btn('research','Ask the literature','literature','link')}</div>
+ <div class="draftLinks">${btn('compare','Compare changes','compare','link')}${btn('research','Ask the literature','literature','link')}${host.draftLink?.(data)||''}</div>
  ${btn('save','Save draft','','btn wide',(!dirty&&currentSave)||(!selected.length&&!latest)?'disabled':'')}
  ${currentSave?btn('versions','Version history','','link hist'):''}`;
 }

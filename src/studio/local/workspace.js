@@ -27,7 +27,8 @@ q('advanced').outerHTML=`<button class="nav" data-act="sampleMap" data-icon="gri
 <a class="nav" id="advanced" href="#" hidden></a>`;
 q('upload').removeAttribute('accept');
 q('upload').insertAdjacentHTML('afterend','<input id="projectFile" type="file" accept=".json,application/json" hidden>'
- +'<input id="reportFile" type="file" multiple hidden>');
+ +'<input id="reportFile" type="file" multiple hidden>'
+ +'<input id="outcomeFile" type="file" accept=".csv,text/csv" hidden>');
 // The second entry path leaves a reviewed context behind. This chip is how a researcher gets back to it
 // after a reload, so the report can be added to the review they already confirmed.
 q('starters').insertAdjacentHTML('beforeend',
@@ -900,6 +901,132 @@ H.compareAction=(d,sel)=>{
  ${btn('compareTargets','Compare the shortlist','compare','btn','aria-label="Compare the evidence behind the shortlist"')}
  </div></section>`;
 };
+// --------------------------------------------- testing a locked shortlist in a laboratory, and scoring it
+// Two files leave this panel and one comes back. The manifest says what to assay and carries both methods'
+// selections as they stood at the freeze; the template is blinded, so whoever fills it in cannot read a
+// prediction out of it. Both are written by the engine in this tab. Nothing is sent anywhere - there is no
+// endpoint to send it to - and an imported outcome scores a comparison and nothing else: no weight in
+// Helios is fitted from it.
+let lab=null;
+const labPath=d=>'/api/vaccine-cases/'+encodeURIComponent(d.local.key)+'/validation';
+async function labTesting(){
+ lab=await H.call(labPath(data)+'?rev='+data.local.revision);
+ labPanel();
+}
+function labPanel(){
+ q('modal').classList.add('wide');
+ modal('Test this shortlist in a laboratory', lab.frozen?labFrozen():labOpen());
+}
+function labOpen(){
+ const shape=recordNow(data)?shortlistShape(recordNow(data),selected.slice()):null;
+ const ready=selected.length&&(!shape||shape.targets===selected.length);
+ return `<p class="small">Helios can put ${REVIEW_SLOTS} targets in front of you. Whether that order finds more
+ than binding alone on <em>this</em> case is a question only your laboratory answers. Locking the shortlist
+ writes two files: a coded manifest of what to assay, and a blinded template to fill in.</p>
+ <h3>The shortlist to lock</h3>
+ <div class="choices">${selected.map((id,j)=>`<div class="choice"><span class="ordinal">${j+1}</span>
+  <code class="mono">${safe(id)}</code></div>`).join('')
+  ||'<div class="emptyDraft">Select targets in the table first. A shortlist is locked once.</div>'}</div>
+ ${shape&&shape.folded?`<div class="notice warn">${plural(shape.folded,'row')} in this selection
+  ${shape.folded===1?'is another transcript or allele':'are other transcripts or alleles'} of a target already
+  in it. A shortlist of ${REVIEW_SLOTS} slots is ${REVIEW_SLOTS} distinct targets, so this one is refused.</div>`:''}
+ <label>What the assay will answer
+ <input id="labEndpoint" maxlength="200" placeholder="pre-existing T-cell recognition by IFN-g ELISPOT, any sample"></label>
+ <p class="small">Write the endpoint in your own words. It is recorded with the freeze and printed on the
+ manifest, so a later reader knows which question the calls answer. Leave it blank and the case engine's own
+ endpoint is recorded instead.</p>
+ <div class="notice">The freeze happens once. After it, the shortlist cannot be changed and outcomes can be
+ read back; before it, no outcome can be imported at all. That order is what keeps the readout honest.</div>
+ <div class="footerrow">${btn('close','Cancel','','outline')}
+ ${btn('lockShortlist','Lock the shortlist and export','lock','btn',ready?'':'disabled')}</div>`;
+}
+function labFrozen(){
+ const m=lab.manifest,s=lab.score,sel=m?m.selections:null;
+ const c=lab.contribution||{},i=lab.induced_response||{};
+ const ids=list=>(list||[]).map(id=>`<code class="mono">${safe(id)}</code>`).join(' ')||'—';
+ return `<section class="fileCard" aria-label="The locked shortlist">
+ <div class="hrow"><strong>Frozen${lab.recorded?.frozen_at?' '+safe(when(lab.recorded.frozen_at)):''}</strong>
+  <span class="spacer"></span><span class="small">${safe(m?.endpoint||'endpoint not recorded')}</span></div>
+ <p class="small">Your shortlist: ${ids(sel?.locked_shortlist)}</p>
+ <p class="small">What ${safe(sel?.method_of_comparator||'the binding order')} would have chosen:
+  ${ids(sel?.binding_order_shortlist)}</p>
+ <p class="small">Both selections were recorded at the freeze and are never recomputed once an outcome exists.
+  ${m?`The manifest also names ${plural((m.counterfactual_pool||[]).length,'candidate')} that neither order
+  chose: assaying only the picks of one order cannot show what the other would have found.`:''}</p>
+ ${lab.frozen_inputs&&lab.frozen_inputs.changed?`<div class="notice warn">${safe(lab.frozen_inputs.note)}</div>`:''}
+ <div class="footerrow start">${btn('labManifest','Testing manifest (JSON)','download','outline')}
+  ${btn('labTemplate','Blinded outcome template (CSV)','download','outline')}
+  ${btn('labOutcomes','Read the filled-in template','upload','btn')}</div></section>
+ ${lab.versions.length?`<h3>Outcomes read back</h3>
+ ${lab.versions.map(v=>`<p class="small">Version ${safe(v.version)}${v.reason?' · '+safe(v.reason):' · first import'}
+  <br><code class="mono">${safe(String(v.content_sha256).slice(0,16))}…</code></p>`).join('')}`:''}
+ ${s?labScore(s):'<p class="small">No outcomes have been read back yet. The score appears once they are.</p>'}
+ <details><summary>Two things this panel will not do</summary>
+ <p class="small"><b>${safe(c.what_it_would_be)}</b> ${safe(c.why_it_is_disabled)} It waits on:</p>
+ <ul class="small">${(c.waits_on||[]).map(t=>`<li>${safe(t)}</li>`).join('')}</ul>
+ <ul class="small">${(c.meanwhile||[]).map(t=>`<li>${safe(t)}</li>`).join('')}</ul>
+ <p class="small"><b>${safe(i.endpoint)}</b> is a different endpoint from the one above, ${safe(i.distinct_from)},
+ and cannot be read from this file. It needs:</p>
+ <ul class="small">${(i.requires||[]).map(t=>`<li>${safe(t)}</li>`).join('')}</ul>
+ <p class="small">${safe(i.separates?.why||'')} ${safe(i.refused_without||'')}</p></details>
+ <div class="footerrow">${btn('close','Done','','outline')}</div>`;
+}
+function labScore(s){
+ const side=(title,found)=>`<div class="readRow"><span>${safe(title)}</span>
+  <b>${found.positives.length} of ${found.picks.length} positive</b>
+  <small class="src">${found.untested.length?plural(found.untested.length,'pick')+' not assayed':'all assayed'}${
+   found.indeterminate.length?' · '+plural(found.indeterminate.length,'indeterminate call'):''}</small></div>`;
+ return `<h3>What these assays support</h3>
+ ${side('Your locked shortlist',s.methods.locked_shortlist)}
+ ${side('The binding order',s.methods.binding_order_shortlist)}
+ <div class="notice ${s.comparable?'':'warn'}">${safe(s.claim)}${s.missing_counterfactual.length?
+  ` Missing: ${s.missing_counterfactual.map(safe).join(', ')}.`:''}</div>
+ <p class="small">${s.tested} assayed · ${s.tested_positive} positive · ${s.tested_negative} negative ·
+ ${s.indeterminate} indeterminate · ${s.untested} not assayed. An untested candidate is neither a positive
+ nor a negative, and is never counted as one.</p>
+ ${s.difference?`<p class="small">${safe(s.difference.note)}</p>`:''}
+ <ul class="small">${s.not_claimed.map(t=>`<li>${safe(t)}</li>`).join('')}</ul>`;
+}
+async function lockShortlist(){
+ const endpoint=(q('labEndpoint')?.value||'').trim();
+ lab=await H.call(labPath(data)+'-lock',{candidate_ids:selected.slice(),revision:data.local.revision,
+  endpoint:endpoint||undefined,note:note||undefined});
+ lab=await H.call(labPath(data)+'?rev='+data.local.revision);
+ labPanel();
+ notify('Shortlist frozen. The manifest and the blinded template are ready to download.');
+}
+function labManifest(){
+ download('Helios-testing-manifest-'+(lab.manifest.case_id||'case')+'.json',
+  JSON.stringify(lab.manifest,null,1));
+}
+function labTemplate(){
+ const t=lab.template;
+ download(t.filename,t.text,'text/csv;charset=utf-8');
+}
+function labOutcomes(){
+ const input=q('outcomeFile');
+ input.value='';
+ input.onchange=()=>{const f=(input.files||[])[0];input.value='';if(f)readOutcomes(f).catch(fail)};
+ input.click();
+}
+async function readOutcomes(file){
+ const text=await file.text();
+ let reason;
+ // A correction to an already-accepted set needs a reason of its own, and the engine refuses it without
+ // one. Asking here means the reason is the researcher's words, not a sentence this page made up.
+ if(lab.versions.length&&typeof prompt==='function'){
+  reason=prompt('If these outcomes differ from the set already read back, this is a correction and the '
+   +'record has to say why. Give the reason:');
+  if(reason===null)return;
+ }
+ await H.call(labPath(data)+'-outcomes',{text,revision:data.local.revision,reason:reason||undefined});
+ lab=await H.call(labPath(data)+'?rev='+data.local.revision);
+ labPanel();
+}
+// The way into the panel above, offered beside the other things a draft can lead to. It appears only for a
+// case with a reconciliation record behind it, because a manifest names the target, predictor and units of
+// every row it asks a laboratory to assay, and a candidate table alone does not carry them.
+H.draftLink=d=>hasRecord(d)?btn('labTesting','Plan laboratory testing','lock','link'):'';
 // Where one reading came from: the file as the researcher named it, the row in that file, and the columns
 // read from it. A reading with no source is one the files did not carry, and says so.
 const srcCols=s=>s&&s.columns?(typeof s.columns==='string'?s.columns:Object.values(s.columns).join(', ')):'';
@@ -1185,6 +1312,7 @@ H.onFail=err=>{
 H.literature=()=>literature;
 const extra={confirmColumns,openCase,openProcessed,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,notRead,recordFile,printSummary,reviewRecord,
  compareTargets,whyTarget,swapTarget,swapRun,swapApply,
+ labTesting,lockShortlist,labManifest,labTemplate,labOutcomes,
  waitingList,pickReport,jobFile,joinOpen,dropContext,
  copyId:({id})=>{navigator.clipboard?.writeText(id).then(
   ()=>notify('Identifier copied. It is the whole code, not a shortened one.'),

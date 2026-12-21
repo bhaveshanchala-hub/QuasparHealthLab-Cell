@@ -18,7 +18,8 @@ from collections import OrderedDict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = ("candidate_handoff candidate_review helios_biology helios_context helios_display_recognition "
+ENGINE = ("candidate_handoff candidate_review candidate_validation "
+          "helios_biology helios_context helios_display_recognition "
           "helios_evidence helios_evidence2 "
           "helios_evidence2_integrity processed_intake qhl_studio sahin2026_retro sample_map studio_drafts "
           "studio_intake studio_local studio_research vaccine_benchmark vaccine_case "

@@ -18,6 +18,7 @@ from pathlib import Path
 
 import candidate_handoff as handoff
 import candidate_review as review
+import candidate_validation as validation
 import processed_intake as processed
 import qhl_studio as studio
 import sample_map as smap
@@ -257,7 +258,7 @@ class Kernel:
             return 200, self._route(method, path.split("?")[0], path.partition("?")[2], payload)
         except Refused as error:
             return 409, dict({"error": str(error)}, **error.extra)
-        except (vc.CaseError, smap.MapError) as error:
+        except (vc.CaseError, smap.MapError, validation.Refused) as error:
             return 409, {"error": str(error)}
         except Exception:
             # No detail: a parser message could repeat part of a file.
@@ -300,6 +301,9 @@ class Kernel:
             if len(parts) == 2 and parts[1] == "ledger":
                 found = re.fullmatch(r"rev=(\d+)", query or "")
                 return self.case_ledger(parts[0], int(found.group(1)) if found else None)
+            if len(parts) == 2 and parts[1] == "validation":
+                found = re.fullmatch(r"rev=(\d+)", query or "")
+                return self.validation_state(parts[0], int(found.group(1)) if found else None)
             raise Refused("Not found")
         if not isinstance(payload, dict):
             raise Refused("Expected a request object.")
@@ -310,6 +314,10 @@ class Kernel:
             return self.compare_targets(parts[0], payload)
         if len(parts) == 2 and parts[1] == "swap":
             return self.swap_target(parts[0], payload)
+        if len(parts) == 2 and parts[1] == "validation-lock":
+            return self.validation_lock(parts[0], payload)
+        if len(parts) == 2 and parts[1] == "validation-outcomes":
+            return self.validation_outcomes(parts[0], payload)
         if parts == ["inspect"]:
             return self.inspect(payload)
         if parts == ["studio-import"]:
@@ -675,6 +683,143 @@ class Kernel:
             return studio.declared_origin(payload) or RESEARCH
         except studio.CaseError as error:
             raise Refused(str(error)) from None
+
+    # ------------------------------------------------------- testing a shortlist in a laboratory
+    def _validation_paths(self, key, n):
+        case = self.shelf.case(key, n)[0]
+        return case, case.dir / "validation-manifest.json", case.dir / "validation-outcomes.json"
+
+    @staticmethod
+    def _read(path):
+        if not path.exists():
+            return None
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
+
+    def validation_state(self, key, n=None):
+        """Where this revision stands between a locked shortlist and a measured answer.
+
+        Four states, and the page can tell them apart: nothing recorded, a shortlist recorded but not
+        frozen, frozen with a manifest exported and no outcomes yet, and outcomes read back. The score
+        appears only in the last one, because there is nothing to score before it.
+        """
+        entry = self.shelf.entry(key)
+        n = len(entry["revisions"]) if n is None else n
+        case, manifest_path, outcomes_path = self._validation_paths(key, n)
+        manifest = self._read(manifest_path)
+        accepted = self._read(outcomes_path) or []
+        latest = accepted[-1] if accepted else None
+        out = OrderedDict([
+            ("profile", validation.PROFILE), ("key", key), ("revision", n),
+            ("recorded", case.recorded_ranking()), ("frozen", case.ranking_frozen()),
+            ("frozen_inputs", case.frozen_inputs_status()),
+            ("manifest", manifest), ("template", validation.template(manifest) if manifest else None),
+            ("outcomes", latest),
+            ("versions", [OrderedDict([("version", a.get("version")), ("reason", a.get("reason")),
+                                       ("content_sha256", a.get("content_sha256"))]) for a in accepted]),
+            ("score", None),
+            ("induced_response", validation.induced_requirements()),
+            ("contribution", validation.CONTRIBUTION),
+        ])
+        if manifest and latest:
+            out["score"] = validation.score(manifest, latest)
+        return out
+
+    def validation_lock(self, key, payload):
+        """Freeze a shortlist and export its coded testing manifest and blinded outcome template.
+
+        The freeze is the case engine's own, not a second one: ``record_ranking`` and ``freeze_ranking``
+        write the same write-once lock the rest of Helios reads, so outcomes stay refused until it
+        exists and the digest of the design inputs is captured at that moment. The manifest carries
+        that digest, so the two files can be checked against each other afterwards.
+        """
+        held = self._verified_ledger(key, payload)
+        n = held["revision"]
+        case, manifest_path, outcomes_path = self._validation_paths(key, n)
+        chosen = payload.get("candidate_ids")
+        if not isinstance(chosen, list) or not chosen:
+            raise Refused("Choose the shortlist to lock before exporting a testing manifest.")
+        endpoint = payload.get("endpoint")
+        if endpoint is not None and (not isinstance(endpoint, str) or not endpoint.strip()):
+            raise Refused("An endpoint is the assay question the laboratory will answer.")
+        # Checked before anything is frozen: a freeze is write-once, so a shortlist this workspace
+        # cannot build a manifest for must be refused while there is still nothing to refuse.
+        validation.check(held["ledger"], chosen)
+        if not case.ranking_frozen():
+            case.record_ranking(chosen, note=payload.get("note") or None)
+            case.freeze_ranking(endpoint=endpoint or None)
+        lock = case.recorded_ranking()
+        if lock.get("case_ranking") != [str(c) for c in chosen]:
+            raise Refused("A shortlist is already frozen for this revision, and it is not this one. The "
+                          "frozen shortlist is the one that was tested; it is not replaced.")
+        ordering = self._described(key, n)[3].get("ordering") or {}
+        manifest = self._read(manifest_path)
+        if manifest is None:
+            given = payload.get("manifest")
+            # A workspace that was cleared, or a project reopened tomorrow, no longer holds the
+            # manifest - but the researcher does: it is a file they exported and kept, and the outcomes
+            # their laboratory filled in were collected against it. A kept manifest is re-attached here
+            # rather than rebuilt, so those outcomes still have the file they were written for. It is
+            # accepted only against the revision and the shortlist its own digests name.
+            manifest = (self._reattached(given, held, lock) if given is not None else
+                        validation.plan(held["ledger"], ordering, chosen, lock,
+                                        endpoint or (lock.get("evaluation_plan") or {}).get("endpoint"),
+                                        ledger_sha256=held["ledger_sha256"]))
+            _write(manifest_path, manifest)
+        return OrderedDict([("profile", validation.PROFILE), ("key", key), ("revision", n),
+                            ("lock", lock), ("manifest", manifest),
+                            ("template", validation.template(manifest)),
+                            ("outcomes_accepted", len(self._read(outcomes_path) or []))])
+
+    @staticmethod
+    def _reattached(given, held, lock):
+        """A testing manifest the researcher kept, checked against this revision and this freeze.
+
+        Three things have to agree before it is read again: it has to be a Helios manifest, its
+        reconciliation digest has to be this revision's, and its ranking digest has to be the one the
+        freeze here produced. Those digests are what make the file checkable rather than merely
+        plausible, and a file that fails any of them is not repaired.
+        """
+        if isinstance(given, str):
+            try:
+                given = json.loads(given, object_pairs_hook=OrderedDict)
+            except ValueError:
+                raise Refused("That is not a Helios testing manifest.") from None
+        if not isinstance(given, dict) or given.get("profile") != validation.PROFILE:
+            raise Refused("That is not a Helios testing manifest.")
+        if given.get("ledger_sha256") != held.get("ledger_sha256"):
+            raise Refused("That testing manifest was written for a different evidence revision. Outcomes "
+                          "are read against the revision their manifest came from.")
+        if given.get("ranking_sha256") != lock.get("ranking_sha256"):
+            raise Refused("That testing manifest was exported for a different locked shortlist, so the "
+                          "outcomes collected against it are not this comparison's.")
+        return given
+
+    def validation_outcomes(self, key, payload):
+        """Read a filled-in outcome template back, and score what it supports.
+
+        Every accepted set is kept: a correction does not overwrite the answer it corrects, and it needs
+        a reason of its own. Nothing read here is a prediction input, and nothing read here trains
+        anything.
+        """
+        entry = self.shelf.entry(key)
+        wanted = payload.get("revision")
+        if wanted is not None and type(wanted) is not int:
+            raise Refused("A revision is a whole number.")
+        n = len(entry["revisions"]) if wanted is None else wanted
+        case, manifest_path, outcomes_path = self._validation_paths(key, n)
+        manifest = self._read(manifest_path)
+        if manifest is None:
+            raise Refused("Lock a shortlist and export its testing manifest first. Outcomes are read "
+                          "against the manifest they were collected for.")
+        accepted = self._read(outcomes_path) or []
+        read = validation.read_outcomes(payload.get("text"), manifest, reason=payload.get("reason"),
+                                        previous=accepted[-1] if accepted else None)
+        if not read.get("unchanged"):
+            accepted.append(read)
+            _write(outcomes_path, accepted)
+        return OrderedDict([("profile", validation.PROFILE), ("key", key), ("revision", n),
+                            ("outcomes", read), ("score", validation.score(manifest, read)),
+                            ("versions", len(accepted))])
 
     @staticmethod
     def _declared(payload):
