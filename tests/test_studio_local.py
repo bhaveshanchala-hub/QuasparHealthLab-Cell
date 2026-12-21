@@ -623,6 +623,62 @@ class ProjectTests(KernelCase):
         self.assertEqual(left, [], f"files left behind: {left[:3]}")
 
 
+class PagePayloadTests(KernelCase):
+    """What travels to the page, and what the engine keeps for whoever asks.
+
+    The engine's reading of a revision carries the whole assessment. The screens read the header, the
+    table, the questions, the map and the drafts; they never read the shortlist comparison or the
+    coverage report, and at a thousand targets those are about a quarter of the answer the worker
+    serializes, copies and the page parses before a row appears. They are therefore left out of the
+    page's copy - and only out of the page's copy.
+    """
+
+    def opened_case(self):
+        held = self.opened()
+        return held["local"]["key"], held
+
+    def test_the_page_is_told_what_it_was_not_sent_and_where_to_read_it(self):
+        key, held = self.opened_case()
+        for part in Kernel.PAGE_OMITS:
+            self.assertIsNone(held["view"][part], "%s travelled to the page" % part)
+        note = held["view"]["not_sent_to_the_page"]
+        self.assertEqual(note["parts"], list(Kernel.PAGE_OMITS))
+        self.assertIn("assessment", note["where"])
+        again = self.ok("GET", "/api/vaccine-cases/%s/studio" % key)
+        self.assertEqual(again["view"]["not_sent_to_the_page"], note, "a reopened case says the same")
+
+    def test_the_engine_still_holds_the_whole_assessment(self):
+        key, _ = self.opened_case()
+        got = self.ok("GET", "/api/vaccine-cases/%s/assessment" % key)
+        self.assertEqual(got["key"], key)
+        self.assertEqual(got["revision"], 1)
+        full = self.k._described(key)[3]["view"]
+        for part in Kernel.PAGE_OMITS:
+            self.assertIsNotNone(got[part], "the engine lost %s" % part)
+            self.assertEqual(got[part], full[part], "%s came back changed" % part)
+        self.assertIn("binding_baseline_top3", got["shortlist"])
+
+    def test_each_revision_is_served_its_own_assessment(self):
+        key, _ = self.opened_case()
+        head, body = rows_of(registry())
+        body[0] = body[0].replace(",yes,yes,I,", ",yes,no,I,")                 # one display call corrected
+        self.ok("POST", "/api/vaccine-cases/studio-import",
+                {"files": [file(head + "\n" + "\n".join(body) + "\n")], "revise": key})
+        first = self.ok("GET", "/api/vaccine-cases/%s/assessment?rev=1" % key)
+        second = self.ok("GET", "/api/vaccine-cases/%s/assessment?rev=2" % key)
+        self.assertEqual(first["revision"], 1)
+        self.assertEqual(second["revision"], 2)
+        for n, got in ((1, first), (2, second)):
+            full = self.k._described(key, n)[3]["view"]
+            for part in Kernel.PAGE_OMITS:
+                self.assertEqual(got[part], full[part], "revision %d was served another reading" % n)
+        self.assertEqual(self.ok("GET", "/api/vaccine-cases/%s/assessment" % key)["revision"], 2,
+                         "without a revision the latest one is read")
+
+    def test_an_unknown_case_is_refused_rather_than_answered_emptily(self):
+        self.refused("GET", "/api/vaccine-cases/NOPE/assessment")
+
+
 class MapTests(KernelCase):
     """The Sample Map over a researcher's own records: one specimen freely, more only after a review."""
 

@@ -301,6 +301,9 @@ class Kernel:
             if len(parts) == 2 and parts[1] == "ledger":
                 found = re.fullmatch(r"rev=(\d+)", query or "")
                 return self.case_ledger(parts[0], int(found.group(1)) if found else None)
+            if len(parts) == 2 and parts[1] == "assessment":
+                found = re.fullmatch(r"rev=(\d+)", query or "")
+                return self.assessment(parts[0], int(found.group(1)) if found else None)
             if len(parts) == 2 and parts[1] == "validation":
                 found = re.fullmatch(r"rev=(\d+)", query or "")
                 return self.validation_state(parts[0], int(found.group(1)) if found else None)
@@ -970,8 +973,44 @@ class Kernel:
             self._views.popitem(last=False)
         return self.load(key)
 
+    # Parts of a described revision that no screen reads, and that therefore do not travel to the page.
+    #
+    # The engine's reading of a revision carries the whole scientific assessment, the model-versus-binding
+    # comparison and the per-target evidence cards among it. The Studio screens read the case header, the
+    # table, the reconciliation questions, the Sample Map and the drafts; they never read these two. At a
+    # thousand targets they are about 2 MB of a 7.4 MB answer, and every byte is serialized by the engine,
+    # copied out of the worker and parsed again by the page before the first row appears.
+    #
+    # They are left out of the page's copy, never out of the engine's: `assessment` below returns them in
+    # full from the same held reading, the export carries them, and the payload says so in place of the
+    # part it does not send, so nothing is quietly missing.
+    PAGE_OMITS = ("shortlist", "coverage")
+    ASSESSMENT_NOTE = ("Not sent to the page: no screen reads it. Ask the engine for "
+                       "/api/vaccine-cases/<key>/assessment?rev=<n> to read it in full.")
+
+    def _for_the_page(self, data):
+        """The described revision as the page receives it, without the parts no screen reads."""
+        view = dict(data.get("view") or {})
+        left_out = [k for k in self.PAGE_OMITS if k in view]
+        for k in left_out:
+            view[k] = None
+        if left_out:
+            view["not_sent_to_the_page"] = OrderedDict([("parts", left_out),
+                                                        ("where", self.ASSESSMENT_NOTE)])
+        out = dict(data)
+        out["view"] = view
+        return out
+
+    def assessment(self, key, n=None):
+        """The parts of a revision the page does not carry: the shortlist comparison and the coverage."""
+        case, entry, n, data = self._described(key, n)
+        view = data.get("view") or {}
+        return OrderedDict([("key", key), ("revision", n)]
+                           + [(k, view.get(k)) for k in self.PAGE_OMITS])
+
     def load(self, key, n=None):
         case, entry, n, data = self._described(key, n)
+        data = self._for_the_page(data)
         stored = self.shelf.payload(key, n)
         data["local"] = OrderedDict([
             ("key", key), ("revision", n), ("latest", n == len(entry["revisions"])),

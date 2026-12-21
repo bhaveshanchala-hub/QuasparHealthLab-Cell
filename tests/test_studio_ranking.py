@@ -192,5 +192,48 @@ class OrderingTests(unittest.TestCase):
                 self.assertTrue(order["limitations"])
 
 
+class TheScreenAsksTheEngineOnce(unittest.TestCase):
+    """One screen computes the model-versus-binding comparison once, and reports the same answer.
+
+    Describing a case builds the page payload, which already carries the case's shortlist comparison;
+    asking the case for it a second time, to fill in the ordering's model_comparison block, produced an
+    identical answer for a case of a thousand targets at a cost of about half a second. The comparison is
+    now threaded through. These tests hold that: the engine is asked once per described view, and what the
+    ordering reports is what the view carries.
+    """
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.store = vc.VaccineCaseStore(directory.name)
+
+    def described(self):
+        return studio.ingest(self.store, {"files": [table(HEAD + "C1,P1,S1,240\nC2,P1,S1,61\n")]})
+
+    def test_describing_a_case_computes_the_comparison_once(self):
+        real = vc.VaccineCase.shortlist
+        calls = []
+
+        def counted(case):
+            calls.append(case.meta.get("case_id"))
+            return real(case)
+
+        with patch.object(vc.VaccineCase, "shortlist", counted):
+            data = self.described()
+        self.assertEqual(len(calls), 1, "the shortlist comparison was computed %d times" % len(calls))
+        self.assertIn("model_comparison", data["ordering"])
+
+    def test_the_ordering_reports_what_the_view_carries(self):
+        data = self.described()
+        stated = data["ordering"]["model_comparison"]
+        held = data["view"]["shortlist"]
+        self.assertEqual(stated["available"], bool(held.get("supported")))
+        if held.get("supported"):
+            self.assertEqual(stated["binding_top3"], held["binding_baseline_top3"])
+            self.assertEqual(stated["model_top3"], held["qhl_top3"])
+        else:
+            self.assertEqual(stated["reason"], held.get("reason"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

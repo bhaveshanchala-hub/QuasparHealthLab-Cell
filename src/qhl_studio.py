@@ -368,12 +368,17 @@ NO_ORDER = ("No binding values were supplied, so Helios lists the targets in the
             "file and starts an empty draft.")
 
 
-def _model_comparison(case, synthetic):
+def _model_comparison(case, synthetic, result=None):
     """Summarize the engine's own learned-model-versus-binding comparison for this case, including the
     reason it is unavailable. The comparison never reorders the table; it is reported separately so a
-    researcher can see whether a model was involved at all."""
+    researcher can see whether a model was involved at all.
+
+    `result` is the comparison the case has already produced for this same revision, if the caller holds
+    one. The page payload carries it, and computing it twice for one screen costs a case of a thousand
+    targets about half a second for an identical answer.
+    """
     try:
-        result = case.shortlist()
+        result = case.shortlist() if result is None else result
     except Exception as exc:  # pragma: no cover - the engine degrades rather than breaking the page
         return {"available": False, "reason": f"The ranking engine is unavailable on this computer ({exc}).",
                 "model_status": None}
@@ -430,7 +435,7 @@ def _distinct_targets(ranked, targets, budget):
     return picked, folded
 
 
-def ordering(case, rows, candidates, targets=None):
+def ordering(case, rows, candidates, targets=None, shortlist=None):
     """Order the candidate table with the engine's own binding rules and say so in plain words.
 
     The order, the confident-binder threshold and the starting set all come from vaccine_benchmark
@@ -440,6 +445,9 @@ def ordering(case, rows, candidates, targets=None):
 
     `targets` maps a candidate id to the mutation it belongs to, when the case records one. Every row
     stays in `order`; the mapping only stops one mutation from filling more than one draft slot.
+
+    `shortlist` is the model-versus-binding comparison the caller has already computed for this same
+    revision, passed through so that one screen does not compute it twice.
     """
     targets = targets or {}
     meta = case.meta
@@ -463,7 +471,7 @@ def ordering(case, rows, candidates, targets=None):
         out["model_comparison"] = {"available": False, "reason": str(exc), "model_status": None}
         return out
     scale, mixed = vc.binding_scale_report(feature_rows)
-    out["model_comparison"] = _model_comparison(case, synthetic)
+    out["model_comparison"] = _model_comparison(case, synthetic, shortlist)
     if mixed:
         out["abstain_reason"] = vc.MIXED_SCALE_REASON
         limits.append("Binding is given in nM for some targets and as a percentile (%Rank) for others. "
@@ -544,7 +552,7 @@ def describe(case, targets=None):
     in_table_order = sorted(range(len(rows)), key=lambda i: table_place.get(rows[i]["id"], len(table_place)))
     rows = [rows[i] for i in in_table_order]
     ordered_candidates = [ordered_candidates[i] for i in in_table_order]
-    order = ordering(case, rows, ordered_candidates, targets=targets)
+    order = ordering(case, rows, ordered_candidates, targets=targets, shortlist=view.get("shortlist"))
     place ={cid: i for i, cid in enumerate(order["order"])}
     rows.sort(key=lambda r: place.get(r["id"], 0))
     for row in rows:
