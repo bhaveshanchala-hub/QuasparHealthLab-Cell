@@ -55,6 +55,17 @@ from decimal import Decimal, InvalidOperation
 
 PROFILE = "helios-processed-intake/1"
 
+# The rule set that decides what a repeated key means. Recorded with every reconciliation so a case
+# opened earlier can say which rules read it. Under "first-row-wins" a repeated key whose facts
+# disagreed was resolved by position; under this set it stops the import and names both source rows.
+# A ledger that carries an earlier name, or none, was read by rules that could not tell an
+# equivalent repeat from a conflicting one, so its repeats are reported as worth re-checking.
+RULES = "duplicate-conflict-refusal/1"
+
+# The refusal reasons a repeated key produces. Under the current rules these mean the rows agreed;
+# under the earlier rules they could also mean the rows disagreed and the first one was kept.
+REPEAT_REASONS = ("duplicate variant", "duplicate gene", "repeated candidate")
+
 # The four roles. The researcher confirms them in the workspace; recognize() only proposes.
 MANIFEST, VCF, RNA, EPITOPES = "manifest", "somatic_vcf", "rna_expression", "epitope_predictions"
 ROLE_TITLES = OrderedDict([
@@ -1150,6 +1161,9 @@ def reconcile(files, manifest=None):
     ])
     return OrderedDict([
         ("profile", PROFILE),
+        # Which rules read these files. Stored with the case so a revision opened earlier can be
+        # told apart from one read under the current rules, without rewriting either.
+        ("rules", RULES),
         # What this reconciliation can be reviewed as. A case of candidates, or — when no candidate
         # predictions exist — the variants and the tumour RNA on their own. The caller reads this
         # rather than inferring it from an empty candidate list.
@@ -1173,6 +1187,41 @@ def reconcile(files, manifest=None):
 STUDIO_COLUMNS = ("candidate_id", "patient", "specimen", "mhc_allele", "predicted_binding_nm",
                   "predicted_binding_predictor", "tumor_expression", "tumor_expression_units",
                   "gene_expressed", "hla_class")
+
+
+def ambiguity_risk(ledger):
+    """Whether a stored reconciliation was read by rules that could resolve a conflict by position.
+
+    Reads the record as it was written; it never re-reads the files and never changes the revision.
+    A revision read under the current rules is settled: a repeated key there means the rows agreed,
+    because disagreeing rows would have stopped the import. A revision read under earlier rules kept
+    the first row of a repeated key whatever the later rows said, so the repeats it recorded are
+    reported as worth re-checking against the files, with the rows to look at.
+
+    Reporting one is not a finding of error. The record cannot say which way a repeat went, which is
+    the point: only the files can, and only a new revision can carry the answer.
+    """
+    rules = (ledger or {}).get("rules")
+    settled = rules == RULES
+    repeats = OrderedDict()
+    for role, summary in ((ledger or {}).get("inputs") or {}).items():
+        for reason, rows in (summary.get("refused_rows") or {}).items():
+            if reason in REPEAT_REASONS and rows:
+                repeats[f"{ROLE_TITLES.get(role, role)}: {reason}"] = list(rows)
+    warning = None
+    if not settled and repeats:
+        warning = ("This case was read before Helios refused a repeated key whose facts disagree. Where "
+                   "a key repeated, the first row was kept and the later ones were set aside, so a "
+                   "disagreement between them would not have been reported. The rows below are the "
+                   "repeats this record names. To settle them, open the same files again: a new "
+                   "reviewed revision is created and this one is left as it is.")
+    return OrderedDict([
+        ("rules", rules), ("current_rules", RULES),
+        ("read_under_current_rules", settled),
+        ("repeated_keys", repeats),
+        ("rows_to_check", sorted({n for rows in repeats.values() for n in rows})),
+        ("warning", warning),
+    ])
 
 
 def studio_table(result):

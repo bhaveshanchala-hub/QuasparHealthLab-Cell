@@ -341,7 +341,8 @@ class Kernel:
             "patient": reviewed["patient"], "specimen": reviewed["specimen"],
             "title": payload.get("title"), "tumour_type": reviewed["diagnosis"] or "",
             "data_origin": reviewed["data_origin"], "revise": payload.get("revise"),
-        }, ledger=OrderedDict([("profile", result["profile"]), ("manifest", reviewed),
+        }, ledger=OrderedDict([("profile", result["profile"]), ("rules", result["rules"]),
+                               ("manifest", reviewed),
                                ("file_sha256", result["file_sha256"]),
                                ("file_names", OrderedDict((r, n) for r, n in sorted(roles.items()))),
                                ("candidates", result["candidates"]), ("variants", result["variants"]),
@@ -363,6 +364,7 @@ class Kernel:
         report = result["inputs"][processed.EPITOPES]
         return OrderedDict([
             ("profile", result["profile"]),
+            ("rules", result["rules"]),
             ("review_kind", result["review_kind"]),
             ("stored", False),
             ("manifest", result["manifest"]),
@@ -404,8 +406,11 @@ class Kernel:
         if held and held != found:
             raise Refused("The reconciliation record of this revision does not match the digest saved with "
                           "it. It is not shown. Open the files again to rebuild the case.")
+        # An earlier revision is never rewritten, so a revision read under earlier rules keeps the
+        # reading it was given. What the workspace can do is say so, and name the rows to re-check.
         return OrderedDict([("key", key), ("revision", n), ("profile", revision.get("profile")),
-                            ("ledger_sha256", found), ("ledger", ledger)])
+                            ("ledger_sha256", found), ("ledger", ledger),
+                            ("revalidation", processed.ambiguity_risk(ledger))])
 
     @staticmethod
     def _origin(payload):
