@@ -19,6 +19,19 @@ const root = path.resolve(__dirname, '..');
 const origin = 'http://127.0.0.1:' + port;
 const checks = [];
 const ok = (name, detail) => {checks.push(name); console.log('ok  ' + name + (detail ? '  — ' + detail : ''))};
+// A message the page writes in answer to a click appears a tick later, so wait for it rather than read an
+// empty element and call the refusal missing.
+const textMatching = async (locator, re, label, ms = 10000) => {
+  const until = Date.now() + ms;
+  let seen = '';
+  for (;;) {
+    seen = await locator.innerText().catch(() => '');
+    if (re.test(seen) || Date.now() > until) break;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  assert.match(seen, re, label);
+  return seen;
+};
 let server, browser, log = '', work = '';
 
 // ---- the researcher's own records: ordinary laboratory codes, no marker, no prefix ------------------
@@ -173,8 +186,8 @@ const stop = async () => {
 
     // Refused first, to show the review is required and not a formality.
     await frame().locator('#cw-link').click();
-    assert.match(await frame().locator('#cw-err').innerText(), /label|identity|reviewer|confirm/i,
-                 'an unsigned, unnamed review is refused with the reason');
+    await textMatching(frame().locator('#cw-err'), /label|identity|reviewer|confirm/i,
+                       'an unsigned, unnamed review is refused with the reason');
     assert.ok(await frame().locator('#empty').isVisible(), 'and nothing was linked');
 
     await frame().locator('#cw-label').fill(LABEL);
@@ -251,16 +264,29 @@ const stop = async () => {
       const w = document.getElementById('mapFrame').contentWindow;
       return w.HELIOS_MAP_STATE();
     });
+    // Each tick redraws the matrix, so wait for the draft itself to change before the next one: a click
+    // that lands on a button the redraw has already replaced is lost, and the draft is then short a target.
+    const setInDraft = async (id, wanted) => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if ((await mapState()).draft.includes(id) === wanted) return;
+        await pick(id);
+        for (let i = 0; i < 40; i++) {
+          if ((await mapState()).draft.includes(id) === wanted) return;
+          await p.waitForTimeout(50);
+        }
+      }
+      assert.fail('the target ' + id + (wanted ? ' could not be ticked' : ' could not be unticked'));
+    };
     const first3 = [TARGETS[0][0], TARGETS[2][0], TARGETS[5][0]];
     // Start from whatever the draft holds now and end with exactly these three, the way a researcher
     // ticking targets does: a target already in the draft is left alone, anything else is taken out.
-    for (const id of (await mapState()).draft) if (!first3.includes(id)) await pick(id);
-    for (const id of first3) if (!(await mapState()).draft.includes(id)) await pick(id);
+    for (const id of (await mapState()).draft) if (!first3.includes(id)) await setInDraft(id, false);
+    for (const id of first3) await setInDraft(id, true);
     assert.deepEqual((await mapState()).draft.sort(), [...first3].sort(),
                      'the three chosen targets are the draft');
     await frame().locator('#reference').click();                   // this draft becomes the baseline
-    await pick(TARGETS[5][0]);                                     // one target out
-    await pick(TARGETS[9][0]);                                     // another in
+    await setInDraft(TARGETS[5][0], false);                        // one target out
+    await setInDraft(TARGETS[9][0], true);                         // another in
     const state = await mapState();
     assert.equal(state.base.length, 3, 'the baseline holds the three targets it was taken from');
     assert.equal(state.draft.length, 3, 'and the draft still holds three');

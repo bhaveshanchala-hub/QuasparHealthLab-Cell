@@ -80,9 +80,18 @@ class Launcher(unittest.TestCase):
         finally:
             stop(server)
         print(f"  small response, two workers: plain uvicorn {before:.1f} ms, hosted.serve {after:.1f} ms")
-        self.assertLess(after, 15, "a small response still waits for the delayed acknowledgement")
+        # The wait being tested for is the ~40 ms delayed acknowledgement. The ceiling is well clear of it
+        # rather than tight around the fast path, because a shared machine adds a few milliseconds of its
+        # own: a run that waits for the acknowledgement lands near 40 ms and still fails this.
+        self.assertLess(after, 25, "a small response still waits for the delayed acknowledgement")
         if before < 30:
             print("  note: plain uvicorn did not show the wait on this machine, so only the fix was checked")
+        else:
+            # The fault was visible in this run, so the fix has to be a clear improvement on it, not just
+            # under the ceiling.
+            self.assertLess(after, before / 2,
+                            f"the wait showed on plain uvicorn ({before:.1f} ms) but hosted.serve did not "
+                            f"halve it ({after:.1f} ms)")
 
 
 if __name__ == "__main__":

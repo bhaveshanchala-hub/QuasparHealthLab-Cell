@@ -136,7 +136,12 @@ async function importObservations(page, t) {
         const listed0 = await fetch(URL + "/api/vaccine-cases", { headers: HDR }).then(r => r.json());
         const caseId = (listed0.cases.find(c => c.patient === t.patient) || {}).case_id;  // practice mode prefixes SYNTHETIC-
         must(!!caseId, "[" + t.key + "] case persists on disk after restart");
-        await page2.goto(URL + "/vaccine-cases?advanced=1#" + caseId, { waitUntil: "networkidle" });  // page auto-opens the case from the hash
+        // The case is reopened from the list in the page. No address names a case: the identifier carries
+        // the coded patient, and an address is kept in history, in bookmarks and in whatever restores a session.
+        await page2.goto(URL + "/vaccine-cases?advanced=1", { waitUntil: "networkidle" });
+        const entry = page2.locator('#caselist [data-case="' + caseId + '"]');
+        await entry.waitFor({ state: "visible", timeout: 15000 });
+        await entry.click();
         await page2.waitForFunction(() => {
           const e = document.querySelector("#wf-body");
           return e && /indeterminate|hit|miss/i.test(e.textContent);
