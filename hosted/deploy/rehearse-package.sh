@@ -18,7 +18,13 @@ here=$(cd "$(dirname "$0")" && pwd)
 py=${PYTHON:-python3}
 work=${HELIOS_REHEARSAL_DIR:-${TMPDIR:-/tmp}/helios-app-rehearsal}
 project=helios-app-rehearsal
-compose() { (cd "$here" && docker compose -p "$project" --env-file "$work/production.env" -f compose.yml --profile edge --profile ops "$@"); }
+# HELIOS_COMPOSE_EXTRA names a second compose file layered on top, for a container engine that refuses one
+# of the options Docker accepts. Whatever it changes is no longer what production runs, so a rehearsal that
+# uses one says so in its own report; it is not a way to switch things off.
+extra=""
+if [ -n "${HELIOS_COMPOSE_EXTRA:-}" ]; then extra="-f ${HELIOS_COMPOSE_EXTRA}"; fi
+# shellcheck disable=SC2086
+compose() { (cd "$here" && docker compose -p "$project" --env-file "$work/production.env" -f compose.yml $extra --profile edge --profile ops "$@"); }
 say() { printf '%s\n' "REHEARSAL: $*"; }
 if [ "${1:-up}" = "down" ]; then compose down -v; rm -rf "$work"; exit 0; fi
 
@@ -27,6 +33,7 @@ if [ -d "$here/.git" ] || [ -d "$here/website" ] || [ -e "$here/compose.sites.ym
 fi
 (cd "$here" && sha256sum -c --quiet SHA256SUMS)
 say "every packaged file matches SHA256SUMS"
+if [ -n "$extra" ]; then say "NOT AS SHIPPED: compose settings layered from ${HELIOS_COMPOSE_EXTRA} on top of compose.yml"; fi
 commit=$(sed -n 2p "$here/VERSION" | cut -c1-12)
 image="helios-hosted:$commit"
 mkdir -p "$work" && chmod 700 "$work"
