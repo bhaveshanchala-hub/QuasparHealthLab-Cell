@@ -51,24 +51,36 @@ scientific-usefulness milestone.
     remain on the workspace page or the CLI.
 15. **Blinded cases withhold post-vaccination evidence by design**, so a blinded case shows less than
     the data contains. This is deliberate and is stated on screen.
+16. **The processed-results path reads one bounded input profile, and the biggest limitation is that
+    profile's width.** It takes a paired somatic VCF, a one-gene-per-row tumour RNA table and a
+    documented `all_epitopes.tsv`, and within those it reads single-base, single-alternate,
+    class I rows only. Everything else — multi-allelic rows, insertions and deletions,
+    frameshifts, class II, transcript-level expression, a second genome build — is refused by the
+    row with a reason, never converted. A laboratory whose exports fall outside that profile cannot
+    use this path at all, and on the public pVACtools v7.1.7 export 154 of 842 rows are refused for
+    exactly these reasons. Widening the profile is the next piece of work, not a setting.
+17. **The unit of the IC50 columns comes from the researcher, because the tool's documentation does
+    not state it.** Helios carries the declared unit with every value and converts nothing; a
+    percentile is never read as a concentration. If the declaration is wrong, the number is wrong,
+    and Helios cannot tell.
 
 ## Data and artifacts
 
-16. **No genuine learned weight is committed, ever.** Every one derives from licensed patient-level
+18. **No genuine learned weight is committed, ever.** Every one derives from licensed patient-level
     data. A clean clone has the code, plans, locks and reveals — not the weights. `real_model_diagnosis()`
     reports `absent` there, and Studio says so.
-17. **The TESLA freeze cannot be re-verified in this container.** A now-fixed defect let the synthetic
+19. **The TESLA freeze cannot be re-verified in this container.** A now-fixed defect let the synthetic
     demo and the test suite overwrite the local frozen artifacts; the licensed workbook is not present
     here to refit them. The committed lock and reveals preserve the result. See
     `docs/model-weight-verification.md` §2.
-18. **`qhl-vaccine-benchmark-model/2` — the artifact the product compares against — has no committed
+20. **`qhl-vaccine-benchmark-model/2` — the artifact the product compares against — has no committed
     freeze of its own.** Its weights appear only in `reveal-rag.json.product_model` and the git-ignored
     cache.
-19. **`examples/vaccine-cases/four-candidate-check/authentic/` contains invented data** despite its
+21. **`examples/vaccine-cases/four-candidate-check/authentic/` contains invented data** despite its
     folder name, as its own README states.
 
 ## Scope
 
-20. Helios does not design vaccine sequences, select patients, recommend treatment, or make any
+22. Helios does not design vaccine sequences, select patients, recommend treatment, or make any
     clinical claim. It is research software for ordering and reading evidence about candidate targets,
     run locally, on coded data.

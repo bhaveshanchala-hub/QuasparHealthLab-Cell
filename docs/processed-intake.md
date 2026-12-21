@@ -65,6 +65,9 @@ what was written at import.
 
 ## Format support matrix
 
+What was tested, what it costs in milliseconds and what is still missing are in
+`docs/processed-acceptance.md`.
+
 | Input | Read | Not read | What Helios does with the rest |
 |---|---|---|---|
 | VCF | 4.1, 4.2, 4.3; `PASS` rows; one reference base replaced by one different base; autosomes, X, Y, MT; per-sample `AD` | multi-allelic rows, insertions, deletions, MNPs, non-`PASS` rows, rows without `AD`, contigs and scaffolds, gVCF blocks | refuses the row, names the reason, counts it |

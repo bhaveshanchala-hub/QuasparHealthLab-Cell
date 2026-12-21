@@ -180,18 +180,24 @@ async function main() {
     await p.locator('#case:not([hidden]) .trow').first().waitFor();
     const held = await p.locator('#case:not([hidden]) .trow').count();
 
+    // The draft is edited by the same control a researcher clicks, and the figure is what the page
+    // spends: the click handler and the paint that follows it, measured inside the tab.
     const edits = [];
     for (let i = 0; i < Math.max(reps, 20); i++) {
-      const box = p.locator('#case:not([hidden]) .trow input[type=checkbox]').nth(i % 10);
-      if (!await box.count()) break;
-      edits.push(await time(async () => {
-        const before = await p.locator('#case').innerText();
-        await box.click();
-        await p.waitForFunction(was => document.querySelector('#case').innerText !== was, before,
-                                {timeout: 30000});
-      }));
+      const spent = await p.evaluate(async at => {
+        const rows = document.querySelectorAll('#case .trow');
+        const mark = rows[at % rows.length] && rows[at % rows.length].querySelector('[data-act=toggle]');
+        if (!mark) return -1;
+        const t0 = performance.now();
+        mark.click();
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return performance.now() - t0;
+      }, i);
+      if (spent < 0) break;
+      edits.push(spent);
     }
     if (edits.length) record('warm', 'edit the draft and see the page redraw', held, edits);
+    while (await dialog().count()) await act('close').catch(() => {});
 
     const grab = async click => {
       const [download] = await Promise.all([p.waitForEvent('download'), click]);
