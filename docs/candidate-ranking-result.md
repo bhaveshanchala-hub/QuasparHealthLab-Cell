@@ -159,7 +159,7 @@ task — the hit rate of the assay pool is.
 
 ## What changed in the product
 
-Nothing. That is the correct outcome of this experiment and it was decided in advance:
+Nothing from the experiment. That is the correct outcome and it was decided in advance:
 
 - Studio's default ordering is unchanged: binding rank, with the same thresholds.
 - The challenger is not shipped, not exposed in the interface, and not available to score a
@@ -168,6 +168,42 @@ Nothing. That is the correct outcome of this experiment and it was decided in ad
   registered bar not met) is preserved unchanged and was not reused as evidence here.
 - A future default change still requires a fresh compatible evaluation, ≥ +5 points with a paired
   95 % lower bound above zero, adequate coverage, settled reuse terms, and separate human review.
+
+One thing in the product did change, and it came from the parity work rather than from the model: the
+draft now starts with three distinct mutations instead of three candidate rows. That is a correctness
+fix to the existing binding order, described in the next section; the ordering rule, the scale and the
+binder threshold are untouched.
+
+## Parity, and the defect looking for it found
+
+The plan's requirement is that the order a researcher reads is the order the evaluation code would
+produce, through every surface. `tests/test_ranking_parity.py` checks one stored revision four ways —
+an implementation written separately from the product (`candidate_ranking.studio_order` and
+`studio_shortlist`), the engine the browser worker runs (`GET /api/vaccine-cases/<key>/studio`), the
+comparison screen (`candidate_review.compare`) and a save/clear/reopen round trip — and
+`tests/browser_candidate_review.cjs` checks the fifth, the record the page downloads, against the
+engine's own answer in the same session. An incompatible case is part of that suite: the shipped
+fixture reports affinity in nM, the challenger was fitted on an eluted-ligand percentile rank, the
+refusal says so in those words, and the evidence review is untouched by it.
+
+Writing that suite turned up a real defect in the product, not in the model. Helios ranked **rows**
+and seeded the draft with the first three of them, while the comparison screen groups rows by
+mutation. A mutation predicted on two transcripts or two HLAs is two rows of one target, so three
+slots could cover two targets — exactly what `BUILD.md` §3 forbids. The shipped fixture does not show
+it, because its three strongest rows are three distinct mutations; a fixture with one extra row, a
+second HLA of the strongest mutation, reproduced it at once, and the three slots held two targets.
+
+The fix is in `qhl_studio.ordering`: the engine still ranks every row, and still ranks them with
+`vaccine_benchmark`, but the draft takes the strongest row of each distinct mutation. The grouping
+rule is `candidate_review.target_key` — one definition, now used by both the comparison and the
+order — and it reaches the engine from the reconciliation record of the revision, so a reopened case
+starts the same draft as a freshly opened one. Every underlying row stays in the table and in the
+order; the row that lost a slot is named in `folded_into_starting_set`, in a limitation line on the
+screen, and in the exported record. A candidate table opened without a reconciliation record carries
+no variant coordinates, so it gets no grouping and behaves exactly as before.
+
+Three of the new tests fail against the previous behaviour and pass against the fix; the check was
+run both ways rather than assumed.
 
 ## One data-integrity note from the records themselves
 

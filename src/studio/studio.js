@@ -797,6 +797,7 @@ function exportDraft(){
   name:versionName,note,starting_set:start,
   order:{method:ord.method,method_label:ord.method_label,binding_scale:ord.scale,binder_threshold:ord.binder_threshold,
    abstained:ord.abstained,reason:ord.abstain_reason,limitations:ord.limitations,learned_model_used:ord.model_used,
+   folded_into_starting_set:ord.folded_into_starting_set||[],
    learned_model_comparison:ord.model_comparison,note:'Draft order can be edited manually after the starting set.'},
   saved_version:dirty||data.drafts.at(-1)?.basis!==data.basis?null:data.drafts.length,
   targets:selected.map(id=>byId(id)),sources:data.files};

@@ -671,6 +671,122 @@ def explore(folder=improve.DEFAULT_FOLDER, work=WORK, fingerprints=improve.FINGE
     return report
 
 
+#: What the challenger's binding feature actually is. A median IC50 in nM from pVACseq, an MHCflurry
+#: binding value and a presentation percentile are different quantities measured on different scales;
+#: a model fitted on one of them cannot read another, and substituting one for another is not a
+#: degraded answer but a wrong one.
+CHALLENGER_QUANTITY = OrderedDict([
+    ("quantity", "eluted-ligand percentile rank"),
+    ("units", "%Rank"),
+    ("predictor", "NetMHCpan"),
+    ("predictor_version", "4.0"),
+    ("fitted_on", "the IMPROVE development arm, 48 patients, 4,435 targets"),
+])
+PERCENTILE_WORDS = ("%rank", "percentile", "rank el", "rankel", "rank_el")
+AFFINITY_WORDS = ("nm", "nanomolar", "ic50", "affinity")
+
+NOT_PROMOTED = (
+    "This model is not available in Helios. On its registered development comparison it ordered "
+    "worse than the binding order Helios already uses (20 of 48 patients against 24 of 48, "
+    "-8.3 points, 95% interval -18.8 to 0.0), so it did not earn a place in the product. See "
+    "docs/candidate-ranking-result.md.")
+
+
+def applies_to(manifest, candidates=()):
+    """Whether the development challenger could score this case, and whether it may. It may not.
+
+    Two separate questions, answered separately, because conflating them is how a model that lost
+    gets quietly used anyway: *could* it read this case's binding quantity, and *is* it allowed to
+    score anything. The second answer is no for every case.
+    """
+    units = str((manifest or {}).get("binding_units") or "").strip()
+    predictor = str((manifest or {}).get("predictor") or "").strip()
+    version = str((manifest or {}).get("predictor_version") or "").strip()
+    lowered = units.lower()
+
+    why = []
+    if not units:
+        why.append("This case does not record which quantity its binding values are in.")
+    elif any(word in lowered for word in PERCENTILE_WORDS):
+        pass
+    elif any(word in lowered for word in AFFINITY_WORDS):
+        why.append(
+            "This case's binding values are a predicted affinity in %s. The model reads an %s "
+            "(%s). They are different quantities on different scales, and one is not read as the "
+            "other." % (units, CHALLENGER_QUANTITY["quantity"], CHALLENGER_QUANTITY["units"]))
+    else:
+        why.append(
+            "This case's binding values are recorded as %r, which is not the %s the model reads."
+            % (units, CHALLENGER_QUANTITY["quantity"]))
+    if predictor and CHALLENGER_QUANTITY["predictor"].lower() not in predictor.lower():
+        why.append(
+            "The values come from %s%s. The model was fitted on %s %s output." % (
+                predictor, " " + version if version else "",
+                CHALLENGER_QUANTITY["predictor"], CHALLENGER_QUANTITY["predictor_version"]))
+
+    scored = [row for row in candidates if _num_or_none(row.get("predicted_affinity")) is not None
+              or _num_or_none(row.get("predicted_percentile")) is not None]
+    return OrderedDict([
+        ("model", "helios-candidate-ranking/1 development challenger"),
+        ("reads", CHALLENGER_QUANTITY),
+        ("case_units", units or None),
+        ("case_predictor", ((predictor + " " + version).strip() or None)),
+        ("compatible", not why),
+        ("why_not", why),
+        ("available", False),
+        ("unavailable_reason", NOT_PROMOTED),
+        ("candidates_with_a_prediction", len(scored)),
+        ("evidence_review", "Unaffected. The candidate comparison, the evidence shown for each "
+                            "target and the ordering Helios does use are all independent of this "
+                            "model and remain available."),
+    ])
+
+
+def _num_or_none(value):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def studio_order(candidates):
+    """The order Helios actually uses, recomputed here from the stored record.
+
+    An independent implementation of the product's declared rule — predicted affinity ascending,
+    strongest first, ties by candidate identifier, a row with no prediction having no place at all.
+    It exists so that the engine, the comparison screen and the export can be checked against
+    something that was written separately, rather than against themselves.
+    """
+    scored = [(_num_or_none(row.get("predicted_affinity")), str(row.get("candidate_id")))
+              for row in candidates]
+    return [cid for value, cid in sorted((p for p in scored if p[0] is not None))]
+
+
+def studio_shortlist(candidates, budget=BUDGET):
+    """The three targets Helios starts a draft with, recomputed here from the stored record.
+
+    Written separately from the product for the same reason as `studio_order`. The rule it implements
+    is the one the comparison screen already applies to evidence: a mutation predicted on two
+    transcripts or two HLAs is two candidate rows of one target, because the tumour measurements
+    behind them are one set of measurements of one variant. So the draft takes the strongest row of
+    each distinct mutation, and three slots are three targets rather than three rows.
+
+    `budget` rows of the order are still what the engine ranks; only the seeding differs.
+    """
+    rows = {str(row.get("candidate_id")): row for row in candidates}
+    picked, seen = [], set()
+    for cid in studio_order(candidates):
+        if len(picked) >= budget:
+            break
+        key = improve.key(rows[cid], ("chromosome", "position", "reference", "alternate"))
+        if key in seen:
+            continue
+        seen.add(key)
+        picked.append(cid)
+    return picked
+
+
 def artifact_hash(model):
     return hashlib.sha256(json.dumps(model, sort_keys=True).encode()).hexdigest()
 

@@ -67,6 +67,29 @@ def _write(path, obj):
     tmp.replace(path)
 
 
+def ledger_targets(ledger):
+    """Candidate id -> the mutation that row belongs to, read from a reconciliation record.
+
+    A mutation predicted on two transcripts or two HLAs is two candidate rows of one target: the tumour
+    measurements behind them are one set of measurements of one variant. The comparison screen already
+    reads the record that way, and the draft has to start from the same reading, or three draft slots
+    can cover two targets. The grouping rule is ``candidate_review.target_key`` - one definition, used
+    by the comparison and by the order.
+
+    A candidate table opened without a reconciliation record carries no variant coordinates, so it gets
+    no mapping and every row is its own target, which is what the simple CSV path has always reported.
+    """
+    if not isinstance(ledger, dict):
+        return {}
+    out = {}
+    for row in ledger.get("candidates") or []:
+        try:
+            out[row["candidate_id"]] = review.target_label(review.target_key(row))
+        except (KeyError, TypeError):
+            continue
+    return out
+
+
 class Shelf:
     """The cases of one workspace, by key. One folder per evidence revision."""
 
@@ -199,7 +222,7 @@ class Kernel:
         spot = (key, n)
         held = self._views.get(spot)
         if held is None:
-            held = studio_drafts.present(studio.describe(case))
+            held = studio_drafts.present(studio.describe(case, targets=self._targets(key, n)))
             held.pop("drafts", None)
             self._views[spot] = held
             while len(self._views) > VIEW_MEMORY:
@@ -210,6 +233,18 @@ class Kernel:
         path = case.dir / "studio-drafts.json"
         data["drafts"] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
         return case, entry, n, data
+
+    def _targets(self, key, n):
+        """Which mutation each candidate row of this revision belongs to, or none.
+
+        A record whose digest no longer matches is not read here; the review surface refuses it in its
+        own words, and the draft falls back to one target per row rather than to a drifted reading.
+        """
+        try:
+            held = self.case_ledger(key, n)
+        except Refused:
+            return {}
+        return ledger_targets(held.get("ledger"))
 
     def _forget_views(self, key):
         for spot in [s for s in self._views if s[0] == key]:
@@ -748,7 +783,8 @@ class Kernel:
             result = studio.ingest(vc.VaccineCaseStore(staged), {
                 "files": prepared["files"], "patient": patient, "specimen": specimen,
                 "tumour_type": payload.get("tumour_type"), "title": payload.get("title"),
-                "study_mode": "blinded", "_origin": origin})
+                "study_mode": "blinded", "_origin": origin,
+                "_targets": ledger_targets(ledger)})
             data = studio_drafts.present(result)
             meta = data["view"]["meta"]
             revision = OrderedDict([

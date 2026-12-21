@@ -5,6 +5,7 @@ import json
 import math
 import re
 import tempfile
+from collections import OrderedDict
 from pathlib import Path
 
 import studio_research as sr
@@ -344,7 +345,10 @@ def ingest(store, payload):
             raise CaseError("A case with this code already exists. Reopen it from your case list.")
         for kind, block in blocks.items():
             case.import_json(kind, {**ids, **block})
-        result = describe(case)
+        # The caller passes the mutation each candidate row belongs to when it knows it, so the draft
+        # this reading starts with is the one a later reading of the same revision starts with.
+        given = payload.get("_targets")
+        result = describe(case, targets=given if isinstance(given, dict) else None)
         if result["view"]["matrix"]["rejected_records"]:
             raise CaseError("Some assay rows could not be verified. Check the coded source data.")
         try:
@@ -395,20 +399,56 @@ def _model_comparison(case, synthetic):
     return out
 
 
-def ordering(case, rows, candidates):
+def _distinct_targets(ranked, targets, budget):
+    """The first `budget` rows of distinct targets, and the rows folded out behind them.
+
+    A mutation can be predicted on more than one transcript or HLA, and every one of those rows is a
+    separate candidate row with its own binding value. They are not separate targets: the tumour
+    measurements behind them are one set of measurements of one variant. A draft that spent two of its
+    three slots on two rows of one mutation would compare two targets while claiming three, so the
+    starting set takes the strongest row of each target and says which rows it folded in behind it.
+
+    `ranked` is the engine's own ranking of the eligible rows, strongest first; nothing here reorders it.
+    Rows with no known target are each their own target, which is what the simple CSV path reports.
+    """
+    picked, seen = [], {}
+    for cid in ranked:
+        if len(picked) >= budget:
+            break
+        key = targets.get(cid)
+        if key is not None and key in seen:
+            continue
+        if key is not None:
+            seen[key] = cid
+        picked.append(cid)
+    # Exactly the rows a budget of three rows would have seeded and a budget of three targets does not,
+    # each naming the row that holds that target's slot. Nothing else is reported as folded: a row
+    # further down the order was never going to start the draft.
+    folded = [OrderedDict([("candidate_id", cid), ("target_id", targets.get(cid)),
+                           ("with", seen.get(targets.get(cid)))])
+              for cid in ranked[:budget] if cid not in picked]
+    return picked, folded
+
+
+def ordering(case, rows, candidates, targets=None):
     """Order the candidate table with the engine's own binding rules and say so in plain words.
 
     The order, the confident-binder threshold and the starting set all come from vaccine_benchmark
     (binding_scores, _is_binder, ranked_pick), so the table a researcher reads cannot drift away from the
     ranking the scientific engine would produce. No learned model takes part: that comparison is reported
     separately under model_comparison.
+
+    `targets` maps a candidate id to the mutation it belongs to, when the case records one. Every row
+    stays in `order`; the mapping only stops one mutation from filling more than one draft slot.
     """
+    targets = targets or {}
     meta = case.meta
     synthetic = bool(meta.get("synthetic"))
     patient = meta.get("patient") or meta.get("case_id")
     limits = []
     out = {"method": "case_order", "method_label": ORDER_LABELS["case_order"], "scale": None,
            "binder_threshold": None, "order": [r["id"] for r in rows], "starting_set": [],
+           "folded_into_starting_set": [],
            "eligible": {r["id"]: False for r in rows}, "abstained": True, "abstain_reason": NO_ORDER,
            "model_used": False, "limitations": limits, "budget": vc.BUDGET}
     units = {r["expression_units"] for r in rows if r.get("expression") is not None and r["expression_units"]}
@@ -440,17 +480,28 @@ def ordering(case, rows, candidates):
     score = {cid: scores[(str(patient), cid)] for cid in by_id}
     eligible = {cid: bool(vb._is_binder(by_id[cid])) for cid in by_id}
     order = sorted((r["id"] for r in rows), key=lambda cid: (-score.get(cid, -1e18), index.get(cid, 0)))
-    picks, abstained = vb.ranked_pick(feature_rows, score, budget=vc.BUDGET)
+    # The engine ranks every eligible row; the draft then takes the strongest row of each distinct
+    # mutation, so three slots are three targets. Asking for the whole eligible list rather than three
+    # rows changes no ordering: ranked_pick sorts and then slices.
+    ranked, abstained = vb.ranked_pick(feature_rows, score, budget=len(feature_rows))
+    picks, folded = _distinct_targets([c["candidate"] for c in ranked], targets, vc.BUDGET)
     unknown = [cid for cid in by_id if vc.candidate_binding_scale(by_id[cid]) is None]
     above = [cid for cid in by_id if not eligible[cid] and cid not in unknown]
     out.update({"method": method, "method_label": ORDER_LABELS[method], "scale": scale,
                 "binder_threshold": floor, "order": order, "eligible": eligible,
-                "starting_set": [c["candidate"] for c in picks], "abstained": bool(abstained),
-                "abstain_reason": None})
+                "starting_set": picks, "folded_into_starting_set": folded,
+                "abstained": bool(abstained), "abstain_reason": None})
     if abstained:
         comparison = "at or below" if scale == vc.BINDING_SCALE_NM else "at or below"
         out["abstain_reason"] = (f"No target binds {comparison} {floor:g} {scale}, the threshold the engine "
                                  "treats as a confident binder, so Helios starts an empty draft.")
+    if folded:
+        held = sorted({m["target_id"] for m in folded})
+        limits.append(f"{len(folded)} stronger-binding row{'s' if len(folded) != 1 else ''} "
+                      f"{'are' if len(folded) != 1 else 'is'} another transcript or HLA of "
+                      f"{', '.join(held)}, already in the starting set, so "
+                      f"{'they do' if len(folded) != 1 else 'it does'} not take a second slot. "
+                      "Every row stays in the table.")
     limits.append("Binding values are supplied predictions from your file, not laboratory measurements.")
     limits.append("The order uses binding alone. Reported assays and published literature do not change it, "
                   "and no response probability is calculated.")
@@ -463,8 +514,13 @@ def ordering(case, rows, candidates):
     return out
 
 
-def describe(case):
-    """Project only accepted pretreatment features alongside the engine's blinded view."""
+def describe(case, targets=None):
+    """Project only accepted pretreatment features alongside the engine's blinded view.
+
+    `targets` maps a candidate id to the mutation it belongs to. A processed-results import knows that
+    mapping from its reconciliation record; the simple CSV path carries no variant coordinates, so it
+    passes none and every row is its own target.
+    """
     view = case.view()
     labels = sr.question_labels(view["matrix"])
     candidates = {c["candidate_id"]: c for c in case.candidates_with_pretreatment()}
@@ -488,7 +544,7 @@ def describe(case):
     in_table_order = sorted(range(len(rows)), key=lambda i: table_place.get(rows[i]["id"], len(table_place)))
     rows = [rows[i] for i in in_table_order]
     ordered_candidates = [ordered_candidates[i] for i in in_table_order]
-    order = ordering(case, rows, ordered_candidates)
+    order = ordering(case, rows, ordered_candidates, targets=targets)
     place ={cid: i for i, cid in enumerate(order["order"])}
     rows.sort(key=lambda r: place.get(r["id"], 0))
     for row in rows:

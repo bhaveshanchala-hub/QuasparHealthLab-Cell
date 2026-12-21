@@ -326,6 +326,40 @@ const stop = async () => {
     assert.match(refused.message, /evidence revision/, refused.message);
     ok('a comparison of a revision this workspace does not hold is refused', refused.message);
 
+    // ---- 11b. the downloaded record carries the engine's own order ---------------------------------
+    // A ranking that is right in the engine and subtly different in the file a researcher keeps is the
+    // failure this check exists for. The record the page writes is compared against the engine's answer
+    // for the same revision, read back through the same worker.
+    await act('reset');                       // back to the recommendation the engine proposed
+    await p.waitForFunction(() => !/Unsaved changes/.test(document.getElementById('draft').innerText));
+    const exported = await p.evaluate(async () => {
+      const kept = [];
+      const real = window.URL.createObjectURL;
+      window.URL.createObjectURL = blob => {kept.push(blob); return real.call(window.URL, blob)};
+      document.querySelector('[data-act=export]').click();
+      await new Promise(r => setTimeout(r, 300));
+      window.URL.createObjectURL = real;
+      const text = await kept[kept.length - 1].text();
+      const listed = await window.HELIOS_BRIDGE.call('/api/vaccine-cases');
+      const engine = await window.HELIOS_BRIDGE.call(
+        '/api/vaccine-cases/' + listed.cases[0].case_id + '/studio');
+      return {record: JSON.parse(text), ordering: engine.ordering, rows: engine.rows.map(r => r.id)};
+    });
+    assert.deepEqual(exported.record.starting_set, exported.ordering.starting_set,
+                     'the exported starting set is the engine\'s starting set');
+    assert.deepEqual(exported.record.targets.map(t => t.id), exported.ordering.starting_set,
+                     'the exported targets are those same rows, in that order');
+    assert.equal(exported.record.order.method, exported.ordering.method);
+    assert.equal(exported.record.order.binder_threshold, exported.ordering.binder_threshold);
+    assert.deepEqual(exported.record.order.folded_into_starting_set,
+                     exported.ordering.folded_into_starting_set,
+                     'any row folded out of the draft is named in the record too');
+    assert.equal(exported.record.order.learned_model_used, false,
+                 'no learned model contributed to this order');
+    assert.equal(new Set(exported.record.starting_set).size, 3,
+                 'the record keeps three distinct rows: ' + JSON.stringify(exported.record.starting_set));
+    ok('the downloaded record reproduces the engine order, starting set and threshold');
+
     // ---- 12. the same comparison on a phone --------------------------------------------------------
     await p.setViewportSize({width: 390, height: 844});
     await p.locator('#compareBar .compareBar').waitFor();
