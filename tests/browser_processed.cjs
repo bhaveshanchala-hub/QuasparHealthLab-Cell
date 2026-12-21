@@ -88,6 +88,10 @@ const stop = async () => {
       else await box.fill(value);
       await box.dispatchEvent('change');
     };
+    const grab = async click => {
+      const [download] = await Promise.all([p.waitForEvent('download'), click]);
+      return {name: download.suggestedFilename(), text: fs.readFileSync(await download.path(), 'utf8')};
+    };
     const rowIds = async (expected, ms = 20000) => {
       const until = Date.now() + ms;
       let ids = [];
@@ -212,6 +216,67 @@ const stop = async () => {
                     'and different variant-specific RNA evidence');
     ok('the reconciliation record is stored with the revision and answers which file supports a row',
        'same expression, different variant RNA');
+
+    // ---- 6b. the tumor profile leads the page, in the words that were confirmed ---------------------
+    const profile = await p.innerText('#profile');
+    for (const phrase of ['SYNTHETIC-017', 'BX-02', 'Skin', 'Liver', 'GRCh38', 'T17', 'N17', 'R17',
+                          'blood cell DNA', 'pVACseq example-7.1.7', 'nM', 'HLA-A*02:01, HLA-B*07:02'])
+      assert.ok(profile.includes(phrase), 'the profile states ' + phrase);
+    assert.match(profile, /7 variant rows \(7 read, 0 refused\)/, 'the counts are of rows actually read');
+    assert.match(profile, /2 variants had no candidate row/);
+    assert.match(profile, /percentile is a rank among\s+predictions, never a concentration/);
+    assert.match(profile, /a Helios example/, 'and says these are example records');
+    await shot('04-profile');
+    ok('the case leads with a tumor profile and the counts of what was read');
+
+    // ---- 6c. what was not read, named and counted ---------------------------------------------------
+    await act('notRead');
+    await dialog().waitFor();
+    const refused = await p.innerText('#content');
+    assert.match(refused, /paired\.vcf/);
+    assert.match(refused, /2 variants in the VCF has no candidate row|2 variants in the VCF/);
+    assert.match(refused, /row 9, 12/, 'the unlinked rows are named so they can be found');
+    assert.match(refused, /not a negative result/);
+    await act('close');
+    ok('the page says what was not read and why, with the rows named');
+
+    // ---- 6d. one candidate: which files support it, what is missing, what differs -------------------
+    await p.locator('#case:not([hidden]) .trow').first().click();
+    await dialog().waitFor();
+    const one = await p.innerText('#content');
+    assert.match(one, /Which files support this candidate/);
+    for (const name of ['paired.vcf', 'expression.csv', 'results.all_epitopes.tsv'])
+      assert.ok(one.includes(name), 'the detail names ' + name);
+    assert.match(one, /Median MT IC50 Score/, 'and the columns the values were read from');
+    assert.equal(await p.locator('.sources [role=row]').count(), 4,
+                 'the variant, the candidate row and the expression row are all visible');
+    assert.match(one, /Same gene, different variant evidence/,
+                 'the shipped example explains same expression, different variant RNA');
+    assert.match(one, /Not in these files:[^]*predicted percentile/,
+                 'a measurement that is absent is named, not counted as negative');
+    assert.match(one, /Specimens sampled for this case[^]*T17[^]*N17[^]*R17/);
+    assert.ok(!/SIINFEKL|MT Epitope Seq[^]*[A-Z]{8}/.test(one), 'no epitope sequence is shown');
+    await shot('05-candidate');
+    await act('close');
+    ok('a candidate answers which files support it, what is missing and what differs');
+
+    // ---- 6e. both exports, written by the browser ---------------------------------------------------
+    const summary = await grab(act('printSummary'));
+    assert.ok(summary.name.endsWith('.html'));
+    assert.match(summary.text, /<!doctype html>/i);
+    assert.match(summary.text, /Helios evidence summary/);
+    assert.match(summary.text, /SYNTHETIC-017/);
+    assert.equal((summary.text.match(/<tr>/g) || []).length, EXPECTED + 1, 'one row per candidate, plus the head');
+    assert.match(summary.text, /not a concentration/);
+    assert.ok(!/<script/i.test(summary.text), 'the printable page carries no script');
+    const file = await grab(act('recordFile'));
+    const written = JSON.parse(file.text);
+    assert.equal(written.format, 'helios-evidence-record/1');
+    assert.equal(written.record.candidates.length, EXPECTED);
+    assert.ok(written.not_in_the_candidate_table.length, 'and says what the CSV table cannot hold');
+    assert.equal(written.ledger_sha256, held.ledger_sha256, 'the record is the one stored with the case');
+    ok('the evidence summary and the coded record are written by the browser',
+       summary.name + ' · ' + file.name);
 
     // ---- 7. the ordinary candidate table still opens unchanged --------------------------------------
     await act('clearWorkspace');

@@ -34,6 +34,35 @@ opens, and the whole reconciliation record is stored with the revision.
 The browser walkthrough of exactly that path, including the refusals, is
 `tests/browser_processed.cjs`.
 
+## Reading the case
+
+The case opens on a short tumor profile — patient, primary cancer, diagnosis, biopsy site, time point,
+the four sample codes, the genome build, the confirmed allele set, the processing versions and the
+source records — above the review table Studio already had. Every field the researcher left unknown
+reads *unknown*; none is guessed. Under the profile, **What was not read** opens the refusal side of
+the same record: every file's refused rows with their physical row numbers and reasons, the columns
+Studio did not map, the alleles in the manifest that no accepted row used, report rows that matched no
+variant, and the issues raised during reconciliation.
+
+Clicking a candidate adds a **sources** block under the existing evidence: a row per fact with the
+file it came from, the physical row in that file, the field and the unit, and the method version the
+manifest declared. Below it, the measurements that disagree, the measurements that are missing — named
+as missing, never as negative — and the specimens that were sampled. In the synthetic example the
+first two candidates carry the same gene expression and different variant-specific RNA evidence, and
+the block says so in those words, because the gene-level reading and the variant-level reading come
+from different rows of different files.
+
+Two exports sit beside the existing ones. **Printable evidence summary** writes a self-contained HTML
+page — profile, review table, per-candidate sources, refusals — with no user markup in it. **Evidence
+record (JSON)** writes the coded machine-readable record: the ledger digest, every source reference
+and the refusals, with no sequence text and no free-text identifiers. The Studio CSV cannot hold any
+of this; where a format cannot carry a field, the export names what it left out rather than dropping
+it silently.
+
+The record is read back from storage, not from the page: `GET /api/vaccine-cases/<key>/ledger?rev=N`
+re-reads it and verifies its digest, so what the profile shows after a save, a reopen or a restart is
+what was written at import.
+
 ## Format support matrix
 
 | Input | Read | Not read | What Helios does with the rest |

@@ -457,6 +457,200 @@ async function changeReport(){
  download(out.filename,out.text,out.mime+';charset=utf-8');
 }
 
+// ------------------------------------------------ the record behind a case built from processed files
+// A case opened from processed exports keeps the whole reconciliation record. The page reads it back
+// from the engine, verified against its digest, and never rebuilds any of it from the candidate table:
+// the profile above the table, the sources behind one candidate, and both exports come from that record.
+let record=null,recordFor='';
+const recordNow=d=>d&&recordFor===d.local.key+'#'+d.local.revision?record:null;
+const hasRecord=d=>!!revs(d)[d.local.revision-1]?.profile;
+const fileOf=(rec,role)=>(rec.file_names||{})[role]||role;
+const blank=v=>v===null||v===undefined||v==='';
+const SOURCE_TITLE={variant:'The variant',candidate:'The candidate row',expression:'The gene expression'};
+const NORMAL_WORDS={blood_cell_dna:'blood cell DNA',matched_normal_tissue_dna:'matched normal tissue DNA'};
+async function loadRecord(d){
+ const want=d.local.key+'#'+d.local.revision;
+ if(recordFor===want)return record;
+ record=null;recordFor=want;
+ if(!hasRecord(d))return null;
+ const out=await H.call('/api/vaccine-cases/'+encodeURIComponent(d.local.key)+'/ledger?rev='+d.local.revision);
+ if(recordFor===want)record=out.ledger?Object.assign({digest:out.ledger_sha256},out.ledger):null;
+ return record;
+}
+H.onCase=d=>{
+ const slot=q('profile');if(!slot)return;
+ slot.innerHTML=hasRecord(d)?'<p class="small">Reading the record behind this case…</p>':'';
+ if(!hasRecord(d))return;
+ loadRecord(d).then(rec=>{
+  if(recordNow(data)!==rec||!q('profile'))return;
+  q('profile').innerHTML=rec?profileCard(rec):'';
+ }).catch(err=>{
+  if(q('profile'))q('profile').innerHTML=`<div class="notice">${safe(err.message)}</div>`;
+ });
+};
+// What this case is, in the words the researcher confirmed at import. Nothing here is derived from a
+// sequence, and every count is of rows actually read.
+function profileCard(rec){
+ const m=rec.manifest,c=rec.counts;
+ const fact=(title,value)=>`<div>${title}<b>${safe(blank(value)?'unknown':value)}</b></div>`;
+ const normal=[m.normal_dna,NORMAL_WORDS[m.normal_source]||m.normal_source].filter(Boolean).join(' · ');
+ const linked=c.candidate_rows_read-c.candidates_accepted;
+ return `<section class="profile" aria-label="Tumor profile">
+ <div class="hrow"><h2>Tumor profile</h2><div class="spacer"></div>
+  ${btn('notRead','What was not read','info','link')}${btn('printSummary','Printable summary','file','outline')}${btn('recordFile','Evidence record','download','outline')}</div>
+ <div class="facts">
+  ${fact('Patient',m.patient)}${fact('Specimen',m.specimen)}${fact('Primary cancer',m.diagnosis)}
+  ${fact('Primary site',m.primary_site)}${fact('Biopsy site',m.biopsy_site)}${fact('Time point',m.time_point)}
+  ${fact('Tumor DNA',m.tumor_dna)}${fact('Matched normal',normal)}${fact('Tumor RNA',m.tumor_rna)}
+  ${fact('Genome build',m.build)}${fact('Class I alleles',(m.hla||[]).join(', '))}${fact('Source records',m.context_source)}
+  ${fact('Candidate report',[m.predictor,m.predictor_version].filter(Boolean).join(' '))}${fact('Binding reported in',m.binding_units)}
+  ${fact('These records are',m.data_origin==='synthetic'?'a Helios example':'research records')}
+ </div>
+ <p class="small">Read from ${plural(Object.keys(rec.file_sha256||{}).length,'file')}:
+ ${plural(c.variant_rows_read,'variant row')} (${c.variants_accepted} read, ${c.variants_refused} refused),
+ ${plural(c.expression_rows_read,'gene row')} (${c.genes_accepted} read, ${c.genes_refused} refused),
+ ${plural(c.candidate_rows_read,'candidate row')} (${c.candidates_accepted} read, ${c.candidates_refused} refused).
+ ${c.variants_with_no_candidate} variant${c.variants_with_no_candidate===1?'':'s'} had no candidate row.
+ ${c.candidates_with_variant_rna} candidate${c.candidates_with_variant_rna===1?'':'s'} carry a variant-specific RNA measurement,
+ ${c.candidates_with_gene_expression} a gene-level expression value, ${c.candidates_with_affinity} a predicted affinity in
+ ${safe(m.binding_units)}, and ${c.candidates_with_percentile} a predicted percentile — a percentile is a rank among
+ predictions, never a concentration.${linked?'':''}</p>
+ <p class="small">Every line above is an answer confirmed when these files were opened. No site, stage, spatial
+ map or disease burden is derived from a sequence, and no threshold decides what counts as expressed.</p>
+ </section>`;
+}
+// Why a row is not in this case. Counted by reason, with the physical rows named, so the share of each
+// file that Helios could not use is visible rather than implied.
+function notRead(){
+ const rec=recordNow(data);if(!rec)return;
+ const block=role=>{
+  const got=rec.inputs[role]||{},refused=got.refused||{},rows=got.refused_rows||{};
+  const reasons=Object.keys(refused);
+  return `<section class="fileCard"><div class="hrow"><strong class="cut">${safe(fileOf(rec,role))}</strong><div class="spacer"></div>
+   <span class="small">${got.accepted} of ${plural(got.rows,'row')} read</span></div>
+   ${reasons.length?`<ul class="gaps">${reasons.map(why=>`<li>${plural(refused[why],'row')} — ${safe(why)}${(rows[why]||[]).length?` <span class="mono">(row ${(rows[why]||[]).slice(0,8).join(', ')}${(rows[why]||[]).length>8?'…':''})</span>`:''}</li>`).join('')}</ul>`
+    :'<p class="small">Every row in this file was read.</p>'}
+   ${(got.unmapped_columns||[]).length?`<p class="small">${plural(got.unmapped_columns.length,'column')} this profile does not read: ${got.unmapped_columns.slice(0,10).map(safe).join(', ')}${got.unmapped_columns.length>10?'…':''}</p>`:''}
+   ${(got.alleles_unused||[]).length?`<p class="small">Alleles in the report that the manifest does not confirm: ${got.alleles_unused.map(safe).join(', ')}</p>`:''}</section>`;
+ };
+ q('modal').classList.add('wide');
+ modal('What was not read, and why',`
+ <p class="small">Nothing was dropped silently. Each row Helios could not use is counted under the reason it was
+ refused, and the rows are named so they can be found in the file.</p>
+ ${Object.keys(rec.inputs).map(block).join('')}
+ ${(rec.unlinked_variant_rows||[]).length?`<p class="small"><b>${plural(rec.unlinked_variant_rows.length,'variant')}</b> in the VCF has no candidate row in the report (row ${rec.unlinked_variant_rows.join(', ')}). The variant was still read.</p>`:''}
+ ${(rec.unlinked_gene_rows||[]).length?`<p class="small"><b>${plural(rec.unlinked_gene_rows.length,'gene')}</b> in the RNA table matched no candidate (row ${rec.unlinked_gene_rows.join(', ')}).</p>`:''}
+ ${(rec.issues||[]).length?`<h3>${plural(rec.issues.length,'refused row')}${rec.more_issues?' (first '+rec.issues.length+' of more)':''}</h3>
+  <div class="issues" role="table" aria-label="Refused rows"><div role="row"><span>File</span><span>Row</span><span>Reason</span><span>What it means</span></div>
+  ${rec.issues.map(i=>`<div role="row"><span>${safe(fileOf(rec,i.file))}</span><span>${safe(i.row??'—')}</span><span>${safe(i.reason||'')}</span><span>${safe(i.message||'')}</span></div>`).join('')}</div>`:''}
+ <p class="small">A refused row is a row Helios will not interpret. It is not a negative result, and nothing was
+ converted to make one fit.</p>
+ <div class="footerrow">${btn('close','Done','','btn')}</div>`);
+}
+// Which files stand behind one candidate, what disagrees, what is missing, and which specimens were
+// sampled. Every value is quoted as it was written, with the column it was written in.
+H.sourceBlock=r=>{
+ const rec=recordNow(data);if(!rec)return '';
+ const c=(rec.candidates||[]).find(x=>x.candidate_id===r.id);if(!c)return '';
+ const m=rec.manifest;
+ const cols=s=>typeof s.columns==='string'?s.columns:Object.values(s.columns||{}).join(', ');
+ const rows=Object.entries(c.sources||{}).map(([kind,s])=>`<div role="row"><span>${SOURCE_TITLE[kind]||safe(kind)}</span>
+  <span class="cut">${safe(fileOf(rec,s.file))}</span><span>row ${safe(s.row)}</span><span class="small">${safe(cols(s))}</span></div>`).join('');
+ const missing=[];
+ if(blank(c.predicted_affinity))missing.push('a predicted affinity for this epitope');
+ if(blank(c.predicted_percentile))missing.push('a predicted percentile');
+ if(blank(c.variant_rna_fraction))missing.push('a variant-specific RNA fraction for this variant');
+ if(blank(c.variant_rna_depth))missing.push('a variant-specific RNA depth');
+ if(blank(c.gene_expression))missing.push('a gene-level expression value for '+(c.gene||c.gene_id||'this gene'));
+ if(blank(c.gene_expressed_call))missing.push('an expressed / not-expressed call in the RNA table');
+ // Two candidates in the same gene share its expression and can still differ in what was measured at
+ // the variant itself. That is a different measurement, not a disagreement, and the page says so.
+ const sameGene=(rec.candidates||[]).filter(x=>x!==c&&x.gene_id&&x.gene_id===c.gene_id);
+ const differs=sameGene.filter(x=>String(x.variant_rna_fraction)!==String(c.variant_rna_fraction)
+  ||String(x.variant_rna_depth)!==String(c.variant_rna_depth));
+ return `<section class="sources" aria-label="Which files support this candidate">
+ <h3>Which files support this candidate</h3>
+ <div class="issues cols4 tall" role="table" aria-label="Sources"><div role="row"><span>Evidence</span><span>File</span><span>Row</span><span>Columns read</span></div>${rows}</div>
+ <div class="facts small">
+  ${c.predicted_affinity!=null?`<div>Predicted affinity<b>${safe(c.predicted_affinity)} ${safe(c.predicted_affinity_units||'')}</b></div>`:''}
+  ${c.predicted_percentile!=null?`<div>Predicted percentile<b>${safe(c.predicted_percentile)}</b></div>`:''}
+  ${c.gene_expression!=null?`<div>Gene expression<b>${safe(c.gene_expression)} ${safe(c.gene_expression_units||'')}</b></div>`:''}
+  ${c.variant_rna_fraction!=null?`<div>Variant RNA fraction<b>${safe(c.variant_rna_fraction)}</b></div>`:''}
+  ${c.variant_rna_depth!=null?`<div>Variant RNA depth<b>${safe(c.variant_rna_depth)}</b></div>`:''}
+  ${c.tumor_dna_alt_reads!=null?`<div>Tumor DNA reads<b>${safe(c.tumor_dna_alt_reads)} of ${safe(c.tumor_dna_alt_reads+c.tumor_dna_ref_reads)}</b></div>`:''}
+  ${c.normal_dna_alt_reads!=null?`<div>Matched-normal reads<b>${safe(c.normal_dna_alt_reads)} of ${safe(c.normal_dna_alt_reads+c.normal_dna_ref_reads)}</b></div>`:''}
+ </div>
+ ${differs.length?`<p class="small"><b>Same gene, different variant evidence.</b> ${safe(differs.length===1?differs[0].candidate_id.slice(0,10):plural(differs.length,'other candidate'))}
+  ${differs.length===1?'is':'are'} in ${safe(c.gene||c.gene_id)} too, so ${differs.length===1?'it carries':'they carry'} the same gene-level expression
+  (${safe(c.gene_expression??'none recorded')} ${safe(c.gene_expression_units||'')}), which is measured for the gene. The RNA fraction and depth
+  above are measured at this variant, and the report gives ${blank(c.variant_rna_fraction)?'none for it':'one for it'}. Gene expression and
+  variant-specific RNA are different measurements and Helios keeps them apart.</p>`:''}
+ ${(c.conflicts||[]).length?`<p class="small warn"><b>Disagrees:</b> ${c.conflicts.map(safe).join(' · ')}</p>`:''}
+ ${missing.length?`<p class="small"><b>Not in these files:</b> ${missing.map(safe).join(' · ')}. A measurement that is absent was not
+  performed; it is not a negative result, and no model filled it in.</p>`:''}
+ <p class="small">Specimens sampled for this case: tumor DNA ${safe(m.tumor_dna)}, matched normal ${safe(m.normal_dna)}
+  (${safe(NORMAL_WORDS[m.normal_source]||m.normal_source)}), tumor RNA ${safe(m.tumor_rna)}, all from specimen ${safe(m.specimen)}.</p>
+ </section>`;
+};
+// The two exports. The record is written as it is stored, so a reader gets the same values, the same
+// units and the same file, row and column references Helios used.
+function recordFile(){
+ const rec=recordNow(data);if(!rec)return;
+ download('Helios-evidence-record-'+current()+'-r'+data.local.revision+'.json',
+  JSON.stringify({format:'helios-evidence-record/1',profile:rec.profile,case:current(),
+   revision:data.local.revision,exported:new Date().toISOString(),ledger_sha256:rec.digest,
+   note:'Coded research records. Values are quoted as written in the files named here; nothing was converted.',
+   not_in_the_candidate_table:rec.omitted_from_table,record:rec},null,1));
+}
+// A summary made to be printed or filed: one page of what this case is, what was read, what was refused
+// and what each candidate rests on. It is written here as plain escaped text, with no user markup.
+function printSummary(){
+ const rec=recordNow(data);if(!rec)return;
+ const m=rec.manifest,c=rec.counts;
+ const row=x=>`<tr><td>${safe(x.candidate_id)}</td><td>${safe(x.gene||x.gene_id||'')}</td><td>${safe(x.allele)}</td>
+  <td>${safe(blank(x.predicted_affinity)?'—':x.predicted_affinity+' '+(x.predicted_affinity_units||''))}</td>
+  <td>${safe(blank(x.predicted_percentile)?'—':x.predicted_percentile)}</td>
+  <td>${safe(blank(x.gene_expression)?'—':x.gene_expression+' '+(x.gene_expression_units||''))}</td>
+  <td>${safe(blank(x.variant_rna_fraction)?'—':x.variant_rna_fraction)}</td>
+  <td>${safe(blank(x.variant_rna_depth)?'—':x.variant_rna_depth)}</td>
+  <td>${safe(fileOf(rec,(x.sources||{}).candidate?.file||'epitope_predictions'))} row ${safe((x.sources||{}).candidate?.row||'')}</td></tr>`;
+ const head=['Candidate','Gene','Allele','Predicted affinity','Percentile','Gene expression','Variant RNA fraction','Variant RNA depth','Read from']
+  .map(t=>`<th>${t}</th>`).join('');
+ const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Helios evidence summary</title>
+<style>body{font:13px/1.5 system-ui,sans-serif;color:#17171c;margin:28px;max-width:60em}
+h1{font-size:19px;margin:0 0 2px}h2{font-size:14px;margin:18px 0 6px}table{border-collapse:collapse;width:100%;font-size:11.5px}
+th,td{border:1px solid #d7d7e0;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f4f4f8}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}dt{color:#5a5a68}dd{margin:0}
+p.note{color:#5a5a68}@media print{body{margin:0}}</style></head><body>
+<h1>Helios evidence summary</h1>
+<p class="note">Case ${safe(current())}, evidence revision ${safe(data.local.revision)}. Prepared ${safe(new Date().toLocaleString())}.
+Research use only. ${m.data_origin==='synthetic'?'These are invented example records.':'Coded research records.'}</p>
+<h2>Tumor profile</h2><dl>
+${[['Patient',m.patient],['Specimen',m.specimen],['Primary cancer',m.diagnosis],['Primary site',m.primary_site],
+   ['Biopsy site',m.biopsy_site],['Time point',m.time_point],['Tumor DNA',m.tumor_dna],
+   ['Matched normal',[m.normal_dna,NORMAL_WORDS[m.normal_source]||m.normal_source].filter(Boolean).join(' · ')],
+   ['Tumor RNA',m.tumor_rna],['Genome build',m.build],['Class I alleles',(m.hla||[]).join(', ')],
+   ['Candidate report',[m.predictor,m.predictor_version].filter(Boolean).join(' ')],
+   ['Binding reported in',m.binding_units],['Source records',m.context_source]]
+  .map(([t,v])=>`<dt>${t}</dt><dd>${safe(blank(v)?'unknown':v)}</dd>`).join('')}</dl>
+<h2>What was read</h2>
+<p>${plural(c.variant_rows_read,'variant row')} (${c.variants_accepted} read, ${c.variants_refused} refused),
+${plural(c.expression_rows_read,'gene row')} (${c.genes_accepted} read, ${c.genes_refused} refused),
+${plural(c.candidate_rows_read,'candidate row')} (${c.candidates_accepted} read, ${c.candidates_refused} refused).
+${c.variants_with_no_candidate} variant${c.variants_with_no_candidate===1?'':'s'} had no candidate row.</p>
+<dl>${Object.entries(rec.file_sha256||{}).map(([role,hash])=>`<dt>${safe(fileOf(rec,role))}</dt><dd>SHA-256 ${safe(hash)}</dd>`).join('')}</dl>
+<h2>Candidates read (${rec.candidates.length})</h2>
+<table><thead><tr>${head}</tr></thead><tbody>${rec.candidates.map(row).join('')}</tbody></table>
+<p class="note">A percentile is a rank among predictions, not a concentration. Gene expression is measured for the
+gene; a variant RNA fraction is measured at the variant. A blank cell means the measurement is not in these files:
+it was not performed, and it is not a negative result. Helios performed no sequencing, no alignment, no variant
+calling and no binding prediction; it reconciled the files named above.</p>
+<p class="note">Reconciliation record SHA-256 ${safe(rec.digest||'')}.</p>
+</body></html>`;
+ download('Helios-evidence-summary-'+current()+'-r'+data.local.revision+'.html',page,'text/html;charset=utf-8');
+ notify('Evidence summary saved. Open it in a browser to read or print it.');
+}
+
 // ---------------------------------------------------------------- template, guide and help
 let kit=null;
 async function templates(){return kit??=await H.call('/api/vaccine-cases/templates')}
@@ -556,7 +750,7 @@ H.onFail=err=>{
  return false;
 };
 H.literature=()=>literature;
-const extra={confirmColumns,openCase,openProcessed,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,
+const extra={confirmColumns,openCase,openProcessed,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,notRead,recordFile,printSummary,
  blankTemplate:async()=>{const t=await templates();download(t.blank.filename,t.blank.text,'text/csv;charset=utf-8')},
  exampleTemplate:async()=>{const t=await templates();download('Helios-example-'+t.example.filename,t.example.text,'text/csv;charset=utf-8')}};
 H.ready=()=>Object.assign(actions,extra);

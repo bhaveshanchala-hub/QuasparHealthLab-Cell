@@ -522,7 +522,10 @@ class Kernel:
         stored = self.shelf.payload(key, n)
         data["local"] = OrderedDict([
             ("key", key), ("revision", n), ("latest", n == len(entry["revisions"])),
-            ("revisions", [OrderedDict((k, r[k]) for k in ("n", "imported", "basis", "targets", "files"))
+            # `profile` names the input profile a revision was reconciled under, so the page knows
+            # which revisions have a reconciliation record behind them without asking for each one.
+            ("revisions", [OrderedDict([(k, r[k]) for k in ("n", "imported", "basis", "targets", "files")]
+                                       + [("profile", r.get("profile"))])
                            for r in entry["revisions"]]),
             ("where", stored["where"]),
             ("data", smap.SYNTHETIC if entry["synthetic"] else smap.RESEARCH),

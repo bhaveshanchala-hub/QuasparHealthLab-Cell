@@ -439,6 +439,7 @@ function activate(payload){
  ${host.caseNotice?.(data)||''}
  ${latest&&!compatible?'<div class="notice">The evidence changed since the last save. A new draft has been started. Earlier versions remain in history.</div>':''}
  ${data.view.ranking_frozen||data.view.locked?'<div class="notice">This case has a frozen record. Your exploratory draft is separate and cannot change that record.</div>':''}
+ <div id="profile"></div>
  <div class="bench">
   <section class="results">
    <div class="hrow"><h2>Candidate targets</h2><div class="spacer"></div>${ib('findTarget','Find a target','search')}</div>
@@ -563,6 +564,7 @@ function inspect(i){
  modal('Target '+short(r.id),`<p>${[data.view.meta.patient,r.allele,bind!=null?`Predicted binding ${bind} ${ord.scale}`+(r.eligible?'':' · above the confident-binder threshold'):'Binding unknown',data.view.meta.synthetic?'Synthetic':''].filter(Boolean).map(esc).join(' · ')}</p>
  ${r.expression!=null?'<p class="small">Reported expression &nbsp; <b>'+esc(r.expression)+' '+esc(r.expression_units||'(units unspecified)')+'</b></p>':''}
  ${spotLine(spot,['candidate_id','predicted_binding_nm','predicted_binding_rank','tumor_expression','mhc_allele'])}
+ ${host.sourceBlock?.(r)||''}
  <div class="flow">${cells}</div>
  <p class="small">Open any row to see the reported assay and source. A peptide response alone does not establish tumor recognition or killing.</p>
  ${evidenceSummary(r)}
