@@ -399,9 +399,16 @@ const post = async (route, body) => {
     await p.fill('#search', 'T999');
     await p.click('[data-target=SYNTHETIC-T999]');
     assert.equal(await p.evaluate(() => draft[0]), 'SYNTHETIC-T999');
-    await p.goto(url);                                   // a bare address opens the built-in example
+    // No map is ever named in the address, so a page load returns to the map made most recently rather
+    // than to the built-in example, which stays one click away in Saved maps. The browser keeps nothing.
+    const mine = await p.evaluate(() => doc.map_id);
+    await p.goto(url);
     await ready();
-    assert.deepEqual(await p.evaluate(() => [doc.map_id, localStorage.length, sessionStorage.length]), ['SM-EXAMPLE', 0, 0]);
+    assert.deepEqual(await p.evaluate(() => [doc.map_id, localStorage.length, sessionStorage.length]), [mine, 0, 0]);
+    assert.ok(!(await p.evaluate(() => location.href)).includes(mine), 'the address does not name the map');
+    await p.click('#maps');
+    await p.click('.maplist button[data-map=SM-EXAMPLE]');
+    await p.waitForFunction(() => doc.map_id === 'SM-EXAMPLE');
     assert.deepEqual(errors, []);
     assert.equal(refused.length, 13, 'Nine invalid files and four crosswalks were refused, nothing else');
     assert.deepEqual(outside, []);

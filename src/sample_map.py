@@ -800,7 +800,9 @@ def _digest(doc):
 
 
 def _now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    # Milliseconds, not seconds: two maps imported in the same second are ordered by when they were
+    # made, which is how the page decides which map to reopen now that no map is named in the address.
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
 def _write(path, obj):

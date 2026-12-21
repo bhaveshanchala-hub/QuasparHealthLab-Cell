@@ -60,11 +60,17 @@ function start(side) {
 }
 function stop(side) { return new Promise(r => { const p = procs[side]; p.once("exit", () => r()); p.kill("SIGTERM"); }); }
 let restarting = false;          // both servers deliberately stopped: a refused connection then is expected
-async function restartBoth(pages, tag) {
+async function restartBoth(pages, tag, caseId) {
   restarting = true;
   await Promise.all([stop("lab"), stop("coordinator")]);
   await Promise.all([start("lab"), start("coordinator")]);
-  for (const side of ["lab", "coordinator"]) { await pages[side].reload(); await pages[side].waitForSelector("#case:not([hidden])"); }
+  // A reload lands on the case list, because no case is named in the address. Each side reopens its case
+  // from the list, the way an operator who has just started the app again does.
+  for (const side of ["lab", "coordinator"]) {
+    await pages[side].reload();
+    await pages[side].click(`[data-case="${caseId}"]`);
+    await pages[side].waitForSelector("#case:not([hidden])");
+  }
   restarting = false;
   log.steps.push("restarted both servers " + tag);
 }
@@ -121,7 +127,8 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
     await L.check("#new-syn");
     await L.click("#new-go");
     await waitText(L, "#syn", "SYNTHETIC PRACTICE");
-    const caseId = (await L.evaluate(() => location.hash)).slice(1);
+    // The case identifier stays in the page: it is never written into the address.
+    const caseId = await L.evaluate(() => current);
     ok("lab case id", caseId);
     ok("lab role choices are laboratory and plate reader only",
        JSON.stringify(await L.$$eval("#role option", os => os.map(o => o.value))) === '["lab","reader"]');
@@ -161,7 +168,7 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
     await L.check("#new-syn");
     await L.click("#new-go");
     await waitText(L, "#c-title", "Second practice case");
-    const otherId = (await L.evaluate(() => location.hash)).slice(1);
+    const otherId = await L.evaluate(() => current);
     await L.setInputFiles("#u-models", path.join(own, "models.csv")); await waitText(L, "#f-models-info", "saved");
     await L.setInputFiles("#u-panel", path.join(own, "panel.csv")); await waitText(L, "#f-panel-info", "saved");
     await L.setInputFiles("#u-header", path.join(own, "profile_header.txt")); await waitText(L, "#f-header-info", "gene columns");
@@ -184,7 +191,7 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
     ok("coordinator cannot create cases", await C.locator("#w-create").isHidden());
     await C.setInputFiles("#u-import-welcome", handoff);
     await waitText(C, "#next", "Verify eligibility with the frozen bundle");
-    ok("coordinator case keeps the laboratory's case id", (await C.evaluate(() => location.hash)).slice(1) === caseId);
+    ok("coordinator case keeps the laboratory's case id", (await C.evaluate(() => current)) === caseId);
     ok("coordinator case is labelled synthetic", (await C.locator("#syn").textContent()).includes("SYNTHETIC PRACTICE"));
     ok("coordinator role choices are coordinator only",
        JSON.stringify(await C.$$eval("#role option", os => os.map(o => o.value))) === '["coordinator"]');
@@ -262,7 +269,7 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
     ok("coordinator install refuses to acknowledge for the lab", ackOnCoord.status === 403);
     await shot(L, "05-lab-lock-imported");
 
-    await restartBoth(pages, "after the lock");
+    await restartBoth(pages, "after the lock", caseId);
     await C.click(`text=Two-site practice (invented)`);
     await waitText(C, "#c-title", "Two-site practice");
     ok("lab after restart", await nextText(L));
@@ -360,7 +367,7 @@ function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e =
     await waitText(L, "#notice", "Already imported");
     await shot(L, "07-lab-result");
 
-    await restartBoth(pages, "after the result");
+    await restartBoth(pages, "after the result", caseId);
     ok("final lab state after restart", await nextText(L));
     ok("final coordinator state after restart", await nextText(C));
     ok("every transferred file name is labelled SYNTHETIC", log.transfers.filter(t => t.file.endsWith(".zip")).every(t => t.file.startsWith("SYNTHETIC-")));

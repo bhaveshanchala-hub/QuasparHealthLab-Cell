@@ -87,7 +87,8 @@ function walk(d) { return fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: 
     await L.check("#new-syn");
     await L.click("#new-go");
     await waitText(L, "#syn", "SYNTHETIC PRACTICE");
-    const caseId = (await L.evaluate(() => location.hash)).slice(1);
+    // The case identifier stays in the page: it is never written into the address.
+    const caseId = await L.evaluate(() => current);
     ok("case created", caseId);
     const pack = await download(L, "#tmpl", D.downloads);
     const names = JSON.parse(execFileSync(PY, ["-I", "-c", "import sys,json,zipfile,os;z=zipfile.ZipFile(sys.argv[1]);[open(os.path.join(sys.argv[2],n.split('/',1)[1]),'wb').write(z.read(n)) for n in z.namelist()];print(json.dumps([n.split('/',1)[1] for n in z.namelist()]))", pack, D.own], { maxBuffer: 1 << 28 }).toString());

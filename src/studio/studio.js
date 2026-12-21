@@ -189,7 +189,9 @@ const current=()=>data?.local?.key||data?.view.meta.case_id;
 const pretty=m=>m.origin==='synthetic_demo'?'Melanoma sample':m.title||m.patient;
 const short=id=>data?.view.meta.origin==='synthetic_demo'?id.replace(/^SYNTHETIC-CASE01-/,''):id;
 const label=id=>esc(short(id));
-const adv=()=>host.advanced||'/vaccine-cases?advanced=1'+(current()?'#'+encodeURIComponent(current()):'');
+// No case identifier is ever put in a link, an address or a window title: a researcher's own codes
+// belong inside the application, not in the address bar, the browser's history or a restored session.
+const adv=()=>host.advanced||'/vaccine-cases?advanced=1';
 const byId=id=>rows.find(r=>r.id===id);
 const btn=(act,text,glyph='',cls='outline',attrs='')=>`<button class="${cls}" data-act="${act}" ${attrs}>${glyph?icon(glyph,16):''}${text}</button>`;
 const ib=(act,title,glyph,attrs='')=>btn(act,'',glyph,'icon',`aria-label="${esc(title)}" title="${esc(title)}" ${attrs}`);
@@ -352,13 +354,26 @@ function legend(list){
 }
 const shown=i=>rows[i]&&selected.includes(rows[i].id);
 function setLocation(){
- const hash=current()?'#'+encodeURIComponent(current()):'';
- if(hash!==location.hash)history.replaceState(null,'',location.pathname+location.search+hash);
+ // The address stays the application's own, whichever case is open.
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  $('advanced').href=adv();$('modal').close();
  document.body.classList.remove('navOpen');window.scrollTo(0,0);
 }
 function clean(){
  files=[];attachments();['patient','specimen','tumor'].forEach(id=>$(id).value='');$('synthetic').checked=false;
+}
+// Everything the page itself can still be holding once a case is closed: the last dialog it drew, the
+// last error or message, and the file the browser still has selected on the upload control. home() leaves
+// the case view empty; this empties what sits outside it. It makes no claim about memory the browser or
+// the operating system may still hold.
+function forget(){
+ $('content').innerHTML='';$('modalTitle').textContent='';
+ if($('modal').open)$('modal').close();
+ $('error').textContent='';$('error').hidden=true;
+ $('toast').textContent='';$('toast').hidden=true;
+ if($('query'))$('query').value='';
+ try{$('upload').value=''}catch(e){}
+ drawList($('cases'));
 }
 function home(){
  data=null;rows=[];dirty=false;clean();
@@ -377,7 +392,7 @@ function activate(payload){
  $('home').hidden=true;$('case').hidden=false;
  $('crumb').innerHTML=`${icon('right',14)}<span class="cut">${esc(m.patient)}</span>`;
  $('actions').innerHTML=(host.caseActions?.(data)||'')+ib('evidenceMap','Evidence map','grid')+ib('versions','History','history')+btn('export','Export','download','outline');
- document.title=pretty(m)+' · Helios Studio';clean();setLocation();
+ document.title='Helios Studio';clean();setLocation();
  const meta=[m.origin==='synthetic_demo'?'CASE01':m.tumour_type,m.specimen&&m.origin!=='synthetic_demo'?m.specimen:'',rows.length+' candidate'+(rows.length===1?'':'s')].filter(Boolean);
  $('case').innerHTML=`<div class="caseHeading">
  <div class="hrow"><h1>${esc(pretty(m))}</h1>${m.synthetic?'<span class="badge">Synthetic</span>':''}${host.caseBadge?.(data)||''}</div>
@@ -767,6 +782,8 @@ const actions={
  <h3>Reading the columns</h3><p>RNA is reported gene expression. Display is peptide display on HLA. T cells refers to recognition before vaccination. A check indicates a positive result, a minus a negative result, and a gray question mark missing evidence. Click a target for details. A filled purple bookmark means the target is in your draft. Click the bookmark to add or remove it.</p>`),
  explain:()=>modal('Reading the evidence',`<p>Each bar counts the selected targets with a positive measurement, divided by all targets in your draft. The change beside a count is relative to your last save or the starting set.</p><p>Unknown results stay unknown. Use Compare changes to see unresolved counts. T-cell recognition refers to the pre-vaccination measurement. Tumor recognition requires a separately documented assay on this tumor. An unresolved row has no definitive individual calls.</p><p>Editing the set changes these counts only. It cannot simulate an immune response.</p>`)
 };
+// A host that can clear its whole workspace asks the page to let go of what it drew.
+host.forget=forget;
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-act]');
  if(!el||busy)return;
@@ -784,4 +801,6 @@ $('modal').addEventListener('click',e=>{if(e.target===$('modal')){
  const r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close();
 }});
 if(host.start)host.start();
-else refresh().then(async()=>{if(location.hash.length>1)await load(decodeURIComponent(location.hash.slice(1)))}).catch(fail);
+// A case is opened from the list in the page, never from the address: an address that named a case
+// would put a researcher's codes in the history, in a bookmark and in anything that restores a session.
+else refresh().catch(fail);

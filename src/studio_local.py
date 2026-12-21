@@ -234,8 +234,11 @@ class Kernel:
             if len(index) >= MAX_CASES:
                 raise Refused(f"This workspace holds up to {MAX_CASES} cases. Save the project and clear the "
                               "workspace, or remove a case, before opening another.")
-            key = fixed or f"{patient}.{specimen}"
-            if key in index or not smap.OK_CODE.fullmatch(key):
+            # The key names a case inside this workspace and nothing else. It is deliberately not made
+            # from the patient and specimen codes: it travels in request paths and export field names,
+            # and a researcher's own codes belong only where the researcher put them.
+            key = fixed or ""
+            if not key or key in index or not smap.OK_CODE.fullmatch(key):
                 key = "K" + str(1 + max([int(k[1:]) for k in index if re.fullmatch(r"K\d+", k)] or [0]))
             entry = OrderedDict([("patient", patient), ("specimen", specimen), ("title", patient),
                                  ("tumour_type", ""), ("synthetic", False), ("created", _now()),

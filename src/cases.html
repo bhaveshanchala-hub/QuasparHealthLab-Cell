@@ -184,6 +184,7 @@ async function loadList() {
     b.setAttribute("aria-current", current === c.id ? "true" : "false");
     b.innerHTML = `<span class="t">${c.synthetic ? '<span class="tag syn">Synthetic</span> ' : ""}${esc(c.title)}</span>` +
       `<span class="s"><b>${esc(c.stage_label)}</b> · Next: ${esc(c.next_action)}</span>`;
+    b.dataset.case = c.id;
     b.addEventListener("click", () => openCase(c.id));
     li.appendChild(b); ul.appendChild(li);
   }
@@ -212,18 +213,21 @@ async function importFile(input, caseId) {
   try {
     const v = await api(caseId ? `/api/cases/${caseId}/import` : "/api/cases/import", {method: "POST", body: await f.arrayBuffer()});
     if (!v.case.allowed_roles.includes(role)) { role = v.case.allowed_roles[0]; try { localStorage.setItem("qhl-case-role", role); } catch (e) {} }
-    current = v.case.id; try { history.replaceState(null, "", "#" + current); } catch (e) {}
+    current = v.case.id; clearAddress();
     render(v); toast(v.notice || "Imported.");
     const n = $("notice"); if (n) { n.textContent = v.notice || ""; n.hidden = !v.notice; }
   } catch (e) { if (caseId) showError(e.message); else toast(e.message); }
   input.value = ""; await loadList();
 }
+// A case is named in the page, never in the address. The identifier a laboratory gives a case carries the
+// coded patient, and an address becomes a history entry, a bookmark and part of a restored session.
+function clearAddress() { try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
 function show(section) { for (const s of ["welcome","create","case"]) $(s).hidden = s !== section; }
 
 async function openCase(id) {
   if (dirty && current && current !== id) await saveDraft(true);
   current = id;
-  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  clearAddress();
   showError("");
   const meta = cases.find(c => c.id === id);
   if (meta && !meta.allowed_roles.includes(role)) { role = meta.allowed_roles[0]; try { localStorage.setItem("qhl-case-role", role); } catch (e) {} }
@@ -477,22 +481,22 @@ $("u-panel").addEventListener("change", async e => { const f = e.target.files[0]
 $("u-header").addEventListener("change", e => upload("profile_header.txt", e.target));
 $("save").addEventListener("click", () => saveDraft(false));
 $("check").addEventListener("click", async () => { if (dirty) await saveDraft(true); await act("check", {}, "Checking…"); $("p-check").scrollIntoView({block: "start", behavior: "smooth"}); });
-async function startExample() { try { const v = await api("/api/cases/example", {method: "POST", body: "{}"}); current = v.case.id; history.replaceState(null, "", "#" + current); render(v); await loadList(); } catch (e) { toast(e.message); } }
+async function startExample() { try { const v = await api("/api/cases/example", {method: "POST", body: "{}"}); current = v.case.id; clearAddress(); render(v); await loadList(); } catch (e) { toast(e.message); } }
 function startCreate() { show("create"); $("new-title").value = ""; $("new-desc").value = ""; $("new-syn").checked = false; $("new-title").focus(); }
 $("go-example").addEventListener("click", startExample); $("side-example").addEventListener("click", startExample);
 $("go-create").addEventListener("click", startCreate); $("side-create").addEventListener("click", startCreate);
 $("new-cancel").addEventListener("click", () => current ? openCase(current) : show("welcome"));
 $("new-go").addEventListener("click", async () => {
   try { const v = await api("/api/cases/new", {method: "POST", body: JSON.stringify({title: $("new-title").value, description: $("new-desc").value, synthetic: $("new-syn").checked})});
-        current = v.case.id; dirty = false; history.replaceState(null, "", "#" + current); render(v); await loadList(); }
+        current = v.case.id; dirty = false; clearAddress(); render(v); await loadList(); }
   catch (e) { toast(e.message); }
 });
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
 (async () => {
   await loadList();
-  const id = location.hash.slice(1);
-  if (id && cases.some(c => c.id === id)) await openCase(id); else show("welcome");
+  // A case is opened from the list, never from the address.
+  clearAddress(); show("welcome");
 })();
 </script>
 </body>

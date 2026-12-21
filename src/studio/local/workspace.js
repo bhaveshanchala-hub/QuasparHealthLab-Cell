@@ -336,12 +336,14 @@ q('projectFile').onchange=async e=>{
 async function clearWorkspace(){
  if(!catalog.length&&!data){notify('The workspace is already empty.');return}
  if(!confirm('Clear every case, revision, draft and sample map from this tab?'+(unsaved?' You have work that is not in a saved project file.':'')+' Files you already exported or saved stay where you put them.'))return;
- // End the engine and start a new one from the copy held in memory; no request is made.
+ // End the engine and start a new one from the copy held in memory; no request is made. Anything the
+ // page itself drew is emptied as well, including the hidden parts: a dialog that is only closed still
+ // holds the records it was drawn from, and the Sample Map behind the case still holds its matrix.
  worker.terminate();waiting.clear();worker=null;
- dirty=false;unsaved=false;intake=null;pair=null;kit=null;catalog=[];
- q('modal').close();home();mapReset();
+ dirty=false;unsaved=false;intake=null;pair=null;kit=null;catalog=[];literature='preparing';
+ home();H.forget?.();mapReset();
  engine=spawn();await engine;await refresh();
- notify('Workspace cleared. Nothing from it remains in this tab.');
+ notify('Workspace cleared. Nothing it was showing is left in this tab.');
 }
 const mapWindow=()=>q('mapFrame').contentWindow;
 function mapReset(){try{mapWindow().HELIOS_MAP?.reset()}catch(e){}}

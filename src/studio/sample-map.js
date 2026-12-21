@@ -80,7 +80,8 @@ function install(view){
  const saved=lastSaved();
  if(saved){base=saved.baseline.slice();draft=saved.draft.slice();mode=saved.modality}
  else{mode=1;base=isExample()?doc.example.baseline.slice():[];draft=base.slice()}
- if(!host.frame)history.replaceState(null,'',location.pathname+'#'+doc.map_id);
+ // The map a researcher is looking at is never named in the address.
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  const n=doc.samples.length;
  $('case-label').textContent=doc.case.label+'  ·  '+n+' sample'+(n===1?'':'s')+'  ·  '+doc.targets.length+' targets'+(doc.revisions.length>1?'  ·  evidence revision '+doc.revision+' of '+doc.revisions.length:'');
  $('title').textContent=single()?'Evidence in one specimen':'Evidence across samples';
@@ -399,31 +400,56 @@ $('export').onclick=()=>{
  $('svg').onclick=()=>send('svg');
  $('csv').onclick=()=>send('csv');
 };
+// Everything this page can be holding: the document it was given, the selection and baseline made from
+// it, the comparison it computed, and every element it drew, including the ones that are only hidden.
+// Hiding the matrix is not enough, because its rows carry the target and specimen codes. This empties
+// the page and the variables behind it; it makes no claim about memory the browser still holds.
+function forget(){
+ doc=null;base=[];draft=[];mode=1;filter=false;busy=false;
+ view='drafts';against=null;changeKey='';changeResult=null;
+ if($('dialog').open)$('dialog').close();
+ $('dialog-title').textContent='';$('dialog-body').innerHTML='';
+ for(const id of ['matrix','columns','key','modes','views','picks','comparison','changes','empty'])
+  $(id).innerHTML='';
+ for(const id of ['case-label','data-tag','amount','hint','notice'])$(id).textContent='';
+ $('search').value='';
+ $('swap').innerHTML='';$('jump').textContent='';$('save').innerHTML='';
+ $('save').disabled=true;$('reference').disabled=true;$('panel-end').hidden=true;
+ $('matrix').parentElement.style.minWidth='';
+ $('data-tag').classList.remove('research');
+ $('filter').setAttribute('aria-pressed','false');
+}
+// What the page is holding now, for the checks that clearing has to pass. It reports only identifiers the
+// page is already showing, and after a clear there is nothing left to report.
+window.HELIOS_MAP_STATE=()=>({doc:doc?doc.map_id:null,base:base.slice(),draft:draft.slice(),
+ search:$('search').value,view,mode,against,comparing:changeKey||''});
 function empty(){
- doc=null;view='drafts';
+ forget();
  $('columns-wrap').hidden=true;$('modes').hidden=true;$('notice').hidden=true;$('export').disabled=true;
- $('case-label').textContent='';$('title').textContent='Evidence across specimens';
+ $('title').textContent='Evidence across specimens';
  $('lead').textContent='Compare what was reported for the same targets in several specimens of one case.';
  $('empty').hidden=false;
  $('empty').innerHTML='<h2>No sample map yet</h2><p>A sample map needs specimens that a reviewer has confirmed belong together. Open each specimen as a case in Studio, then link them with a reviewed crosswalk. Nothing is compared on matching labels alone.</p><p>To compare two versions of one case, use <strong>What changed?</strong> inside the case.</p><div class="panel-end"><button class="violet" id="start-link">'+icon('link',15)+'Link reviewed cases</button>'+(host.sample?'<a class="border" href="'+host.sample+'" target="_blank" rel="noopener">See the fictional example</a>':'')+'</div>';
  $('start-link').onclick=linkResearch;
 }
 async function begin(){
- const wanted=host.frame?'':decodeURIComponent(location.hash.slice(1));
- let made=null;
- if(/^SM-[A-Z0-9]{6,12}$/.test(wanted))made=await api('/'+wanted).catch(()=>null);
- if(!made&&research){
-   const found=await api('');
-   const keep=doc&&found.maps.find(m=>m.map_id===doc.map_id),pick=keep||found.maps.at(-1);
-   if(!pick){empty();return}
-   made=await api('/'+pick.map_id);
- }
- install(made||await api('/example',{}));
+ // A map is chosen in the page, never named in the address. On a reload the view returns to the map
+ // that is still open, or to the one made most recently; where there is none, to the built-in example.
+ const found=await api('');
+ const keep=doc&&found.maps.find(m=>m.map_id===doc.map_id);
+ // Ordered here rather than trusted from the answer, which differs between the local product and the
+ // tab, and compared as plain text so that no locale rule decides what a timestamp means.
+ const when=m=>String(m.created);
+ const newest=found.maps.reduce((a,b)=>!a||when(b)>when(a)?b:a,null);
+ const pick=keep||newest;
+ if(pick){install(await api('/'+pick.map_id));return}
+ if(research){empty();return}
+ install(await api('/example',{}));
 }
 if(host.studio)for(const a of document.querySelectorAll('a[href="/vaccine-cases"]'))a.href=host.studio;
 if(host.footer)$('where-line').textContent=host.footer;
 if(host.tour)$('open').remove();
 if(host.setup)host.setup({$,icon});
 // The page that frames this view asks it to look again after cases change, or to forget what it shows.
-window.HELIOS_MAP={refresh:()=>begin().catch(fail),reset:()=>{if($('dialog').open)$('dialog').close();empty()}};
+window.HELIOS_MAP={refresh:()=>begin().catch(fail),reset:()=>empty()};
 begin().catch(err=>{document.querySelector('main').innerHTML='<p role="alert" style="padding:40px 0">'+esc(err.message)+'</p>'});

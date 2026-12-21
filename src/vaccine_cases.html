@@ -335,15 +335,19 @@ async function loadList(){
     b.setAttribute("aria-current",current===c.case_id?"true":"false");
     b.innerHTML=`<span class="t">${c.synthetic?'<span class="tag syn">Synthetic</span> ':""}${esc(c.title||c.case_id)}</span>`+
       `<span class="s">${esc(c.patient||"")} · ${esc(c.tumour_type||"")}</span>`;
+    b.dataset.case=c.case_id;
     b.addEventListener("click",()=>openCase(c.case_id));li.appendChild(b);ul.appendChild(li);
   }
   return data;
 }
 function slug(t){return String(t||"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64)||"case";}
+// A case is named in the page, never in the address: its identifier carries the coded patient, and an
+// address is kept by the browser in history, in bookmarks and in whatever restores a session.
+function clearAddress(){try{if(location.hash)history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
 
 async function openCase(id){
   current=id;showError("");
-  try{history.replaceState(null,"","#"+id);}catch(e){}
+  clearAddress();
   try{render(await api("/api/vaccine-cases/"+encodeURIComponent(id)));}
   catch(e){current=null;show("welcome");toast(e.message);}
   await loadList();
@@ -351,14 +355,14 @@ async function openCase(id){
 async function openPublished(key){
   showError("");
   try{const v=await api("/api/vaccine-cases/open-published",{method:"POST",body:JSON.stringify({key})});
-    current=v.meta.case_id;try{history.replaceState(null,"","#"+current);}catch(e){}render(v);}
+    current=v.meta.case_id;clearAddress();render(v);}
   catch(e){toast(e.message);}
   await loadList();
 }
 async function openDemo(){
   showError("");
   try{const v=await api("/api/vaccine-cases/open-demo",{method:"POST",body:"{}"});
-    current=v.meta.case_id;try{history.replaceState(null,"","#"+current);}catch(e){}render(v);}
+    current=v.meta.case_id;clearAddress();render(v);}
   catch(e){toast(e.message);}
   await loadList();
 }
@@ -369,7 +373,7 @@ async function openAuthentic(patient){
     // On a clean install the licensed workbook is absent: the server answers 200 with a documented
     // pending payload (available:false) instead of a case view.
     if(v&&v.available===false){current=null;renderPending(v);await loadList();return;}
-    current=v.meta.case_id;try{history.replaceState(null,"","#"+current);}catch(e){}render(v);
+    current=v.meta.case_id;clearAddress();render(v);
   }catch(e){toast(e.message);}
   await loadList();
 }
@@ -1017,7 +1021,7 @@ $("new-go").addEventListener("click",async()=>{
       patient,title:$("new-title").value.trim()||patient,tumour_type:$("new-tumour").value.trim(),
       specimen:$("new-spec").value.trim(),collection_time:$("new-time").value.trim(),synthetic:$("new-syn").checked,
       study_mode:($("new-mode")&&$("new-mode").value)||null})});
-    current=v.meta.case_id;try{history.replaceState(null,"","#"+current);}catch(e){}render(v);await loadList();
+    current=v.meta.case_id;clearAddress();render(v);await loadList();
   }catch(e){toast(e.message);}
 });
 for(const [id,kind] of [["u-rna","rna"],["u-display","display"],["u-tcell","tcell"],["u-prepost","prepost"],["u-candidates","candidates"],["u-features","features"]])
@@ -1025,11 +1029,11 @@ for(const [id,kind] of [["u-rna","rna"],["u-display","display"],["u-tcell","tcel
 
 (async()=>{
   await loadList();
+  // Only the two public evaluation records may be named in the address; a researcher case may not.
   const id=location.hash.slice(1);
-  document.getElementById("back-studio").hash=location.hash;
   if(id==="zhao-eval")await openZhaoEval();
   else if(id==="tg4050")await openTG4050();
-  else if(id&&(cases.some(c=>c.case_id===id)))await openCase(id);else show("welcome");
+  else {clearAddress();show("welcome");}
 })();
 </script>
 </body>

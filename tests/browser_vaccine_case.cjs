@@ -52,7 +52,7 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
       // 3. synthetic demo: the two shortlists, moved in/out
       await page.click("#side-demo");
       await waitText(page, "#syn", "SYNTHETIC");
-      fs.writeFileSync(`${OUT}/demo-id.txt`, (await page.evaluate(() => location.hash)).slice(1));
+      fs.writeFileSync(`${OUT}/demo-id.txt`, await page.evaluate(() => current));
       await waitText(page, "#shortlist-body", "Helios recognition top 3");
       const sl = await text(page, "#shortlist-body");
       ok("shortlist shows binding-only top 3", sl.includes("Binding-only top 3"));
@@ -76,7 +76,9 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
       await waitText(page, "#lock-body", "Locked");
       const sha = (await text(page, "#lock-body")).match(/[0-9a-f]{16,}/);
       ok("lock shows a picks fingerprint", !!sha);
-      const id = (await page.evaluate(() => location.hash)).slice(1);
+      // The case identifier is read from the page; the address never carries it.
+      const id = await page.evaluate(() => current);
+      ok("the address names no case", !(await page.evaluate(() => location.href)).includes(id));
       const relock = await apiPost(page, `/api/vaccine-cases/${id}/lock`);
       ok("second lock is idempotent/refused", relock[0] === 200 && relock[1].locked === true);
       await shot(page, "04-demo-locked");
@@ -92,7 +94,10 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
       const bad = JSON.stringify({ kind: "prepost", data: { patient: rec.meta.patient, specimen: rec.meta.specimen, records: [{ candidate_id: rec.evidence_matrix.candidates[0].candidate_id, patient: "SOMEONE-ELSE", prevax: 0, postvax: 9, threshold: 1 }] } });
       const r = await apiPost(page, `/api/vaccine-cases/${id}/import`, bad);
       ok("import accepted the file", r[0] === 200);
-      await page.reload(); await waitText(page, "#syn", "SYNTHETIC");
+      // A reload lands on the case list, because the address names no case; the case is reopened there.
+      await page.reload();
+      await page.click(`[data-case="${id}"]`);
+      await waitText(page, "#syn", "SYNTHETIC");
       await waitText(page, "#rejected", "Refused records");
       ok("wrong-patient record refused in the UI", (await text(page, "#rejected")).includes("patient_mismatch"));
       await shot(page, "05-guard-refused");
@@ -102,8 +107,8 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
       await page.goto(BASE + "/vaccine-cases?advanced=1");
       await page.waitForSelector("#welcome:not([hidden]), #case:not([hidden])");
       const id = fs.readFileSync(`${OUT}/demo-id.txt`, "utf8").trim();
-      await page.goto(BASE + "/vaccine-cases?advanced=1#" + id);
-      await page.reload();
+      // The case is reopened from the list in the page: an address never names a case.
+      await page.click(`[data-case="${id}"]`);
       await waitText(page, "#syn", "SYNTHETIC");
       await waitText(page, "#lock-body", "Locked");
       ok("lock survived restart", (await text(page, "#lock-body")).includes("Locked"));

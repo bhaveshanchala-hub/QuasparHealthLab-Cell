@@ -34,10 +34,13 @@ async function stop(){
     const names=()=>p.locator('.choiceName').allTextContents();
     const upload=buf=>p.setInputFiles('#upload',{name:'case.csv',mimeType:'text/csv',buffer:Buffer.from(buf)});
     // With reduced motion the sphere is one fixed frame. Capture it before any case exists.
-    const still=async(hash='')=>{
+    // A case is opened from the list in the page, never from the address, so the third capture clicks
+    // its way into one instead of asking for it by name in the URL.
+    const still=async(open=null)=>{
       const quiet=await browser.newContext({reducedMotion:'reduce'});
       const q=await quiet.newPage();
-      await q.goto(url+hash,{waitUntil:'networkidle'});
+      await q.goto(url,{waitUntil:'networkidle'});
+      if(open)await open(q);
       const frame=await q.locator('#orb').evaluate(c=>c.toDataURL());
       await quiet.close();
       return frame;
@@ -124,7 +127,16 @@ async function stop(){
     await byName('Remove C02');await byName('Add C10');await byName('Move C10 up');
     await act('compare');assert.match(await p.innerText('#content'),/Added C10/);await act('close');
     await act('save');await p.getByText('Saved · Version 1').waitFor();
+    // With a case open, nothing outside the page names it: the address stays the application's own, the
+    // window keeps a generic title and no history entry carries a code from the file.
+    assert.deepEqual(await p.evaluate(()=>[location.href,document.title,JSON.stringify(history.state||null)]),
+                     [url, 'Helios Studio', 'null'],'an open case is named outside the page');
     await stop();await start();await p.reload({waitUntil:'networkidle'});
+    // A reload returns to the case list, because no case is named in the address any more. The saved
+    // draft is still there: it is reached the way a researcher reaches it, by opening the case again.
+    assert.deepEqual(await names(),[]);
+    await p.locator('.historyItem').first().click();
+    await p.locator('#case:not([hidden])').waitFor();
     assert.deepEqual(await names(),['C06','C10','C19']);
     for(const width of [360, 800, 1024, 1280]){
       await p.setViewportSize({width,height:820});
@@ -177,6 +189,10 @@ async function stop(){
     await byName('Add Z9');await act('save');await p.getByText('Saved · Version 1').waitFor();
     await act('search');await p.fill('#find','CA069');await p.locator('#matches button').first().click();
     await p.locator('#advanced').click();await p.locator('#side-create').waitFor();await p.waitForLoadState('networkidle');await p.locator('#back-studio').click();
+    // The link back from the advanced page names no case either, so it lands on the case list. The case
+    // and its saved draft are reached from there, by searching for the coded case the way a researcher does.
+    await p.locator('#case').waitFor({state:'hidden'});
+    await act('search');await p.fill('#find','CA069');await p.locator('#matches button').first().click();
     await p.locator('.trow').first().waitFor();assert.deepEqual(await names(),['Z9']);
     // A case given as a binding percentile is ordered on its own scale, and the weak binder is excluded.
     await byName('New case');
@@ -250,7 +266,10 @@ async function stop(){
     assert.deepEqual(errors,[]);
     // Decorative only: the fixed frame is the same with no cases, with saved cases, and with a case open.
     assert.equal(await still(),design,'The sphere changed after cases were saved');
-    assert.equal(await still(await p.evaluate(()=>location.hash)),design,'The sphere changed with an open case');
+    assert.equal(await still(async q=>{
+      await q.locator('.historyItem').first().click();
+      await q.locator('#case:not([hidden])').waitFor();
+    }),design,'The sphere changed with an open case');
     // Motion never jumps or restarts. Step a controlled clock through 24 s, long enough for
     // every halo and many drifting specks to wrap, and compare successive frames.
     const timed=await browser.newPage({viewport:{width:900,height:700}});

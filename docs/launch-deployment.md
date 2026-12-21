@@ -122,7 +122,7 @@ limits, privacy-conscious logging, backup and restore, migrations and the operat
 
 * No purchase, no domain registration, no DNS change and no publication. Each needs your approval for the
   specific provider and cost.
-* No change to the apex domain, `www`, mail, the Lovable site or any Quaspar service.
+* No change to the apex domain, `www`, mail, the Lovable site or any service the company already runs.
 * No server-side intake of real research records, no research storage, no contribution path, no model
   promotion and no sign-in: the settings this package generates keep them closed, and the application
   refuses to start if they are switched on without their recorded reviews.

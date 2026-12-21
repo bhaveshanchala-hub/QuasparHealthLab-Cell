@@ -38,8 +38,10 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
       await shot(page, "01-first-launch");
       await page.click("#go-example");
       await waitText(page, "#syn", "SYNTHETIC EXAMPLE");
-      const id = (await page.evaluate(() => location.hash)).slice(1);
+      // No case is named in the address, so the identifier is read from the page itself.
+      const id = await page.evaluate(() => current);
       ok("example case id", id);
+      ok("the address names no case", !(await page.evaluate(() => location.href)).includes(id));
       fs.writeFileSync(`${OUT}/example-id.txt`, id);
       await page.click("#check");
       await waitText(page, "#check-head", "Could not verify");
@@ -91,7 +93,7 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
       log.sidebar = side;
       await page.click("#caselist button");
       await waitText(page, "#result-body", "Registered verdict");
-      ok("reopened same case", (await page.evaluate(() => location.hash)).slice(1) === id);
+      ok("reopened same case", (await page.evaluate(() => current)) === id);
       log.reopened_verdict_title = (await page.locator("#result-body .verdict b").innerText()).trim();
       await shot(page, "06-reopened-after-restart");
       // a separate case with incomplete metadata
@@ -111,16 +113,19 @@ async function shot(page, name) { await page.screenshot({ path: `${OUT}/${name}.
       ok("blocker names profile_header.txt", issues.includes("profile_header.txt has not been added"));
       ok("blocker names models.csv → profile_planned", issues.includes("models.csv → profile_planned"));
       await shot(page, "07-incomplete-blockers");
-      const id2 = (await page.evaluate(() => location.hash)).slice(1);
+      const id2 = await page.evaluate(() => current);
       fs.writeFileSync(`${OUT}/incomplete-id.txt`, id2);
       await page.reload();
+      // A reload lands on the case list, because the address names no case. The case is reopened from there.
+      await page.click(`[data-case="${id2}"]`);
       await waitText(page, "#check-head", "Not eligible");
       ok("entered models.csv preserved after reload", (await page.inputValue("#f-models")) === models);
       ok("title preserved", (await page.inputValue("#c-title-in")) === "Incomplete screen (acceptance test)");
       ok("description preserved", (await page.inputValue("#c-desc")) === "Planned: 2 models, panel not written yet");
     } else if (PHASE === "incomplete-after-restart") {
       const id2 = fs.readFileSync(`${OUT}/incomplete-id.txt`, "utf8").trim();
-      await page.goto(BASE + "/cases#" + id2);
+      await page.goto(BASE + "/cases");
+      await page.click(`[data-case="${id2}"]`);
       await waitText(page, "#check-head", "Not eligible");
       ok("incomplete case: work preserved across restart", (await page.inputValue("#f-models")).includes("M2002,D902"));
       ok("incomplete case: next action after restart", (await text(page, "#next")).includes("Fix the blocking issues"));
