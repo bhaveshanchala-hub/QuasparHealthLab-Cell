@@ -45,9 +45,16 @@ several alleles — and every one of those rows measures the same mutation. Coun
 would let a method fill a three-target shortlist with three readings of one mutation. There are
 6,104 targets across 17,520 assay rows.
 
-**A target's score** is the most favourable score among its rows, for every method alike. That
-mirrors what a researcher does: a mutation is worth testing if any of its peptides looks worth
-testing.
+**A target's representative row** is its lowest-`RankEL` row, ties broken by the tie rule below.
+Every method scores that one row, so no method may choose a different peptide for the same mutation
+and no method is rewarded for the number of registers a mutation happens to have. That mirrors what
+a researcher does: a mutation is worth testing on its best-looking peptide.
+
+*(Clarified before any model was fitted, and before any outcome was read. Version 1 of this file
+said "the most favourable score among its rows", which is the same thing for an ordering by binding
+rank but ambiguous for a probability — taking a maximum over a variable number of rows would favour
+mutations with many registers. The representative row is the stricter reading and is what the code
+implements.)*
 
 **A target's outcome**, once the seal is opened:
 
