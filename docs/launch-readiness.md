@@ -1,9 +1,9 @@
 # Helios Studio: release readiness
 
 The build this describes is branch `claude/helios-studio-release`, version `0.2.0-beta`. Every check
-below was run at commit `f634934f5f7d2759c87c0d13c9173249686a8459`, which is also the commit the
-delivered packages were built from and the commit every GitHub Actions run linked in §7 was triggered
-by; the only commits after it are this document and its companions.
+below was run at commit `8516238fa45bce6dbbdac3961a8fa2f1ec2b6914`, which is also the commit the
+delivered packages were built from; §7 names the GitHub Actions run behind each check and the commit
+it ran at.
 **Nothing has been deployed.** No provider has been
 chosen or paid, no domain has been bought, no DNS record has been changed, and no public address exists.
 
@@ -193,16 +193,26 @@ One line for the Lovable site, when that day comes:
 
 ## 7. The automated checks that ran on this branch
 
-All six workflows ran at commit `f634934f5f7d2759c87c0d13c9173249686a8459` and all six succeeded.
+All six workflows ran and all six succeeded. Five of them ran at the final commit; the sixth is
+`hosted`, which is triggered only by changes under `hosted/`, `src/` or `website/`, and the final
+commit touched only `docs/` and one browser test. `git diff --name-only f634934 HEAD` confirms it:
+the hosted service is byte-for-byte the code that run tested.
 
-| Workflow | What it covers | Run |
-|---|---|---|
-| `unit-tests` | the full Python regression suite, file-format tests, Sample Map, "What changed?" | [50754056861](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056861) |
-| `workspace` | the browser-local researcher workflow, privacy regressions, the privacy sweep, multi-specimen comparisons, project save and reopen, formats, quality, Sample Map | [50754056744](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056744) |
-| `hosted` | the hosted service, its database tests and the application-only deployment package | [50754056745](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056745) |
-| `install-check` | installation from a clean checkout on Windows, macOS and Linux | [50754056976](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056976) |
-| `lab-quickstart` | the documented lab and coordinator quickstarts on Windows, macOS and Linux | [50754056858](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056858) |
-| `vaccine-pilot-install` | the desktop package install and the coded pilot workflow on Windows, macOS and Linux | [50754056792](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056792) |
+| Workflow | What it covers | Run | Commit |
+|---|---|---|---|
+| `unit-tests` | the full Python regression suite, file-format tests, Sample Map, "What changed?" | [50757172436](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50757172436) | `8516238` |
+| `workspace` | the browser-local researcher workflow, privacy regressions, the privacy sweep, multi-specimen comparisons, project save and reopen, formats, quality, Sample Map | [50757172555](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50757172555) | `8516238` |
+| `install-check` | installation from a clean checkout on Windows, macOS and Linux | [50757172451](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50757172451) | `8516238` |
+| `lab-quickstart` | the documented lab and coordinator quickstarts on Windows, macOS and Linux | [50757172471](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50757172471) | `8516238` |
+| `vaccine-pilot-install` | the desktop package install and the coded pilot workflow on Windows, macOS and Linux | [50757172449](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50757172449) | `8516238` |
+| `hosted` | the hosted service, its database tests and the application-only deployment package | [50754056745](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056745) | `f634934` |
+
+The same six were also all green at `f634934`: workspace
+[50754056744](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056744),
+unit-tests [50754056861](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056861),
+install-check [50754056976](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056976),
+lab-quickstart [50754056858](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056858),
+vaccine-pilot-install [50754056792](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056792).
 
 Three of them failed at the previous commit and were fixed in `f634934`, which is why that commit
 exists: a pilot test that reopened a case through the URL fragment the privacy fix removed, a race in
