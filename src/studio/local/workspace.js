@@ -545,7 +545,7 @@ async function loadRecord(d){
  record=null;recordFor=want;
  if(!hasRecord(d))return null;
  const out=await H.call('/api/vaccine-cases/'+encodeURIComponent(d.local.key)+'/ledger?rev='+d.local.revision);
- if(recordFor===want)record=out.ledger?Object.assign({digest:out.ledger_sha256},out.ledger):null;
+ if(recordFor===want)record=out.ledger?Object.assign({digest:out.ledger_sha256,revalidation:out.revalidation},out.ledger):null;
  return record;
 }
 H.onCase=d=>{
@@ -554,11 +554,29 @@ H.onCase=d=>{
  if(!hasRecord(d))return;
  loadRecord(d).then(rec=>{
   if(recordNow(data)!==rec||!q('profile'))return;
-  q('profile').innerHTML=rec?profileCard(rec):'';
+  q('profile').innerHTML=rec?revalidationNotice(rec)+profileCard(rec):'';
+  // The compare action counts distinct targets, which only the record can tell it, so it is drawn
+  // again once the record is in hand rather than left saying the record is still being read.
+  const bar=q('compareBar');if(bar&&H.compareAction)bar.innerHTML=H.compareAction(d,selected.slice())||'';
  }).catch(err=>{
   if(q('profile'))q('profile').innerHTML=`<div class="notice">${safe(err.message)}</div>`;
  });
 };
+// A case read before Helios refused a repeated key whose facts disagree keeps the reading it was given:
+// an earlier revision is never rewritten. What the workspace can do is say so and name the rows to look
+// at again. The old lock stands; correcting the evidence takes a new reviewed revision.
+function revalidationNotice(rec){
+ const r=rec.revalidation;
+ if(!r||!r.warning)return '';
+ return `<div class="notice warn" role="status">${icon('conflict',16)}
+ <div><b>This case was read under earlier import rules.</b> <span>${safe(r.warning)}</span>
+ ${r.rows_to_check.length?`<p class="small">Rows named by this record: ${r.rows_to_check.map(safe).join(', ')}.
+  ${Object.entries(r.repeated_keys).map(([what,list])=>`<br>${safe(what)}: row ${list.map(safe).join(', ')}`).join('')}</p>`:''}
+ <p class="small">Nothing here is changed by this warning. Opening the same files again creates a new reviewed
+  revision and leaves this one exactly as it is, and any draft frozen against this revision keeps the evidence
+  it was frozen against.</p>
+ <div class="footerrow start">${btn('addRevision','Open the files again','upload','outline')}</div></div></div>`;
+}
 // What this case is, in the words the researcher confirmed at import. Nothing here is derived from a
 // sequence, and every count is of rows actually read.
 function profileCard(rec){
@@ -669,6 +687,163 @@ H.sourceBlock=r=>{
   (${safe(NORMAL_WORDS[m.normal_source]||m.normal_source)}), tumor RNA ${safe(m.tumor_rna)}, all from specimen ${safe(m.specimen)}.</p>
  </section>`;
 };
+// ------------------------------------------------------- three targets, side by side, with their sources
+// Which three targets should a researcher review first? The engine reads the reconciliation record stored
+// with the open revision, verified against its digest, and returns up to three DISTINCT assay targets.
+// Distinct means distinct variants: the tumour and matched-normal read counts, the gene-level RNA and the
+// variant-specific RNA belong to the variant, while a predicted affinity belongs to one allele-and-epitope
+// row, so three rows of one variant are one target with three rows inside it, never three agreeing targets.
+// Nothing below is computed in this tab. Every value, unit, source row and stated absence is printed as the
+// record wrote it, and a value no file carried reads "not reported in these files" rather than zero.
+const REVIEW_SLOTS=3;
+const NOT_REPORTED_TEXT='not reported in these files';
+let swapIn='';
+const varKey=r=>[r.chromosome,r.position,r.reference,r.alternate].join('\u0000');
+const rowFor=(rec,id)=>(rec?.candidates||[]).find(c=>c.candidate_id===id);
+// How many distinct targets a shortlist actually names, and how many of its rows fold into one of them.
+function shortlistShape(rec,sel){
+ const keys=new Set();let known=0;
+ for(const id of sel){const row=rowFor(rec,id);if(!row)continue;known++;keys.add(varKey(row))}
+ return {targets:keys.size,folded:known-keys.size,unknown:sel.length-known};
+}
+// The one primary action the first screen leads with. It is redrawn with the draft, so what it offers to
+// compare is always what is selected now, counted as targets rather than as rows.
+H.compareAction=(d,sel)=>{
+ if(!hasRecord(d))return '';
+ const rec=recordNow(d),shape=rec?shortlistShape(rec,sel):null;
+ const line=!rec?'Reading the record behind this case…'
+  :!sel.length?`Select up to ${REVIEW_SLOTS} targets in the table below, then compare what stands behind them side by side.`
+  :`${plural(shape.targets,'distinct target')} from ${plural(sel.length,'selected row')}`
+   +(shape.folded?`; ${plural(shape.folded,'row')} ${shape.folded===1?'is a transcript or allele':'are transcripts or alleles'} of a target already there`:'')
+   +`. A comparison holds ${REVIEW_SLOTS}.`;
+ return `<section class="compareBar" aria-label="Compare the shortlist"><div class="hrow">
+ <div><strong>Which targets should be reviewed first?</strong><p class="small">${line}</p></div>
+ <div class="spacer"></div>
+ ${btn('compareTargets','Compare the shortlist','compare','btn','aria-label="Compare the evidence behind the shortlist"')}
+ </div></section>`;
+};
+// Where one reading came from: the file as the researcher named it, the row in that file, and the columns
+// read from it. A reading with no source is one the files did not carry, and says so.
+const srcCols=s=>s&&s.columns?(typeof s.columns==='string'?s.columns:Object.values(s.columns).join(', ')):'';
+const srcLine=(rec,s)=>s?`<small class="src"${srcCols(s)?` title="Columns read: ${safe(srcCols(s))}"`:''}>${safe(fileOf(rec,s.file))} · row ${safe(s.row)}</small>`:'';
+const readRow=(rec,title,v,extra='')=>`<div class="readRow${v.reported?'':' absent'}"><span>${safe(title)}</span><b>${safe(v.text)}</b>${extra}${srcLine(rec,v.source)}</div>`;
+const idLine=id=>`<p class="small idLine"><code class="mono">${safe(id)}</code>${btn('copyId','Copy','copy','link',`data-id="${safe(id)}"`)}</p>`;
+function targetCard(t,n,rec){
+ const p=t.predicted,gene=t.rna.gene_level,variant=t.rna.variant_specific,dna=t.dna;
+ const rows=(t.all_rows_for_this_target||p.rows).map(r=>`<div class="predRow">
+  <div class="hrow"><strong>${safe(r.allele||'allele not reported')}</strong><span class="spacer"></span><small>row ${safe(r.row)}</small></div>
+  <p class="small">${[r.transcript,r.protein_change,r.epitope_length?r.epitope_length+'-mer':''].filter(Boolean).map(safe).join(' · ')||'no transcript or protein change reported'}</p>
+  ${readRow(rec,'Predicted affinity',r.affinity)}
+  ${readRow(rec,'Predicted percentile',r.percentile)}
+  <p class="small">${[r.predictor,r.predictor_version].filter(Boolean).map(safe).join(' ')||'Predictor not named in these files'}</p>
+  ${idLine(r.candidate_id)}</div>`).join('');
+ const dnaPair=v=>v==null?NOT_REPORTED_TEXT:safe(v);
+ return `<article class="targetCard" aria-label="Target ${n}: ${safe(t.target_id)}">
+ <div class="cardHead"><p class="slotNo">Target ${n} of ${REVIEW_SLOTS}</p>
+  <h3>${safe(t.variant.gene||t.variant.gene_id||'Gene not named in these files')}</h3>
+  <p class="small">${safe(t.target_id)}${t.variant.build?' · '+safe(t.variant.build):''}${t.variant.gene_id&&t.variant.gene!==t.variant.gene_id?' · '+safe(t.variant.gene_id):''}</p>
+  ${idLine(t.asked_for)}
+  <p class="small">${safe(t.ordering.text)}. The rule is ${safe(t.ordering.rule)}. ${safe(t.ordering.model_text)}</p></div>
+ <h4>Predicted, per allele and epitope</h4>
+ <p class="small">${safe(p.note)}</p>
+ ${rows}
+ ${(t.all_rows_for_this_target||[]).length>1?`<p class="small">${plural(t.all_rows_for_this_target.length,'row')} in the report name this one variant. They carry the same tumour measurements below, so they are one assay target.</p>`:''}
+ <h4>Measured at the tumour</h4>
+ ${readRow(rec,'Gene-level RNA',gene,`<small>${safe(gene.call_text||'')}</small>`)}
+ ${readRow(rec,'Variant-specific RNA depth',variant.depth)}
+ ${readRow(rec,'Variant-specific RNA fraction',variant.fraction)}
+ <p class="small">${variant.reported?safe(variant.text)+'.':'No variant-specific RNA is reported for this variant.'} Gene-level RNA and variant-specific RNA are different measurements: a gene can be expressed while the mutant allele itself was never seen in RNA, and Helios never reads one as the other.</p>
+ <div class="readRow${dna.tumor_alt_reads==null?' absent':''}"><span>Tumour DNA</span><b>${dnaPair(dna.tumor_alt_reads)} of ${dnaPair(dna.tumor_alt_reads==null||dna.tumor_ref_reads==null?null:dna.tumor_alt_reads+dna.tumor_ref_reads)} reads</b><small>sample ${safe(dna.tumor_sample||'not named')}</small>${srcLine(rec,dna.source)}</div>
+ <div class="readRow${dna.normal_alt_reads==null?' absent':''}"><span>Matched normal</span><b>${dnaPair(dna.normal_alt_reads)} of ${dnaPair(dna.normal_alt_reads==null||dna.normal_ref_reads==null?null:dna.normal_alt_reads+dna.normal_ref_reads)} reads</b><small>sample ${safe(dna.normal_sample||'not named')} · ${safe(dna.normal_source_text||'source not recorded')}</small></div>
+ ${dna.note?`<p class="small">${safe(dna.note)} It says whether this variant is somatic in this specimen. It is not a measurement of what a healthy organ expresses.</p>`:''}
+ <h4>Not in these files</h4>
+ <div class="notMeasured">${t.not_in_this_profile.map(a=>`<div class="readRow absent"><span>${safe(a.assay)}</span><b>${NOT_REPORTED_TEXT}</b><small>${safe(a.why)}</small></div>`).join('')}</div>
+ ${t.missing.length?`<p class="small warn">${icon('unknown',15)} Also not reported for this target: ${t.missing.map(safe).join(' · ')}.</p>`:''}
+ ${t.conflicts.length?`<p class="small warn">${icon('conflict',15)} <b>Disagrees:</b> ${t.conflicts.map(safe).join(' · ')}</p>`:''}
+ <p class="small">Nothing above shows that this target would raise an immune response. No such measurement is in these files.</p>
+ </article>`;
+}
+// The comparison itself: the targets, then every row the shortlist named that is not beside them, and why.
+function comparisonBody(out,rec){
+ // An empty slot keeps its place so three targets are always three slots. The reason is given once,
+ // on the first of them, rather than repeated word for word in each.
+ const empties=Array.from({length:out.slots_empty},(_x,k)=>`<article class="targetCard empty" aria-label="Empty slot ${out.targets.length+k+1}">
+  <div class="cardHead"><p class="slotNo">Target ${out.targets.length+k+1} of ${REVIEW_SLOTS}</p><h3>Empty</h3></div>
+  <p class="small">${k?'Nothing to show in this slot either.':safe(out.why_empty||'')}</p></article>`).join('');
+ return `<p class="small">Case ${safe(out.key)}, evidence revision ${safe(out.revision)}. ${plural(out.distinct_targets_in_case,'distinct target')} across ${plural(out.candidate_rows_in_case,'candidate row')} in this record. Read from the record stored with this revision, verified against its digest.</p>
+ <div class="three">${out.targets.map((t,k)=>targetCard(t,k+1,rec)).join('')}${empties}</div>
+ ${out.merged.length?`<h3>Rows shown inside a target, not beside it</h3>${out.merged.map(m=>`<p class="small">${idLine(m.candidate_id)}${safe(m.why)}</p>`).join('')}`:''}
+ ${out.not_found.length?`<h3>Not in this record</h3>${out.not_found.map(m=>`<p class="small warn">${idLine(m.candidate_id)}${safe(m.why)}</p>`).join('')}`:''}
+ <p class="small">${safe(out.note)} Each reading names the file and the row it was read from; the columns read from
+ that row are listed in full in the target's own panel and in the evidence record export.</p>`;
+}
+async function compareTargets(){
+ const rec=await loadRecord(data);
+ const out=await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/compare',
+  {revision:data.local.revision,candidate_ids:selected.slice()});
+ q('modal').classList.add('wide');
+ modal('Compare the shortlist',comparisonBody(out,rec)
+  +`<div class="footerrow">${btn('close','Done','','btn')}</div>`);
+}
+// "Why this target?" — the ordering rule that put it where it is, what supports it, and what is missing.
+// It is the same reading the comparison shows, for one target, reached from the target's own panel.
+H.targetLinks=(r,i)=>hasRecord(data)?`<div class="footerrow start">
+ ${btn('whyTarget','Why this target?','info','outline',`data-i="${i}"`)}
+ ${btn('swapTarget','What changes if I swap it?','compare','outline',`data-i="${i}"`)}</div>`:'';
+async function whyTarget({i}){
+ const id=rows[+i].id,rec=await loadRecord(data);
+ const out=await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/compare',
+  {revision:data.local.revision,candidate_ids:[id]});
+ const t=out.targets[0];
+ q('modal').classList.add('wide');
+ modal('Why this target?',!t?'<p>This target is not in the record stored with this revision.</p>':
+ `<p>${safe(t.ordering.text)}.</p>
+ <p class="small">The order this case uses is <b>${safe(t.ordering.rule)}</b>${t.ordering.units?' in '+safe(t.ordering.units):''}, the default this build ships with. ${safe(t.ordering.model_text)} A row with no predicted affinity has no place in that order and is not put last as though it had been measured and found weak.</p>
+ ${t.ordering.unranked?'<p class="small warn">This target has no predicted affinity, so it has no place in the binding order at all.</p>':''}
+ <div class="three one">${targetCard(t,1,rec)}</div>
+ <p class="small">${safe(out.note)}</p>
+ <div class="footerrow">${btn('compareTargets','Compare the shortlist','compare','outline')}${btn('close','Done','','btn')}</div>`);
+}
+// "What changes if I swap it?" — which measurement a shortlist would gain and which it would lose, by
+// specimen and by assay. A swap changes the draft only; the order the case shipped with stays beside it.
+async function swapTarget({i}){
+ const id=rows[+i].id;
+ if(!selected.length){modal('What changes if I swap it?','<p>Your draft is empty, so there is nothing to swap out. Add a target to the draft first.</p>'
+  +`<div class="footerrow">${btn('close','Done','','btn')}</div>`);return}
+ if(selected.includes(id)){modal('What changes if I swap it?',`<p>${label(id)} is already in your draft. Open a target that is not in the draft to see what it would change.</p>`
+  +`<div class="footerrow">${btn('close','Done','','btn')}</div>`);return}
+ swapIn=id;
+ modal('What changes if I swap it?',`<p class="small">${label(id)} would take the place of one target in your draft. Choose which one leaves.</p>
+ <div class="swapPick">${selected.map(out=>`<div class="hrow"><span>${label(out)}</span><span class="spacer"></span>${btn('swapRun','Swap this one out','compare','outline',`data-out="${safe(out)}"`)}</div>`).join('')}</div>
+ <p class="small">Nothing is changed by looking. A swap you then make changes the draft only, and the original recommendation stays available beside it.</p>
+ <div class="footerrow">${btn('close','Cancel','','outline')}</div>`);
+}
+async function swapRun({out}){
+ const rec=await loadRecord(data);
+ const res=await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/swap',
+  {revision:data.local.revision,candidate_ids:selected.slice(),out,in:swapIn});
+ const list=(title,items,cls)=>`<div class="readRow ${cls}"><span>${title}</span><b>${items.length?safe(items.join(' · ')):'none'}</b></div>`;
+ q('modal').classList.add('wide');
+ modal('What changes if I swap it?',`<p><b>${label(res.out.candidate_id)}</b> (${safe(res.out.target_id||'target not in this record')}) leaves, <b>${label(res['in'].candidate_id)}</b> (${safe(res['in'].target_id)}) arrives.</p>
+ <p class="small">${safe(res.specimen.text)} Patient ${safe(res.specimen.patient)}, specimen ${safe(res.specimen.specimen)}${res.specimen.time_point?', '+safe(res.specimen.time_point):''}.</p>
+ <h3>By assay</h3>
+ ${list('Gained',res.evidence_gained,'yes')}
+ ${list('Lost',res.evidence_lost,'warn')}
+ ${list('Unchanged',res.evidence_unchanged,'')}
+ <p class="small">${safe(res.note)}</p>
+ <h3>The shortlist after the swap</h3>
+ ${comparisonBody(res.after,rec)}
+ <div class="footerrow">${btn('swapApply','Make this swap in the draft','edit','btn',`data-out="${safe(out)}"`)}${btn('close','Leave the draft as it is','','outline')}</div>`);
+}
+// A manual edit changes the draft and nothing else. The starting set stays reachable under Reset and in
+// "Compare with the starting set", so the original recommendation is never replaced by the edit.
+function swapApply({out}){
+ const at=selected.indexOf(out);
+ if(at<0){notify('That target is no longer in your draft.');return}
+ selected[at]=swapIn;q('modal').close();render();
+ notify('Draft updated. The original recommendation is still under Reset.');
+}
+
 // The two exports. The record is written as it is stored, so a reader gets the same values, the same
 // units and the same file, row and column references Helios used.
 function recordFile(){
@@ -828,6 +1003,11 @@ H.onFail=err=>{
 };
 H.literature=()=>literature;
 const extra={confirmColumns,openCase,openProcessed,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,notRead,recordFile,printSummary,reviewRecord,
+ compareTargets,whyTarget,swapTarget,swapRun,swapApply,
+ copyId:({id})=>{navigator.clipboard?.writeText(id).then(
+  ()=>notify('Identifier copied. It is the whole code, not a shortened one.'),
+  ()=>notify('This browser would not let the page copy. Select the code and copy it.'))
+  ??notify('This browser has no clipboard for pages. Select the code and copy it.')},
  blankTemplate:async()=>{const t=await templates();download(t.blank.filename,t.blank.text,'text/csv;charset=utf-8')},
  exampleTemplate:async()=>{const t=await templates();download('Helios-example-'+t.example.filename,t.example.text,'text/csv;charset=utf-8')}};
 H.ready=()=>Object.assign(actions,extra);

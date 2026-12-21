@@ -16,6 +16,7 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 
+import candidate_review as review
 import processed_intake as processed
 import qhl_studio as studio
 import sample_map as smap
@@ -223,6 +224,10 @@ class Kernel:
         # Keys the workspace sets for itself when it reopens a saved project - the import time, and the
         # origin a project recorded. A request from the page never carries them.
         payload = {k: v for k, v in payload.items() if not k.startswith("_")}
+        if len(parts) == 2 and parts[1] == "compare":
+            return self.compare_targets(parts[0], payload)
+        if len(parts) == 2 and parts[1] == "swap":
+            return self.swap_target(parts[0], payload)
         if parts == ["inspect"]:
             return self.inspect(payload)
         if parts == ["studio-import"]:
@@ -411,6 +416,52 @@ class Kernel:
         return OrderedDict([("key", key), ("revision", n), ("profile", revision.get("profile")),
                             ("ledger_sha256", found), ("ledger", ledger),
                             ("revalidation", processed.ambiguity_risk(ledger))])
+
+    def _verified_ledger(self, key, payload):
+        """The reconciliation record of one revision, read back through the digest check.
+
+        The comparison is built from this record and nothing else, so a record that has drifted from
+        the digest stored with it is refused here exactly as it is refused on the review surface.
+        """
+        wanted = payload.get("revision")
+        if wanted is not None and type(wanted) is not int:
+            raise Refused("A revision is a whole number.")
+        held = self.case_ledger(key, wanted)
+        if held["ledger"] is None:
+            raise Refused(held.get("why") or "This revision has no reconciliation record behind it.")
+        return held
+
+    def compare_targets(self, key, payload):
+        """Up to three distinct assay targets of one case, side by side."""
+        held = self._verified_ledger(key, payload)
+        wanted = payload.get("candidate_ids")
+        if wanted is None:
+            raise Refused("Comparing targets needs the candidate identifiers to compare.")
+        try:
+            out = review.compare(held["ledger"], wanted)
+        except processed.ProfileError as problem:
+            raise Refused(str(problem)) from None
+        out["key"], out["revision"] = key, held["revision"]
+        out["ledger_sha256"] = held["ledger_sha256"]
+        return out
+
+    def swap_target(self, key, payload):
+        """What a shortlist gains and loses by swapping one target for another."""
+        held = self._verified_ledger(key, payload)
+        for field in ("candidate_ids", "out", "in"):
+            if payload.get(field) is None:
+                raise Refused("A swap needs the shortlist, the target leaving and the one arriving.")
+        try:
+            out = review.swap(held["ledger"], payload["candidate_ids"], payload["out"], payload["in"])
+        except processed.ProfileError as problem:
+            raise Refused(str(problem)) from None
+        out["key"], out["revision"] = key, held["revision"]
+        # The two comparisons inside a swap are read from the same record, so they carry the same
+        # case and revision. They say so themselves rather than relying on the page to remember.
+        for side in ("before", "after"):
+            out[side]["key"], out[side]["revision"] = key, held["revision"]
+            out[side]["ledger_sha256"] = held["ledger_sha256"]
+        return out
 
     @staticmethod
     def _origin(payload):

@@ -34,6 +34,7 @@ on:
       - "tests/browser_processed_offline.cjs"
       - "tests/test_processed_acceptance.py"
       - "tests/test_processed_integrity.py"
+      - "tests/test_candidate_review.py"
       - "src/processed_intake.py"
       - "tests/fixtures/processed/**"
       - "tests/external/**"
@@ -94,6 +95,7 @@ jobs:
           .venv/bin/python -I tests/test_processed_path.py
           .venv/bin/python -I tests/test_processed_acceptance.py
           .venv/bin/python -I tests/test_processed_integrity.py
+          .venv/bin/python -I tests/test_candidate_review.py
           .venv/bin/python -I tests/test_sample_map.py
           .venv/bin/python -I tests/test_studio_drafts.py
           .venv/bin/python -I tests/test_brand.py

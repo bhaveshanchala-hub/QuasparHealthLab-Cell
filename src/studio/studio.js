@@ -27,6 +27,7 @@ const paths = {
  lock:'M6 10H18Q20 10 20 12V19Q20 21 18 21H6Q4 21 4 19V12Q4 10 6 10M7 10V7A5 5 0 1 1 17 7V10M12 14V17',
  close:'M6 6L18 18M6 18L18 6',plus:'M5 12H19M12 5V19',minus:'M5 12H19',right:'M9 6L15 12L9 18',
  file:sheet+'M8 13H16M8 17H14',
+ copy:'M9 9h10q1 0 1 1v10q0 1-1 1H9q-1 0-1-1V10q0-1 1-1ZM4 15V4q0-1 1-1h11',
  history:'M3 11A9 9 0 1 1 5 18M3 5V11H9M12 7V12L15 15',
  undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
  compare:'M10 4H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h6ZM14 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6ZM6 9h1m-1 4h1m10-4h1m-1 4h1',
@@ -439,6 +440,7 @@ function activate(payload){
  ${host.caseNotice?.(data)||''}
  ${latest&&!compatible?'<div class="notice">The evidence changed since the last save. A new draft has been started. Earlier versions remain in history.</div>':''}
  ${data.view.ranking_frozen||data.view.locked?'<div class="notice">This case has a frozen record. Your exploratory draft is separate and cannot change that record.</div>':''}
+ <div id="compareBar"></div>
  <div id="profile"></div>
  <div class="bench">
   <section class="results">
@@ -485,6 +487,9 @@ function count(ids,key){
 
 function draft(){
  const latest=data.drafts.at(-1),currentSave=latest?.basis===data.basis;
+ // The one action the first screen leads with: compare the shortlist. It is redrawn with the draft
+ // because what it would compare changes every time a target is added or removed.
+ const bar=$('compareBar');if(bar)bar.innerHTML=host.compareAction?.(data,selected.slice())||'';
  dirty=JSON.stringify(selected)!==JSON.stringify(saved)||versionName!==(currentSave?latest.name:'Vaccine draft')||note!==(currentSave?latest.note:'');
  $('draft').innerHTML=`<div class="draftHead"><h2>${esc(versionName)}</h2><div class="spacer"></div>${ib('name','Edit name and notes','edit')}</div>
  <p class="small draftStatus">${dirty?'Unsaved changes':currentSave?'Saved · Version '+latest.revision:start.length?'Starting set by binding':'Select targets from this case'}${dirty?btn('reset','Reset','undo','link'):''}</p>
@@ -568,6 +573,7 @@ function inspect(i){
  <div class="flow">${cells}</div>
  <p class="small">Open any row to see the reported assay and source. A peptide response alone does not establish tumor recognition or killing.</p>
  ${evidenceSummary(r)}
+ ${host.targetLinks?.(r,i)||''}
  <div class="lit" id="lit"><div class="footerrow">${btn('lookup','Find published evidence','literature','link',`data-i="${i}"`)}</div></div>
  <div class="footerrow">${btn('toggle',shown(i)?'Remove from draft':'Add to draft',shown(i)?'removeBookmark':'addBookmark','btn',`data-i="${i}"`)}</div>`);
 }
