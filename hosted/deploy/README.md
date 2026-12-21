@@ -314,6 +314,12 @@ Rolling back the application is a change of image tag: set `HELIOS_IMAGE` in `pr
 previous commit and run `up -d` again. Take a backup first; a schema newer than the code makes
 `/readyz` fail rather than serve.
 
+For that to be possible, the previous image has to still exist on the machine, so build it from the
+previous package before replacing it and keep that archive. Two builds can be rolled back between when
+`python -m hosted.migrate status` reports the same number of steps for both; if the newer one added a
+step, going back needs the schema rolled back as well, with the data loss that implies. `rehearse.sh`
+with `HELIOS_PREVIOUS_IMAGE` set checks a given pair on a machine of your own before you need it.
+
 Rolling back a served model is one command and always available, including back to binding only:
 
 ```bash

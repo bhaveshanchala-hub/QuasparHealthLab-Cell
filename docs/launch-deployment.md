@@ -45,10 +45,12 @@ weights beyond the labelled synthetic demonstrator.
 One Linux machine with Docker and the compose plugin — 4 vCPU, 8 GB memory, 80 GB disk is the tested
 proposal — ports 80 and 443 reachable, and one DNS record for the application's name pointing at it.
 
-Unpack the archive into an empty directory on the machine, then set the three public facts once:
+Unpack the archive into an empty directory on the machine, then set the three public facts once. The image
+name is read from the package's own `VERSION`, so it always names the commit the package was built from
+and cannot fall behind the archive in your hands:
 
 ```bash
-export APP_HOST=app.helioslab.bio OPERATOR="Helios Lab" CONTACT=studio@helioslab.bio IMAGE=helios-hosted:9f9ea91df8f2
+export APP_HOST=app.helioslab.bio OPERATOR="Helios Lab" CONTACT=studio@helioslab.bio IMAGE=helios-hosted:$(sed -n 2p VERSION | cut -c1-12)
 ```
 
 ```bash
@@ -103,11 +105,16 @@ node hosted/tests/browser_visitors.cjs "https://$APP_HOST"
 ## Roll back
 
 This version adds no database migration, so going back is an image change. Keep the previous image on the
-machine under its own name; the database, its volume and `production.env` are untouched:
+machine under its own name — build it from the previous package before you replace it, and keep that
+archive — then name it; the database, its volume and `production.env` are untouched:
 
 ```bash
-sed -i "s|^HELIOS_IMAGE=.*|HELIOS_IMAGE=helios-hosted:PREVIOUS|" production.env && docker compose --env-file production.env -f compose.yml --profile edge up -d --wait
+sed -i "s|^HELIOS_IMAGE=.*|HELIOS_IMAGE=helios-hosted:PREVIOUS_COMMIT|" production.env && docker compose --env-file production.env -f compose.yml --profile edge up -d --wait
 ```
+
+`PREVIOUS_COMMIT` is the first twelve characters of the commit in the previous package's `VERSION`. Rolling
+back only works between builds whose migrations match; `OPERATIONS.md` says how to tell, and the rehearsal
+below checks it for a given pair.
 
 To take the application off the internet at once while keeping its data, stop the proxy:
 

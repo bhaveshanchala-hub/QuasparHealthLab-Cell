@@ -8,6 +8,9 @@
 #   KEEP=1 sh rehearse.sh     leave it running at https://localhost for a look
 #   sh rehearse.sh down       stop and remove a kept rehearsal
 #
+# The roll back needs a second, earlier build to go back to. Name it in HELIOS_PREVIOUS_IMAGE; without one
+# that step is skipped and reported as skipped, because rolling back onto this same build proves nothing.
+#
 # Needs Docker with the compose plugin, ports 80 and 443 free, and Python 3.12 with httpx.
 # Behind an inspecting proxy: HELIOS_EXTRA_CA=/path/to/ca.crt and HELIOS_BUILD_ARGS="--build-arg ...".
 set -eu
@@ -121,13 +124,58 @@ ready || { echo "not ready after a restart"; status=1; finish; }
 say "restart: healthy and ready again"
 
 # 5. Roll back, as the README gives it: name another image and start the application and worker on it.
-#    The package holds one version, so the rehearsal rolls back to the same image under a second name.
-docker tag "$image" helios-hosted:rehearsal-previous
-sed -i "s|^HELIOS_IMAGE=.*|HELIOS_IMAGE=helios-hosted:rehearsal-previous|" "$work/production.env"
-compose up -d --wait app worker >/dev/null || { status=1; finish; }
-running=$(compose ps --format '{{.Image}}' app | head -1)
-[ "$running" = "helios-hosted:rehearsal-previous" ] || { echo "the application is not on the rolled-back image: $running"; status=1; finish; }
-ready || { echo "not ready after rolling back"; status=1; finish; }
-docker rmi helios-hosted:rehearsal-previous >/dev/null 2>&1 || true
-say "roll back by image name: healthy and ready, database untouched"
+#    HELIOS_PREVIOUS_IMAGE must name an image built from an EARLIER commit of this application, already on
+#    the machine. The package holds one version, so without that name there is nothing to roll back to and
+#    this step is skipped and said to be skipped. Tagging this version twice and starting it again proves
+#    nothing about going back, so the rehearsal no longer does it.
+previous=${HELIOS_PREVIOUS_IMAGE:-}
+if [ -z "$previous" ]; then
+  say "SKIPPED roll back: set HELIOS_PREVIOUS_IMAGE to an image built from an earlier commit to rehearse it"
+  say "NOT REHEARSED: going back to a previous version"
+  finish
+fi
+docker image inspect "$previous" >/dev/null 2>&1 || { echo "no such image: $previous"; status=1; finish; }
+was=$(docker image inspect -f '{{.Id}}' "$previous")
+now=$(docker image inspect -f '{{.Id}}' "$image")
+[ "$was" != "$now" ] || { echo "HELIOS_PREVIOUS_IMAGE is this same build ($now). Name an earlier one."; status=1; finish; }
+say "rolling back from $image ($now) to $previous ($was)"
+
+# A record the application itself wrote, to be read back on the previous version and again on this one.
+marker="rehearsal-marker-$(date +%s)-$$"
+compose run --rm ops python -m hosted.cli end-sessions --by "rehearsal" --reason "$marker" >/dev/null \
+  || { echo "the application would not write a record before the roll back"; status=1; finish; }
+kept() {
+  n=$(compose exec -T db psql -U postgres -d helios -tAc \
+      "select count(*) from core.audit where detail->>'reason' = '$marker'" 2>/dev/null | tr -d '[:space:]')
+  [ "$n" = 1 ] || { echo "the record written before the roll back is $n rows, not 1 ($1)"; return 1; }
+  say "the record written before the roll back is still there ($1)"
+}
+kept "on this build" || { status=1; finish; }
+
+rehearse_on() {   # $1 image, $2 what to call it
+  sed -i "s|^HELIOS_IMAGE=.*|HELIOS_IMAGE=$1|" "$work/production.env"
+  compose up -d --wait app worker >/dev/null || return 1
+  running=$(compose ps --format '{{.Image}}' app | head -1)
+  # Some engines report the image with a registry prefix ("localhost/" and the like); the name must end in ours.
+  case "$running" in *"$1") ;; *) echo "the application is not on the $2 image: $running"; return 1 ;; esac
+  ready || { echo "the $2 image did not become ready behind the proxy"; return 1; }
+  container=$(compose ps -q app | head -1)
+  if docker inspect -f '{{if .Config.Healthcheck}}yes{{end}}' "$container" | grep -q yes; then
+    tries=0
+    until [ "$(docker inspect -f '{{.State.Health.Status}}' "$container")" = healthy ]; do
+      tries=$((tries + 1)); [ "$tries" -lt 60 ] || { echo "the $2 image's own health check never passed"; return 1; }
+      sleep 1
+    done
+    say "the $2 image's own health check passes"
+  else
+    say "NOT CHECKED on this engine: the $2 image's own HEALTHCHECK (the engine reports none)"
+  fi
+  kept "on the $2 build" || return 1
+  (cd "$here/check" && "$py" -m hosted.deploy.smoke --public https://localhost --ca "$work/root.crt" >/dev/null) \
+    || { echo "the public check failed on the $2 image"; return 1; }
+  say "$2 image $1: started, ready, data preserved, public check held"
+}
+rehearse_on "$previous" "rolled-back" || { status=1; finish; }
+rehearse_on "$image" "candidate" || { status=1; finish; }
+say "roll back to a genuinely earlier build and back again: both started, both ready, the record survived both"
 finish
