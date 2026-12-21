@@ -275,12 +275,28 @@ const stop = async () => {
     assert.deepEqual(stored, {local: 0, session: 0}, 'nothing is kept in browser storage');
     ok('no request, cookie or stored value came out of opening, comparing and exporting a case');
 
-    // ---- 14. the project file, saved and reopened --------------------------------------------------------
+    // ---- 14. the project file -----------------------------------------------------------------------
+    // A draft belongs to the revision it was built on, so the second revision is given one of its own:
+    // a researcher who reopens this project should find the draft they were last looking at.
+    const alsoKept = [mine[1].candidate_id, mine[4].candidate_id];
+    const already = await draft();
+    for (const id of alsoKept)
+      if (!already.some(t => t.includes(id)))
+        await p.locator(`.trow:has-text("${id}") [data-act=toggle]`).first().click();
+    await p.locator('[data-act=save]').click();
+    const savedDraft = (await draft()).sort();
     const project = await grab(act('saveProject'));
     assert.ok(project.name.endsWith('.helios.json'));
     const body = JSON.parse(project.text);
     assert.equal(body.format, 'helios-studio-project/1');
-    assert.ok(JSON.stringify(body).includes(TAG), 'the project holds the records that were opened');
+    const written = JSON.stringify(body);
+    assert.ok(written.includes(TAG), 'the project holds the records that were opened');
+    assert.equal(body.cases.length, 1, 'one case was open, so the project holds one');
+    assert.equal(body.cases[0].revisions.length, 2, 'both revisions of that case are in the file');
+    assert.deepEqual(body.cases[0].revisions.map(r => r.drafts.length), [1, 1],
+                     'each revision keeps the draft that was saved on it');
+    assert.ok(written.includes('registry.csv') && written.includes('registry-corrected.csv'),
+              'both source files are named in the file');
     ok('the project file is written by the browser, not the server', project.name);
 
     // ---- 15-16. clearing the workspace, and what does not come back ----------------------------------------
@@ -296,6 +312,43 @@ const stop = async () => {
     assert.ok(!(await p.innerText('body')).includes(TAG), 'going back does not bring it back either');
     await shot('10-cleared');
     ok('clearing the workspace leaves nothing that a reload or Back can bring back');
+
+    // ---- 17. that project reopened through the application, not read here -------------------------------------
+    // The file is handed back the way a researcher hands it back: Open a project, the browser's own file
+    // chooser, an empty workspace. Nothing on the page can come from anywhere but the file.
+    await p.goto(origin + '/', {waitUntil: 'load'});
+    await p.waitForFunction(() => window.HELIOS_HOST && window.HELIOS_HOST.engineReady, null, {timeout: 180000});
+    assert.equal(await p.locator('#cases .historyItem').count(), 0, 'the workspace is empty before reopening');
+    const chooser = p.waitForEvent('filechooser');
+    await act('openProject');
+    await (await chooser).setFiles(give(project.text, project.name));
+    await p.locator('#cases .historyItem').first().waitFor({timeout: 180000});
+    await p.locator('#cases .historyItem').first().click();
+    await p.locator('#case:not([hidden]) .trow').first().waitFor();
+    assert.equal(await p.locator('.trow').count(), mine.length, 'every record of the case came back');
+    const back = await p.locator('.trow').evaluateAll(rows => rows.map(r => r.innerText.split('\n')[0].trim()));
+    assert.deepEqual([...back].sort(), mine.map(r => r.candidate_id).sort(), 'and they are the file\'s own');
+    assert.match(await p.innerText('#case'), new RegExp('PT-' + TAG), 'under the researcher\'s own case code');
+    assert.deepEqual((await draft()).sort(), savedDraft, 'the saved draft came back as it was saved');
+    await p.locator('.trow').first().click();                    // the source of a value, after the round trip
+    await dialog().waitFor();
+    const reopenedDetail = await dialog().innerText();
+    assert.match(reopenedDetail, /registry(-corrected)?\.csv/, 'a value still names the file it came from');
+    assert.match(reopenedDetail, /row \d+/i, 'and the row inside it');
+    await act('close');
+    await act('whatChanged');                                    // the comparison, over the reopened revisions
+    await dialog().waitFor();
+    const reopenedChange = await dialog().innerText();
+    assert.match(reopenedChange, new RegExp(movedTarget), 'the correction is still the one that was made');
+    assert.match(reopenedChange, /registry\.csv/);
+    assert.match(reopenedChange, /registry-corrected\.csv/);
+    await shot('10b-reopened');
+    await act('close');
+    ok('the saved project is reopened through the file picker with every record, draft, revision, '
+       + 'comparison and source intact', mine.length + ' records, 2 revisions, draft of ' + savedDraft.length);
+    await act('clearWorkspace');
+    await p.locator('#starters').waitFor();
+    await p.waitForFunction(() => window.HELIOS_HOST && window.HELIOS_HOST.engineReady, null, {timeout: 180000});
 
     // ---- the same work with the network disconnected ---------------------------------------------------------
     await p.goto(origin + '/', {waitUntil: 'load'});

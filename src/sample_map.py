@@ -634,16 +634,25 @@ def _revision_card(doc):
                         ("targets", len(doc["targets"])), ("sources", [s["name"] for s in doc["sources"]])])
 
 
-def changes(before, after, ids, modality):
+def changes(before, after, ids, modality, limit=MAX_DRAFT):
     """Compare two evidence revisions for one fixed selection and one measurement.
 
     Records are matched on their full target ID and specimen code and on nothing else. A specimen's call
     is worked out separately in each revision with the same rule, so a total that stays the same cannot
-    hide two calls that moved in opposite directions."""
+    hide two calls that moved in opposite directions.
+
+    ``limit`` is how many targets may be held fixed. A vaccine draft in a Sample Map is at most three
+    picks, which is the default. A draft in a case is not limited that way: a researcher may keep every
+    target of the case in one draft, and the comparison then holds all of them fixed, so the case passes
+    ``limit=None``. Either way each target is still checked, once, against the records of both
+    revisions."""
     known = set(before["cells"]) | set(after["cells"])
-    if (not isinstance(ids, list) or len(ids) > MAX_DRAFT or len(set(ids)) != len(ids)
+    if limit is None:
+        limit = len(known)
+    if (not isinstance(ids, list) or len(ids) > limit or len(set(ids)) != len(ids)
             or any(not isinstance(i, str) or i not in known for i in ids)):
-        raise MapError("Choose up to three targets from these revisions to hold fixed, each at most once.")
+        raise MapError("Choose up to %s targets from these revisions to hold fixed, each at most once."
+                       % ("three" if limit == MAX_DRAFT else limit))
     reasons = [] if before["map_id"] == after["map_id"] else _incomparable(before, after)
     out = OrderedDict([
         ("comparison", "What changed?"), ("data", data_of(after)), ("data_label", DATA_LABELS[data_of(after)]),

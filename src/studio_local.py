@@ -353,7 +353,10 @@ class Kernel:
         before, after = self._document(key, first), self._document(key, second)
         ids = payload.get("ids", [])
         out = OrderedDict([("key", key), ("from", first), ("to", second), ("selection", ids)])
-        out["measurements"] = [smap.changes(before, after, ids, m) for m in range(len(smap.FIELDS))]
+        # A draft in a case may hold any of its targets, so the comparison holds all of them fixed
+        # rather than the three a Sample Map's vaccine draft is limited to.
+        out["measurements"] = [smap.changes(before, after, ids, m, limit=None)
+                               for m in range(len(smap.FIELDS))]
         out["states"], out["change_kinds"] = smap.STATES, smap.CHANGE_KINDS
         # Values that are not yes/no calls: binding, expression, units and HLA labels.
         rows = [{r["id"]: r for r in studio_drafts.load(self.shelf.case(key, n)[0])["rows"]} for n in (first, second)]

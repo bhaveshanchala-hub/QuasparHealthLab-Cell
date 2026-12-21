@@ -448,6 +448,31 @@ class ChangeTests(KernelCase):
         self.assertTrue(same["identical"])
         self.assertEqual(same["records_changed"], 0)
 
+    def test_a_draft_of_every_target_in_the_case_can_still_be_compared(self):
+        """A draft in a case is not limited to three picks, so the comparison must not be either.
+
+        Reproduces: a researcher who kept four targets in one draft, saved the project and opened it
+        again was refused with "Choose up to three targets" and could not see what changed at all.
+        """
+        head, body = rows_of(registry())
+        body[0] = body[0].replace(",yes,yes,I,", ",yes,no,I,")
+        self.revise(body)
+        every = [cid for cid, *_ in ROWS]
+        self.assertGreater(len(every), 3, "this case should hold more targets than a vaccine draft may")
+        result = self.changes(ids=every)
+        self.assertEqual(result["selection"], every)
+        self.assertEqual(result["measurements"][0]["selection"], every)
+        self.assertTrue(all(r["in_selection"] for r in result["measurements"][0]["records"]))
+
+    def test_a_selection_is_still_checked_target_by_target(self):
+        head, body = rows_of(registry())
+        body[0] = body[0].replace(",yes,yes,I,", ",yes,no,I,")
+        self.revise(body)
+        for bad in (["LB-0041", "LB-0041"], ["LB-9999"], ["LB-0041", 3], "LB-0041"):
+            out = self.refused("POST", f"/api/vaccine-cases/{self.key}/changes",
+                               {"ids": bad, "from": 1, "to": 2})
+            self.assertIn("at most once", out["error"], f"{bad!r} was accepted")
+
 
 class RandomTests(KernelCase):
     """Datasets this test invents, checked against the counting rule written out again here.

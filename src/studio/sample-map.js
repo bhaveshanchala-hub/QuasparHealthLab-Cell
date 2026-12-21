@@ -74,6 +74,7 @@ const lastSaved=()=>doc.drafts.at(-1);
 const dirty=()=>{const s=lastSaved();return !s||s.modality!==mode||s.baseline.join()!==base.join()||s.draft.join()!==draft.join()};
 function install(view){
  doc=view;filter=false;$('search').value='';against=null;changeResult=null;changeKey='';
+ $('search').disabled=false;$('filter').disabled=false;
  $('empty').hidden=true;$('columns-wrap').hidden=false;$('modes').hidden=false;$('export').disabled=false;
  $('data-tag').textContent=doc.data==='research'?'Research records':'Synthetic';
  $('data-tag').classList.toggle('research',doc.data==='research');
@@ -104,6 +105,9 @@ function renderAll(){
  matrix();panel();
 }
 function matrix(){
+ // Nothing is drawn while no map is open. The search box and the draft filter are disabled then, but a
+ // keystroke that arrives first, or one in a workspace whose map was just cleared, must not throw.
+ if(!doc)return;
  const term=$('search').value.trim().toLowerCase();
  const visible=doc.targets.map(t=>t.id).filter(id=>(!filter||draft.includes(id))&&id.toLowerCase().includes(term));
  $('amount').textContent=visible.length;
@@ -338,8 +342,76 @@ $('maps').onclick=()=>act(async()=>{
 });
 // Researcher records are never accepted as one table of several specimens: a reviewer states, case by case,
 // which targets are the same and that the measurements are comparable. The dialog below offers only that.
+// The review a map needs is written here, in the page, rather than by hand in a JSON file. The form asks
+// for exactly what the engine requires and for nothing it does not: the case label, the shared time point,
+// the molecular identity of every target, which candidate of each case is that target, and the reviewer's
+// name, date and confirmation. Nothing is weakened: the engine validates the result as it always did, and
+// a crosswalk reviewed somewhere else can still be attached as a file below.
+const FORM_LIMIT=60;                      // beyond this many targets a form is slower than an editor
+async function crosswalkForm(){
+ const t=await api('/crosswalk-template');
+ const rows=t.records,targets=t.targets;
+ if(!rows.length){$('cw-form').innerHTML='<p>No case is open in Studio yet. Open each specimen as its own case first.</p>';return}
+ const stored=rows.find(r=>r.time_point)||null;
+ const many=targets.length>FORM_LIMIT;
+ const member=(t,r)=>t.members[r.case_id];
+ $('cw-form').innerHTML=
+  '<p>'+esc(rows.length===1?'One case is open. A one-specimen map still needs the review below.'
+   :rows.length+' cases are open. Confirm below that they are the same case, at the same time point, and which candidates are the same target.')+'</p>'+
+  '<label>Case label<input id="cw-label" type="text" autocomplete="off" placeholder="A short code for this case, e.g. CASE-01" maxlength="64"></label>'+
+  '<label>Time point of every specimen'+(stored?' · the open cases state <b>'+esc(stored.time_point)+'</b>':'')+
+   '<input id="cw-time" type="text" autocomplete="off" maxlength="64" value="'+esc(stored?stored.time_point:'')+'"'+(stored?' readonly':' placeholder="e.g. pre-vaccine"')+'></label>'+
+  '<dl>'+rows.map(r=>'<dt>'+esc(r.specimen)+'</dt><dd>'+esc(r.patient)+'<small>'+esc(r.case_id)+
+   ' · evidence revision '+esc(r.revision)+'</small></dd>').join('')+'</dl>'+
+  (new Set(rows.map(r=>r.patient)).size>1
+   ?'<label><input type="checkbox" id="cw-same"> A reviewer confirmed these specimens are the same case, although their patient codes differ.</label>'
+   :'')+
+  '<h3>Targets</h3>'+
+  (many?'<p>This case holds '+targets.length+' targets. A form of that length is slower than an editor: download the template below and complete it instead.</p>'
+   :'<p>Write what each target is. A matching identifier is not evidence that two records describe the same target, so a target with no identity is refused. Untick a candidate that is not the same target.</p>'+
+    '<div class="cwlist">'+targets.map((t,i)=>
+     '<div class="cwrow"><b>'+esc(short(t.target))+'</b>'+
+      '<label>What this target is<input type="text" data-identity="'+i+'" autocomplete="off" maxlength="120" placeholder="e.g. KRAS G12D 9-mer"></label>'+
+      '<label>Presented on<input type="text" data-presentation="'+i+'" autocomplete="off" maxlength="64" value="'+esc(t.presentation||'')+'"></label>'+
+      '<div class="cwmembers">'+rows.filter(r=>member(t,r)!==undefined).map(r=>
+       '<label><input type="checkbox" checked data-member="'+i+'" data-case="'+esc(r.case_id)+'"> '+esc(r.specimen)+' · '+esc(short(member(t,r)))+'</label>').join('')+'</div></div>').join('')+'</div>')+
+  '<h3>Review</h3>'+
+  '<label>Reviewer<input id="cw-by" type="text" autocomplete="off" maxlength="64" placeholder="The reviewer\'s own code, not a patient code"></label>'+
+  '<label>Reviewed on<input id="cw-on" type="date" value="'+new Date().toISOString().slice(0,10)+'"></label>'+
+  '<label><input type="checkbox" id="cw-ok"> The reviewer confirms the case identity, the identity of every target, the time point and the assays.</label>'+
+  '<p role="alert" id="cw-err"></p>'+
+  '<button class="violet" id="cw-link"'+(many?' disabled':'')+'>'+icon('link',15)+'Link reviewed cases</button>';
+ const button=$('cw-link');
+ if(!button)return;
+ button.onclick=async()=>{
+   try{
+     const picked=targets.map((t,i)=>{
+       const members={};
+       for(const box of $('cw-form').querySelectorAll('[data-member="'+i+'"]'))
+         if(box.checked)members[box.dataset.case]=member(t,rows.find(r=>r.case_id===box.dataset.case));
+       return Object.assign({},t,{identity:$('cw-form').querySelector('[data-identity="'+i+'"]').value.trim(),
+                                  presentation:$('cw-form').querySelector('[data-presentation="'+i+'"]').value.trim(),
+                                  members});
+     }).filter(t=>Object.keys(t.members).length);
+     if(!picked.length)throw Error('Keep at least one candidate in one target.');
+     const time=$('cw-time').value.trim();
+     const crosswalk=Object.assign({},t,{
+       case:{label:$('cw-label').value.trim(),same_case_reviewed:!!$('cw-same')?.checked},
+       records:rows.map(r=>Object.assign({},r,{time_point:r.time_point||time})),
+       targets:picked,
+       review:{reviewer:$('cw-by').value.trim(),reviewed_on:$('cw-on').value,
+               confirms_identity_time_point_and_assays:!!$('cw-ok').checked}});
+     button.disabled=true;
+     const made=await api('/link',{crosswalk});
+     if(button!==$('cw-link'))return;
+     install(made);$('dialog').close();
+   }catch(err){if(button===$('cw-link'))$('cw-err').textContent=err.message+' Nothing was changed.'}
+   finally{button.disabled=false}
+ };
+}
 function linkResearch(){
- dialog('Link reviewed cases','<p>The Sample Map compares specimens only when a reviewer has stated that they belong together. Each specimen is a case you opened in Studio. Matching labels alone are never treated as the same target.</p><ol><li>Open each specimen as its own case in Studio.</li><li>Download the crosswalk template. It lists the open cases and their current evidence revisions.</li><li>A reviewer completes it: same patient, same targets, HLA label, time point, assay and units.</li><li>Attach the reviewed crosswalk here.</li></ol><button class="border" id="get-crosswalk">'+icon('down')+' Download crosswalk template</button><label>Reviewed crosswalk (JSON)<input id="crosswalk" type="file" accept=".json,application/json"></label><p role="alert" id="link-err"></p><button class="violet" id="link-btn">Link reviewed cases</button><p>One specimen needs no crosswalk: a crosswalk naming a single case opens it as a one-specimen map.</p>');
+ dialog('Link reviewed cases','<p>The Sample Map compares specimens only when a reviewer has stated that they belong together. Each specimen is a case you opened in Studio. Matching labels alone are never treated as the same target.</p><div id="cw-form"><p>Reading the open cases…</p></div><h3>Or attach a crosswalk reviewed elsewhere</h3><p>A reviewer who completed the template in an editor can attach it here instead. It is checked in exactly the same way.</p><button class="border" id="get-crosswalk">'+icon('down')+' Download crosswalk template</button><label>Reviewed crosswalk (JSON)<input id="crosswalk" type="file" accept=".json,application/json"></label><p role="alert" id="link-err"></p><button class="border" id="link-btn">Link from a file</button><p>One specimen needs no crosswalk of several cases: a review naming a single case opens it as a one-specimen map.</p>');
+ crosswalkForm().catch(err=>{const box=$('cw-form');if(box)box.innerHTML='<p role="alert">'+esc(err.message)+'</p>'});
  $('get-crosswalk').onclick=()=>act(async()=>download('Helios-crosswalk.json',JSON.stringify(await api('/crosswalk-template'),null,1),'application/json'));
  const link=$('link-btn');
  link.onclick=async()=>{
@@ -412,7 +484,7 @@ function forget(){
  for(const id of ['matrix','columns','key','modes','views','picks','comparison','changes','empty'])
   $(id).innerHTML='';
  for(const id of ['case-label','data-tag','amount','hint','notice'])$(id).textContent='';
- $('search').value='';
+ $('search').value='';$('search').disabled=true;$('filter').disabled=true;
  $('swap').innerHTML='';$('jump').textContent='';$('save').innerHTML='';
  $('save').disabled=true;$('reference').disabled=true;$('panel-end').hidden=true;
  $('matrix').parentElement.style.minWidth='';

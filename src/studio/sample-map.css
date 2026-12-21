@@ -112,6 +112,15 @@ code{font-size:12px;overflow-wrap:anywhere}dialog label{display:block;font-size:
 #dialog-body #err{color:#a33426}#dialog-body .text{color:var(--dvio);font-size:14px}
 #dialog-body input[type=file]{width:100%;font-size:13px;margin-top:6px;border:1px dashed #ccc9db;border-radius:8px;padding:13px}
 #dialog-body input[type=checkbox]{accent-color:var(--vio)}
+/* The reviewed crosswalk, written in the page instead of by hand in a JSON file. */
+#dialog-body input[type=text],#dialog-body input[type=date]{width:100%;font-size:14px;margin-top:5px;border:1px solid #d9d7e6;border-radius:8px;padding:9px 11px;color:var(--fg);background:#fff}
+#dialog-body input[readonly]{background:#f6f5fa;color:var(--sub)}
+.cwlist{margin:10px 0;display:flex;flex-direction:column;gap:11px}
+.cwrow{border:1px solid var(--line);border-radius:12px;padding:11px 13px 13px}
+.cwrow>b{font-size:13.5px;overflow-wrap:anywhere}
+.cwrow label{margin-top:9px}
+.cwmembers{margin-top:9px;display:flex;flex-direction:column;gap:2px}
+.cwmembers label{margin-top:0;color:var(--sub)}
 @media(max-width:1130px){.mast{display:block;padding-top:34px;padding-bottom:22px}.mode{width:fit-content;margin-top:22px}.columns{gap:19px}.matrix,.panel{padding:16px}.find{width:115px}.heading h2{font-size:18px}.key{gap:9px 13px}}
 @media(max-width:930px){.shell{width:min(94%,780px)}.columns{display:flex;flex-direction:column}.matrix,.panel{width:100%}.panel,#picks{min-width:0}.panel{padding:20px 24px}.panel .heading{margin-bottom:8px}.score{margin-top:15px;padding-top:15px}.compare{grid-template-columns:1fr 24% 6% 24%}.panel-end{margin-top:14px}.trail{display:none}}
 @media(max-width:620px){.shell{width:92%}.nav .shell{height:62px;gap:7px}.nav button{font-size:12px;gap:5px;min-height:34px;padding:0 9px}.nav button svg{width:15px}.ext,#help span{display:none}.nav #help{padding:0 4px}#brand{font-size:20px;gap:5px}#brand svg{width:24px}.mast{padding:23px 0 15px}.lead{font-size:14px}.mode{width:100%;margin-top:17px}.mode button{padding:9px 3px;flex:1;font-size:12px}.mode svg{display:none}.matrix{padding:14px 9px}.heading{flex-wrap:wrap;gap:5px;margin:2px 1px 13px}.matrix .heading .find{order:4;flex-basis:100%;width:100%;max-width:none;margin-top:6px}.target{padding:3px;gap:5px;font-size:12px}.box{width:15px;height:15px;border-radius:4px}.tile{min-height:36px;font-size:14px;border-radius:7px}.tile svg{width:15px}.scroll td,.scroll th{padding:2px 2px;height:38px}.scroll thead th{font-size:11px;padding-bottom:7px;height:31px}.scroll th:first-child{width:24%}.panel{padding:18px}.key{font-size:11.5px;gap:6px 9px;margin:14px 0 8px}.hint{font-size:12px}.end{flex-direction:column;align-items:flex-start;font-size:12px}.end button{padding-left:0}.nav .spacer{min-width:0}.tagrow{font-size:12px}#case-label{overflow-wrap:anywhere}.matrix .heading h2{font-size:17px}.panel-end{gap:5px}}

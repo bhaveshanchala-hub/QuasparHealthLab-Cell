@@ -65,6 +65,15 @@ function lock(){
  const meta=document.createElement('meta');meta.httpEquiv='Content-Security-Policy';meta.content="connect-src 'none'";
  document.head.append(meta);H.locked=true;
 }
+// The rule is not taken on trust. The page asks the browser once for one of its own public, data-free
+// files and requires the request not to go through. A browser that lets it through is not applying the
+// rule, and this page will not open research records in it. The worker makes the same check for itself.
+async function proveLock(){
+ try{await fetch(base+'manifest.json',{cache:'no-store'});return ''}
+ catch(e){return 'the browser refused the page its own file ('+(e&&e.name||'blocked')+')'}
+}
+const NO_RULE='This browser did not apply the rule that keeps your files inside this tab, so Helios will '+
+ 'not open research records here. Update the browser, or use the desktop application.';
 function spawn(){
  const {manifest,files}=bundle;
  if(!blobURL)blobURL=URL.createObjectURL(new Blob(manifest.worker.flatMap(n=>[files[n],'\n;\n']),{type:'text/javascript'}));
@@ -74,7 +83,9 @@ function spawn(){
   worker.onerror=e=>{H.engineError=e.message;reject(new Error('The research engine could not start in this browser.'));e.preventDefault?.()};
   worker.onmessage=e=>{
    const m=e.data;
-   if(m.event==='ready'){H.engineMs=m.ms;H.workerLocked=m.locked;resolve()}
+   if(m.event==='ready'){H.engineMs=m.ms;H.workerLocked=m.locked;
+    if(!m.locked){H.engineError=NO_RULE;reject(new Error(NO_RULE));return}
+    resolve()}
    else if(m.event==='failed'){H.engineError=m.message;reject(new Error('The research engine could not start in this browser.'))}
    else if(m.event==='literature')literature=m.ok?'ready':'unavailable';
    else if(m.id){const done=waiting.get(m.id);waiting.delete(m.id);done?.(m.text)}
@@ -89,6 +100,8 @@ async function boot(){
   // The Sample Map page is loaded now, while loading is still allowed; it then talks only to this page.
   await new Promise(done=>{const f=q('mapFrame');f.onload=done;f.onerror=done;f.src=base+'sample-map.html'});
   lock();
+  H.lockProof=await proveLock();
+  if(!H.lockProof){H.engineError=NO_RULE;throw new Error(NO_RULE)}
   progress('Starting the research engine…',1);
   await spawn();
   q('engine').classList.add('ready');progress('Ready to open files.');
