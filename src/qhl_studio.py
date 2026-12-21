@@ -23,6 +23,61 @@ CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,62}[A-Za-z0-9_-]|[A-Za-z0-9]")
 UNSUPPORTED = ("Use coded candidate CSV or JSON only. Remove raw sequences, clinical "
                "data and post-vaccination outcomes before importing.")
 
+# ---------------------------------------------------------------------------------------------------
+# Where the records came from
+# ---------------------------------------------------------------------------------------------------
+# Three answers, and they are kept apart on purpose. RESEARCH is a researcher's own records. SYNTHETIC is
+# an invented example that demonstrates the application. UNKNOWN is a case restored from a project saved
+# before Helios recorded the answer: it is not research, because nobody ever said it was.
+ORIGIN_RESEARCH, ORIGIN_SYNTHETIC, ORIGIN_UNKNOWN = "research", "synthetic", "unknown"
+ORIGINS = (ORIGIN_RESEARCH, ORIGIN_SYNTHETIC, ORIGIN_UNKNOWN)
+DECLARED_ORIGINS = (ORIGIN_RESEARCH, ORIGIN_SYNTHETIC)
+# The marker the shipped examples carry on their case, specimen and target codes. Finding it NEVER makes a
+# case synthetic: a researcher may use any codes they like, and an example may be renamed. It only decides
+# whether an undeclared import is believable enough to open, so that an example is never opened by
+# accident as somebody's research. Origin itself comes from what the researcher declared.
+EXAMPLE_CODE = re.compile(r"(?i)synthetic(?:[-_].*)?")
+EXAMPLE_REFUSAL = ("These files carry example codes ({codes}), so they look like one of the invented "
+                   "examples rather than your own records. Open them with Try the example to keep them "
+                   "apart from your research, or correct the codes if these are your own records.")
+ORIGIN_BASIS = {
+    ORIGIN_RESEARCH: "You opened these files as your own research records, and no example codes were "
+                     "found in them.",
+    ORIGIN_SYNTHETIC: "You opened these files as an example, and they carry the example codes {codes}.",
+    ORIGIN_UNKNOWN: "Not recorded. This case was restored from a project saved before Helios recorded "
+                    "where a case's records came from, so it is kept apart from both.",
+}
+
+
+def example_codes(values):
+    """The (field, code) pairs among ``values`` that carry the example marker, in the order given."""
+    out = []
+    for field, code in values:
+        if isinstance(code, str) and EXAMPLE_CODE.fullmatch(code.strip()):
+            out.append((field, code.strip()))
+    return out
+
+
+def origin_basis(origin, marks=()):
+    """How the origin of one case was established, in the words a researcher reads next to it."""
+    if origin == ORIGIN_SYNTHETIC:
+        codes = ", ".join(sorted({c for _, c in marks}))[:200]
+        return (ORIGIN_BASIS[ORIGIN_SYNTHETIC].format(codes=codes) if codes else
+                "You opened these files as an example. They carry no example codes of their own, so that "
+                "declaration is the only record of where they came from.")
+    return ORIGIN_BASIS.get(origin or ORIGIN_UNKNOWN, ORIGIN_BASIS[ORIGIN_UNKNOWN])
+
+
+def declared_origin(payload):
+    """The origin one import declares: the explicit mode, or the import form's older synthetic flag."""
+    origin = payload.get("data_origin", payload.get("origin"))
+    if origin is None:
+        return ORIGIN_SYNTHETIC if payload.get("synthetic") is True else None
+    if origin not in DECLARED_ORIGINS:
+        raise CaseError("Say whether these are your own research records or one of the examples. Helios "
+                        "records that origin with the case and does not accept any other answer.")
+    return origin
+
 
 def _text(value, field, limit=120):
     if value is None:
@@ -263,16 +318,25 @@ def ingest(store, payload):
     mode = payload.get("study_mode", "blinded")
     if mode not in vc.STUDY_MODES:
         raise CaseError("Choose blinded or retrospective study mode.")
-    synthetic = payload.get("synthetic", False)
-    if not isinstance(synthetic, bool):
+    if not isinstance(payload.get("synthetic", False), bool):
         raise CaseError("The synthetic flag must be true or false.")
-    synthetic = synthetic or any(r["candidate_id"].upper().startswith("SYNTHETIC-")
-                                 for r in blocks["candidates"]["records"])
+    # Where these records came from. A caller that says nothing leaves it unrecorded rather than
+    # research: the desktop product has always had callers that never declared it, and claiming
+    # research on their behalf is the mistake this field exists to prevent.
+    origin = payload.get("_origin") if payload.get("_origin") in ORIGINS else declared_origin(payload)
+    marks = example_codes([("patient", ids["patient"]), ("specimen", ids["specimen"])] +
+                          [("candidate_id", r["candidate_id"]) for r in blocks["candidates"]["records"]])
+    if marks and origin in (None, ORIGIN_RESEARCH):
+        # Before this check the prefix silently marked the case synthetic, which let an example be
+        # opened as research and recorded as neither.
+        raise CaseError(EXAMPLE_REFUSAL.format(codes=", ".join(sorted({c for _, c in marks}))[:200]))
+    synthetic = origin == ORIGIN_SYNTHETIC
     with tempfile.TemporaryDirectory(dir=store.root) as tmp:
         staged = vc.VaccineCaseStore(tmp)
         case = staged.create(title=_text(payload.get("title"), "title") or ids["patient"],
                              tumour_type=_text(payload.get("tumour_type"), "tumour_type"),
-                             study_mode=mode, synthetic=synthetic,
+                             study_mode=mode, synthetic=synthetic, data_origin=origin,
+                             origin_basis=origin_basis(origin, marks),
                              source={"citation": ", ".join(names), "studio_files": names}, **ids)
         dest = store._case_dir(case.case_id)
         if dest.exists():

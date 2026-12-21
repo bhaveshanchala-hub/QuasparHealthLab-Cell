@@ -331,6 +331,12 @@ def inspect(files, mapping=None, declared=None):
             # specimens has been explained once, and "no specimen code was found" would contradict it.
             _issue(issues, f"No {label} code was found. Add a {key} column or enter the code before opening.",
                    field=key)
+    # Which codes carry the marker the shipped examples use. This never decides where the records came
+    # from - the researcher declares that - but it is shown before anything opens, and an undeclared
+    # import of files that carry it is refused rather than quietly treated as research.
+    marked = studio.example_codes(
+        [(key, code) for key in ("patient", "specimen") for code in case[key]] +
+        [("candidate_id", cid) for cid in registry])
     pending = [c for t in tables.values() for c in t["entry"]["columns"] if c["status"] in ("suggested", "unknown")]
     errors = [i for i in issues if i["level"] == "error"]
     if not errors and not pending:
@@ -341,7 +347,7 @@ def inspect(files, mapping=None, declared=None):
         except Exception as exc:  # CaseError, or anything unexpected: never open a case on a failed check
             _issue(issues, str(exc) if exc.__class__.__name__ == "CaseError" else
                    "These files could not be checked. Nothing was opened.")
-    return _result(shown, issues, case, where, registry, counts, supplied, tables, pending)
+    return _result(shown, issues, case, where, registry, counts, supplied, tables, pending, marked)
 
 
 def _check(table, tables, registry, case, where, counts, supplied, issues):
@@ -492,7 +498,8 @@ def _check(table, tables, registry, case, where, counts, supplied, issues):
                name, 1, "tumor_expression_units", "warning")
 
 
-def _result(shown, issues, case, where, registry=(), counts=None, supplied=None, tables=None, pending=()):
+def _result(shown, issues, case, where, registry=(), counts=None, supplied=None, tables=None, pending=(),
+            marked=()):
     errors = [i for i in issues if i["level"] == "error"]
     targets = len(registry)
     gaps = []
@@ -523,6 +530,7 @@ def _result(shown, issues, case, where, registry=(), counts=None, supplied=None,
         ("more_issues", max(0, len(issues) - MAX_ISSUES)),
         ("errors", len(errors)),
         ("warnings", len(issues) - len(errors)),
+        ("example_codes", [OrderedDict([("field", field), ("code", code)]) for field, code in marked]),
         ("where", where),
     ])
 

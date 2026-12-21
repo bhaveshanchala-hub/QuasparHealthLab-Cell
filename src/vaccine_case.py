@@ -205,6 +205,24 @@ def _norm_dr_cell(cell, assay_kind, time_point):
     ])
 
 
+def data_origin_of(meta):
+    """Where one case's records came from: "research", "synthetic" or "unknown".
+
+    A case that declared it carries the answer in its own metadata. The two cases this product opens by
+    itself answer for themselves: the demonstration case is synthetic, and a published example is real
+    research with a documented citation. Everything else is unknown - never read as a researcher's own
+    records, because nobody said so.
+    """
+    declared = (meta or {}).get("data_origin")
+    if declared in ("research", "synthetic", "unknown"):
+        return declared
+    if (meta or {}).get("origin") == "synthetic_demo" or (meta or {}).get("synthetic"):
+        return "synthetic"
+    if (meta or {}).get("origin") == "published_real":
+        return "research"
+    return "unknown"
+
+
 def _unknown_cell(assay_kind, reason, time_point=None):
     return OrderedDict([
         ("state", "unknown"), ("call", None), ("result", reason), ("assay", assay_kind),
@@ -493,6 +511,10 @@ def build_evidence_matrix(meta, dr_matrix, prepost=None, registry_ids=None):
         ("collection_time", meta.get("collection_time")),
         ("origin", meta.get("origin")),
         ("synthetic", bool(meta.get("synthetic"))),
+        # "research", "synthetic" or "unknown": the answer to where this case's records came from, and
+        # the words that say how it was established. A case that never declared one keeps "unknown".
+        ("data_origin", data_origin_of(meta)),
+        ("origin_basis", meta.get("origin_basis")),
         ("retrospective_reconstruction", bool(dr_matrix.get("retrospective_reconstruction"))),
         ("source", dr_matrix.get("source")),
         ("source_declared", bool(dr_matrix.get("source_declared"))),
@@ -2431,7 +2453,7 @@ class VaccineCaseStore:
 
     def create(self, title, patient, tumour_type="", specimen="", specimen_type="",
                collection_time="", description="", synthetic=False, source=None,
-               specimen_relationships=None, study_mode=None):
+               specimen_relationships=None, study_mode=None, data_origin=None, origin_basis=None):
         case_id = f"{'SYNTHETIC-' if synthetic else ''}{_slug(patient or title)}"
         if (self._case_dir(case_id) / "meta.json").exists():
             raise CaseError(f"a case for {case_id!r} already exists (one case history per patient)")
@@ -2442,6 +2464,9 @@ class VaccineCaseStore:
             ("description", description), ("tumour_type", tumour_type), ("specimen", specimen),
             ("specimen_type", specimen_type), ("collection_time", collection_time),
             ("origin", "coded"), ("synthetic", bool(synthetic)), ("source", source),
+            # Where the records came from, and how that was established. None means the caller never
+            # declared it; it is never read as a researcher's own records.
+            ("data_origin", data_origin), ("origin_basis", origin_basis),
             ("specimen_relationships", specimen_relationships or []),
             # Study mode is part of the evaluation design: retrospective (no blinding claim) or blinded
             # (outcomes hidden until the freeze). None here means 'not yet declared' (unspecified).

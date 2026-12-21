@@ -27,6 +27,15 @@ on:
       - "tests/browser_sample_map.cjs"
       - "tests/test_studio_local.py"
       - "tests/test_sample_map.py"
+      - "tests/test_studio_origin.py"
+      - "tests/test_processed_intake.py"
+      - "tests/test_processed_path.py"
+      - "tests/browser_processed.cjs"
+      - "tests/browser_processed_offline.cjs"
+      - "tests/test_processed_acceptance.py"
+      - "src/processed_intake.py"
+      - "tests/fixtures/processed/**"
+      - "tests/external/**"
       - ".github/workflows/workspace.yml"
   push:
     branches: [claude/helios-research-beta, claude/helios-studio-release]
@@ -79,6 +88,10 @@ jobs:
         run: |
           set -euo pipefail
           .venv/bin/python -I tests/test_studio_local.py
+          .venv/bin/python -I tests/test_studio_origin.py
+          .venv/bin/python -I tests/test_processed_intake.py
+          .venv/bin/python -I tests/test_processed_path.py
+          .venv/bin/python -I tests/test_processed_acceptance.py
           .venv/bin/python -I tests/test_sample_map.py
           .venv/bin/python -I tests/test_studio_drafts.py
           .venv/bin/python -I tests/test_brand.py
@@ -90,6 +103,21 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node tests/browser_workspace.cjs "$PWD/.venv/bin/python" 8931
+
+      # Processed exports dropped on Open my data: roles proposed from contents, the manifest built in
+      # the page, one case opened, the reconciliation record read back, and the CSV path unchanged.
+      - name: Processed results, confirmed and opened in a browser
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/browser_processed.cjs "$PWD/.venv/bin/python" 8938
+
+      # The same path from the packaged app: built, zipped, extracted into an empty folder and served
+      # by a static server, with every other origin refused — on a desktop screen with motion turned
+      # off and then on a phone, ending with a reload and a check that the browser stored nothing.
+      - name: The package, offline, on a desktop and a phone
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/browser_processed_offline.cjs "$PWD/.venv/bin/python" 8939
 
       - name: Several specimens, the reviewed mapping, and a project reopened
         env:

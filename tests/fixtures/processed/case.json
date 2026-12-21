@@ -1,0 +1,20 @@
+{
+  "patient": "SYNTHETIC-017",
+  "specimen": "BX-02",
+  "tumor_dna": "T17",
+  "normal_dna": "N17",
+  "normal_source": "blood_cell_dna",
+  "tumor_rna": "R17",
+  "primary_site": "Skin",
+  "biopsy_site": "Liver",
+  "time_point": "unknown",
+  "diagnosis": "unknown",
+  "context_source": "SYNTHETIC-PATH-01",
+  "build": "GRCh38",
+  "hla": ["HLA-A*02:01", "HLA-B*07:02"],
+  "predictor": "pVACseq",
+  "predictor_version": "example-7.1.7",
+  "binding_units": "nM",
+  "data_origin": "synthetic",
+  "confirmed": true
+}

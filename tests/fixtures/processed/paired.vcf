@@ -1,0 +1,12 @@
+##fileformat=VCFv4.3
+##reference=GRCh38
+##contig=<ID=7>
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	N17	T17
+7	710001	.	C	T	.	PASS	.	AD	50,0	25,16
+7	710002	.	C	T	.	PASS	.	AD	50,0	26,16
+7	710003	.	C	T	.	PASS	.	AD	50,0	27,16
+7	710004	.	C	T	.	PASS	.	AD	50,0	28,16
+7	710005	.	C	T	.	PASS	.	AD	50,0	29,16
+7	710006	.	C	T	.	PASS	.	AD	50,0	30,16
+7	710007	.	C	T	.	PASS	.	AD	50,0	31,16

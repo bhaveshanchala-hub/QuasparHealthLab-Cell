@@ -19,8 +19,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ("helios_biology helios_context helios_display_recognition helios_evidence helios_evidence2 "
-          "helios_evidence2_integrity qhl_studio sahin2026_retro sample_map studio_drafts studio_intake "
-          "studio_local studio_research vaccine_benchmark vaccine_case vaccine_feasibility").split()
+          "helios_evidence2_integrity processed_intake qhl_studio sahin2026_retro sample_map studio_drafts "
+          "studio_intake studio_local studio_research vaccine_benchmark vaccine_case "
+          "vaccine_feasibility").split()
 ENGINE_DATA = ("experiments/evidence-library-2/library.json",)
 RUNTIME = ("pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json",
            "numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl")

@@ -236,7 +236,8 @@ async function api(path,body){
  if(body!==undefined) Object.assign(options,{method:'POST',body:JSON.stringify(body),headers:{...options.headers,'Content-Type':'application/json'}});
  const r=await fetch(apiRoot+path,options);
  const obj=await r.json();
- if(!r.ok) throw Object.assign(new Error(obj.error||'Unable to open this case.'),{status:r.status,issues:obj.issues});
+ // The whole refusal, not only its words: a refusal can name what the researcher may do next.
+ if(!r.ok) throw Object.assign(new Error(obj.error||'Unable to open this case.'),{status:r.status,issues:obj.issues,detail:obj});
  return obj;
 }
 let timer;
@@ -279,7 +280,7 @@ function guide(){
  <h3>Optional evidence</h3><p>Use yes, no or a blank for <code>gene_expressed</code>, <code>displayed</code> and <code>peptide_ifn_gamma</code> (before vaccination). Leave missing measurements blank. Include <code>predicted_binding_nm</code> for binding order.</p>
  <details><summary>Direct evidence of tumor recognition</summary><p>Include <code>tumor_recognition</code> and its documented <code>tumor_recognition_source</code> only if the assay measured recognition of this patient’s tumor. Report the pre-vaccination call as yes or no. Leave both blank when unavailable.</p></details>
  <details><summary>Using multiple files</summary><p>Use candidates.csv with matching candidate IDs in features.csv, rna.csv, display.csv or tcell.csv. JSON equivalents work too. Put each measurement in one file only.</p></details>
- <p>Replace all sample rows in the template. IDs beginning with SYNTHETIC- mark the entire case as synthetic. Raw sequences, pathology images and clinical reports are unsupported. ${hasAdv()?'Use Advanced tools for post-vaccination outcomes.':'Measurements taken after vaccination are not read here; the installed application has a separate workflow for them.'}</p>
+ <p>Replace all sample rows in the template. A code is never taken as proof of where records came from: say whether a case holds your own research records or synthetic example data when you open it, and Helios records that answer. Files carrying the example codes are refused unless they are opened as an example. Raw sequences, pathology images and clinical reports are unsupported. ${hasAdv()?'Use Advanced tools for post-vaccination outcomes.':'Measurements taken after vaccination are not read here; the installed application has a separate workflow for them.'}</p>
  <div class="footerrow">${btn('template','Download CSV template','download','btn')}</div>`);
 }
 function help(){
@@ -332,7 +333,10 @@ async function submit(){
  if(!files.length){$('upload').click();return}
  if(host.submit)return host.submit(files);
  const payload={files:await Promise.all(files.map(async f=>({name:f.name,text:await f.text()}))),
- patient:$('patient').value,specimen:$('specimen').value,tumour_type:$('tumor').value,synthetic:$('synthetic').checked,study_mode:'blinded'};
+ patient:$('patient').value,specimen:$('specimen').value,tumour_type:$('tumor').value,synthetic:$('synthetic').checked,
+ // Said out loud, not guessed from the codes. The engine records this answer with the case and refuses an
+ // undeclared import of files that carry the example codes rather than deciding for the researcher.
+ data_origin:$('synthetic').checked?'synthetic':'research',study_mode:'blinded'};
  clearError();activate(await api('/studio-import',payload));
 }
 
@@ -435,6 +439,7 @@ function activate(payload){
  ${host.caseNotice?.(data)||''}
  ${latest&&!compatible?'<div class="notice">The evidence changed since the last save. A new draft has been started. Earlier versions remain in history.</div>':''}
  ${data.view.ranking_frozen||data.view.locked?'<div class="notice">This case has a frozen record. Your exploratory draft is separate and cannot change that record.</div>':''}
+ <div id="profile"></div>
  <div class="bench">
   <section class="results">
    <div class="hrow"><h2>Candidate targets</h2><div class="spacer"></div>${ib('findTarget','Find a target','search')}</div>
@@ -559,6 +564,7 @@ function inspect(i){
  modal('Target '+short(r.id),`<p>${[data.view.meta.patient,r.allele,bind!=null?`Predicted binding ${bind} ${ord.scale}`+(r.eligible?'':' · above the confident-binder threshold'):'Binding unknown',data.view.meta.synthetic?'Synthetic':''].filter(Boolean).map(esc).join(' · ')}</p>
  ${r.expression!=null?'<p class="small">Reported expression &nbsp; <b>'+esc(r.expression)+' '+esc(r.expression_units||'(units unspecified)')+'</b></p>':''}
  ${spotLine(spot,['candidate_id','predicted_binding_nm','predicted_binding_rank','tumor_expression','mhc_allele'])}
+ ${host.sourceBlock?.(r)||''}
  <div class="flow">${cells}</div>
  <p class="small">Open any row to see the reported assay and source. A peptide response alone does not establish tumor recognition or killing.</p>
  ${evidenceSummary(r)}
@@ -756,6 +762,7 @@ function source(){
  const m=data.view.meta;
  modal('Case inputs',`<h3>${esc(pretty(m))}${m.synthetic?' · Synthetic':''}</h3><p>${[m.patient,m.specimen,m.tumour_type].filter(Boolean).map(esc).join(' · ')}</p>
  <p>${data.files.map(esc).join('<br>')||'See each target for its source.'}</p>
+ <h3>Where these records come from</h3><p>${esc(m.origin_basis||'Not recorded.')}</p>
  <p>${esc(data.view.matrix.post_vaccination_note||'Retrospective evidence may include observed outcomes.')} ${esc(data.view.matrix.blinding_note||'')}</p>
  ${hasAdv()?`<div class="footerrow"><a class="outline" href="${adv()}">Advanced tools</a></div>`:''}`);
 }
@@ -775,7 +782,8 @@ async function save(){
 }
 function exportDraft(){
  const m=data.view.meta;
- const obj={format:'helios-target-draft/1',...(host.exportExtra?.(data)||{}),purpose:'Exploratory research target selection only. No prediction of clinical response.',synthetic:m.synthetic,case_id:current(),patient:m.patient,specimen:m.specimen,
+ const obj={format:'helios-target-draft/1',...(host.exportExtra?.(data)||{}),purpose:'Exploratory research target selection only. No prediction of clinical response.',synthetic:m.synthetic,
+  data_origin:m.data_origin||'unknown',origin_basis:m.origin_basis||null,case_id:current(),patient:m.patient,specimen:m.specimen,
   basis:data.basis,study_mode:data.view.study_mode,post_vaccination_withheld:data.view.matrix.post_vaccination_withheld_blinded,
   name:versionName,note,starting_set:start,
   order:{method:ord.method,method_label:ord.method_label,binding_scale:ord.scale,binder_threshold:ord.binder_threshold,

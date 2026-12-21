@@ -16,6 +16,7 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 
+import processed_intake as processed
 import qhl_studio as studio
 import sample_map as smap
 import studio_drafts
@@ -23,6 +24,16 @@ import studio_intake as intake
 import vaccine_case as vc
 
 PROJECT_FORMAT = "helios-studio-project/1"
+# Where a case's records came from. The names live in qhl_studio, next to the importer that records them.
+RESEARCH, SYNTHETIC, UNKNOWN = studio.ORIGIN_RESEARCH, studio.ORIGIN_SYNTHETIC, studio.ORIGIN_UNKNOWN
+MIXED_REVISION = {
+    RESEARCH: "This case holds your own research records. A revision opened as an example would mix "
+              "invented data into them, so it is refused. Open the example as a case of its own.",
+    SYNTHETIC: "This case holds an example. A revision of your own research records would mix them with "
+               "invented data, so it is refused. Open your records as a case of their own.",
+    UNKNOWN: "This case was restored from a project saved before Helios recorded where a case's records "
+             "came from, so a revision cannot be matched to it. Open the corrected files as a new case.",
+}
 MAX_PROJECT_BYTES = 120_000_000
 MAX_CASES = 24
 MAX_REVISIONS = 12
@@ -87,6 +98,13 @@ class Shelf:
     def payload(self, key, n):
         return json.loads((self.root / key / f"r{n}.json").read_text(encoding="utf-8"))
 
+    def ledger(self, key, n):
+        """The reconciliation record written with one revision, or None for an import without one."""
+        path = self.root / key / f"r{n}.ledger.json"
+        if not path.exists():
+            return None
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
+
     # What the Sample Map needs from a case store: the latest revision of each case, under its key.
     def list(self):
         out = []
@@ -95,7 +113,9 @@ class Shelf:
             out.append(OrderedDict([
                 ("case_id", key), ("patient", entry["patient"]), ("specimen", entry["specimen"]),
                 ("title", entry["title"]), ("tumour_type", entry.get("tumour_type", "")),
-                ("origin", "coded"), ("synthetic", entry["synthetic"]), ("created", entry["created"]),
+                ("origin", "coded"), ("synthetic", entry["synthetic"]),
+                ("data_origin", entry.get("data_origin") or UNKNOWN),
+                ("origin_basis", entry.get("origin_basis")), ("created", entry["created"]),
                 ("revisions", len(entry["revisions"])), ("targets", last["targets"]),
                 ("updated", last["imported"])]))
         return out
@@ -194,13 +214,23 @@ class Kernel:
             if len(parts) == 2 and parts[1] == "studio":
                 found = re.fullmatch(r"rev=(\d+)", query or "")
                 return self.load(parts[0], int(found.group(1)) if found else None)
+            if len(parts) == 2 and parts[1] == "ledger":
+                found = re.fullmatch(r"rev=(\d+)", query or "")
+                return self.case_ledger(parts[0], int(found.group(1)) if found else None)
             raise Refused("Not found")
         if not isinstance(payload, dict):
             raise Refused("Expected a request object.")
+        # Keys the workspace sets for itself when it reopens a saved project - the import time, and the
+        # origin a project recorded. A request from the page never carries them.
+        payload = {k: v for k, v in payload.items() if not k.startswith("_")}
         if parts == ["inspect"]:
             return self.inspect(payload)
         if parts == ["studio-import"]:
             return self.import_case(payload)
+        if parts == ["processed-inspect"]:
+            return self.processed_inspect(payload)
+        if parts == ["processed-import"]:
+            return self.processed_import(payload)
         if parts == ["open-demo"]:
             raise Refused("The fictional sample opens in its own tour, apart from your records.")
         if len(parts) == 2:
@@ -230,6 +260,162 @@ class Kernel:
                                                    ("revisions", len(entry["revisions"]))])
         return preview
 
+    # ------------------------------------------------------- processed results from a pipeline
+    @staticmethod
+    def _dropped(payload):
+        """The dropped files as (name, bytes). The page sends text, because these are text exports."""
+        files = payload.get("files")
+        if not isinstance(files, list) or not files:
+            raise Refused("Choose the processed files for one specimen.")
+        if len(files) > 8:
+            raise Refused("This profile reads four files for one specimen. Choose those four.")
+        out = []
+        for item in files:
+            if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+                raise Refused("Each file needs a name and its text.")
+            text = item.get("text")
+            if not isinstance(text, str):
+                raise Refused(f"{item['name']} was not read as text. This profile reads text exports.")
+            out.append((item["name"], text.encode("utf-8")))
+        return out
+
+    def processed_inspect(self, payload):
+        """What each dropped file looks like, and every question the manifest still needs answered.
+
+        Nothing is opened here and nothing is decided: a role is a proposal and a proposed value is
+        what a file declares about itself. The researcher confirms all of it before a case exists.
+        """
+        try:
+            review = processed.suggest(self._dropped(payload))
+        except processed.ProfileError as problem:
+            raise Refused(str(problem)) from None
+        codes = [q["proposed"][0] for q in review["questions"]
+                 if q["field"] in ("patient", "specimen") and len(q["proposed"]) == 1]
+        if len(codes) == 2:
+            key = self._key_of(*codes)
+            if key:
+                entry = self.shelf.entry(key)
+                review["existing"] = OrderedDict([("key", key), ("title", entry["title"]),
+                                                  ("revisions", len(entry["revisions"]))])
+        return review
+
+    def processed_import(self, payload):
+        """Reconcile the four confirmed files into one case, keeping the whole ledger with it."""
+        manifest = payload.get("manifest")
+        if not isinstance(manifest, dict):
+            raise Refused("Confirm the case details before opening these files.")
+        roles = payload.get("roles")
+        if not isinstance(roles, dict):
+            raise Refused("Confirm which file is which before opening them.")
+        dropped = dict(self._dropped(payload))
+        # The review step showed a digest for every file. If the bytes behind one of those names have
+        # changed since, the researcher confirmed roles and answers against a file that is no longer
+        # the file being read, so nothing is opened: the import is refused and names what moved.
+        seen = payload.get("seen")
+        if isinstance(seen, dict):
+            moved = sorted(name for name, held in seen.items()
+                           if isinstance(held, str) and name in dropped
+                           and processed.digest(dropped[name]) != held)
+            if moved:
+                raise Refused(f"{', '.join(moved[:3])} changed after you reviewed it. Nothing was "
+                              "opened. Drop the files again so the review matches what is read.")
+        unknown = [name for name in roles.values() if name not in dropped]
+        if unknown:
+            raise Refused(f"These files were not among the ones chosen: {', '.join(sorted(unknown)[:4])}.")
+        by_role = {role: dropped[name] for role, name in roles.items() if role in processed.ROLE_TITLES}
+        by_role.pop(processed.MANIFEST, None)
+        try:
+            result = processed.reconcile(by_role, manifest=manifest)
+            table = processed.studio_table(result)
+        except processed.ProfileError as problem:
+            raise Refused(str(problem), profile=processed.PROFILE) from None
+        if not result["candidates"]:
+            # No candidates exist, so no case is opened and none are invented: a case is a reviewed
+            # candidate shortlist, and there is nothing here to shortlist. What was read is still
+            # worth reading, so the variants, the tumour RNA, the counts and the missing input come
+            # back as a review the page can show. Nothing is stored and no revision is created.
+            return OrderedDict([("review", self._variants_and_rna(result, roles))])
+        reviewed = result["manifest"]
+        return self.import_case({
+            "files": [{"name": "candidates.csv", "text": table["text"]}],
+            "patient": reviewed["patient"], "specimen": reviewed["specimen"],
+            "title": payload.get("title"), "tumour_type": reviewed["diagnosis"] or "",
+            "data_origin": reviewed["data_origin"], "revise": payload.get("revise"),
+        }, ledger=OrderedDict([("profile", result["profile"]), ("manifest", reviewed),
+                               ("file_sha256", result["file_sha256"]),
+                               ("file_names", OrderedDict((r, n) for r, n in sorted(roles.items()))),
+                               ("candidates", result["candidates"]), ("variants", result["variants"]),
+                               ("genes", result["genes"]),
+                               ("unlinked_variant_rows", result["unlinked_variant_rows"]),
+                               ("unlinked_gene_rows", result["unlinked_gene_rows"]),
+                               ("counts", result["counts"]), ("inputs", result["inputs"]),
+                               ("issues", result["issues"]), ("more_issues", result["more_issues"]),
+                               ("omitted_from_table", table["omitted"])]))
+
+    @staticmethod
+    def _variants_and_rna(result, roles):
+        """The review a reconciliation without candidates can still be read as.
+
+        It carries the same record a stored case's ledger carries, so the page renders it with the
+        same code, with two differences a reader must not miss: nothing was stored, and the export
+        that would turn it into a candidate review is named.
+        """
+        report = result["inputs"][processed.EPITOPES]
+        return OrderedDict([
+            ("profile", result["profile"]),
+            ("review_kind", result["review_kind"]),
+            ("stored", False),
+            ("manifest", result["manifest"]),
+            ("file_sha256", result["file_sha256"]),
+            ("file_names", OrderedDict((r, n) for r, n in sorted(roles.items()))),
+            ("candidates", []),
+            ("variants", result["variants"]),
+            ("genes", result["genes"]),
+            ("unlinked_variant_rows", result["unlinked_variant_rows"]),
+            ("unlinked_gene_rows", result["unlinked_gene_rows"]),
+            ("counts", result["counts"]),
+            ("inputs", result["inputs"]),
+            ("issues", result["issues"]),
+            ("more_issues", result["more_issues"]),
+            ("needed_export", report.get("needed_export") or
+             "a pVACseq all_epitopes.tsv whose rows this profile can read"),
+        ])
+
+    def case_ledger(self, key, n=None):
+        """The reconciliation record of one revision, verified against the digest stored with it.
+
+        The record is not rebuilt from the case: it is read back exactly as it was written when the
+        files were reconciled, and a record that no longer matches its digest is refused rather than
+        shown, because a ledger that has drifted is worse than none.
+        """
+        entry = self.shelf.entry(key)
+        n = len(entry["revisions"]) if n is None else n
+        if type(n) is not int or not 1 <= n <= len(entry["revisions"]):
+            raise Refused("That evidence revision is not in this workspace.")
+        revision = entry["revisions"][n - 1]
+        ledger = self.shelf.ledger(key, n)
+        if ledger is None:
+            return OrderedDict([("key", key), ("revision", n), ("profile", None), ("ledger", None),
+                               ("why", "This revision was opened as a candidate table, so there is no "
+                                       "reconciliation record behind it. The files it was built from are "
+                                       "listed with the revision.")])
+        held = revision.get("ledger_sha256")
+        found = processed.digest(json.dumps(ledger, sort_keys=True, default=str).encode("utf-8"))
+        if held and held != found:
+            raise Refused("The reconciliation record of this revision does not match the digest saved with "
+                          "it. It is not shown. Open the files again to rebuild the case.")
+        return OrderedDict([("key", key), ("revision", n), ("profile", revision.get("profile")),
+                            ("ledger_sha256", found), ("ledger", ledger)])
+
+    @staticmethod
+    def _origin(payload):
+        """The origin one request declares. A request may say only research or synthetic; a case of
+        unknown provenance is something Helios records, never something a request can claim."""
+        try:
+            return studio.declared_origin(payload) or RESEARCH
+        except studio.CaseError as error:
+            raise Refused(str(error)) from None
+
     @staticmethod
     def _declared(payload):
         return {k: payload.get(k) for k in ("patient", "specimen", "kinds") if payload.get(k)}
@@ -240,11 +426,28 @@ class Kernel:
                 return key
         return None
 
-    def import_case(self, payload, fixed=None):
+    def import_case(self, payload, fixed=None, restored=None, ledger=None):
         """Open checked files as a new case, or as a later evidence revision of one that is open. Either the
-        whole import succeeds or the workspace is exactly as it was."""
+        whole import succeeds or the workspace is exactly as it was.
+
+        ``restored`` is the origin a project file recorded for records being reopened. It is set only by
+        ``open_project``, never by a request, so nothing reachable from the page can claim that records of
+        unknown provenance are a researcher's own.
+
+        ``ledger`` is the full reconciliation record of a processed-results import: every value with the
+        file, row, column, unit and method behind it, everything that was refused and why, and the
+        mappings and conflicts. It is written with the revision and never rewritten, so a saved case can
+        be reopened and the ledger verified against it.
+        """
         files, mapping, declared = payload.get("files"), payload.get("mapping"), self._declared(payload)
+        origin = restored if restored in (RESEARCH, SYNTHETIC, UNKNOWN) else self._origin(payload)
         preview = intake.inspect(files, mapping, declared)
+        marks = preview.get("example_codes") or []
+        if marks and origin == RESEARCH:
+            # Before this check an example opened as if it were research and was recorded as neither.
+            raise Refused(studio.EXAMPLE_REFUSAL.format(
+                codes=", ".join(sorted({m["code"] for m in marks}))[:200]),
+                example_codes=marks, open_as=SYNTHETIC)
         if not preview["ok"]:
             first = next((i["message"] for i in preview["issues"] if i["level"] == "error"),
                          "Confirm what each column is before opening the files.")
@@ -252,6 +455,16 @@ class Kernel:
             raise Refused(first, preview=preview)
         prepared = intake.mapped(files, mapping, declared)
         patient, specimen = preview["case"]["patient"][0], preview["case"]["specimen"][0]
+        if ledger is not None:
+            # A ledger can also arrive from a saved project, which is a file the workspace does not
+            # control. It is kept only if it still describes this case; it is never trusted to say what
+            # the case is.
+            reviewed = ledger.get("manifest") if isinstance(ledger, dict) else None
+            if (not isinstance(reviewed, dict) or ledger.get("profile") != processed.PROFILE
+                    or (reviewed.get("patient"), reviewed.get("specimen")) != (patient, specimen)
+                    or reviewed.get("data_origin") != origin):
+                raise Refused("The reconciliation record offered with these files describes a different "
+                              "case. Nothing was opened.")
         index = self.shelf.index()
         key = self._key_of(patient, specimen)
         revise = payload.get("revise")
@@ -277,10 +490,18 @@ class Kernel:
             if not key or key in index or not smap.OK_CODE.fullmatch(key):
                 key = "K" + str(1 + max([int(k[1:]) for k in index if re.fullmatch(r"K\d+", k)] or [0]))
             entry = OrderedDict([("patient", patient), ("specimen", specimen), ("title", patient),
-                                 ("tumour_type", ""), ("synthetic", False), ("created", _now()),
-                                 ("revisions", [])])
+                                 ("tumour_type", ""), ("synthetic", origin == SYNTHETIC),
+                                 ("data_origin", origin),
+                                 ("origin_basis", studio.origin_basis(
+                                     origin, [(m["field"], m["code"]) for m in marks])),
+                                 ("created", _now()), ("revisions", [])])
         else:
             entry = index[key]
+            # An evidence revision is read next to the earlier ones. Records of one kind are never added
+            # to a case of the other, whichever direction the mixing would go.
+            held = entry.get("data_origin") or UNKNOWN
+            if held != origin:
+                raise Refused(MIXED_REVISION[held], data_origin=held, offered=origin)
             if len(entry["revisions"]) >= MAX_REVISIONS:
                 raise Refused(f"A case keeps up to {MAX_REVISIONS} evidence revisions.")
             if entry["revisions"][-1]["fingerprint"] == fingerprint:
@@ -290,17 +511,32 @@ class Kernel:
         staged = folder / f"r{n}.staged"
         if staged.exists():
             shutil.rmtree(staged)
+        # Revisions 1..len are the ones this workspace records. Anything already on disk at `n` was
+        # left by a process that died between writing the files and recording the revision: it belongs
+        # to no revision, nothing can read it, and leaving it would block every later import of this
+        # case. It is cleared, not read.
+        shutil.rmtree(folder / f"r{n}", ignore_errors=True)
+        (folder / f"r{n}.json").unlink(missing_ok=True)
+        (folder / f"r{n}.ledger.json").unlink(missing_ok=True)
         staged.mkdir(parents=True)
         try:
             result = studio.ingest(vc.VaccineCaseStore(staged), {
                 "files": prepared["files"], "patient": patient, "specimen": specimen,
                 "tumour_type": payload.get("tumour_type"), "title": payload.get("title"),
-                "study_mode": "blinded", "synthetic": False})
+                "study_mode": "blinded", "_origin": origin})
             data = studio_drafts.present(result)
             meta = data["view"]["meta"]
             revision = OrderedDict([
                 ("n", n), ("imported", payload.get("_imported") or _now()), ("basis", data["basis"]),
-                ("fingerprint", fingerprint), ("targets", len(data["rows"])), ("files", prepared["record"])])
+                ("fingerprint", fingerprint), ("targets", len(data["rows"])), ("files", prepared["record"]),
+                ("profile", (ledger or {}).get("profile")),
+                ("ledger_sha256", None if ledger is None else processed.digest(
+                    json.dumps(ledger, sort_keys=True, default=str).encode("utf-8")))])
+            if ledger is not None:
+                # Written beside the revision, not inside the case, so an earlier ledger is never
+                # rewritten by a later revision and both can be read back and compared.
+                (folder / f"r{n}.ledger.json").write_text(
+                    json.dumps(ledger, default=str), encoding="utf-8")
             (folder / f"r{n}.json").write_text(json.dumps({
                 "files": [{"name": f["name"], "text": f["text"], "kind": p["kind"]}
                           for f, p in zip(files, prepared["record"])],
@@ -311,12 +547,14 @@ class Kernel:
         except Exception:
             shutil.rmtree(staged, ignore_errors=True)
             (folder / f"r{n}.json").unlink(missing_ok=True)
+            (folder / f"r{n}.ledger.json").unlink(missing_ok=True)
             if not entry["revisions"] and folder.exists():
                 shutil.rmtree(folder, ignore_errors=True)
             raise
         entry["revisions"].append(revision)
         entry.update(title=meta.get("title") or patient, tumour_type=meta.get("tumour_type") or "",
-                     synthetic=bool(meta.get("synthetic")))
+                     synthetic=bool(meta.get("synthetic")), data_origin=meta.get("data_origin") or UNKNOWN,
+                     origin_basis=meta.get("origin_basis") or entry.get("origin_basis"))
         index[key] = entry
         _write(self.shelf.path, index)
         # The files have just been read and described to build this revision. Keep that reading rather
@@ -331,11 +569,16 @@ class Kernel:
         stored = self.shelf.payload(key, n)
         data["local"] = OrderedDict([
             ("key", key), ("revision", n), ("latest", n == len(entry["revisions"])),
-            ("revisions", [OrderedDict((k, r[k]) for k in ("n", "imported", "basis", "targets", "files"))
+            # `profile` names the input profile a revision was reconciled under, so the page knows
+            # which revisions have a reconciliation record behind them without asking for each one.
+            ("revisions", [OrderedDict([(k, r[k]) for k in ("n", "imported", "basis", "targets", "files")]
+                                       + [("profile", r.get("profile"))])
                            for r in entry["revisions"]]),
             ("where", stored["where"]),
             ("data", smap.SYNTHETIC if entry["synthetic"] else smap.RESEARCH),
             ("data_label", "Synthetic IDs" if entry["synthetic"] else smap.DATA_LABELS[smap.RESEARCH]),
+            ("data_origin", entry.get("data_origin") or UNKNOWN),
+            ("origin_basis", entry.get("origin_basis") or studio.origin_basis(entry.get("data_origin"))),
             ("drafts_by_revision", [len(self._drafts(key, r["n"])) for r in entry["revisions"]]),
         ])
         return data
@@ -361,7 +604,7 @@ class Kernel:
 
     def remove_case(self, key):
         index = self.shelf.index()
-        self.shelf.entry(key)
+        gone = self.shelf.entry(key)
         for meta in self.maps.list():
             if any(r["record_id"] == key for r in self.maps.load(meta["map_id"])["records"]):
                 raise Refused("A Sample Map links this case. Clear the workspace to remove everything.")
@@ -369,7 +612,10 @@ class Kernel:
         self._forget_views(key)              # a later case may be given this key; nothing of this one stays
         del index[key]
         _write(self.shelf.path, index)
-        return {"removed": key, "cases": self.shelf.list()}
+        # What was removed, and which kind of records it held. The key may be given to a later case, so
+        # the answer travels with the removal rather than staying behind in the workspace.
+        return {"removed": key, "data_origin": gone.get("data_origin") or UNKNOWN,
+                "patient": gone["patient"], "cases": self.shelf.list()}
 
     # ------------------------------------------------------------------------------------- what changed?
     def _locate(self, key, n):
@@ -448,7 +694,7 @@ class Kernel:
     def case_export(self, key, payload):
         kind = payload.get("format")
         case, entry, n = self.shelf.case(key, payload.get("revision"))
-        label = "synthetic" if entry["synthetic"] else "research"
+        label = entry.get("data_origin") or UNKNOWN
         if kind == "changes":
             result = self.case_changes(key, payload)
             before, after = self._document(key, result["from"]), self._document(key, result["to"])
@@ -516,8 +762,16 @@ class Kernel:
                     ("n", r["n"]), ("imported", r["imported"]), ("basis", r["basis"]),
                     ("files", stored["files"]), ("mapping", stored["mapping"]),
                     ("declared", stored["declared"]), ("title", stored.get("title")),
-                    ("tumour_type", stored.get("tumour_type")), ("drafts", self._drafts(key, r["n"]))]))
-            cases.append(OrderedDict([("key", key), ("created", entry["created"]), ("revisions", revisions)]))
+                    ("tumour_type", stored.get("tumour_type")), ("drafts", self._drafts(key, r["n"])),
+                    # The reconciliation record travels with the revision it belongs to, so a reopened
+                    # project can still answer which file, row, column and unit every value came from.
+                    ("ledger", self.shelf.ledger(key, r["n"]))]))
+            cases.append(OrderedDict([("key", key), ("created", entry["created"]),
+                                      # Where these records came from travels in the project file itself,
+                                      # so reopening it cannot turn an example into research.
+                                      ("origin", entry.get("data_origin") or UNKNOWN),
+                                      ("origin_basis", entry.get("origin_basis")),
+                                      ("revisions", revisions)]))
         maps = [OrderedDict([("map", self.maps.load(m["map_id"])), ("drafts", self.maps.drafts(m["map_id"]))])
                 for m in sorted(self.maps.list(), key=lambda m: m["created"])]
         if not cases:
@@ -552,12 +806,21 @@ class Kernel:
                 key = item["key"]
                 if not isinstance(key, str) or not smap.OK_CODE.fullmatch(key):
                     raise Refused("The project names a case in a way this version does not accept.")
+                # A project saved before Helios recorded where a case's records came from says nothing
+                # here. That is kept as unknown rather than assumed to be the researcher's own records.
+                origin = item.get("origin")
+                if origin not in (RESEARCH, SYNTHETIC, UNKNOWN):
+                    if origin is not None:
+                        raise Refused("A case in this project records its origin in a way this version "
+                                      "does not accept.")
+                    origin = UNKNOWN
                 for r in item["revisions"]:
                     data = self.import_case({
                         "files": r["files"], "mapping": r.get("mapping"), "title": r.get("title"),
                         "tumour_type": r.get("tumour_type"), "revise": key if r["n"] > 1 else None,
                         "kinds": {f["name"]: f.get("kind") for f in r["files"]},
-                        "_imported": r.get("imported"), **(r.get("declared") or {})}, fixed=key)
+                        "_imported": r.get("imported"), **(r.get("declared") or {})},
+                        fixed=key, restored=origin, ledger=r.get("ledger"))
                     if data["local"]["key"] != key or data["basis"] != r.get("basis"):
                         raise Refused("A case in this project no longer matches the evidence it was saved "
                                       "with. The file was changed outside Helios or made by another version.")

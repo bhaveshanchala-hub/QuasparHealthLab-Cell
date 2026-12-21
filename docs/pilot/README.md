@@ -14,7 +14,12 @@ predictive performance, or patient benefit.
 > workflow. The human evaluation of **Helios Studio** — whether a researcher reading a Studio case
 > comes away believing something the data do not support — is a different instrument with its own
 > cases, probes and decision rule: `docs/pilot/studio/`, protocol in
-> `experiments/studio-pilot-1/plan.md`. Neither pilot has been run.
+> `experiments/studio-pilot-1/plan.md`.
+>
+> **A third pilot is designed.** `docs/pilot/processed/README.md` is a randomized crossover that
+> times one review — from compatible processed files to a signed shortlist — in a scientist's usual
+> tools and in Helios, on matched cases with independent reference answers. None of the three
+> pilots has been run.
 
 ## Participant and coordinator materials are separate
 

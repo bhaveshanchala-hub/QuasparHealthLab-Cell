@@ -199,8 +199,12 @@ def records(sizes=(1, 3, 20, 200, 1000)):
             return [(d["ids"], d["name"], d["note"], d["revision"]) for d in data["drafts"]]
 
         def ingest(text, **extra):
-            return studio_drafts.present(studio.ingest(store, dict({"files": [{"name": "candidates.csv",
-                                                                               "text": text}]}, **extra)))
+            # Every table this scorecard measures is one it invented, so the import declares that
+            # origin. Without the declaration the import is refused, which is the right answer for a
+            # researcher dropping example codes and the wrong one for a measurement of the engine.
+            return studio_drafts.present(studio.ingest(store, dict(
+                {"files": [{"name": "candidates.csv", "text": text}],
+                 "data_origin": studio.ORIGIN_SYNTHETIC}, **extra)))
         plan = [(f"{n} targets, nM", n, "nM") for n in sizes]
         plan += [("20 targets, %Rank", 20, "%Rank"), ("20 targets, nM and %Rank mixed", 20, "mixed"),
                  ("20 targets, no binding values", 20, "none")]
@@ -402,7 +406,8 @@ def ranking():
                     prefix = "T" if coded_ids else "SYNTHETIC-R"
                     patient = f"RK{index}{'N' if scale == 'nM' else 'R'}{int(coded_ids)}"
                     text, rows = rec.table(n, patient, seed=700 + index, scale=scale, prefix=prefix)
-                    data = studio.ingest(store, {"files": [{"name": "candidates.csv", "text": text}]})
+                    data = studio.ingest(store, {"files": [{"name": "candidates.csv", "text": text}],
+                                                 "data_origin": studio.ORIGIN_SYNTHETIC})
                     # The same binding values with every other column redrawn must give the same order.
                     lines, rng = text.strip().split("\r\n"), random.Random(index)
                     redrawn = [lines[0]]
@@ -416,7 +421,8 @@ def ranking():
                         redrawn.append(",".join(c))
                     sr.search("predicted HLA binding affinity identifies immunogenic neoantigens")
                     other = studio.ingest(store, {"files": [{"name": "candidates.csv",
-                                                             "text": "\r\n".join(redrawn) + "\r\n"}]})
+                                                              "text": "\r\n".join(redrawn) + "\r\n"}],
+                                                  "data_origin": studio.ORIGIN_SYNTHETIC})
                     cases += 1
                     same_order += data["ordering"]["order"] == other["ordering"]["order"]
                     same_start += data["ordering"]["starting_set"] == other["ordering"]["starting_set"]
