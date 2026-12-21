@@ -26,6 +26,9 @@ PROJECT_FORMAT = "helios-studio-project/1"
 MAX_PROJECT_BYTES = 120_000_000
 MAX_CASES = 24
 MAX_REVISIONS = 12
+# How many described evidence revisions the workspace keeps in memory at once. Two are enough for a
+# comparison of two revisions; four leave room for a second case without holding the whole workspace.
+VIEW_MEMORY = 4
 VALUE_FIELDS = OrderedDict([("binding_nm", ("Predicted binding (nM)", "predicted_binding_nm")),
                             ("binding_rank", ("Predicted binding (%Rank)", "predicted_binding_rank")),
                             ("expression", ("Tumor expression", "tumor_expression")),
@@ -113,7 +116,40 @@ class Kernel:
         self.root.mkdir(parents=True)
         self.shelf = Shelf(self.root / "cases")
         self.maps = smap.SampleMapStore(self.root / "sample-maps", data=smap.RESEARCH)
+        self._views = OrderedDict()
         return {"cleared": True}
+
+    # ------------------------------------------------------------------- one reading of one revision
+    def _described(self, key, n=None):
+        """(case, entry, n, data) for one evidence revision, described once while the workspace is open.
+
+        An evidence revision never changes after the files are opened: the same reading of it is the same
+        answer every time, and reading it again costs as much as the first time - which is what made the
+        comparison of two revisions read four of them. The saved drafts are not part of that reading and
+        are taken from the case on every call, because a researcher does change those.
+
+        What is held is the records the workspace already has in memory, and it goes when the workspace
+        is cleared, which discards the whole folder with it.
+        """
+        case, entry, n = self.shelf.case(key, n)
+        spot = (key, n)
+        held = self._views.get(spot)
+        if held is None:
+            held = studio_drafts.present(studio.describe(case))
+            held.pop("drafts", None)
+            self._views[spot] = held
+            while len(self._views) > VIEW_MEMORY:
+                self._views.popitem(last=False)
+        else:
+            self._views.move_to_end(spot)
+        data = dict(held)
+        path = case.dir / "studio-drafts.json"
+        data["drafts"] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+        return case, entry, n, data
+
+    def _forget_views(self, key):
+        for spot in [s for s in self._views if s[0] == key]:
+            del self._views[spot]
 
     # ------------------------------------------------------------------------------------- one door
     def handle(self, method, path, payload=None):
@@ -170,8 +206,8 @@ class Kernel:
         if len(parts) == 2:
             key, action = parts
             if action == "studio-drafts":
-                case, entry, n = self.shelf.case(key)
-                return studio_drafts.save(case, payload)
+                case, entry, n, data = self._described(key)
+                return studio_drafts.save(case, payload, current=data)
             if action == "studio-ask":
                 return self.ask(key, payload)
             if action == "changes":
@@ -283,11 +319,15 @@ class Kernel:
                      synthetic=bool(meta.get("synthetic")))
         index[key] = entry
         _write(self.shelf.path, index)
+        # The files have just been read and described to build this revision. Keep that reading rather
+        # than doing the whole of it again to answer the same request.
+        self._views[(key, n)] = {k: v for k, v in data.items() if k != "drafts"}
+        while len(self._views) > VIEW_MEMORY:
+            self._views.popitem(last=False)
         return self.load(key)
 
     def load(self, key, n=None):
-        case, entry, n = self.shelf.case(key, n)
-        data = studio_drafts.load(case)
+        case, entry, n, data = self._described(key, n)
         stored = self.shelf.payload(key, n)
         data["local"] = OrderedDict([
             ("key", key), ("revision", n), ("latest", n == len(entry["revisions"])),
@@ -326,6 +366,7 @@ class Kernel:
             if any(r["record_id"] == key for r in self.maps.load(meta["map_id"])["records"]):
                 raise Refused("A Sample Map links this case. Clear the workspace to remove everything.")
         shutil.rmtree(self.shelf.root / key)
+        self._forget_views(key)              # a later case may be given this key; nothing of this one stays
         del index[key]
         _write(self.shelf.path, index)
         return {"removed": key, "cases": self.shelf.list()}
@@ -337,8 +378,8 @@ class Kernel:
 
     def _document(self, key, n):
         """One evidence revision of a case as a one-specimen map, so the same rule compares revisions."""
-        case, entry, n = self.shelf.case(key, n)
-        info = smap.read_case(case, key)
+        case, entry, n, data = self._described(key, n)
+        info = smap.read_case(case, key, data=data)
         return smap.case_document(info, n, entry["revisions"][n - 1]["imported"], self._locate(key, n))
 
     def case_changes(self, key, payload):
@@ -354,12 +395,14 @@ class Kernel:
         ids = payload.get("ids", [])
         out = OrderedDict([("key", key), ("from", first), ("to", second), ("selection", ids)])
         # A draft in a case may hold any of its targets, so the comparison holds all of them fixed
-        # rather than the three a Sample Map's vaccine draft is limited to.
-        out["measurements"] = [smap.changes(before, after, ids, m, limit=None)
+        # rather than the three a Sample Map's vaccine draft is limited to. The records of both revisions
+        # are read once and the four measurements are answered from that one reading.
+        scan = smap.compare_scan(before, after)
+        out["measurements"] = [smap.changes(before, after, ids, m, limit=None, scan=scan)
                                for m in range(len(smap.FIELDS))]
         out["states"], out["change_kinds"] = smap.STATES, smap.CHANGE_KINDS
         # Values that are not yes/no calls: binding, expression, units and HLA labels.
-        rows = [{r["id"]: r for r in studio_drafts.load(self.shelf.case(key, n)[0])["rows"]} for n in (first, second)]
+        rows = [{r["id"]: r for r in self._described(key, n)[3]["rows"]} for n in (first, second)]
         where = [self.shelf.payload(key, n)["where"] for n in (first, second)]
         values = []
         for cid in list(rows[1]) + [c for c in rows[0] if c not in rows[1]]:

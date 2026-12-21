@@ -9,6 +9,7 @@ host the result; it receives no research data because the page never sends any.
     python src/studio_bundle.py --runtime vendor/pyodide/runtime --out build/workspace
 """
 import argparse
+import gzip
 import hashlib
 import io
 import json
@@ -151,32 +152,79 @@ TYPES = {"html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf
          "txt": "text/plain; charset=utf-8"}
 
 
-def response(built, path):
-    """(status, headers, body) for one GET. The whole server side of the workspace is this function."""
+# Which kinds of file a server gains anything by compressing. A zip, a wheel and a web font carry their
+# own compression, and squeezing them again costs processor time on both ends to save a fraction of a
+# percent. The page's own files and the WebAssembly runtime compress to roughly a third.
+COMPRESSIBLE = ("html", "js", "css", "json", "wasm", "txt")
+
+
+def prepare(built):
+    """What a server can work out once instead of on every request: an entity tag for each file, and a
+    compressed copy of the files that gain from one.
+
+    A tag is the checksum the manifest already publishes, so a browser that returns it is asking about
+    exactly the bytes it holds. Compression is transparent: the browser undoes it before the page sees
+    the body, so the checksum the page verifies is still the checksum of the file as it was built."""
+    tags, squeezed = {}, {}
+    for name, body in built.items():
+        tags[name] = '"%s"' % hashlib.sha256(body).hexdigest()[:32]
+        if name.rsplit(".", 1)[-1] in COMPRESSIBLE and len(body) > 1024:
+            small = gzip.compress(body, 6, mtime=0)
+            if len(small) < len(body) * 0.9:
+                squeezed[name] = small
+    return {"etag": tags, "gzip": squeezed}
+
+
+def response(built, path, query="", accept="", match="", ready=None):
+    """(status, headers, body) for one GET. The whole server side of the workspace is this function.
+
+    ``ready`` is what ``prepare`` returned, when the caller keeps it. Without it the answer is the same
+    file with the same headers, only without a tag, a compressed body or a 304."""
     name = "index.html" if path in ("/", "/index.html") else path[len("/workspace/"):] if path.startswith("/workspace/") else None
     if name not in built or (name == "index.html" and path.startswith("/workspace/")):
         return 404, {"Content-Type": "text/plain; charset=utf-8"}, b"Not found"
+    fresh = "no-cache" if name.endswith((".html", ".json")) and name != "pyodide-lock.json" else "public, max-age=3600"
+    tag = (ready or {}).get("etag", {}).get(name, "")
+    # A request that names the checksum it wants can be cached for good: a different build is a
+    # different checksum, so it is a different address and nothing stale can be served from it.
+    if tag and query.startswith("v=") and len(query) > 3 and query[2:] in tag:
+        fresh = "public, max-age=31536000, immutable"
     headers = {"Content-Type": TYPES.get(name.rsplit(".", 1)[-1], "application/octet-stream"),
                "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
-               "Cross-Origin-Resource-Policy": "same-origin",
-               "Cache-Control": "no-cache" if name.endswith((".html", ".json")) and name != "pyodide-lock.json" else "public, max-age=3600"}
+               "Cross-Origin-Resource-Policy": "same-origin", "Cache-Control": fresh}
     if name in HEADERS:
         headers["Content-Security-Policy"] = HEADERS[name]
         headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
-    return 200, headers, built[name]
+    body = built[name]
+    small = (ready or {}).get("gzip", {}).get(name)
+    if small is not None:
+        headers["Vary"] = "Accept-Encoding"
+        if "gzip" in accept:
+            headers["Content-Encoding"], body = "gzip", small
+    if tag:
+        headers["ETag"] = tag
+        if any(part.strip() in (tag, "*") for part in match.split(",")):
+            return 304, headers, b""         # the browser already holds these exact bytes
+    return 200, headers, body
 
 
 def serve(built, port, log=None):
     """A preview on this computer only. Production serves the same files through the hosted application."""
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+    ready = prepare(built)
+
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            status, headers, body = response(built, self.path.split("?")[0])
+            path, _, query = self.path.partition("?")
+            status, headers, body = response(built, path, query,
+                                             self.headers.get("Accept-Encoding") or "",
+                                             self.headers.get("If-None-Match") or "", ready)
             self.send_response(status)
             for key, value in headers.items():
                 self.send_header(key, value)
-            self.send_header("Content-Length", str(len(body)))
+            if status != 304:                      # a 304 carries no body and states no length
+                self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
 
@@ -207,8 +255,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.serve:
         made = files(ROOT, args.runtime, args.version)
+        server = serve(made, args.serve)       # the address is printed once the port is answering
         print(f"Helios workspace preview: http://127.0.0.1:{args.serve}/", flush=True)
-        serve(made, args.serve).serve_forever()
+        server.serve_forever()
     if not args.out:
         parser.error("give --out FOLDER or --serve PORT")
     made = build(args.out, args.runtime, version=args.version)

@@ -195,7 +195,10 @@ const stop = async () => {
 
     // ---- 8. a draft, edited ---------------------------------------------------------------------------
     const ids = [mine[0].candidate_id, mine[3].candidate_id, mine[6].candidate_id];
-    const draft = async () => (await p.locator('.choices .choice').allInnerTexts()).map(t => t.trim());
+    // Position and identifier of each target in the draft. Runs of space and line breaks are flattened,
+    // because what is being compared is which target is in which place, not how the panel wrapped.
+    const draft = async () => (await p.locator('.choices .choice').allInnerTexts())
+                                .map(t => t.replace(/\s+/g, ' ').trim());
     const started = await draft();                   // a case opens with a starting set ordered by binding
     for (const id of ids)                           // the bookmark in each row adds a target that is not in it
       if (!started.some(t => t.includes(id)))

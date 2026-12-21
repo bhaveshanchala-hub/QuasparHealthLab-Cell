@@ -48,7 +48,9 @@ async function fetchBundle(){
  const names=[...manifest.worker,...manifest.memory],total=names.reduce((n,f)=>n+manifest.files[f].bytes,0);
  let got=0;const files={};
  await Promise.all(names.map(async name=>{
-  const r=await fetch(base+name);
+  // The checksum the manifest publishes is part of the address, so a browser that has this exact file
+  // may keep it for good: a different build has a different checksum, and so a different address.
+  const r=await fetch(base+name+'?v='+manifest.files[name].sha256.slice(0,32));
   if(!r.ok)throw new Error('A part of the research engine could not be loaded ('+name+').');
   const reader=r.body.getReader(),parts=[];
   for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;progress('Loading the research engine…',got/total)}
@@ -88,6 +90,8 @@ function spawn(){
     resolve()}
    else if(m.event==='failed'){H.engineError=m.message;reject(new Error('The research engine could not start in this browser.'))}
    else if(m.event==='literature')literature=m.ok?'ready':'unavailable';
+   // What each part of the start took, for the latency harness. No research value of any kind.
+   else if(m.event==='stage'||m.event==='arrays')H.stages=Object.assign(H.stages||{},{[m.stage||m.event]:m.ms});
    else if(m.id){const done=waiting.get(m.id);waiting.delete(m.id);done?.(m.text)}
   };
   const memory={};for(const n of manifest.memory)memory[n]=files[n].buffer.slice(0);

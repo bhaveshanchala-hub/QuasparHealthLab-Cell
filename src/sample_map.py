@@ -320,12 +320,14 @@ def _case_state(cell, specimen, modality):
     return {"positive": "yes", "negative": "no"}.get(cell.get("call"), "blank")
 
 
-def read_case(case, case_id=None):
+def read_case(case, case_id=None, data=None):
     """The read-only projection of one Studio case that a map may use. Goes through the case's own view,
     which already withholds what a blinded case must not show. ``case_id`` is the name the store knows the
-    case by, when that differs from the code inside the case."""
+    case by, when that differs from the code inside the case. ``data`` is what ``studio_drafts.load``
+    returned for this very case, for a caller that already holds it; without it the case is read here."""
     import studio_drafts  # local import: Studio's own description of a case and its revision
-    data = studio_drafts.load(case)
+    if data is None:
+        data = studio_drafts.load(case)
     meta, matrix = data["view"]["meta"], data["view"]["matrix"]
     by_id = {r["id"]: r for r in data["rows"]}
     specimen = meta.get("specimen") or ""
@@ -616,16 +618,71 @@ def _incomparable(earlier, later):
     return reasons
 
 
-def _origin(doc, target, index, modality):
-    """Where one result was read from: the source, its file and its row."""
+def _origin(doc, target, index, modality, sources=None):
+    """Where one result was read from: the source, its file and its row.
+
+    ``sources`` is an optional {index: source} map for callers that ask about thousands of records in one
+    pass; without it the sources are searched, as they always were. The answer is the same either way."""
     row = doc["cells"].get(target) if index is not None else None
     entry = row[index] if row else None
     if not entry:
         return None
-    source = next(s for s in doc["sources"] if s["index"] == entry["f"])
+    source = (sources or {}).get(entry["f"]) or next(s for s in doc["sources"] if s["index"] == entry["f"])
     spot = (entry.get("s") or [None] * len(FIELDS))[modality] or {}
     return OrderedDict([("label", source["label"]), ("name", source["name"]), ("file", spot.get("file")),
                         ("row", entry.get("r") or spot.get("row")), ("member", entry.get("m"))])
+
+
+def _spot(doc, target, index, modality, sources):
+    """The row and file one result was read from, as a tuple, or None when there is no record.
+
+    Exactly the pair ``changes`` compares when a result did not move: the row, and the file if the record
+    names one or else the source it came from. The full origin builds a dictionary for the page; this
+    builds nothing, and every unchanged record of a revision is asked this question."""
+    row = doc["cells"].get(target) if index is not None else None
+    entry = row[index] if row else None
+    if not entry:
+        return None
+    spot = (entry.get("s") or [None] * len(FIELDS))[modality] or {}
+    return (entry.get("r") or spot.get("row"), spot.get("file") or sources[entry["f"]]["name"])
+
+
+def compare_scan(before, after):
+    """Everything a comparison of two revisions finds that does not depend on the measurement held fixed.
+
+    ``changes`` is asked the same question once per measurement - four times, for a case. The records that
+    differ, the targets and specimens each revision holds, and the records that only moved file or row are
+    the same answer every time, and this works them out once. ``changes`` builds its own output from the
+    result, so nothing here is shared between its answers."""
+    specimens = list(after["samples"]) + [s for s in before["samples"] if s not in after["samples"]]
+    targets = [t["id"] for t in after["targets"]] + [t["id"] for t in before["targets"]
+                                                    if t["id"] not in after["cells"]]
+    place = lambda doc, specimen: doc["samples"].index(specimen) if specimen in doc["samples"] else None
+    state = lambda doc, target, index, m: "absent" if index is None else cell_state(doc, target, index, m)
+    sources = ({s["index"]: s for s in before["sources"]}, {s["index"]: s for s in after["sources"]})
+    out = {"specimens": specimens, "targets": targets, "moved": 0, "diffs": [],
+           "targets_added": [t for t in targets if t not in before["cells"]],
+           "targets_removed": [t for t in targets if t not in after["cells"]],
+           "specimens_added": [s for s in specimens if s not in before["samples"]],
+           "specimens_removed": [s for s in specimens if s not in after["samples"]]}
+    for specimen in specimens:
+        i, j = place(before, specimen), place(after, specimen)
+        for target in targets:
+            for m in range(len(FIELDS)):
+                a, b = state(before, target, i, m), state(after, target, j, m)
+                if a == b:
+                    # A record whose result did not change is counted only when it came from somewhere
+                    # else. That question is asked of the first measurement, as it always was.
+                    if m == 0:
+                        first = _spot(before, target, i, 0, sources[0])
+                        second = _spot(after, target, j, 0, sources[1])
+                        if first and second and first != second:
+                            out["moved"] += 1
+                    continue
+                out["diffs"].append((specimen, target, m, a, b,
+                                     _origin(before, target, i, m, sources[0]),
+                                     _origin(after, target, j, m, sources[1])))
+    return out
 
 
 def _revision_card(doc):
@@ -634,7 +691,7 @@ def _revision_card(doc):
                         ("targets", len(doc["targets"])), ("sources", [s["name"] for s in doc["sources"]])])
 
 
-def changes(before, after, ids, modality, limit=MAX_DRAFT):
+def changes(before, after, ids, modality, limit=MAX_DRAFT, scan=None):
     """Compare two evidence revisions for one fixed selection and one measurement.
 
     Records are matched on their full target ID and specimen code and on nothing else. A specimen's call
@@ -645,7 +702,11 @@ def changes(before, after, ids, modality, limit=MAX_DRAFT):
     picks, which is the default. A draft in a case is not limited that way: a researcher may keep every
     target of the case in one draft, and the comparison then holds all of them fixed, so the case passes
     ``limit=None``. Either way each target is still checked, once, against the records of both
-    revisions."""
+    revisions.
+
+    ``scan`` is a ``compare_scan`` result for the same two revisions, for a caller that asks this question
+    about several measurements in turn and does not want the records read four times over. Leave it out
+    and the scan is made here."""
     known = set(before["cells"]) | set(after["cells"])
     if limit is None:
         limit = len(known)
@@ -668,36 +729,23 @@ def changes(before, after, ids, modality, limit=MAX_DRAFT):
     if not out["comparable"]:
         out["summary"] = "These revisions cannot be compared. " + " ".join(out["reasons"])
         return out
-    specimens = list(after["samples"]) + [s for s in before["samples"] if s not in after["samples"]]
-    targets = [t["id"] for t in after["targets"]] + [t["id"] for t in before["targets"]
-                                                      if t["id"] not in after["cells"]]
+    found = scan if scan is not None else compare_scan(before, after)
+    specimens, targets = found["specimens"], found["targets"]
     place = lambda doc, specimen: doc["samples"].index(specimen) if specimen in doc["samples"] else None
-    state = lambda doc, target, index, m: "absent" if index is None else cell_state(doc, target, index, m)
-    out["targets_added"] = [t for t in targets if t not in before["cells"]]
-    out["targets_removed"] = [t for t in targets if t not in after["cells"]]
-    out["specimens_added"] = [s for s in specimens if s not in before["samples"]]
-    out["specimens_removed"] = [s for s in specimens if s not in after["samples"]]
+    out["moved"] = found["moved"]
+    for field in ("targets_added", "targets_removed", "specimens_added", "specimens_removed"):
+        out[field] = list(found[field])
     chosen = set(ids)
     by_specimen = {}
-    for specimen in specimens:
-        i, j = place(before, specimen), place(after, specimen)
-        for target in targets:
-            for m in range(len(FIELDS)):
-                a, b = state(before, target, i, m), state(after, target, j, m)
-                first, second = _origin(before, target, i, m), _origin(after, target, j, m)
-                if a == b:
-                    if first and second and (first["row"], first["file"] or first["name"]) != (
-                            second["row"], second["file"] or second["name"]) and m == 0:
-                        out["moved"] += 1
-                    continue
-                record = OrderedDict([
-                    ("target", target), ("specimen", specimen), ("modality", m), ("measurement", TITLES[m]),
-                    ("before", a), ("after", b), ("kind", _change_kind(a, b)),
-                    ("in_selection", target in chosen), ("this_measurement", m == modality),
-                    ("affects_call", False), ("before_source", first), ("after_source", second)])
-                out["records"].append(record)
-                if target in chosen and m == modality:
-                    by_specimen.setdefault(specimen, []).append(record)
+    for specimen, target, m, a, b, first, second in found["diffs"]:
+        record = OrderedDict([
+            ("target", target), ("specimen", specimen), ("modality", m), ("measurement", TITLES[m]),
+            ("before", a), ("after", b), ("kind", _change_kind(a, b)),
+            ("in_selection", target in chosen), ("this_measurement", m == modality),
+            ("affects_call", False), ("before_source", first), ("after_source", second)])
+        out["records"].append(record)
+        if target in chosen and m == modality:
+            by_specimen.setdefault(specimen, []).append(record)
     for specimen in specimens:
         i, j = place(before, specimen), place(after, specimen)
         first = evaluate(before, ids, i, modality)["status"] if i is not None else None

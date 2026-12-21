@@ -312,7 +312,10 @@ const stop = async () => {
       assert.equal(u.origin, origin, 'a request went somewhere other than this page: ' + r.url);
       assert.ok(u.pathname === '/' || u.pathname === '/favicon.ico' || u.pathname.startsWith('/workspace/'),
                 'a request asked for something other than this application\'s own public files: ' + r.url);
-      assert.equal(u.search, '', 'a request carried a query string: ' + r.url);
+      // The only thing allowed after the question mark is the checksum of a public engine file, which
+      // is what lets a browser keep it. Anything else in a query string could carry a research value.
+      assert.ok(u.search === '' || /^\?v=[0-9a-f]{32}$/.test(u.search),
+                'a request carried a query string that was not a published checksum: ' + r.url);
       places.set(u.origin + u.pathname, (places.get(u.origin + u.pathname) || 0) + 1);
     }
     ok('every request went to this application\'s own public files and nowhere else',

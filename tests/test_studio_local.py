@@ -9,6 +9,7 @@ generates whole datasets from a seed and checks the engine against a rule writte
 the generated truth, so no expected answer in this file was copied from the engine's own output.
 """
 import argparse
+import hashlib
 import json
 import random
 import shutil
@@ -685,6 +686,57 @@ class BundleTests(unittest.TestCase):
             self.assertIn(name, built, name)
             self.assertEqual(hashlib.sha256(built[name]).hexdigest(), entry["sha256"], name)
             self.assertEqual(len(built[name]), entry["bytes"], name)
+
+    def test_a_compressed_answer_carries_the_same_bytes_the_manifest_vouches_for(self):
+        import gzip
+        built = self.built()
+        ready = studio_bundle.prepare(built)
+        manifest = json.loads(built["manifest.json"].decode("utf-8"))
+        self.assertIn("pyodide.asm.wasm", ready["gzip"], "the runtime is the download worth compressing")
+        for name in ready["gzip"]:
+            where = "/" if name == "index.html" else "/workspace/" + name
+            status, headers, body = studio_bundle.response(
+                built, where, accept="gzip, deflate", ready=ready)
+            self.assertEqual(status, 200, name)
+            self.assertEqual(headers["Content-Encoding"], "gzip", name)
+            self.assertEqual(headers["Vary"], "Accept-Encoding", name)
+            self.assertLess(len(body), len(built[name]), name)
+            # What the page checks is the file as it was built, so that is what must come back out.
+            opened = gzip.decompress(body)
+            self.assertEqual(opened, built[name], name)
+            if name in manifest["files"]:          # the manifest itself is written after the files it lists
+                self.assertEqual(hashlib.sha256(opened).hexdigest(), manifest["files"][name]["sha256"], name)
+        plain = studio_bundle.response(built, "/workspace/pyodide.asm.wasm", ready=ready)[1]
+        self.assertNotIn("Content-Encoding", plain, "a browser that asked for no encoding gets the file")
+
+    def test_a_browser_that_already_holds_a_file_is_told_so_instead_of_being_sent_it_again(self):
+        built = self.built()
+        ready = studio_bundle.prepare(built)
+        tag = studio_bundle.response(built, "/workspace/studio.js", ready=ready)[1]["ETag"]
+        status, headers, body = studio_bundle.response(built, "/workspace/studio.js", match=tag, ready=ready)
+        self.assertEqual((status, body), (304, b""))
+        self.assertEqual(headers["ETag"], tag)
+        other = studio_bundle.response(built, "/workspace/studio.js", match='"not-this-build"', ready=ready)
+        self.assertEqual(other[0], 200)
+        self.assertEqual(other[2] and len(other[2]) > 0, True)
+
+    def test_a_file_asked_for_by_its_checksum_may_be_kept_and_one_asked_for_by_name_may_not(self):
+        built = self.built()
+        ready = studio_bundle.prepare(built)
+        manifest = json.loads(built["manifest.json"].decode("utf-8"))
+        digest = manifest["files"]["engine.zip"]["sha256"][:32]
+        kept = studio_bundle.response(built, "/workspace/engine.zip", query="v=" + digest, ready=ready)[1]
+        self.assertEqual(kept["Cache-Control"], "public, max-age=31536000, immutable")
+        plain = studio_bundle.response(built, "/workspace/engine.zip", ready=ready)[1]
+        self.assertEqual(plain["Cache-Control"], "public, max-age=3600")
+        wrong = studio_bundle.response(built, "/workspace/engine.zip", query="v=" + "0" * 32, ready=ready)[1]
+        self.assertEqual(wrong["Cache-Control"], "public, max-age=3600", "a checksum that does not match")
+        page = studio_bundle.response(built, "/", ready=ready)[1]
+        self.assertEqual(page["Cache-Control"], "no-cache", "the page itself is always checked again")
+
+    def test_the_page_asks_for_every_engine_file_by_the_checksum_it_will_verify(self):
+        text = (ROOT / "src" / "studio" / "local" / "workspace.js").read_text(encoding="utf-8")
+        self.assertIn("'?v='+manifest.files[name].sha256", text)
 
     def test_the_page_forbids_connections_and_the_frame_forbids_them_outright(self):
         self.assertIn("connect-src 'self'", studio_bundle.PAGE_CSP)

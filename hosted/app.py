@@ -112,6 +112,7 @@ class Helios:
         self._studio = None
         self._map_page = None
         self._workspace = None
+        self._workspace_ready = None
         self._workspace_lock = threading.Lock()
         threading.Thread(target=self._warm, daemon=True).start()
 
@@ -264,6 +265,14 @@ class Helios:
                     self._workspace = {}
             return self._workspace or None
 
+    def workspace_ready(self):
+        """Entity tags and compressed copies of those files, worked out once rather than per request."""
+        built = self.workspace_files()                # built under the lock; not held while preparing
+        with self._workspace_lock:
+            if self._workspace_ready is None:
+                self._workspace_ready = studio_bundle.prepare(built) if built else {}
+            return self._workspace_ready or None
+
     def map_page(self, host):
         """The Sample Map page of the tour: the stored page with its own script and style, nothing remote."""
         if self._map_page is None or not self.settings.production:
@@ -381,7 +390,13 @@ def _demo_host(app):
 
 
 def _static(ctx, path):
-    status, headers, body = studio_bundle.response(ctx.app.workspace_files() or {}, path)
+    req = ctx.request
+    status, headers, body = studio_bundle.response(
+        ctx.app.workspace_files() or {}, path, req.url.query or "",
+        req.headers.get("accept-encoding", ""), req.headers.get("if-none-match", ""),
+        ctx.app.workspace_ready())
+    if status == 304:
+        return Response(status_code=304, headers=headers)
     if status != 200:
         raise Halt(404, "Not found")
     if path.endswith("/sample-map.html"):

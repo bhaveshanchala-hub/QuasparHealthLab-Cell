@@ -192,7 +192,15 @@ const label=id=>esc(short(id));
 // No case identifier is ever put in a link, an address or a window title: a researcher's own codes
 // belong inside the application, not in the address bar, the browser's history or a restored session.
 const adv=()=>host.advanced||'/vaccine-cases?advanced=1';
-const byId=id=>rows.find(r=>r.id===id);
+// Where each target sits in the table, and the call each measurement reported for it, worked out once
+// when a case opens. At a thousand targets a draft edit used to search the whole table again for every
+// identifier in the draft and for every measurement counted, several hundred scans for one click.
+let rowAt=new Map(),callAt=new Map();
+function index(list){
+ rowAt=new Map(list.map((r,i)=>[r.id,i]));
+ callAt=new Map(evidence.map(([key])=>[key,list.map(r=>state(r.cells[key])[0])]));
+}
+const byId=id=>rows[rowAt.get(id)];
 const btn=(act,text,glyph='',cls='outline',attrs='')=>`<button class="${cls}" data-act="${act}" ${attrs}>${glyph?icon(glyph,16):''}${text}</button>`;
 const ib=(act,title,glyph,attrs='')=>btn(act,'',glyph,'icon',`aria-label="${esc(title)}" title="${esc(title)}" ${attrs}`);
 async function api(path,body){
@@ -376,7 +384,7 @@ function forget(){
  drawList($('cases'));
 }
 function home(){
- data=null;rows=[];dirty=false;clean();
+ data=null;rows=[];index([]);dirty=false;clean();
  $('case').hidden=true;$('case').innerHTML=$('actions').innerHTML=$('crumb').innerHTML='';$('home').hidden=false;
  document.title='Helios Studio';setLocation();drawList($('cases'));host.onHome?.();
 }
@@ -385,6 +393,7 @@ function activate(payload){
  const m=data.view.meta;
  const cells=new Map(data.view.matrix.candidates.map(row=>[row.candidate_id,row]));
  rows=data.rows.map(r=>({...r,cells:cells.get(r.id)}));
+ index(rows);
  ord=data.ordering;start=ord.starting_set.slice();
  const latest=data.drafts.at(-1),compatible=latest?.basis===data.basis;
  selected=compatible?latest.ids.slice():start.slice();saved=selected.slice();
@@ -436,9 +445,10 @@ function table(){
  <div class="legend">${legend(list)} ${btn('basis','Details','','link')}</div>`;
 }
 function count(ids,key){
- const states=ids.map(id=>state(byId(id).cells[key])[0]);
- const pos=states.filter(x=>x==='yes').length,neg=states.filter(x=>x==='no').length;
- return {pos,neg,unknown:states.length-pos-neg};
+ const states=callAt.get(key)||[];
+ let pos=0,neg=0;
+ for(const id of ids){const s=states[rowAt.get(id)];if(s==='yes')pos++;else if(s==='no')neg++}
+ return {pos,neg,unknown:ids.length-pos-neg};
 }
 
 
@@ -448,10 +458,10 @@ function draft(){
  $('draft').innerHTML=`<div class="draftHead"><h2>${esc(versionName)}</h2><div class="spacer"></div>${ib('name','Edit name and notes','edit')}</div>
  <p class="small draftStatus">${dirty?'Unsaved changes':currentSave?'Saved · Version '+latest.revision:start.length?'Starting set by binding':'Select targets from this case'}${dirty?btn('reset','Reset','undo','link'):''}</p>
  <div class="choices">${selected.map((id,j)=>`<div class="choice"><span class="ordinal">${j+1}</span>
- <button class="choiceName cut" data-act="detail" data-i="${rows.indexOf(byId(id))}">${label(id)}</button>
+ <button class="choiceName cut" data-act="detail" data-i="${rowAt.get(id)}">${label(id)}</button>
  <div class="spacer"></div>${ib('move','Move '+short(id)+' up','up',`data-j="${j}" ${j===0?'disabled':''}`)}
  ${ib('moveDown','Move '+short(id)+' down','down',`data-j="${j}" ${j===selected.length-1?'disabled':''}`)}
- ${ib('toggle','Remove '+short(id)+' from draft','close',`data-i="${rows.indexOf(byId(id))}"`)}</div>`).join('')||'<div class="emptyDraft">Select a bookmark in the Draft column to add a target.</div>'}</div>
+ ${ib('toggle','Remove '+short(id)+' from draft','close',`data-i="${rowAt.get(id)}"`)}</div>`).join('')||'<div class="emptyDraft">Select a bookmark in the Draft column to add a target.</div>'}</div>
  <div class="sumhead"><b>Evidence in this tumor</b>${ib('explain','About the evidence','info')}</div>
  <div class="counts">${evidence.slice(0,4).map(([key,t,g])=>{
  const c=count(selected,key),unresolved=selected.length&&c.unknown===selected.length,delta=c.pos-count(saved,key).pos;

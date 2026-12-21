@@ -186,6 +186,86 @@ async function main() {
       }
       record('warm', 'edit a populated draft (count redrawn)', size, edits.length, edits);
 
+      // The number above is what this harness can see from outside: it includes Playwright finding the
+      // row by its text among every row on the page, which no researcher waits for. The number below is
+      // what the application itself spends — the click handler and the paint that follows it — measured
+      // inside the page, with the row already in hand.
+      const inPage = [];
+      for (let i = 0; i < reps; i++) {
+        const spot = await p.evaluate(id => {
+          const row = [...document.querySelectorAll('.trow')].find(r => r.textContent.includes(id));
+          return row ? Number(row.dataset.i) : -1;
+        }, i % 2 ? second : first);
+        if (spot < 0) break;
+        inPage.push(await p.evaluate(async at => {
+          const mark = document.querySelector(`.trow[data-i="${at}"] [data-act=toggle]`);
+          const t0 = performance.now();
+          mark.click();
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          return performance.now() - t0;
+        }, spot));
+      }
+      if (inPage.length) record('warm', 'edit a populated draft (in the page)', size, inPage.length, inPage);
+
+      // ---- scrolling the table of targets -------------------------------------------------------------
+      // Two numbers, because they answer different questions. The first is how long the page takes to put
+      // the far end of the table on screen. The second is what the scroll feels like: the gap between
+      // drawn frames while it is moving, which is what a researcher sees as smooth or not.
+      const jumps = [];
+      for (let i = 0; i < Math.min(reps, 10); i++) {
+        const to = i % 2 ? 1 : 0;
+        jumps.push(await time(async () => {
+          await p.evaluate(end => {
+            const box = document.scrollingElement;
+            box.scrollTop = end ? box.scrollHeight : 0;
+          }, to);
+          await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        }));
+      }
+      record('warm', 'jump to the end of the table', size, jumps.length, jumps);
+      const frames = await p.evaluate(async () => {
+        const box = document.scrollingElement;
+        const gaps = [];
+        let last = performance.now();
+        box.scrollTop = 0;
+        await new Promise(done => {
+          let step = 0;
+          const tick = now => {
+            gaps.push(now - last); last = now;
+            box.scrollTop += 240;                       // about a screenful every four frames
+            if (++step < 60 && box.scrollTop + box.clientHeight < box.scrollHeight) requestAnimationFrame(tick);
+            else done();
+          };
+          requestAnimationFrame(tick);
+        });
+        box.scrollTop = 0;
+        return gaps.slice(1);                           // the first gap is the wait for the first frame
+      });
+      if (frames.length) record('warm', 'frame gap while scrolling (ms)', size, frames.length, frames);
+      else notes.push(`at ${size} targets the table did not scroll, so no frame gaps were measured`);
+
+      // ---- asking the literature, which loads its library on the first question -------------------------
+      const askOnce = async question => time(async () => {
+        await p.fill('#askText', question);
+        await act('ask');
+        await p.waitForFunction(() => {
+          const out = document.getElementById('askOut');
+          return out && out.textContent.trim() && !/^Searching/.test(out.textContent.trim());
+        }, null, {timeout: 120000});
+      });
+      await shut();
+      await act('research');
+      await p.locator('#askText').waitFor();
+      const firstAsk = await askOnce('neoantigen specific T cells detected after peptide vaccination');
+      record('first visit', 'ask the literature (library loaded)', size, 1, [firstAsk]);
+      const asks = [];
+      for (let i = 0; i < Math.min(reps, 10); i++)
+        asks.push(await askOnce(['peptide vaccination induced CD8 T cell responses',
+                                 'HLA class I presentation of mutated peptides',
+                                 'immunogenicity of predicted neoantigens'][i % 3]));
+      record('warm', 'ask the literature (library in memory)', size, asks.length, asks);
+      await shut();
+
       // ---- the evidence map, drawn from the open case -----------------------------------------------------
       const maps = [];
       for (let i = 0; i < reps; i++) {

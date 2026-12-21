@@ -3,7 +3,7 @@
 // after the page has already told the browser to refuse every connection. It receives the Python runtime and
 // the Helios engine as bytes, starts them, and answers the page's calls. It has no way to reach a network:
 // the only fetch it can perform is answered from the bytes it was handed.
-let kernel=null,py=null;
+let kernel=null,py=null,arrays=null;
 const post=(m,t)=>self.postMessage(m,t||[]);
 function isolate(assets){
  const types={wasm:'application/wasm',zip:'application/zip',json:'application/json',whl:'application/zip'};
@@ -29,7 +29,6 @@ async function start(assets){
  const root=self.origin+'/helios-memory/';
  py=await loadPyodide({indexURL:root,lockFileURL:root+'pyodide-lock.json',stdout:()=>{},stderr:()=>{}});
  post({event:'stage',stage:'runtime',ms:Math.round(performance.now()-t0)});
- await py.loadPackage('numpy',{messageCallback:()=>{},errorCallback:()=>{}});
  py.unpackArchive(assets['engine.zip'],'zip',{extractDir:'/app'});
  py.runPython(`
 import sys
@@ -39,13 +38,20 @@ kernel = studio_local.Kernel('/work')
 `);
  kernel=py.globals.get('kernel');
  post({event:'ready',ms:Math.round(performance.now()-t0),locked});
- // The literature index is optional and slow to build, so it is prepared after the workspace is usable.
- setTimeout(()=>{const t=performance.now();let ok=false;try{ok=py.runPython('studio_local.warm_literature()')}catch(e){}
+ // Two things the engine does not need before it can open a researcher's files, prepared behind the
+ // workspace rather than in front of it. The array library is used by parts of the engine further in,
+ // and every request waits for it, so no answer can be given without it. The literature index is slow
+ // to build and is only read by a literature question.
+ arrays=py.loadPackage('numpy',{messageCallback:()=>{},errorCallback:()=>{}})
+  .then(()=>post({event:'arrays',ms:Math.round(performance.now()-t0)}));
+ setTimeout(async()=>{await arrays;const t=performance.now();let ok=false;
+  try{ok=py.runPython('studio_local.warm_literature()')}catch(e){}
   post({event:'literature',ok:!!ok,ms:Math.round(performance.now()-t)})},50);
 }
-self.onmessage=e=>{
+self.onmessage=async e=>{
  const m=e.data;
  if(m.start){start(m.start).catch(err=>post({event:'failed',message:String(err&&err.message||err)}));return}
+ if(arrays)await arrays;                       // nothing is answered until the whole engine is in place
  let out;
  try{out=kernel.call(m.text)}catch(err){out=JSON.stringify({status:500,body:{error:'The research engine stopped on this request. Nothing was changed.'}})}
  post({id:m.id,text:out});
