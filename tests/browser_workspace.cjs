@@ -127,6 +127,20 @@ const stop = async () => {
     };
     const act = name => p.locator(`[data-act=${name}]:visible`).first().click();
     const dialog = () => p.locator('#modal[open]');
+    // The identifier of every listed record. A row can be in the page a frame before its cells carry text,
+    // so this waits for all of them rather than reading once and reporting a table of empty strings.
+    const rowIds = async (expected, ms = 20000) => {
+      const until = Date.now() + ms;
+      let ids = [];
+      for (;;) {
+        ids = await p.locator('#case:not([hidden]) .trow')
+                     .evaluateAll(rows => rows.map(r => r.innerText.split('\n')[0].trim()));
+        if (ids.length === expected && ids.every(Boolean)) break;
+        if (Date.now() > until) break;
+        await p.waitForTimeout(100);
+      }
+      return ids;
+    };
     const grab = async click => {
       const [download] = await Promise.all([p.waitForEvent('download'), click]);
       return {name: download.suggestedFilename(), text: fs.readFileSync(await download.path(), 'utf8')};
@@ -179,8 +193,8 @@ const stop = async () => {
     await p.check('#pv-agree');
     await act('openCase');
     await p.locator('#case:not([hidden]) .trow').first().waitFor();
-    assert.equal(await p.locator('.trow').count(), mine.length, 'every row of the file is listed, none added');
-    const listed = await p.locator('.trow').evaluateAll(rows => rows.map(r => r.innerText.split('\n')[0].trim()));
+    const listed = await rowIds(mine.length);
+    assert.equal(listed.length, mine.length, 'every row of the file is listed, none added');
     assert.deepEqual([...listed].sort(), mine.map(r => r.candidate_id).sort(), 'the identifiers are the file\'s');
     assert.match(await p.innerText('#case'), /Research records/);
     await shot('04-case');
@@ -336,8 +350,8 @@ const stop = async () => {
     await p.locator('#cases .historyItem').first().waitFor({timeout: 180000});
     await p.locator('#cases .historyItem').first().click();
     await p.locator('#case:not([hidden]) .trow').first().waitFor();
-    assert.equal(await p.locator('.trow').count(), mine.length, 'every record of the case came back');
-    const back = await p.locator('.trow').evaluateAll(rows => rows.map(r => r.innerText.split('\n')[0].trim()));
+    const back = await rowIds(mine.length);
+    assert.equal(back.length, mine.length, 'every record of the case came back');
     assert.deepEqual([...back].sort(), mine.map(r => r.candidate_id).sort(), 'and they are the file\'s own');
     assert.match(await p.innerText('#case'), new RegExp('PT-' + TAG), 'under the researcher\'s own case code');
     assert.deepEqual((await draft()).sort(), savedDraft, 'the saved draft came back as it was saved');
