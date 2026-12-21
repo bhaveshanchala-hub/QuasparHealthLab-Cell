@@ -138,7 +138,8 @@ window.HELIOS_BRIDGE={call:(path,body)=>H.call(path,body),close:()=>{q('mapLayer
  studioCase:id=>{q('mapLayer').hidden=true;load(id).catch(fail)}};
 H.start=()=>{engine=boot();engine.then(refresh).catch(()=>{})};
 H.dataLabel=d=>d.local?.data_label;
-H.exportExtra=d=>({data:d.local?.data_label,evidence_revision:d.local?.revision});
+H.exportExtra=d=>({data:d.local?.data_label,evidence_revision:d.local?.revision,
+ data_origin:d.local?.data_origin||'unknown',origin_basis:d.local?.origin_basis||null});
 H.entry=d=>catalog.find(m=>m.case_id===d.local.key)||{case_id:d.local.key,patient:d.view.meta.patient,specimen:d.view.meta.specimen,title:d.view.meta.title,tumour_type:d.view.meta.tumour_type,synthetic:d.view.meta.synthetic,created:new Date().toISOString()};
 
 // ---------------------------------------------------------------- open my data: read, review, confirm
@@ -156,16 +157,32 @@ H.submit=async list=>{
  const chosen=Array.from(list);
  files=[];attachments();
  if(!chosen.length)return;
- intake={files:await read(chosen),mapping:{},kinds:{},patient:'',specimen:'',title:'',tumour:'',agreed:false,revise:H.reviseKey||null};
- H.reviseKey=null;
+ intake={files:await read(chosen),mapping:{},kinds:{},patient:'',specimen:'',title:'',tumour:'',agreed:false,
+  // Where these records come from. Your own records unless you say otherwise; the engine refuses an
+  // undeclared import of files that carry the example codes rather than guessing.
+  origin:H.reviseOrigin||'research',revise:H.reviseKey||null};
+ H.reviseKey=null;H.reviseOrigin=null;
  await inspectNow();
 };
-const declared=()=>({files:intake.files,mapping:intake.mapping,kinds:intake.kinds,patient:intake.patient,specimen:intake.specimen});
+const declared=()=>({files:intake.files,mapping:intake.mapping,kinds:intake.kinds,patient:intake.patient,specimen:intake.specimen,origin:intake.origin});
 async function inspectNow(){
  intake.preview=await H.call('/api/vaccine-cases/inspect',declared());
  review();
 }
 const statusText={exact:'Recognized',confirmed:'Confirmed',suggested:'Suggested',unknown:'Not recognized','left out':'Left out'};
+// Where these records come from, said out loud before anything opens. Helios records the answer with the
+// case and keeps the two kinds apart afterwards: in the case list, the Sample Map, every export, and in
+// the project file. A file name or a code is never the answer; this choice is.
+function originBlock(p){
+ const marks=p.example_codes||[],listed=[...new Set(marks.map(m=>m.code))].slice(0,6);
+ const pick=(value,label,note)=>`<label class="checkline"><input type="radio" name="pv-origin" value="${value}" ${intake.origin===value?'checked':''}> ${label} <span class="small">${note}</span></label>`;
+ return `<section class="fileCard" aria-label="Where these records come from"><strong>Where these records come from</strong>
+ ${marks.length?`<div class="notice">${plural(listed.length,'code')} in these files carry the example marker (${listed.map(safe).join(', ')}). Helios ships invented examples under codes like these. If these are your own records, change the codes; if this is an example, say so below.</div>`:
+  '<p class="small">No example codes were found in these files.</p>'}
+ ${pick('research','My own research records','Kept apart from every example, and the only kind the Sample Map links.')}
+ ${pick('synthetic','A Helios example','Labelled as synthetic everywhere, never offered as a contribution.')}
+ <p class="small">A case keeps this answer. Later evidence revisions of it have to be of the same kind.</p></section>`;
+}
 function review(){
  const p=intake.preview,errors=p.issues.filter(i=>i.level==='error'),warnings=p.issues.filter(i=>i.level!=='error');
  const codes=p.case||{},one=v=>(v||[]).length===1;
@@ -187,6 +204,7 @@ function review(){
  modal(existing?'Add revised data':'Check your files before opening',`
  <p class="small">Nothing has been opened yet. Helios read ${plural(p.files.length,'table')} in this tab and shows below how it would read ${p.files.length===1?'it':'them'}. Values are never altered and nothing is filled in for you.</p>
  <div class="facts">${code('patient','Case code')}${code('specimen','Specimen code')}${fact('Targets',p.targets??'—')}${Object.entries(p.counts||{}).map(([t,n])=>fact(t,n+' reported')).join('')}</div>
+ ${originBlock(p)}
  ${existing?`<div class="notice">A case with these codes is already open (${safe(existing.title||existing.key)}, ${plural(existing.revisions,'evidence revision')}). These files will be added as revision ${existing.revisions+1}. The earlier revision stays exactly as it is, so you can see what changed.</div>`:''}
  ${p.files.map(fileCard).join('')}
  ${suggested.length?`<div class="footerrow start">${btn('confirmColumns','Confirm '+plural(suggested.length,'suggested column'),'check','outline')}</div>`:''}
@@ -204,10 +222,13 @@ function review(){
   (intake.mapping[el.dataset.file]??={})[el.dataset.header]=el.value;keep();inspectNow().catch(fail)});
  content.querySelectorAll('select[data-kind]').forEach(el=>el.onchange=()=>{intake.kinds[el.dataset.kind]=el.value;delete intake.mapping[el.dataset.kind];keep();inspectNow().catch(fail)});
  for(const kind of ['patient','specimen']){const el=q('pv-'+kind);if(el)el.onchange=()=>{intake[kind]=el.value.trim();keep();inspectNow().catch(fail)}}
+ content.querySelectorAll('input[name="pv-origin"]').forEach(el=>el.onchange=()=>{keep();review()});
 }
 function keep(){
  intake.agreed=!!q('pv-agree')?.checked;
  if(q('pv-title'))intake.title=q('pv-title').value;if(q('pv-tumour'))intake.tumour=q('pv-tumour').value;
+ const origin=q('content')?.querySelector('input[name="pv-origin"]:checked');
+ if(origin)intake.origin=origin.value;
 }
 async function confirmColumns(){
  keep();
@@ -222,7 +243,11 @@ async function openCase(){
  try{
   opened=await H.call('/api/vaccine-cases/studio-import',{...declared(),title:intake.title,tumour_type:intake.tumour,revise:existing?.key});
  }catch(err){
-  if(err.preview){intake.preview=err.preview;review()}
+  // The engine refused because these files carry example codes and nothing said they are an example.
+  // Show the codes it found and let the researcher answer; Helios never answers this for them.
+  if(err.open_as&&err.example_codes)intake.preview={...intake.preview,example_codes:err.example_codes};
+  else if(err.preview)intake.preview=err.preview;
+  if(err.open_as||err.preview)review();
   throw err;
  }
  const revision=opened.local.revision;
@@ -235,7 +260,13 @@ q('modal').addEventListener('close',()=>q('modal').classList.remove('wide'));
 
 // ---------------------------------------------------------------- the open case: revisions and inputs
 const revs=d=>d.local.revisions;
-H.caseBadge=d=>`<span class="badge ${d.local.data==='research'?'research':''}">${d.local.data==='research'?'Research records':'Synthetic IDs'}</span><button class="badge rev" data-act="versions" title="Evidence revisions and saved drafts">Evidence r${d.local.revision} of ${revs(d).length}</button>`;
+// The badge says where the case's records came from, not what their codes look like. A case restored from
+// a project saved before Helios recorded that is marked as unrecorded rather than counted as either kind.
+const originBadge={research:['research','Research records'],synthetic:['','Synthetic IDs'],unknown:['warn','Origin not recorded']};
+H.caseBadge=d=>{
+ const [cls,text]=originBadge[d.local.data_origin]||originBadge.unknown;
+ return `<span class="badge ${cls}" title="${safe(d.local.origin_basis||'')}">${text}</span><button class="badge rev" data-act="versions" title="Evidence revisions and saved drafts">Evidence r${d.local.revision} of ${revs(d).length}</button>`;
+};
 H.caseActions=d=>btn('addRevision','<span class="wideOnly">Add revised data</span>','upload','outline','aria-label="Add revised data" title="Add corrected or newer files for this case"')
  +(revs(d).length>1?btn('whatChanged','<span class="wideOnly">What changed?</span>','compare','outline','aria-label="What changed?" title="Compare two evidence revisions"'):'');
 H.caseNotice=d=>d.local.latest?'':`<div class="notice">You are viewing evidence revision ${d.local.revision}. Revision ${revs(d).length} is the latest. ${btn('openRevision','Open the latest','','link',`data-n="${revs(d).length}"`)}</div>`;
@@ -246,13 +277,22 @@ H.source=d=>{
  const m=d.view.meta,r=revs(d)[d.local.revision-1];
  modal('Case inputs',`<h3>${safe(m.title||m.patient)} · ${safe(d.local.data_label)}</h3><p>${[m.patient,m.specimen,m.tumour_type].filter(Boolean).map(safe).join(' · ')}</p>
  <p class="small">Evidence revision ${r.n} of ${revs(d).length}, opened ${safe(when(r.imported))}. Read in this tab from:</p>
+ <section class="fileCard" aria-label="Where these records come from"><strong>Where these records come from</strong>
+  <p class="small">${safe(d.local.origin_basis||'Not recorded.')}</p></section>
  ${r.files.map(f=>`<section class="fileCard"><div class="hrow"><strong class="cut">${safe(f.name)}</strong><span class="spacer"></span><span class="small">${safe(f.kind)} · ${plural(f.rows,'row')}</span></div>
   <p class="small">${f.columns.map(c=>c.field&&c.field!==c.header?`${safe(c.header)} → ${safe(c.field)}`:safe(c.header)+(c.field?'':' (left out)')).join(' · ')}</p><p class="small mono cut" title="SHA-256 of the file as opened">${safe(f.sha256)}</p></section>`).join('')}
  <p class="small">${safe(d.view.matrix.post_vaccination_note||'')} ${safe(d.view.matrix.blinding_note||'')}</p>
  <div class="footerrow">${btn('removeCase','Remove this case','close','outline')}${btn('close','Done','','btn')}</div>`);
 };
 async function openRevision({n}){closeWide();activate(await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/studio?rev='+n))}
-function addRevision(){H.reviseKey=current();q('upload').click()}
+// A revision belongs to the case it corrects, so it is offered as the same kind of records. A case whose
+// origin was never recorded is left at the default, and the engine refuses rather than guess for it.
+function addRevision(){
+ H.reviseKey=current();
+ const held=data?.local?.data_origin;
+ H.reviseOrigin=held==='research'||held==='synthetic'?held:null;
+ q('upload').click();
+}
 async function removeCase(){
  if(!confirm('Remove this case, its revisions and its drafts from this tab? Files you exported are not affected.'))return;
  await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/remove',{});

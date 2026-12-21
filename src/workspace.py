@@ -2577,6 +2577,10 @@ class Handler(BaseHTTPRequestHandler):
             if parts == ["studio-import"]:
                 import qhl_studio
                 import studio_drafts
+                if isinstance(payload, dict):
+                    # Keys the application sets for itself, never a request: the recorded origin of
+                    # records being restored is one of them.
+                    payload = {k: v for k, v in payload.items() if not k.startswith("_")}
                 self._json(200, studio_drafts.present(qhl_studio.ingest(store, payload)))
                 return
             if len(parts) == 2 and parts[1] == "studio-drafts":

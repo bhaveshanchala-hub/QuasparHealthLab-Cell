@@ -343,7 +343,7 @@ def read_case(case, case_id=None, data=None):
         }
     return {"case_id": case_id or meta["case_id"], "patient": meta.get("patient") or "", "specimen": specimen,
             "synthetic": bool(meta.get("synthetic")), "time_point": meta.get("collection_time") or "",
-            "revision": data["basis"], "candidates": candidates}
+            "data_origin": meta.get("data_origin"), "revision": data["basis"], "candidates": candidates}
 
 
 def eligible_cases(case_store, data=SYNTHETIC):
@@ -351,9 +351,14 @@ def eligible_cases(case_store, data=SYNTHETIC):
     Identity only; no results."""
     out = []
     for meta in case_store.list():
-        if bool(meta.get("synthetic")) == (data == SYNTHETIC):
-            out.append(OrderedDict([("case_id", meta["case_id"]), ("patient", meta.get("patient")),
-                                    ("title", meta.get("title"))]))
+        if bool(meta.get("synthetic")) != (data == SYNTHETIC):
+            continue
+        # A case whose origin was never recorded is not offered as the researcher's own records. Unknown
+        # provenance is its own answer, and a reviewer is never shown it as if it were verified.
+        if meta.get("data_origin") not in (None, data):
+            continue
+        out.append(OrderedDict([("case_id", meta["case_id"]), ("patient", meta.get("patient")),
+                                ("title", meta.get("title"))]))
     return out
 
 
@@ -437,6 +442,9 @@ def link_cases(case_store, crosswalk, data=SYNTHETIC, locate=None):
         if data == RESEARCH and info["synthetic"]:
             raise MapError(f"Record {place} is a synthetic case. Synthetic examples are not mixed with your "
                            "own records.")
+        if info.get("data_origin") not in (None, data):
+            raise MapError(f"Record {place} does not hold {DATA_LABELS[data].lower()}: Helios records its "
+                           f"origin as {info['data_origin']}. Records of different origin are not linked.")
         if entry.get("patient") != info["patient"] or entry.get("specimen") != info["specimen"]:
             raise MapError(f"Record {place} does not match its case: the patient and specimen codes in the "
                            "crosswalk have to be the ones stored in the case.")

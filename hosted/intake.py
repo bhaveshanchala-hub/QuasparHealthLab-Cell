@@ -364,6 +364,19 @@ def check(payload, settings, synthetic_only=False):
     if synthetic_only and not out.items and not all_synthetic:
         out.add("candidates", None, "candidate_id",
                 "In a synthetic-only workspace every target id must begin with SYNTHETIC-.")
+    # A workspace authorised for real coded records takes a researcher's own records and nothing else. An
+    # example is a demonstration of the application, so it is never accepted as a contribution of research
+    # data - not when its codes carry the example marker, and not when the upload declares it is one.
+    examples = qs.example_codes([("patient", c) for c in sorted(codes["patient"])] +
+                                [("specimen", c) for c in sorted(codes["specimen"])] +
+                                [("candidate_id", c) for c in sorted(registry)])
+    if not synthetic_only and not out.items and (declared or examples):
+        named = ", ".join(sorted({c for _, c in examples})[:4])
+        raise IntakeRefused(
+            "This workspace accepts a researcher's own coded records. "
+            + (f"These files carry the example codes {named}, so they are one of the Helios examples."
+               if named else "This upload declares itself as synthetic example data.")
+            + " An example is never accepted as a contribution of research data. Nothing was saved.")
     if out.items:
         n = len(out.items)
         raise IntakeRefused(f"The upload was not imported. {n}{'+' if out.truncated else ''} problem"
@@ -371,6 +384,9 @@ def check(payload, settings, synthetic_only=False):
                             out.items, out.truncated)
     clean = {k: payload[k] for k in ("title", "tumour_type", "patient", "specimen") if payload.get(k)}
     clean["synthetic"] = bool(declared or any_synthetic)
+    # Say which it is rather than leaving the engine to work it out: the checks above have just
+    # established it, and an upload that reaches the engine undeclared is recorded as unknown.
+    clean["data_origin"] = qs.ORIGIN_SYNTHETIC if clean["synthetic"] else qs.ORIGIN_RESEARCH
     clean["study_mode"] = payload.get("study_mode", "blinded")
     clean["files"] = [{"name": tables[k][0], "text": tables[k][1]["text"], "kind": k} for k in tables]
     return clean, n_candidates

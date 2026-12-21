@@ -276,7 +276,8 @@ class ImportTests(StoreCase):
     def test_an_import_never_replaces_a_map_or_touches_a_case(self):
         studio.ingest(self.cases, {"files": [file("candidate_id,patient,specimen,gene_expressed,displayed,"
                                                   "peptide_ifn_gamma\nSYNTHETIC-C06,SYNTH-101,SYNTH-Core,"
-                                                  "yes,yes,no\n", "case.csv")]})
+                                                  "yes,yes,no\n", "case.csv")],
+                                   "data_origin": "synthetic"})
         cases_before = tree(self.cases.root)
         lines = EXAMPLE.splitlines()
         parts = [file("\n".join(lines[:9]), "one.csv"), file("\n".join([lines[0]] + lines[9:17]), "two.csv")]
@@ -315,8 +316,11 @@ NODE = (("SYNTHETIC-C01", "yes", "no", "negative", "HLA-A01"), ("SYNTHETIC-C02",
 
 
 def make_case(store, patient, specimen, rows, units="TPM", **options):
+    """One synthetic case. The example origin is declared, because example codes alone never establish it:
+    the importer refuses files carrying them unless the caller says they are an example."""
     text = BASE + "\n" + "".join(f"{cid},{patient},{specimen},{rna},{shown},{seen},{allele},5,{units}\n"
                                  for cid, rna, shown, seen, allele in rows)
+    options.setdefault("data_origin", "synthetic")
     return studio.ingest(store, {"files": [file(text, "case.csv")], **options})["view"]["meta"]["case_id"]
 
 
@@ -437,7 +441,9 @@ class LinkTests(StoreCase):
         cw = signed(self.cases)
         cw["records"] = cw["records"][:1]            # a member from a case that is not among the records
         self.refused(cw, "not among its records")
-        other = make_case(self.cases, "PILOT9", "S1", (("C01", "yes", "yes", "positive", "HLA-A01"),))
+        # A case of a researcher's own records: not an example, so this synthetic view never offers it.
+        other = make_case(self.cases, "PILOT9", "S1", (("C01", "yes", "yes", "positive", "HLA-A01"),),
+                          data_origin="research")
         self.assertNotIn(other, [c["case_id"] for c in sm.eligible_cases(self.cases)])
         cw = signed(self.cases)                      # the template never offers it; a hand-written one is refused
         self.assertEqual(len(cw["records"]), 2)

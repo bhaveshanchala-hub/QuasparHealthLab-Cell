@@ -23,6 +23,16 @@ import studio_intake as intake
 import vaccine_case as vc
 
 PROJECT_FORMAT = "helios-studio-project/1"
+# Where a case's records came from. The names live in qhl_studio, next to the importer that records them.
+RESEARCH, SYNTHETIC, UNKNOWN = studio.ORIGIN_RESEARCH, studio.ORIGIN_SYNTHETIC, studio.ORIGIN_UNKNOWN
+MIXED_REVISION = {
+    RESEARCH: "This case holds your own research records. A revision opened as an example would mix "
+              "invented data into them, so it is refused. Open the example as a case of its own.",
+    SYNTHETIC: "This case holds an example. A revision of your own research records would mix them with "
+               "invented data, so it is refused. Open your records as a case of their own.",
+    UNKNOWN: "This case was restored from a project saved before Helios recorded where a case's records "
+             "came from, so a revision cannot be matched to it. Open the corrected files as a new case.",
+}
 MAX_PROJECT_BYTES = 120_000_000
 MAX_CASES = 24
 MAX_REVISIONS = 12
@@ -95,7 +105,9 @@ class Shelf:
             out.append(OrderedDict([
                 ("case_id", key), ("patient", entry["patient"]), ("specimen", entry["specimen"]),
                 ("title", entry["title"]), ("tumour_type", entry.get("tumour_type", "")),
-                ("origin", "coded"), ("synthetic", entry["synthetic"]), ("created", entry["created"]),
+                ("origin", "coded"), ("synthetic", entry["synthetic"]),
+                ("data_origin", entry.get("data_origin") or UNKNOWN),
+                ("origin_basis", entry.get("origin_basis")), ("created", entry["created"]),
                 ("revisions", len(entry["revisions"])), ("targets", last["targets"]),
                 ("updated", last["imported"])]))
         return out
@@ -197,6 +209,9 @@ class Kernel:
             raise Refused("Not found")
         if not isinstance(payload, dict):
             raise Refused("Expected a request object.")
+        # Keys the workspace sets for itself when it reopens a saved project - the import time, and the
+        # origin a project recorded. A request from the page never carries them.
+        payload = {k: v for k, v in payload.items() if not k.startswith("_")}
         if parts == ["inspect"]:
             return self.inspect(payload)
         if parts == ["studio-import"]:
@@ -231,6 +246,15 @@ class Kernel:
         return preview
 
     @staticmethod
+    def _origin(payload):
+        """The origin one request declares. A request may say only research or synthetic; a case of
+        unknown provenance is something Helios records, never something a request can claim."""
+        try:
+            return studio.declared_origin(payload) or RESEARCH
+        except studio.CaseError as error:
+            raise Refused(str(error)) from None
+
+    @staticmethod
     def _declared(payload):
         return {k: payload.get(k) for k in ("patient", "specimen", "kinds") if payload.get(k)}
 
@@ -240,11 +264,23 @@ class Kernel:
                 return key
         return None
 
-    def import_case(self, payload, fixed=None):
+    def import_case(self, payload, fixed=None, restored=None):
         """Open checked files as a new case, or as a later evidence revision of one that is open. Either the
-        whole import succeeds or the workspace is exactly as it was."""
+        whole import succeeds or the workspace is exactly as it was.
+
+        ``restored`` is the origin a project file recorded for records being reopened. It is set only by
+        ``open_project``, never by a request, so nothing reachable from the page can claim that records of
+        unknown provenance are a researcher's own.
+        """
         files, mapping, declared = payload.get("files"), payload.get("mapping"), self._declared(payload)
+        origin = restored if restored in (RESEARCH, SYNTHETIC, UNKNOWN) else self._origin(payload)
         preview = intake.inspect(files, mapping, declared)
+        marks = preview.get("example_codes") or []
+        if marks and origin == RESEARCH:
+            # Before this check an example opened as if it were research and was recorded as neither.
+            raise Refused(studio.EXAMPLE_REFUSAL.format(
+                codes=", ".join(sorted({m["code"] for m in marks}))[:200]),
+                example_codes=marks, open_as=SYNTHETIC)
         if not preview["ok"]:
             first = next((i["message"] for i in preview["issues"] if i["level"] == "error"),
                          "Confirm what each column is before opening the files.")
@@ -277,10 +313,18 @@ class Kernel:
             if not key or key in index or not smap.OK_CODE.fullmatch(key):
                 key = "K" + str(1 + max([int(k[1:]) for k in index if re.fullmatch(r"K\d+", k)] or [0]))
             entry = OrderedDict([("patient", patient), ("specimen", specimen), ("title", patient),
-                                 ("tumour_type", ""), ("synthetic", False), ("created", _now()),
-                                 ("revisions", [])])
+                                 ("tumour_type", ""), ("synthetic", origin == SYNTHETIC),
+                                 ("data_origin", origin),
+                                 ("origin_basis", studio.origin_basis(
+                                     origin, [(m["field"], m["code"]) for m in marks])),
+                                 ("created", _now()), ("revisions", [])])
         else:
             entry = index[key]
+            # An evidence revision is read next to the earlier ones. Records of one kind are never added
+            # to a case of the other, whichever direction the mixing would go.
+            held = entry.get("data_origin") or UNKNOWN
+            if held != origin:
+                raise Refused(MIXED_REVISION[held], data_origin=held, offered=origin)
             if len(entry["revisions"]) >= MAX_REVISIONS:
                 raise Refused(f"A case keeps up to {MAX_REVISIONS} evidence revisions.")
             if entry["revisions"][-1]["fingerprint"] == fingerprint:
@@ -295,7 +339,7 @@ class Kernel:
             result = studio.ingest(vc.VaccineCaseStore(staged), {
                 "files": prepared["files"], "patient": patient, "specimen": specimen,
                 "tumour_type": payload.get("tumour_type"), "title": payload.get("title"),
-                "study_mode": "blinded", "synthetic": False})
+                "study_mode": "blinded", "_origin": origin})
             data = studio_drafts.present(result)
             meta = data["view"]["meta"]
             revision = OrderedDict([
@@ -316,7 +360,8 @@ class Kernel:
             raise
         entry["revisions"].append(revision)
         entry.update(title=meta.get("title") or patient, tumour_type=meta.get("tumour_type") or "",
-                     synthetic=bool(meta.get("synthetic")))
+                     synthetic=bool(meta.get("synthetic")), data_origin=meta.get("data_origin") or UNKNOWN,
+                     origin_basis=meta.get("origin_basis") or entry.get("origin_basis"))
         index[key] = entry
         _write(self.shelf.path, index)
         # The files have just been read and described to build this revision. Keep that reading rather
@@ -336,6 +381,8 @@ class Kernel:
             ("where", stored["where"]),
             ("data", smap.SYNTHETIC if entry["synthetic"] else smap.RESEARCH),
             ("data_label", "Synthetic IDs" if entry["synthetic"] else smap.DATA_LABELS[smap.RESEARCH]),
+            ("data_origin", entry.get("data_origin") or UNKNOWN),
+            ("origin_basis", entry.get("origin_basis") or studio.origin_basis(entry.get("data_origin"))),
             ("drafts_by_revision", [len(self._drafts(key, r["n"])) for r in entry["revisions"]]),
         ])
         return data
@@ -361,7 +408,7 @@ class Kernel:
 
     def remove_case(self, key):
         index = self.shelf.index()
-        self.shelf.entry(key)
+        gone = self.shelf.entry(key)
         for meta in self.maps.list():
             if any(r["record_id"] == key for r in self.maps.load(meta["map_id"])["records"]):
                 raise Refused("A Sample Map links this case. Clear the workspace to remove everything.")
@@ -369,7 +416,10 @@ class Kernel:
         self._forget_views(key)              # a later case may be given this key; nothing of this one stays
         del index[key]
         _write(self.shelf.path, index)
-        return {"removed": key, "cases": self.shelf.list()}
+        # What was removed, and which kind of records it held. The key may be given to a later case, so
+        # the answer travels with the removal rather than staying behind in the workspace.
+        return {"removed": key, "data_origin": gone.get("data_origin") or UNKNOWN,
+                "patient": gone["patient"], "cases": self.shelf.list()}
 
     # ------------------------------------------------------------------------------------- what changed?
     def _locate(self, key, n):
@@ -448,7 +498,7 @@ class Kernel:
     def case_export(self, key, payload):
         kind = payload.get("format")
         case, entry, n = self.shelf.case(key, payload.get("revision"))
-        label = "synthetic" if entry["synthetic"] else "research"
+        label = entry.get("data_origin") or UNKNOWN
         if kind == "changes":
             result = self.case_changes(key, payload)
             before, after = self._document(key, result["from"]), self._document(key, result["to"])
@@ -517,7 +567,12 @@ class Kernel:
                     ("files", stored["files"]), ("mapping", stored["mapping"]),
                     ("declared", stored["declared"]), ("title", stored.get("title")),
                     ("tumour_type", stored.get("tumour_type")), ("drafts", self._drafts(key, r["n"]))]))
-            cases.append(OrderedDict([("key", key), ("created", entry["created"]), ("revisions", revisions)]))
+            cases.append(OrderedDict([("key", key), ("created", entry["created"]),
+                                      # Where these records came from travels in the project file itself,
+                                      # so reopening it cannot turn an example into research.
+                                      ("origin", entry.get("data_origin") or UNKNOWN),
+                                      ("origin_basis", entry.get("origin_basis")),
+                                      ("revisions", revisions)]))
         maps = [OrderedDict([("map", self.maps.load(m["map_id"])), ("drafts", self.maps.drafts(m["map_id"]))])
                 for m in sorted(self.maps.list(), key=lambda m: m["created"])]
         if not cases:
@@ -552,12 +607,21 @@ class Kernel:
                 key = item["key"]
                 if not isinstance(key, str) or not smap.OK_CODE.fullmatch(key):
                     raise Refused("The project names a case in a way this version does not accept.")
+                # A project saved before Helios recorded where a case's records came from says nothing
+                # here. That is kept as unknown rather than assumed to be the researcher's own records.
+                origin = item.get("origin")
+                if origin not in (RESEARCH, SYNTHETIC, UNKNOWN):
+                    if origin is not None:
+                        raise Refused("A case in this project records its origin in a way this version "
+                                      "does not accept.")
+                    origin = UNKNOWN
                 for r in item["revisions"]:
                     data = self.import_case({
                         "files": r["files"], "mapping": r.get("mapping"), "title": r.get("title"),
                         "tumour_type": r.get("tumour_type"), "revise": key if r["n"] > 1 else None,
                         "kinds": {f["name"]: f.get("kind") for f in r["files"]},
-                        "_imported": r.get("imported"), **(r.get("declared") or {})}, fixed=key)
+                        "_imported": r.get("imported"), **(r.get("declared") or {})},
+                        fixed=key, restored=origin)
                     if data["local"]["key"] != key or data["basis"] != r.get("basis"):
                         raise Refused("A case in this project no longer matches the evidence it was saved "
                                       "with. The file was changed outside Helios or made by another version.")

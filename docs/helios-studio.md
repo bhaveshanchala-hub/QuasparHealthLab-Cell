@@ -39,6 +39,42 @@ only the selection and the evidence counts shown beside it.
   record. A blinded case stays blinded in Studio.
 - Scientific benchmarks, learned weights and evaluation records are untouched.
 
+## Where a case's records come from
+
+Every case records one of three origins, and that answer comes from the person
+opening the files, never from the codes inside them.
+
+| Origin | What it means |
+|---|---|
+| `research` | The researcher said these are their own coded records. The only origin the Sample Map links, and the only one a contribution can be offered from. |
+| `synthetic` | The researcher said these are one of the invented examples. Labelled as synthetic on the case, in the case list, in the Sample Map, in exports and in the project file; never accepted as a contribution. |
+| `unknown` | Restored from a project saved before Helios recorded the origin. Kept apart from both, and no revision can be matched to it. |
+
+- The answer is asked for in the review step before anything opens — two radio
+  buttons in the browser workspace, the checkbox on the desktop page — and stored
+  with the case together with a plain sentence saying what it rests on
+  (`data_origin` and `origin_basis`, written by `src/qhl_studio.py`).
+- A **code is not evidence of origin.** Files carrying the example codes Helios
+  ships its examples under are refused on the ordinary path, naming the codes and
+  pointing at the example mode. Renaming an example does not turn it into research:
+  the declaration is still what gets recorded, and the stored basis says so.
+- An evidence **revision has to be the same kind as its case.** A research revision
+  of an example, or the reverse, is refused with the reason; so is a revision of a
+  case whose origin was never recorded.
+- The origin travels in the project file itself, so reopening a saved project
+  cannot turn an example into research. It is checked again after save, after
+  reopening in a fresh workspace, and in the removal receipt.
+- The hosted workspace refuses an example as a contribution of research data
+  outright (`hosted/intake.py`), whether it says so itself or carries the codes.
+
+`tests/test_studio_origin.py` covers both paths, including a renamed example, in
+the browser-local kernel, the desktop importer and the hosted intake.
+`tests/kit_parity.py --kit FOLDER` compares the Studio importer field by field
+against the intake prototype's own reading of its files, in the explicit synthetic
+mode, and checks that the recorded origin survives save, reopening and removal. The
+kit's own `parity.py` drives the ordinary path with no origin declared, so it now
+stops at that refusal; that is the intended behaviour, not a regression.
+
 ## The sphere
 
 The animated sphere on the home screen is decoration. Its points, colours and

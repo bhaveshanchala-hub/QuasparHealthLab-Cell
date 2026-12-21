@@ -262,7 +262,10 @@ const post = async (route, body) => {
     const cases = [];
     for(const [name, rows] of [['Core', ['C01,yes,yes,positive,HLA-A01', 'C02,no,no,negative,HLA-A02', 'C03,yes,,not_tested,HLA-B07']], ['Node', ['C01,yes,no,negative,HLA-A01', 'C02,yes,yes,positive,HLA-A02', 'C03,no,yes,positive,HLA-B07']]]){
       const body = head + rows.map(r => {const [id, ...rest] = r.split(','); return ['SYNTHETIC-' + id, 'SYNTH-101-' + name, 'SYNTH-' + name, ...rest].join(',')}).join('\n') + '\n';
-      const made = await post('/api/vaccine-cases/studio-import', {files: [{name: name + '.csv', text: body}]});
+      // These are invented example records, and the example origin is declared: a SYNTHETIC- code is never
+      // taken as proof of it, so an undeclared import of files carrying those codes is refused.
+      const made = await post('/api/vaccine-cases/studio-import',
+                              {files: [{name: name + '.csv', text: body}], data_origin: 'synthetic'});
       assert.equal(made.status, 200, JSON.stringify(made.data).slice(0, 300));
       cases.push('SYNTHETIC-SYNTH-101-' + name);
     }
