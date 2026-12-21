@@ -15,18 +15,30 @@ no website files present:
 | Step | Result |
 |---|---|
 | `sha256sum -c SHA256SUMS` | 115 of 115 files verified |
-| Image built from `image-context` | built |
+| Image built from `image-context` | built, `helios-hosted:3e8bc7483cb6` |
 | Settings refused when they are wrong | refused, with the reason |
 | Application started and reported ready | healthy |
 | Restart | healthy, database untouched |
-| Roll back to a previous image by name | healthy and ready, database untouched |
-| Smoke check against the running package over HTTPS | 44 steps, 0 failed |
-| The researcher walkthrough against the running package | 15 checks, 0 failed |
+| Roll back to the **earlier build** `helios-hosted:168a1afd197c` | started, ready, its own health check passed, the record written beforehand still there, public check held |
+| Return to the candidate build | the same five, again |
+| Smoke check against the running package over HTTPS | 44 of 44 steps held |
+| The researcher walkthrough against the running package | 16 checks, 0 failed |
 | Two visitors at once, and clearing one | 13 checks, 0 failed |
-| Teardown | everything removed |
+| Teardown | no container, volume or settings file left |
+
+The two builds are genuinely different: twelve application files differ between commits `168a1afd197c` and
+`3e8bc7483cb6`, and the image ids are `sha256:c04161f881cd…` and `sha256:5f11cb656571…`. Both carry the same
+three migration steps, which is the condition for rolling back between them at all.
 
 That is evidence the package is complete and the sequence below works. **It is not evidence that a public
 address works.** The rehearsal ran under the name `localhost` with a private certificate it generated.
+
+Two things about the machine it ran on, since they are not what a server would do. The container engine was
+podman 4.9.3 behind its Docker-compatible socket, not the Docker daemon; it refuses the tmpfs options
+`uid=` and `gid=` that the daemon accepts, so `/run/helios` was mounted mode `0777` without them through a
+one-service compose overlay, and the rehearsal printed `NOT AS SHIPPED` naming that file. Podman also has
+no timer to fire container health checks, so each container's own declared check was run on a loop from
+outside; the checks themselves are the shipped ones and their results are the engine's.
 
 ## Build the package
 
@@ -122,8 +134,17 @@ To take the application off the internet at once while keeping its data, stop th
 docker compose --env-file production.env -f compose.yml --profile edge stop edge
 ```
 
-Both were exercised in the rehearsal. `OPERATIONS.md` in the package has the rest: monitoring, resource
-limits, privacy-conscious logging, backup and restore, migrations and the operator commands.
+The roll back was rehearsed between two different builds, as the table above records. Stopping the proxy
+was not exercised in this run. To rehearse the roll back yourself, build the previous package's image,
+keep it, and name it:
+
+```bash
+HELIOS_PREVIOUS_IMAGE=helios-hosted:PREVIOUS_COMMIT sh rehearse.sh
+```
+
+Without that name the rehearsal says the step was skipped rather than passing it. `OPERATIONS.md` in the
+package has the rest: monitoring, resource limits, privacy-conscious logging, backup and restore,
+migrations and the operator commands.
 
 ## What is deliberately not here
 
