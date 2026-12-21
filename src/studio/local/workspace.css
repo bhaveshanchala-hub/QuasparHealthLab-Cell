@@ -123,3 +123,9 @@ dialog.wide{width:min(860px,96vw)}
  /* On a phone a value sits under its label rather than being squeezed beside it. */
  .readRow{grid-template-columns:minmax(0,1fr)}.readRow>b{text-align:left}
 }
+/* The entry paths and the preflight checks: a plain list, marked, not a row of coloured pills. */
+.gaps li.ok,.gaps li.bad{background:none;padding:0}
+.gaps li.ok{color:var(--green)}
+.gaps li.bad{color:#8e6114}
+.gaps li.ok strong,.gaps li.bad strong{color:inherit}
+.gaps li.ok .small,.gaps li.bad .small{color:var(--muted)}

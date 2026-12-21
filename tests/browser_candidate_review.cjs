@@ -20,7 +20,7 @@ const {chromium} = require('playwright');
 const argv = process.argv.slice(2);
 const option = name => {const i = argv.indexOf(name); return i < 0 ? null : argv.splice(i, 2)[1]};
 const shots = option('--shots');
-const [python = 'python', port = '8937'] = argv;
+const [python = 'python', port = '8940'] = argv;
 const root = path.resolve(__dirname, '..');
 const origin = 'http://127.0.0.1:' + port;
 const checks = [];

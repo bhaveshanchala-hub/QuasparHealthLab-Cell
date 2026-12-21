@@ -35,6 +35,9 @@ on:
       - "tests/test_processed_acceptance.py"
       - "tests/test_processed_integrity.py"
       - "tests/test_candidate_review.py"
+      - "tests/test_candidate_handoff.py"
+      - "tests/browser_candidate_review.cjs"
+      - "tests/browser_candidate_handoff.cjs"
       - "src/processed_intake.py"
       - "tests/fixtures/processed/**"
       - "tests/external/**"
@@ -96,6 +99,7 @@ jobs:
           .venv/bin/python -I tests/test_processed_acceptance.py
           .venv/bin/python -I tests/test_processed_integrity.py
           .venv/bin/python -I tests/test_candidate_review.py
+          .venv/bin/python -I tests/test_candidate_handoff.py
           .venv/bin/python -I tests/test_sample_map.py
           .venv/bin/python -I tests/test_studio_drafts.py
           .venv/bin/python -I tests/test_brand.py
@@ -152,6 +156,20 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node tests/browser_quality.cjs "$PWD/.venv/bin/python" 8936
+
+      # Three distinct targets compared side by side from the stored revision, a swap, and the
+      # evidence a researcher is shown for each one.
+      - name: The three-target comparison in a browser
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/browser_candidate_review.cjs "$PWD/.venv/bin/python" 8940
+
+      # The second entry path, continued: a variants-and-RNA review, the coded job for a laboratory's
+      # own generator, and the report added to that same review later with the run it declares.
+      - name: Candidates when the report arrives later
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/browser_candidate_handoff.cjs "$PWD/.venv/bin/python" 8941
 
       # The two pilot cases need a folder that is not in this repository; the test reports them as
       # skipped rather than passed, which is the intended result here.

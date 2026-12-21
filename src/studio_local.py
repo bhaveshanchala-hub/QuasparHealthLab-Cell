@@ -16,6 +16,7 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 
+import candidate_handoff as handoff
 import candidate_review as review
 import processed_intake as processed
 import qhl_studio as studio
@@ -125,6 +126,47 @@ class Shelf:
         return self.case(key)[0]
 
 
+class Pending:
+    """The reviewed contexts waiting for a candidate report, by key.
+
+    A context is what a variants-and-RNA review leaves behind: the confirmed manifest, the
+    fingerprints of the two files it was confirmed against, and what is missing. No file contents and
+    no candidates — there are none. One context per coded specimen, replaced when that specimen is
+    reviewed again, and gone the moment its report is added or the researcher drops it.
+    """
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+
+    def _path(self, key):
+        if not isinstance(key, str) or not re.fullmatch(r"await-[0-9a-f]{16}", key):
+            raise Refused("That is not a reviewed context in this workspace.")
+        return self.root / (key + ".json")
+
+    def get(self, key):
+        path = self._path(key)
+        if not path.exists():
+            raise Refused("That reviewed context is not in this workspace. It may have been opened as "
+                          "a case already, or the workspace may have been cleared.")
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
+
+    def put(self, record):
+        _write(self._path(record["key"]), record)
+        return record
+
+    def drop(self, key):
+        path = self._path(key)
+        if path.exists():
+            path.unlink()
+        return {"removed": True}
+
+    def list(self):
+        out = [json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
+               for p in sorted(self.root.glob("await-*.json"))]
+        return sorted(out, key=lambda r: r["created"])
+
+
 class Kernel:
     def __init__(self, root):
         self.root = Path(root)
@@ -136,6 +178,7 @@ class Kernel:
             shutil.rmtree(self.root)
         self.root.mkdir(parents=True)
         self.shelf = Shelf(self.root / "cases")
+        self.pending = Pending(self.root / "pending")
         self.maps = smap.SampleMapStore(self.root / "sample-maps", data=smap.RESEARCH)
         self._views = OrderedDict()
         return {"cleared": True}
@@ -212,6 +255,10 @@ class Kernel:
                 return {"cases": self.shelf.list()}
             if parts == ["templates"]:
                 return intake.templates()
+            if parts == ["entry-paths"]:
+                return self.entry_paths()
+            if parts == ["pending"]:
+                return {"handoff": handoff.HANDOFF, "pending": self.pending.list()}
             if len(parts) == 2 and parts[1] == "studio":
                 found = re.fullmatch(r"rev=(\d+)", query or "")
                 return self.load(parts[0], int(found.group(1)) if found else None)
@@ -236,6 +283,16 @@ class Kernel:
             return self.processed_inspect(payload)
         if parts == ["processed-import"]:
             return self.processed_import(payload)
+        if len(parts) == 3 and parts[0] == "pending":
+            key, action = parts[1], parts[2]
+            if action == "job":
+                return self.context_job(key)
+            if action == "preflight":
+                return self.context_preflight(key, payload)
+            if action == "report":
+                return self.context_report(key, payload)
+            if action == "remove":
+                return self.pending.drop(key)
         if parts == ["open-demo"]:
             raise Refused("The fictional sample opens in its own tour, apart from your records.")
         if len(parts) == 2:
@@ -338,8 +395,17 @@ class Kernel:
             # No candidates exist, so no case is opened and none are invented: a case is a reviewed
             # candidate shortlist, and there is nothing here to shortlist. What was read is still
             # worth reading, so the variants, the tumour RNA, the counts and the missing input come
-            # back as a review the page can show. Nothing is stored and no revision is created.
-            return OrderedDict([("review", self._variants_and_rna(result, roles))])
+            # back as a review the page can show. No case is opened and no revision is created.
+            #
+            # What is kept is the reviewed context: the confirmed answers and the fingerprints of the
+            # two files they were confirmed against, so the researcher can add the report to this same
+            # context later instead of setting the case up again. It holds no file contents and no
+            # candidates, because there are none.
+            names = OrderedDict((r, n) for r, n in sorted(roles.items()))
+            context = self.pending.put(handoff.context_record(result, names, _now()))
+            return OrderedDict([("review", self._variants_and_rna(result, roles)),
+                                ("context", context),
+                                ("generation", handoff.generation_status())])
         reviewed = result["manifest"]
         return self.import_case({
             "files": [{"name": "candidates.csv", "text": table["text"]}],
@@ -387,6 +453,109 @@ class Kernel:
             ("needed_export", report.get("needed_export") or
              "a pVACseq all_epitopes.tsv whose rows this profile can read"),
         ])
+
+    # ----------------------------------------- the two entry paths, and the wait for a report
+    def entry_paths(self):
+        """The two ways into a review, said out loud, with what this workspace is holding right now."""
+        return OrderedDict([
+            ("handoff", handoff.HANDOFF),
+            ("profile", processed.PROFILE),
+            ("paths", [OrderedDict([(k, list(v) if isinstance(v, tuple) else v) for k, v in path.items()])
+                       for path in handoff.ENTRY_PATHS]),
+            ("roles", OrderedDict((r, t) for r, t in processed.ROLE_TITLES.items()
+                                  if r != processed.MANIFEST)),
+            ("generation", handoff.generation_status()),
+            ("pending", self.pending.list()),
+        ])
+
+    def context_job(self, key):
+        """The coded job manifest for one reviewed context, as a file the researcher downloads."""
+        context = self.pending.get(key)
+        body = handoff.job_manifest(context, _now())
+        text = json.dumps(body, indent=1)
+        return OrderedDict([
+            ("filename", f"Helios-candidate-job-{context['specimen']}.json"),
+            ("mime", "application/json"), ("text", text),
+            ("sha256", hashlib.sha256(text.encode("utf-8")).hexdigest()),
+            ("job", body), ("generation", handoff.generation_status()),
+        ])
+
+    def _preflight(self, key, payload):
+        context = self.pending.get(key)
+        try:
+            checked = handoff.preflight(context, self._dropped(payload), payload.get("run"))
+        except processed.ProfileError as problem:
+            raise Refused(str(problem), profile=processed.PROFILE) from None
+        return context, checked
+
+    def context_preflight(self, key, payload):
+        """Whether the files in hand belong to this reviewed context. Nothing is opened or stored."""
+        context, checked = self._preflight(key, payload)
+        out = OrderedDict(checked)
+        out["patient"], out["specimen"] = context["patient"], context["specimen"]
+        out["needed_export"] = context["needed_export"]
+        return out
+
+    def context_report(self, key, payload):
+        """Add a candidate report to a reviewed context, and open the case it completes.
+
+        The manifest is not asked for again: it is the one that was confirmed, read back from the
+        context. Nothing else is taken on trust. The two earlier files have to be the same bytes the
+        context was reviewed from, and the report goes through the same profile as any other import,
+        so a disagreeing identifier, build or allele is refused here exactly as it would be there.
+        """
+        context, checked = self._preflight(key, payload)
+        if not checked["ready"]:
+            raise Refused("This report was not added. " + " ".join(
+                c["text"] for c in checked["checks"] if not c["ok"]), checks=checked["checks"],
+                context=context["key"])
+        dropped = dict(self._dropped(payload))
+        by_role = {role: dropped[name] for role, name in checked["roles"].items()}
+        try:
+            result = processed.reconcile(by_role, manifest=context["manifest"])
+            table = processed.studio_table(result)
+        except processed.ProfileError as problem:
+            raise Refused(str(problem), profile=processed.PROFILE) from None
+        if not result["candidates"]:
+            # The report was readable and belongs to this context, and still yielded no candidate this
+            # profile can read. The context is kept as it was: nothing is opened and nothing invented.
+            raise Refused("No candidate row in this report could be read into this case, so no case was "
+                          "opened and the review you had is unchanged. " + " ".join(
+                              i["message"] for i in result["issues"][:2] if isinstance(i, dict)
+                              and i.get("message")), profile=processed.PROFILE, context=context["key"])
+        reviewed = result["manifest"]
+        opened = self.import_case({
+            "files": [{"name": "candidates.csv", "text": table["text"]}],
+            "patient": reviewed["patient"], "specimen": reviewed["specimen"],
+            "title": payload.get("title") or context.get("title"),
+            "tumour_type": reviewed["diagnosis"] or "",
+            "data_origin": reviewed["data_origin"], "revise": payload.get("revise"),
+        }, ledger=OrderedDict([("profile", result["profile"]), ("rules", result["rules"]),
+                               ("manifest", reviewed),
+                               ("file_sha256", result["file_sha256"]),
+                               ("file_names", OrderedDict((r, n) for r, n
+                                                          in sorted(checked["roles"].items()))),
+                               # Where this case came from: a review that was held, the report that
+                               # completed it, and what the researcher declared about the run that
+                               # produced the report. Helios ran none of it.
+                               ("from_context", OrderedDict([
+                                   ("handoff", handoff.HANDOFF), ("context", context["key"]),
+                                   ("reviewed", context["created"]),
+                                   ("inputs_unchanged", list(context["file_sha256"])),
+                                   ("checks", checked["checks"])])),
+                               ("run", checked["run"]),
+                               ("candidates", result["candidates"]), ("variants", result["variants"]),
+                               ("genes", result["genes"]),
+                               ("unlinked_variant_rows", result["unlinked_variant_rows"]),
+                               ("unlinked_gene_rows", result["unlinked_gene_rows"]),
+                               ("counts", result["counts"]), ("inputs", result["inputs"]),
+                               ("issues", result["issues"]), ("more_issues", result["more_issues"]),
+                               ("omitted_from_table", table["omitted"])]))
+        # The wait is over, so the context goes: it exists only to let a report join a review later.
+        self.pending.drop(key)
+        opened["from_context"] = context["key"]
+        opened["run_declared"] = checked["run"] is not None
+        return opened
 
     def case_ledger(self, key, n=None):
         """The reconciliation record of one revision, verified against the digest stored with it.
@@ -830,18 +999,22 @@ class Kernel:
                                       ("revisions", revisions)]))
         maps = [OrderedDict([("map", self.maps.load(m["map_id"])), ("drafts", self.maps.drafts(m["map_id"]))])
                 for m in sorted(self.maps.list(), key=lambda m: m["created"])]
-        if not cases:
+        # A reviewed context waiting for its candidate report is part of the workspace too: it is the
+        # answers a researcher already confirmed. Saving it means the report can still be added to the
+        # same context tomorrow. It carries no file contents, only the fingerprints.
+        waiting = self.pending.list()
+        if not cases and not waiting:
             raise Refused("There is nothing to save yet. Open your data first.")
         body = OrderedDict([
             ("format", PROJECT_FORMAT), ("saved", _now()), ("application", "Helios Studio"),
             ("notice", "This file contains the research records you opened in Helios Studio and the drafts "
                        "you saved. Helios did not send it anywhere. Store it as you would store the records."),
-            ("cases", cases), ("maps", maps)])
+            ("cases", cases), ("maps", maps), ("pending", waiting)])
         text = json.dumps(body, indent=1)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
         return {"filename": f"Helios-project-{stamp}.helios.json", "mime": "application/json", "text": text,
                 "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
-                "cases": len(cases), "maps": len(maps)}
+                "cases": len(cases), "maps": len(maps), "pending": len(waiting)}
 
     def open_project(self, payload):
         """Rebuild a saved workspace by running every stored file through the importer again. A project
@@ -849,7 +1022,7 @@ class Kernel:
         text = payload.get("text") if isinstance(payload, dict) else None
         if not isinstance(text, str) or len(text) > MAX_PROJECT_BYTES:
             raise Refused("Choose a Helios project file.")
-        if self.shelf.index():
+        if self.shelf.index() or self.pending.list():
             raise Refused("Save or clear the open workspace before reopening a project.")
         try:
             body = json.loads(text)
@@ -913,6 +1086,26 @@ class Kernel:
                     if draft.get("revision") != place or draft.get("map_digest") != loaded["digest"]:
                         raise Refused("A saved comparison in this project does not match its map.")
                 smap._write(folder / "drafts.json", drafts)
+            # A reviewed context is restored only if it still is one: its key has to be the one its own
+            # codes produce, its manifest has to be readable by the profile that wrote it, and its
+            # fingerprints have to be fingerprints. A context that fails any of that is not repaired.
+            for item in body.get("pending") or []:
+                if not isinstance(item, dict) or item.get("handoff") != handoff.HANDOFF:
+                    raise Refused("This project holds a reviewed context this version cannot read.")
+                try:
+                    reviewed = processed.read_manifest(dict(item.get("manifest") or {}))
+                except processed.ProfileError as problem:
+                    raise Refused("A reviewed context in this project no longer holds the answers it was "
+                                  f"confirmed with. {problem}") from None
+                digests = item.get("file_sha256")
+                if (item.get("key") != handoff.context_key(reviewed["patient"], reviewed["specimen"])
+                        or not isinstance(digests, dict) or set(digests) != {processed.VCF, processed.RNA}
+                        or not all(isinstance(d, str) and re.fullmatch(r"[0-9a-f]{64}", d)
+                                   for d in digests.values())):
+                    raise Refused("A reviewed context in this project does not match its own records.")
+                restored = OrderedDict(item)
+                restored["manifest"] = reviewed
+                self.pending.put(restored)
         except Refused:
             self.reset()
             raise
@@ -923,7 +1116,7 @@ class Kernel:
             self.reset()
             raise Refused("This project file could not be reopened. Nothing was opened.") from None
         return {"opened": True, "cases": self.shelf.list(), "maps": self.maps.list(),
-                "saved": body.get("saved")}
+                "pending": self.pending.list(), "saved": body.get("saved")}
 
 
 def warm_literature():
