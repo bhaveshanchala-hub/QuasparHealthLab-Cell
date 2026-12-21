@@ -112,7 +112,14 @@ const stop = async () => {
       if (m.type() === 'error' && !/Content Security Policy|Refused to connect|status of 4\d\d|sendBeacon/.test(m.text()))
         problems.push('console: ' + m.text());
     });
-    p.on('request', r => {if (!r.url().startsWith('blob:')) sent.push(r.method() + ' ' + new URL(r.url()).pathname)});
+    // The whole request, not just its path: where it was going and what it carried. A request to another
+    // host, or one with a body, is what carrying a researcher's records away would look like.
+    p.on('request', r => {
+      if (r.url().startsWith('blob:')) return;
+      const url = new URL(r.url());
+      sent.push({line: r.method() + ' ' + url.pathname, method: r.method(), origin: url.origin,
+                 url: r.url(), body: r.postData() || ''});
+    });
     const shot = async name => {
       if (!shots) return;
       fs.mkdirSync(shots, {recursive: true});
@@ -269,8 +276,9 @@ const stop = async () => {
     ok('the Sample Map opens over the researcher\'s own records and carries no example into them');
 
     // ---- the privacy boundary: nothing has left the tab since the files loaded -------------------------------
-    const after = sent.slice(loaded).filter(r => !/^GET \/(workspace\/)?[\w.\-]*$/.test(r));
-    assert.deepEqual(after, [], 'a request left the tab during case work: ' + after.join(', '));
+    const after = sent.slice(loaded).filter(r => !/^GET \/(workspace\/)?[\w.\-]*$/.test(r.line));
+    assert.deepEqual(after.map(r => r.line), [],
+                     'a request left the tab during case work: ' + after.map(r => r.line).join(', '));
     assert.equal((await context.cookies()).length, 0, 'the workspace sets no cookie');
     const stored = await p.evaluate(() => {
       try {return {local: localStorage.length, session: sessionStorage.length}} catch (e) {return {local: 0, session: 0}}
@@ -468,13 +476,25 @@ const stop = async () => {
       assert.ok(!log.includes(TAG), 'an identifier from a researcher file reached the server log');
       assert.ok(!log.includes('PT-'), 'a case code reached the server log');
     }
-    const paths = [...new Set(sent.map(r => r.split(' ')[1]))];
+    const paths = [...new Set(sent.map(r => r.line.split(' ')[1]))];
     const unexpected = paths.filter(x => !(x === '/' || x.startsWith('/workspace/') || x === '/favicon.ico'));
     assert.deepEqual(unexpected, [], 'the tab asked for something besides the page and its files');
+    // Where each request went and what it carried, not only what it asked for. The application's own
+    // origin, the method GET, and an empty body: a request that carried records away would be none of these.
+    const elsewhere = [...new Set(sent.map(r => r.origin))].filter(o => o !== origin);
+    assert.deepEqual(elsewhere, [], 'the tab opened a connection to another address: ' + elsewhere.join(', '));
+    const methods = [...new Set(sent.map(r => r.method))];
+    assert.deepEqual(methods, ['GET'], 'the tab used a method other than GET: ' + methods.join(', '));
+    const carried = sent.filter(r => r.body !== '');
+    assert.deepEqual(carried.map(r => r.line), [], 'a request carried a body');
+    const leaked = sent.filter(r => r.url.includes(TAG) || r.body.includes(TAG) || /PT-/.test(r.url));
+    assert.deepEqual(leaked.map(r => r.line), [], 'a request named a researcher identifier');
     assert.deepEqual(problems, []);
-    ok(base ? 'the tab asked only for the page files (the served log is kept elsewhere and is not read here)'
-            : 'the server log holds no identifier from any file, and the tab asked only for the page files',
-       paths.length + ' addresses');
+    ok(base ? 'the tab asked only for the page files, each a GET to this address with no body (the served log ' +
+              'is kept elsewhere and is not read here)'
+            : 'the server log holds no identifier from any file, and every request the tab made was a GET to ' +
+              'this address for a page file, with no body',
+       paths.length + ' addresses, ' + sent.length + ' requests');
 
     console.log('\nPASS ' + checks.length + ' checks on this computer. Fictional records only; nothing here ' +
                 'measures research accuracy.');

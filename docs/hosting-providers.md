@@ -1,5 +1,16 @@
 # Where the research application could run
 
+> **Superseded in part — read `docs/launch-hosting.md` first.** The recommendation on this page sizes
+> the host from the *proposed* 4 vCPU / 8 GB shape, not from what the server was later measured to
+> consume. The measurements changed the answer: the recommended plan is now a **Hetzner CPX22 in
+> Helsinki at €16.99 a month** (€20.39 with backups), not the CPX32 at €30.49 named below. The
+> per-provider price table on this page is still the comparison at the 4 vCPU / 8 GB size and is
+> unchanged; the prices were re-read on 21 December 2026 and the Hetzner figures still hold. Two
+> corrections also belong here: **there is no CX42 in Hetzner's current catalogue** (the line is
+> CX23/CX33/CX43/CX53, each carrying a "not available" badge), and Hetzner's **backup charge is a
+> documented flat 20% of the server price**, not the arithmetic estimate recorded in §"Figures we
+> could not confirm" below.
+
 One recommendation, with the prices it rests on. **Nothing here has been bought, reserved or
 provisioned.** Every figure is a list price read from the provider's own pages or public catalog
 on 2026-12-20 and is quoted excluding VAT; prices move, so re-read them before any purchase.
@@ -38,7 +49,7 @@ it aside.
 Scaling is also comparable across rows 1–11: one larger instance is a resize and a restart on all of
 them, and none of them restricts running PostgreSQL in a container.
 
-## The recommendation
+## The recommendation at the 4 vCPU / 8 GB size (superseded — see the note at the top)
 
 **Hetzner CPX32 in Helsinki, €30.49 (about $36) a month**, plus about €6 a month if automatic
 backups are switched on. It is the cheapest of the fully verified options, and the roomiest: 160 GB

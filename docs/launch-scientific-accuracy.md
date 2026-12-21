@@ -4,6 +4,13 @@ Five different things get called "accuracy". They are reported here separately a
 combined into one number, because they measure different claims and are supported by very different
 amounts of evidence. A passing software test says nothing about predictive accuracy.
 
+**This release changed none of it.** The commit this describes is
+`f634934f5f7d2759c87c0d13c9173249686a8459` on `claude/helios-studio-release`. No benchmark, weight,
+threshold or historical result was altered; no weights were fitted; no training from researcher
+uploads exists anywhere in the application. The work in this release was privacy, performance,
+workflow coverage, interface quality, CI and deployment. The numbers below are the same numbers,
+re-stated against the new commit.
+
 ## 1. Software and record correctness — tested
 
 | Check | Result |
@@ -22,7 +29,15 @@ amounts of evidence. A passing software test says nothing about predictive accur
 the repository. Without those folders, 5 more are skipped in `test_sample_map.py` — the kit-gated
 scenarios — which is why the suite is run with them: all 48 of its tests then run and pass.
 
-Three browser checks were added for this release and are included above:
+Four more browser checks were added in the final pre-launch round and all pass at this commit:
+`tests/browser_privacy.cjs` (the two reproduced privacy defects — 8 checks),
+`tests/browser_privacy_sweep.cjs` (every request's destination, headers and body, online and offline,
+plus the refusal when the boundary cannot be established — 9 checks),
+`tests/browser_multi_specimen.cjs` (several specimens, crosswalk, map, export, save and reopen —
+9 checks) and the project reopen through the file picker inside `tests/browser_workspace.cjs`.
+`docs/launch-privacy.md` reports them in full.
+
+Three browser checks were added earlier in this release and are included above:
 `tests/browser_formats.cjs` (the same case as one CSV, as split assay tables and as JSON, plus the
 desktop engine on the same bytes — 6 checks), `hosted/tests/browser_visitors.cjs` (two visitors at once
 and clearing one — 13 checks, run against the packaged application) and
@@ -85,8 +100,9 @@ walkthroughs in `tests/` should be described as human testing.
   are preserved as those states and are never resolved into a positive or negative call.
 - **Coded identifiers are not proof of anonymity.** That a file contains codes rather than names
   establishes nothing about consent, approval or re-identification risk.
-- The privacy properties stated in `docs/launch-performance.md` and the test output are **what the
-  tests show** — no outbound request during a case, nothing written to server logs, nothing left
-  after clearing. They are not an independent security or compliance audit, and none has been done.
+- The privacy properties stated in `docs/launch-privacy.md` and the test output are **what the
+  tests show** — no outbound request during a case, nothing written to server logs, nothing left in
+  the application after clearing. They are not an independent security or compliance audit, none has
+  been done, and **forensic erasure of memory is not claimed**.
 - The measurements, the benchmark and the tests were all produced by the same project. Nothing here
   has been independently replicated.
