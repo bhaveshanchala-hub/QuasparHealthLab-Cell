@@ -1,7 +1,7 @@
 # Helios Studio: release readiness
 
 The build this describes is branch `claude/helios-studio-release`, version `0.2.0-beta`. Every check
-below was run at commit `8516238fa45bce6dbbdac3961a8fa2f1ec2b6914`, which is also the commit the
+below was run at commit `59f9f2fc55d9af12b614b29c9ba40580c3737b3e`, which is also the commit the
 delivered packages were built from; §7 names the GitHub Actions run behind each check and the commit
 it ran at. Any commit after it changes only this document, never the application.
 **Nothing has been deployed.** No provider has been
@@ -195,16 +195,16 @@ One line for the Lovable site, when that day comes:
 
 All six workflows ran and all six succeeded. Five of them ran at the final commit; the sixth is
 `hosted`, which is triggered only by changes under `hosted/`, `src/` or `website/`, and the final
-commit touched only `docs/` and one browser test. `git diff --name-only f634934 HEAD` confirms it:
-the hosted service is byte-for-byte the code that run tested.
+commits since its run touched only `docs/` and one browser test. `git diff --stat f634934 HEAD -- hosted
+src website` is empty, so the hosted service is byte-for-byte the code that run tested.
 
 | Workflow | What it covers | Run | Commit |
 |---|---|---|---|
-| `unit-tests` | the full Python regression suite, file-format tests, Sample Map, "What changed?" | [50757172436](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50757172436) | `8516238` |
-| `workspace` | the browser-local researcher workflow, privacy regressions, the privacy sweep, multi-specimen comparisons, project save and reopen, formats, quality, Sample Map | [50757172555](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50757172555) | `8516238` |
-| `install-check` | installation from a clean checkout on Windows, macOS and Linux | [50757172451](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50757172451) | `8516238` |
-| `lab-quickstart` | the documented lab and coordinator quickstarts on Windows, macOS and Linux | [50757172471](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50757172471) | `8516238` |
-| `vaccine-pilot-install` | the desktop package install and the coded pilot workflow on Windows, macOS and Linux | [50757172449](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50757172449) | `8516238` |
+| `unit-tests` | the full Python regression suite, file-format tests, Sample Map, "What changed?" | [50758743806](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50758743806) | `59f9f2f` |
+| `workspace` | the browser-local researcher workflow, privacy regressions, the privacy sweep, multi-specimen comparisons, project save and reopen, formats, quality, Sample Map | [50758743712](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50758743712) | `59f9f2f` |
+| `install-check` | installation from a clean checkout on Windows, macOS and Linux | [50758743853](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50758743853) | `59f9f2f` |
+| `lab-quickstart` | the documented lab and coordinator quickstarts on Windows, macOS and Linux | [50758743972](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50758743972) | `59f9f2f` |
+| `vaccine-pilot-install` | the desktop package install and the coded pilot workflow on Windows, macOS and Linux | [50758743800](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50758743800) | `59f9f2f` |
 | `hosted` | the hosted service, its database tests and the application-only deployment package | [50754056745](https://github.com/bhaveshanchala-hub/QuasparHealthLab-Cell/actions/runs/50754056745) | `f634934` |
 
 The same six were also all green at `f634934`: workspace

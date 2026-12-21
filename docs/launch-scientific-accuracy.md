@@ -5,7 +5,7 @@ combined into one number, because they measure different claims and are supporte
 amounts of evidence. A passing software test says nothing about predictive accuracy.
 
 **This release changed none of it.** The commit this describes is
-`f634934f5f7d2759c87c0d13c9173249686a8459` on `claude/helios-studio-release`. No benchmark, weight,
+`59f9f2fc55d9af12b614b29c9ba40580c3737b3e` on `claude/helios-studio-release`. No benchmark, weight,
 threshold or historical result was altered; no weights were fitted; no training from researcher
 uploads exists anywhere in the application. The work in this release was privacy, performance,
 workflow coverage, interface quality, CI and deployment. The numbers below are the same numbers,
