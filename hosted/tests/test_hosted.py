@@ -611,6 +611,12 @@ class Hosted(unittest.TestCase):
                              422, name)
         self.assertEqual(self.ada.import_case(candidates_csv(1001, patient="SYNTH-BIG")).status_code, 422)
         self.assertEqual(self.ada.import_case(candidates_csv(4, patient="SYNTH-REAL", prefix="T")).status_code, 422)
+        # The page says in words where the records came from. A statement that contradicts the declaration,
+        # or is not one of the two answers, is refused; it never decides what is stored.
+        for name, extra in {"contradiction": {"data_origin": "research"}, "not an answer": {"data_origin": "trusted"}}.items():
+            r = self.ada.import_case(candidates_csv(4, patient="SYNTH-SAID"), **extra)
+            self.assertEqual(r.status_code, 422, f"{name}: {r.text}")
+            self.assertTrue(any(i["field"] == "data_origin" for i in r.json()["issues"]), name)
         big = self.ada.http.post(self.ada.lab_path("/vaccine-cases/studio-import"), content=b"x" * (7 * 1024 * 1024),
                                  headers=self.ada.headers(**{"Content-Type": "application/json"}))
         self.assertEqual(big.status_code, 413)
@@ -623,6 +629,12 @@ class Hosted(unittest.TestCase):
         self.assertEqual(bad.status_code, 422, bad.text)
         again = self.ada.get(self.ada.case(good["view"]["meta"]["case_id"])).json()
         self.assertEqual(again["basis"], good["basis"])
+
+    def test_08b_the_upload_the_page_sends_is_accepted(self):
+        """The page states the origin beside the declaration. That exact request must be importable."""
+        r = self.ada.import_case(candidates_csv(4, patient="SYNTH-PAGE"), data_origin="synthetic", study_mode="blinded")
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["view"]["meta"]["data_origin"], "synthetic")
 
     def test_09_hosted_allowlist_matches_the_engine(self):
         """Every field the hosted check lets through is one the engine accepts, table by table."""

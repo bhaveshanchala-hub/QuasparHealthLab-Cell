@@ -230,8 +230,15 @@ def check(payload, settings, synthetic_only=False):
     for key in ("synthetic",):
         if payload.get(key) not in (None, True, False):
             out.add("case details", None, key, "Must be true or false.")
+    # The page also says in words where the records came from. It is checked and then set aside: what is
+    # stored is decided below from the workspace's own rules, never from this statement.
+    stated = payload.get("data_origin")
+    if stated not in (None, "", qs.ORIGIN_SYNTHETIC, qs.ORIGIN_RESEARCH):
+        out.add("case details", None, "data_origin", "Must be synthetic or research.")
+    elif stated and payload.get("synthetic") in (True, False) and (stated == qs.ORIGIN_SYNTHETIC) != payload["synthetic"]:
+        out.add("case details", None, "data_origin", "This does not agree with the synthetic-data declaration.")
     unknown = sorted(set(payload) - {"files", "title", "tumour_type", "patient", "specimen", "synthetic",
-                                     "study_mode"})
+                                     "study_mode", "data_origin"})
     for key in unknown:
         out.add("case details", None, key, "Unsupported field.")
 
