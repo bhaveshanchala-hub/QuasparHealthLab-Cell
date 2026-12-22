@@ -38,6 +38,7 @@ on:
       - "tests/test_candidate_handoff.py"
       - "tests/browser_candidate_review.cjs"
       - "tests/browser_candidate_handoff.cjs"
+      - "tests/clean_install_studio.cjs"
       - "src/processed_intake.py"
       - "tests/fixtures/processed/**"
       - "tests/external/**"
@@ -170,6 +171,14 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node tests/browser_candidate_handoff.cjs "$PWD/.venv/bin/python" 8941
+
+      # Studio written out as a package and served by an ordinary static file server, with no
+      # repository behind it: the manifest's digests against the bytes beside them, the engine started
+      # from those bytes, a case opened, the comparison opened, and nothing fetched from anywhere else.
+      - name: The packaged build, installed clean
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/clean_install_studio.cjs "$PWD/.venv/bin/python" 8942
 
       # The two pilot cases need a folder that is not in this repository; the test reports them as
       # skipped rather than passed, which is the intended result here.
