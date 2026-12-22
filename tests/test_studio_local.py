@@ -656,7 +656,19 @@ class PagePayloadTests(KernelCase):
         for part in Kernel.PAGE_OMITS:
             self.assertIsNotNone(got[part], "the engine lost %s" % part)
             self.assertEqual(got[part], full[part], "%s came back changed" % part)
-        self.assertIn("binding_baseline_top3", got["shortlist"])
+        # The shortlist comparison needs the versioned model fitted on the licensed TESLA cohort, which
+        # lives under .data-cache/ and is deliberately absent from a clean checkout and from CI. So
+        # which branch this takes is a property of the machine, not of the engine, and both are checked:
+        # with the model, the ranking carries its binding baseline; without it, the engine says it is
+        # unsupported and names what is missing, rather than ranking a real case with a demonstration
+        # model. A test that passes only where private data happens to sit is not a test.
+        shortlist = got["shortlist"]
+        if shortlist.get("supported") is False:
+            self.assertEqual(shortlist["real_model_status"], "absent")
+            self.assertIn("expected_model_file", shortlist["what_is_missing"])
+            self.assertIn("NOT ranked", shortlist["reason"])
+        else:
+            self.assertIn("binding_baseline_top3", shortlist)
 
     def test_each_revision_is_served_its_own_assessment(self):
         key, _ = self.opened_case()
