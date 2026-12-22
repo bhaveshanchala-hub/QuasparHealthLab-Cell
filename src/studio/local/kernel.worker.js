@@ -30,6 +30,8 @@ async function start(assets){
  py=await loadPyodide({indexURL:root,lockFileURL:root+'pyodide-lock.json',stdout:()=>{},stderr:()=>{}});
  post({event:'stage',stage:'runtime',ms:Math.round(performance.now()-t0)});
  py.unpackArchive(assets['engine.zip'],'zip',{extractDir:'/app'});
+ // The synthetic spatial example, unpacked beside the engine so it can be opened without a connection.
+ if(assets['example.zip'])py.unpackArchive(assets['example.zip'],'zip',{extractDir:'/example'});
  py.runPython(`
 import sys
 sys.path.insert(0, '/app/src')
@@ -52,7 +54,15 @@ self.onmessage=async e=>{
  const m=e.data;
  if(m.start){start(m.start).catch(err=>post({event:'failed',message:String(err&&err.message||err)}));return}
  if(arrays)await arrays;                       // nothing is answered until the whole engine is in place
- let out;
- try{out=kernel.call(m.text)}catch(err){out=JSON.stringify({status:500,body:{error:'The research engine stopped on this request. Nothing was changed.'}})}
+ let out,files=null;
+ // The binary side channel. A researcher's imaging arrives as transferred buffers and is handed to the
+ // engine as bytes; it is never decoded as text, never logged, and the only reference to it is dropped
+ // as soon as the request is answered, so the browser can reclaim it.
+ if(m.files&&m.files.length)files=py.toPy(m.files.map(f=>({name:f.name,bytes:new Uint8Array(f.buffer)})));
+ try{out=kernel.call(m.text,files)}
+ catch(err){out=JSON.stringify({status:500,body:{error:'The research engine stopped on this request. Nothing was changed.'}})}
+ finally{if(files&&files.destroy)try{files.destroy()}catch(e){}
+  if(m.files)for(const f of m.files)f.buffer=null;
+  files=null}
  post({id:m.id,text:out});
 };

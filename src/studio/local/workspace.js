@@ -21,6 +21,7 @@ const local=document.querySelector('.local');
 local.innerHTML='<span class="localIcon" data-icon="device"></span><div>Browser workspace<small>This tab only · not uploaded</small></div>';
 local.setAttribute('role','status');
 q('advanced').outerHTML=`<button class="nav" data-act="sampleMap" data-icon="grid">Sample Map</button>
+<button class="nav" data-act="spatialOpen" data-icon="flask">Spatial review</button>
 <button class="nav" data-act="saveProject" data-icon="download">Save project file</button>
 <button class="nav" data-act="openProject" data-icon="upload">Open project file</button>
 <button class="nav" data-act="clearWorkspace" data-icon="undo">Clear workspace</button>
@@ -131,16 +132,21 @@ async function boot(){
   throw err;
  }
 }
-H.call=async(path,body)=>{
+H.call=async(path,body,files)=>{
  await engine;
+ // Imaging travels beside the request, not inside it: the raw bytes of each chosen file are handed to
+ // the worker as transferable buffers, so a scan is never turned into text and never copied twice. The
+ // page keeps no reference afterwards, which is what lets the browser reclaim the memory.
+ const carried=(files||[]).map(f=>({name:f.name,buffer:f.buffer}));
  const text=await new Promise(done=>{const id=++seq;waiting.set(id,done);
-  worker.postMessage({id,text:JSON.stringify({method:body===undefined?'GET':'POST',path,body})})});
+  worker.postMessage({id,text:JSON.stringify({method:body===undefined?'GET':'POST',path,body}),
+   files:carried.length?carried:undefined},carried.map(f=>f.buffer))});
  const {status,body:out}=JSON.parse(text);
  if(status!==200){const {error,...rest}=out||{};throw Object.assign(new Error(error||'The request was refused.'),{status},rest)}
  if(body!==undefined&&/studio-import|studio-drafts|\/drafts|\/link|\/revise|\/remove|pending\/[^/]+\/report|project\/open/.test(path))unsaved=true;
  return out;
 };
-window.HELIOS_BRIDGE={call:(path,body)=>H.call(path,body),close:()=>{q('mapLayer').hidden=true;q('mapFrame').blur()},
+window.HELIOS_BRIDGE={call:(path,body,files)=>H.call(path,body,files),close:()=>{q('mapLayer').hidden=true;q('mapFrame').blur()},
  studioCase:id=>{q('mapLayer').hidden=true;load(id).catch(fail)}};
 H.start=()=>{engine=boot();engine.then(refresh).catch(()=>{})};
 H.dataLabel=d=>d.local?.data_label;
@@ -1310,6 +1316,9 @@ H.onFail=err=>{
  return false;
 };
 H.literature=()=>literature;
+// The spatial review is a separate script and saves its own export through the same download path, so a
+// researcher gets one kind of file from one kind of button wherever they are in Studio.
+H.download=(name,text,mime)=>download(name,text,mime);
 const extra={confirmColumns,openCase,openProcessed,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,notRead,recordFile,printSummary,reviewRecord,
  compareTargets,whyTarget,swapTarget,swapRun,swapApply,
  labTesting,lockShortlist,labManifest,labTemplate,labOutcomes,
@@ -1320,5 +1329,5 @@ const extra={confirmColumns,openCase,openProcessed,openRevision,addRevision,remo
   ??notify('This browser has no clipboard for pages. Select the code and copy it.')},
  blankTemplate:async()=>{const t=await templates();download(t.blank.filename,t.blank.text,'text/csv;charset=utf-8')},
  exampleTemplate:async()=>{const t=await templates();download('Helios-example-'+t.example.filename,t.example.text,'text/csv;charset=utf-8')}};
-H.ready=()=>Object.assign(actions,extra);
+H.ready=()=>Object.assign(actions,extra,H.spatialActions||{});
 })();

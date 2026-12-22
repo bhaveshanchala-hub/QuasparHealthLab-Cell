@@ -59,6 +59,29 @@ MM = 2
 ROLES = ("image", "mask")
 # The two orientations a location table may be written in. A NIfTI transform is RAS by definition.
 SYSTEMS = {"RAS": (1.0, 1.0, 1.0), "LPS": (-1.0, -1.0, 1.0)}
+# What a researcher is told this reader accepts, in the words the view puts on screen. It is the module
+# docstring in short form, kept here so the application never has to describe the profile from memory.
+PROFILE = OrderedDict([
+    ("id", FORMAT),
+    ("reads", ["NIfTI-1 single-file images (magic n+1, header 348 bytes), either byte order",
+               "plain .nii and gzip-compressed .nii.gz",
+               "three spatial dimensions, or four with a single volume",
+               "int8, uint8, int16, uint16, int32, uint32, float32, float64",
+               "millimetres (xyzt_units code 2)",
+               "a transform from sform or qform, recorded by name",
+               "a segmentation that is an integer image with identity scaling and one label"]),
+    ("refuses", ["the two-file ni1 form (.hdr/.img), NIfTI-2, DICOM, DICOM SEG and NRRD",
+                 "complex, RGB and vector voxel types",
+                 "a file that does not state its spatial units",
+                 "a file whose sform and qform disagree, and a file that sets neither",
+                 "a 4D or 5D file with more than one volume",
+                 "a truncated file, a nonfinite voxel, or a file over the stated limits"]),
+    ("not_in_this_release", ["assisted or automatic segmentation of any kind",
+                             "DICOM series and DICOM SEG import",
+                             "resampling, reorientation or registration of a supplied volume",
+                             "mapping a point from one scan or time point onto another"]),
+    ("measurement", "selected voxels x |det(linear part of the affine)|, in mm3, divided by 1000 for mL"),
+])
 
 
 class SpatialError(ValueError):
@@ -336,7 +359,7 @@ class Volume:
         lo, hi = (float(np.percentile(sample, low)), float(np.percentile(sample, high)))
         return [lo, hi if hi > lo else lo + 1.0]
 
-    def plane(self, axis, index, window=None):
+    def plane(self, axis, index, window=None, label=None):
         """One cross-section as 8-bit grey, with the plane's own position in millimetres.
 
         axis 0 is sagittal (fixed i), 1 is coronal (fixed j), 2 is axial (fixed k). The returned image
@@ -355,9 +378,20 @@ class Volume:
         face = self.array[tuple(taken)]
         across, up = [a for a in (0, 1, 2) if a != axis]
         # Picture space: across to the right, up the screen. The array is [across, up] after the slice.
-        lo, hi = window or self.window()
-        scaled = (face.astype("f4") - lo) * (255.0 / max(1e-9, hi - lo))
-        grey = np.clip(scaled, 0, 255).astype("u1")
+        if window == "mask":
+            lo, hi = [0.0, 1.0]
+            grey = np.where(face == (1 if label is None else label), 255, 0).astype("u1")
+        else:
+            if window == "full":
+                values = self.array
+                lo, hi = float(values.min()), float(values.max())
+                hi = hi if hi > lo else lo + 1.0
+            elif window in (None, "robust"):
+                lo, hi = self.window()
+            else:
+                lo, hi = [float(v) for v in window]
+            scaled = (face.astype("f4") - lo) * (255.0 / max(1e-9, hi - lo))
+            grey = np.clip(scaled, 0, 255).astype("u1")
         picture = np.ascontiguousarray(grey.T[::-1])        # rows top-down, columns across
         centre = [0.0, 0.0, 0.0]
         centre[axis] = index
@@ -366,7 +400,10 @@ class Volume:
             ("axis", axis), ("plane", ("sagittal", "coronal", "axial")[axis]), ("index", index),
             ("width", int(shape[across])), ("height", int(shape[up])),
             ("across_axis", names[across]), ("up_axis", names[up]),
+            ("across_grid_axis", int(across)), ("up_grid_axis", int(up)),
             ("origin_ras_mm", self.to_ras(centre)),
+            ("across_mm", round(math.sqrt(sum(self.affine[r][across] ** 2 for r in range(3))), 10)),
+            ("up_mm", round(math.sqrt(sum(self.affine[r][up] ** 2 for r in range(3))), 10)),
             ("window", [lo, hi]),
             ("bytes", picture.tobytes()),
         ])
@@ -391,41 +428,70 @@ class Volume:
             step *= 2
             pooled = _pool(mask, step)
         quads = _faces(pooled)
-        positions, normals, indices = [], [], []
+        matrix = np.array(self.affine, dtype="f8")
+        linear, offset = matrix[:3, :3], matrix[:3, 3]
+        chunks, normals, counts = [], [], []
         # A block of voxels covers index space [b*step - 0.5, b*step + step - 0.5] on each axis. The
-        # boundary face in direction (axis, sign) sits at one end of that span; its four corners are
+        # boundary face in direction (axis, sign) sits at one end of that span, and its four corners are
         # placed in millimetres by the same affine the measurements use.
         for (axis, sign), cells in quads.items():
-            column = [self.affine[r][axis] for r in range(3)]
-            length = math.sqrt(sum(v * v for v in column)) or 1.0
-            normal = [sign * v / length for v in column]
+            if cells is None:
+                continue
+            column = linear[:, axis]
+            length = float(np.linalg.norm(column)) or 1.0
+            normal = (sign * column / length)
             other = [a for a in (0, 1, 2) if a != axis]
-            winding = None
-            for cell in cells:
-                corners = []
-                for du, dv in ((0, 0), (1, 0), (1, 1), (0, 1)):
-                    point = [0.0, 0.0, 0.0]
-                    point[axis] = cell[axis] * step - 0.5 + (step if sign > 0 else 0)
-                    point[other[0]] = cell[other[0]] * step - 0.5 + du * step
-                    point[other[1]] = cell[other[1]] * step - 0.5 + dv * step
-                    corners.append(self.to_ras(point))
-                if winding is None:
-                    # Which way round the corners must be listed so that the triangle's own normal
-                    # points outwards. Worked out once per direction, from the geometry rather than
-                    # from an assumption about the transform's handedness.
-                    winding = (0, 1, 2, 0, 2, 3) if _faces_outwards(corners, normal) else (0, 2, 1, 0, 3, 2)
-                start = len(positions)
-                positions.extend(corners)
-                normals.extend([normal] * 4)
-                indices.extend(start + o for o in winding)
+            corners = np.empty((cells.shape[0], 4, 3), dtype="f8")
+            for n, (du, dv) in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+                point = np.empty_like(cells)
+                point[:, axis] = cells[:, axis] * step - 0.5 + (step if sign > 0 else 0)
+                point[:, other[0]] = cells[:, other[0]] * step - 0.5 + du * step
+                point[:, other[1]] = cells[:, other[1]] * step - 0.5 + dv * step
+                corners[:, n, :] = point @ linear.T + offset
+            # Which way round the corners must be listed so that each triangle's own normal points
+            # outwards. Worked out from the geometry, not assumed from the transform's handedness, so a
+            # left-handed affine still renders outwards.
+            first = corners[0]
+            cross = np.cross(first[1] - first[0], first[2] - first[0])
+            forwards = float(cross @ normal) > 0
+            chunks.append(corners.reshape(-1, 3))
+            normals.append(np.repeat(normal[None, :], cells.shape[0] * 4, axis=0))
+            counts.append((cells.shape[0], forwards))
+        points = np.concatenate(chunks) if chunks else np.zeros((0, 3))
+        facing = np.concatenate(normals) if normals else np.zeros((0, 3))
+        index = np.empty(sum(c * 6 for c, _ in counts), dtype="u4")
+        at, base = 0, 0
+        for count, forwards in counts:
+            quad = np.arange(count, dtype="u4") * 4
+            order = (0, 1, 2, 0, 2, 3) if forwards else (0, 2, 1, 0, 3, 2)
+            index[at:at + count * 6] = (base + quad[:, None] + np.array(order, dtype="u4")).reshape(-1)
+            at += count * 6
+            base += count * 4
+        low = points.min(axis=0) if points.size else np.zeros(3)
+        high = points.max(axis=0) if points.size else np.ones(3)
+        span = np.where(high > low, high - low, 1.0)
+        # Positions travel as 16-bit steps of the mesh's own bounding box, which is how a renderer wants
+        # them. The box is stated in millimetres so the page decodes to the same physical point, and no
+        # measurement is read from either.
+        quantised = np.clip(np.rint((points - low) / span * 65535.0), 0, 65535).astype("<u2")
+        bytes_per_index = 2 if points.shape[0] <= 65536 else 4
         return OrderedDict([
             ("label", label), ("step", step), ("exact", step == 1),
             ("attribution", "voxel faces of the supplied segmentation, no smoothing" if step == 1 else
              f"voxel faces of the segmentation pooled {step}x{step}x{step} for display only; "
              "every measurement still comes from the original voxels"),
-            ("vertices", len(positions)), ("triangles", len(indices) // 3),
-            ("positions", positions), ("normals", normals), ("indices", indices),
+            ("vertices", int(points.shape[0])), ("triangles", int(index.size // 3)),
+            ("bounds", [[round(float(v), 6) for v in low], [round(float(v), 6) for v in high]]),
+            ("positions", quantised.tobytes()),
+            ("normals", np.clip(np.rint(facing * 127.0), -127, 127).astype("i1").tobytes()),
+            ("indices", index.astype("<u2" if bytes_per_index == 2 else "<u4").tobytes()),
+            ("index_bytes", bytes_per_index),
         ])
+
+    def forget(self):
+        """Drop the voxels. Called when a review is closed, cleared or replaced."""
+        self.array = None
+        return True
 
 
 DIRECTION_WORDS = {"R": "right", "L": "left", "A": "front", "P": "back", "S": "head", "I": "feet"}
@@ -468,7 +534,7 @@ def _face_count(mask):
 
 
 def _faces(mask):
-    """Which voxel faces are on the boundary, per direction, as index triples."""
+    """Which voxel faces are on the boundary, per direction, as an (N, 3) array of block indices."""
     out = OrderedDict()
     for axis in (0, 1, 2):
         for sign in (1, -1):
@@ -483,7 +549,7 @@ def _faces(mask):
                 back[axis] = slice(None, -1)
             neighbour[tuple(front)] = mask[tuple(back)]
             where = np.nonzero(mask & ~neighbour)
-            out[(axis, sign)] = list(zip(*(w.tolist() for w in where)))
+            out[(axis, sign)] = np.stack(where, axis=1).astype("f8") if where[0].size else None
     return out
 
 

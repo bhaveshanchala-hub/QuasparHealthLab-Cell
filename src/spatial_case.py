@@ -281,7 +281,7 @@ def inspect(files):
                         ("ready", "segmentation" in have and "evidence" in have)])
 
 
-def open_review(files, declared):
+def open_review(files, declared, document=None):
     """Accept these files as one reviewed spatial record, or refuse them with a reason.
 
     Returns the record: the geometry facts, the placed samples, the held and unmapped ones, and the
@@ -322,12 +322,20 @@ def open_review(files, declared):
 
     evidence_name = next((n for n in tables if "candidate_id" in tables[n][:4096].decode("utf-8", "replace")
                           .splitlines()[0]), None)
-    if evidence_name is None:
-        raise SpatialRefused("No Sample Map evidence table was supplied, so there is nothing to show at "
-                             "the samples. A table of candidate calls per specimen is required.")
-    parsed = smap.parse_files([{"name": evidence_name,
-                                "text": tables[evidence_name].decode("utf-8", "replace")}])
-    document = smap._document(declared.get("map_id") or "SPATIAL-" + declared["case"], "csv", parsed)
+    if document is None:
+        # Nothing in the workspace to read from, so the evidence must arrive with the files. In the
+        # application the document comes from the Sample Map the researcher already reviewed, and this
+        # branch is the standalone and example path.
+        if evidence_name is None:
+            raise SpatialRefused("No Sample Map evidence table was supplied, so there is nothing to show "
+                                 "at the samples. A table of candidate calls per specimen is required.")
+        parsed = smap.parse_files([{"name": evidence_name,
+                                    "text": tables[evidence_name].decode("utf-8", "replace")}])
+        document = smap._document(declared.get("map_id") or "SPATIAL-" + declared["case"], "csv", parsed)
+    elif evidence_name is not None:
+        raise SpatialRefused("This review already reads the Sample Map you reviewed in this workspace. "
+                             "Remove the evidence table: Helios will not read the same measurements from "
+                             "two places at once.")
     if document["rule"]["id"] != smap.RULE_ID:
         raise SpatialRefused("The evidence engine in this build applies a different counting rule than "
                              "the one this review names.")
@@ -344,8 +352,9 @@ def open_review(files, declared):
     for record in placed + held:
         if record["specimen"] not in known:
             raise SpatialRefused(
-                f"{record['specimen']} has a position but no evidence row in {evidence_name}. A marker is "
-                "never shown for a specimen whose results are not in the reviewed evidence.")
+                f"{record['specimen']} has a position but no evidence row in "
+                f"{evidence_name or 'the reviewed Sample Map'}. A marker is never shown for a specimen "
+                "whose results are not in the reviewed evidence.")
     ordered = [r for s in document["samples"] for r in placed if r["specimen"] == s]
     held_ordered = [r for s in document["samples"] for r in held if r["specimen"] == s]
     unmapped = [OrderedDict([("specimen", s), ("why", "No position was supplied for this specimen in "
@@ -371,6 +380,7 @@ def open_review(files, declared):
         ("shared_voxels", [OrderedDict([("voxel", list(v)), ("specimens", s)])
                            for v, s in overlaps.items() if len(s) > 1]),
         ("document", document),
+        ("evidence_from", "supplied_table" if evidence_name else "sample_map"),
         ("volumes", OrderedDict([("mask", mask), ("image", image)])),
         ("rule", smap.RULE_ID), ("rule_text", smap.RULE_TEXT),
         ("measurements", [OrderedDict([("field", f), ("title", t)])

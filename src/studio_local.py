@@ -22,6 +22,9 @@ import candidate_validation as validation
 import processed_intake as processed
 import qhl_studio as studio
 import sample_map as smap
+import spatial_case as spatial
+import spatial_review as spatial_store
+import spatial_volume as sv
 import studio_drafts
 import studio_intake as intake
 import vaccine_case as vc
@@ -194,6 +197,7 @@ class Pending:
 class Kernel:
     def __init__(self, root):
         self.root = Path(root)
+        self._files = None
         self.reset()
 
     def reset(self):
@@ -204,6 +208,12 @@ class Kernel:
         self.shelf = Shelf(self.root / "cases")
         self.pending = Pending(self.root / "pending")
         self.maps = smap.SampleMapStore(self.root / "sample-maps", data=smap.RESEARCH)
+        # Imaging is held in memory only, so clearing the workspace drops it with everything else. The
+        # store is replaced rather than emptied, and the old one's voxels go with it.
+        if getattr(self, "spatial", None) is not None:
+            self.spatial.close()
+        self.spatial = spatial_store.SpatialStore()
+        self.awaiting_spatial = []
         self._views = OrderedDict()
         return {"cleared": True}
 
@@ -252,21 +262,37 @@ class Kernel:
             del self._views[spot]
 
     # ------------------------------------------------------------------------------------- one door
-    def handle(self, method, path, payload=None):
+    def handle(self, method, path, payload=None, files=None):
         """(status, body) for one request, in the shape the local desktop server answers with."""
+        self._files = files
         try:
             return 200, self._route(method, path.split("?")[0], path.partition("?")[2], payload)
         except Refused as error:
             return 409, dict({"error": str(error)}, **error.extra)
         except (vc.CaseError, smap.MapError, validation.Refused) as error:
             return 409, {"error": str(error)}
+        except (spatial.SpatialRefused, sv.SpatialError) as error:
+            # A refused scan says why in a sentence about the file's own geometry or identity. It never
+            # repeats a voxel, a header field, a file name chosen by the researcher or a case identifier
+            # that was not already in the request.
+            return 409, {"error": str(error)}
         except Exception:
             # No detail: a parser message could repeat part of a file.
             return 400, {"error": "Could not read the request."}
+        finally:
+            # The bytes of a chosen file are not kept between requests.
+            self._files = None
 
-    def call(self, text):
+    def call(self, text, files=None):
+        """One request as text in, one reply as text out.
+
+        ``files`` is the binary side channel: the raw bytes of files a researcher chose, handed over
+        without being turned into text first. Imaging is far too large for JSON and would be damaged by
+        a text round trip, so it travels beside the request and never through it.
+        """
         request = json.loads(text)
-        status, body = self.handle(request.get("method", "GET"), request["path"], request.get("body"))
+        status, body = self.handle(request.get("method", "GET"), request["path"], request.get("body"),
+                                   files=files)
         return json.dumps({"status": status, "body": body}, default=str)
 
     def _route(self, method, path, query, payload):
@@ -275,6 +301,8 @@ class Kernel:
             return self._cases(method, parts[2:], query, payload)
         if parts[:2] == ["api", "sample-map"]:
             return self._sample_map(method, parts[2:], payload)
+        if parts[:2] == ["api", "spatial"]:
+            return self._spatial(method, parts[2:], payload)
         if parts[:2] == ["api", "project"] and method == "POST":
             if parts[2:] == ["save"]:
                 return self.save_project()
@@ -1195,6 +1223,39 @@ class Kernel:
                 return maps.view(maps.revise(map_id, payload, cases, locate)["map_id"], cases)
         raise Refused("Not found")
 
+    # ------------------------------------------------------------------------------------- spatial
+    def _spatial(self, method, parts, payload):
+        """The optional spatial review. Nothing here runs unless a researcher opens it.
+
+        The evidence it shows is the Sample Map already reviewed in this workspace: this view reads that
+        document and never re-reads the measurements from somewhere else.
+        """
+        if method == "GET" and parts == ["awaiting"]:
+            return {"awaiting": self.awaiting_spatial}
+        if method == "POST" and parts == ["reattach"]:
+            payload = payload if isinstance(payload, dict) else {}
+            waiting = next((w for w in self.awaiting_spatial if w["id"] == payload.get("id")), None)
+            if waiting is None:
+                raise Refused("That saved spatial review is not one this workspace is waiting for.")
+            document = (self._map_document(waiting.get("map_id"))
+                        if waiting.get("evidence_from") == "sample_map" else None)
+            opened = self.spatial.reattach(waiting, self._files or payload.get("files"),
+                                           document=document)
+            self.awaiting_spatial = [w for w in self.awaiting_spatial if w["id"] != waiting["id"]]
+            return opened
+        return spatial_store.route(self.spatial, method, parts, payload, files=self._files,
+                                   document_for=self._map_document)
+
+    def _map_document(self, map_id):
+        """The reviewed Sample Map this spatial review reads its evidence from."""
+        if not map_id:
+            return None
+        try:
+            return self.maps.load(map_id)
+        except (smap.MapError, OSError):
+            raise Refused("That Sample Map is not open in this workspace. Open the evidence first, then "
+                          "explore it in 3D.") from None
+
     # ------------------------------------------------------------------------------------- project file
     def save_project(self):
         """Everything in the workspace as one file the researcher keeps. It holds the records they opened."""
@@ -1223,18 +1284,25 @@ class Kernel:
         # answers a researcher already confirmed. Saving it means the report can still be added to the
         # same context tomorrow. It carries no file contents, only the fingerprints.
         waiting = self.pending.list()
-        if not cases and not waiting:
+        # A spatial review is saved as the record a reviewer needs to recognise it again - the case, the
+        # frame, the transform, the checksums, the counts and the measured volume. The imaging itself is
+        # not in the file: reopening asks for the same files back and checks them before drawing anything.
+        spatial_records = self.spatial.saved() + self.awaiting_spatial
+        if not cases and not waiting and not spatial_records:
             raise Refused("There is nothing to save yet. Open your data first.")
         body = OrderedDict([
             ("format", PROJECT_FORMAT), ("saved", _now()), ("application", "Helios Studio"),
             ("notice", "This file contains the research records you opened in Helios Studio and the drafts "
                        "you saved. Helios did not send it anywhere. Store it as you would store the records."),
-            ("cases", cases), ("maps", maps), ("pending", waiting)])
+            ("cases", cases), ("maps", maps), ("pending", waiting), ("spatial", spatial_records)])
         text = json.dumps(body, indent=1)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
         return {"filename": f"Helios-project-{stamp}.helios.json", "mime": "application/json", "text": text,
                 "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
-                "cases": len(cases), "maps": len(maps), "pending": len(waiting)}
+                "cases": len(cases), "maps": len(maps), "pending": len(waiting),
+                "spatial": len(spatial_records),
+                "imaging": "No imaging is in this file. A saved spatial review names the files it was "
+                           "drawn from by checksum and asks for them again." if spatial_records else None}
 
     def open_project(self, payload):
         """Rebuild a saved workspace by running every stored file through the importer again. A project
@@ -1326,6 +1394,15 @@ class Kernel:
                 restored = OrderedDict(item)
                 restored["manifest"] = reviewed
                 self.pending.put(restored)
+            # A spatial review comes back as a record waiting for its files. Nothing is drawn, and no
+            # measurement is read from the project file itself: the geometry is recomputed from the
+            # segmentation once the researcher hands the same file back.
+            self.awaiting_spatial = self.spatial.awaiting(body.get("spatial"))
+            held = {m["map_id"] for m in self.maps.list()}
+            for item in self.awaiting_spatial:
+                if item.get("evidence_from") == "sample_map" and item.get("map_id") not in held:
+                    raise Refused("A spatial review in this project points at a Sample Map the project "
+                                  "does not hold.")
         except Refused:
             self.reset()
             raise
@@ -1336,7 +1413,8 @@ class Kernel:
             self.reset()
             raise Refused("This project file could not be reopened. Nothing was opened.") from None
         return {"opened": True, "cases": self.shelf.list(), "maps": self.maps.list(),
-                "pending": self.pending.list(), "saved": body.get("saved")}
+                "pending": self.pending.list(), "awaiting_spatial": self.awaiting_spatial,
+                "saved": body.get("saved")}
 
 
 def warm_literature():
