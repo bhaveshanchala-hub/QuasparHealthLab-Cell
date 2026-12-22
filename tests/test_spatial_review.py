@@ -16,6 +16,7 @@ FIX = ROOT / "tests" / "fixtures" / "spatial"
 
 import spatial_case  # noqa: E402
 import spatial_volume as sv  # noqa: E402
+import spatial_review  # noqa: E402
 
 GEOMETRY = json.loads((FIX / "expected-geometry.json").read_text())
 EVIDENCE = json.loads((FIX / "expected-evidence.json").read_text())
@@ -320,6 +321,252 @@ class APositionOutsideTheLesionIsHeldNotPlaced(unittest.TestCase):
         for volume in review["volumes"].values():
             if volume is not None:
                 volume.forget()
+
+
+class AnAmbiguousPositionIsNeverAVerifiedPoint(unittest.TestCase):
+    """Three numbers are a place only when the row says what they are measured in and along which axes.
+
+    The first importer read a blank unit as millimetres and a blank coordinate system as RAS. Both are
+    guesses, and an LPS table read as RAS puts every marker on the wrong side of the patient without a
+    single number looking wrong. So a row that does not say is held, with its numbers kept as written.
+    """
+
+    @staticmethod
+    def _edited(specimen, **cells):
+        rows = (FIX / "locations.csv").read_text().rstrip().splitlines()
+        head = rows[0].split(",")
+        for n, row in enumerate(rows[1:], start=1):
+            cell = row.split(",")
+            if cell[head.index("specimen")] == specimen:
+                for field, value in cells.items():
+                    cell[head.index(field)] = value
+                rows[n] = ",".join(cell)
+        return "\n".join(rows) + "\n"
+
+    @staticmethod
+    def _without(column):
+        rows = (FIX / "locations.csv").read_text().rstrip().splitlines()
+        at = rows[0].split(",").index(column)
+        return "\n".join(",".join(c for i, c in enumerate(r.split(",")) if i != at) for r in rows) + "\n"
+
+    def _held(self, text, specimen="SYNTH-S02"):
+        files, declared = supplied(locations_text=text)
+        review = spatial_case.open_review(files, declared)
+        placed = [s["specimen"] for s in review["samples"]]
+        held = {r["specimen"]: r for r in review["held"]}
+        self.assertNotIn(specimen, placed)
+        self.assertIn(specimen, held)
+        return review, held[specimen]
+
+    def test_a_row_with_no_unit_is_held_and_its_numbers_are_kept_as_written(self):
+        review, row = self._held(self._edited("SYNTH-S02", unit=""))
+        self.assertEqual(row["placement"], "convention_not_stated")
+        self.assertIn("unit", row["why"])
+        self.assertEqual(row["given"], [10.5, 11.25, 5.625])
+        self.assertNotIn("voxel", row)
+        self.assertNotIn("ras_mm", row)
+        self.assertEqual([s["specimen"] for s in review["samples"]], ["SYNTH-S01", "SYNTH-S03", "SYNTH-S04"])
+
+    def test_a_row_with_no_coordinate_system_is_held_not_read_as_ras(self):
+        _, row = self._held(self._edited("SYNTH-S02", coordinate_system=""))
+        self.assertEqual(row["placement"], "convention_not_stated")
+        self.assertIn("coordinate system", row["why"])
+        self.assertNotIn("voxel", row)
+
+    def test_a_table_with_no_unit_column_places_nothing(self):
+        files, declared = supplied(locations_text=self._without("unit"))
+        review = spatial_case.open_review(files, declared)
+        self.assertEqual(review["samples"], [])
+        self.assertEqual({r["placement"] for r in review["held"]}, {"convention_not_stated"})
+        self.assertEqual(len(review["held"]), 4)
+
+    def test_a_table_with_no_coordinate_system_column_places_nothing(self):
+        files, declared = supplied(locations_text=self._without("coordinate_system"))
+        review = spatial_case.open_review(files, declared)
+        self.assertEqual(review["samples"], [])
+        self.assertEqual(len(review["held"]), 4)
+
+    def test_a_row_with_no_position_is_listed_and_a_blank_never_becomes_zero(self):
+        review, row = self._held(self._edited("SYNTH-S02", x="", y="", z=""))
+        self.assertEqual(row["placement"], "no_position")
+        for key in ("given", "voxel", "ras_mm"):
+            self.assertNotIn(key, row)
+        # The origin of this frame is inside the lesion, so a blank read as zero would have been placed.
+        self.assertEqual(review["volumes"]["mask"].value_at(
+            review["volumes"]["mask"].to_ijk([0.0, 0.0, 0.0])["voxel"]), 1)
+        got = spatial_case.evidence(review, DECLARED["baseline"], DECLARED["draft"], "displayed")
+        self.assertNotIn("SYNTH-S02", [s["specimen"] for s in got["samples"]])
+        self.assertIn("SYNTH-S02", [s["specimen"] for s in got["held"]])
+        self.assertEqual(got["counts"]["draft"]["mapped"], 3)
+
+    def test_one_missing_coordinate_is_refused_rather_than_filled_in(self):
+        files, declared = supplied(locations_text=self._edited("SYNTH-S02", z=""))
+        with self.assertRaises(spatial_case.SpatialRefused) as caught:
+            spatial_case.open_review(files, declared)
+        self.assertIn("no z coordinate", str(caught.exception))
+
+    def test_an_invented_site_is_refused_when_the_files_are_opened_as_research_records(self):
+        files, declared = supplied()
+        declared["origin"] = "research"
+        with self.assertRaises(spatial_case.SpatialRefused) as caught:
+            spatial_case.open_review(files, declared)
+        self.assertIn("invented position", str(caught.exception))
+        declared.pop("origin")
+        with self.assertRaises(spatial_case.SpatialRefused):
+            spatial_case.open_review(files, declared)
+
+    def test_a_row_for_another_visit_or_another_frame_is_refused(self):
+        for field, value, word in (("time_point", "T1", "time point"), ("frame", "SYNTH-F02", "frame"),
+                                   ("frame", "", "frame")):
+            files, declared = supplied(locations_text=self._edited("SYNTH-S03", **{field: value}))
+            with self.assertRaises(spatial_case.SpatialRefused) as caught:
+                spatial_case.open_review(files, declared)
+            self.assertIn(word, str(caught.exception))
+            self.assertIn("Row 4", str(caught.exception))
+
+    def test_a_table_with_no_frame_column_is_refused(self):
+        files, declared = supplied(locations_text=self._without("frame"))
+        with self.assertRaises(spatial_case.SpatialRefused) as caught:
+            spatial_case.open_review(files, declared)
+        self.assertIn("frame", str(caught.exception))
+
+
+class AFileStoredAnotherWayRoundIsReadTheSameWay(unittest.TestCase):
+    """SYNTH-417: a mirrored sagittal acquisition with unequal voxels, checked against answers worked out
+    without Helios in tests/make_spatial_acceptance_case.py.
+
+    The first importer named its three cross-sections by grid axis, which is right only for a file
+    stored right-anterior-superior. Most scanner exports are not, and for those it would have called a
+    coronal plane sagittal and written "right" on the wrong side.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        import tempfile
+        spec = importlib.util.spec_from_file_location("acceptance_case",
+                                                      ROOT / "tests" / "make_spatial_acceptance_case.py")
+        maker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(maker)
+        cls.tmp = tempfile.TemporaryDirectory()
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            maker.main(cls.tmp.name)
+        root = Path(cls.tmp.name)
+        cls.want = json.loads((root / "reference" / "expected.json").read_text())
+        cls.declared = json.loads((root / "files" / "ACC-case.json").read_text())
+        cls.files = [{"name": p.name, "bytes": p.read_bytes()}
+                     for p in sorted((root / "files").iterdir()) if p.suffix != ".json"]
+        cls.store = spatial_review.SpatialStore()
+        cls.case = cls.store.accept(cls.files, cls.declared)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_the_engine_and_the_reference_measure_the_same_lesion(self):
+        want, got = self.want, self.case
+        self.assertEqual(got["geometry"]["voxels"], want["voxels"])
+        self.assertAlmostEqual(got["geometry"]["mL"] / want["mL"], 1.0, places=6)
+        self.assertEqual(got["mask"]["axis_directions"], "PIL")
+        self.assertEqual(got["mask"]["handedness"], "left-handed")
+        self.assertIn("qform agrees", got["mask"]["affine_source"])
+        self.assertEqual(got["origin"], "synthetic")
+        surface = self.store.surface(got["id"])
+        self.assertTrue(surface["exact"])
+        self.assertEqual(surface["triangles"], 2 * want["open_faces"])
+        for end in (0, 1):
+            for axis in range(3):
+                self.assertAlmostEqual(surface["bounds_ras_mm"][end][axis], want["bounds_ras_mm"][end][axis],
+                                       places=4)
+
+    def test_every_site_lands_where_the_reference_puts_it(self):
+        want, got = self.want, self.case
+        by = {s["specimen"]: s for s in want["sites"]}
+        self.assertEqual([s["specimen"] for s in got["samples"]], want["placed"])
+        for site in got["samples"]:
+            ref = by[site["specimen"]]
+            self.assertEqual(site["voxel"], ref["voxel"])
+            for a in range(3):
+                self.assertAlmostEqual(site["ras_mm"][a], ref["ras_mm"][a], places=5)
+            self.assertAlmostEqual(site["offset_mm"], ref["offset_mm"], places=4)
+            self.assertEqual(site["line"], ref["row"])
+        self.assertEqual({h["specimen"]: h["placement"] for h in got["held"]}, want["held"])
+        self.assertEqual([u["specimen"] for u in got["unmapped"]], want["unmapped"])
+        self.assertEqual(got["shared_voxels"], [want["shared_voxel"]])
+
+    def test_the_counting_rule_gives_the_reference_answers_for_both_selections(self):
+        want = self.want
+        for field in want["fields"]:
+            got = self.store.evidence(self.case["id"], {"baseline": want["baseline"], "draft": want["draft"],
+                                                        "measurement": field})
+            rows = got["samples"] + got["held"] + got["unmapped"]
+            self.assertEqual(len(rows), 8)
+            for row in rows:
+                for side in ("baseline", "draft"):
+                    self.assertEqual(row[side]["status"], want["status"][field][side][row["specimen"]],
+                                     (field, side, row["specimen"]))
+
+    def test_each_view_is_named_for_the_body_and_laid_out_one_way_round(self):
+        import base64
+        want, case = self.want, self.case
+        affine, shape = want["affine"], want["grid"]
+        # Where the grid's voxel centres begin along each patient axis, and how far apart they are
+        # along it. Worked out here from the reference transform, with nothing asked of the engine.
+        world = {}
+        for w in range(3):
+            g = max(range(3), key=lambda c: abs(affine[w][c]))
+            ends = [affine[w][3], affine[w][3] + affine[w][g] * (shape[g] - 1)]
+            world[w] = {"grid": g, "low": min(ends), "step": abs(affine[w][g]), "count": shape[g]}
+        self.assertEqual([v["axis"] for v in case["slice_planes"]], ["sagittal", "coronal", "axial"])
+        self.assertEqual([v["grid_axis"] for v in case["slice_planes"]], [world[w]["grid"] for w in range(3)])
+        letters = {"sagittal": ("P", "A", "S", "I"), "coronal": ("L", "R", "S", "I"),
+                   "axial": ("L", "R", "A", "P")}
+        layout = {"sagittal": (1, 2), "coronal": (0, 2), "axial": (0, 1)}
+        by = {s["specimen"]: s for s in want["sites"]}
+        for view, name in enumerate(("sagittal", "coronal", "axial")):
+            across, up = layout[name]
+            for site in case["samples"]:
+                ref = by[site["specimen"]]
+                index = ref["voxel"][world[view]["grid"]]
+                got = self.store.plane(case["id"], {"axis": name, "index": index})
+                self.assertEqual((got["width"], got["height"]), (world[across]["count"], world[up]["count"]))
+                self.assertEqual(tuple(got["edges"][e] for e in ("left", "right", "top", "bottom")),
+                                 letters[name])
+                self.assertAlmostEqual(got["across_mm"], world[across]["step"], places=5)
+                self.assertAlmostEqual(got["up_mm"], world[up]["step"], places=5)
+                dot = next(d for d in got["samples"] if d["specimen"] == site["specimen"])
+                self.assertTrue(dot["on_this_plane"])
+                # A larger column is further towards the right-hand edge letter, in millimetres.
+                x = (ref["ras_mm"][across] - world[across]["low"]) / world[across]["step"] + 0.5
+                y = got["height"] - 0.5 - (ref["ras_mm"][up] - world[up]["low"]) / world[up]["step"]
+                self.assertAlmostEqual(dot["x"], x, places=3, msg=(name, site["specimen"]))
+                self.assertAlmostEqual(dot["y"], y, places=3, msg=(name, site["specimen"]))
+                # And the picture was turned with the marker: the voxel under it is in the segmentation.
+                outline = base64.b64decode(got["mask"])
+                self.assertEqual(outline[int(dot["y"]) * got["width"] + int(dot["x"])], 255,
+                                 (name, site["specimen"]))
+
+    def test_the_shipped_example_is_drawn_exactly_as_before(self):
+        example = spatial_review.SpatialStore().example()
+        self.assertEqual([v["grid_axis"] for v in example["slice_planes"]], [0, 1, 2])
+        self.assertEqual(example["mask"]["tilt_deg"], 0.0)
+
+    def test_a_tilted_grid_still_gets_three_different_views_and_says_how_tilted_it_is(self):
+        import math
+        tilted = object.__new__(sv.Volume)
+        c, s = math.cos(math.radians(40)), math.sin(math.radians(40))
+        # Rotated 40 degrees about the head-foot axis, then stored with the second axis first.
+        tilted.affine = [[-s, c, 0.0, 0.0], [c, s, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]
+        found = tilted.anatomy()
+        self.assertEqual(sorted(g for g, _ in found["axes"]), [0, 1, 2])
+        self.assertAlmostEqual(found["tilt_deg"], 40.0, places=3)
+        self.assertEqual(len(set(tilted.orientation())), 3)
+        # At 45 degrees and beyond, taking each column's largest component names one body axis twice.
+        c, s = math.cos(math.radians(50)), math.sin(math.radians(50))
+        tilted.affine = [[c, s, 0.0, 0.0], [s * 1.0001, -c, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]
+        self.assertEqual(sorted(g for g, _ in tilted.anatomy()["axes"]), [0, 1, 2])
 
 
 class PositionsBelongToOneSegmentation(unittest.TestCase):

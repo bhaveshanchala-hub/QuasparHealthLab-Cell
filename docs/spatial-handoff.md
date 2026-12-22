@@ -47,10 +47,13 @@ From the repository instead:
 python src/studio_bundle.py --serve 8951 --version check
 ```
 
-Then: **Explore in 3D → Open the synthetic example →** switch **Measurement** to **T-cell recognition →**
-change **Target 3** from `SYNTHETIC-C19` to `SYNTHETIC-C08`. SYNTH-S03 loses its positive record and
-becomes unresolved, SYNTH-S04 gains one, the voxel count and the geometry do not move. **Undo** puts it
-back. **Replay observed results** is the other mode; with nothing released it says
+Then: **Explore in 3D → Open the synthetic example →** switch **Measurement** to **T-cell recognition**.
+The example opens with the supplied draft, in which **Target 3** is `SYNTHETIC-C08` where the baseline
+has `SYNTHETIC-C19`: SYNTH-S03 has lost its positive record and is unresolved, SYNTH-S04 has gained one,
+and the voxel count and the geometry have not moved. **Back to baseline** removes the change; choosing
+`SYNTHETIC-C08` for **Target 3** makes it again, and **Undo** takes it back. (An earlier version of
+this note said the example opens on the baseline. It does not.)
+**Replay observed results** is the other mode; with nothing released it says
 "No follow-up results available." and lists what it would take.
 
 ## Re-running the checks
@@ -105,11 +108,12 @@ agreeing with software, not clinical validation.
 
 - `tests/research_beta.mjs` fails two checks on this machine, as it did at the base commit: the frozen
   cycle-response model is absent, so those checks pass only vacuously on a tree that has it. Recorded in
-  `docs/candidate-verification.md`; not caused by this branch and not fixed here.
+  `docs/candidate-verification.md`; not caused by this branch and not fixed here. Run again later on
+  both revisions it passed 28 of 28; see `docs/spatial-surface-handoff.md`.
 - Frame rate on real graphics hardware is unmeasured — this container has none.
 - Phone *performance* is unmeasured; the phone *layout* is tested down to 390 px.
-- The researcher's own-files path is tested through the engine and the kernel, not yet through a file
-  picker in a browser acceptance run. The example path is tested end to end in the packaged build.
+- The researcher's own-files path was, at this handoff, tested through the engine and the kernel and
+  not through a file picker. That gap is closed in `docs/spatial-surface-handoff.md`.
 
 ## What the reports say
 

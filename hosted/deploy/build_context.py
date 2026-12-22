@@ -32,6 +32,9 @@ ENTRY = ("qhl_studio", "studio_drafts", "studio_research", "vaccine_case", "vacc
          "helios_display_recognition", "sample_map", "studio_bundle",       # what hosted/engine.py imports
          "studio_local", "studio_intake")       # the engine the browser workspace runs (studio_bundle.ENGINE)
 EXCLUDE_PREFIX = ("hosted/tests/", "hosted/deploy/", "hosted/bench/")
+# The synthetic spatial example the workspace opens (studio_bundle.EXAMPLE). It lives beside the tests
+# that check it, so it is named file by file here: nothing else under tests/ is ever copied.
+EXAMPLE_FOLDER = "tests/fixtures/spatial"
 NEVER = {"studio_pilot", "workspace"}           # the pilot's marked statements; the local developer server
 # Reviewer-coordination tools, imported lazily by benchmark integrity commands the service never runs.
 NOT_SERVED = {"helios_review", "helios_review_pilot"}
@@ -136,6 +139,16 @@ def main(argv=None):
     missing = [m for m in studio_bundle.ENGINE if f"src/{m}.py" not in digests]
     if missing:
         raise SystemExit("The workspace engine needs modules the context left out: " + ", ".join(missing))
+    for example in studio_bundle.EXAMPLE:
+        name = f"{EXAMPLE_FOLDER}/{example}"
+        if "/" in example or git("ls-files", "--", name) != name or git("status", "--porcelain", "--", name):
+            raise SystemExit(f"The synthetic example file {name} must be committed, unchanged, before an image is built.")
+        if (ROOT / name).is_symlink():
+            raise SystemExit(f"Unexpected file type on the allowlist: {name}")
+        target = out / "app" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
+        digests[name] = hashlib.sha256(target.read_bytes()).hexdigest()
     for name, body in runtime_files(a.runtime).items():
         target = out / "app" / RUNTIME / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -160,6 +173,8 @@ def main(argv=None):
              "assert studio_bundle.response(built, '/')[0] == 200, 'the workspace page did not build'; "
              "import zipfile, io; names = zipfile.ZipFile(io.BytesIO(built['engine.zip'])).namelist(); "
              "assert 'src/studio_local.py' in names and 'src/sample_map.py' in names, 'the workspace engine is incomplete'; "
+             "example = zipfile.ZipFile(io.BytesIO(built['example.zip'])).namelist(); "
+             "assert sorted(example) == sorted(studio_bundle.EXAMPLE), 'the synthetic spatial example is incomplete'; "
              "maps = sample_map.SampleMapStore(tempfile.mkdtemp()); "
              "one = maps.open_example(); two = maps.open_example_revision(); "
              "ids = [t['id'] for t in two['targets'][:3]]; "
