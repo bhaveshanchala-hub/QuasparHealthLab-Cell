@@ -139,6 +139,199 @@ class WhatMustBeRefused(unittest.TestCase):
         self.assertNotIn("voxel", got["unmapped"][0])
 
 
+def bytes_of(name):
+    return (FIX / name).read_bytes()
+
+
+def with_header(name, **fields):
+    """A fixture volume with named header fields rewritten, and nothing else touched.
+
+    This is how a wrong file is made for a test. It is never how a researcher's file is treated: Helios
+    refuses what it cannot read and repairs nothing.
+    """
+    import struct
+    raw = bytearray(gzip_or_raw(name))
+    for field, (offset, form, value) in fields.items():
+        struct.pack_into(form, raw, offset, *(value if isinstance(value, tuple) else (value,)))
+    return bytes(raw)
+
+
+def gzip_or_raw(name):
+    import gzip
+    raw = bytes_of(name)
+    return gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+
+
+def supplied(mask_bytes=None, locations_text=None, evidence_text=None):
+    """The four files with one of them replaced, and the declaration's checksums restated to match."""
+    files, declared = [], json.loads(json.dumps(DECLARED))
+    replace = {"SYNTH-mask.nii.gz": mask_bytes, "locations.csv": locations_text,
+               "evidence.csv": evidence_text}
+    for name in ("SYNTH-volume.nii.gz", "SYNTH-mask.nii.gz", "locations.csv", "evidence.csv"):
+        body = replace.get(name)
+        if body is None:
+            body = bytes_of(name)
+        elif isinstance(body, str):
+            body = body.encode()
+        files.append({"name": name, "bytes": body})
+        declared["files_sha256"][name] = sv.digest(body)
+    return files, declared
+
+
+class WhatElseMustBeRefused(unittest.TestCase):
+    """The adversarial inputs the kit's acceptance list names, each refused on its own grounds."""
+
+    def refusal(self, **kwargs):
+        files, declared = supplied(**kwargs)
+        with self.assertRaises((spatial_case.SpatialRefused, sv.SpatialError)) as caught:
+            spatial_case.open_review(files, declared)
+        return str(caught.exception)
+
+    def test_a_position_in_the_wrong_units_is_refused_not_converted(self):
+        text = (FIX / "locations.csv").read_text().replace(",mm,", ",cm,", 1)
+        self.assertIn("millimetres", self.refusal(locations_text=text))
+
+    def test_a_position_that_is_not_a_number_is_refused(self):
+        rows = (FIX / "locations.csv").read_text().splitlines()
+        head = rows[0].split(",")
+        cell = rows[1].split(",")
+        cell[head.index("x")] = "nan"
+        rows[1] = ",".join(cell)
+        said = self.refusal(locations_text="\n".join(rows) + "\n")
+        self.assertTrue("not finite" in said or "not a number" in said, said)
+
+    def test_one_specimen_cannot_hold_two_positions(self):
+        rows = (FIX / "locations.csv").read_text().rstrip().splitlines()
+        text = "\n".join(rows + [rows[1]]) + "\n"
+        said = self.refusal(locations_text=text)
+        self.assertIn("twice", said)
+        self.assertIn("one reviewed position", said)
+
+    def test_a_segmentation_with_a_time_axis_is_refused(self):
+        # dim[0] = 4, dim[4] = 2: two volumes in one file, which this profile does not read.
+        said = self.refusal(mask_bytes=with_header("SYNTH-mask.nii.gz",
+                                                   rank=(40, "<h", 4), time=(48, "<h", 2)))
+        self.assertIn("4", said)
+
+    def test_a_datatype_this_profile_does_not_read_is_named_in_the_refusal(self):
+        said = self.refusal(mask_bytes=with_header("SYNTH-mask.nii.gz",
+                                                   kind=(70, "<h", 128), bits=(72, "<h", 24)))
+        self.assertIn("RGB24", said)
+
+    def test_a_truncated_file_is_refused_before_anything_is_allocated(self):
+        whole = gzip_or_raw("SYNTH-mask.nii.gz")
+        said = self.refusal(mask_bytes=whole[: len(whole) // 3])
+        self.assertTrue("short" in said or "truncated" in said or "ends" in said, said)
+
+    def test_a_segmentation_whose_two_transforms_disagree_is_refused(self):
+        # A valid qform that places the volume elsewhere than the sform does. Helios does not choose.
+        said = self.refusal(mask_bytes=with_header(
+            "SYNTH-mask.nii.gz", qform=(252, "<h", 1),
+            quat=(256, "<3f", (0.0, 0.0, 0.0)), offset=(268, "<3f", (90.0, 90.0, 90.0))))
+        self.assertIn("two transforms that disagree", said)
+        self.assertIn("will not choose", said)
+
+    def test_a_segmentation_with_no_usable_transform_is_refused(self):
+        said = self.refusal(mask_bytes=with_header("SYNTH-mask.nii.gz", sform=(254, "<h", 0)))
+        self.assertTrue("transform" in said, said)
+
+
+class TheRendererFollowsTheSuppliedMask(unittest.TestCase):
+    """A changed but valid segmentation must change the geometry, the volume and the surface.
+
+    The kit's design reference ships a precomputed mesh. This is the check that the product does not.
+    """
+
+    @staticmethod
+    def _dented():
+        """The kit mask with one 12 x 12 x 12 voxel block cleared: still valid, visibly different."""
+        import numpy
+        raw = bytearray(gzip_or_raw("SYNTH-mask.nii.gz"))
+        head, body = raw[:352], numpy.frombuffer(bytes(raw[352:]), dtype=numpy.uint8).copy()
+        grid = body.reshape((72, 96, 112))               # k, j, i as NIfTI stores it
+        before = int(grid.sum())
+        grid[30:42, 40:52, 50:62] = 0
+        return bytes(head) + grid.tobytes(), before, int(grid.sum())
+
+    def test_a_dented_mask_is_measured_and_drawn_as_it_arrived(self):
+        dented, before, after = self._dented()
+        self.assertEqual(before, 83110)
+        self.assertLess(after, before)
+
+        kit = spatial_case.open_review(*supplied())
+        # The positions name the segmentation they were drawn on, so a reviewer who changes the mask
+        # restates that too. Without it the import is refused, which is the next test.
+        redrawn = (FIX / "locations.csv").read_text().replace(
+            sv.digest(bytes_of("SYNTH-mask.nii.gz")), sv.digest(dented))
+        changed = spatial_case.open_review(*supplied(mask_bytes=dented, locations_text=redrawn))
+
+        self.assertEqual(kit["geometry"]["voxels"], 83110)
+        self.assertEqual(changed["geometry"]["voxels"], after)
+        self.assertNotEqual(changed["geometry"]["mL"], kit["geometry"]["mL"])
+        self.assertAlmostEqual(changed["geometry"]["mL"],
+                               after * kit["geometry"]["voxel_volume_mm3"] / 1000.0, places=9)
+
+        # And the surface the viewer is handed follows the voxels, not a stored mesh.
+        kit_surface = kit["volumes"]["mask"].surface(1)
+        changed_surface = changed["volumes"]["mask"].surface(1)
+        self.assertEqual(kit_surface["triangles"], 32988)
+        self.assertNotEqual(changed_surface["triangles"], kit_surface["triangles"])
+        self.assertTrue(changed_surface["exact"])
+        for review in (kit, changed):
+            for volume in review["volumes"].values():
+                if volume is not None:
+                    volume.forget()
+
+
+class APositionOutsideTheLesionIsHeldNotPlaced(unittest.TestCase):
+    """A point that is not in the segmentation is a question for a reviewer, not a marker."""
+
+    @staticmethod
+    def _moved(specimen, x, y, z):
+        rows = (FIX / "locations.csv").read_text().rstrip().splitlines()
+        head = rows[0].split(",")
+        for n, row in enumerate(rows[1:], start=1):
+            cell = row.split(",")
+            if cell[head.index("specimen")] == specimen:
+                for field, value in (("x", x), ("y", y), ("z", z)):
+                    cell[head.index(field)] = str(value)
+                rows[n] = ",".join(cell)
+        return "\n".join(rows) + "\n"
+
+    def test_a_point_inside_the_frame_but_outside_the_mask_is_held_for_review(self):
+        # The corner of the grid: inside the image, nowhere near the lesion.
+        review = spatial_case.open_review(
+            *supplied(locations_text=self._moved("SYNTH-S02", -41.0, -44.0, -40.0)))
+        held = {row["specimen"]: row for row in review["held"]}
+        self.assertIn("SYNTH-S02", held)
+        self.assertEqual(held["SYNTH-S02"]["placement"], "outside_mask")
+        self.assertNotIn("SYNTH-S02", [row["specimen"] for row in review["samples"]])
+        for volume in review["volumes"].values():
+            if volume is not None:
+                volume.forget()
+
+    def test_a_point_outside_the_imaging_frame_is_held_for_review(self):
+        review = spatial_case.open_review(
+            *supplied(locations_text=self._moved("SYNTH-S02", 400.0, 400.0, 400.0)))
+        held = {row["specimen"]: row for row in review["held"]}
+        self.assertEqual(held["SYNTH-S02"]["placement"], "out_of_frame")
+        # And what was already accepted is untouched: the other three are still placed.
+        self.assertEqual(len(review["samples"]), 3)
+        for volume in review["volumes"].values():
+            if volume is not None:
+                volume.forget()
+
+
+class PositionsBelongToOneSegmentation(unittest.TestCase):
+
+    def test_positions_drawn_on_another_mask_are_refused(self):
+        dented, _, _ = TheRendererFollowsTheSuppliedMask._dented()
+        files, declared = supplied(mask_bytes=dented)
+        with self.assertRaises(spatial_case.SpatialRefused) as caught:
+            spatial_case.open_review(files, declared)
+        self.assertIn("not carried from one segmentation to another", str(caught.exception))
+
+
 class TheTwoSeparatedModes(unittest.TestCase):
     """Comparing drafts and replaying observed results are different claims, held apart."""
 
