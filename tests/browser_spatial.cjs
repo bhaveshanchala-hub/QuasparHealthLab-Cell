@@ -64,6 +64,34 @@ const ok=(name,cond,extra='')=>{if(cond){pass++;console.log('  pass  '+name+(ext
  ok('one marker per placed specimen', pins.length===4, String(pins.length));
  await page.screenshot({path:SHOTS+'/02-lesion.png'});
 
+ // Compare modes at precisely the same pose. A screenshot alone cannot verify placement.
+ if(!painted.fallback){
+  const capture=()=>page.evaluate(()=>{
+   const viewer=window.HELIOS_SPATIAL;
+   viewer.painted();
+   const data=viewer.state(),overlay=document.querySelector('#sPins');
+   return {mode:viewer.mesh().displayMode,shift:viewer.mesh().maxShiftMM,
+    stable:JSON.stringify([data.geometry,data.samples,viewer.evidence(),
+     [...overlay.querySelectorAll('.pin')].map(el=>[el.dataset.specimen,el.style.left,el.style.top])])};
+  });
+  const first=await capture();
+  ok('smooth mode rendered with bounded displacement',first.mode==='smooth'&&first.shift>0&&first.shift<0.75);
+  await page.click('#sOriginal');
+  const original=await capture();
+  ok('voxel view keeps every site and evidence value',original.mode==='voxel'&&original.shift===0&&first.stable===original.stable);
+  await page.screenshot({path:SHOTS+'/02-voxel-faces.png'});
+  await page.click('#sSmooth');
+  const back=await capture();
+  ok('switching back preserves geometry and evidence',back.mode==='smooth'&&back.stable===first.stable&&back.shift===first.shift);
+  const scale=await page.evaluate(()=>{
+   const c=document.querySelector('#sCanvas').getBoundingClientRect();
+   const mm=parseFloat(document.querySelector('#sScale span').textContent);
+   const bar=document.querySelector('#sScale i').getBoundingClientRect();
+   return Math.abs(bar.width-mm*Math.min(c.width,c.height)/(60.75*1.42));
+  });
+  ok('horizontal ruler agrees with physical projection',scale<0.1,scale+' CSS px');
+ }
+
  // --- turning it ------------------------------------------------------------------------------------
  const before=await page.evaluate(()=>document.querySelector('#sPins .pin').style.left);
  await page.focus('#sCanvas');
@@ -144,6 +172,9 @@ const ok=(name,cond,extra='')=>{if(cond){pass++;console.log('  pass  '+name+(ext
  // --- picking a specimen --------------------------------------------------------------------------
  await page.click('#sPins .pin[data-specimen="SYNTH-S03"]');
  await page.waitForSelector('#sSources table',{timeout:20000});
+ const locator=await page.textContent('#sSiteReadout');
+ ok('selected site shows coordinates and provenance',locator.includes('SYNTH-S03')&&locator.includes('10.125')
+   &&locator.includes('locations.csv')&&locator.includes('row 4'),locator);
  const src=await page.textContent('#sSources');
  ok('the source panel names the file and row behind the answer', /row \d+/.test(src));
  ok('the source panel names the exact position', /voxel \d+, \d+, \d+/.test(src));

@@ -304,8 +304,8 @@ class SpatialStore:
 def _limits(record):
     out = ["Counts and volumes describe the reviewed segmentation and the specimens that were sampled. "
            "Nothing is inferred for tissue that was not sampled.",
-           "The surface is drawn from the segmentation as it arrived. It is not smoothed into an organ, "
-           "and no anatomy outside the segmentation is shown."]
+           "The smooth display can shift surface vertices. Check boundaries against the original "
+           "voxels. Surface colour is illustrative and no anatomy outside the segmentation is modeled."]
     if record["image"] is None:
         out.append("No imaging volume was supplied, so the segmentation is shown on its own and there are "
                    "no slices to review it against.")

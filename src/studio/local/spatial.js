@@ -28,6 +28,7 @@ const REDUCED=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion:
 
 let state=null;          // the open review, as the engine described it
 let mesh=null;           // the display surface, decoded for the renderer
+let cancelDisplay=null,settleTimer=0;
 let gl=null,program=null,buffers=null,depthPass=null,canvas=null;
 let view={yaw:-0.62,pitch:0.34,zoom:1,opacity:1,surface:true,markers:true};
 let evidence=null,picked=null,measurement=null,draft=null,baseline=null,savedBaseline=null,history=[];
@@ -46,6 +47,7 @@ const shown=()=>!layer().hidden;
 
 function closeView(){
  layer().hidden=true;
+ if(cancelDisplay)cancelDisplay();clearTimeout(settleTimer);
  stop();
  // The voxels go as soon as the view does. Nothing drawn from them is kept either.
  if(state)H.call('/api/spatial/close',{id:state.id}).catch(()=>{});
@@ -57,7 +59,7 @@ function releaseGL(){
  if(gl){
   for(const b of Object.values(buffers||{}))if(b&&b.buffer)gl.deleteBuffer(b.buffer);
   if(program)gl.deleteProgram(program);
-  if(depthPass){gl.deleteFramebuffer(depthPass.fb);gl.deleteTexture(depthPass.tex);gl.deleteRenderbuffer(depthPass.rb);
+  if(depthPass&&!depthPass.off){gl.deleteFramebuffer(depthPass.fb);gl.deleteTexture(depthPass.tex);gl.deleteRenderbuffer(depthPass.rb);
    gl.deleteProgram(depthPass.program)}
   const lose=gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();
  }
@@ -69,7 +71,7 @@ async function openSpatial(opts){
  q('modal')?.close();document.body.classList.remove('navOpen');
  layer().hidden=false;
  if(!state){await chooser(opts&&opts.map)}
- else draw(true);
+ else paint();
 }
 
 function fileRow(f){
@@ -188,6 +190,8 @@ async function example(){
 
 // ------------------------------------------------------------------------------- the view itself
 async function shell(){
+ fallback=false;occlusionAt=-Infinity;occluded={};picked=null;mode='compare';replay=null;
+ view={yaw:-0.62,pitch:0.34,zoom:1,opacity:1,surface:true,markers:true,smooth:false};
  q('sTitle').textContent=state.case+(state.lesion?' · '+state.lesion:'');
  q('sSub').textContent=[state.frame,state.time_point,state.origin==='synthetic'?'synthetic example':'your records']
   .filter(Boolean).join(' · ');
@@ -205,6 +209,7 @@ async function shell(){
     <div class="sScale" id="sScale"></div>
     <div id="sPins"></div>
    </div>
+   <div id="sSiteReadout" class="sSiteReadout" role="status" hidden></div>
    <div class="sControls" id="sViewTools"></div>
    <div class="sSlices" id="sSlices"></div>
   </div>
@@ -218,46 +223,221 @@ async function shell(){
 
 function tools(){
  q('sViewTools').innerHTML=`
+  <div class="sShape" role="group" aria-label="Surface style">
+   <button id="sSmooth" disabled aria-pressed="false">Smooth</button>
+   <button id="sOriginal" disabled aria-pressed="false">Voxel faces</button>
+  </div>
   <button class="outline" id="sReset">Reset view</button>
   <label><input type="checkbox" id="sSurface" checked> Surface</label>
   <label>Opacity <input type="range" id="sOpacity" min="25" max="100" value="100" aria-label="Surface opacity"></label>
   <label><input type="checkbox" id="sMarkers" checked> Markers</label>
   <label>Zoom <input type="range" id="sZoom" min="60" max="260" value="100" aria-label="Zoom"></label>
   <span class="small" id="sMeshNote"></span>`;
+ q('sSmooth').onclick=()=>showSurface(true);
+ q('sOriginal').onclick=()=>showSurface(false);
  q('sReset').onclick=()=>{view.yaw=-0.62;view.pitch=0.34;view.zoom=1;q('sZoom').value=100;paint()};
  q('sSurface').onchange=e=>{view.surface=e.target.checked;paint()};
  q('sMarkers').onchange=e=>{view.markers=e.target.checked;paint()};
- q('sOpacity').oninput=e=>{view.opacity=Number(e.target.value)/100;paint()};
+ q('sOpacity').oninput=e=>{view.opacity=Number(e.target.value)/100;occlusionAt=-Infinity;paint()};
  q('sZoom').oninput=e=>{view.zoom=Number(e.target.value)/100;paint()};
 }
 
 // ---- the renderer ---------------------------------------------------------------------------------
+// Display copy only. Match the four edges of each voxel face, never a triangle diagonal.
+// The source arrays stay byte-identical. The engine alone owns geometry measurements and sites.
+function displaySurface(m,spacing){
+ const n=m.pos.length/3;
+ if(!m.exact||m.step!==1)return {reason:'The engine reduced this surface for display.'};
+ if(m.triangles>320000)return {reason:'This mesh exceeds the 320,000 triangle smoothing budget.'};
+ if(!n||n%4||m.idx.length!==n*1.5||m.nrm.length!==n*3||
+    !(spacing?.length===3&&spacing.every(x=>Number.isFinite(x)&&x>0))||
+    !m.span.every(x=>Number.isFinite(x)&&x>0))return {reason:'Unsupported surface layout.'};
+ const minStep=Math.min(...spacing),gridError=Math.hypot(...m.span)/65535;
+ if(gridError>minStep*0.10)return {reason:'Position resolution is too coarse.'};
+ // Each packed 16-bit triple has a unique integer key. Do not weld close but distinct positions.
+ const ids=new Uint32Array(n),points=new Map();
+ for(let i=0;i<n;i++){
+  const k=m.pos[3*i]*4294967296+m.pos[3*i+1]*65536+m.pos[3*i+2];
+  if(!points.has(k))points.set(k,points.size);
+  ids[i]=points.get(k);
+ }
+ const count=points.size, edges=new Map(),pin=new Uint8Array(count),degree=new Uint8Array(count);
+ const next=i=>(i&~3)+((i+1)&3);
+ const base=new Float64Array(count*3);
+ // Corner-only and ambiguous edge contacts must not bridge two islands. A vertex's incident
+ // faces should form a single ring. Leave any other junction in place and keep its flat normals.
+ const ring=new Int32Array(n).fill(-1),first=new Int32Array(count).fill(-1);
+ for(let i=0;i<n;i++){
+  const a=ids[i],b=ids[next(i)];
+  if(a===b)return {reason:'Collapsed face.'};
+  degree[a]++;first[a]=i;
+  for(let c=0;c<3;c++)base[3*a+c]=m.pos[3*i+c]*m.span[c]/65535;
+  const key=Math.min(a,b)*count+Math.max(a,b),j=edges.get(key);
+  if(j===undefined)edges.set(key,i);
+  else if(j<0)pin[a]=pin[b]=1;
+  else{
+   // Pair directed corners regardless of the order used to wind a particular face.
+   ring[i]=j;ring[j]=i;
+   edges.set(key,-1);
+  }
+ }
+ // Walk by following the physical winding so the next face always leaves via its other edge.
+ const other=i=>(i&~3)+((i+3)&3);
+ for(let i=0;i<count;i++){
+  const start=first[i];let corner=start,steps=0,out=start;
+  do{
+   const mate=ring[out];
+   if(mate<0){pin[i]=1;break}
+   corner=ids[mate]===i?mate:next(mate);
+   out=corner===mate?other(mate):corner;
+   steps++;
+  }while(corner!==start&&steps<=degree[i]);
+  if(steps!==degree[i])pin[i]=1;
+ }
+ edges.clear();points.clear();
+ // Protect tiny components. The smoothed copy never drops faces or changes connectivity.
+ const root=Uint32Array.from({length:count},(_,i)=>i),size=new Uint32Array(count).fill(1);
+ const find=i=>{while(root[i]!==i){root[i]=root[root[i]];i=root[i]}return i};
+ for(let i=0;i<n;i++){
+  let a=find(ids[i]),b=find(ids[next(i)]);
+  if(a!==b){if(size[a]<size[b])[a,b]=[b,a];root[b]=a;size[a]+=size[b]}
+ }
+ let free=0;
+ for(let i=0;i<count;i++){if(size[find(i)]<96)pin[i]=1;if(!pin[i])free++}
+ if(!free)return {reason:'Small or ambiguous components are kept in voxel view.'};
+ const sums=new Float64Array(base.length);
+ function mean(arr){
+  sums.fill(0);
+  for(let i=0;i<n;i++){
+   const a=3*ids[i],b=3*ids[next(i)],d=3*ids[other(i)];
+   for(let c=0;c<3;c++)sums[a+c]+=arr[b+c]+arr[d+c];
+  }
+  for(let i=0;i<count;i++)for(let c=0;c<3;c++)sums[3*i+c]/=degree[i]*2;
+ }
+ // Bounded relaxation in physical space. The limit is a rendering choice, not a claim
+ // about the biological boundary. Quantize back onto the same grid and measure the shift.
+ const v=base.slice(),bound=0.94*minStep;
+ let maxShift=0;
+ for(let pass=0;pass<10;pass++){
+  mean(v);
+  for(let i=0;i<count;i++)if(!pin[i]){
+   const a=i*3;
+   for(let c=a;c<a+3;c++)v[c]+=(sums[c]-v[c])*0.56;
+   const len=Math.hypot(v[a]-base[a],v[a+1]-base[a+1],v[a+2]-base[a+2]);
+   if(len>bound)for(let c=a;c<a+3;c++)v[c]=base[c]+(v[c]-base[c])*bound/len;
+  }
+ }
+ for(let i=0;i<count;i++){
+  const a=i*3;
+  for(let c=0;c<3;c++)v[a+c]=Math.round(v[a+c]*65535/m.span[c])*m.span[c]/65535;
+ }
+ // If a stretched corner folds back, reduce the shift locally and recheck its neighbours.
+ // Cross products are compared after quantization. Never release a newly inverted triangle.
+ const faceDot=(a,b,d)=>{
+  const x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2],
+   u=v[d]-v[a],w=v[d+1]-v[a+1],h=v[d+2]-v[a+2];
+  const X=base[b]-base[a],Y=base[b+1]-base[a+1],Z=base[b+2]-base[a+2],
+   U=base[d]-base[a],W=base[d+1]-base[a+1],H=base[d+2]-base[a+2];
+  return (y*h-z*w)*(Y*H-Z*W)+(z*u-x*h)*(Z*U-X*H)+(x*w-y*u)*(X*W-Y*U);
+ };
+ for(let pass=0;;pass++){
+  let altered=false;
+  for(let t=0;t<m.idx.length;t+=3){
+   const a=3*ids[m.idx[t]],b=3*ids[m.idx[t+1]],d=3*ids[m.idx[t+2]];
+   if(faceDot(a,b,d)>0)continue;
+   if(pass===12)return {reason:'The display copy would fold a triangle.'};
+   for(const j of [a,b,d])for(let c=0;c<3;c++){
+    const k=j+c;
+    v[k]=Math.round((v[k]+base[k])*0.5*65535/m.span[c])*m.span[c]/65535;
+   }
+   altered=true;
+  }
+  if(!altered)break;
+ }
+ for(let a=0;a<v.length;a+=3)
+  maxShift=Math.max(maxShift,Math.hypot(v[a]-base[a],v[a+1]-base[a+1],v[a+2]-base[a+2]));
+ // Face area weighted normals in mm, then a light normal filter to suppress voxel banding.
+ const normals=new Float64Array(v.length);
+ function unit(){
+  for(let i=0;i<normals.length;i+=3){
+   const len=Math.hypot(normals[i],normals[i+1],normals[i+2])||1;
+   for(let j=i;j<i+3;j++)normals[j]/=len;
+  }
+ }
+ for(let t=0;t<m.idx.length;t+=3){
+  const a=3*ids[m.idx[t]],b=3*ids[m.idx[t+1]],d=3*ids[m.idx[t+2]];
+  const x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2];
+  const u=v[d]-v[a],w=v[d+1]-v[a+1],h=v[d+2]-v[a+2];
+  const nx=y*h-z*w,ny=z*u-x*h,nz=x*w-y*u;
+  for(let j=0;j<3;j++){
+   const p=ids[m.idx[t+j]]*3;
+   normals[p]+=nx;normals[p+1]+=ny;normals[p+2]+=nz;
+  }
+ }
+ unit();
+ for(let pass=0;pass<5;pass++){
+  mean(normals);
+  for(let j=0;j<normals.length;j++)normals[j]=0.35*normals[j]+0.65*sums[j];
+  unit();
+ }
+ // Recess shading comes only from the local shape, never from an assay or texture.
+ const spread=v.slice();
+ for(let pass=0;pass<15;pass++){mean(spread);spread.set(sums)}
+ const pos=new Uint16Array(m.pos.length),nrm=m.nrm.slice(),shade=new Uint8Array(n);
+ for(let i=0;i<n;i++){
+  const a=ids[i]*3;
+  let bend=0;
+  for(let c=0;c<3;c++){
+   pos[3*i+c]=Math.round(v[a+c]*65535/m.span[c]);
+   if(!pin[ids[i]]&&Math.hypot(normals[a],normals[a+1],normals[a+2])>0.5)
+    nrm[3*i+c]=Math.round(127*normals[a+c]);
+   bend+=normals[a+c]*(spread[a+c]-v[a+c]);
+  }
+  shade[i]=Math.round(255*Math.max(0.52,Math.min(1,0.945-0.42*bend/minStep)));
+ }
+ return {pos,nrm,shade,maxShift,protectedVertices:count-free};
+}
 const VERT=`#version 300 es
-in vec3 aPos; in vec3 aNormal;
+in vec3 aPos; in vec3 aNormal; in float aShade;
 uniform mat4 uProj; uniform mat3 uRot; uniform vec3 uLow; uniform vec3 uSpan; uniform vec3 uCentre;
-out vec3 vN; out float vDepth;
+out vec3 vN; out float vDepth; out float vShade;
 void main(){
  vec3 world=uLow+aPos*uSpan-uCentre;
  vec3 eye=uRot*world;
  vN=normalize(uRot*aNormal);
  vDepth=eye.z;
+ vShade=aShade;
  gl_Position=uProj*vec4(eye,1.0);
 }`;
 const FRAG=`#version 300 es
 precision highp float;
-in vec3 vN; in float vDepth;
-uniform float uAlpha; uniform float uRange;
+in vec3 vN; in float vDepth; in float vShade;
+uniform float uAlpha; uniform float uSmooth;
 out vec4 colour;
 void main(){
  vec3 n=normalize(vN);
- // Flat scientific shading: one key light, one fill, a little ambient. No specular highlight, because a
- // highlight reads as wet tissue and this is a segmentation, not a photograph.
- float key=max(dot(n,normalize(vec3(-0.35,0.55,0.75))),0.0);
- float fill=max(dot(n,normalize(vec3(0.6,-0.2,0.4))),0.0);
- float lit=0.30+0.62*key+0.22*fill;
- vec3 base=mix(vec3(0.42,0.33,0.78),vec3(0.70,0.62,0.98),clamp(lit,0.0,1.0));
- // Premultiplied, because the canvas keeps its alpha and the browser composites it that way.
- colour=vec4(base*clamp(lit,0.15,1.25)*uAlpha,uAlpha);
+ if(uSmooth<0.5){
+  float key=max(dot(n,normalize(vec3(-0.35,0.55,0.75))),0.0);
+  float fill=max(dot(n,normalize(vec3(0.6,-0.2,0.4))),0.0);
+  float lit=0.30+0.62*key+0.22*fill;
+  vec3 base=mix(vec3(0.42,0.33,0.78),vec3(0.70,0.62,0.98),clamp(lit,0.0,1.0));
+  colour=vec4(base*clamp(lit,0.15,1.25)*uAlpha,uAlpha);
+  return;
+ }
+ // A single illustrative material. No procedural texture or encoded tissue properties.
+ vec3 key=normalize(vec3(-0.60,0.74,0.54)),eye=vec3(0.,0.,1.);
+ float diffuse=clamp((dot(n,key)+0.32)/1.32,0.,1.);
+ float bounce=pow(max(dot(n,normalize(vec3(0.66,-0.78,0.48))),0.),2.);
+ float edge=pow(1.-clamp(n.z,0.,1.),2.5);
+ float glint=max(0.,dot(n,normalize(key+eye)));
+ float rim=pow(max(dot(n,normalize(vec3(0.86,0.44,-0.18))),0.),3.);
+ vec3 layer=mix(vec3(.27,.065,.14),vec3(.92,.54,.48),diffuse);
+ layer+=vec3(.09,.15,.14)*diffuse*diffuse;
+ layer+=vec3(.20,.10,.13)*bounce+vec3(.44,.37,.44)*rim;
+ layer+=vec3(.12,.08,.10)*edge;
+ layer*=vShade;
+ layer+=(.13*pow(glint,14.)+.18*pow(glint,94.))*vShade*vec3(.95,.88,.93);
+ colour=vec4(clamp(layer,0.,1.)*uAlpha,uAlpha);
 }`;
 // Depth packed into two bytes of an ordinary 8-bit colour buffer. A float colour buffer would be
 // tidier, but it is an optional extension and this has to work on the software renderer a researcher
@@ -316,30 +496,83 @@ function bindGestures(){
  });
 }
 
+// Build once, off the UI thread. Only the anonymous display buffers and voxel spacing cross
+// this boundary, without file names, evidence, sample positions or any network operation.
+function prepareDisplay(source,spacing){
+ if(!source.exact||source.triangles>320000)return Promise.resolve(displaySurface(source,spacing));
+ return new Promise(resolve=>{
+  let w,url,timeout,done=false;
+  const finish=result=>{
+   if(done)return;
+   done=true;clearTimeout(timeout);if(w)w.terminate();if(url)URL.revokeObjectURL(url);
+   if(cancelDisplay===abort)cancelDisplay=null;
+   resolve(result);
+  };
+  const abort=()=>finish({reason:'Display preparation was interrupted.'});
+  cancelDisplay=abort;
+  try{
+   const script="'use strict';\n"+displaySurface.toString()+
+    '\nself.onmessage=e=>{const d=displaySurface(...e.data);self.postMessage(d,d.pos?[d.pos.buffer,d.nrm.buffer,d.shade.buffer]:[])}';
+   url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
+   w=new Worker(url);
+   w.onerror=e=>{e.preventDefault();abort()};
+   w.onmessage=e=>finish(e.data);
+   w.onmessageerror=abort;
+   timeout=setTimeout(abort,8500);
+   const {span,pos,nrm,idx,exact,step,triangles}=source;
+   w.postMessage([{span,pos,nrm,idx,exact,step,triangles},spacing]);
+  }catch(e){abort()}
+ });
+}
+function showSurface(smooth){
+ if(!mesh)return;
+ const d=mesh.display;
+ view.smooth=!!(smooth&&d?.pos&&gl);
+ const btn=q('sSmooth'),raw=q('sOriginal');
+ btn.disabled=!d?.pos||!gl;raw.disabled=!gl;
+ btn.setAttribute('aria-pressed',String(view.smooth));
+ raw.setAttribute('aria-pressed',String(!view.smooth&&!!gl));
+ raw.textContent=mesh.exact?'Voxel faces':'Reduced faces';
+ q('sViewTitle').textContent=!gl?'Slice review':view.smooth?'Smooth · display only':
+   mesh.exact?'Original voxel faces':'Reduced voxel faces';
+ q('sMeshNote').textContent=!gl?'3D surface unavailable.':view.smooth?
+   'Illustrative shading. Vertices shifted up to '+mm(d.maxShift,3)+' mm for display. Check boundaries on the original slices.':
+   mesh.triangles.toLocaleString()+' triangles · '+mesh.attribution+(d?.reason?' · '+d.reason:'');
+ if(gl)upload();
+ occlusionAt=-Infinity;paint();
+}
+
 async function loadSurface(){
  if(!state)return;
  const t0=performance.now();
+ const opened=state;
  const out=await H.call('/api/spatial/'+encodeURIComponent(state.id)+'/surface');
+ if(state!==opened)return;
  const bytes=s=>{const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
  const pos=new Uint16Array(bytes(out.positions).buffer);
  const nrm=new Int8Array(bytes(out.normals).buffer);
  const raw=bytes(out.indices);
  const idx=out.index_bytes===2?new Uint16Array(raw.buffer):new Uint32Array(raw.buffer);
  const [low,high]=out.bounds_ras_mm;
- mesh={...out,pos,nrm,idx,low,span:[high[0]-low[0],high[1]-low[1],high[2]-low[2]],
+ const source={...out,pos,nrm,idx,low,span:[high[0]-low[0],high[1]-low[1],high[2]-low[2]],
   centre:[(low[0]+high[0])/2,(low[1]+high[1])/2,(low[2]+high[2])/2],
   radius:Math.max(high[0]-low[0],high[1]-low[1],high[2]-low[2])/2,
   ms:Math.round(performance.now()-t0)};
- q('sMeshNote').textContent=out.triangles.toLocaleString()+' triangles · '+out.attribution;
  q('sViewSub').textContent=state.geometry.voxels.toLocaleString()+' voxels · '+mm(state.geometry.mL,2)+' mL';
- if(gl)upload();
- paint();
+ q('sMeshNote').textContent='Preparing surface…';
+ const display=gl?await prepareDisplay(source,state.mask.spacing_mm):null;
+ if(state!==opened)return;
+ mesh={...source,display,ms:Math.round(performance.now()-t0)};
+ showSurface(true);
 }
 
 function upload(){
+ for(const b of Object.values(buffers||{}))if(b?.buffer)gl.deleteBuffer(b.buffer);
+ const data=view.smooth?mesh.display:mesh;
  const vbo=(data,size,type)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return {buffer:b,size,type}};
- buffers={pos:vbo(mesh.pos,3,gl.UNSIGNED_SHORT),nrm:vbo(mesh.nrm,3,gl.BYTE),
+ buffers={pos:vbo(data.pos,3,gl.UNSIGNED_SHORT),nrm:vbo(data.nrm,3,gl.BYTE),
+  shade:data.shade?vbo(data.shade,1,gl.UNSIGNED_BYTE):null,
   idx:(()=>{const b=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);
    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.idx,gl.STATIC_DRAW);
    return {buffer:b,count:mesh.idx.length,type:mesh.index_bytes===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT}})()};
@@ -350,18 +583,28 @@ function rotation(){
  // Column-major 3x3: yaw about the vertical axis, then pitch about the horizontal one.
  return new Float32Array([cy,sp*sy,-cp*sy, 0,cp,sp, sy,-sp*cy,cp*cy]);
 }
+// Keep millimetres isotropic even in a wide or narrow viewport.
+function viewport(){
+ const box=canvas?.getBoundingClientRect();
+ const w=Math.max(1,box?.width||1),h=Math.max(1,box?.height||1);
+ const r=(mesh?mesh.radius:40)*1.42/view.zoom;
+ const pxPerMM=Math.min(w,h)/(2*r);
+ return {w,h,rx:w/(2*pxPerMM),ry:h/(2*pxPerMM),pxPerMM};
+}
 function projection(){
  const r=(mesh?mesh.radius:40)*1.42/view.zoom;
  // Orthographic: a millimetre is the same length wherever it is on the screen, which is what makes the
  // scale bar truthful.
- return new Float32Array([1/r,0,0,0, 0,1/r,0,0, 0,0,-1/(r*4),0, 0,0,0,1]);
+ const {rx,ry}=viewport();
+ return new Float32Array([1/rx,0,0,0, 0,1/ry,0,0, 0,0,-1/(r*4),0, 0,0,0,1]);
 }
 function project(pointRAS){
  const R=rotation(),c=mesh?mesh.centre:[0,0,0];
  const w=[pointRAS[0]-c[0],pointRAS[1]-c[1],pointRAS[2]-c[2]];
  const e=[R[0]*w[0]+R[3]*w[1]+R[6]*w[2],R[1]*w[0]+R[4]*w[1]+R[7]*w[2],R[2]*w[0]+R[5]*w[1]+R[8]*w[2]];
  const r=(mesh?mesh.radius:40)*1.42/view.zoom;
- return {x:(e[0]/r*0.5+0.5),y:(0.5-e[1]/r*0.5),z:e[2],depth:-e[2]/(r*4)*0.5+0.5};
+ const {rx,ry}=viewport();
+ return {x:(e[0]/rx*0.5+0.5),y:(0.5-e[1]/ry*0.5),z:e[2],depth:-e[2]/(r*4)*0.5+0.5};
 }
 
 function paint(){
@@ -391,6 +634,9 @@ function drawSurface(prog,alpha){
   gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc,b.size,b.type,normalize,0,0)};
  attr('aPos',buffers.pos,true);attr('aNormal',buffers.nrm,true);
+ const shade=gl.getAttribLocation(prog,'aShade');
+ if(buffers.shade)attr('aShade',buffers.shade,true);
+ else if(shade>=0){gl.disableVertexAttribArray(shade);gl.vertexAttrib1f(shade,1)}
  const u=name=>gl.getUniformLocation(prog,name);
  gl.uniformMatrix4fv(u('uProj'),false,projection());
  gl.uniformMatrix3fv(u('uRot'),false,rotation());
@@ -398,8 +644,10 @@ function drawSurface(prog,alpha){
  gl.uniform3fv(u('uSpan'),new Float32Array(mesh.span));
  gl.uniform3fv(u('uCentre'),new Float32Array(mesh.centre));
  if(u('uAlpha'))gl.uniform1f(u('uAlpha'),alpha);
- if(alpha<1){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
- else{gl.disable(gl.BLEND);gl.depthMask(true)}
+ if(u('uSmooth'))gl.uniform1f(u('uSmooth'),view.smooth?1:0);
+ // This transparent canvas already composites premultiplied colour against the viewer.
+ // Keep depth writes on so rendering a translucent shell is independent of triangle order.
+ gl.disable(gl.BLEND);gl.depthMask(true);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers.idx.buffer);
  gl.drawElements(gl.TRIANGLES,buffers.idx.count,buffers.idx.type,0);
  gl.depthMask(true);
@@ -454,32 +702,39 @@ function occlusion(){
 
 function placePins(){
  const host=q('sPins');if(!host)return;
- if(!view.markers||fallback){host.innerHTML='';return}
+ if(!view.markers||fallback||!mesh){host.innerHTML='';return}
  const rows=(evidence&&evidence.samples)||[];
  const now=performance.now();
- if(now-occlusionAt>140){occluded=occlusion();occlusionAt=now}
+ clearTimeout(settleTimer);
+ if(now-occlusionAt>=140){occluded=occlusion();occlusionAt=now}
+ else if(mesh&&gl)settleTimer=setTimeout(()=>{if(shown()&&state&&view.markers){occlusionAt=-Infinity;placePins()}},150);
+ const focus=document.activeElement?.closest?.('#sPins .pin')?.dataset.specimen;
  host.innerHTML=rows.map((row,n)=>{
   const place=state.samples.find(s=>s.specimen===row.specimen);
   if(!place)return '';
   const p=project(place.ras_mm);
   const status=row.draft.status;
   const behind=occluded[row.specimen]?' behind':'';
-  return `<button class="pin ${status}${behind}${picked===row.specimen?' picked':''}" data-specimen="${safe(row.specimen)}"
+  const tag=state.origin==='synthetic'&&/^SYNTH-S[0-9]{2}$/.test(row.specimen)?row.specimen.slice(-3):row.specimen;
+  return `<button class="pin ${status}${behind}${rows.length<=4&&tag.length<=8?' short':''}${picked===row.specimen?' picked':''}" data-specimen="${safe(row.specimen)}"
    style="left:${(p.x*100).toFixed(3)}%;top:${(p.y*100).toFixed(3)}%"
    title="${safe(row.specimen)} · ${safe(WORD[status])}${behind?' · behind the surface':''}"
    aria-label="${safe(row.specimen)}, ${safe(WORD[status])}${behind?', behind the surface from here':''}">`
-   +`<em>${GLYPH[status]}</em></button>`;
+   +`<em>${GLYPH[status]}</em><span aria-hidden="true">${safe(tag)}</span></button>`;
  }).join('');
- for(const b of host.querySelectorAll('.pin'))b.onclick=()=>pick(b.dataset.specimen);
+ for(const b of host.querySelectorAll('.pin')){
+  b.onclick=()=>pick(b.dataset.specimen);
+  if(focus===b.dataset.specimen)b.focus({preventScroll:true});
+ }
 }
 
 function scaleBar(){
  const el=q('sScale');if(!el||!mesh)return;
- const r=mesh.radius*1.42/view.zoom;                     // half the picture, in millimetres
- const across=2*r;
- const nice=[1,2,5,10,20,50,100].find(v=>v>=across/5)||100;
- el.innerHTML=`<i style="width:${(nice/across*100).toFixed(2)}%"></i><span>${nice} mm</span>`;
- el.firstChild.style.width=(nice/across*260).toFixed(1)+'px';
+ const {w,pxPerMM}=viewport();
+ const budget=Math.min(w*0.22,108);
+ const unit=10**Math.floor(Math.log10(budget/pxPerMM));
+ const nice=[5,2,1].map(x=>x*unit).find(v=>v*pxPerMM<=budget+1e-6)||unit;
+ el.innerHTML=`<i style="width:${(nice*pxPerMM).toFixed(2)}px"></i><span>${Number(nice.toPrecision(3))} mm</span>`;
 }
 
 function axes(){
@@ -494,8 +749,16 @@ function axes(){
    +`<text x="${tx}" y="${ty}" dx="${x>=0?3:-3}" dy="${y>=0?-2:9}" fill="#cfd3ea" font-size="10.5"
       text-anchor="${x>=0?'start':'end'}">${letter}</text>`;
  }).join('');
- q('sViewHint').textContent='Drag or use the arrow keys to turn · '+state.mask.axis_directions
-  +' · right is the patient\u2019s '+(state.mask.axis_directions[0]==='R'?'right':'left')+' along the first grid axis';
+ q('sViewHint').textContent='Drag or use arrows to rotate · '+state.mask.axis_directions;
+}
+
+// A point is never snapped to a display surface. These are the original RAS coordinates.
+function siteReadout(){
+ const el=q('sSiteReadout');if(!el)return;
+ const site=state?.samples.find(s=>s.specimen===picked);
+ el.hidden=!site;
+ el.textContent=site?[site.specimen,site.location_kind.replace(/_/g,' '),
+  'RAS ('+site.ras_mm.map(v=>mm(v,3)).join(', ')+') mm',site.file+' · row '+site.line].join('   /   '):'';
 }
 
 // ---- the linked slices -----------------------------------------------------------------------------
@@ -519,13 +782,17 @@ function buildSlices(){
  }
 }
 
+const sliceRequests=[0,0,0];
 async function loadSlice(axis,index){
  if(!state)return;
+ const opened=state,token=++sliceRequests[axis];
  const out=await H.call('/api/spatial/'+encodeURIComponent(state.id)+'/slice',
   {axis:PLANES[axis],index,window:'robust'});
+ if(state!==opened||sliceRequests[axis]!==token)return;
  slices[axis]=out;
  const cv=q('sSlice'+axis);if(!cv)return;
  cv.width=out.width;cv.height=out.height;
+ cv.style.aspectRatio=(out.width*out.across_mm)+' / '+(out.height*out.up_mm);
  const ctx=cv.getContext('2d');
  const img=ctx.createImageData(out.width,out.height);
  const grey=atob(out.pixels),edge=atob(out.mask);
@@ -560,18 +827,17 @@ function slicePins(axis){
 async function centreOn(specimen){
  const place=state.samples.find(s=>s.specimen===specimen);
  if(!place)return;
- for(let axis=0;axis<3;axis++){
+ await Promise.all([0,1,2].map(axis=>{
   const range=q('sRange'+axis);
-  if(range){range.value=place.voxel[axis];await loadSlice(axis,place.voxel[axis])}
- }
+  if(range){range.value=place.voxel[axis];return loadSlice(axis,place.voxel[axis])}
+ }));
 }
 
 function pick(specimen){
- picked=picked===specimen?null:specimen;
+ picked=picked===specimen?null:specimen;siteReadout();
  panel();paint();
  for(let axis=0;axis<3;axis++)slicePins(axis);
  if(picked)centreOn(picked).catch(()=>{});
- if(picked)loadSources(picked).catch(()=>{});
 }
 
 // ---- the evidence panel ----------------------------------------------------------------------------
@@ -762,7 +1028,9 @@ function draftRows(){
 }
 
 async function loadSources(specimen){
+ const opened=state,field=measurement;
  const out=await H.call('/api/spatial/'+encodeURIComponent(state.id)+'/sources',{specimen,measurement});
+ if(opened!==state||specimen!==picked||field!==measurement)return;
  const host=q('sSources');if(!host)return;
  const place=state.samples.find(s=>s.specimen===specimen);
  host.innerHTML=`<div class="row"><h3>${safe(specimen)}</h3><span class="small">${safe(out.title)}</span></div>
@@ -830,6 +1098,8 @@ H.onSpatialFail=err=>{
 window.HELIOS_SPATIAL={open:openSpatial,close:closeView,
  // What the acceptance tests read: the engine's own answers, not anything measured off the picture.
  state:()=>state,evidence:()=>evidence,mode:()=>mode,replay:()=>replay,setMode:switchMode,mesh:()=>mesh&&{triangles:mesh.triangles,exact:mesh.exact,
+  displayMode:!gl?'slices':view.smooth?'smooth':mesh.exact?'voxel':'reduced',
+  maxShiftMM:view.smooth?mesh.display.maxShift:0,
   attribution:mesh.attribution,bounds:mesh.bounds_ras_mm,ms:mesh.ms},
  slices:()=>slices,occluded:()=>occluded,fallback:()=>fallback,view:()=>Object.assign({},view),
  exportText,

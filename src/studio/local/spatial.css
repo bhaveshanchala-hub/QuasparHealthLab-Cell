@@ -123,3 +123,28 @@
 @media (prefers-reduced-motion:reduce){
  #spatialLayer *{animation:none!important;transition:none!important}
 }
+
+/* The segmentation and every marker share the same physical viewport. */
+#spatialLayer[hidden],#spatialLayer [hidden]{display:none!important}
+.sView{width:100%;background:radial-gradient(ellipse at 47% 40%,#292840 0%,#16182b 54%,#0c0f1d 100%)}
+.sView canvas{position:absolute;inset:0}
+.sView .sGrid{opacity:.22}
+#sPins{position:absolute;inset:0;pointer-events:none}
+#sPins button{pointer-events:auto;overflow:visible;padding:0}
+#sPins .pin.behind{opacity:.82}
+#sPins .pin.behind:focus,#sPins .pin.behind:hover,#sPins .pin.picked{opacity:1}
+#sPins .pin span{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
+ padding:3px 7px;border-radius:6px;display:none;pointer-events:none;color:white;white-space:nowrap;
+ max-width:145px;overflow:hidden;text-overflow:ellipsis;background:#121528e8;font:550 11px system-ui}
+#sPins .pin:is(:hover,:focus-visible,.picked) span{display:block}
+.sView .sHint{max-width:49%;font-size:11.5px}
+.sScale i{flex:none;box-sizing:border-box}
+.sSlice canvas{height:auto}
+.sShape{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:11px;background:#f1f0f6}
+.sShape button{font-size:13px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:#555368}
+.sShape button[aria-pressed=true]{background:white;color:#5c43c9;box-shadow:0 1px 3px #1113291a}
+.sShape button:disabled{opacity:.5}
+#sMeshNote{flex-basis:100%;font-size:12px;line-height:1.45;color:#615f73}
+.sSiteReadout{padding:10px 14px;color:#454160;background:#f6f5fc;border-radius:10px;
+ font-size:12px;line-height:1.55;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+@media (min-width:621px){#sPins .pin.short span{display:block}}
