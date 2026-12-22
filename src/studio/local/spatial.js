@@ -781,7 +781,15 @@ async function loadSources(specimen){
 
 // ---- export ----------------------------------------------------------------------------------------
 function exportReview(){
- if(!evidence)return;
+ const csv=exportText();if(csv===null)return;
+ H.download?.('Helios-spatial-review-'+state.case+'-'+new Date().toISOString().slice(0,10)+'.csv',
+  csv,'text/csv;charset=utf-8');
+}
+
+// The text of the export, built apart from the saving of it so that an acceptance test can read exactly
+// what leaves the application rather than something assembled to look like it.
+function exportText(){
+ if(!evidence)return null;
  const when=new Date().toISOString();
  const lines=[['Helios spatial review'],['exported',when],['case',state.case],['lesion',state.lesion||''],
   ['time point',state.time_point||''],['frame',state.frame],['origin',state.origin],
@@ -803,8 +811,8 @@ function exportReview(){
   ['Nothing is inferred for tissue that was not sampled.'],
   ['A selection in a draft is a choice of targets to review, not a biological label.'],
   [state.rule_text]);
- const csv=lines.map(row=>row.map(v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
- H.download?.('Helios-spatial-review-'+state.case+'-'+when.slice(0,10)+'.csv',csv,'text/csv;charset=utf-8');
+ return lines.map(row=>row.map(v=>{const s=String(v??'');
+  return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
 }
 
 // ---- lifecycle ---------------------------------------------------------------------------------------
@@ -823,7 +831,8 @@ window.HELIOS_SPATIAL={open:openSpatial,close:closeView,
  // What the acceptance tests read: the engine's own answers, not anything measured off the picture.
  state:()=>state,evidence:()=>evidence,mode:()=>mode,replay:()=>replay,setMode:switchMode,mesh:()=>mesh&&{triangles:mesh.triangles,exact:mesh.exact,
   attribution:mesh.attribution,bounds:mesh.bounds_ras_mm,ms:mesh.ms},
- slices:()=>slices,occluded:()=>occluded,fallback:()=>fallback,
+ slices:()=>slices,occluded:()=>occluded,fallback:()=>fallback,view:()=>Object.assign({},view),
+ exportText,
  // Draws a frame and reads it straight back, so an acceptance test can prove the lesion reached the
  // screen rather than trusting that it was asked to. The canvas keeps no drawing buffer between
  // frames, which is why this draws and reads in the one call.
