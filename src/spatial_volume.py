@@ -280,6 +280,8 @@ class Volume:
             ("affine", [list(row) for row in self.affine]), ("affine_source", self.affine_source),
             ("voxel_volume_mm3", round(abs(determinant(self.affine)), 10)),
             ("axis_directions", self.orientation()),
+            ("tilt_deg", self.anatomy()["tilt_deg"]),
+            ("view_grid_axes", [self.anatomy()["axes"][w][0] for w in range(3)]),
             ("left_right", f"moving along the first grid axis moves towards the patient's "
                            f"{DIRECTION_WORDS[self.orientation()[0]]}"),
             ("handedness", "right-handed" if determinant(self.affine) > 0 else "left-handed"),
@@ -293,12 +295,35 @@ class Volume:
         third towards the head. A file that has been flipped left to right reads 'LAS' here, which is
         what makes the mistake visible rather than invisible.
         """
-        out = []
+        out = [None, None, None]
+        for world, (grid, sign) in enumerate(self.anatomy()["axes"]):
+            out[grid] = "RAS"[world] if sign > 0 else "LPI"[world]
+        return "".join(out)
+
+    def anatomy(self):
+        """Which grid axis runs along each patient axis, which way, and how far the grid is tilted.
+
+        ``axes`` has three entries, for right, anterior and superior in that order: the grid axis that
+        lies closest to it, and +1 if a larger index moves that way or -1 if it moves the other way.
+        The three are always different grid axes, including for a tilted acquisition, where taking each
+        column's largest component on its own can name one patient axis twice. ``tilt_deg`` is the
+        largest angle between a grid axis and the patient axis it was matched to: 0 for an axis-aligned
+        file, and worth saying out loud when it is not, because the cross-sections are then cut along
+        the grid and only approximately along the body.
+        """
+        columns = []
         for c in range(3):
             column = [self.affine[r][c] for r in range(3)]
-            dominant = max(range(3), key=lambda r: abs(column[r]))
-            out.append("RAS"[dominant] if column[dominant] >= 0 else "LPI"[dominant])
-        return "".join(out)
+            length = math.sqrt(sum(v * v for v in column)) or 1.0
+            columns.append([v / length for v in column])
+        best, chosen = -1.0, (0, 1, 2)
+        for order in ((0, 1, 2), (0, 2, 1), (1, 0, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0)):
+            score = sum(abs(columns[order[w]][w]) for w in range(3))
+            if score > best + 1e-12:
+                best, chosen = score, order
+        axes = [(chosen[w], 1 if columns[chosen[w]][w] >= 0 else -1) for w in range(3)]
+        tilt = max(math.degrees(math.acos(min(1.0, abs(columns[chosen[w]][w])))) for w in range(3))
+        return {"axes": axes, "tilt_deg": round(tilt, 4) + 0.0}
 
     # --------------------------------------------------------------------------------- coordinates
     def to_ras(self, ijk):
@@ -372,24 +397,38 @@ class Volume:
         return [lo, hi if hi > lo else lo + 1.0]
 
     def plane(self, axis, index, window=None, label=None):
-        """One cross-section as 8-bit grey, with the plane's own position in millimetres.
+        """One cross-section as 8-bit grey, drawn the same way round whatever order the file is stored in.
 
-        axis 0 is sagittal (fixed i), 1 is coronal (fixed j), 2 is axial (fixed k). The returned image
-        is row-major with the first row at the TOP of the picture, and the caller is told which world
-        axis runs across and up, so nothing has to be guessed about left and right.
+        ``axis`` names the view, not a grid axis: 0 is sagittal, 1 coronal, 2 axial. Which grid axis is
+        held fixed for it comes from the transform, so a sagittal acquisition's first grid axis is not
+        called sagittal just because it is first. The picture is row-major with the first row at the
+        TOP, and it is always laid out with the patient's right on the right of a coronal or axial
+        view, anterior on the right of a sagittal view, and superior or anterior at the top. Where the
+        stored order runs the other way the picture is turned to match, the turn is reported, and the
+        four edges are named, so nothing has to be guessed about left and right.
         """
         shape = self.head["shape"]
         if axis not in (0, 1, 2):
-            raise SpatialError("A cross-section is taken along one of the three grid axes.")
+            raise SpatialError("A cross-section is one of sagittal, coronal or axial.")
+        found = self.anatomy()
+        depth, depth_sign = found["axes"][axis]
         index = int(index)
-        if not 0 <= index < shape[axis]:
+        if not 0 <= index < shape[depth]:
             raise SpatialError(f"There is no slice {index} along that axis: {self.name} has "
-                               f"{shape[axis]}.")
+                               f"{shape[depth]}.")
+        across_world, up_world = ((1, 2), (0, 2), (0, 1))[axis]
+        across, across_sign = found["axes"][across_world]
+        up, up_sign = found["axes"][up_world]
         taken = [slice(None)] * 3
-        taken[axis] = index
+        taken[depth] = index
         face = self.array[tuple(taken)]
-        across, up = [a for a in (0, 1, 2) if a != axis]
-        # Picture space: across to the right, up the screen. The array is [across, up] after the slice.
+        if across > up:                     # the slice keeps the grid's own order; make it [across, up]
+            face = face.T
+        if across_sign < 0:
+            face = face[::-1, :]
+        if up_sign < 0:
+            face = face[:, ::-1]
+        # Picture space: across to the right, up the screen. The array is [across, up] from here on.
         if window == "mask":
             lo, hi = [0.0, 1.0]
             grey = np.where(face == (1 if label is None else label), 255, 0).astype("u1")
@@ -406,13 +445,20 @@ class Volume:
             grey = np.clip(scaled, 0, 255).astype("u1")
         picture = np.ascontiguousarray(grey.T[::-1])        # rows top-down, columns across
         centre = [0.0, 0.0, 0.0]
-        centre[axis] = index
+        centre[depth] = index
         names = ("x (right)", "y (anterior)", "z (superior)")
+        plus, minus = "RAS", "LPI"
         return OrderedDict([
             ("axis", axis), ("plane", ("sagittal", "coronal", "axial")[axis]), ("index", index),
+            ("grid_axis", int(depth)), ("index_letter", "ijk"[depth]),
+            ("index_increases_towards", (plus if depth_sign > 0 else minus)[axis]),
             ("width", int(shape[across])), ("height", int(shape[up])),
-            ("across_axis", names[across]), ("up_axis", names[up]),
+            ("across_axis", names[across_world]), ("up_axis", names[up_world]),
             ("across_grid_axis", int(across)), ("up_grid_axis", int(up)),
+            ("across_flipped", across_sign < 0), ("up_flipped", up_sign < 0),
+            ("edges", OrderedDict([("left", minus[across_world]), ("right", plus[across_world]),
+                                   ("top", plus[up_world]), ("bottom", minus[up_world])])),
+            ("tilt_deg", found["tilt_deg"]),
             ("origin_ras_mm", self.to_ras(centre)),
             ("across_mm", round(math.sqrt(sum(self.affine[r][across] ** 2 for r in range(3))), 10)),
             ("up_mm", round(math.sqrt(sum(self.affine[r][up] ** 2 for r in range(3))), 10)),

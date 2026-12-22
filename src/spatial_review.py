@@ -148,7 +148,11 @@ class SpatialStore:
             ("map_id", document["map_id"]), ("evidence_digest", document["digest"]),
             ("evidence_from", record["evidence_from"]),
             ("rule", record["rule"]), ("rule_text", record["rule_text"]),
-            ("slice_planes", [OrderedDict([("axis", a), ("count", record["mask"]["grid"][i])])
+            # A view is named for the body, and the grid axis it holds fixed is read from the transform:
+            # in a sagittal acquisition the first grid axis is not the sagittal one.
+            ("slice_planes", [OrderedDict([("axis", a), ("grid_axis", record["mask"]["view_grid_axes"][i]),
+                                           ("index_letter", "ijk"[record["mask"]["view_grid_axes"][i]]),
+                                           ("count", record["mask"]["grid"][record["mask"]["view_grid_axes"][i]])])
                               for i, a in enumerate(("sagittal", "coronal", "axial"))]),
             ("has_image", record["image"] is not None),
             ("limits", _limits(record)),
@@ -201,9 +205,10 @@ class SpatialStore:
         plane = source.plane(AXES.index(axis), index, window)
         outline = record["volumes"]["mask"].plane(AXES.index(axis), index, "mask")
         out = OrderedDict([(k, plane[k]) for k in
-                           ("axis", "plane", "index", "width", "height", "across_axis", "up_axis",
-                            "across_grid_axis", "up_grid_axis", "origin_ras_mm", "across_mm", "up_mm",
-                            "window")])
+                           ("axis", "plane", "index", "grid_axis", "index_letter", "index_increases_towards",
+                            "width", "height", "across_axis", "up_axis",
+                            "across_grid_axis", "up_grid_axis", "across_flipped", "up_flipped", "edges",
+                            "tilt_deg", "origin_ras_mm", "across_mm", "up_mm", "window")])
         out["from"] = "image" if record["volumes"]["image"] is not None else "segmentation"
         out["pixels"] = _b64(plane["bytes"])
         out["mask"] = _b64(outline["bytes"])
@@ -211,11 +216,16 @@ class SpatialStore:
         # page places a marker without doing geometry of its own. The row is counted from the top, which
         # is how the image was written, and a sample on another plane is still reported with its depth so
         # the view can say how far away it is rather than drawing it as if it were here.
-        depth, across, up = AXES.index(axis), plane["across_grid_axis"], plane["up_grid_axis"]
+        depth, across, up = plane["grid_axis"], plane["across_grid_axis"], plane["up_grid_axis"]
+
+        def along(value, count, flipped):
+            return (count - 1 - value) if flipped else value
+
         out["samples"] = [OrderedDict([
             ("specimen", r["specimen"]),
-            ("x", round(r["exact_ijk"][across] + 0.5, 6)),
-            ("y", round(plane["height"] - 0.5 - r["exact_ijk"][up], 6)),
+            ("x", round(along(r["exact_ijk"][across], plane["width"], plane["across_flipped"]) + 0.5, 6)),
+            ("y", round(plane["height"] - 0.5
+                        - along(r["exact_ijk"][up], plane["height"], plane["up_flipped"]), 6)),
             ("slice", r["voxel"][depth]),
             ("slices_away", abs(r["voxel"][depth] - index)),
             ("on_this_plane", r["voxel"][depth] == index),

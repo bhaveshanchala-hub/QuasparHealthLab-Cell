@@ -24,11 +24,16 @@ const mm=(v,n=1)=>Number(v).toFixed(n);
 const GLYPH={yes:'\u2713',no:'\u2212',open:'?',empty:'\u2013'};
 const WORD={yes:'Positive',no:'Negative',open:'Unresolved',empty:'No record'};
 const PLANES=['sagittal','coronal','axial'];
+// Why a specimen with evidence has no marker. Each of these is a row a person has to look at.
+const HELD={outside_mask:'outside the segmentation',out_of_frame:'outside this image',
+ convention_not_stated:'unit or coordinate system not stated',no_position:'no position recorded',
+ not_in_this_lesion:'not a sample of this lesion'};
 const REDUCED=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let state=null;          // the open review, as the engine described it
 let mesh=null;           // the display surface, decoded for the renderer
 let cancelDisplay=null,settleTimer=0;
+let session=0;          // counts closings, so a case that finishes opening after its view was closed is dropped
 let gl=null,program=null,buffers=null,depthPass=null,canvas=null;
 let view={yaw:-0.62,pitch:0.34,zoom:1,opacity:1,surface:true,markers:true};
 let evidence=null,picked=null,measurement=null,draft=null,baseline=null,savedBaseline=null,history=[];
@@ -46,7 +51,7 @@ const layer=()=>q('spatialLayer');
 const shown=()=>!layer().hidden;
 
 function closeView(){
- layer().hidden=true;
+ layer().hidden=true;session++;
  if(cancelDisplay)cancelDisplay();clearTimeout(settleTimer);
  stop();
  // The voxels go as soon as the view does. Nothing drawn from them is kept either.
@@ -78,7 +83,9 @@ function fileRow(f){
  const known={segmentation:'Reviewed segmentation',image:'Imaging volume',positions:'Sample positions',
   evidence:'Evidence table',declaration:'Reviewed description'};
  return `<tr><td><b>${safe(f.name)}</b><br><small>${(f.bytes/1024).toFixed(0)} kB · ${safe(f.sha256.slice(0,12))}…</small></td>`
-  +`<td>${f.role?safe(known[f.role]||f.role):'<span class="sPill">Not read</span>'}<br><small>${safe(f.detail||'')}</small></td></tr>`;
+  +`<td>${f.role?safe(known[f.role]||f.role):'<span class="sPill">Not read</span>'}<br><small>${safe(f.detail||'')}</small>`
+  +(f.matches_description===true?'<br><small class="sMatch">Checksum matches the description</small>'
+    :f.matches_description===false?'<br><small class="sMatch no"><b>Checksum does not match the description</b></small>':'')+'</td></tr>';
 }
 
 async function chooser(mapId){
@@ -104,7 +111,9 @@ async function chooser(mapId){
    <div class="sControls" style="margin-top:11px"><button class="outline" id="sExample">Open the synthetic example</button></div>
   </div>
   <div class="sCard"><h3>What this profile reads</h3><div id="sProfile" class="sNote"></div></div></div>`;
- q('sPick').onclick=()=>q('sFiles').click();
+ // The picker is emptied first: a browser reports only a change, so choosing the same names again, after
+ // correcting a file on disk, would otherwise do nothing at all.
+ q('sPick').onclick=()=>{q('sFiles').value='';q('sFiles').click()};
  q('sFiles').onchange=e=>inspect([...e.target.files],mapId).catch(H.onSpatialFail);
  q('sExample').onclick=()=>example().catch(H.onSpatialFail);
  try{
@@ -123,12 +132,17 @@ async function readFiles(list){
 
 async function inspect(list,mapId){
  if(!list.length)return;
- const files=await readFiles(list);
- // The bytes are handed over once for the look, and once more to open: the page keeps a copy for the
- // second hand-over only until the researcher confirms, and nothing is kept after that.
- const copies=files.map(f=>({name:f.name,buffer:f.buffer.slice(0)}));
- const seen=await H.call('/api/spatial/inspect',{},files);
- intake={files:copies,seen,mapId};
+ // Whatever was looked at before is gone from the screen while these are read, so a button from the
+ // last look can never open the wrong files.
+ intake=null;const mine=session;
+ q('sInspect').innerHTML='<p class="sNote" id="sReading" role="status" style="margin-top:11px">Reading '
+  +list.length+(list.length===1?' file':' files')+' in this tab…</p>';
+ const seen=await H.call('/api/spatial/inspect',{},await readFiles(list));
+ if(mine!==session||!q('sInspect'))return;
+ // The page keeps the picker's own handles and no bytes. The bytes are read from disk again when the
+ // researcher confirms, and again if a refusal is corrected and tried once more, and the engine checks
+ // each time that they are still the files the description names.
+ intake={list,seen,mapId};
  const d=seen.declaration||{};
  q('sInspect').innerHTML=`<table class="sTable"><thead><tr><th>File</th><th>Read as</th></tr></thead><tbody>`
   +seen.files.map(fileRow).join('')+'</tbody></table>'
@@ -147,6 +161,8 @@ async function inspect(list,mapId){
      <label class="sTarget"><span class="tag" style="width:94px">Tumour label</span>
       <input id="sD_label" value="${safe(d.surface_label??1)}" inputmode="numeric"></label>
     </div>
+    ${d.origin==='synthetic'?`<p class="sNote" id="sDeclaredSynthetic" style="margin-top:10px"><span class="sPill">Synthetic</span>
+      The description supplied with these files declares them invented. The review will say so throughout.</p>`:''}
     <div class="sControls" style="margin-top:12px"><button class="btn" id="sOpen">Open this review</button>
      <span class="small">${seen.ready?'':'A reviewed segmentation and the evidence are both required.'}</span></div>
     <div class="error" id="sError" role="alert" hidden></div>`;
@@ -159,14 +175,26 @@ async function confirmOpen(){
   mask_file:q('sD_mask').value,surface_label:Number(q('sD_label').value)||1};
  const sidecar=(intake.seen.declaration)||{};
  for(const k of ['grid','sform','files_sha256'])if(sidecar[k])declared[k]=sidecar[k];
+ // Only a description can say a case is invented, and it is carried through unchanged. Without one the
+ // files are research records, and an invented site among them is refused by the engine.
+ if(sidecar.origin==='synthetic')declared.origin='synthetic';
  if(intake.mapId)declared.map_id=intake.mapId;
- await openWith(intake.files,declared,intake.mapId);
+ const box=q('sError');if(box){box.hidden=true;box.textContent=''}
+ const button=q('sOpen');button.disabled=true;
+ try{
+  let files;
+  try{files=await readFiles(intake.list)}
+  catch(e){throw new Error('One of the chosen files could not be read again. Choose the files once more.')}
+  await openWith(files,declared,intake.mapId);
+ }finally{if(q('sOpen'))q('sOpen').disabled=false}
 }
 
 async function openWith(files,declared,mapId){
- const t0=performance.now();
+ const t0=performance.now(),mine=session;
  const out=await H.call('/api/spatial/open',{declared,origin:declared.origin||'research'},
   files.map(f=>({name:f.name,buffer:f.buffer})));
+ // Closed while the engine was still reading: the review is given straight back, and nothing is drawn.
+ if(mine!==session){H.call('/api/spatial/close',{id:out.id}).catch(()=>{});return}
  state=out;state.openedIn=Math.round(performance.now()-t0);intake=null;
  measurement=state.measurements[0].field;
  baseline=(state.targets||[]).slice(0,3);savedBaseline=null;history=[];
@@ -177,8 +205,9 @@ async function openWith(files,declared,mapId){
 async function example(){
  // The example is opened by the engine from the files shipped inside this build. The page fetches
  // nothing: by the time this view is open, it has already told the browser to refuse every connection.
- const t0=performance.now();
+ const t0=performance.now(),mine=session;
  const out=await H.call('/api/spatial/example',{});
+ if(mine!==session){H.call('/api/spatial/close',{id:out.id}).catch(()=>{});return}
  state=out;state.openedIn=Math.round(performance.now()-t0);intake=null;
  measurement=state.measurements[0].field;
  baseline=(out.example.baseline||[]).slice();
@@ -193,11 +222,13 @@ async function shell(){
  fallback=false;occlusionAt=-Infinity;occluded={};picked=null;mode='compare';replay=null;
  view={yaw:-0.62,pitch:0.34,zoom:1,opacity:1,surface:true,markers:true,smooth:false};
  q('sTitle').textContent=state.case+(state.lesion?' · '+state.lesion:'');
- q('sSub').textContent=[state.frame,state.time_point,state.origin==='synthetic'?'synthetic example':'your records']
-  .filter(Boolean).join(' · ');
+ const ownSynthetic=state.origin==='synthetic'&&!state.example;
+ q('sSub').textContent=[state.frame,state.time_point,ownSynthetic?'synthetic case from your files':
+  state.origin==='synthetic'?'synthetic example':'your records'].filter(Boolean).join(' · ');
  q('sHeadTools').innerHTML='<span class="sPill" id="sOriginPill"></span>'
   +'<button class="outline" data-act="spatialExport">Export this review</button>';
- q('sOriginPill').textContent=state.origin==='synthetic'?'Synthetic example':'Research records · this tab only';
+ q('sOriginPill').textContent=ownSynthetic?'Synthetic · your files':
+  state.origin==='synthetic'?'Synthetic example':'Research records · this tab only';
  q('sBody').innerHTML=`<div class="sStage">
    <div class="sView" id="sView">
     <div class="sGrid"></div>
@@ -217,7 +248,9 @@ async function shell(){
  tools();
  startRenderer();
  buildSlices();
+ const opened=state;
  await refreshEvidence();
+ if(state!==opened)return;
  await loadSurface();
 }
 
@@ -245,7 +278,7 @@ function tools(){
 // ---- the renderer ---------------------------------------------------------------------------------
 // Display copy only. Match the four edges of each voxel face, never a triangle diagonal.
 // The source arrays stay byte-identical. The engine alone owns geometry measurements and sites.
-function displaySurface(m,spacing){
+function displaySurface(m,spacing,frame){
  const n=m.pos.length/3;
  if(!m.exact||m.step!==1)return {reason:'The engine reduced this surface for display.'};
  if(m.triangles>320000)return {reason:'This mesh exceeds the 320,000 triangle smoothing budget.'};
@@ -295,6 +328,36 @@ function displaySurface(m,spacing){
   if(steps!==degree[i])pin[i]=1;
  }
  edges.clear();points.clear();
+ // A run of single voxels joining two parts of a lesion is the one shape a relaxation all but erases:
+ // every vertex on it is an outside corner, so all of them move inwards and a bridge one voxel across
+ // is drawn as a thread. Where the frame is known, each face is put back on the original lattice and a
+ // voxel that is a link in such a run keeps its corners exactly where the mask has them. Nothing is
+ // added: this only decides which original corners are left alone.
+ let held=0;
+ if(frame&&frame.inverse?.length===9&&frame.origin?.length===3&&frame.low?.length===3){
+  const I=frame.inverse,o=frame.origin,low=frame.low,open=new Map(),of=new Float64Array(n/4);
+  const at=(i,r)=>{
+   const x=low[0]+m.pos[3*i]*m.span[0]/65535-o[0],y=low[1]+m.pos[3*i+1]*m.span[1]/65535-o[1],
+    z=low[2]+m.pos[3*i+2]*m.span[2]/65535-o[2];
+   return Math.round(I[3*r]*x+I[3*r+1]*y+I[3*r+2]*z+0.5);
+  };
+  let known=true;
+  for(let f=0;f<n&&known;f+=4){
+   const c=[0,1,2].map(r=>[at(f,r),at(f+1,r),at(f+2,r),at(f+3,r)]);
+   const flat=[0,1,2].filter(r=>c[r].every(v=>v===c[r][0]));
+   if(flat.length!==1){known=false;break}
+   const a=flat[0],out=I[3*a]*m.nrm[3*f]+I[3*a+1]*m.nrm[3*f+1]+I[3*a+2]*m.nrm[3*f+2];
+   const cell=[0,1,2].map(r=>r===a?c[r][0]-(out>0?1:0):Math.min(...c[r]));
+   if(!out||cell.some(v=>v<0||v>131071)){known=false;break}
+   const key=cell[0]+131072*(cell[1]+131072*cell[2]);
+   of[f/4]=key;open.set(key,(open.get(key)||0)|1<<(2*a+(out>0?1:0)));
+  }
+  // Open on two opposite pairs of faces and solid at both ends of the third axis: a straight link. A
+  // staircase corner also has four open faces, but its two solid neighbours meet at a right angle,
+  // and holding those would leave the smooth surface studded with single voxels.
+  if(known)for(let f=0;f<n;f+=4){const faces=open.get(of[f/4]);
+   if(faces===15||faces===51||faces===60)for(let i=f;i<f+4;i++)if(!pin[ids[i]]){pin[ids[i]]=1;held++}}
+ }
  // Protect tiny components. The smoothed copy never drops faces or changes connectivity.
  const root=Uint32Array.from({length:count},(_,i)=>i),size=new Uint32Array(count).fill(1);
  const find=i=>{while(root[i]!==i){root[i]=root[root[i]];i=root[i]}return i};
@@ -395,7 +458,7 @@ function displaySurface(m,spacing){
   }
   shade[i]=Math.round(255*Math.max(0.52,Math.min(1,0.945-0.42*bend/minStep)));
  }
- return {pos,nrm,shade,maxShift,protectedVertices:count-free};
+ return {pos,nrm,shade,maxShift,protectedVertices:count-free,narrowVertices:held};
 }
 const VERT=`#version 300 es
 in vec3 aPos; in vec3 aNormal; in float aShade;
@@ -498,8 +561,8 @@ function bindGestures(){
 
 // Build once, off the UI thread. Only the anonymous display buffers and voxel spacing cross
 // this boundary, without file names, evidence, sample positions or any network operation.
-function prepareDisplay(source,spacing){
- if(!source.exact||source.triangles>320000)return Promise.resolve(displaySurface(source,spacing));
+function prepareDisplay(source,spacing,frame){
+ if(!source.exact||source.triangles>320000)return Promise.resolve(displaySurface(source,spacing,frame));
  return new Promise(resolve=>{
   let w,url,timeout,done=false;
   const finish=result=>{
@@ -520,7 +583,7 @@ function prepareDisplay(source,spacing){
    w.onmessageerror=abort;
    timeout=setTimeout(abort,8500);
    const {span,pos,nrm,idx,exact,step,triangles}=source;
-   w.postMessage([{span,pos,nrm,idx,exact,step,triangles},spacing]);
+   w.postMessage([{span,pos,nrm,idx,exact,step,triangles},spacing,frame]);
   }catch(e){abort()}
  });
 }
@@ -560,7 +623,19 @@ async function loadSurface(){
   ms:Math.round(performance.now()-t0)};
  q('sViewSub').textContent=state.geometry.voxels.toLocaleString()+' voxels · '+mm(state.geometry.mL,2)+' mL';
  q('sMeshNote').textContent='Preparing surface…';
- const display=gl?await prepareDisplay(source,state.mask.spacing_mm):null;
+ // The transform is the engine's own, inverted here only to name each face's voxel. No voxel, file
+ // name or position goes to the worker: three numbers of origin and nine of the inverse.
+ const frame=(A=>{
+  if(!A||A.length<3)return null;
+  const [a,b,c]=[A[0],A[1],A[2]];
+  const det=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
+  if(!Number.isFinite(det)||!det)return null;
+  return {low:source.low,origin:[a[3],b[3],c[3]],inverse:[
+   (b[1]*c[2]-b[2]*c[1])/det,(a[2]*c[1]-a[1]*c[2])/det,(a[1]*b[2]-a[2]*b[1])/det,
+   (b[2]*c[0]-b[0]*c[2])/det,(a[0]*c[2]-a[2]*c[0])/det,(a[2]*b[0]-a[0]*b[2])/det,
+   (b[0]*c[1]-b[1]*c[0])/det,(a[1]*c[0]-a[0]*c[1])/det,(a[0]*b[1]-a[1]*b[0])/det]};
+ })(state.mask.affine);
+ const display=gl?await prepareDisplay(source,state.mask.spacing_mm,frame):null;
  if(state!==opened)return;
  mesh={...source,display,ms:Math.round(performance.now()-t0)};
  showSurface(true);
@@ -766,11 +841,12 @@ function buildSlices(){
  const host=q('sSlices');
  if(!state.has_image&&!state.geometry){host.innerHTML='';return}
  host.innerHTML=PLANES.map((plane,axis)=>{
-  const count=state.slice_planes[axis].count;
-  const start=state.samples.length?state.samples[0].voxel[axis]:Math.floor(count/2);
+  const view=state.slice_planes[axis],count=view.count;
+  const start=state.samples.length?state.samples[0].voxel[view.grid_axis]:Math.floor(count/2);
   return `<div class="sSlice" data-axis="${axis}">
    <div class="sCap"><b>${plane[0].toUpperCase()+plane.slice(1)}</b><span id="sCap${axis}"></span></div>
-   <div class="sFrame"><canvas id="sSlice${axis}" width="8" height="8"></canvas><div id="sDots${axis}"></div></div>
+   <div class="sFrame"><canvas id="sSlice${axis}" width="8" height="8"></canvas><div id="sDots${axis}"></div>
+    <div class="sEdges" id="sEdges${axis}" aria-hidden="true"></div></div>
    <input type="range" id="sRange${axis}" min="0" max="${count-1}" value="${start}"
     aria-label="${plane} slice index">
    <div class="sCap"><span id="sOrigin${axis}"></span></div></div>`;
@@ -806,9 +882,15 @@ async function loadSlice(axis,index){
   img.data[i*4+3]=255;
  }
  ctx.putImageData(img,0,0);
- q('sCap'+axis).textContent=out.plane==='axial'?('k = '+out.index):(out.plane==='coronal'?('j = '+out.index):('i = '+out.index));
+ // The index is the file's own, along whichever grid axis this view holds fixed. The letters on the
+ // four edges come from the transform, so a file stored the other way round is still read correctly.
+ q('sCap'+axis).textContent=out.index_letter+' = '+out.index;
+ q('sEdges'+axis).innerHTML=['left','right','top','bottom'].map(e=>`<i class="${e}">${safe(out.edges[e])}</i>`).join('');
  q('sOrigin'+axis).textContent=out.across_axis+' across · '+out.up_axis+' up · origin '
-  +out.origin_ras_mm.map(v=>mm(v,1)).join(', ')+' mm';
+  +out.origin_ras_mm.map(v=>mm(v,1)).join(', ')+' mm'
+  +(out.tilt_deg>0.5?' · grid tilted '+mm(out.tilt_deg,1)+'° from the body axes':'');
+ cv.setAttribute('aria-label',out.plane+' cross-section, '+out.index_letter+' = '+out.index+'. Left of the picture is '
+  +out.edges.left+', right is '+out.edges.right+', top is '+out.edges.top+', bottom is '+out.edges.bottom+'.');
  slicePins(axis);
 }
 
@@ -821,7 +903,14 @@ function slicePins(axis){
   return `<div class="dot ${status}${s.on_this_plane?'':' away'}${picked===s.specimen?' picked':''}"
    style="left:${(s.x/out.width*100).toFixed(3)}%;top:${(s.y/out.height*100).toFixed(3)}%"
    title="${safe(s.specimen)}${s.on_this_plane?' on this plane':' '+s.slices_away+' slices away'}"></div>`;
- }).join('');
+ }).join('')
+ // The selected site gets a crosshair in every plane, drawn through the position as it was recorded,
+ // so the same place can be found on all three without reading a marker's colour.
+ +out.samples.filter(s=>s.specimen===picked).map(s=>
+   `<i class="hair h" style="top:${(s.y/out.height*100).toFixed(3)}%"></i>`
+   +`<i class="hair v" style="left:${(s.x/out.width*100).toFixed(3)}%"></i>`
+   +`<b class="here" style="left:${(s.x/out.width*100).toFixed(3)}%;top:${(s.y/out.height*100).toFixed(3)}%">${safe(s.specimen)}${
+     s.on_this_plane?'':' · '+s.slices_away+' away'}</b>`).join('');
 }
 
 async function centreOn(specimen){
@@ -829,7 +918,8 @@ async function centreOn(specimen){
  if(!place)return;
  await Promise.all([0,1,2].map(axis=>{
   const range=q('sRange'+axis);
-  if(range){range.value=place.voxel[axis];return loadSlice(axis,place.voxel[axis])}
+  const at=place.voxel[state.slice_planes[axis].grid_axis];
+  if(range){range.value=at;return loadSlice(axis,at)}
  }));
 }
 
@@ -842,9 +932,13 @@ function pick(specimen){
 
 // ---- the evidence panel ----------------------------------------------------------------------------
 async function refreshEvidence(){
- const t0=performance.now();
- evidence=await H.call('/api/spatial/'+encodeURIComponent(state.id)+'/evidence',
+ if(!state)return;
+ const t0=performance.now(),opened=state;
+ const got=await H.call('/api/spatial/'+encodeURIComponent(state.id)+'/evidence',
   {baseline,draft,measurement});
+ // An answer for a review that has since been closed or replaced is not shown over the one on screen.
+ if(state!==opened)return;
+ evidence=got;
  evidence.ms=Math.round(performance.now()-t0);
  panel();
  // The lesion has not moved: a different shortlist changes what the markers say, not where they are or
@@ -919,9 +1013,10 @@ function panel(){
   <table class="sTable"><thead><tr><th>Specimen</th><th>Baseline</th><th>Draft</th></tr></thead><tbody>
   ${rows.map(r=>{
    const place=state.samples.find(s=>s.specimen===r.specimen);
-   const where=place?`voxel ${place.voxel.join(', ')}`:(r.placement==='unmapped'?'Unmapped':'Held for review');
+   const where=place?`voxel ${place.voxel.join(', ')}`:(r.placement==='unmapped'?'Unmapped · no position supplied'
+    :'Held · '+(HELD[r.placement]||'for review'));
    return `<tr class="${picked===r.specimen?'picked ':''}${changed.has(r.specimen)?'changed':''}">
-    <td><button class="specimen" data-specimen="${safe(r.specimen)}">
+    <td><button class="specimen" data-specimen="${safe(r.specimen)}" title="${safe(r.why||'')}">
      <span class="glyph ${r.draft.status}" aria-hidden="true">${GLYPH[r.draft.status]}</span>
      <span>${safe(r.specimen)}<br><small>${safe(where)}</small></span></button></td>
     <td>${stateCell(r.baseline)}</td><td>${stateCell(r.draft)}</td></tr>`;
@@ -1037,7 +1132,12 @@ async function loadSources(specimen){
   ${place?`<p class="sNote">voxel ${place.voxel.join(', ')} · ${place.ras_mm.map(v=>mm(v,3)).join(', ')} mm ·
    from ${safe(place.file)} row ${place.line} · ${safe(place.placement.replace(/_/g,' '))}
    ${place.offset_mm!==null?'· '+mm(place.offset_mm,3)+' mm from the voxel centre':''}</p>`
-   :'<p class="sNote">This specimen has no reviewed position in this frame.</p>'}
+   :`<p class="sNote" id="sNotPlaced">${(()=>{
+      const h=[...evidence.held,...evidence.unmapped].find(r=>r.specimen===specimen)||{};
+      const raw=(state.held||[]).find(r=>r.specimen===specimen);
+      return '<b>Not placed.</b> '+safe(h.why||'This specimen has no reviewed position in this frame.')
+       +(raw&&raw.given?' As written: '+raw.given.map(v=>safe(v)).join(', ')+'.':'')
+       +(raw&&raw.file?' From '+safe(raw.file)+' row '+safe(raw.line)+'.':'')})()}</p>`}
   <table class="sTable sSources"><tbody>${out.targets.map(t=>
    `<tr><td><b>${safe(t.target)}</b>${draft.includes(t.target)?' <span class="sPill on">in the draft</span>':''}
      ${baseline.includes(t.target)&&!draft.includes(t.target)?' <span class="sPill">was in the baseline</span>':''}</td>
@@ -1067,15 +1167,16 @@ function exportText(){
   ['measurement',evidence.measurement+' ('+evidence.title+')'],
   ['baseline',evidence.baseline.join(' | ')],['draft',evidence.draft.join(' | ')],[],
   ['specimen','placement','voxel i','voxel j','voxel k','x mm','y mm','z mm','baseline','draft','gained','lost',
-   'position file','position row']];
+   'position file','position row','why not placed']];
  const find=s=>state.samples.find(p=>p.specimen===s);
  for(const r of [...evidence.samples,...evidence.held,...evidence.unmapped]){
   const p=find(r.specimen),c=evidence.changed.find(x=>x.specimen===r.specimen)||{gained:[],lost:[]};
   lines.push([r.specimen,r.placement||'unmapped',...(p?p.voxel:['','','']),...(p?p.ras_mm:['','','']),
    WORD[r.baseline.status],WORD[r.draft.status],c.gained.join(' '),c.lost.join(' '),
-   p?p.file:'',p?p.line:'']);
+   p?p.file:'',p?p.line:'',p?'':(r.why||'')]);
  }
- lines.push([],['Counts are of sampled specimens, never of the volume of the lesion.'],
+ lines.push([],['The smooth 3D surface is a display only. Every number in this file comes from the original voxels and the positions as supplied.'],
+  ['Counts are of sampled specimens, never of the volume of the lesion.'],
   ['Nothing is inferred for tissue that was not sampled.'],
   ['A selection in a draft is a choice of targets to review, not a biological label.'],
   [state.rule_text]);
@@ -1113,6 +1214,19 @@ window.HELIOS_SPATIAL={open:openSpatial,close:closeView,
   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);
   let lit=0;for(let i=3;i<px.length;i+=4)if(px[i]>8)lit++;
   return {lit,total:w*h};
+ },
+ // Whether the surface reached the screen at these places, each given as a fraction of the canvas from
+ // its top left corner. The caller decides where to look: nothing here is projected on its behalf, so a
+ // test can bring its own geometry and find out whether the picture agrees with it.
+ litAt:points=>{
+  if(!gl||!mesh||!buffers)return null;
+  render();
+  const w=canvas.width,h=canvas.height,px=new Uint8Array(4);
+  return points.map(([fx,fy])=>{
+   const x=Math.floor(fx*w),y=Math.floor((1-fy)*h);
+   if(!(x>=0&&y>=0&&x<w&&y<h))return null;
+   gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return px[3]>8;
+  });
  },
  pick,setMeasurement:m=>{measurement=m;return refreshEvidence()},
  setDraft:ids=>{history.push(draft.slice());draft=ids.slice();return refreshEvidence()},

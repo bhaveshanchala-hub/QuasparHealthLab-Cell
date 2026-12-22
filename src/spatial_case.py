@@ -50,6 +50,8 @@ PLACEMENTS = OrderedDict([
     ("inside_mask", "Inside the reviewed segmentation"),
     ("outside_mask", "Inside the image, outside the segmentation - held for review"),
     ("out_of_frame", "Outside this image altogether - held for review"),
+    ("convention_not_stated", "Unit or coordinate system not stated - held for review"),
+    ("no_position", "No position recorded on this row - held for review"),
 ])
 MAX_SAMPLES = 64
 NUMBER = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
@@ -128,8 +130,8 @@ def read_locations(text, declared, mask, name="locations.csv"):
         if unit and unit != "mm":
             raise SpatialRefused(f"Row {line} of {name} gives its position in {unit}. This profile reads "
                                  "millimetres; convert the table before importing it.")
-        system = (row.get("coordinate_system") or "RAS").strip().upper()
-        if system not in sv.SYSTEMS:
+        system = (row.get("coordinate_system") or "").strip().upper()
+        if system and system not in sv.SYSTEMS:
             raise SpatialRefused(f"Row {line} of {name} is written in '{system}'. Positions are read in "
                                  f"{' or '.join(sv.SYSTEMS)}.")
         stated = (row.get("mask_sha256") or "").strip().lower()
@@ -139,17 +141,51 @@ def read_locations(text, declared, mask, name="locations.csv"):
                 f"{stated[:12]}…, this one is {mask.sha256[:12]}…). Positions are not carried from one "
                 "segmentation to another.")
         kind = (row.get("location_kind") or "").strip() or "unknown_site"
+        if kind == "synthetic_landmark" and declared.get("origin") != "synthetic":
+            raise SpatialRefused(
+                f"Row {line} of {name} is an invented position (synthetic_landmark), and these files were "
+                "opened as research records. An invented site is never shown as a recorded one. Open the "
+                "case with a description that declares it synthetic, or correct the row.")
+        cells = [(row.get(axis) or "").strip() for axis in ("x", "y", "z")]
+        if kind in ELSEWHERE:
+            # Blood, a node, another lesion: listed with its evidence, never placed in this one. Whatever
+            # is written in its coordinate cells is not read, because it could only be a place somewhere
+            # else.
+            held.append(OrderedDict([
+                ("specimen", specimen), ("line", line), ("file", name), ("location_kind", kind),
+                ("placement", "not_in_this_lesion"),
+                ("why", "This sample is " + ELSEWHERE[kind] + ". It is listed with its evidence and "
+                        "is not placed inside this lesion."),
+            ]))
+            continue
+        if not any(cells):
+            # No position at all is an honest row: the specimen exists and where it came from was not
+            # recorded. It is listed with its evidence and it is never a marker. A blank is not a zero.
+            held.append(OrderedDict([
+                ("specimen", specimen), ("line", line), ("file", name), ("location_kind", kind),
+                ("placement", "no_position"),
+                ("why", "This row records no position. The specimen is listed with its evidence and is "
+                        "not placed; a blank coordinate is never read as zero."),
+            ]))
+            continue
         xyz = [_number(row.get(axis), axis, specimen, line) for axis in ("x", "y", "z")]
+        if not unit or not system:
+            # Three numbers without a stated unit or a stated axis convention could be millimetres in
+            # RAS, or LPS, or voxel indices. Helios does not pick one: the numbers are kept exactly as
+            # written and the row waits for a person, with nothing drawn for it.
+            lacking = " or ".join(w for w, have in (("unit", unit), ("coordinate system", system)) if not have)
+            held.append(OrderedDict([
+                ("specimen", specimen), ("line", line), ("file", name), ("location_kind", kind),
+                ("coordinate_system", system or None), ("unit", unit or None), ("given", xyz),
+                ("placement", "convention_not_stated"),
+                ("why", f"This row does not state its {lacking}, so its three numbers cannot be read as a "
+                        "place in this image. It is held for review and nothing is assumed for it."),
+            ]))
+            continue
         record = OrderedDict([
             ("specimen", specimen), ("line", line), ("file", name), ("location_kind", kind),
             ("coordinate_system", system), ("given", xyz), ("ras_mm", sv.to_system(xyz, system)),
         ])
-        if kind in ELSEWHERE:
-            record["placement"] = "not_in_this_lesion"
-            record["why"] = ("This sample is " + ELSEWHERE[kind] + ". It is listed with its evidence and "
-                             "is not placed inside this lesion.")
-            held.append(record)
-            continue
         if kind not in PLACEABLE:
             raise SpatialRefused(
                 f"Row {line} of {name} describes its position as '{kind}', which this profile does not "
@@ -230,10 +266,52 @@ def _bytes_of(entry):
     return text.encode("utf-8")
 
 
+STATED = ("case", "lesion", "time_point", "frame", "grid", "sform", "files_sha256", "surface_label")
+
+
+def _stated(data):
+    """What a description file says, reduced to the statements this view checks. Returns (dict, None) or
+    (None, why it was not read). Nothing in it is trusted: every statement is checked against the files
+    when the review is opened, and anything it says beyond these keys is left unread."""
+    if len(data) > 256 * 1024:
+        return None, "too large to be a description of one case"
+    try:
+        raw = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None, "not readable as a description (it is not valid JSON)"
+    if not isinstance(raw, dict):
+        return None, "not a description of a case"
+    out = OrderedDict()
+    for key in ("case", "lesion", "time_point", "frame"):
+        if isinstance(raw.get(key), str) and raw[key].strip():
+            out[key] = raw[key].strip()[:120]
+    if isinstance(raw.get("grid"), list) and len(raw["grid"]) == 3 and all(
+            isinstance(v, int) and not isinstance(v, bool) for v in raw["grid"]):
+        out["grid"] = list(raw["grid"])
+    rows = raw.get("sform")
+    if (isinstance(rows, list) and len(rows) in (3, 4) and all(
+            isinstance(r, list) and len(r) == 4 and all(
+                isinstance(v, (int, float)) and not isinstance(v, bool) and v == v for v in r) for r in rows)):
+        out["sform"] = [[float(v) for v in r] for r in rows]
+    sums = raw.get("files_sha256")
+    if isinstance(sums, dict):
+        kept = OrderedDict((str(k), v.lower()) for k, v in sums.items()
+                           if isinstance(v, str) and re.fullmatch(r"[0-9a-fA-F]{64}", v))
+        if kept:
+            out["files_sha256"] = kept
+    if isinstance(raw.get("surface_label"), int) and not isinstance(raw.get("surface_label"), bool):
+        out["surface_label"] = raw["surface_label"]
+    # A description may say the case is invented. It cannot say anything else about where it came from:
+    # without that one word the files are research records.
+    if raw.get("origin") == "synthetic":
+        out["origin"] = "synthetic"
+    return out, None
+
+
 def inspect(files):
     """What a set of dropped files looks like before anything is accepted: which role each one can play,
     and what is still missing. Reads headers only; no voxel is loaded and nothing is stored."""
-    out, missing = [], []
+    out, missing, declaration = [], [], None
     for entry in files:
         name = entry.get("name") or "file"
         data = _bytes_of(entry)
@@ -264,10 +342,33 @@ def inspect(files):
             else:
                 detail = "a table Helios does not recognise for this view"
         elif lowered.endswith(".json"):
-            role, detail = "declaration", "a reviewed statement of case, frame and checksums"
+            stated, problem = _stated(data)
+            if problem:
+                detail = problem
+            elif declaration is not None:
+                detail = "a second description. Only one is read; remove the one that does not belong."
+            else:
+                declaration = stated
+                role = "declaration"
+                detail = "; ".join(filter(None, [
+                    f"case {stated['case']}" if stated.get("case") else "no case stated",
+                    f"frame {stated['frame']}" if stated.get("frame") else "no frame stated",
+                    "declares the case synthetic" if stated.get("origin") == "synthetic" else None,
+                    f"checksums for {len(stated['files_sha256'])} files" if stated.get("files_sha256") else None]))
         out.append(OrderedDict([("name", name), ("bytes", len(data)), ("role", role), ("detail", detail),
                                 ("sha256", sv.digest(data))]))
+    # A description that names a file's checksum is checked against the file here, where the researcher
+    # can see it, as well as when the review is opened.
+    named = (declaration or {}).get("files_sha256") or {}
+    for f in out:
+        if f["name"] in named:
+            f["matches_description"] = named[f["name"]] == f["sha256"]
     have = {f["role"] for f in out}
+    if "segmentation" in have:
+        # Why an image is not a segmentation is only worth saying when no segmentation was found.
+        for f in out:
+            if f["role"] == "image":
+                f["detail"] = f["detail"].split(" · not read as a segmentation")[0]
     if "segmentation" not in have:
         missing.append("a reviewed binary tumour segmentation (.nii or .nii.gz)")
     if "evidence" not in have:
@@ -277,7 +378,7 @@ def inspect(files):
     if "image" not in have:
         missing.append("the imaging volume the segmentation was drawn on (optional: without it the "
                        "surface is shown on its own, with no slices)")
-    return OrderedDict([("files", out), ("missing", missing),
+    return OrderedDict([("files", out), ("missing", missing), ("declaration", declaration),
                         ("ready", "segmentation" in have and "evidence" in have)])
 
 

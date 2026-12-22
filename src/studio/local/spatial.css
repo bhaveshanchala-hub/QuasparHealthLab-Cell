@@ -148,3 +148,18 @@
 .sSiteReadout{padding:10px 14px;color:#454160;background:#f6f5fc;border-radius:10px;
  font-size:12px;line-height:1.55;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 @media (min-width:621px){#sPins .pin.short span{display:block}}
+
+/* Which way round a cross-section is, read from the file's transform and written on its four edges. */
+.sSlice .sFrame{overflow:hidden;border-radius:0 0 10px 10px}
+.sEdges i{position:absolute;font:600 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;color:#fff;
+ background:#0b0e1bb8;padding:2px 4px;border-radius:4px;pointer-events:none;letter-spacing:.02em}
+.sEdges .left{left:5px;top:50%;transform:translateY(-50%)}.sEdges .right{right:5px;top:50%;transform:translateY(-50%)}
+.sEdges .top{top:5px;left:50%;transform:translateX(-50%)}.sEdges .bottom{bottom:5px;left:50%;transform:translateX(-50%)}
+/* The selected site, findable in all three planes without relying on colour. */
+.sSlice .dot.picked{z-index:3;box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--violet)}
+.sSlice .dot.picked.away{background:#ffffff38}
+.sSlice .hair{position:absolute;background:#fff;opacity:.5;pointer-events:none;z-index:1}
+.sSlice .hair.h{left:0;right:0;height:1px}.sSlice .hair.v{top:0;bottom:0;width:1px}
+.sSlice .here{position:absolute;z-index:4;transform:translate(11px,-150%);font:600 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+ color:#fff;background:#0b0e1bd0;padding:3px 5px;border-radius:4px;white-space:nowrap;pointer-events:none}
+.sMatch{color:#1f7a5c}.sMatch.no{color:#a4401c}
