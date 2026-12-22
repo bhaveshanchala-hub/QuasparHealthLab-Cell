@@ -580,8 +580,12 @@ async function refreshEvidence(){
  evidence=await H.call('/api/spatial/'+encodeURIComponent(state.id)+'/evidence',
   {baseline,draft,measurement});
  evidence.ms=Math.round(performance.now()-t0);
- panel();paint();
- for(let axis=0;axis<3;axis++)slicePins(axis);
+ panel();
+ // The lesion has not moved: a different shortlist changes what the markers say, not where they are or
+ // what the surface looks like. So the markers are re-placed and the surface is left on screen as it
+ // is, which is both what the kit requires and the difference between an answer that lands in well
+ // under a tenth of a second and one that waits on a full redraw of 33,000 triangles.
+ if(shown()){placePins();slicePins(0);slicePins(1);slicePins(2)}
 }
 
 function counts(side){
