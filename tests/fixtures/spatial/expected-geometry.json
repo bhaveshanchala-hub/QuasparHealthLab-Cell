@@ -1,0 +1,54 @@
+{
+  "SYNTH-mask.nii.gz": {
+    "mask_voxels": 83110,
+    "mm3": 65741.30859375,
+    "mL": 65.74130859375,
+    "landmark_ijk": [
+      [
+        39,
+        59,
+        43
+      ],
+      [
+        70,
+        60,
+        41
+      ],
+      [
+        44,
+        38,
+        45
+      ],
+      [
+        73,
+        35,
+        42
+      ]
+    ],
+    "edge_to_edge_grid_extent_mm": [
+      60.75,
+      55.3125,
+      46.125
+    ]
+  },
+  "QA-box.nii": {
+    "mask_voxels": 120,
+    "mm3": 720,
+    "mL": 0.72,
+    "landmark_ijk": [
+      3,
+      5,
+      2
+    ],
+    "landmark_RAS_mm": [
+      8,
+      -6,
+      -11
+    ],
+    "voxel_centroid_RAS_mm": [
+      4,
+      -4.5,
+      -3.5
+    ]
+  }
+}

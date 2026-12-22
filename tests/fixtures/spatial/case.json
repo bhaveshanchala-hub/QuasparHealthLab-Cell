@@ -1,0 +1,61 @@
+{
+  "origin": "synthetic",
+  "case": "SYNTH-201",
+  "lesion": "L01",
+  "time_point": "T0",
+  "frame": "SYNTH-F01",
+  "synthetic_modality": "invented scalar intensity, no clinical units",
+  "grid": [
+    112,
+    96,
+    72
+  ],
+  "coordinate_system": "RAS",
+  "length_unit": "mm",
+  "index_origin": "zero-based voxel centers",
+  "sform": [
+    [
+      0.75,
+      0.0,
+      0.0,
+      -42.0
+    ],
+    [
+      0.0,
+      0.9375,
+      0.0,
+      -45.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.125,
+      -40.5
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "files_sha256": {
+    "SYNTH-mask.nii.gz": "585b932ead86f9836c7aade9213fa1e2e7e5e57b2b6bf1a1ab49be090b505c5b",
+    "SYNTH-volume.nii.gz": "8948fafac8d962adca6fac01d719a5203a6ba82af25e6d751d4495c54a300be5",
+    "evidence.csv": "74898c518a22e1fb6843dc43dcd9b43440f79fa382f57a2d7fee82d1751229f6",
+    "locations.csv": "c134d283aa31cefa1dfdabc8c7be4f16d340a418975a500109794c187d67b64d"
+  },
+  "surface_label": 1,
+  "rule": "helios-sample-map-rule/1",
+  "baseline": [
+    "SYNTHETIC-C06",
+    "SYNTHETIC-C02",
+    "SYNTHETIC-C19"
+  ],
+  "draft": [
+    "SYNTHETIC-C06",
+    "SYNTHETIC-C02",
+    "SYNTHETIC-C08"
+  ],
+  "sample_source": "synthetic specimen-specific calls, no patient records"
+}

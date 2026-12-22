@@ -1,0 +1,474 @@
+"""A reviewed spatial record: one lesion, one time point, one frame, and the samples placed inside it.
+
+What this module does is narrow on purpose. It checks that an image, a segmentation and a table of
+sample positions really describe the same thing, places each sample on a voxel, and then asks the
+existing Sample Map engine - not a copy of it - what the evidence at that sample says. It adds no
+measurement of its own, interpolates nothing between samples, and says nothing about tissue that was
+never sampled.
+
+The rules it enforces, each of which has a test:
+
+* The case, lesion, time point and frame on every row must be the ones the reviewer declared. A row for
+  another case is refused by name, and nothing of the previously accepted record is touched.
+* The position table must name the segmentation it was drawn on, by checksum. A table drawn on a
+  different mask is refused even when both files are intact.
+* A sample with no position is Unmapped. Its evidence is still read and still shown; only its place is
+  unknown. No marker is invented for it, and it is never placed at the nearest voxel of interest.
+* A sample that falls outside the frame, or inside the frame but outside the segmentation, is held for
+  review and never shown as a confirmed intratumoural marker.
+* Blood, lymph node and separate-lesion samples are not placed in this lesion, whatever they share with
+  it. Another lesion needs its own reviewed geometry.
+"""
+import csv
+import io
+import json
+import re
+from collections import OrderedDict
+
+import sample_map as smap
+import spatial_volume as sv
+
+FORMAT = "helios-spatial-case/1"
+COLUMNS = ("patient", "specimen", "lesion", "time_point", "frame", "coordinate_system", "unit",
+           "x", "y", "z", "mask_sha256", "location_kind")
+REQUIRED = ("patient", "specimen", "x", "y", "z")
+# Which kinds of sample may be placed inside this lesion's segmentation, and which may never be.
+PLACEABLE = OrderedDict([
+    ("synthetic_landmark", "an invented position in the synthetic example"),
+    ("tissue_core", "a tissue core taken from this lesion"),
+    ("tissue_region", "a region of this lesion"),
+    ("surgical_specimen", "tissue taken from this lesion at surgery"),
+])
+ELSEWHERE = OrderedDict([
+    ("blood", "a blood sample, which has no position inside a lesion"),
+    ("lymph_node", "a lymph node, which is its own site and needs its own reviewed geometry"),
+    ("other_lesion", "a different lesion, which needs its own reviewed image and segmentation"),
+    ("metastasis", "a separate metastasis, which needs its own reviewed image and segmentation"),
+    ("unknown_site", "a sample whose site is not stated"),
+])
+PLACEMENTS = OrderedDict([
+    ("inside_mask", "Inside the reviewed segmentation"),
+    ("outside_mask", "Inside the image, outside the segmentation - held for review"),
+    ("out_of_frame", "Outside this image altogether - held for review"),
+])
+MAX_SAMPLES = 64
+NUMBER = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
+
+
+class SpatialRefused(ValueError):
+    """An import that cannot be accepted, with the reason in the message."""
+
+
+def _rows(text, name):
+    try:
+        reader = csv.DictReader(io.StringIO(text))
+        header = reader.fieldnames or []
+        rows = list(reader)
+    except Exception:
+        raise SpatialRefused(f"{name} could not be read as a table.")
+    seen = [h for h in header if h]
+    if len(seen) != len(set(seen)):
+        dupes = sorted({h for h in seen if seen.count(h) > 1})
+        raise SpatialRefused(f"{name} repeats the column heading {', '.join(dupes)}. "
+                             "Helios will not guess which of two columns with one name to read.")
+    missing = [c for c in REQUIRED if c not in header]
+    if missing:
+        raise SpatialRefused(f"{name} has no {', '.join(missing)} column. A position table needs "
+                             f"{', '.join(COLUMNS)}.")
+    if not rows:
+        raise SpatialRefused(f"{name} holds no rows.")
+    if len(rows) > MAX_SAMPLES:
+        raise SpatialRefused(f"{name} holds {len(rows)} positions; this view takes at most {MAX_SAMPLES}.")
+    return rows, header
+
+
+def _number(value, field, specimen, line):
+    text = (value or "").strip()
+    if not text:
+        raise SpatialRefused(f"Row {line} ({specimen}) has no {field} coordinate. A position is three "
+                             "numbers or it is not a position; leave the sample unmapped instead.")
+    if not NUMBER.match(text):
+        raise SpatialRefused(f"Row {line} ({specimen}) gives {field} as '{text}', which is not a number.")
+    number = float(text)
+    if number != number or number in (float("inf"), float("-inf")):
+        raise SpatialRefused(f"Row {line} ({specimen}) gives {field} as '{text}', which is not finite.")
+    if abs(number) > 1e6:
+        raise SpatialRefused(f"Row {line} ({specimen}) puts {field} at {number} mm, outside any "
+                             "plausible frame.")
+    return number
+
+
+def read_locations(text, declared, mask, name="locations.csv"):
+    """The position table, checked against what the reviewer declared and against the mask it names."""
+    rows, _ = _rows(text, name)
+    placed, held, seen = [], [], {}
+    for index, row in enumerate(rows):
+        line = index + 2
+        specimen = (row.get("specimen") or "").strip()
+        if not specimen:
+            raise SpatialRefused(f"Row {line} of {name} names no specimen.")
+        if specimen in seen:
+            raise SpatialRefused(f"{name} lists {specimen} twice, on rows {seen[specimen]} and {line}. "
+                                 "One specimen has one reviewed position in one frame.")
+        seen[specimen] = line
+        case = (row.get("patient") or "").strip()
+        if case != declared["case"]:
+            raise SpatialRefused(
+                f"Row {line} of {name} is for case {case or '(blank)'}, and this review is for "
+                f"{declared['case']}. Nothing of the accepted record has been changed. Import the "
+                "positions for this case, or open the other case in its own review.")
+        for field, key in (("lesion", "lesion"), ("time_point", "time_point"), ("frame", "frame")):
+            value = (row.get(field) or "").strip()
+            if declared.get(key) and value != declared[key]:
+                raise SpatialRefused(
+                    f"Row {line} of {name} says {field.replace('_', ' ')} {value or '(blank)'}, and this "
+                    f"review is of {declared[key]}. A sample from another {field.replace('_', ' ')} is "
+                    "not placed in this one.")
+        unit = (row.get("unit") or "").strip()
+        if unit and unit != "mm":
+            raise SpatialRefused(f"Row {line} of {name} gives its position in {unit}. This profile reads "
+                                 "millimetres; convert the table before importing it.")
+        system = (row.get("coordinate_system") or "RAS").strip().upper()
+        if system not in sv.SYSTEMS:
+            raise SpatialRefused(f"Row {line} of {name} is written in '{system}'. Positions are read in "
+                                 f"{' or '.join(sv.SYSTEMS)}.")
+        stated = (row.get("mask_sha256") or "").strip().lower()
+        if stated and stated != mask.sha256:
+            raise SpatialRefused(
+                f"Row {line} of {name} was drawn on a different segmentation (it names "
+                f"{stated[:12]}…, this one is {mask.sha256[:12]}…). Positions are not carried from one "
+                "segmentation to another.")
+        kind = (row.get("location_kind") or "").strip() or "unknown_site"
+        xyz = [_number(row.get(axis), axis, specimen, line) for axis in ("x", "y", "z")]
+        record = OrderedDict([
+            ("specimen", specimen), ("line", line), ("file", name), ("location_kind", kind),
+            ("coordinate_system", system), ("given", xyz), ("ras_mm", sv.to_system(xyz, system)),
+        ])
+        if kind in ELSEWHERE:
+            record["placement"] = "not_in_this_lesion"
+            record["why"] = ("This sample is " + ELSEWHERE[kind] + ". It is listed with its evidence and "
+                             "is not placed inside this lesion.")
+            held.append(record)
+            continue
+        if kind not in PLACEABLE:
+            raise SpatialRefused(
+                f"Row {line} of {name} describes its position as '{kind}', which this profile does not "
+                f"know. Use one of {', '.join(PLACEABLE)} for a position inside this lesion, or one of "
+                f"{', '.join(ELSEWHERE)} for a sample that is not in it.")
+        found = mask.to_ijk(record["ras_mm"])
+        record["voxel"] = found["voxel"]
+        record["exact_ijk"] = found["exact"]
+        record["offset_mm"] = found["offset_mm"]
+        if not found["in_frame"]:
+            record["placement"] = "out_of_frame"
+            record["why"] = ("This position is outside the image it names, so it cannot be a marker in "
+                             "it. It is held for review.")
+            record.pop("voxel", None)
+            held.append(record)
+            continue
+        inside = mask.value_at(found["voxel"]) == declared.get("surface_label", 1)
+        record["placement"] = "inside_mask" if inside else "outside_mask"
+        record["mask_value"] = mask.value_at(found["voxel"])
+        if not inside:
+            record["why"] = ("This position is inside the image but outside the reviewed segmentation, "
+                             "so Helios does not show it as a confirmed intratumoural sample. It is held "
+                             "for review, and it is not moved to the nearest selected voxel.")
+            held.append(record)
+            continue
+        placed.append(record)
+    return placed, held
+
+
+def _declaration(declared, mask, image, files_seen):
+    """The reviewer's statement about what these files are, checked against the files themselves."""
+    for key in ("case", "frame"):
+        if not str(declared.get(key) or "").strip():
+            raise SpatialRefused(f"The review does not state its {key}. A spatial review is of one case "
+                                 "in one frame of reference.")
+    if declared.get("coordinate_system", "RAS").upper() != "RAS":
+        raise SpatialRefused("A NIfTI transform places voxels in RAS millimetres. Declare RAS for the "
+                            "image; a position table may still be written in LPS.")
+    stated = {k: v.lower() for k, v in (declared.get("files_sha256") or {}).items()}
+    for name, digest in files_seen.items():
+        if name in stated and stated[name] != digest:
+            raise SpatialRefused(
+                f"{name} is not the file this review names: its checksum is {digest[:12]}…, and the "
+                f"review names {stated[name][:12]}…. Nothing has been read from it.")
+    label = declared.get("surface_label", 1)
+    labels = mask.labels()
+    if label not in labels:
+        raise SpatialRefused(f"The review names label {label} as the tumour, and the segmentation "
+                             f"carries {', '.join(map(str, labels)) or 'none'}.")
+    if declared.get("grid") and list(declared["grid"]) != list(mask.head["shape"]):
+        raise SpatialRefused(
+            f"The review names a {'x'.join(str(v) for v in declared['grid'])} grid and the segmentation "
+            f"is {'x'.join(str(v) for v in mask.head['shape'])}.")
+    if image is not None:
+        problem = sv.same_frame(image, mask)
+        if problem:
+            raise SpatialRefused(problem)
+    if declared.get("sform"):
+        stated_affine = [list(r) for r in declared["sform"]]
+        if not sv._close(stated_affine, mask.affine):
+            if sv.determinant(stated_affine) * sv.determinant(mask.affine) < 0:
+                raise SpatialRefused(
+                    "The segmentation disagrees with the review about which side of the body is the "
+                    "patient's left: its transform is a mirror image of the reviewed one. Helios will "
+                    "not read a left-right flip as agreement.")
+            raise SpatialRefused(
+                "The transform in the segmentation is not the one this review was written against. "
+                "Helios will not read a file whose geometry has moved since it was reviewed.")
+    return label
+
+
+def _bytes_of(entry):
+    if "bytes" in entry:
+        return bytes(entry["bytes"])
+    text = entry.get("text")
+    if text is None:
+        raise SpatialRefused(f"{entry.get('name', 'a file')} arrived empty.")
+    return text.encode("utf-8")
+
+
+def inspect(files):
+    """What a set of dropped files looks like before anything is accepted: which role each one can play,
+    and what is still missing. Reads headers only; no voxel is loaded and nothing is stored."""
+    out, missing = [], []
+    for entry in files:
+        name = entry.get("name") or "file"
+        data = _bytes_of(entry)
+        role, detail = None, ""
+        lowered = name.lower()
+        if lowered.endswith((".nii", ".nii.gz")):
+            try:
+                volume = sv.read_volume(data, role="mask", name=name)
+                role, detail = "segmentation", (f"{'x'.join(str(v) for v in volume.head['shape'])} voxels, "
+                                                f"label {volume.labels()[0]}, {volume.orientation()}")
+            except sv.SpatialError as mask_error:
+                try:
+                    volume = sv.read_volume(data, role="image", name=name)
+                    role = "image"
+                    detail = (f"{'x'.join(str(v) for v in volume.head['shape'])} voxels, "
+                              f"{volume.facts()['datatype']}, {volume.orientation()}")
+                except sv.SpatialError as image_error:
+                    detail = str(image_error)
+                else:
+                    detail += f" · not read as a segmentation: {mask_error}"
+        elif lowered.endswith(".csv"):
+            head = data[:4096].decode("utf-8", "replace").splitlines()[:1]
+            columns = [c.strip() for c in (head[0].split(",") if head else [])]
+            if {"x", "y", "z"} <= set(columns):
+                role, detail = "positions", f"{len(data.splitlines()) - 1} rows"
+            elif "candidate_id" in columns:
+                role, detail = "evidence", f"{len(data.splitlines()) - 1} rows"
+            else:
+                detail = "a table Helios does not recognise for this view"
+        elif lowered.endswith(".json"):
+            role, detail = "declaration", "a reviewed statement of case, frame and checksums"
+        out.append(OrderedDict([("name", name), ("bytes", len(data)), ("role", role), ("detail", detail),
+                                ("sha256", sv.digest(data))]))
+    have = {f["role"] for f in out}
+    if "segmentation" not in have:
+        missing.append("a reviewed binary tumour segmentation (.nii or .nii.gz)")
+    if "evidence" not in have:
+        missing.append("the Sample Map evidence table for this case")
+    if "positions" not in have:
+        missing.append("a table of sample positions (optional: without it every sample stays unmapped)")
+    if "image" not in have:
+        missing.append("the imaging volume the segmentation was drawn on (optional: without it the "
+                       "surface is shown on its own, with no slices)")
+    return OrderedDict([("files", out), ("missing", missing),
+                        ("ready", "segmentation" in have and "evidence" in have)])
+
+
+def open_review(files, declared):
+    """Accept these files as one reviewed spatial record, or refuse them with a reason.
+
+    Returns the record: the geometry facts, the placed samples, the held and unmapped ones, and the
+    Sample Map document the evidence will be read from. The voxel arrays stay in the record in memory;
+    nothing here writes them to disk.
+    """
+    named = {}
+    for entry in files:
+        name = entry.get("name") or "file"
+        if name in named:
+            raise SpatialRefused(f"Two files were supplied as {name}.")
+        named[name] = _bytes_of(entry)
+    digests = {name: sv.digest(data) for name, data in named.items()}
+    volumes = {name: data for name, data in named.items() if name.lower().endswith((".nii", ".nii.gz"))}
+    tables = {name: data for name, data in named.items() if name.lower().endswith(".csv")}
+    if not volumes:
+        raise SpatialRefused("No NIfTI file was supplied. A spatial review needs at least a reviewed "
+                             "binary tumour segmentation.")
+    mask_name = declared.get("mask_file")
+    if not mask_name:
+        candidates = [n for n in volumes if "mask" in n.lower() or "seg" in n.lower() or "label" in n.lower()]
+        if len(candidates) == 1:
+            mask_name = candidates[0]
+        elif len(volumes) == 1:
+            mask_name = next(iter(volumes))
+        else:
+            raise SpatialRefused("Say which of these NIfTI files is the reviewed segmentation. Helios "
+                                 "does not choose between them by name.")
+    mask = sv.read_volume(volumes[mask_name], role="mask", name=mask_name,
+                          label=declared.get("surface_label", 1))
+    image = None
+    others = [n for n in volumes if n != mask_name]
+    if len(others) > 1:
+        raise SpatialRefused("More than one imaging volume was supplied. A review is of one image.")
+    if others:
+        image = sv.read_volume(volumes[others[0]], role="image", name=others[0])
+    label = _declaration(declared, mask, image, digests)
+
+    evidence_name = next((n for n in tables if "candidate_id" in tables[n][:4096].decode("utf-8", "replace")
+                          .splitlines()[0]), None)
+    if evidence_name is None:
+        raise SpatialRefused("No Sample Map evidence table was supplied, so there is nothing to show at "
+                             "the samples. A table of candidate calls per specimen is required.")
+    parsed = smap.parse_files([{"name": evidence_name,
+                                "text": tables[evidence_name].decode("utf-8", "replace")}])
+    document = smap._document(declared.get("map_id") or "SPATIAL-" + declared["case"], "csv", parsed)
+    if document["rule"]["id"] != smap.RULE_ID:
+        raise SpatialRefused("The evidence engine in this build applies a different counting rule than "
+                             "the one this review names.")
+
+    position_name = next((n for n in tables if n != evidence_name and
+                          {"x", "y", "z"} <= set(c.strip() for c in
+                                                 tables[n][:4096].decode("utf-8", "replace")
+                                                 .splitlines()[0].split(","))), None)
+    placed, held = ([], [])
+    if position_name:
+        placed, held = read_locations(tables[position_name].decode("utf-8", "replace"), declared, mask,
+                                      position_name)
+    known = set(document["samples"])
+    for record in placed + held:
+        if record["specimen"] not in known:
+            raise SpatialRefused(
+                f"{record['specimen']} has a position but no evidence row in {evidence_name}. A marker is "
+                "never shown for a specimen whose results are not in the reviewed evidence.")
+    ordered = [r for s in document["samples"] for r in placed if r["specimen"] == s]
+    held_ordered = [r for s in document["samples"] for r in held if r["specimen"] == s]
+    unmapped = [OrderedDict([("specimen", s), ("why", "No position was supplied for this specimen in "
+                                                      "this frame. Its evidence is shown here; its place "
+                                                      "in the lesion is unknown.")])
+                for s in document["samples"]
+                if s not in {r["specimen"] for r in placed + held}]
+    facts = mask.label_facts(label)
+    overlaps = OrderedDict()
+    for record in ordered:
+        overlaps.setdefault(tuple(record["voxel"]), []).append(record["specimen"])
+    return OrderedDict([
+        ("format", FORMAT),
+        ("case", declared["case"]), ("lesion", declared.get("lesion")),
+        ("time_point", declared.get("time_point")), ("frame", declared["frame"]),
+        ("origin", declared.get("origin", "research")),
+        ("label", label),
+        ("geometry", facts),
+        ("mask", mask.facts()), ("image", image.facts() if image is not None else None),
+        ("files", [OrderedDict([("name", n), ("sha256", digests[n]), ("bytes", len(named[n]))])
+                   for n in sorted(named)]),
+        ("samples", ordered), ("held", held_ordered), ("unmapped", unmapped),
+        ("shared_voxels", [OrderedDict([("voxel", list(v)), ("specimens", s)])
+                           for v, s in overlaps.items() if len(s) > 1]),
+        ("document", document),
+        ("volumes", OrderedDict([("mask", mask), ("image", image)])),
+        ("rule", smap.RULE_ID), ("rule_text", smap.RULE_TEXT),
+        ("measurements", [OrderedDict([("field", f), ("title", t)])
+                          for f, t in zip(smap.FIELDS, smap.TITLES)]),
+    ])
+
+
+def evidence(review, baseline, draft, measurement):
+    """What the chosen targets say at each sample, read through the Sample Map engine itself.
+
+    One measurement at a time. The geometry is repeated unchanged so that a caller can prove a draft
+    changed the evidence and not the lesion.
+    """
+    if measurement not in smap.FIELDS:
+        raise SpatialRefused(f"'{measurement}' is not one of the measurements this evidence holds "
+                             f"({', '.join(smap.FIELDS)}).")
+    index = smap.FIELDS.index(measurement)
+    document = review["document"]
+    rows = smap.review(document, list(baseline or []), list(draft or []), index)
+    at = {row["specimen"]: row for row in rows}
+    place = {r["specimen"]: r for r in review["samples"]}
+    held = {r["specimen"]: r for r in review["held"]}
+
+    def joined(specimen, extra):
+        row = at[specimen]
+        out = OrderedDict([("specimen", specimen), ("baseline", row["baseline"]), ("draft", row["draft"])])
+        out.update(extra)
+        return out
+
+    samples = []
+    for record in review["samples"]:
+        samples.append(joined(record["specimen"], OrderedDict([
+            ("voxel", record["voxel"]), ("ras_mm", record["ras_mm"]),
+            ("placement", record["placement"]), ("location_source",
+                                                 OrderedDict([("file", record["file"]),
+                                                              ("row", record["line"]),
+                                                              ("coordinate_system",
+                                                               record["coordinate_system"])])),
+        ])))
+    review_needed = [joined(s, OrderedDict([("placement", held[s]["placement"]), ("why", held[s]["why"]),
+                                            ("location_source",
+                                             OrderedDict([("file", held[s]["file"]),
+                                                          ("row", held[s]["line"])]))]))
+                     for s in held]
+    unmapped = [joined(r["specimen"], OrderedDict([("placement", "unmapped"), ("why", r["why"])]))
+                for r in review["unmapped"]]
+    counts = OrderedDict()
+    for side in ("baseline", "draft"):
+        states = [row[side]["status"] for row in samples]
+        counts[side] = OrderedDict([
+            ("mapped", len(samples)),
+            ("positive", states.count("yes")), ("negative", states.count("no")),
+            ("unresolved", states.count("open")), ("empty", states.count("empty")),
+            ("held_for_review", len(review_needed)), ("unmapped", len(unmapped)),
+            ("of", f"{len(samples)} of {len(document['samples'])} sampled specimens have a reviewed "
+                   f"position in this frame"),
+        ])
+    changed = [OrderedDict([
+        ("specimen", row["specimen"]), ("from", row["baseline"]["status"]), ("to", row["draft"]["status"]),
+        ("gained", [t for t in row["draft"]["positives"] if t not in row["baseline"]["positives"]]),
+        ("lost", [t for t in row["baseline"]["positives"] if t not in row["draft"]["positives"]]),
+    ]) for row in samples + review_needed + unmapped
+        if row["baseline"]["status"] != row["draft"]["status"]
+        or row["baseline"]["positives"] != row["draft"]["positives"]]
+    return OrderedDict([
+        ("measurement", measurement), ("title", smap.TITLES[index]),
+        ("baseline", list(baseline or [])), ("draft", list(draft or [])),
+        ("geometry", review["geometry"]),
+        ("samples", samples), ("held", review_needed), ("unmapped", unmapped),
+        ("counts", counts), ("changed", changed),
+        ("rule", smap.RULE_ID),
+        ("limits", ["Counts refer to sampled specimens only, never to a share of the lesion's volume.",
+                    "Nothing is inferred for tissue that was not sampled.",
+                    "A selection in a draft is a choice of targets to review, not a biological result."]),
+    ])
+
+
+def sources(review, specimen, measurement):
+    """Every source row behind one sample's answer for one measurement: the target, the state it is in,
+    the file and row it came from, and why that state counts or does not."""
+    if measurement not in smap.FIELDS:
+        raise SpatialRefused(f"'{measurement}' is not a measurement this evidence holds.")
+    index = smap.FIELDS.index(measurement)
+    document = review["document"]
+    if specimen not in document["samples"]:
+        raise SpatialRefused(f"{specimen} is not a specimen in this evidence.")
+    at = document["samples"].index(specimen)
+    out = []
+    for entry in document["targets"]:
+        target = entry["id"]
+        state = smap.cell_state(document, target, at, index)
+        out.append(OrderedDict([
+            ("target", target), ("label", smap.short(target)), ("identity", entry.get("identity")),
+            ("state", state), ("state_label", smap.STATES[state]),
+            ("counts", state in ("yes", "no")),
+            ("why", smap.WHY.get(state, "")),
+            ("source", smap._origin(document, target, at, index)),
+        ]))
+    return OrderedDict([("specimen", specimen), ("measurement", measurement),
+                        ("title", smap.TITLES[index]), ("targets", out),
+                        ("revision", smap.revision_of(document)), ("digest", document["digest"])])
