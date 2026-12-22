@@ -18,11 +18,16 @@ from collections import OrderedDict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = ("helios_biology helios_context helios_display_recognition helios_evidence helios_evidence2 "
-          "helios_evidence2_integrity processed_intake qhl_studio sahin2026_retro sample_map studio_drafts "
+ENGINE = ("candidate_handoff candidate_review candidate_validation "
+          "helios_biology helios_context helios_display_recognition "
+          "helios_evidence helios_evidence2 "
+          "helios_evidence2_integrity processed_intake qhl_studio sahin2026_retro sample_map "
+          "spatial_case spatial_review spatial_volume studio_drafts "
           "studio_intake studio_local studio_research vaccine_benchmark vaccine_case "
           "vaccine_feasibility").split()
 ENGINE_DATA = ("experiments/evidence-library-2/library.json",)
+# The synthetic spatial example, shipped so the 3D view can be tried without opening research records.
+EXAMPLE = ("SYNTH-volume.nii.gz", "SYNTH-mask.nii.gz", "locations.csv", "evidence.csv", "case.json")
 RUNTIME = ("pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json",
            "numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl")
 # The licence of each part of that runtime, fetched and checked with it (vendor/pyodide/pins.json).
@@ -55,13 +60,25 @@ def engine_archive(root=ROOT):
     return buffer.getvalue()
 
 
+def example_archive(root=ROOT):
+    """The synthetic spatial example as a zip with fixed dates, unpacked by the worker at /example."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for name in EXAMPLE:
+            info = zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, (Path(root) / "tests" / "fixtures" / "spatial" / name).read_bytes())
+    return buffer.getvalue()
+
+
 def _page(root, version):
     studio = Path(root) / "src" / "studio"
     html = (studio / "index.html").read_text(encoding="utf-8")
     html = html.replace("<style>__STUDIO_CSS__</style>", '<link rel="stylesheet" href="/workspace/studio.css">')
     html = html.replace('<script nonce="__NONCE__">__STUDIO_JS__</script>',
                         '<script src="/workspace/workspace.js"></script>\n<script src="/workspace/studio.js"></script>\n'
-                        '<script src="/workspace/ready.js"></script>')
+                        '<script src="/workspace/spatial.js"></script>\n<script src="/workspace/ready.js"></script>')
     if "__" in html.replace("__proto__", ""):
         raise SystemExit("The Studio page has a placeholder the workspace build does not fill.")
     return html.replace("<title>Helios Studio</title>",
@@ -87,16 +104,27 @@ def files(root=ROOT, runtime=None, version="development"):
     out["sample-map.html"] = _map_page(root).encode()
     font = lambda css: css.replace("/studio/dm-sans.woff2", "/workspace/dm-sans.woff2")
     out["studio.css"] = font((studio / "style.css").read_text(encoding="utf-8") + "\n"
-                             + (studio / "local" / "workspace.css").read_text(encoding="utf-8")).encode()
+                             + (studio / "local" / "workspace.css").read_text(encoding="utf-8") + "\n"
+                             + (studio / "local" / "spatial.css").read_text(encoding="utf-8")).encode()
     out["dm-sans.woff2"] = (studio / "dm-sans.woff2").read_bytes()
     out["studio.js"] = (studio / "studio.js").read_bytes()
     out["workspace.js"] = (studio / "local" / "workspace.js").read_bytes()
+    out["spatial.js"] = (studio / "local" / "spatial.js").read_bytes()
     out["ready.js"] = b"'use strict';\nwindow.HELIOS_HOST.ready();\n"
     out["sample-map.css"] = font((studio / "sample-map.css").read_text(encoding="utf-8")).encode()
     out["sample-map.js"] = (studio / "sample-map.js").read_bytes()
     out["sample-map-host.js"] = (studio / "local" / "sample-map-host.js").read_bytes()
     out["kernel.worker.js"] = (studio / "local" / "kernel.worker.js").read_bytes()
     out["engine.zip"] = engine_archive(root)
+    # The synthetic example for the spatial review, offered separately from a researcher's own files and
+    # labelled as made up wherever it appears. These are the kit's own fixture files, shipped from the one
+    # copy in the repository so the example in the product and the example the tests check are the same
+    # bytes. The expected-answer files are deliberately not among them: they are test answers, and an
+    # importer must never be able to read one.
+    #
+    # It travels as an archive the worker unpacks beside the engine, not as files the page fetches,
+    # because the page has told the browser to refuse every connection by the time anyone opens this view.
+    out["example.zip"] = example_archive(root)
     if runtime is not None:
         for name in RUNTIME:
             path = Path(runtime) / name
@@ -109,7 +137,8 @@ def files(root=ROOT, runtime=None, version="development"):
         ("format", FORMAT), ("version", version),
         ("engine", OrderedDict([("modules", sorted(ENGINE)), ("data", list(ENGINE_DATA))])),
         ("worker", ["pyodide.js", "pyodide.asm.js", "kernel.worker.js"]),
-        ("memory", ["pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json", RUNTIME[5], "engine.zip"]),
+        ("memory", ["pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json", RUNTIME[5], "engine.zip",
+                    "example.zip"]),
         ("files", OrderedDict((name, OrderedDict([("bytes", len(body)),
                                                     ("sha256", hashlib.sha256(body).hexdigest())]))
                               for name, body in out.items())),

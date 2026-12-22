@@ -21,12 +21,19 @@ const local=document.querySelector('.local');
 local.innerHTML='<span class="localIcon" data-icon="device"></span><div>Browser workspace<small>This tab only · not uploaded</small></div>';
 local.setAttribute('role','status');
 q('advanced').outerHTML=`<button class="nav" data-act="sampleMap" data-icon="grid">Sample Map</button>
+<button class="nav" data-act="spatialOpen" data-icon="flask">Spatial review</button>
 <button class="nav" data-act="saveProject" data-icon="download">Save project file</button>
 <button class="nav" data-act="openProject" data-icon="upload">Open project file</button>
 <button class="nav" data-act="clearWorkspace" data-icon="undo">Clear workspace</button>
 <a class="nav" id="advanced" href="#" hidden></a>`;
 q('upload').removeAttribute('accept');
-q('upload').insertAdjacentHTML('afterend','<input id="projectFile" type="file" accept=".json,application/json" hidden>');
+q('upload').insertAdjacentHTML('afterend','<input id="projectFile" type="file" accept=".json,application/json" hidden>'
+ +'<input id="reportFile" type="file" multiple hidden>'
+ +'<input id="outcomeFile" type="file" accept=".csv,text/csv" hidden>');
+// The second entry path leaves a reviewed context behind. This chip is how a researcher gets back to it
+// after a reload, so the report can be added to the review they already confirmed.
+q('starters').insertAdjacentHTML('beforeend',
+ '<button class="chip" id="waitingChip" data-act="waitingList" data-icon="history" hidden></button>');
 q('choose').textContent='Drop coded tables, or processed results for one specimen';
 q('starters').insertAdjacentHTML('afterend','<div id="engine" role="status" aria-live="polite">Preparing the research engine…<div class="bar"><i></i></div>'
  +'<small class="once">Helios runs its engine inside this tab, so the engine is downloaded once and then '
@@ -125,16 +132,21 @@ async function boot(){
   throw err;
  }
 }
-H.call=async(path,body)=>{
+H.call=async(path,body,files)=>{
  await engine;
+ // Imaging travels beside the request, not inside it: the raw bytes of each chosen file are handed to
+ // the worker as transferable buffers, so a scan is never turned into text and never copied twice. The
+ // page keeps no reference afterwards, which is what lets the browser reclaim the memory.
+ const carried=(files||[]).map(f=>({name:f.name,buffer:f.buffer}));
  const text=await new Promise(done=>{const id=++seq;waiting.set(id,done);
-  worker.postMessage({id,text:JSON.stringify({method:body===undefined?'GET':'POST',path,body})})});
+  worker.postMessage({id,text:JSON.stringify({method:body===undefined?'GET':'POST',path,body}),
+   files:carried.length?carried:undefined},carried.map(f=>f.buffer))});
  const {status,body:out}=JSON.parse(text);
  if(status!==200){const {error,...rest}=out||{};throw Object.assign(new Error(error||'The request was refused.'),{status},rest)}
- if(body!==undefined&&/studio-import|studio-drafts|\/drafts|\/link|\/revise|\/remove|project\/open/.test(path))unsaved=true;
+ if(body!==undefined&&/studio-import|studio-drafts|\/drafts|\/link|\/revise|\/remove|pending\/[^/]+\/report|project\/open/.test(path))unsaved=true;
  return out;
 };
-window.HELIOS_BRIDGE={call:(path,body)=>H.call(path,body),close:()=>{q('mapLayer').hidden=true;q('mapFrame').blur()},
+window.HELIOS_BRIDGE={call:(path,body,files)=>H.call(path,body,files),close:()=>{q('mapLayer').hidden=true;q('mapFrame').blur()},
  studioCase:id=>{q('mapLayer').hidden=true;load(id).catch(fail)}};
 H.start=()=>{engine=boot();engine.then(refresh).catch(()=>{})};
 H.dataLabel=d=>d.local?.data_label;
@@ -304,6 +316,27 @@ function processedAnswers(){
  processed.title=q('pr-title')?.value||processed.title;
  processed.agreed=!!q('pr-agree')?.checked;
 }
+// The two ways into a review, named rather than discovered from what appears. The path these files are on
+// is marked, the other is still shown with what it would need, and the missing input is named outright.
+function pathBlock(full,partial,r){
+ const path=(on,title,detail,opens)=>`<li class="${on?'ok':''}"><strong>${on?'\u2713 ':''}${safe(title)}</strong>
+  <br><span class="small">${safe(detail)} ${safe(opens)}</span></li>`;
+ const missing=(r.missing_roles||[]).map(safe).join(', ');
+ return `<section class="fileCard" aria-label="Which entry path these files are on"><strong>Which path these files are on</strong>
+ <ul class="gaps">
+ ${path(full,'A candidate report','The paired somatic VCF, the tumour RNA table and a candidate predictions report.',
+  'Opens a candidate review.')}
+ ${path(partial,'No candidate report yet','The paired somatic VCF and the tumour RNA table on their own.',
+  'Opens a review of the variants and the tumour RNA, with no candidates. Helios holds the answers you confirm '
+  +'here so the report can be added later without setting the case up again.')}
+ </ul>
+ ${partial?`<div class="notice">Missing: <strong>Candidate predictions (all_epitopes.tsv)</strong>. Helios will not
+  invent candidates: no case is opened and no case is stored. You will be able to add the report to this same
+  review, or export a coded job for the generator your laboratory already approves.</div>`
+  :!full&&missing?`<div class="notice">Missing: <strong>${missing}</strong>. Neither path can be opened without
+  ${r.missing_roles.length===1?'it':'them'}. Choose the missing ${r.missing_roles.length===1?'file':'files'} and
+  try again.</div>`:''}</section>`;
+}
 function processedReview(){
  const r=processed.review,named=processed.files.map(f=>f.name);
  const unread=r.files.filter(f=>!f.role);
@@ -341,10 +374,7 @@ function processedReview(){
  <h3>Which file is which</h3>
  <div class="issues cols3" role="table" aria-label="File roles"><div role="row"><span>Role</span><span>File</span><span>Why it was proposed</span></div>
  ${['somatic_vcf','rna_expression','epitope_predictions'].map(roleRow).join('')}</div>
- ${partial?`<div class="notice">No candidate predictions report was chosen. Helios can still read the variants and the
- tumor RNA and show you that review, and it will not invent candidates: no case is opened and nothing is stored.
- To review candidates, add the pVACseq all_epitopes.tsv for this specimen and drop the files again.</div>`
-  :(r.missing_roles||[]).length?`<div class="notice">This profile needs ${r.missing_roles.map(safe).join(', ')}. Choose the missing ${r.missing_roles.length===1?'file':'files'} and try again.</div>`:''}
+ ${pathBlock(full,partial,r)}
  ${unread.length?`<h3>${plural(unread.length,'file')} not read</h3><ul class="gaps">${unread.map(f=>`<li><strong>${safe(f.name)}</strong> — ${safe(f.explanation||'')}</li>`).join('')}</ul>`:''}
  <h3>The case these files describe</h3>
  <p class="small">These answers become the case manifest. Helios computes each file's SHA-256 itself, so there
@@ -379,7 +409,11 @@ async function openProcessed(){
   revise:processed.revise||processed.review.existing?.key||null});
  // No candidates exist in these files. Nothing was stored and no case was opened; what was read is
  // shown as a variants and RNA review instead, so the work of confirming the files is not wasted.
- if(opened.review){processed=null;closeWide();variantsAndRnaReview(opened.review);return}
+ if(opened.review){
+  processed=null;closeWide();generation=opened.generation||generation;
+  await loadWaiting();
+  variantsAndRnaReview(opened.review,opened.context);return;
+ }
  const revision=opened.local.revision;
  processed=null;closeWide();await refresh();activate(opened);
  notify(revision>1?'Evidence revision '+revision+' added. Revision '+(revision-1)+' is unchanged.':'Case opened in this tab. Nothing was uploaded.');
@@ -390,7 +424,7 @@ async function openProcessed(){
 // what the tumour RNA measured for each gene, what was refused, and the exact export that is missing.
 // No case is stored and no candidate or score is invented here.
 let reviewOnly=null;
-function variantsAndRnaReview(rec){
+function variantsAndRnaReview(rec,context){
  reviewOnly=rec;
  const m=rec.manifest,c=rec.counts,num=v=>blank(v)?'—':safe(v);
  const vrow=v=>`<div role="row"><span>${safe(v.row)}</span><span class="mono">${safe(v.chromosome)}:${safe(v.position)}</span>
@@ -404,7 +438,7 @@ function variantsAndRnaReview(rec){
  modal('What these files support, without candidate predictions',`
  <div class="notice">No candidate predictions exist in these files, so no case was opened and no candidate was
  invented. Nothing was stored in this tab. To review candidates, add ${safe(rec.needed_export||'the predictor report')}
- and open the files again.</div>
+ ${context?'below: this review is held, and you are not asked these questions again.':'and open the files again.'}</div>
  <p class="small">${safe(m.patient)} · ${safe(m.specimen)} · ${safe(blank(m.diagnosis)?'diagnosis unknown':m.diagnosis)} ·
  genome build ${safe(m.build)} · ${m.data_origin==='synthetic'?'a Helios example':'research records'}.
  Read from ${plural(Object.keys(rec.file_sha256||{}).length,'file')}:
@@ -426,6 +460,14 @@ function variantsAndRnaReview(rec){
  ${Object.keys(rec.inputs).map(role=>gapBlock(rec,role)).join('')}
  <p class="small">Helios performed no sequencing, no alignment, no variant calling and no binding prediction. It
  read the files named above and reconciled them.</p>
+ ${context?`<section class="fileCard" aria-label="Adding the candidate report later"><strong>When the report arrives</strong>
+ <p class="small">The answers you just confirmed are held in this tab, with the fingerprints of the two files
+ they were confirmed against. Add ${safe(rec.needed_export||'the report')} and the case opens from this same
+ review: you are not asked these questions again, and none of your answers is taken on trust — the two files
+ have to be the same bytes, and the report is read by the same profile, with the same refusals.</p>
+ <div class="footerrow start">${btn('pickReport','Add the candidate report','upload','btn',`data-key="${safe(context.key)}"`)}
+ ${btn('jobFile','Export a job for your lab','download','outline',`data-key="${safe(context.key)}"`)}</div></section>
+ ${generationBlock()}`:''}
  <div class="footerrow">${btn('close','Done','','outline')}${btn('reviewRecord','Evidence record','download','btn')}</div>`);
 }
 // The same coded record the review just showed, so this reconciliation can be filed even though no case
@@ -441,6 +483,149 @@ function reviewRecord(){
        +'quoted as written in the files named here; nothing was converted.',
    needed_for_candidates:reviewOnly.needed_export,record:reviewOnly},null,1));
  notify('Review record saved. No case was opened and nothing was stored in this tab.');
+}
+// ------------------------------------------- the second entry path, continued: adding the report later
+// A variants-and-RNA review leaves a reviewed context in the engine: the answers that were confirmed and
+// the fingerprints of the two files they were confirmed against. This is how a researcher comes back to
+// it — with the report their laboratory produced, or to export the coded job that asks for one. Helios
+// generates nothing here, and says which requirements would each have to be verified before it could.
+let awaiting=[];       // the reviewed contexts this workspace holds
+let joining=null;      // {key, files, checked}
+async function loadWaiting(){
+ if(!H.engineReady)return;
+ try{awaiting=(await H.call('/api/vaccine-cases/pending')).pending||[]}catch(e){awaiting=[]}
+ const chip=q('waitingChip');if(!chip)return;
+ chip.hidden=!awaiting.length;
+ chip.textContent=awaiting.length===1?'1 review waiting for its candidate report'
+  :awaiting.length+' reviews waiting for their candidate reports';
+}
+H.onHome=()=>{loadWaiting().catch(()=>{})};
+const contextOf=key=>awaiting.find(c=>c.key===key);
+function waitingList(){
+ if(!awaiting.length){notify('No review in this tab is waiting for a candidate report.');return}
+ const card=c=>`<section class="fileCard"><div class="hrow"><strong>${safe(c.patient)} · ${safe(c.specimen)}</strong>
+  <span class="spacer"></span><span class="small">Reviewed ${safe(when(c.created))}</span></div>
+  <p class="small">${plural(c.counts?.variants_accepted||0,'variant')} and
+  ${plural(c.counts?.genes_accepted||0,'gene')} were read and reviewed. Missing:
+  <strong>${safe(c.missing_title)}</strong> — ${safe(c.needed_export)}.</p>
+  <p class="small">The answers you confirmed are held, with the fingerprints of the two files they were
+  confirmed against. Nothing else was kept: no file contents, and no candidates, because there are none.</p>
+  <div class="footerrow start">${btn('pickReport','Add the candidate report','upload','btn',`data-key="${safe(c.key)}"`)}
+  ${btn('jobFile','Export a job for your lab','download','outline',`data-key="${safe(c.key)}"`)}
+  ${btn('dropContext','Forget this review','','link',`data-key="${safe(c.key)}"`)}</div></section>`;
+ q('modal').classList.add('wide');
+ modal('Reviews waiting for a candidate report',`
+ <p class="small">Each of these is a specimen whose paired somatic VCF and tumour RNA table you already
+ reviewed and confirmed. Adding the report opens the case without asking those questions again — and
+ without taking any of their answers on trust: the two files have to be the same bytes, and the report is
+ read by the same profile, with the same refusals, as any other import.</p>
+ ${awaiting.map(card).join('')}
+ ${generationBlock()}
+ <div class="footerrow">${btn('close','Done','','outline')}</div>`);
+}
+function generationBlock(){
+ const g=generation;if(!g)return '';
+ return `<section class="fileCard" aria-label="Generating a candidate report"><strong>Can Helios generate the report?</strong>
+ <p class="small">${safe(g.reason)}</p>
+ <ul class="gaps">${(g.requirements||[]).map(r=>`<li><strong>${safe(r.requirement)}</strong> — ${safe(r.needs)}
+  <br><span class="small">Not verified here: ${safe(r.why_not)}</span></li>`).join('')}</ul>
+ <p class="small">What works instead: ${(g.what_works_instead||[]).map(safe).join(' ')}</p></section>`;
+}
+let generation=null;
+async function jobFile({key}){
+ const out=await H.call(`/api/vaccine-cases/pending/${encodeURIComponent(key)}/job`,{});
+ generation=out.generation;
+ download(out.filename,out.text);
+ notify('Job manifest saved. It names the codes, the build, the alleles and the input fingerprints. '
+  +'Helios will not run anything: your laboratory runs its own tool, offline.');
+}
+function pickReport({key}){
+ joining={key,files:null,checked:null};
+ const input=q('reportFile');
+ input.value='';
+ input.onchange=()=>{const list=Array.from(input.files||[]);input.value='';if(list.length)joinFiles(list).catch(fail)};
+ input.click();
+}
+async function joinFiles(list){
+ const context=contextOf(joining.key);
+ if(!context)throw new Error('That reviewed context is no longer in this tab.');
+ joining.files=await read(list,'vcf|tsv|tab|txt');
+ joining.checked=await H.call(`/api/vaccine-cases/pending/${encodeURIComponent(joining.key)}/preflight`,
+  {files:joining.files});
+ generation=joining.checked.generation;
+ joinReview();
+}
+function joinReview(){
+ const out=joining.checked,context=contextOf(joining.key);
+ const line=c=>`<li class="${c.ok?'ok':'bad'}">${c.ok?'\u2713':'\u2715'} ${safe(c.text)}</li>`;
+ q('modal').classList.add('wide');
+ modal('Does this report belong to this review?',`
+ <p class="small">${safe(context?.patient||'')} · ${safe(context?.specimen||'')}. Nothing has been opened and
+ nothing has been stored by this check. The manifest you confirmed is not asked for again; every answer in
+ it is checked again against these files.</p>
+ <h3>What was checked</h3>
+ <ul class="gaps">${(out.checks||[]).map(line).join('')}</ul>
+ ${out.files_ready===false?`<div class="notice">This report was not added. Fix what is marked above and choose the files
+  again. Your review is unchanged.</div>`
+  :out.ready?'':`<div class="notice">This report was not added, because the run record below does not hold together.
+  Correct it here — the files are the right ones — or clear every run field to add the report with no run
+  record at all. Your review is unchanged.</div>`}
+ <h3>The run that produced it <span class="small">(optional)</span></h3>
+ <p class="small">Helios did not run this tool and cannot check how it ran. If you declare the run, every
+ field is required: an incomplete declaration reads as provenance, so a partial one is not recorded. A
+ report without a run record opens, and says that no run was declared.</p>
+ <div class="issues cols3 tall" role="table" aria-label="Run record">
+ <div role="row"><span>Field</span><span>Your answer</span><span>What it means</span></div>
+ ${RUN_ASK.map(([field,help])=>`<div role="row"><span>${safe(field.replace(/_/g,' '))}</span>
+  <span><input data-run="${field}" maxlength="200" value="${safe(joining.run?.[field]||'')}"
+   aria-label="${safe(field.replace(/_/g,' '))}"></span><span class="small">${safe(help)}</span></div>`).join('')}</div>
+ ${out.run_problem?`<div class="notice">${safe(out.run_problem)}</div>`:''}
+ <div class="footerrow">${btn('close','Cancel','','outline')}
+ ${btn('joinOpen','Add the report and open the case','forward','btn',
+  out.files_ready===false?'disabled':'')}</div>`);
+}
+// The run fields, asked in the engine's own order, with the engine's own words for each one.
+const RUN_ASK=[['tool','The generator that produced this report, by name.'],
+ ['tool_version','Its version, as your run record gives it.'],
+ ['reference_build','The build the run used. It has to be the build this case confirmed.'],
+ ['reference_sha256','The checksum of the reference the run read.'],
+ ['annotation_release','The annotation release the run read.'],
+ ['predictor','The binding predictor the run called.'],
+ ['predictor_version','Its version.'],
+ ['alleles','The allele set the run was given, separated by commas.'],
+ ['ran_offline','Yes, if the run had no network access. Helios cannot check this.'],
+ ['approved_by','Who at the institution approved running this tool on these records.']];
+function runAnswers(){
+ const content=q('content');if(!content)return null;
+ const out={};let any=false;
+ content.querySelectorAll('[data-run]').forEach(el=>{
+  const value=el.value.trim();if(value)any=true;
+  out[el.dataset.run]=el.dataset.run==='alleles'?value.split(/[,;\s]+/).filter(Boolean):value;
+ });
+ joining.run=Object.fromEntries(Object.entries(out).map(([k,v])=>[k,Array.isArray(v)?v.join(', '):v]));
+ return any?out:null;
+}
+async function joinOpen(){
+ const run=runAnswers();
+ // The declaration is checked before anything opens, so an incomplete one is refused while the review is
+ // still on screen rather than after a case exists.
+ if(run){
+  joining.checked=await H.call(`/api/vaccine-cases/pending/${encodeURIComponent(joining.key)}/preflight`,
+   {files:joining.files,run});
+  if(!joining.checked.ready){joinReview();throw new Error(joining.checked.run_problem
+   ||'This report was not added. The checks above say why.')}
+ }
+ const opened=await H.call(`/api/vaccine-cases/pending/${encodeURIComponent(joining.key)}/report`,
+  {files:joining.files,...(run?{run}:{})});
+ joining=null;closeWide();await loadWaiting();await refresh();activate(opened);
+ notify(opened.run_declared
+  ? 'Case opened from the review you had, with the run you declared recorded beside it. Helios ran nothing.'
+  : 'Case opened from the review you had. No run record was declared, and none is implied.');
+}
+async function dropContext({key}){
+ await H.call(`/api/vaccine-cases/pending/${encodeURIComponent(key)}/remove`,{});
+ await loadWaiting();
+ if(awaiting.length)waitingList();else{closeWide();notify('That review is no longer held in this tab.')}
 }
 function closeWide(){q('modal').close();q('modal').classList.remove('wide')}
 q('modal').addEventListener('close',()=>q('modal').classList.remove('wide'));
@@ -545,7 +730,7 @@ async function loadRecord(d){
  record=null;recordFor=want;
  if(!hasRecord(d))return null;
  const out=await H.call('/api/vaccine-cases/'+encodeURIComponent(d.local.key)+'/ledger?rev='+d.local.revision);
- if(recordFor===want)record=out.ledger?Object.assign({digest:out.ledger_sha256},out.ledger):null;
+ if(recordFor===want)record=out.ledger?Object.assign({digest:out.ledger_sha256,revalidation:out.revalidation},out.ledger):null;
  return record;
 }
 H.onCase=d=>{
@@ -554,11 +739,29 @@ H.onCase=d=>{
  if(!hasRecord(d))return;
  loadRecord(d).then(rec=>{
   if(recordNow(data)!==rec||!q('profile'))return;
-  q('profile').innerHTML=rec?profileCard(rec):'';
+  q('profile').innerHTML=rec?revalidationNotice(rec)+profileCard(rec):'';
+  // The compare action counts distinct targets, which only the record can tell it, so it is drawn
+  // again once the record is in hand rather than left saying the record is still being read.
+  const bar=q('compareBar');if(bar&&H.compareAction)bar.innerHTML=H.compareAction(d,selected.slice())||'';
  }).catch(err=>{
   if(q('profile'))q('profile').innerHTML=`<div class="notice">${safe(err.message)}</div>`;
  });
 };
+// A case read before Helios refused a repeated key whose facts disagree keeps the reading it was given:
+// an earlier revision is never rewritten. What the workspace can do is say so and name the rows to look
+// at again. The old lock stands; correcting the evidence takes a new reviewed revision.
+function revalidationNotice(rec){
+ const r=rec.revalidation;
+ if(!r||!r.warning)return '';
+ return `<div class="notice warn" role="status">${icon('conflict',16)}
+ <div><b>This case was read under earlier import rules.</b> <span>${safe(r.warning)}</span>
+ ${r.rows_to_check.length?`<p class="small">Rows named by this record: ${r.rows_to_check.map(safe).join(', ')}.
+  ${Object.entries(r.repeated_keys).map(([what,list])=>`<br>${safe(what)}: row ${list.map(safe).join(', ')}`).join('')}</p>`:''}
+ <p class="small">Nothing here is changed by this warning. Opening the same files again creates a new reviewed
+  revision and leaves this one exactly as it is, and any draft frozen against this revision keeps the evidence
+  it was frozen against.</p>
+ <div class="footerrow start">${btn('addRevision','Open the files again','upload','outline')}</div></div></div>`;
+}
 // What this case is, in the words the researcher confirmed at import. Nothing here is derived from a
 // sequence, and every count is of rows actually read.
 function profileCard(rec){
@@ -669,6 +872,289 @@ H.sourceBlock=r=>{
   (${safe(NORMAL_WORDS[m.normal_source]||m.normal_source)}), tumor RNA ${safe(m.tumor_rna)}, all from specimen ${safe(m.specimen)}.</p>
  </section>`;
 };
+// ------------------------------------------------------- three targets, side by side, with their sources
+// Which three targets should a researcher review first? The engine reads the reconciliation record stored
+// with the open revision, verified against its digest, and returns up to three DISTINCT assay targets.
+// Distinct means distinct variants: the tumour and matched-normal read counts, the gene-level RNA and the
+// variant-specific RNA belong to the variant, while a predicted affinity belongs to one allele-and-epitope
+// row, so three rows of one variant are one target with three rows inside it, never three agreeing targets.
+// Nothing below is computed in this tab. Every value, unit, source row and stated absence is printed as the
+// record wrote it, and a value no file carried reads "not reported in these files" rather than zero.
+const REVIEW_SLOTS=3;
+const NOT_REPORTED_TEXT='not reported in these files';
+let swapIn='';
+const varKey=r=>[r.chromosome,r.position,r.reference,r.alternate].join('\u0000');
+const rowFor=(rec,id)=>(rec?.candidates||[]).find(c=>c.candidate_id===id);
+// How many distinct targets a shortlist actually names, and how many of its rows fold into one of them.
+function shortlistShape(rec,sel){
+ const keys=new Set();let known=0;
+ for(const id of sel){const row=rowFor(rec,id);if(!row)continue;known++;keys.add(varKey(row))}
+ return {targets:keys.size,folded:known-keys.size,unknown:sel.length-known};
+}
+// The one primary action the first screen leads with. It is redrawn with the draft, so what it offers to
+// compare is always what is selected now, counted as targets rather than as rows.
+H.compareAction=(d,sel)=>{
+ if(!hasRecord(d))return '';
+ const rec=recordNow(d),shape=rec?shortlistShape(rec,sel):null;
+ const line=!rec?'Reading the record behind this case…'
+  :!sel.length?`Select up to ${REVIEW_SLOTS} targets in the table below, then compare what stands behind them side by side.`
+  :`${plural(shape.targets,'distinct target')} from ${plural(sel.length,'selected row')}`
+   +(shape.folded?`; ${plural(shape.folded,'row')} ${shape.folded===1?'is a transcript or allele':'are transcripts or alleles'} of a target already there`:'')
+   +`. A comparison holds ${REVIEW_SLOTS}.`;
+ return `<section class="compareBar" aria-label="Compare the shortlist"><div class="hrow">
+ <div><strong>Which targets should be reviewed first?</strong><p class="small">${line}</p></div>
+ <div class="spacer"></div>
+ ${btn('compareTargets','Compare the shortlist','compare','btn','aria-label="Compare the evidence behind the shortlist"')}
+ </div></section>`;
+};
+// --------------------------------------------- testing a locked shortlist in a laboratory, and scoring it
+// Two files leave this panel and one comes back. The manifest says what to assay and carries both methods'
+// selections as they stood at the freeze; the template is blinded, so whoever fills it in cannot read a
+// prediction out of it. Both are written by the engine in this tab. Nothing is sent anywhere - there is no
+// endpoint to send it to - and an imported outcome scores a comparison and nothing else: no weight in
+// Helios is fitted from it.
+let lab=null;
+const labPath=d=>'/api/vaccine-cases/'+encodeURIComponent(d.local.key)+'/validation';
+async function labTesting(){
+ lab=await H.call(labPath(data)+'?rev='+data.local.revision);
+ labPanel();
+}
+function labPanel(){
+ q('modal').classList.add('wide');
+ modal('Test this shortlist in a laboratory', lab.frozen?labFrozen():labOpen());
+}
+function labOpen(){
+ const shape=recordNow(data)?shortlistShape(recordNow(data),selected.slice()):null;
+ const ready=selected.length&&(!shape||shape.targets===selected.length);
+ return `<p class="small">Helios can put ${REVIEW_SLOTS} targets in front of you. Whether that order finds more
+ than binding alone on <em>this</em> case is a question only your laboratory answers. Locking the shortlist
+ writes two files: a coded manifest of what to assay, and a blinded template to fill in.</p>
+ <h3>The shortlist to lock</h3>
+ <div class="choices">${selected.map((id,j)=>`<div class="choice"><span class="ordinal">${j+1}</span>
+  <code class="mono">${safe(id)}</code></div>`).join('')
+  ||'<div class="emptyDraft">Select targets in the table first. A shortlist is locked once.</div>'}</div>
+ ${shape&&shape.folded?`<div class="notice warn">${plural(shape.folded,'row')} in this selection
+  ${shape.folded===1?'is another transcript or allele':'are other transcripts or alleles'} of a target already
+  in it. A shortlist of ${REVIEW_SLOTS} slots is ${REVIEW_SLOTS} distinct targets, so this one is refused.</div>`:''}
+ <label>What the assay will answer
+ <input id="labEndpoint" maxlength="200" placeholder="pre-existing T-cell recognition by IFN-g ELISPOT, any sample"></label>
+ <p class="small">Write the endpoint in your own words. It is recorded with the freeze and printed on the
+ manifest, so a later reader knows which question the calls answer. Leave it blank and the case engine's own
+ endpoint is recorded instead.</p>
+ <div class="notice">The freeze happens once. After it, the shortlist cannot be changed and outcomes can be
+ read back; before it, no outcome can be imported at all. That order is what keeps the readout honest.</div>
+ <div class="footerrow">${btn('close','Cancel','','outline')}
+ ${btn('lockShortlist','Lock the shortlist and export','lock','btn',ready?'':'disabled')}</div>`;
+}
+function labFrozen(){
+ const m=lab.manifest,s=lab.score,sel=m?m.selections:null;
+ const c=lab.contribution||{},i=lab.induced_response||{};
+ const ids=list=>(list||[]).map(id=>`<code class="mono">${safe(id)}</code>`).join(' ')||'—';
+ return `<section class="fileCard" aria-label="The locked shortlist">
+ <div class="hrow"><strong>Frozen${lab.recorded?.frozen_at?' '+safe(when(lab.recorded.frozen_at)):''}</strong>
+  <span class="spacer"></span><span class="small">${safe(m?.endpoint||'endpoint not recorded')}</span></div>
+ <p class="small">Your shortlist: ${ids(sel?.locked_shortlist)}</p>
+ <p class="small">What ${safe(sel?.method_of_comparator||'the binding order')} would have chosen:
+  ${ids(sel?.binding_order_shortlist)}</p>
+ <p class="small">Both selections were recorded at the freeze and are never recomputed once an outcome exists.
+  ${m?`The manifest also names ${plural((m.counterfactual_pool||[]).length,'candidate')} that neither order
+  chose: assaying only the picks of one order cannot show what the other would have found.`:''}</p>
+ ${lab.frozen_inputs&&lab.frozen_inputs.changed?`<div class="notice warn">${safe(lab.frozen_inputs.note)}</div>`:''}
+ <div class="footerrow start">${btn('labManifest','Testing manifest (JSON)','download','outline')}
+  ${btn('labTemplate','Blinded outcome template (CSV)','download','outline')}
+  ${btn('labOutcomes','Read the filled-in template','upload','btn')}</div></section>
+ ${lab.versions.length?`<h3>Outcomes read back</h3>
+ ${lab.versions.map(v=>`<p class="small">Version ${safe(v.version)}${v.reason?' · '+safe(v.reason):' · first import'}
+  <br><code class="mono">${safe(String(v.content_sha256).slice(0,16))}…</code></p>`).join('')}`:''}
+ ${s?labScore(s):'<p class="small">No outcomes have been read back yet. The score appears once they are.</p>'}
+ <details><summary>Two things this panel will not do</summary>
+ <p class="small"><b>${safe(c.what_it_would_be)}</b> ${safe(c.why_it_is_disabled)} It waits on:</p>
+ <ul class="small">${(c.waits_on||[]).map(t=>`<li>${safe(t)}</li>`).join('')}</ul>
+ <ul class="small">${(c.meanwhile||[]).map(t=>`<li>${safe(t)}</li>`).join('')}</ul>
+ <p class="small"><b>${safe(i.endpoint)}</b> is a different endpoint from the one above, ${safe(i.distinct_from)},
+ and cannot be read from this file. It needs:</p>
+ <ul class="small">${(i.requires||[]).map(t=>`<li>${safe(t)}</li>`).join('')}</ul>
+ <p class="small">${safe(i.separates?.why||'')} ${safe(i.refused_without||'')}</p></details>
+ <div class="footerrow">${btn('close','Done','','outline')}</div>`;
+}
+function labScore(s){
+ const side=(title,found)=>`<div class="readRow"><span>${safe(title)}</span>
+  <b>${found.positives.length} of ${found.picks.length} positive</b>
+  <small class="src">${found.untested.length?plural(found.untested.length,'pick')+' not assayed':'all assayed'}${
+   found.indeterminate.length?' · '+plural(found.indeterminate.length,'indeterminate call'):''}</small></div>`;
+ return `<h3>What these assays support</h3>
+ ${side('Your locked shortlist',s.methods.locked_shortlist)}
+ ${side('The binding order',s.methods.binding_order_shortlist)}
+ <div class="notice ${s.comparable?'':'warn'}">${safe(s.claim)}${s.missing_counterfactual.length?
+  ` Missing: ${s.missing_counterfactual.map(safe).join(', ')}.`:''}</div>
+ <p class="small">${s.tested} assayed · ${s.tested_positive} positive · ${s.tested_negative} negative ·
+ ${s.indeterminate} indeterminate · ${s.untested} not assayed. An untested candidate is neither a positive
+ nor a negative, and is never counted as one.</p>
+ ${s.difference?`<p class="small">${safe(s.difference.note)}</p>`:''}
+ <ul class="small">${s.not_claimed.map(t=>`<li>${safe(t)}</li>`).join('')}</ul>`;
+}
+async function lockShortlist(){
+ const endpoint=(q('labEndpoint')?.value||'').trim();
+ lab=await H.call(labPath(data)+'-lock',{candidate_ids:selected.slice(),revision:data.local.revision,
+  endpoint:endpoint||undefined,note:note||undefined});
+ lab=await H.call(labPath(data)+'?rev='+data.local.revision);
+ labPanel();
+ notify('Shortlist frozen. The manifest and the blinded template are ready to download.');
+}
+function labManifest(){
+ download('Helios-testing-manifest-'+(lab.manifest.case_id||'case')+'.json',
+  JSON.stringify(lab.manifest,null,1));
+}
+function labTemplate(){
+ const t=lab.template;
+ download(t.filename,t.text,'text/csv;charset=utf-8');
+}
+function labOutcomes(){
+ const input=q('outcomeFile');
+ input.value='';
+ input.onchange=()=>{const f=(input.files||[])[0];input.value='';if(f)readOutcomes(f).catch(fail)};
+ input.click();
+}
+async function readOutcomes(file){
+ const text=await file.text();
+ let reason;
+ // A correction to an already-accepted set needs a reason of its own, and the engine refuses it without
+ // one. Asking here means the reason is the researcher's words, not a sentence this page made up.
+ if(lab.versions.length&&typeof prompt==='function'){
+  reason=prompt('If these outcomes differ from the set already read back, this is a correction and the '
+   +'record has to say why. Give the reason:');
+  if(reason===null)return;
+ }
+ await H.call(labPath(data)+'-outcomes',{text,revision:data.local.revision,reason:reason||undefined});
+ lab=await H.call(labPath(data)+'?rev='+data.local.revision);
+ labPanel();
+}
+// The way into the panel above, offered beside the other things a draft can lead to. It appears only for a
+// case with a reconciliation record behind it, because a manifest names the target, predictor and units of
+// every row it asks a laboratory to assay, and a candidate table alone does not carry them.
+H.draftLink=d=>hasRecord(d)?btn('labTesting','Plan laboratory testing','lock','link'):'';
+// Where one reading came from: the file as the researcher named it, the row in that file, and the columns
+// read from it. A reading with no source is one the files did not carry, and says so.
+const srcCols=s=>s&&s.columns?(typeof s.columns==='string'?s.columns:Object.values(s.columns).join(', ')):'';
+const srcLine=(rec,s)=>s?`<small class="src"${srcCols(s)?` title="Columns read: ${safe(srcCols(s))}"`:''}>${safe(fileOf(rec,s.file))} · row ${safe(s.row)}</small>`:'';
+const readRow=(rec,title,v,extra='')=>`<div class="readRow${v.reported?'':' absent'}"><span>${safe(title)}</span><b>${safe(v.text)}</b>${extra}${srcLine(rec,v.source)}</div>`;
+const idLine=id=>`<p class="small idLine"><code class="mono">${safe(id)}</code>${btn('copyId','Copy','copy','link',`data-id="${safe(id)}"`)}</p>`;
+function targetCard(t,n,rec){
+ const p=t.predicted,gene=t.rna.gene_level,variant=t.rna.variant_specific,dna=t.dna;
+ const rows=(t.all_rows_for_this_target||p.rows).map(r=>`<div class="predRow">
+  <div class="hrow"><strong>${safe(r.allele||'allele not reported')}</strong><span class="spacer"></span><small>row ${safe(r.row)}</small></div>
+  <p class="small">${[r.transcript,r.protein_change,r.epitope_length?r.epitope_length+'-mer':''].filter(Boolean).map(safe).join(' · ')||'no transcript or protein change reported'}</p>
+  ${readRow(rec,'Predicted affinity',r.affinity)}
+  ${readRow(rec,'Predicted percentile',r.percentile)}
+  <p class="small">${[r.predictor,r.predictor_version].filter(Boolean).map(safe).join(' ')||'Predictor not named in these files'}</p>
+  ${idLine(r.candidate_id)}</div>`).join('');
+ const dnaPair=v=>v==null?NOT_REPORTED_TEXT:safe(v);
+ return `<article class="targetCard" aria-label="Target ${n}: ${safe(t.target_id)}">
+ <div class="cardHead"><p class="slotNo">Target ${n} of ${REVIEW_SLOTS}</p>
+  <h3>${safe(t.variant.gene||t.variant.gene_id||'Gene not named in these files')}</h3>
+  <p class="small">${safe(t.target_id)}${t.variant.build?' · '+safe(t.variant.build):''}${t.variant.gene_id&&t.variant.gene!==t.variant.gene_id?' · '+safe(t.variant.gene_id):''}</p>
+  ${idLine(t.asked_for)}
+  <p class="small">${safe(t.ordering.text)}. The rule is ${safe(t.ordering.rule)}. ${safe(t.ordering.model_text)}</p></div>
+ <h4>Predicted, per allele and epitope</h4>
+ <p class="small">${safe(p.note)}</p>
+ ${rows}
+ ${(t.all_rows_for_this_target||[]).length>1?`<p class="small">${plural(t.all_rows_for_this_target.length,'row')} in the report name this one variant. They carry the same tumour measurements below, so they are one assay target.</p>`:''}
+ <h4>Measured at the tumour</h4>
+ ${readRow(rec,'Gene-level RNA',gene,`<small>${safe(gene.call_text||'')}</small>`)}
+ ${readRow(rec,'Variant-specific RNA depth',variant.depth)}
+ ${readRow(rec,'Variant-specific RNA fraction',variant.fraction)}
+ <p class="small">${variant.reported?safe(variant.text)+'.':'No variant-specific RNA is reported for this variant.'} Gene-level RNA and variant-specific RNA are different measurements: a gene can be expressed while the mutant allele itself was never seen in RNA, and Helios never reads one as the other.</p>
+ <div class="readRow${dna.tumor_alt_reads==null?' absent':''}"><span>Tumour DNA</span><b>${dnaPair(dna.tumor_alt_reads)} of ${dnaPair(dna.tumor_alt_reads==null||dna.tumor_ref_reads==null?null:dna.tumor_alt_reads+dna.tumor_ref_reads)} reads</b><small>sample ${safe(dna.tumor_sample||'not named')}</small>${srcLine(rec,dna.source)}</div>
+ <div class="readRow${dna.normal_alt_reads==null?' absent':''}"><span>Matched normal</span><b>${dnaPair(dna.normal_alt_reads)} of ${dnaPair(dna.normal_alt_reads==null||dna.normal_ref_reads==null?null:dna.normal_alt_reads+dna.normal_ref_reads)} reads</b><small>sample ${safe(dna.normal_sample||'not named')} · ${safe(dna.normal_source_text||'source not recorded')}</small></div>
+ ${dna.note?`<p class="small">${safe(dna.note)} It says whether this variant is somatic in this specimen. It is not a measurement of what a healthy organ expresses.</p>`:''}
+ <h4>Not in these files</h4>
+ <div class="notMeasured">${t.not_in_this_profile.map(a=>`<div class="readRow absent"><span>${safe(a.assay)}</span><b>${NOT_REPORTED_TEXT}</b><small>${safe(a.why)}</small></div>`).join('')}</div>
+ ${t.missing.length?`<p class="small warn">${icon('unknown',15)} Also not reported for this target: ${t.missing.map(safe).join(' · ')}.</p>`:''}
+ ${t.conflicts.length?`<p class="small warn">${icon('conflict',15)} <b>Disagrees:</b> ${t.conflicts.map(safe).join(' · ')}</p>`:''}
+ <p class="small">Nothing above shows that this target would raise an immune response. No such measurement is in these files.</p>
+ </article>`;
+}
+// The comparison itself: the targets, then every row the shortlist named that is not beside them, and why.
+function comparisonBody(out,rec){
+ // An empty slot keeps its place so three targets are always three slots. The reason is given once,
+ // on the first of them, rather than repeated word for word in each.
+ const empties=Array.from({length:out.slots_empty},(_x,k)=>`<article class="targetCard empty" aria-label="Empty slot ${out.targets.length+k+1}">
+  <div class="cardHead"><p class="slotNo">Target ${out.targets.length+k+1} of ${REVIEW_SLOTS}</p><h3>Empty</h3></div>
+  <p class="small">${k?'Nothing to show in this slot either.':safe(out.why_empty||'')}</p></article>`).join('');
+ return `<p class="small">Case ${safe(out.key)}, evidence revision ${safe(out.revision)}. ${plural(out.distinct_targets_in_case,'distinct target')} across ${plural(out.candidate_rows_in_case,'candidate row')} in this record. Read from the record stored with this revision, verified against its digest.</p>
+ <div class="three">${out.targets.map((t,k)=>targetCard(t,k+1,rec)).join('')}${empties}</div>
+ ${out.merged.length?`<h3>Rows shown inside a target, not beside it</h3>${out.merged.map(m=>`<p class="small">${idLine(m.candidate_id)}${safe(m.why)}</p>`).join('')}`:''}
+ ${out.not_found.length?`<h3>Not in this record</h3>${out.not_found.map(m=>`<p class="small warn">${idLine(m.candidate_id)}${safe(m.why)}</p>`).join('')}`:''}
+ <p class="small">${safe(out.note)} Each reading names the file and the row it was read from; the columns read from
+ that row are listed in full in the target's own panel and in the evidence record export.</p>`;
+}
+async function compareTargets(){
+ const rec=await loadRecord(data);
+ const out=await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/compare',
+  {revision:data.local.revision,candidate_ids:selected.slice()});
+ q('modal').classList.add('wide');
+ modal('Compare the shortlist',comparisonBody(out,rec)
+  +`<div class="footerrow">${btn('close','Done','','btn')}</div>`);
+}
+// "Why this target?" — the ordering rule that put it where it is, what supports it, and what is missing.
+// It is the same reading the comparison shows, for one target, reached from the target's own panel.
+H.targetLinks=(r,i)=>hasRecord(data)?`<div class="footerrow start">
+ ${btn('whyTarget','Why this target?','info','outline',`data-i="${i}"`)}
+ ${btn('swapTarget','What changes if I swap it?','compare','outline',`data-i="${i}"`)}</div>`:'';
+async function whyTarget({i}){
+ const id=rows[+i].id,rec=await loadRecord(data);
+ const out=await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/compare',
+  {revision:data.local.revision,candidate_ids:[id]});
+ const t=out.targets[0];
+ q('modal').classList.add('wide');
+ modal('Why this target?',!t?'<p>This target is not in the record stored with this revision.</p>':
+ `<p>${safe(t.ordering.text)}.</p>
+ <p class="small">The order this case uses is <b>${safe(t.ordering.rule)}</b>${t.ordering.units?' in '+safe(t.ordering.units):''}, the default this build ships with. ${safe(t.ordering.model_text)} A row with no predicted affinity has no place in that order and is not put last as though it had been measured and found weak.</p>
+ ${t.ordering.unranked?'<p class="small warn">This target has no predicted affinity, so it has no place in the binding order at all.</p>':''}
+ <div class="three one">${targetCard(t,1,rec)}</div>
+ <p class="small">${safe(out.note)}</p>
+ <div class="footerrow">${btn('compareTargets','Compare the shortlist','compare','outline')}${btn('close','Done','','btn')}</div>`);
+}
+// "What changes if I swap it?" — which measurement a shortlist would gain and which it would lose, by
+// specimen and by assay. A swap changes the draft only; the order the case shipped with stays beside it.
+async function swapTarget({i}){
+ const id=rows[+i].id;
+ if(!selected.length){modal('What changes if I swap it?','<p>Your draft is empty, so there is nothing to swap out. Add a target to the draft first.</p>'
+  +`<div class="footerrow">${btn('close','Done','','btn')}</div>`);return}
+ if(selected.includes(id)){modal('What changes if I swap it?',`<p>${label(id)} is already in your draft. Open a target that is not in the draft to see what it would change.</p>`
+  +`<div class="footerrow">${btn('close','Done','','btn')}</div>`);return}
+ swapIn=id;
+ modal('What changes if I swap it?',`<p class="small">${label(id)} would take the place of one target in your draft. Choose which one leaves.</p>
+ <div class="swapPick">${selected.map(out=>`<div class="hrow"><span>${label(out)}</span><span class="spacer"></span>${btn('swapRun','Swap this one out','compare','outline',`data-out="${safe(out)}"`)}</div>`).join('')}</div>
+ <p class="small">Nothing is changed by looking. A swap you then make changes the draft only, and the original recommendation stays available beside it.</p>
+ <div class="footerrow">${btn('close','Cancel','','outline')}</div>`);
+}
+async function swapRun({out}){
+ const rec=await loadRecord(data);
+ const res=await H.call('/api/vaccine-cases/'+encodeURIComponent(current())+'/swap',
+  {revision:data.local.revision,candidate_ids:selected.slice(),out,in:swapIn});
+ const list=(title,items,cls)=>`<div class="readRow ${cls}"><span>${title}</span><b>${items.length?safe(items.join(' · ')):'none'}</b></div>`;
+ q('modal').classList.add('wide');
+ modal('What changes if I swap it?',`<p><b>${label(res.out.candidate_id)}</b> (${safe(res.out.target_id||'target not in this record')}) leaves, <b>${label(res['in'].candidate_id)}</b> (${safe(res['in'].target_id)}) arrives.</p>
+ <p class="small">${safe(res.specimen.text)} Patient ${safe(res.specimen.patient)}, specimen ${safe(res.specimen.specimen)}${res.specimen.time_point?', '+safe(res.specimen.time_point):''}.</p>
+ <h3>By assay</h3>
+ ${list('Gained',res.evidence_gained,'yes')}
+ ${list('Lost',res.evidence_lost,'warn')}
+ ${list('Unchanged',res.evidence_unchanged,'')}
+ <p class="small">${safe(res.note)}</p>
+ <h3>The shortlist after the swap</h3>
+ ${comparisonBody(res.after,rec)}
+ <div class="footerrow">${btn('swapApply','Make this swap in the draft','edit','btn',`data-out="${safe(out)}"`)}${btn('close','Leave the draft as it is','','outline')}</div>`);
+}
+// A manual edit changes the draft and nothing else. The starting set stays reachable under Reset and in
+// "Compare with the starting set", so the original recommendation is never replaced by the edit.
+function swapApply({out}){
+ const at=selected.indexOf(out);
+ if(at<0){notify('That target is no longer in your draft.');return}
+ selected[at]=swapIn;q('modal').close();render();
+ notify('Draft updated. The original recommendation is still under Reset.');
+}
+
 // The two exports. The record is written as it is stored, so a reader gets the same values, the same
 // units and the same file, row and column references Helios used.
 function recordFile(){
@@ -790,7 +1276,9 @@ q('projectFile').onchange=async e=>{
   if(file.size>120*1024*1024)throw new Error('That project file is larger than Helios writes.');
   const done=await H.call('/api/project/open',{text:await file.text()});
   unsaved=false;await refresh();mapReset();
-  notify('Project opened: '+plural(done.cases,'case')+(done.maps?', '+plural(done.maps,'sample map'):'')+'.');
+  notify('Project opened: '+plural(done.cases,'case')+(done.maps?', '+plural(done.maps,'sample map'):'')
+   +(done.pending?.length?', '+plural(done.pending.length,'review')+' waiting for a candidate report':'')+'.');
+  await loadWaiting();
   if(catalog.length===1)await load(catalog[0].case_id);
  }catch(err){fail(err)}
 };
@@ -802,8 +1290,9 @@ async function clearWorkspace(){
  // holds the records it was drawn from, and the Sample Map behind the case still holds its matrix.
  worker.terminate();waiting.clear();worker=null;
  dirty=false;unsaved=false;intake=null;pair=null;kit=null;catalog=[];literature='preparing';
+ processed=null;reviewOnly=null;joining=null;awaiting=[];generation=null;
  home();H.forget?.();mapReset();
- engine=spawn();await engine;await refresh();
+ engine=spawn();await engine;await refresh();await loadWaiting();
  notify('Workspace cleared. Nothing it was showing is left in this tab.');
 }
 const mapWindow=()=>q('mapFrame').contentWindow;
@@ -827,8 +1316,18 @@ H.onFail=err=>{
  return false;
 };
 H.literature=()=>literature;
+// The spatial review is a separate script and saves its own export through the same download path, so a
+// researcher gets one kind of file from one kind of button wherever they are in Studio.
+H.download=(name,text,mime)=>download(name,text,mime);
 const extra={confirmColumns,openCase,openProcessed,openRevision,addRevision,removeCase,whatChanged,changeReport,saveProject,openProject,clearWorkspace,sampleMap,notRead,recordFile,printSummary,reviewRecord,
+ compareTargets,whyTarget,swapTarget,swapRun,swapApply,
+ labTesting,lockShortlist,labManifest,labTemplate,labOutcomes,
+ waitingList,pickReport,jobFile,joinOpen,dropContext,
+ copyId:({id})=>{navigator.clipboard?.writeText(id).then(
+  ()=>notify('Identifier copied. It is the whole code, not a shortened one.'),
+  ()=>notify('This browser would not let the page copy. Select the code and copy it.'))
+  ??notify('This browser has no clipboard for pages. Select the code and copy it.')},
  blankTemplate:async()=>{const t=await templates();download(t.blank.filename,t.blank.text,'text/csv;charset=utf-8')},
  exampleTemplate:async()=>{const t=await templates();download('Helios-example-'+t.example.filename,t.example.text,'text/csv;charset=utf-8')}};
-H.ready=()=>Object.assign(actions,extra);
+H.ready=()=>Object.assign(actions,extra,H.spatialActions||{});
 })();

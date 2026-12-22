@@ -409,6 +409,78 @@ class UnitsRankVsNm(unittest.TestCase):
         self.assertGreater(sc[("E1", "a")], sc[("E1", "b")])          # lower %Rank ranks stronger
 
 
+class BindingPercentileIsTheCountedDefinition(unittest.TestCase):
+    """The within-patient binding percentile is read off a sorted list; it has to equal the count.
+
+    The definition is "how many of this patient's pool are weaker, plus half of those that tie, over the
+    size of the pool". Counting that for every candidate against every other is quadratic, and a case of a
+    thousand targets pays for it on every screen, so the shipped version bisects the sorted pool instead.
+    These tests hold the two to the same answer, ties, missing values and a %Rank pool included, so the
+    faster reading cannot drift away from the definition it stands for.
+    """
+
+    @staticmethod
+    def counted(cands):
+        """The definition, written out as a count, exactly as the docstring states it."""
+        out = {}
+        for _, cs in vb._by_patient(cands).items():
+            strengths = []
+            for c in cs:
+                if c.get("net_affinity") is not None:
+                    strengths.append(-c["net_affinity"])
+                elif c.get("net_affinity_rank") is not None:
+                    strengths.append(-c["net_affinity_rank"])
+                else:
+                    strengths.append(None)
+            known = sorted(s for s in strengths if s is not None)
+            n = len(known)
+            for c, s in zip(cs, strengths):
+                if s is None:
+                    out[(c["patient"], c["candidate"])] = None
+                elif n <= 1:
+                    out[(c["patient"], c["candidate"])] = 0.5
+                else:
+                    lo = sum(1 for k in known if k < s)
+                    eq = sum(1 for k in known if k == s)
+                    out[(c["patient"], c["candidate"])] = (lo + 0.5 * eq) / n
+        return out
+
+    def pool(self, n, patients=2, ties=True):
+        rows = []
+        for p in range(patients):
+            for i in range(n):
+                nm = float(50 + (i % 7) * 25) if ties else float(50 + i)
+                rows.append(OrderedDict(patient="P%d" % p, candidate="c%d-%d" % (p, i),
+                                        net_affinity=None if i % 11 == 0 else nm,
+                                        net_affinity_rank=0.5 + (i % 5) if i % 11 == 0 and i % 2 else None))
+        return rows
+
+    def test_the_two_readings_agree_on_a_pool_full_of_ties(self):
+        rows = self.pool(60)
+        self.assertEqual(vb._binding_strength_pct(rows), self.counted(rows))
+
+    def test_the_two_readings_agree_when_every_value_is_distinct(self):
+        rows = self.pool(40, ties=False)
+        self.assertEqual(vb._binding_strength_pct(rows), self.counted(rows))
+
+    def test_a_pool_of_one_and_a_pool_of_none_keep_their_answers(self):
+        one = [OrderedDict(patient="P", candidate="a", net_affinity=100.0, net_affinity_rank=None)]
+        self.assertEqual(vb._binding_strength_pct(one), {("P", "a"): 0.5})
+        none = [OrderedDict(patient="P", candidate="a", net_affinity=None, net_affinity_rank=None)]
+        self.assertEqual(vb._binding_strength_pct(none), {("P", "a"): None})
+
+    def test_a_rank_pool_is_percentiled_within_itself(self):
+        rows = [OrderedDict(patient="P", candidate="a", net_affinity=None, net_affinity_rank=0.2),
+                OrderedDict(patient="P", candidate="b", net_affinity=None, net_affinity_rank=1.8),
+                OrderedDict(patient="P", candidate="c", net_affinity=None, net_affinity_rank=1.8)]
+        got = vb._binding_strength_pct(rows)
+        self.assertEqual(got, self.counted(rows))
+        # The strongest of three: two are weaker, and it ties with itself, so (2 + 0.5) / 3.
+        self.assertAlmostEqual(got[("P", "a")], 2.5 / 3)
+        self.assertEqual(max(got.values()), got[("P", "a")])    # and nothing in the pool reads stronger
+        self.assertEqual(got[("P", "b")], got[("P", "c")])     # a tie is a tie
+
+
 class SharedModelVersion(unittest.TestCase):
     def test_shared_model_is_version_2_global_over_shared_inputs(self):
         m = vb.fit_shared_model(vb.synthetic_fixture(), source="SYNTH")

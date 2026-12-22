@@ -50,8 +50,8 @@ class RecordScorecardTests(unittest.TestCase):
     def test_a_changed_value_is_counted_as_a_defect(self):
         real = studio.describe
 
-        def tampered(case):
-            data = real(case)
+        def tampered(case, **kw):
+            data = real(case, **kw)
             for row in data["rows"]:
                 if row["binding_nm"] is not None:
                     row["binding_nm"] = round(row["binding_nm"] + 0.1, 3)
@@ -64,8 +64,8 @@ class RecordScorecardTests(unittest.TestCase):
     def test_a_blank_shown_as_a_negative_is_counted_as_a_defect(self):
         real = studio.describe
 
-        def tampered(case):
-            data = real(case)
+        def tampered(case, **kw):
+            data = real(case, **kw)
             for row in data["rows"]:
                 unknown = row["evidence"]["by_state"]["unknown"]
                 moved = [e for e in unknown if e["key"] == "expressed"]
@@ -82,8 +82,8 @@ class RecordScorecardTests(unittest.TestCase):
     def test_an_order_that_ignores_the_file_on_ties_is_counted_as_a_defect(self):
         real = studio.describe
 
-        def tampered(case):
-            data = real(case)
+        def tampered(case, **kw):
+            data = real(case, **kw)
             data["ordering"]["starting_set"] = list(reversed(data["ordering"]["starting_set"]))
             return data
         with patch.object(studio, "describe", tampered):
@@ -93,8 +93,8 @@ class RecordScorecardTests(unittest.TestCase):
     def test_a_dropped_target_is_counted_as_a_silent_omission(self):
         real = studio.describe
 
-        def tampered(case):
-            data = real(case)
+        def tampered(case, **kw):
+            data = real(case, **kw)
             if len(data["rows"]) > 5:
                 data["rows"].pop()
             return data

@@ -160,7 +160,24 @@ async function stop(){
     await act('run');await p.locator('#error').waitFor();assert.match(await p.innerText('#error'),/patient/);
     await act('removeFile');
     const [file]=await Promise.all([p.waitForEvent('download'),act('template')]);
-    await upload(fs.readFileSync(await file.path()));
+    const blank=fs.readFileSync(await file.path(),'utf8');
+    // The template ships sample rows under the example codes. A researcher is told to replace them, so
+    // uploading it unchanged is refused: the sample rows must never open as somebody's own research.
+    // The refusal is answered in Case details, so that block has to be on screen with the question in it.
+    await upload(blank);
+    await act('run');await p.locator('#error').waitFor();
+    assert.match(await p.innerText('#error'),/example codes \(SYNTHETIC-T01/);
+    assert.equal(await p.locator('#synthetic').isVisible(),true,'the origin question must be on screen');
+    // Replacing the sample codes with the researcher's own is the other remedy the refusal names, and it
+    // opens the case as research records. This is the path a filled-in template actually takes.
+    await act('removeFile');
+    await upload(blank.replace(/SYNTHETIC-T0/g,'CR04').replace(/DEMO07/g,'CR04P'));
+    await act('run');await p.locator('.trow').first().waitFor();
+    assert.doesNotMatch(await p.innerText('#case .hrow'),/Synthetic/,'own records are not badged as synthetic');
+    await byName('New case');
+    // The same file, opened as the example it is, keeps the sample rows apart from research.
+    await upload(blank);
+    await act('options');await p.locator('#synthetic').check();
     await act('run');await byName('View SYNTHETIC-T01 evidence');
     assert.match(await p.innerText('#content'),/blinded/);
     await p.locator('#content .assay').filter({hasText:'Tumor recognition'}).locator('summary').click();

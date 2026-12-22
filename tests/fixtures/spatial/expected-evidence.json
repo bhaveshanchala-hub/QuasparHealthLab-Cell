@@ -1,0 +1,254 @@
+{
+  "gene_expressed": [
+    {
+      "specimen": "SYNTH-S01",
+      "baseline": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C06",
+          "SYNTHETIC-C02"
+        ],
+        "unresolved": []
+      },
+      "draft": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C06",
+          "SYNTHETIC-C02",
+          "SYNTHETIC-C08"
+        ],
+        "unresolved": []
+      }
+    },
+    {
+      "specimen": "SYNTH-S02",
+      "baseline": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C06",
+          "SYNTHETIC-C02",
+          "SYNTHETIC-C19"
+        ],
+        "unresolved": []
+      },
+      "draft": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C06",
+          "SYNTHETIC-C02",
+          "SYNTHETIC-C08"
+        ],
+        "unresolved": []
+      }
+    },
+    {
+      "specimen": "SYNTH-S03",
+      "baseline": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C02",
+          "SYNTHETIC-C19"
+        ],
+        "unresolved": []
+      },
+      "draft": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C02"
+        ],
+        "unresolved": []
+      }
+    },
+    {
+      "specimen": "SYNTH-S04",
+      "baseline": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C06",
+          "SYNTHETIC-C02"
+        ],
+        "unresolved": []
+      },
+      "draft": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C06",
+          "SYNTHETIC-C02",
+          "SYNTHETIC-C08"
+        ],
+        "unresolved": []
+      }
+    }
+  ],
+  "displayed": [
+    {
+      "specimen": "SYNTH-S01",
+      "baseline": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C06",
+          "SYNTHETIC-C02"
+        ],
+        "unresolved": []
+      },
+      "draft": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C06",
+          "SYNTHETIC-C02",
+          "SYNTHETIC-C08"
+        ],
+        "unresolved": []
+      }
+    },
+    {
+      "specimen": "SYNTH-S02",
+      "baseline": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C02",
+          "SYNTHETIC-C19"
+        ],
+        "unresolved": []
+      },
+      "draft": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C02",
+          "SYNTHETIC-C08"
+        ],
+        "unresolved": []
+      }
+    },
+    {
+      "specimen": "SYNTH-S03",
+      "baseline": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C19"
+        ],
+        "unresolved": [
+          {
+            "target": "SYNTHETIC-C02",
+            "state": "blank"
+          }
+        ]
+      },
+      "draft": {
+        "status": "open",
+        "positives": [],
+        "unresolved": [
+          {
+            "target": "SYNTHETIC-C02",
+            "state": "blank"
+          }
+        ]
+      }
+    },
+    {
+      "specimen": "SYNTH-S04",
+      "baseline": {
+        "status": "no",
+        "positives": [],
+        "unresolved": []
+      },
+      "draft": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C08"
+        ],
+        "unresolved": []
+      }
+    }
+  ],
+  "peptide_ifn_gamma": [
+    {
+      "specimen": "SYNTH-S01",
+      "baseline": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C02"
+        ],
+        "unresolved": []
+      },
+      "draft": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C02"
+        ],
+        "unresolved": []
+      }
+    },
+    {
+      "specimen": "SYNTH-S02",
+      "baseline": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C02"
+        ],
+        "unresolved": [
+          {
+            "target": "SYNTHETIC-C06",
+            "state": "blank"
+          }
+        ]
+      },
+      "draft": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C02"
+        ],
+        "unresolved": [
+          {
+            "target": "SYNTHETIC-C06",
+            "state": "blank"
+          },
+          {
+            "target": "SYNTHETIC-C08",
+            "state": "blank"
+          }
+        ]
+      }
+    },
+    {
+      "specimen": "SYNTH-S03",
+      "baseline": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C19"
+        ],
+        "unresolved": [
+          {
+            "target": "SYNTHETIC-C02",
+            "state": "blank"
+          }
+        ]
+      },
+      "draft": {
+        "status": "open",
+        "positives": [],
+        "unresolved": [
+          {
+            "target": "SYNTHETIC-C02",
+            "state": "blank"
+          }
+        ]
+      }
+    },
+    {
+      "specimen": "SYNTH-S04",
+      "baseline": {
+        "status": "no",
+        "positives": [],
+        "unresolved": []
+      },
+      "draft": {
+        "status": "yes",
+        "positives": [
+          "SYNTHETIC-C08"
+        ],
+        "unresolved": []
+      }
+    }
+  ]
+}

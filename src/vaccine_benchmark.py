@@ -37,6 +37,7 @@ Binding is %Rank on the external path and nM on the development path -- the two 
 Research-use only. Nothing here is a treatment recommendation.
 """
 import argparse
+import bisect
 import inspect
 import json
 import math
@@ -895,11 +896,22 @@ def _binding_strength_pct(cands):
                 strengths.append(None)
         known = sorted(s for s in strengths if s is not None)
         n = len(known)
+        # How many of the pool are weaker, and how many tie, read off the sorted list by bisection rather
+        # than by counting it once per candidate. On a sorted list bisect_left is exactly the number of
+        # entries strictly below s and bisect_right the number at or below it, so the percentile is the
+        # same number as the count; counting every candidate against every other is quadratic, which a
+        # case of a thousand targets feels. A non-comparable value (a NaN) would make the sort itself
+        # meaningless, so those pools keep the plain counting.
+        usable = not any(k != k for k in known)
         for c, s in zip(cs, strengths):
             if s is None:
                 out[(c["patient"], c["candidate"])] = None
             elif n <= 1:
                 out[(c["patient"], c["candidate"])] = 0.5
+            elif usable and s == s:
+                lo = bisect.bisect_left(known, s)
+                eq = bisect.bisect_right(known, s) - lo
+                out[(c["patient"], c["candidate"])] = (lo + 0.5 * eq) / n
             else:
                 lo = sum(1 for k in known if k < s)
                 eq = sum(1 for k in known if k == s)

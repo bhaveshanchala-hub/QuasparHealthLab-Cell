@@ -1,0 +1,4 @@
+patient,specimen,lesion,time_point,frame,coordinate_system,unit,x,y,z,mask_sha256,location_kind
+SYNTH-201,SYNTH-S01,L01,T0,SYNTH-F01,RAS,mm,-12.75,10.3125,7.875,585b932ead86f9836c7aade9213fa1e2e7e5e57b2b6bf1a1ab49be090b505c5b,synthetic_landmark
+SYNTH-201,SYNTH-S02,L01,T0,SYNTH-F01,RAS,mm,10.5,11.25,5.625,585b932ead86f9836c7aade9213fa1e2e7e5e57b2b6bf1a1ab49be090b505c5b,synthetic_landmark
+SYNTH-201,SYNTH-S03,L01,T0,SYNTH-F01,RAS,mm,-9.0,-9.375,10.125,585b932ead86f9836c7aade9213fa1e2e7e5e57b2b6bf1a1ab49be090b505c5b,synthetic_landmark

@@ -7,7 +7,9 @@ laboratory already approves, running on hardware the laboratory already controls
 researcher who has FASTQ or BAM/CRAM can reach the same reviewed shortlist without Studio pretending
 to have done the computation.
 
-Nothing here is built. It is a proposal with a gate in front of it.
+The half of stage one that needs no generator is now built, and is described under
+[What is shipped now](#what-is-shipped-now-the-handoff-without-the-run). Everything that would have
+Helios *start* a run is still a proposal with a gate in front of it.
 
 ## Five separate capabilities
 
@@ -50,6 +52,57 @@ pinned pVACseq installation, or the equivalent their institution has approved.
 **What it does not do.** It does not choose the tool, tune its parameters, re-rank its output or
 claim its results. If the generator fails, the case does not open and the researcher gets the
 generator's own error, not an interpretation of it.
+
+## What is shipped now: the handoff without the run
+
+Stage one has two halves. One of them needs an approved generator on this machine; the other needs
+nothing Helios cannot see, and it is the half a researcher without a candidate report actually hits.
+That half is built, in `src/candidate_handoff.py`, and it is what the local workspace offers.
+
+**The two entry paths are named, not discovered.** On the confirm step, Helios states which of them
+these files are on and what the other one would need:
+
+| Path | Files | What opens |
+|---|---|---|
+| A candidate report | paired somatic VCF + tumour RNA table + `all_epitopes.tsv` | a candidate review |
+| No candidate report yet | paired somatic VCF + tumour RNA table | a review of the variants and the tumour RNA, with no candidates |
+
+**The review is held, so the case is not set up twice.** A variants-and-RNA review leaves a
+*reviewed context* in the tab: the manifest the researcher confirmed, the SHA-256 of the two files
+it was confirmed against, the counts, and the export that is missing. It holds **no file contents**
+and is not a case — there is nothing to shortlist yet. It is listed on the home screen, saved into
+the project file and restored from it, and it is dropped the moment its case opens.
+
+**The job manifest is coded and local.** "Export a job for your lab" writes a JSON file the
+laboratory's own generator can be pointed at: the codes, the confirmed build, the confirmed alleles,
+the expected binding units, the fields this profile reads, both input fingerprints, the ten fields
+the run must declare, and a statement that Helios ran nothing. It names no path on this machine,
+carries no file contents and is written in the browser.
+
+**The returned report is checked before anything opens.** The preflight answers, in order: are the
+two reviewed inputs the same bytes; is a readable report present; do its alleles agree with the
+confirmed ones. A file that moved is named and refused — the review is untouched. The checks about
+the *files* and the checks about the *declared run* are reported apart (`files_ready` against
+`ready`), because a wrong declaration is corrected where it is asked and must not read as a file to
+choose again.
+
+**A run record is all or nothing.** The ten fields of `RUN_FIELDS` are each required, `ran_offline`
+has to be an explicit yes, and a partial declaration is refused rather than stored, because an
+incomplete declaration reads as provenance. A report with no run record at all opens, and the case
+says no run was declared. A declared run is carried into the ledger beside the case, with the
+sentence that Helios did not run the tool, did not choose its parameters and does not re-rank its
+output.
+
+**Generation itself is unavailable, and says why.** `generation_status()` is one place that answers
+"can Helios generate the report?" with no, the reason, and the five requirements — an approved tool,
+required annotations and references, pinned versions, authorization, verified offline execution —
+each marked unverified with what cannot be established from a browser. None of them can be
+established from a file a researcher dropped, which is why this is unavailable rather than merely
+unimplemented. The browser workspace runs under `connect-src 'none'`: it cannot reach a predictor,
+and must not gain a way to. Raw reads stay unsupported by name.
+
+Tested by `tests/test_candidate_handoff.py` and, in a real browser, by
+`tests/browser_candidate_handoff.cjs`.
 
 ## Stage two: paired FASTQ or BAM/CRAM — gated, not scheduled
 

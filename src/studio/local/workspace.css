@@ -78,3 +78,54 @@ dialog.wide{width:min(860px,96vw)}
 .issues.cols4>div{grid-template-columns:minmax(90px,1fr) minmax(90px,1.2fr) 74px minmax(0,2fr)}
 /* Row, position, change, tumour reads, matched-normal reads — a variants and RNA review with no candidates. */
 .issues.cols5>div{grid-template-columns:54px minmax(90px,1fr) minmax(70px,.8fr) minmax(90px,1.1fr) minmax(90px,1.1fr)}
+
+/* ---- The comparison: one primary action on the first screen, then three targets side by side ---- */
+.compareBar{border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin:0 0 14px;background:var(--bg)}
+.compareBar strong{font-size:14.5px}
+.compareBar p.small{margin:3px 0 0;max-width:62ch}
+.compareBar .hrow{gap:14px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.idLine{display:flex;align-items:center;gap:6px;margin:4px 0 0;min-width:0}
+.idLine code{background:var(--bg);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere;min-width:0}
+/* Three distinct targets, or as many as the shortlist names. The grid never collapses two targets into
+   one column: an empty slot keeps its place and says why it is empty. */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.three.one{grid-template-columns:minmax(0,1fr);max-width:520px}
+.targetCard{border:1px solid var(--line);border-radius:14px;padding:14px 15px;min-width:0}
+.targetCard.empty{border-style:dashed;background:var(--bg)}
+.targetCard .cardHead{margin-bottom:10px}
+.targetCard h3{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
+.targetCard h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.targetCard p.small{margin:4px 0 0}
+.targetCard p.warn{background:none;color:#8e6114;display:flex;gap:6px;align-items:flex-start}
+.targetCard p.warn svg{flex:none;margin-top:2px}
+.slotNo{margin:0;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.predRow{border-top:1px solid var(--line);padding:9px 0 2px;min-width:0}
+.predRow .hrow{gap:8px}
+.predRow strong{font-size:13.5px}
+/* One reading: what it is, the value with its unit, and where it was read. A reading the files did not
+   carry is drawn as absent and reads "not reported in these files" — never as a zero or a negative. */
+.readRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:6px 0;border-top:1px solid #f1f0f5;font-size:13px;min-width:0}
+.readRow>span{color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.readRow>b{text-align:right;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.readRow>small,.readRow>.src{grid-column:1/-1;color:var(--faint);font-size:11.5px;overflow-wrap:anywhere}
+.readRow.absent>b{font-weight:400;color:var(--faint);font-style:italic}
+.readRow.yes>b{color:var(--green)}
+.readRow.warn{background:none}.readRow.warn>b{color:#8e6114}
+.notMeasured .readRow{border-top:1px dashed #f1f0f5}
+.swapPick{margin:10px 0}
+.swapPick .hrow{padding:8px 0;border-top:1px solid var(--line)}
+@media(max-width:900px){.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .compareBar .hrow{align-items:flex-start}
+ .compareBar .spacer{display:none}
+ .compareBar .btn{width:100%;justify-content:center}
+ /* On a phone a value sits under its label rather than being squeezed beside it. */
+ .readRow{grid-template-columns:minmax(0,1fr)}.readRow>b{text-align:left}
+}
+/* The entry paths and the preflight checks: a plain list, marked, not a row of coloured pills. */
+.gaps li.ok,.gaps li.bad{background:none;padding:0}
+.gaps li.ok{color:var(--green)}
+.gaps li.bad{color:#8e6114}
+.gaps li.ok strong,.gaps li.bad strong{color:inherit}
+.gaps li.ok .small,.gaps li.bad .small{color:var(--muted)}

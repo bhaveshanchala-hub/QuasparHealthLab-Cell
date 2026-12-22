@@ -16,9 +16,15 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 
+import candidate_handoff as handoff
+import candidate_review as review
+import candidate_validation as validation
 import processed_intake as processed
 import qhl_studio as studio
 import sample_map as smap
+import spatial_case as spatial
+import spatial_review as spatial_store
+import spatial_volume as sv
 import studio_drafts
 import studio_intake as intake
 import vaccine_case as vc
@@ -63,6 +69,29 @@ def _write(path, obj):
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(json.dumps(obj), encoding="utf-8")
     tmp.replace(path)
+
+
+def ledger_targets(ledger):
+    """Candidate id -> the mutation that row belongs to, read from a reconciliation record.
+
+    A mutation predicted on two transcripts or two HLAs is two candidate rows of one target: the tumour
+    measurements behind them are one set of measurements of one variant. The comparison screen already
+    reads the record that way, and the draft has to start from the same reading, or three draft slots
+    can cover two targets. The grouping rule is ``candidate_review.target_key`` - one definition, used
+    by the comparison and by the order.
+
+    A candidate table opened without a reconciliation record carries no variant coordinates, so it gets
+    no mapping and every row is its own target, which is what the simple CSV path has always reported.
+    """
+    if not isinstance(ledger, dict):
+        return {}
+    out = {}
+    for row in ledger.get("candidates") or []:
+        try:
+            out[row["candidate_id"]] = review.target_label(review.target_key(row))
+        except (KeyError, TypeError):
+            continue
+    return out
 
 
 class Shelf:
@@ -124,9 +153,51 @@ class Shelf:
         return self.case(key)[0]
 
 
+class Pending:
+    """The reviewed contexts waiting for a candidate report, by key.
+
+    A context is what a variants-and-RNA review leaves behind: the confirmed manifest, the
+    fingerprints of the two files it was confirmed against, and what is missing. No file contents and
+    no candidates — there are none. One context per coded specimen, replaced when that specimen is
+    reviewed again, and gone the moment its report is added or the researcher drops it.
+    """
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+
+    def _path(self, key):
+        if not isinstance(key, str) or not re.fullmatch(r"await-[0-9a-f]{16}", key):
+            raise Refused("That is not a reviewed context in this workspace.")
+        return self.root / (key + ".json")
+
+    def get(self, key):
+        path = self._path(key)
+        if not path.exists():
+            raise Refused("That reviewed context is not in this workspace. It may have been opened as "
+                          "a case already, or the workspace may have been cleared.")
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
+
+    def put(self, record):
+        _write(self._path(record["key"]), record)
+        return record
+
+    def drop(self, key):
+        path = self._path(key)
+        if path.exists():
+            path.unlink()
+        return {"removed": True}
+
+    def list(self):
+        out = [json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
+               for p in sorted(self.root.glob("await-*.json"))]
+        return sorted(out, key=lambda r: r["created"])
+
+
 class Kernel:
     def __init__(self, root):
         self.root = Path(root)
+        self._files = None
         self.reset()
 
     def reset(self):
@@ -135,7 +206,14 @@ class Kernel:
             shutil.rmtree(self.root)
         self.root.mkdir(parents=True)
         self.shelf = Shelf(self.root / "cases")
+        self.pending = Pending(self.root / "pending")
         self.maps = smap.SampleMapStore(self.root / "sample-maps", data=smap.RESEARCH)
+        # Imaging is held in memory only, so clearing the workspace drops it with everything else. The
+        # store is replaced rather than emptied, and the old one's voxels go with it.
+        if getattr(self, "spatial", None) is not None:
+            self.spatial.close()
+        self.spatial = spatial_store.SpatialStore()
+        self.awaiting_spatial = []
         self._views = OrderedDict()
         return {"cleared": True}
 
@@ -155,7 +233,7 @@ class Kernel:
         spot = (key, n)
         held = self._views.get(spot)
         if held is None:
-            held = studio_drafts.present(studio.describe(case))
+            held = studio_drafts.present(studio.describe(case, targets=self._targets(key, n)))
             held.pop("drafts", None)
             self._views[spot] = held
             while len(self._views) > VIEW_MEMORY:
@@ -167,26 +245,54 @@ class Kernel:
         data["drafts"] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
         return case, entry, n, data
 
+    def _targets(self, key, n):
+        """Which mutation each candidate row of this revision belongs to, or none.
+
+        A record whose digest no longer matches is not read here; the review surface refuses it in its
+        own words, and the draft falls back to one target per row rather than to a drifted reading.
+        """
+        try:
+            held = self.case_ledger(key, n)
+        except Refused:
+            return {}
+        return ledger_targets(held.get("ledger"))
+
     def _forget_views(self, key):
         for spot in [s for s in self._views if s[0] == key]:
             del self._views[spot]
 
     # ------------------------------------------------------------------------------------- one door
-    def handle(self, method, path, payload=None):
+    def handle(self, method, path, payload=None, files=None):
         """(status, body) for one request, in the shape the local desktop server answers with."""
+        self._files = files
         try:
             return 200, self._route(method, path.split("?")[0], path.partition("?")[2], payload)
         except Refused as error:
             return 409, dict({"error": str(error)}, **error.extra)
-        except (vc.CaseError, smap.MapError) as error:
+        except (vc.CaseError, smap.MapError, validation.Refused) as error:
+            return 409, {"error": str(error)}
+        except (spatial.SpatialRefused, sv.SpatialError) as error:
+            # A refused scan says why in a sentence about the file's own geometry or identity. It never
+            # repeats a voxel, a header field, a file name chosen by the researcher or a case identifier
+            # that was not already in the request.
             return 409, {"error": str(error)}
         except Exception:
             # No detail: a parser message could repeat part of a file.
             return 400, {"error": "Could not read the request."}
+        finally:
+            # The bytes of a chosen file are not kept between requests.
+            self._files = None
 
-    def call(self, text):
+    def call(self, text, files=None):
+        """One request as text in, one reply as text out.
+
+        ``files`` is the binary side channel: the raw bytes of files a researcher chose, handed over
+        without being turned into text first. Imaging is far too large for JSON and would be damaged by
+        a text round trip, so it travels beside the request and never through it.
+        """
         request = json.loads(text)
-        status, body = self.handle(request.get("method", "GET"), request["path"], request.get("body"))
+        status, body = self.handle(request.get("method", "GET"), request["path"], request.get("body"),
+                                   files=files)
         return json.dumps({"status": status, "body": body}, default=str)
 
     def _route(self, method, path, query, payload):
@@ -195,6 +301,8 @@ class Kernel:
             return self._cases(method, parts[2:], query, payload)
         if parts[:2] == ["api", "sample-map"]:
             return self._sample_map(method, parts[2:], payload)
+        if parts[:2] == ["api", "spatial"]:
+            return self._spatial(method, parts[2:], payload)
         if parts[:2] == ["api", "project"] and method == "POST":
             if parts[2:] == ["save"]:
                 return self.save_project()
@@ -211,18 +319,36 @@ class Kernel:
                 return {"cases": self.shelf.list()}
             if parts == ["templates"]:
                 return intake.templates()
+            if parts == ["entry-paths"]:
+                return self.entry_paths()
+            if parts == ["pending"]:
+                return {"handoff": handoff.HANDOFF, "pending": self.pending.list()}
             if len(parts) == 2 and parts[1] == "studio":
                 found = re.fullmatch(r"rev=(\d+)", query or "")
                 return self.load(parts[0], int(found.group(1)) if found else None)
             if len(parts) == 2 and parts[1] == "ledger":
                 found = re.fullmatch(r"rev=(\d+)", query or "")
                 return self.case_ledger(parts[0], int(found.group(1)) if found else None)
+            if len(parts) == 2 and parts[1] == "assessment":
+                found = re.fullmatch(r"rev=(\d+)", query or "")
+                return self.assessment(parts[0], int(found.group(1)) if found else None)
+            if len(parts) == 2 and parts[1] == "validation":
+                found = re.fullmatch(r"rev=(\d+)", query or "")
+                return self.validation_state(parts[0], int(found.group(1)) if found else None)
             raise Refused("Not found")
         if not isinstance(payload, dict):
             raise Refused("Expected a request object.")
         # Keys the workspace sets for itself when it reopens a saved project - the import time, and the
         # origin a project recorded. A request from the page never carries them.
         payload = {k: v for k, v in payload.items() if not k.startswith("_")}
+        if len(parts) == 2 and parts[1] == "compare":
+            return self.compare_targets(parts[0], payload)
+        if len(parts) == 2 and parts[1] == "swap":
+            return self.swap_target(parts[0], payload)
+        if len(parts) == 2 and parts[1] == "validation-lock":
+            return self.validation_lock(parts[0], payload)
+        if len(parts) == 2 and parts[1] == "validation-outcomes":
+            return self.validation_outcomes(parts[0], payload)
         if parts == ["inspect"]:
             return self.inspect(payload)
         if parts == ["studio-import"]:
@@ -231,6 +357,16 @@ class Kernel:
             return self.processed_inspect(payload)
         if parts == ["processed-import"]:
             return self.processed_import(payload)
+        if len(parts) == 3 and parts[0] == "pending":
+            key, action = parts[1], parts[2]
+            if action == "job":
+                return self.context_job(key)
+            if action == "preflight":
+                return self.context_preflight(key, payload)
+            if action == "report":
+                return self.context_report(key, payload)
+            if action == "remove":
+                return self.pending.drop(key)
         if parts == ["open-demo"]:
             raise Refused("The fictional sample opens in its own tour, apart from your records.")
         if len(parts) == 2:
@@ -333,15 +469,25 @@ class Kernel:
             # No candidates exist, so no case is opened and none are invented: a case is a reviewed
             # candidate shortlist, and there is nothing here to shortlist. What was read is still
             # worth reading, so the variants, the tumour RNA, the counts and the missing input come
-            # back as a review the page can show. Nothing is stored and no revision is created.
-            return OrderedDict([("review", self._variants_and_rna(result, roles))])
+            # back as a review the page can show. No case is opened and no revision is created.
+            #
+            # What is kept is the reviewed context: the confirmed answers and the fingerprints of the
+            # two files they were confirmed against, so the researcher can add the report to this same
+            # context later instead of setting the case up again. It holds no file contents and no
+            # candidates, because there are none.
+            names = OrderedDict((r, n) for r, n in sorted(roles.items()))
+            context = self.pending.put(handoff.context_record(result, names, _now()))
+            return OrderedDict([("review", self._variants_and_rna(result, roles)),
+                                ("context", context),
+                                ("generation", handoff.generation_status())])
         reviewed = result["manifest"]
         return self.import_case({
             "files": [{"name": "candidates.csv", "text": table["text"]}],
             "patient": reviewed["patient"], "specimen": reviewed["specimen"],
             "title": payload.get("title"), "tumour_type": reviewed["diagnosis"] or "",
             "data_origin": reviewed["data_origin"], "revise": payload.get("revise"),
-        }, ledger=OrderedDict([("profile", result["profile"]), ("manifest", reviewed),
+        }, ledger=OrderedDict([("profile", result["profile"]), ("rules", result["rules"]),
+                               ("manifest", reviewed),
                                ("file_sha256", result["file_sha256"]),
                                ("file_names", OrderedDict((r, n) for r, n in sorted(roles.items()))),
                                ("candidates", result["candidates"]), ("variants", result["variants"]),
@@ -363,6 +509,7 @@ class Kernel:
         report = result["inputs"][processed.EPITOPES]
         return OrderedDict([
             ("profile", result["profile"]),
+            ("rules", result["rules"]),
             ("review_kind", result["review_kind"]),
             ("stored", False),
             ("manifest", result["manifest"]),
@@ -380,6 +527,109 @@ class Kernel:
             ("needed_export", report.get("needed_export") or
              "a pVACseq all_epitopes.tsv whose rows this profile can read"),
         ])
+
+    # ----------------------------------------- the two entry paths, and the wait for a report
+    def entry_paths(self):
+        """The two ways into a review, said out loud, with what this workspace is holding right now."""
+        return OrderedDict([
+            ("handoff", handoff.HANDOFF),
+            ("profile", processed.PROFILE),
+            ("paths", [OrderedDict([(k, list(v) if isinstance(v, tuple) else v) for k, v in path.items()])
+                       for path in handoff.ENTRY_PATHS]),
+            ("roles", OrderedDict((r, t) for r, t in processed.ROLE_TITLES.items()
+                                  if r != processed.MANIFEST)),
+            ("generation", handoff.generation_status()),
+            ("pending", self.pending.list()),
+        ])
+
+    def context_job(self, key):
+        """The coded job manifest for one reviewed context, as a file the researcher downloads."""
+        context = self.pending.get(key)
+        body = handoff.job_manifest(context, _now())
+        text = json.dumps(body, indent=1)
+        return OrderedDict([
+            ("filename", f"Helios-candidate-job-{context['specimen']}.json"),
+            ("mime", "application/json"), ("text", text),
+            ("sha256", hashlib.sha256(text.encode("utf-8")).hexdigest()),
+            ("job", body), ("generation", handoff.generation_status()),
+        ])
+
+    def _preflight(self, key, payload):
+        context = self.pending.get(key)
+        try:
+            checked = handoff.preflight(context, self._dropped(payload), payload.get("run"))
+        except processed.ProfileError as problem:
+            raise Refused(str(problem), profile=processed.PROFILE) from None
+        return context, checked
+
+    def context_preflight(self, key, payload):
+        """Whether the files in hand belong to this reviewed context. Nothing is opened or stored."""
+        context, checked = self._preflight(key, payload)
+        out = OrderedDict(checked)
+        out["patient"], out["specimen"] = context["patient"], context["specimen"]
+        out["needed_export"] = context["needed_export"]
+        return out
+
+    def context_report(self, key, payload):
+        """Add a candidate report to a reviewed context, and open the case it completes.
+
+        The manifest is not asked for again: it is the one that was confirmed, read back from the
+        context. Nothing else is taken on trust. The two earlier files have to be the same bytes the
+        context was reviewed from, and the report goes through the same profile as any other import,
+        so a disagreeing identifier, build or allele is refused here exactly as it would be there.
+        """
+        context, checked = self._preflight(key, payload)
+        if not checked["ready"]:
+            raise Refused("This report was not added. " + " ".join(
+                c["text"] for c in checked["checks"] if not c["ok"]), checks=checked["checks"],
+                context=context["key"])
+        dropped = dict(self._dropped(payload))
+        by_role = {role: dropped[name] for role, name in checked["roles"].items()}
+        try:
+            result = processed.reconcile(by_role, manifest=context["manifest"])
+            table = processed.studio_table(result)
+        except processed.ProfileError as problem:
+            raise Refused(str(problem), profile=processed.PROFILE) from None
+        if not result["candidates"]:
+            # The report was readable and belongs to this context, and still yielded no candidate this
+            # profile can read. The context is kept as it was: nothing is opened and nothing invented.
+            raise Refused("No candidate row in this report could be read into this case, so no case was "
+                          "opened and the review you had is unchanged. " + " ".join(
+                              i["message"] for i in result["issues"][:2] if isinstance(i, dict)
+                              and i.get("message")), profile=processed.PROFILE, context=context["key"])
+        reviewed = result["manifest"]
+        opened = self.import_case({
+            "files": [{"name": "candidates.csv", "text": table["text"]}],
+            "patient": reviewed["patient"], "specimen": reviewed["specimen"],
+            "title": payload.get("title") or context.get("title"),
+            "tumour_type": reviewed["diagnosis"] or "",
+            "data_origin": reviewed["data_origin"], "revise": payload.get("revise"),
+        }, ledger=OrderedDict([("profile", result["profile"]), ("rules", result["rules"]),
+                               ("manifest", reviewed),
+                               ("file_sha256", result["file_sha256"]),
+                               ("file_names", OrderedDict((r, n) for r, n
+                                                          in sorted(checked["roles"].items()))),
+                               # Where this case came from: a review that was held, the report that
+                               # completed it, and what the researcher declared about the run that
+                               # produced the report. Helios ran none of it.
+                               ("from_context", OrderedDict([
+                                   ("handoff", handoff.HANDOFF), ("context", context["key"]),
+                                   ("reviewed", context["created"]),
+                                   ("inputs_unchanged", list(context["file_sha256"])),
+                                   ("checks", checked["checks"])])),
+                               ("run", checked["run"]),
+                               ("candidates", result["candidates"]), ("variants", result["variants"]),
+                               ("genes", result["genes"]),
+                               ("unlinked_variant_rows", result["unlinked_variant_rows"]),
+                               ("unlinked_gene_rows", result["unlinked_gene_rows"]),
+                               ("counts", result["counts"]), ("inputs", result["inputs"]),
+                               ("issues", result["issues"]), ("more_issues", result["more_issues"]),
+                               ("omitted_from_table", table["omitted"])]))
+        # The wait is over, so the context goes: it exists only to let a report join a review later.
+        self.pending.drop(key)
+        opened["from_context"] = context["key"]
+        opened["run_declared"] = checked["run"] is not None
+        return opened
 
     def case_ledger(self, key, n=None):
         """The reconciliation record of one revision, verified against the digest stored with it.
@@ -404,8 +654,57 @@ class Kernel:
         if held and held != found:
             raise Refused("The reconciliation record of this revision does not match the digest saved with "
                           "it. It is not shown. Open the files again to rebuild the case.")
+        # An earlier revision is never rewritten, so a revision read under earlier rules keeps the
+        # reading it was given. What the workspace can do is say so, and name the rows to re-check.
         return OrderedDict([("key", key), ("revision", n), ("profile", revision.get("profile")),
-                            ("ledger_sha256", found), ("ledger", ledger)])
+                            ("ledger_sha256", found), ("ledger", ledger),
+                            ("revalidation", processed.ambiguity_risk(ledger))])
+
+    def _verified_ledger(self, key, payload):
+        """The reconciliation record of one revision, read back through the digest check.
+
+        The comparison is built from this record and nothing else, so a record that has drifted from
+        the digest stored with it is refused here exactly as it is refused on the review surface.
+        """
+        wanted = payload.get("revision")
+        if wanted is not None and type(wanted) is not int:
+            raise Refused("A revision is a whole number.")
+        held = self.case_ledger(key, wanted)
+        if held["ledger"] is None:
+            raise Refused(held.get("why") or "This revision has no reconciliation record behind it.")
+        return held
+
+    def compare_targets(self, key, payload):
+        """Up to three distinct assay targets of one case, side by side."""
+        held = self._verified_ledger(key, payload)
+        wanted = payload.get("candidate_ids")
+        if wanted is None:
+            raise Refused("Comparing targets needs the candidate identifiers to compare.")
+        try:
+            out = review.compare(held["ledger"], wanted)
+        except processed.ProfileError as problem:
+            raise Refused(str(problem)) from None
+        out["key"], out["revision"] = key, held["revision"]
+        out["ledger_sha256"] = held["ledger_sha256"]
+        return out
+
+    def swap_target(self, key, payload):
+        """What a shortlist gains and loses by swapping one target for another."""
+        held = self._verified_ledger(key, payload)
+        for field in ("candidate_ids", "out", "in"):
+            if payload.get(field) is None:
+                raise Refused("A swap needs the shortlist, the target leaving and the one arriving.")
+        try:
+            out = review.swap(held["ledger"], payload["candidate_ids"], payload["out"], payload["in"])
+        except processed.ProfileError as problem:
+            raise Refused(str(problem)) from None
+        out["key"], out["revision"] = key, held["revision"]
+        # The two comparisons inside a swap are read from the same record, so they carry the same
+        # case and revision. They say so themselves rather than relying on the page to remember.
+        for side in ("before", "after"):
+            out[side]["key"], out[side]["revision"] = key, held["revision"]
+            out[side]["ledger_sha256"] = held["ledger_sha256"]
+        return out
 
     @staticmethod
     def _origin(payload):
@@ -415,6 +714,143 @@ class Kernel:
             return studio.declared_origin(payload) or RESEARCH
         except studio.CaseError as error:
             raise Refused(str(error)) from None
+
+    # ------------------------------------------------------- testing a shortlist in a laboratory
+    def _validation_paths(self, key, n):
+        case = self.shelf.case(key, n)[0]
+        return case, case.dir / "validation-manifest.json", case.dir / "validation-outcomes.json"
+
+    @staticmethod
+    def _read(path):
+        if not path.exists():
+            return None
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
+
+    def validation_state(self, key, n=None):
+        """Where this revision stands between a locked shortlist and a measured answer.
+
+        Four states, and the page can tell them apart: nothing recorded, a shortlist recorded but not
+        frozen, frozen with a manifest exported and no outcomes yet, and outcomes read back. The score
+        appears only in the last one, because there is nothing to score before it.
+        """
+        entry = self.shelf.entry(key)
+        n = len(entry["revisions"]) if n is None else n
+        case, manifest_path, outcomes_path = self._validation_paths(key, n)
+        manifest = self._read(manifest_path)
+        accepted = self._read(outcomes_path) or []
+        latest = accepted[-1] if accepted else None
+        out = OrderedDict([
+            ("profile", validation.PROFILE), ("key", key), ("revision", n),
+            ("recorded", case.recorded_ranking()), ("frozen", case.ranking_frozen()),
+            ("frozen_inputs", case.frozen_inputs_status()),
+            ("manifest", manifest), ("template", validation.template(manifest) if manifest else None),
+            ("outcomes", latest),
+            ("versions", [OrderedDict([("version", a.get("version")), ("reason", a.get("reason")),
+                                       ("content_sha256", a.get("content_sha256"))]) for a in accepted]),
+            ("score", None),
+            ("induced_response", validation.induced_requirements()),
+            ("contribution", validation.CONTRIBUTION),
+        ])
+        if manifest and latest:
+            out["score"] = validation.score(manifest, latest)
+        return out
+
+    def validation_lock(self, key, payload):
+        """Freeze a shortlist and export its coded testing manifest and blinded outcome template.
+
+        The freeze is the case engine's own, not a second one: ``record_ranking`` and ``freeze_ranking``
+        write the same write-once lock the rest of Helios reads, so outcomes stay refused until it
+        exists and the digest of the design inputs is captured at that moment. The manifest carries
+        that digest, so the two files can be checked against each other afterwards.
+        """
+        held = self._verified_ledger(key, payload)
+        n = held["revision"]
+        case, manifest_path, outcomes_path = self._validation_paths(key, n)
+        chosen = payload.get("candidate_ids")
+        if not isinstance(chosen, list) or not chosen:
+            raise Refused("Choose the shortlist to lock before exporting a testing manifest.")
+        endpoint = payload.get("endpoint")
+        if endpoint is not None and (not isinstance(endpoint, str) or not endpoint.strip()):
+            raise Refused("An endpoint is the assay question the laboratory will answer.")
+        # Checked before anything is frozen: a freeze is write-once, so a shortlist this workspace
+        # cannot build a manifest for must be refused while there is still nothing to refuse.
+        validation.check(held["ledger"], chosen)
+        if not case.ranking_frozen():
+            case.record_ranking(chosen, note=payload.get("note") or None)
+            case.freeze_ranking(endpoint=endpoint or None)
+        lock = case.recorded_ranking()
+        if lock.get("case_ranking") != [str(c) for c in chosen]:
+            raise Refused("A shortlist is already frozen for this revision, and it is not this one. The "
+                          "frozen shortlist is the one that was tested; it is not replaced.")
+        ordering = self._described(key, n)[3].get("ordering") or {}
+        manifest = self._read(manifest_path)
+        if manifest is None:
+            given = payload.get("manifest")
+            # A workspace that was cleared, or a project reopened tomorrow, no longer holds the
+            # manifest - but the researcher does: it is a file they exported and kept, and the outcomes
+            # their laboratory filled in were collected against it. A kept manifest is re-attached here
+            # rather than rebuilt, so those outcomes still have the file they were written for. It is
+            # accepted only against the revision and the shortlist its own digests name.
+            manifest = (self._reattached(given, held, lock) if given is not None else
+                        validation.plan(held["ledger"], ordering, chosen, lock,
+                                        endpoint or (lock.get("evaluation_plan") or {}).get("endpoint"),
+                                        ledger_sha256=held["ledger_sha256"]))
+            _write(manifest_path, manifest)
+        return OrderedDict([("profile", validation.PROFILE), ("key", key), ("revision", n),
+                            ("lock", lock), ("manifest", manifest),
+                            ("template", validation.template(manifest)),
+                            ("outcomes_accepted", len(self._read(outcomes_path) or []))])
+
+    @staticmethod
+    def _reattached(given, held, lock):
+        """A testing manifest the researcher kept, checked against this revision and this freeze.
+
+        Three things have to agree before it is read again: it has to be a Helios manifest, its
+        reconciliation digest has to be this revision's, and its ranking digest has to be the one the
+        freeze here produced. Those digests are what make the file checkable rather than merely
+        plausible, and a file that fails any of them is not repaired.
+        """
+        if isinstance(given, str):
+            try:
+                given = json.loads(given, object_pairs_hook=OrderedDict)
+            except ValueError:
+                raise Refused("That is not a Helios testing manifest.") from None
+        if not isinstance(given, dict) or given.get("profile") != validation.PROFILE:
+            raise Refused("That is not a Helios testing manifest.")
+        if given.get("ledger_sha256") != held.get("ledger_sha256"):
+            raise Refused("That testing manifest was written for a different evidence revision. Outcomes "
+                          "are read against the revision their manifest came from.")
+        if given.get("ranking_sha256") != lock.get("ranking_sha256"):
+            raise Refused("That testing manifest was exported for a different locked shortlist, so the "
+                          "outcomes collected against it are not this comparison's.")
+        return given
+
+    def validation_outcomes(self, key, payload):
+        """Read a filled-in outcome template back, and score what it supports.
+
+        Every accepted set is kept: a correction does not overwrite the answer it corrects, and it needs
+        a reason of its own. Nothing read here is a prediction input, and nothing read here trains
+        anything.
+        """
+        entry = self.shelf.entry(key)
+        wanted = payload.get("revision")
+        if wanted is not None and type(wanted) is not int:
+            raise Refused("A revision is a whole number.")
+        n = len(entry["revisions"]) if wanted is None else wanted
+        case, manifest_path, outcomes_path = self._validation_paths(key, n)
+        manifest = self._read(manifest_path)
+        if manifest is None:
+            raise Refused("Lock a shortlist and export its testing manifest first. Outcomes are read "
+                          "against the manifest they were collected for.")
+        accepted = self._read(outcomes_path) or []
+        read = validation.read_outcomes(payload.get("text"), manifest, reason=payload.get("reason"),
+                                        previous=accepted[-1] if accepted else None)
+        if not read.get("unchanged"):
+            accepted.append(read)
+            _write(outcomes_path, accepted)
+        return OrderedDict([("profile", validation.PROFILE), ("key", key), ("revision", n),
+                            ("outcomes", read), ("score", validation.score(manifest, read)),
+                            ("versions", len(accepted))])
 
     @staticmethod
     def _declared(payload):
@@ -523,7 +959,8 @@ class Kernel:
             result = studio.ingest(vc.VaccineCaseStore(staged), {
                 "files": prepared["files"], "patient": patient, "specimen": specimen,
                 "tumour_type": payload.get("tumour_type"), "title": payload.get("title"),
-                "study_mode": "blinded", "_origin": origin})
+                "study_mode": "blinded", "_origin": origin,
+                "_targets": ledger_targets(ledger)})
             data = studio_drafts.present(result)
             meta = data["view"]["meta"]
             revision = OrderedDict([
@@ -564,8 +1001,44 @@ class Kernel:
             self._views.popitem(last=False)
         return self.load(key)
 
+    # Parts of a described revision that no screen reads, and that therefore do not travel to the page.
+    #
+    # The engine's reading of a revision carries the whole scientific assessment, the model-versus-binding
+    # comparison and the per-target evidence cards among it. The Studio screens read the case header, the
+    # table, the reconciliation questions, the Sample Map and the drafts; they never read these two. At a
+    # thousand targets they are about 2 MB of a 7.4 MB answer, and every byte is serialized by the engine,
+    # copied out of the worker and parsed again by the page before the first row appears.
+    #
+    # They are left out of the page's copy, never out of the engine's: `assessment` below returns them in
+    # full from the same held reading, the export carries them, and the payload says so in place of the
+    # part it does not send, so nothing is quietly missing.
+    PAGE_OMITS = ("shortlist", "coverage")
+    ASSESSMENT_NOTE = ("Not sent to the page: no screen reads it. Ask the engine for "
+                       "/api/vaccine-cases/<key>/assessment?rev=<n> to read it in full.")
+
+    def _for_the_page(self, data):
+        """The described revision as the page receives it, without the parts no screen reads."""
+        view = dict(data.get("view") or {})
+        left_out = [k for k in self.PAGE_OMITS if k in view]
+        for k in left_out:
+            view[k] = None
+        if left_out:
+            view["not_sent_to_the_page"] = OrderedDict([("parts", left_out),
+                                                        ("where", self.ASSESSMENT_NOTE)])
+        out = dict(data)
+        out["view"] = view
+        return out
+
+    def assessment(self, key, n=None):
+        """The parts of a revision the page does not carry: the shortlist comparison and the coverage."""
+        case, entry, n, data = self._described(key, n)
+        view = data.get("view") or {}
+        return OrderedDict([("key", key), ("revision", n)]
+                           + [(k, view.get(k)) for k in self.PAGE_OMITS])
+
     def load(self, key, n=None):
         case, entry, n, data = self._described(key, n)
+        data = self._for_the_page(data)
         stored = self.shelf.payload(key, n)
         data["local"] = OrderedDict([
             ("key", key), ("revision", n), ("latest", n == len(entry["revisions"])),
@@ -750,6 +1223,72 @@ class Kernel:
                 return maps.view(maps.revise(map_id, payload, cases, locate)["map_id"], cases)
         raise Refused("Not found")
 
+    # ------------------------------------------------------------------------------------- spatial
+    def _spatial(self, method, parts, payload):
+        """The optional spatial review. Nothing here runs unless a researcher opens it.
+
+        The evidence it shows is the Sample Map already reviewed in this workspace: this view reads that
+        document and never re-reads the measurements from somewhere else.
+        """
+        if method == "GET" and parts == ["awaiting"]:
+            return {"awaiting": self.awaiting_spatial}
+        if method == "POST" and parts == ["reattach"]:
+            payload = payload if isinstance(payload, dict) else {}
+            waiting = next((w for w in self.awaiting_spatial if w["id"] == payload.get("id")), None)
+            if waiting is None:
+                raise Refused("That saved spatial review is not one this workspace is waiting for.")
+            document = (self._map_document(waiting.get("map_id"))
+                        if waiting.get("evidence_from") == "sample_map" else None)
+            opened = self.spatial.reattach(waiting, self._files or payload.get("files"),
+                                           document=document)
+            self.awaiting_spatial = [w for w in self.awaiting_spatial if w["id"] != waiting["id"]]
+            return opened
+        return spatial_store.route(self.spatial, method, parts, payload, files=self._files,
+                                   document_for=self._map_document,
+                                   released_for=self._released_outcomes)
+
+    def _released_outcomes(self, case_name):
+        """Observed results this workspace has released for a case, or the reason there are none.
+
+        There is one road to an outcome in Helios and the spatial review does not build a second: a
+        shortlist is frozen, a coded manifest and a blinded template are exported, the laboratory fills
+        the template in, and the researcher reads it back. Only the last step puts a result in reach of
+        this view, and only for the case it was read back against.
+        """
+        wanted = str(case_name or "").strip().lower()
+        if not wanted:
+            return None
+        for row in self.shelf.list():
+            if wanted not in (str(row["case_id"]).lower(), str(row["patient"]).lower(),
+                              str(row["specimen"]).lower()):
+                continue
+            key, revision = row["case_id"], row["revisions"]
+            case, manifest_path, outcomes_path = self._validation_paths(key, revision)
+            manifest = self._read(manifest_path)
+            accepted = self._read(outcomes_path) or []
+            if not manifest:
+                return OrderedDict([("key", key), ("revision", revision), ("outcomes", None),
+                                    ("why", "This case has no frozen shortlist yet, so no outcome has "
+                                            "been released. Freeze the shortlist and export its "
+                                            "manifest first.")])
+            if not accepted:
+                return OrderedDict([("key", key), ("revision", revision), ("outcomes", None),
+                                    ("why", "This case is frozen and its template exported, but no "
+                                            "filled-in results have been read back yet.")])
+            return OrderedDict([("key", key), ("revision", revision), ("kind", "outcome_release"),
+                                ("outcomes", accepted[-1]), ("why", None)])
+        return None
+
+    def _map_document(self, map_id):
+        """The reviewed Sample Map this spatial review reads its evidence from."""
+        if not map_id:
+            return None
+        try:
+            return self.maps.load(map_id)
+        except (smap.MapError, OSError):
+            raise Refused("That Sample Map is not open in this workspace. Open the evidence first, then "
+                          "explore it in 3D.") from None
+
     # ------------------------------------------------------------------------------------- project file
     def save_project(self):
         """Everything in the workspace as one file the researcher keeps. It holds the records they opened."""
@@ -774,18 +1313,29 @@ class Kernel:
                                       ("revisions", revisions)]))
         maps = [OrderedDict([("map", self.maps.load(m["map_id"])), ("drafts", self.maps.drafts(m["map_id"]))])
                 for m in sorted(self.maps.list(), key=lambda m: m["created"])]
-        if not cases:
+        # A reviewed context waiting for its candidate report is part of the workspace too: it is the
+        # answers a researcher already confirmed. Saving it means the report can still be added to the
+        # same context tomorrow. It carries no file contents, only the fingerprints.
+        waiting = self.pending.list()
+        # A spatial review is saved as the record a reviewer needs to recognise it again - the case, the
+        # frame, the transform, the checksums, the counts and the measured volume. The imaging itself is
+        # not in the file: reopening asks for the same files back and checks them before drawing anything.
+        spatial_records = self.spatial.saved() + self.awaiting_spatial
+        if not cases and not waiting and not spatial_records:
             raise Refused("There is nothing to save yet. Open your data first.")
         body = OrderedDict([
             ("format", PROJECT_FORMAT), ("saved", _now()), ("application", "Helios Studio"),
             ("notice", "This file contains the research records you opened in Helios Studio and the drafts "
                        "you saved. Helios did not send it anywhere. Store it as you would store the records."),
-            ("cases", cases), ("maps", maps)])
+            ("cases", cases), ("maps", maps), ("pending", waiting), ("spatial", spatial_records)])
         text = json.dumps(body, indent=1)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
         return {"filename": f"Helios-project-{stamp}.helios.json", "mime": "application/json", "text": text,
                 "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
-                "cases": len(cases), "maps": len(maps)}
+                "cases": len(cases), "maps": len(maps), "pending": len(waiting),
+                "spatial": len(spatial_records),
+                "imaging": "No imaging is in this file. A saved spatial review names the files it was "
+                           "drawn from by checksum and asks for them again." if spatial_records else None}
 
     def open_project(self, payload):
         """Rebuild a saved workspace by running every stored file through the importer again. A project
@@ -793,7 +1343,7 @@ class Kernel:
         text = payload.get("text") if isinstance(payload, dict) else None
         if not isinstance(text, str) or len(text) > MAX_PROJECT_BYTES:
             raise Refused("Choose a Helios project file.")
-        if self.shelf.index():
+        if self.shelf.index() or self.pending.list():
             raise Refused("Save or clear the open workspace before reopening a project.")
         try:
             body = json.loads(text)
@@ -857,6 +1407,35 @@ class Kernel:
                     if draft.get("revision") != place or draft.get("map_digest") != loaded["digest"]:
                         raise Refused("A saved comparison in this project does not match its map.")
                 smap._write(folder / "drafts.json", drafts)
+            # A reviewed context is restored only if it still is one: its key has to be the one its own
+            # codes produce, its manifest has to be readable by the profile that wrote it, and its
+            # fingerprints have to be fingerprints. A context that fails any of that is not repaired.
+            for item in body.get("pending") or []:
+                if not isinstance(item, dict) or item.get("handoff") != handoff.HANDOFF:
+                    raise Refused("This project holds a reviewed context this version cannot read.")
+                try:
+                    reviewed = processed.read_manifest(dict(item.get("manifest") or {}))
+                except processed.ProfileError as problem:
+                    raise Refused("A reviewed context in this project no longer holds the answers it was "
+                                  f"confirmed with. {problem}") from None
+                digests = item.get("file_sha256")
+                if (item.get("key") != handoff.context_key(reviewed["patient"], reviewed["specimen"])
+                        or not isinstance(digests, dict) or set(digests) != {processed.VCF, processed.RNA}
+                        or not all(isinstance(d, str) and re.fullmatch(r"[0-9a-f]{64}", d)
+                                   for d in digests.values())):
+                    raise Refused("A reviewed context in this project does not match its own records.")
+                restored = OrderedDict(item)
+                restored["manifest"] = reviewed
+                self.pending.put(restored)
+            # A spatial review comes back as a record waiting for its files. Nothing is drawn, and no
+            # measurement is read from the project file itself: the geometry is recomputed from the
+            # segmentation once the researcher hands the same file back.
+            self.awaiting_spatial = self.spatial.awaiting(body.get("spatial"))
+            held = {m["map_id"] for m in self.maps.list()}
+            for item in self.awaiting_spatial:
+                if item.get("evidence_from") == "sample_map" and item.get("map_id") not in held:
+                    raise Refused("A spatial review in this project points at a Sample Map the project "
+                                  "does not hold.")
         except Refused:
             self.reset()
             raise
@@ -867,6 +1446,7 @@ class Kernel:
             self.reset()
             raise Refused("This project file could not be reopened. Nothing was opened.") from None
         return {"opened": True, "cases": self.shelf.list(), "maps": self.maps.list(),
+                "pending": self.pending.list(), "awaiting_spatial": self.awaiting_spatial,
                 "saved": body.get("saved")}
 
 
