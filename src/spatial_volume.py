@@ -33,10 +33,22 @@ import struct
 import zlib
 from collections import OrderedDict
 
-try:                                    # the array library is present in the worker and on the desktop
-    import numpy as np
-except ImportError:                     # pragma: no cover - the engine refuses to read volumes without it
-    np = None
+# The array library is imported on first use, not when this module loads. In the browser workspace the
+# engine is imported before the array library has finished arriving, so an import at the top of the file
+# would decide, once and for the whole session, that it is missing.
+np = None
+
+
+def _arrays():
+    """The array library, or None. Resolved once, on the first volume anyone reads."""
+    global np
+    if np is None:
+        try:
+            import numpy
+        except ImportError:             # pragma: no cover - the reader refuses to read volumes without it
+            return None
+        np = numpy
+    return np
 
 FORMAT = "helios-spatial-volume/1"
 # Every limit this reader applies, in one place, so a refusal can quote the number it hit.
@@ -559,7 +571,7 @@ def read_volume(data, role="image", name=None, limits=LIMITS, label=None):
     ``role='mask'`` applies the extra rules a segmentation must satisfy: an integer type, identity
     scaling, and background plus at most one label.
     """
-    if np is None:
+    if _arrays() is None:
         raise SpatialError("The array library this reader needs is not available in this process.")
     if role not in ROLES:
         raise SpatialError("A volume is read either as an image or as a segmentation.")

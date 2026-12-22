@@ -438,23 +438,36 @@ def evidence(review, baseline, draft, measurement):
             ("of", f"{len(samples)} of {len(document['samples'])} sampled specimens have a reviewed "
                    f"position in this frame"),
         ])
-    changed = [OrderedDict([
-        ("specimen", row["specimen"]), ("from", row["baseline"]["status"]), ("to", row["draft"]["status"]),
-        ("gained", [t for t in row["draft"]["positives"] if t not in row["baseline"]["positives"]]),
-        ("lost", [t for t in row["baseline"]["positives"] if t not in row["draft"]["positives"]]),
-    ]) for row in samples + review_needed + unmapped
-        if row["baseline"]["status"] != row["draft"]["status"]
-        or row["baseline"]["positives"] != row["draft"]["positives"]]
+    # Two different things can happen to a specimen when a target is swapped, and they are kept apart
+    # because they mean different things to a researcher. Its answer can change, which is what the review
+    # is for. Or its answer can stay the same while the targets supporting it change, which is worth
+    # saying plainly rather than reporting as a change of evidence.
+    moved, resupported = [], []
+    for row in samples + review_needed + unmapped:
+        gained = [t for t in row["draft"]["positives"] if t not in row["baseline"]["positives"]]
+        lost = [t for t in row["baseline"]["positives"] if t not in row["draft"]["positives"]]
+        if not gained and not lost and row["baseline"]["status"] == row["draft"]["status"]:
+            continue
+        entry = OrderedDict([
+            ("specimen", row["specimen"]),
+            ("from", row["baseline"]["status"]), ("to", row["draft"]["status"]),
+            ("status_changed", row["baseline"]["status"] != row["draft"]["status"]),
+            ("gained", gained), ("lost", lost),
+        ])
+        (moved if entry["status_changed"] else resupported).append(entry)
+    changed = moved
     return OrderedDict([
         ("measurement", measurement), ("title", smap.TITLES[index]),
         ("baseline", list(baseline or [])), ("draft", list(draft or [])),
         ("geometry", review["geometry"]),
         ("samples", samples), ("held", review_needed), ("unmapped", unmapped),
-        ("counts", counts), ("changed", changed),
+        ("counts", counts), ("changed", changed), ("resupported", resupported),
         ("rule", smap.RULE_ID),
         ("limits", ["Counts refer to sampled specimens only, never to a share of the lesion's volume.",
                     "Nothing is inferred for tissue that was not sampled.",
-                    "A selection in a draft is a choice of targets to review, not a biological result."]),
+                    "A selection in a draft is a choice of targets to review, not a biological result.",
+                    "A specimen listed as newly supported by a different target has not changed its "
+                    "answer: the same observation is now credited to another target in the draft."]),
     ])
 
 

@@ -89,7 +89,7 @@ async function chooser(mapId){
     sample positions. Everything is read in this tab: no image, no header and no file name is sent anywhere, and
     the imaging is not written to disk or kept after you close this view.</p>
    <div class="sControls" style="margin-top:11px">
-    <button class="go primary" id="sPick">Choose files</button>
+    <button class="btn" id="sPick">Choose files</button>
     <input id="sFiles" type="file" multiple accept=".nii,.nii.gz,.csv,.json" hidden>
     <span class="small" id="sPickHint">NIfTI-1 (.nii, .nii.gz), CSV, and the optional description sidecar</span>
    </div>
@@ -98,7 +98,7 @@ async function chooser(mapId){
   <div class="sCard"><h3>The synthetic example</h3>
    <p class="sNote">A made-up lesion with made-up measurements, shipped with Studio so the view can be tried
     without opening research records. It is not a scan of a person and carries no clinical meaning.</p>
-   <div class="sControls" style="margin-top:11px"><button class="go" id="sExample">Open the synthetic example</button></div>
+   <div class="sControls" style="margin-top:11px"><button class="outline" id="sExample">Open the synthetic example</button></div>
   </div>
   <div class="sCard"><h3>What this profile reads</h3><div id="sProfile" class="sNote"></div></div></div>`;
  q('sPick').onclick=()=>q('sFiles').click();
@@ -144,7 +144,7 @@ async function inspect(list,mapId){
      <label class="sTarget"><span class="tag" style="width:94px">Tumour label</span>
       <input id="sD_label" value="${safe(d.surface_label??1)}" inputmode="numeric"></label>
     </div>
-    <div class="sControls" style="margin-top:12px"><button class="go primary" id="sOpen">Open this review</button>
+    <div class="sControls" style="margin-top:12px"><button class="btn" id="sOpen">Open this review</button>
      <span class="small">${seen.ready?'':'A reviewed segmentation and the evidence are both required.'}</span></div>
     <div class="error" id="sError" role="alert" hidden></div>`;
  q('sOpen').onclick=()=>confirmOpen().catch(H.onSpatialFail);
@@ -191,7 +191,7 @@ async function shell(){
  q('sSub').textContent=[state.frame,state.time_point,state.origin==='synthetic'?'synthetic example':'your records']
   .filter(Boolean).join(' · ');
  q('sHeadTools').innerHTML='<span class="sPill" id="sOriginPill"></span>'
-  +'<button class="go" data-act="spatialExport">Export this review</button>';
+  +'<button class="outline" data-act="spatialExport">Export this review</button>';
  q('sOriginPill').textContent=state.origin==='synthetic'?'Synthetic example':'Research records · this tab only';
  q('sBody').innerHTML=`<div class="sStage">
    <div class="sView" id="sView">
@@ -217,7 +217,7 @@ async function shell(){
 
 function tools(){
  q('sViewTools').innerHTML=`
-  <button class="go" id="sReset">Reset view</button>
+  <button class="outline" id="sReset">Reset view</button>
   <label><input type="checkbox" id="sSurface" checked> Surface</label>
   <label>Opacity <input type="range" id="sOpacity" min="25" max="100" value="100" aria-label="Surface opacity"></label>
   <label><input type="checkbox" id="sMarkers" checked> Markers</label>
@@ -255,13 +255,22 @@ void main(){
  float fill=max(dot(n,normalize(vec3(0.6,-0.2,0.4))),0.0);
  float lit=0.30+0.62*key+0.22*fill;
  vec3 base=mix(vec3(0.42,0.33,0.78),vec3(0.70,0.62,0.98),clamp(lit,0.0,1.0));
- colour=vec4(base*clamp(lit,0.15,1.25),uAlpha);
+ // Premultiplied, because the canvas keeps its alpha and the browser composites it that way.
+ colour=vec4(base*clamp(lit,0.15,1.25)*uAlpha,uAlpha);
 }`;
+// Depth packed into two bytes of an ordinary 8-bit colour buffer. A float colour buffer would be
+// tidier, but it is an optional extension and this has to work on the software renderer a researcher
+// falls back to on a machine without a graphics card.
 const DEPTH_FRAG=`#version 300 es
 precision highp float;
 in vec3 vN; in float vDepth;
 out vec4 colour;
-void main(){colour=vec4(gl_FragCoord.z,0.0,0.0,1.0);}`;
+void main(){
+ float z=clamp(gl_FragCoord.z,0.0,0.999999);
+ float high=floor(z*255.0);
+ float low=floor((z*255.0-high)*255.0);
+ colour=vec4(high/255.0,low/255.0,0.0,1.0);
+}`;
 
 function compile(src,kind){const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);
  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
@@ -271,7 +280,9 @@ function link(vs,fs){const p=gl.createProgram();gl.attachShader(p,compile(vs,gl.
 
 function startRenderer(){
  canvas=q('sCanvas');
- try{gl=canvas.getContext('webgl2',{antialias:true,alpha:false,depth:true,powerPreference:'low-power'})}catch(e){gl=null}
+ // The canvas keeps its alpha so the panel's own gradient shows behind the lesion rather than a flat black.
+ try{gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,
+  powerPreference:'low-power'})}catch(e){gl=null}
  if(!gl){fallback=true;canvas.hidden=true;
   q('sView').insertAdjacentHTML('beforeend','<div class="sLabel" style="top:auto;bottom:46px;max-width:76%">'
    +'<b>3D graphics are not available in this browser</b><span>The linked slices and the evidence table below '
@@ -386,7 +397,7 @@ function drawSurface(prog,alpha){
  gl.uniform3fv(u('uSpan'),new Float32Array(mesh.span));
  gl.uniform3fv(u('uCentre'),new Float32Array(mesh.centre));
  if(u('uAlpha'))gl.uniform1f(u('uAlpha'),alpha);
- if(alpha<1){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
+ if(alpha<1){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
  else{gl.disable(gl.BLEND);gl.depthMask(true)}
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers.idx.buffer);
  gl.drawElements(gl.TRIANGLES,buffers.idx.count,buffers.idx.type,0);
@@ -396,12 +407,14 @@ function drawSurface(prog,alpha){
 // Which markers the surface hides. Read from a small depth pass rather than guessed, and only when the
 // view has settled, so turning the lesion stays smooth.
 function occlusion(){
- if(!gl||!mesh||!buffers||!view.surface)return {};
+ // Nothing is obscured when the surface is see-through: a marker under a 70% surface is visible, and
+ // saying otherwise would be a worse answer than saying nothing.
+ if(!gl||!mesh||!buffers||!view.surface||view.opacity<0.92)return {};
  if(!depthPass){
   try{
-   const size=160;
+   const size=192;
    const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,size,size,0,gl.RED,gl.FLOAT,null);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,size,size,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
    const rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);
@@ -409,29 +422,31 @@ function occlusion(){
    const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
-   const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE
-    &&(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
+   const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
    if(!ok){depthPass={off:true};return {}}
-   depthPass={fb,tex,rb,size,program:link(VERT,DEPTH_FRAG),pixels:new Float32Array(size*size)};
+   depthPass={fb,tex,rb,size,program:link(VERT,DEPTH_FRAG),pixels:new Uint8Array(size*size*4)};
   }catch(e){depthPass={off:true};return {}}
  }
  if(depthPass.off)return {};
  const {fb,size,pixels}=depthPass;
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
  gl.viewport(0,0,size,size);
- gl.clearColor(1,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.clearColor(1,1,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  drawSurface(depthPass.program,1);
- gl.readPixels(0,0,size,size,gl.RED,gl.FLOAT,pixels);
+ gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.clearColor(0,0,0,0);
  const out={};
  for(const s of state.samples){
   const p=project(s.ras_mm);
-  const px=Math.min(size-1,Math.max(0,Math.round(p.x*size)));
-  const py=Math.min(size-1,Math.max(0,Math.round((1-p.y)*size)));
-  const front=pixels[py*size+px];
-  out[s.specimen]=front<p.depth-0.0015;
+  const px=Math.min(size-1,Math.max(0,Math.round(p.x*(size-1))));
+  const py=Math.min(size-1,Math.max(0,Math.round((1-p.y)*(size-1))));
+  const at=(py*size+px)*4;
+  const front=(pixels[at]*255+pixels[at+1])/65025;
+  // A point is behind the surface when the nearest triangle along this line of sight is closer to the
+  // eye than the point is. The tolerance is about a third of a millimetre on the small fixture.
+  out[s.specimen]=front<p.depth-0.002;
  }
  return out;
 }
@@ -515,11 +530,11 @@ async function loadSlice(axis,index){
  const grey=atob(out.pixels),edge=atob(out.mask);
  for(let i=0;i<out.width*out.height;i++){
   const v=grey.charCodeAt(i),m=edge.charCodeAt(i);
-  // The segmentation is drawn over the image as a tint, so both are visible at once and neither is
-  // mistaken for the other.
-  img.data[i*4]=m?Math.min(255,v*0.55+86):v;
-  img.data[i*4+1]=m?Math.min(255,v*0.55+205):v;
-  img.data[i*4+2]=m?Math.min(255,v*0.55+176):v;
+  // The segmentation is drawn over the image as a light tint, not as a fill: the image underneath has
+  // to stay readable, because that is what the boundary was drawn on.
+  img.data[i*4]=m?Math.round(v*0.74+0.26*86):v;
+  img.data[i*4+1]=m?Math.round(v*0.74+0.26*231):v;
+  img.data[i*4+2]=m?Math.round(v*0.74+0.26*197):v;
   img.data[i*4+3]=255;
  }
  ctx.putImageData(img,0,0);
@@ -605,17 +620,19 @@ function panel(){
    selection is a choice of targets to review. It is not a biological result.</p>
   <div class="sTargets" id="sDraftRows"></div>
   <div class="sControls" style="margin-top:10px">
-   <button class="go" id="sSaveBaseline">Save as baseline</button>
-   <button class="go" id="sUndo"${history.length?'':' disabled'}>Undo</button>
-   <button class="go" id="sRevert"${savedBaseline?'':' disabled'}>Back to baseline</button>
+   <button class="outline" id="sSaveBaseline">Save as baseline</button>
+   <button class="outline" id="sUndo"${history.length?'':' disabled'}>Undo</button>
+   <button class="outline" id="sRevert"${savedBaseline?'':' disabled'}>Back to baseline</button>
   </div>
   ${savedBaseline?`<p class="sNote" style="margin-top:8px">Baseline: <b>${safe(savedBaseline.name)}</b> ·
     ${savedBaseline.ids.map(safe).join(', ')}</p>`:''}
   ${counts('draft')}
   ${evidence.changed.length?`<p class="sNote" style="margin-top:10px"><b>What changed</b></p>
    <ul class="sNote">${evidence.changed.map(c=>`<li><b>${safe(c.specimen)}</b> ${safe(WORD[c.from])} →
-    ${safe(WORD[c.to])}${c.gained.length?' · gained '+c.gained.map(safe).join(', '):''}${c.lost.length?' · lost '+c.lost.map(safe).join(', '):''}</li>`).join('')}</ul>`
-   :'<p class="sNote" style="margin-top:10px">No sampled specimen changes between these two selections for this measurement.</p>'}
+    ${safe(WORD[c.to])}${c.lost.length?' · lost '+c.lost.map(safe).join(', '):''}${c.gained.length?' · gained '+c.gained.map(safe).join(', '):''}</li>`).join('')}</ul>`
+   :'<p class="sNote" style="margin-top:10px">No sampled specimen changes its answer between these two selections for this measurement.</p>'}
+  ${(evidence.resupported||[]).length?`<p class="sNote" style="margin-top:8px"><b>Same answer, different target</b></p>
+   <ul class="sNote">${evidence.resupported.map(c=>`<li><b>${safe(c.specimen)}</b> stays ${safe(WORD[c.to])}${c.lost.length?' · lost '+c.lost.map(safe).join(', '):''}${c.gained.length?' · gained '+c.gained.map(safe).join(', '):''}</li>`).join('')}</ul>`:''}
  </div>
  <div class="sCard">
   <div class="row"><h3>At each sample</h3><span class="small">${rows.length} specimens</span></div>
@@ -733,6 +750,17 @@ window.HELIOS_SPATIAL={open:openSpatial,close:closeView,
  state:()=>state,evidence:()=>evidence,mesh:()=>mesh&&{triangles:mesh.triangles,exact:mesh.exact,
   attribution:mesh.attribution,bounds:mesh.bounds_ras_mm,ms:mesh.ms},
  slices:()=>slices,occluded:()=>occluded,fallback:()=>fallback,
+ // Draws a frame and reads it straight back, so an acceptance test can prove the lesion reached the
+ // screen rather than trusting that it was asked to. The canvas keeps no drawing buffer between
+ // frames, which is why this draws and reads in the one call.
+ painted:()=>{
+  if(!gl||!mesh||!buffers)return null;
+  render();
+  const w=canvas.width,h=canvas.height,px=new Uint8Array(w*h*4);
+  gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  let lit=0;for(let i=3;i<px.length;i+=4)if(px[i]>8)lit++;
+  return {lit,total:w*h};
+ },
  pick,setMeasurement:m=>{measurement=m;return refreshEvidence()},
  setDraft:ids=>{history.push(draft.slice());draft=ids.slice();return refreshEvidence()},
  swap:(out,into)=>{history.push(draft.slice());draft=draft.map(t=>t===out?into:t);return refreshEvidence()},

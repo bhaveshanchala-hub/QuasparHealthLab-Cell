@@ -8,16 +8,19 @@
    motion in this view only ever follows a researcher's hand, because anything else would read as a
    biological process that was never measured. */
 #spatialLayer{position:fixed;inset:0;z-index:14;background:white;display:flex;flex-direction:column;overflow:auto}
+#spatialLayer input[type=checkbox],#spatialLayer input[type=range]{accent-color:var(--violet)}
 #spatialLayer .sHead{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--line);flex:none;position:sticky;top:0;background:white;z-index:3}
 #spatialLayer .sHead h2{font-size:19px}
 #spatialLayer .sHead .sWhere{display:flex;flex-direction:column;min-width:0}
+#spatialLayer .sHead .spacer{flex:1}
+#spatialLayer #sHeadTools{display:flex;align-items:center;gap:10px;flex:none}
 #spatialLayer .sWhere small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sBody{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(366px,1fr);gap:20px;padding:20px;align-items:start;flex:1}
 .sStage{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 /* ---- the viewer -------------------------------------------------------------------------------- */
 .sView{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(118% 92% at 50% 8%,#282453 0%,#141531 48%,#0b0e1b 100%);
- aspect-ratio:1/1;min-height:320px;display:grid;place-items:center;isolation:isolate}
+ aspect-ratio:4/3;min-height:320px;max-height:min(72vh,720px);display:grid;place-items:center;isolation:isolate}
 .sView canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .sView canvas:active{cursor:grabbing}
 .sView .sGrid{position:absolute;inset:0;pointer-events:none;opacity:.5;
