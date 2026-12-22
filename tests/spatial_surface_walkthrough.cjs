@@ -42,8 +42,11 @@ const [BASE='http://127.0.0.1:8951',OUT='walkthrough',CASE='']=process.argv.slic
  await page.locator('#sCanvas').scrollIntoViewIfNeeded();await pause(600);
  // One target changed: the answers move, the lesion and the markers do not.
  await page.click('#sPanel [data-measure="peptide_ifn_gamma"]');await pause(1500);
- await page.selectOption('#sDraftRows select[data-slot="2"]','SYNTHETIC-C08');await pause(2600);
- await page.click('#sUndo');await pause(1500);
+ // The example opens with the supplied draft, which already holds the change. Put the baseline back,
+ // make the change by hand, and undo it.
+ await page.click('#sRevert');await pause(2200);
+ await page.selectOption('#sDraftRows select[data-slot="2"]','SYNTHETIC-C08');await pause(2800);
+ await page.click('#sUndo');await pause(1800);
  await page.keyboard.press('Escape');await pause(900);
  if(CASE){
   const names=['ACC-image.nii.gz','ACC-mask.nii.gz','ACC-sites.csv','ACC-evidence.csv','ACC-case.json'].map(n=>path.join(CASE,'files',n));
