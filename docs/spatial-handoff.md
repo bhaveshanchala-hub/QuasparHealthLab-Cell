@@ -117,3 +117,6 @@ agreeing with software, not clinical validation.
 - `docs/spatial-performance.md` — the measurements, with machine, repetitions and skips.
 - `docs/spatial-analysis-plan.md` — the proposed study, not run, and the five fields missing before it
   could be.
+- `docs/spatial-twin-feasibility.md` — what the literature establishes about spatial evidence, which
+  datasets exist, the nine things that are missing, a proposed independent validation plan, and why the
+  required cohort does not exist yet.
