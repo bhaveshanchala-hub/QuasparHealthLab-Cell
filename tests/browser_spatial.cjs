@@ -149,6 +149,30 @@ const ok=(name,cond,extra='')=>{if(cond){pass++;console.log('  pass  '+name+(ext
  ok('the source panel names the exact position', /voxel \d+, \d+, \d+/.test(src));
  await page.screenshot({path:SHOTS+'/05-source.png'});
 
+ // --- the second mode --------------------------------------------------------------------------------
+ await page.evaluate(()=>window.HELIOS_SPATIAL.setMode('replay'));
+ await page.waitForFunction(()=>window.HELIOS_SPATIAL.replay()!==null,null,{timeout:30000});
+ await page.waitForTimeout(250);
+ const rep=await page.evaluate(()=>window.HELIOS_SPATIAL.replay());
+ ok('the replay mode opens separately', await page.evaluate(()=>window.HELIOS_SPATIAL.mode()==='replay'));
+ ok('with nothing released it says so', rep.available===false&&/No follow-up results available/.test(rep.why), rep.why);
+ ok('it shows no observed result it does not have', rep.rows.length===0);
+ ok('nothing is ever placed on the lesion', rep.placed_on_the_lesion.length===0);
+ const replayText=await page.textContent('#sPanel');
+ ok('it names the one road to an outcome', /freeze the\s+shortlist/i.test(replayText.replace(/\s+/g,' '))
+   ||/freeze the shortlist/i.test(replayText.replace(/\s+/g,' ')));
+ ok('it lists the fields a result would need to be placed', /specimen_id/.test(replayText));
+ // Hidden means hidden: the cards are out of the layout and out of the accessibility tree, not merely
+ // scrolled away, so neither a reader nor a screen reader meets them in this mode.
+ const onScreen=await page.evaluate(()=>[...document.querySelectorAll('#sPanel .sCard')]
+   .filter(c=>c.offsetParent!==null).map(c=>(c.querySelector('h3')||{}).textContent||''));
+ ok('the draft comparison is not on screen in this mode',
+   !onScreen.some(t=>/Compare drafts|At each sample|Measurement/.test(t)), JSON.stringify(onScreen));
+ await page.screenshot({path:SHOTS+'/07-replay.png'});
+ await page.evaluate(()=>window.HELIOS_SPATIAL.setMode('compare'));
+ await page.waitForTimeout(300);
+ ok('and the comparison comes back', (await page.textContent('#sPanel')).includes('Compare drafts'));
+
  // --- the counts are of specimens, never of volume --------------------------------------------------
  const panel=await page.textContent('#sPanel');
  ok('every count states its denominator', /of \d+ placed/.test(panel));

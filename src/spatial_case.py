@@ -495,3 +495,145 @@ def sources(review, specimen, measurement):
     return OrderedDict([("specimen", specimen), ("measurement", measurement),
                         ("title", smap.TITLES[index]), ("targets", out),
                         ("revision", smap.revision_of(document)), ("digest", document["digest"])])
+
+
+# ------------------------------------------------------------------ observed follow-up results
+#
+# The second of the two modes, and the one that has to be most careful. Comparing drafts asks what the
+# evidence already in hand says about two selections. Replaying observed results asks what actually
+# happened to a patient, which is a different kind of claim and is held to a different standard here.
+#
+# The standard: an observed result is shown only when the researcher has released it through the
+# existing locked outcome workflow, with its date, its assay and where it came from. It is never drawn
+# on the lesion, because an outcome row records which candidate was assayed and what sort of specimen it
+# came from, and not which of this case's sampled specimens it came from. Without that identity there is
+# no honest way to place it, and guessing would put a measurement in a place nobody measured.
+MISSING_TO_PLACE = (
+    "specimen_id: which sampled specimen the assayed material came from, written the way the Sample Map "
+    "and the position table write it",
+    "lesion_id: which lesion that specimen came from, for a patient with more than one",
+    "frame: the imaging frame the specimen's position was reviewed in",
+    "scan_time_point: the dated imaging time point the specimen belongs to, so a result is not carried "
+    "across scans",
+    "collected: the date the material was taken, separately from the date it was assayed",
+)
+REPLAY_LIMITS = (
+    "An observed result is shown where it was recorded, not where it might have come from. None of "
+    "these results is placed on the lesion.",
+    "A result from blood or a lymph node is a result from blood or a lymph node. It is not evidence "
+    "about tumour tissue and is never shown as such.",
+    "Timing is not attribution. A change seen after a treatment was given is not, on that ground, a "
+    "change caused by it.",
+    "Nothing here is a prediction. Helios does not forecast shrinkage, response or benefit from "
+    "anatomy, and does not produce an injection point, route, dose, schedule or formulation.",
+)
+NOTHING_YET = "No follow-up results available."
+
+
+def follow_up(review, released):
+    """What a researcher's released observations say, grouped by time point and kept off the lesion.
+
+    ``released`` is whatever the workspace found for this case through the locked outcome workflow, or
+    None. This function does not read files, does not look up a case, and cannot open a result that the
+    workflow has not released.
+    """
+    out = OrderedDict([
+        ("format", FORMAT), ("mode", "replay"),
+        ("case", review["case"]), ("lesion", review["lesion"]), ("frame", review["frame"]),
+        ("scan_time_point", review["time_point"]),
+        ("available", False), ("why", NOTHING_YET), ("study", None),
+        ("time_points", []), ("rows", []), ("counts", OrderedDict()),
+        ("placed_on_the_lesion", []),
+        ("missing_to_place", list(MISSING_TO_PLACE)),
+        ("limits", list(REPLAY_LIMITS)),
+    ])
+    if not released or not released.get("outcomes"):
+        if released and released.get("why"):
+            out["why"] = released["why"]
+        return out
+    record = released["outcomes"]
+    rows = []
+    for row in record.get("records") or []:
+        rows.append(OrderedDict([
+            ("candidate", row.get("candidate_id")),
+            ("tested", bool(row.get("tested"))),
+            ("call", row.get("call")),
+            ("time_point", row.get("time_point") or "not_stated"),
+            ("specimen_source", row.get("specimen_source") or "not_stated"),
+            ("assay", row.get("assay")), ("assay_definition", row.get("assay_definition")),
+            ("quality_flag", row.get("quality_flag")),
+            ("prior_exposure", row.get("prior_exposure")),
+            ("provenance", row.get("provenance")), ("note", row.get("note")),
+            ("placed", False),
+            ("why_not_placed", "This result names the kind of specimen it came from, not which of this "
+                               "case's sampled specimens. It is shown where it was recorded."),
+        ]))
+    order = {name: n for n, name in enumerate(("baseline", "on_treatment", "follow_up", "not_stated"))}
+    rows.sort(key=lambda r: (order.get(r["time_point"], 9), str(r["candidate"])))
+    grouped = OrderedDict()
+    for row in rows:
+        grouped.setdefault(row["time_point"], []).append(row)
+    counts = OrderedDict([("rows", len(rows)), ("tested", sum(1 for r in rows if r["tested"]))])
+    for name in ("tumor", "blood", "lymph_node", "other", "not_stated"):
+        counts[name] = sum(1 for r in rows if r["tested"] and r["specimen_source"] == name)
+    out["available"] = True
+    out["why"] = None
+    out["study"] = OrderedDict([
+        ("key", released.get("key")), ("revision", released.get("revision")),
+        ("released", record.get("read") or record.get("imported") or record.get("accepted")),
+        ("version", record.get("version")), ("reason", record.get("reason")),
+        ("content_sha256", record.get("content_sha256")),
+        ("kind", released.get("kind") or "outcome_release"),
+    ])
+    out["time_points"] = [OrderedDict([("time_point", name), ("rows", group)])
+                          for name, group in grouped.items()]
+    out["rows"] = rows
+    out["counts"] = counts
+    return out
+
+
+def beside(first, second):
+    """Two dated reviews of the same case, measured separately and reported side by side.
+
+    Each volume is the measurement of its own segmentation in its own frame. The difference between
+    them is the difference between two measurements and nothing more: no voxel of one is matched to a
+    voxel of the other, no point is carried across, and no cause is attached to the change.
+    """
+    for review in (first, second):
+        if review["case"] != first["case"]:
+            raise SpatialRefused("Two time points of the same case can be shown together. These are "
+                                 "different cases, and are kept apart.")
+    if first["lesion"] != second["lesion"]:
+        raise SpatialRefused("These two reviews name different lesions. A separate lesion needs its own "
+                             "reviewed geometry and is not compared with this one.")
+    if first["time_point"] == second["time_point"]:
+        raise SpatialRefused("Both reviews carry the same time point, so there is nothing dated to "
+                             "compare. Give each scan its own reviewed time point.")
+    sides = []
+    for review in (first, second):
+        sides.append(OrderedDict([
+            ("id", review.get("id")), ("time_point", review["time_point"]),
+            ("frame", review["frame"]),
+            ("segmentation", review["mask"]["name"]), ("sha256", review["mask"]["sha256"]),
+            ("voxels", review["geometry"]["voxels"]), ("mm3", review["geometry"]["mm3"]),
+            ("mL", review["geometry"]["mL"]),
+            ("voxel_mm", review["mask"]["spacing_mm"]),
+            ("axis_directions", review["mask"]["axis_directions"]),
+            ("how", review["geometry"]["how"]),
+        ]))
+    same_frame = first["frame"] == second["frame"]
+    return OrderedDict([
+        ("format", FORMAT), ("case", first["case"]), ("lesion", first["lesion"]),
+        ("sides", sides),
+        ("difference_mL", round(sides[1]["mL"] - sides[0]["mL"], 6)),
+        ("same_frame", same_frame),
+        ("limits", [
+            "Each volume is measured from its own segmentation in its own frame. The difference is the "
+            "difference between two measurements.",
+            "No position in one scan is matched to a position in the other. Helios does not carry a "
+            "marker, a boundary or a measurement from one time point to another.",
+            "A missing time point is missing. Nothing is interpolated or filled in between these two.",
+            "A change in volume is not attributed to any treatment. Timing alone does not establish a "
+            "cause." + ("" if same_frame else " These two reviews were also taken in different frames."),
+        ]),
+    ])

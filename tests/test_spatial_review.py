@@ -139,5 +139,98 @@ class WhatMustBeRefused(unittest.TestCase):
         self.assertNotIn("voxel", got["unmapped"][0])
 
 
+class TheTwoSeparatedModes(unittest.TestCase):
+    """Comparing drafts and replaying observed results are different claims, held apart."""
+
+    def test_with_nothing_released_the_replay_says_so_and_shows_nothing(self):
+        got = spatial_case.follow_up(opened(), None)
+        self.assertFalse(got["available"])
+        self.assertEqual(got["why"], "No follow-up results available.")
+        self.assertEqual(got["rows"], [])
+        self.assertEqual(got["placed_on_the_lesion"], [])
+        # It still says what it would take, so a researcher is not left guessing.
+        self.assertTrue(any("specimen_id" in line for line in got["missing_to_place"]))
+
+    def test_a_frozen_case_without_read_back_results_is_not_a_result(self):
+        got = spatial_case.follow_up(opened(), {"key": "VC-1", "revision": 1, "outcomes": None,
+                                                "why": "no filled-in results have been read back yet."})
+        self.assertFalse(got["available"])
+        self.assertIn("read back", got["why"])
+
+    def test_released_results_are_dated_sourced_and_never_placed_on_the_lesion(self):
+        released = {"key": "VC-1", "revision": 2, "outcomes": {
+            "version": 1, "read": "2026-02-02T00:00:00Z", "reason": "laboratory return",
+            "content_sha256": "a" * 64,
+            "records": [
+                {"candidate_id": "C-1", "tested": True, "call": "positive", "time_point": "follow_up",
+                 "specimen_source": "blood", "assay": "IFN-gamma ELISpot",
+                 "assay_definition": "spots above background", "quality_flag": "ok",
+                 "prior_exposure": "none", "provenance": "laboratory return 2026-02-02"},
+                {"candidate_id": "C-2", "tested": True, "call": "negative", "time_point": "baseline",
+                 "specimen_source": "tumor", "assay": "IHC", "quality_flag": "ok",
+                 "prior_exposure": "none", "provenance": "laboratory return 2026-02-02"},
+                {"candidate_id": "C-3", "tested": False, "call": None, "prior_exposure": "not_stated"},
+            ]}}
+        got = spatial_case.follow_up(opened(), released)
+        self.assertTrue(got["available"])
+        self.assertEqual(got["counts"]["rows"], 3)
+        self.assertEqual(got["counts"]["tested"], 2)
+        self.assertEqual(got["counts"]["blood"], 1)
+        self.assertEqual(got["counts"]["tumor"], 1)
+        # Nothing reaches the lesion, including the result that came from tumour tissue.
+        self.assertEqual(got["placed_on_the_lesion"], [])
+        self.assertTrue(all(row["placed"] is False for row in got["rows"]))
+        # Baseline comes before follow-up, and each row keeps its assay and where it came from.
+        self.assertEqual([group["time_point"] for group in got["time_points"]],
+                         ["baseline", "follow_up", "not_stated"])
+        self.assertEqual(got["rows"][0]["assay"], "IHC")
+        self.assertTrue(all(row["provenance"] or not row["tested"] for row in got["rows"]))
+        self.assertTrue(any("blood" in line and "not evidence about tumour tissue" in line
+                            for line in got["limits"]))
+        self.assertTrue(any("Timing is not attribution" in line for line in got["limits"]))
+        self.assertEqual(got["study"]["content_sha256"], "a" * 64)
+
+    @staticmethod
+    def _at(time_point, lesion=None):
+        """The same positions, declared as a different dated scan. A second scan needs its own reviewed
+        positions: Helios will not carry the first scan's points across, as the next test shows."""
+        files = supply("SYNTH-volume.nii.gz", "SYNTH-mask.nii.gz", "evidence.csv")
+        text = (FIX / "locations.csv").read_text().replace("T0", time_point)
+        if lesion:
+            text = text.replace("L01", lesion)
+        body = text.encode()
+        files.append({"name": "locations.csv", "bytes": body})
+        declared = json.loads(json.dumps(DECLARED))
+        declared["files_sha256"]["locations.csv"] = sv.digest(body)
+        declared["time_point"] = time_point
+        if lesion:
+            declared["lesion"] = lesion
+        return files, declared
+
+    def test_a_second_scan_will_not_borrow_the_first_scan_s_positions(self):
+        with self.assertRaises(spatial_case.SpatialRefused) as caught:
+            spatial_case.open_review(supply("SYNTH-volume.nii.gz", "SYNTH-mask.nii.gz",
+                                            "locations.csv", "evidence.csv"),
+                                     dict(DECLARED, time_point="T1"))
+        self.assertIn("another time point", str(caught.exception))
+
+    def test_two_time_points_are_measured_separately_and_nothing_is_carried_across(self):
+        first = opened()
+        second = spatial_case.open_review(*self._at("T1"))
+        got = spatial_case.beside(first, second)
+        self.assertEqual([side["time_point"] for side in got["sides"]], ["T0", "T1"])
+        self.assertEqual([side["voxels"] for side in got["sides"]], [83110, 83110])
+        self.assertEqual(got["difference_mL"], 0.0)
+        self.assertTrue(any("No position in one scan is matched" in line for line in got["limits"]))
+        self.assertTrue(any("not attributed to any treatment" in line for line in got["limits"]))
+
+    def test_two_scans_of_different_lesions_are_not_compared(self):
+        first = opened()
+        other = spatial_case.open_review(*self._at("T1", lesion="L02"))
+        with self.assertRaises(spatial_case.SpatialRefused) as caught:
+            spatial_case.beside(first, other)
+        self.assertIn("own reviewed geometry", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1244,7 +1244,40 @@ class Kernel:
             self.awaiting_spatial = [w for w in self.awaiting_spatial if w["id"] != waiting["id"]]
             return opened
         return spatial_store.route(self.spatial, method, parts, payload, files=self._files,
-                                   document_for=self._map_document)
+                                   document_for=self._map_document,
+                                   released_for=self._released_outcomes)
+
+    def _released_outcomes(self, case_name):
+        """Observed results this workspace has released for a case, or the reason there are none.
+
+        There is one road to an outcome in Helios and the spatial review does not build a second: a
+        shortlist is frozen, a coded manifest and a blinded template are exported, the laboratory fills
+        the template in, and the researcher reads it back. Only the last step puts a result in reach of
+        this view, and only for the case it was read back against.
+        """
+        wanted = str(case_name or "").strip().lower()
+        if not wanted:
+            return None
+        for row in self.shelf.list():
+            if wanted not in (str(row["case_id"]).lower(), str(row["patient"]).lower(),
+                              str(row["specimen"]).lower()):
+                continue
+            key, revision = row["case_id"], row["revisions"]
+            case, manifest_path, outcomes_path = self._validation_paths(key, revision)
+            manifest = self._read(manifest_path)
+            accepted = self._read(outcomes_path) or []
+            if not manifest:
+                return OrderedDict([("key", key), ("revision", revision), ("outcomes", None),
+                                    ("why", "This case has no frozen shortlist yet, so no outcome has "
+                                            "been released. Freeze the shortlist and export its "
+                                            "manifest first.")])
+            if not accepted:
+                return OrderedDict([("key", key), ("revision", revision), ("outcomes", None),
+                                    ("why", "This case is frozen and its template exported, but no "
+                                            "filled-in results have been read back yet.")])
+            return OrderedDict([("key", key), ("revision", revision), ("kind", "outcome_release"),
+                                ("outcomes", accepted[-1]), ("why", None)])
+        return None
 
     def _map_document(self, map_id):
         """The reviewed Sample Map this spatial review reads its evidence from."""

@@ -31,6 +31,7 @@ let mesh=null;           // the display surface, decoded for the renderer
 let gl=null,program=null,buffers=null,depthPass=null,canvas=null;
 let view={yaw:-0.62,pitch:0.34,zoom:1,opacity:1,surface:true,markers:true};
 let evidence=null,picked=null,measurement=null,draft=null,baseline=null,savedBaseline=null,history=[];
+let mode='compare',replay=null;
 let frame=0,needsDraw=false,occlusionAt=0,occluded={},slices={},intake=null,fallback=false;
 
 // ------------------------------------------------------------------------------- the layer and its shell
@@ -601,20 +602,29 @@ function panel(){
  const changed=new Set(evidence.changed.map(c=>c.specimen));
  const rows=[...evidence.samples,...evidence.held,...evidence.unmapped];
  p.innerHTML=`
- <div class="sCard">
+ <div class="sModes" role="tablist" aria-label="What this review is showing">
+  <button role="tab" class="sMode${mode==='compare'?' on':''}" data-mode="compare"
+   aria-selected="${mode==='compare'}">Compare drafts
+   <small>Evidence already in hand</small></button>
+  <button role="tab" class="sMode${mode==='replay'?' on':''}" data-mode="replay"
+   aria-selected="${mode==='replay'}">Replay observed results
+   <small>What was measured afterwards</small></button>
+ </div>
+ ${mode==='replay'?replayPanel():''}
+ <div class="sCard"${mode==='replay'?' hidden':''}>
   <div class="row"><h3>This lesion</h3><span class="sPill">${safe(state.mask.affine_source)}</span></div>
   <p class="sNote">${state.geometry.voxels.toLocaleString()} selected voxels ·
    <b>${mm(state.geometry.mL,2)} mL</b> (${mm(state.geometry.mm3,2)} mm³) ·
    voxel ${state.mask.spacing_mm.map(v=>mm(v,4)).join(' × ')} mm</p>
   <p class="sNote">${safe(state.geometry.how)}</p>
  </div>
- <div class="sCard">
+ <div class="sCard"${mode==='replay'?' hidden':''}>
   <div class="row"><h3>Measurement</h3></div>
   <p class="sNote">One at a time. These are different experiments and Helios never pools them.</p>
   <div class="sControls" style="margin-top:9px">${state.measurements.map(m=>
    `<button class="sPill${m.field===measurement?' on':''}" data-measure="${safe(m.field)}">${safe(m.title)}</button>`).join('')}</div>
  </div>
- <div class="sCard">
+ <div class="sCard"${mode==='replay'?' hidden':''}>
   <div class="row"><h3>Compare drafts</h3><span class="small">${evidence.ms} ms</span></div>
   <p class="sNote">Change one target and see which sampled places gain or lose supporting evidence. A
    selection is a choice of targets to review. It is not a biological result.</p>
@@ -634,7 +644,7 @@ function panel(){
   ${(evidence.resupported||[]).length?`<p class="sNote" style="margin-top:8px"><b>Same answer, different target</b></p>
    <ul class="sNote">${evidence.resupported.map(c=>`<li><b>${safe(c.specimen)}</b> stays ${safe(WORD[c.to])}${c.lost.length?' · lost '+c.lost.map(safe).join(', '):''}${c.gained.length?' · gained '+c.gained.map(safe).join(', '):''}</li>`).join('')}</ul>`:''}
  </div>
- <div class="sCard">
+ <div class="sCard"${mode==='replay'?' hidden':''}>
   <div class="row"><h3>At each sample</h3><span class="small">${rows.length} specimens</span></div>
   <table class="sTable"><thead><tr><th>Specimen</th><th>Baseline</th><th>Draft</th></tr></thead><tbody>
   ${rows.map(r=>{
@@ -654,12 +664,14 @@ function panel(){
    <span><i style="background:transparent;border-style:dashed"></i>Behind the surface</span>
   </div>
  </div>
- <div class="sCard" id="sSources"><h3>Source</h3>
+ <div class="sCard" id="sSources"${mode==='replay'?' hidden':''}><h3>Source</h3>
   <p class="sNote">Select a specimen to see every target behind its answer, with the file and row it came from.</p></div>
  <div class="sCard"><h3>What this view does not claim</h3>
   <ul class="sNote">${[...state.limits,...evidence.limits].map(l=>`<li>${safe(l)}</li>`).join('')}</ul>
   <p class="sNote">${safe(state.rule_text)}</p>
  </div>`;
+ for(const b of p.querySelectorAll('[data-mode]'))b.onclick=()=>switchMode(b.dataset.mode);
+ if(mode==='replay')return;
  for(const b of p.querySelectorAll('[data-measure]'))b.onclick=()=>{measurement=b.dataset.measure;refreshEvidence().catch(H.onSpatialFail)};
  for(const b of p.querySelectorAll('button.specimen'))b.onclick=()=>pick(b.dataset.specimen);
  q('sSaveBaseline').onclick=()=>{savedBaseline={name:'Saved '+new Date().toLocaleTimeString([],{timeStyle:'short'}),ids:draft.slice()};
@@ -669,6 +681,64 @@ function panel(){
   refreshEvidence().catch(H.onSpatialFail)}};
  draftRows();
  if(picked)loadSources(picked).catch(()=>{});
+}
+
+// ---- the second mode ------------------------------------------------------------------------------
+async function switchMode(next){
+ mode=next;
+ if(mode==='replay'&&!replay){
+  try{replay=await H.call('/api/spatial/'+encodeURIComponent(state.id)+'/replay')}
+  catch(e){replay={available:false,why:e.message,rows:[],missing_to_place:[],limits:[],
+   placed_on_the_lesion:[]}}
+ }
+ panel();
+}
+
+function replayPanel(){
+ const r=replay;
+ if(!r)return '<div class="sCard"><p class="sNote">Reading\u2026</p></div>';
+ const head=`<div class="sCard"><div class="row"><h3>Observed results</h3>
+   ${r.available?`<span class="sPill on">${safe(r.study.kind==='retrospective'?'Retrospective study':'Released by this workspace')}</span>`:''}</div>
+  <p class="sNote">What was actually measured for this case, shown where it was recorded. A measured
+   result is a different kind of claim from a draft comparison, and Helios keeps the two apart.</p>`;
+ if(!r.available)
+  return head+`<div class="sWarn" style="margin-top:11px"><b>${safe(r.why)}</b>
+    <p class="sNote" style="margin-top:6px">Results reach this view by one road only: freeze the
+     shortlist for this case, export its coded manifest and blinded template, have the laboratory fill
+     the template in, and read it back in the case view. Nothing else opens this mode.</p></div>
+   ${missingCard()}</div>`;
+ const c=r.counts;
+ return head+`
+  <p class="sNote" style="margin-top:9px">Read back ${safe(r.study.released||'')} ·
+   version ${safe(r.study.version)} · ${safe((r.study.content_sha256||'').slice(0,12))}…
+   ${r.study.reason?'· '+safe(r.study.reason):''}</p>
+  <div class="sNums"><div><b>${c.tested}</b><span>Assayed of ${c.rows} rows</span></div>
+   <div><b>${c.tumor}</b><span>From tumour tissue</span></div>
+   <div><b>${c.blood+c.lymph_node}</b><span>From blood or a node</span></div></div>
+  ${r.time_points.map(group=>`<h3 style="margin-top:14px">${safe({baseline:'Baseline',
+    on_treatment:'On treatment',follow_up:'Follow-up',not_stated:'Time point not stated'}[group.time_point]
+    ||group.time_point)}</h3>
+   <table class="sTable"><thead><tr><th>Candidate</th><th>Result</th><th>Specimen</th><th>Assay</th></tr></thead>
+   <tbody>${group.rows.map(row=>`<tr><td><b>${safe(row.candidate)}</b></td>
+    <td>${row.tested?safe(row.call):'<span class="sPill">Not assayed</span>'}
+     ${row.quality_flag&&row.quality_flag!=='ok'?'<br><small>'+safe(row.quality_flag)+'</small>':''}</td>
+    <td>${safe((row.specimen_source||'').replace(/_/g,' '))}</td>
+    <td>${safe(row.assay||'')}${row.assay_definition?'<br><small>'+safe(row.assay_definition)+'</small>':''}
+     ${row.provenance?'<br><small>'+safe(row.provenance)+'</small>':''}</td></tr>`).join('')}</tbody></table>`).join('')}
+  ${missingCard()}
+  <p class="sNote" style="margin-top:12px"><b>What this does not say</b></p>
+  <ul class="sNote">${r.limits.map(l=>`<li>${safe(l)}</li>`).join('')}</ul>
+  </div>`;
+}
+
+function missingCard(){
+ return `<div class="sWarn" style="margin-top:12px"><b>Why none of this is drawn on the lesion</b>
+  <p class="sNote" style="margin-top:6px">An observed result records which candidate was assayed and
+   what sort of specimen it came from. It does not record which of this case's sampled specimens the
+   material came from, so there is no position to put it at. Helios will not choose one.</p>
+  <p class="sNote" style="margin-top:6px">These are the fields a result would need before it could be
+   shown at a place:</p>
+  <ul class="sNote">${(replay.missing_to_place||[]).map(l=>`<li>${safe(l)}</li>`).join('')}</ul></div>`;
 }
 
 function draftRows(){
@@ -747,7 +817,7 @@ H.onSpatialFail=err=>{
 };
 window.HELIOS_SPATIAL={open:openSpatial,close:closeView,
  // What the acceptance tests read: the engine's own answers, not anything measured off the picture.
- state:()=>state,evidence:()=>evidence,mesh:()=>mesh&&{triangles:mesh.triangles,exact:mesh.exact,
+ state:()=>state,evidence:()=>evidence,mode:()=>mode,replay:()=>replay,setMode:switchMode,mesh:()=>mesh&&{triangles:mesh.triangles,exact:mesh.exact,
   attribution:mesh.attribution,bounds:mesh.bounds_ras_mm,ms:mesh.ms},
  slices:()=>slices,occluded:()=>occluded,fallback:()=>fallback,
  // Draws a frame and reads it straight back, so an acceptance test can prove the lesion reached the

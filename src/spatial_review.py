@@ -24,7 +24,10 @@ import spatial_case as spatial
 import spatial_volume as sv
 
 FORMAT = "helios-spatial-review/1"
-MAX_OPEN = 1
+# Two reviews at once, and no more: one scan, or two dated scans of the same lesion shown side by side.
+# Each one holds a whole imaging volume in memory, so the ceiling is a memory ceiling as much as a
+# scientific one. Opening a third drops the oldest rather than growing without end.
+MAX_OPEN = 2
 MAX_FILE_BYTES = sv.LIMITS["file_bytes"]
 OK_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 WINDOWS = ("full", "robust")
@@ -53,7 +56,7 @@ class SpatialStore:
         declared.setdefault("origin", origin)
         record = spatial.open_review(read, declared, document=document)
         if len(self.open) >= MAX_OPEN:
-            self.clear()
+            self.close(next(iter(self.open)))
         rid = "SR-" + record["case"] + "-" + record["frame"]
         if not OK_ID.fullmatch(rid):
             raise spatial.SpatialRefused("This case is named in a way this view does not accept.")
@@ -106,6 +109,19 @@ class SpatialStore:
                                       ("notice", "Invented data. This is not a scan of a person, the "
                                                  "intensities are generated numbers rather than CT or MRI, "
                                                  "and nothing here carries clinical meaning.")])
+        return out
+
+    def replay(self, rid, released):
+        """The observed-results mode for one open review. See spatial_case.follow_up."""
+        return spatial.follow_up(self.record(rid), released)
+
+    def beside(self, ids):
+        """Two open reviews of the same lesion at two dated time points, measured separately."""
+        if not isinstance(ids, (list, tuple)) or len(ids) != 2:
+            raise spatial.SpatialRefused("Name the two dated reviews to show side by side.")
+        first, second = (self.record(str(one)) for one in ids)
+        out = spatial.beside(first, second)
+        out["sides"][0]["id"], out["sides"][1]["id"] = str(ids[0]), str(ids[1])
         return out
 
     # ------------------------------------------------------------------------------------- reading
@@ -368,11 +384,14 @@ def _b64(data):
     return base64.b64encode(bytes(data)).decode("ascii")
 
 
-def route(store, method, parts, payload, files=None, document_for=None):
+def route(store, method, parts, payload, files=None, document_for=None, released_for=None):
     """The spatial routes, in the shape the kernel answers with.
 
     ``document_for`` is how this view reaches the evidence a researcher already reviewed in this
     workspace: given a map id it returns that Sample Map document, or None for the standalone path.
+    ``released_for`` is the only way this view can reach an observed result: given a case name it
+    returns what the workspace's locked outcome workflow has released for it, or None. There is no
+    other path to an outcome from here, which is what keeps the two modes apart.
     """
     if method == "GET":
         if not parts:
@@ -382,6 +401,9 @@ def route(store, method, parts, payload, files=None, document_for=None):
             return store.summary(parts[0])
         if len(parts) == 2 and parts[1] == "surface":
             return store.surface(parts[0])
+        if len(parts) == 2 and parts[1] == "replay":
+            case = store.record(parts[0])["case"]
+            return store.replay(parts[0], released_for(case) if released_for else None)
         raise spatial.SpatialRefused("Not found")
     payload = payload if isinstance(payload, dict) else {}
     if parts == ["inspect"]:
@@ -398,6 +420,8 @@ def route(store, method, parts, payload, files=None, document_for=None):
                             origin=payload.get("origin") or "research")
     if parts == ["example"]:
         return store.example()
+    if parts == ["beside"]:
+        return store.beside((payload or {}).get("ids"))
     if parts == ["close"]:
         return store.close(payload.get("id"))
     if len(parts) == 2:
