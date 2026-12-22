@@ -1,0 +1,5 @@
+# The spatial review kit's fixtures are test material whose SHA-256 is declared inside the case file
+# that names them. Git must not touch a byte of them: a stripped carriage return changes the checksum,
+# the importer rightly refuses the file, and the fixtures stop testing what they were written to test.
+# This bit the portable patch before it was set, so it is not hypothetical.
+tests/fixtures/spatial/** -text -whitespace
